@@ -79,6 +79,10 @@ List<Dependency> dependencies(String source, String from) {
 }
 
 bool allowed(String source, String target) {
+  if (target.startsWith('package:flutter_quill/')) {
+    return source == 'lib/core/editor/presentation/hajnal_editor.dart' ||
+        source == 'lib/app/hajnal_app.dart';
+  }
   // The emergency dialer alone owns the external telephone launcher.
   final emergencyLauncher =
       source == 'lib/core/platform/emergency_dialer.dart' &&
@@ -159,6 +163,7 @@ bool allowed(String source, String target) {
         'lib/core/artwork/artwork_source.dart',
         'lib/core/artwork/artwork_service.dart',
         'lib/core/artwork/artwork_view.dart',
+        'lib/core/platform/ime_insets.dart',
       }.contains(source)) {
     return false;
   }
@@ -201,7 +206,8 @@ bool allowed(String source, String target) {
   if (presentation &&
       target.contains('/domain/') &&
       target != 'lib/features/app_lock/domain/lock_mode.dart' &&
-      target != 'lib/core/theme/domain/style_roles.dart') {
+      target != 'lib/core/theme/domain/style_roles.dart' &&
+      target != 'lib/core/editor/domain/editor_document.dart') {
     return false;
   }
   if (application &&
@@ -352,6 +358,60 @@ void main() {
       );
     },
   );
+
+  test(
+    'Quill belongs only to the shared editor presentation and localization root',
+    () {
+      const quill = 'package:flutter_quill/flutter_quill.dart';
+      expect(
+        allowed('lib/core/editor/presentation/hajnal_editor.dart', quill),
+        isTrue,
+      );
+      expect(allowed('lib/app/hajnal_app.dart', quill), isTrue);
+      expect(
+        allowed(
+          'lib/features/reflection/application/reflection_store.dart',
+          quill,
+        ),
+        isFalse,
+      );
+      expect(
+        allowed('lib/features/panic/data/panic_repository.dart', quill),
+        isFalse,
+      );
+      expect(
+        allowed(
+          'lib/features/reflection/presentation/reflection_page.dart',
+          quill,
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test('the three fields and history reuse one editor and one inset owner', () {
+    final reflection = File(
+      'lib/features/reflection/presentation/reflection_page.dart',
+    ).readAsStringSync();
+    final panic = File(
+      'lib/features/panic/presentation/survival_page.dart',
+    ).readAsStringSync();
+    final history = File(
+      'lib/features/history/presentation/history_event_list.dart',
+    ).readAsStringSync();
+    final editor = File(
+      'lib/core/editor/presentation/hajnal_editor.dart',
+    ).readAsStringSync();
+    expect('HajnalEditor('.allMatches(reflection), hasLength(2));
+    expect('HajnalEditor('.allMatches(panic), hasLength(1));
+    expect(history, contains('HajnalEditorReader('));
+    for (final source in [reflection, panic]) {
+      expect(source, isNot(contains('TextField(')));
+      expect(source, isNot(contains('MediaQuery.viewInsetsOf')));
+    }
+    expect('quill.QuillController('.allMatches(editor), hasLength(1));
+    expect('MediaQuery.viewInsetsOf'.allMatches(editor), hasLength(1));
+  });
 
   test('lifecycle root imports only the predictive back event type', () {
     final source = File('lib/app/hajnal_app.dart').readAsStringSync();

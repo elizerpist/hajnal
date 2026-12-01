@@ -36,6 +36,7 @@ class HistoryRepository implements HistoryStore {
             note.id,
             note.body,
             note.createdAtUtc,
+            document: note.bodyDocument,
           );
         }
         final reflection = row.readTableOrNull(_db.dailyReflections);
@@ -44,6 +45,9 @@ class HistoryRepository implements HistoryStore {
             reflection.id,
             DateTime.parse(reflection.localDate),
             reflection.body,
+            document: reflection.bodyDocument,
+            note: reflection.note,
+            noteDocument: reflection.noteDocument,
           );
         }
       }

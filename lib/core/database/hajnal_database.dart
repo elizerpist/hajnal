@@ -82,6 +82,7 @@ class SurvivalSessions extends Table {
 class SurvivalNotes extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get body => text()();
+  TextColumn get bodyDocument => text().nullable()();
   Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
   IntColumn get periodId =>
       integer().nullable().references(RecoveryPeriods, #id)();
@@ -116,6 +117,8 @@ class DailyReflections extends Table {
   IntColumn get mood => integer().nullable()();
   TextColumn get prompt => text().withDefault(const Constant('best'))();
   TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get bodyDocument => text().nullable()();
+  TextColumn get noteDocument => text().nullable()();
   TextColumn get practiceSnapshot => text().nullable()();
   TextColumn get observation => text().nullable()();
   TextColumn get note => text().withDefault(const Constant(''))();
@@ -141,7 +144,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -184,6 +187,13 @@ class HajnalDatabase extends _$HajnalDatabase {
         await customStatement(
           'CREATE UNIQUE INDEX reflection_period_day ON daily_reflections(period_id, local_date)',
         );
+      }
+      if (from >= 5 && from < 9) {
+        await m.addColumn(survivalNotes, survivalNotes.bodyDocument);
+      }
+      if (from >= 8 && from < 9) {
+        await m.addColumn(dailyReflections, dailyReflections.bodyDocument);
+        await m.addColumn(dailyReflections, dailyReflections.noteDocument);
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

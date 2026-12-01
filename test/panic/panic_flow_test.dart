@@ -292,10 +292,15 @@ void main() {
     expect(find.text('Maradj még itt egy kicsit.'), findsOneWidget);
     await tap('Írd ki, ami benned van');
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const Key('survival-note-input')),
-      'A jegyzetem',
+    await tester.tap(find.byKey(const Key('survival-note-input')));
+    await tester.pump();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'A jegyzetem\n',
+        selection: TextSelection.collapsed(offset: 11),
+      ),
     );
+    await tester.pump();
     await tester.tap(find.text('Jegyzet megőrzése'));
     await tester.pumpAndSettle();
     expect(store.notes, ['A jegyzetem']);

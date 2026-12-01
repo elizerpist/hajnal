@@ -53,8 +53,56 @@ for name in onboarding dashboard-closed dashboard-open picker-open picker-night 
 done
 # Collect screenshots before flutter test removes the integration app.
 # Platform authentication is simulated; the actual app widgets are rendered.
+adb shell settings put global animator_duration_scale 1
+adb shell settings put global window_animation_scale 1
+adb shell settings put global transition_animation_scale 1
 (timeout 5m flutter test --no-pub integration_test/ci_integration_test.dart | tee evidence/artwork-test.log evidence/lock-visual-test.log) &
 visual_pid=$!
+for name in reflection panic; do
+  ready=false
+  for attempt in $(seq 1 90); do
+    if adb shell run-as hu.elizerpist.hajnal test -f "files/editor-$name-ready" 2>/dev/null; then
+      ready=true
+      break
+    fi
+    if ! kill -0 "$visual_pid" 2>/dev/null; then
+      wait "$visual_pid" || true
+      capture_android_failure
+      exit 1
+    fi
+    sleep 1
+  done
+  if [ "$ready" != true ]; then
+    kill "$visual_pid" 2>/dev/null || true
+    capture_android_failure
+    exit 1
+  fi
+  adb exec-out screencap -p > "evidence/editor-$name.png"
+  python3 scripts/validate_png.py "evidence/editor-$name.png"
+  adb shell run-as hu.elizerpist.hajnal touch "files/editor-$name-copied"
+done
+ready=false
+for attempt in $(seq 1 90); do
+  if adb shell run-as hu.elizerpist.hajnal test -f files/editor-complete-ready 2>/dev/null; then
+    ready=true
+    break
+  fi
+  if ! kill -0 "$visual_pid" 2>/dev/null; then
+    wait "$visual_pid" || true
+    capture_android_failure
+    exit 1
+  fi
+  sleep 1
+done
+if [ "$ready" != true ]; then
+  kill "$visual_pid" 2>/dev/null || true
+  capture_android_failure
+  exit 1
+fi
+adb shell settings put global animator_duration_scale 0
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell run-as hu.elizerpist.hajnal touch files/editor-complete-copied
 ready=false
 for attempt in $(seq 1 300); do
   if adb shell run-as hu.elizerpist.hajnal test -f files/lock-visual-ready 2>/dev/null; then

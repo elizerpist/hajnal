@@ -5,6 +5,8 @@ import '../features/reflection/presentation/reflection_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_quill/flutter_quill.dart'
+    show FlutterQuillLocalizations;
 import 'dart:async';
 import '../features/onboarding/application/date_picker.dart';
 import '../features/onboarding/application/onboarding_controller.dart';
@@ -127,7 +129,10 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
     debugShowCheckedModeBanner: false,
     locale: const Locale('hu'),
     supportedLocales: const [Locale('hu')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    localizationsDelegates: const [
+      FlutterQuillLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
     theme: theme,
     builder: (context, child) => widget.lock == null
         ? child!

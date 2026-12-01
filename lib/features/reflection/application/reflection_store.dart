@@ -8,6 +8,8 @@ class ReflectionEntry {
     this.mood,
     this.prompt = 'best',
     this.text = '',
+    this.textDocument,
+    this.noteDocument,
     this.snapshot,
     this.observation,
     this.note = '',
@@ -17,6 +19,7 @@ class ReflectionEntry {
   final DateTime date;
   final int? mood;
   final String prompt, text, note;
+  final String? textDocument, noteDocument;
   final PracticeSnapshot? snapshot;
   final String? observation;
   final bool completed;
@@ -30,6 +33,8 @@ class ReflectionEntry {
     bool clearMood = false,
     String? prompt,
     String? text,
+    String? textDocument,
+    String? noteDocument,
     String? observation,
     bool clearObservation = false,
     String? note,
@@ -41,6 +46,8 @@ class ReflectionEntry {
     mood: clearMood ? null : mood ?? this.mood,
     prompt: prompt ?? this.prompt,
     text: text ?? this.text,
+    textDocument: textDocument ?? this.textDocument,
+    noteDocument: noteDocument ?? this.noteDocument,
     snapshot: snapshot,
     observation: clearObservation ? null : observation ?? this.observation,
     note: note ?? this.note,

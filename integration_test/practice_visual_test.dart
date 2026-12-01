@@ -5,6 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:hajnal/app/bootstrap_controller.dart';
 import 'package:hajnal/app/hajnal_app.dart';
+import 'package:hajnal/core/artwork/practice_artwork.dart';
 import 'package:hajnal/features/practice/application/practice_controller.dart';
 import 'package:hajnal/features/practice/application/practice_store.dart';
 import 'lock_visual_test.dart' show VisualPicker, VisualRecovery;
@@ -62,6 +63,25 @@ void main() {
       await tester.tap(find.byKey(const Key('summary-card')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('dashboard-practice')));
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(Scaffold).last);
+      await tester.runAsync(() async {
+        final pixels = (44 * MediaQuery.devicePixelRatioOf(context)).ceil();
+        for (var id = 1; id <= 6; id++) {
+          final artwork = PracticeArtwork.forId(id);
+          Object? imageError;
+          await precacheImage(
+            ResizeImage(
+              AssetImage(artwork.image),
+              width: pixels,
+              height: pixels,
+            ),
+            context,
+            onError: (error, _) => imageError = error,
+          );
+          expect(imageError, isNull, reason: artwork.image);
+        }
+      });
       await tester.pumpAndSettle();
       Future<void> capture(String name) async {
         await tester.runAsync(

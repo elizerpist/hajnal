@@ -1,15 +1,26 @@
 class HistoryNote {
-  const HistoryNote(this.id, this.text, this.createdAt);
+  const HistoryNote(this.id, this.text, this.createdAt, {this.document});
   final int id;
   final String text;
   final DateTime createdAt;
+  final String? document;
 }
 
 class HistoryReflection {
-  const HistoryReflection(this.id, this.date, this.text);
+  const HistoryReflection(
+    this.id,
+    this.date,
+    this.text, {
+    this.document,
+    this.note = '',
+    this.noteDocument,
+  });
   final int id;
   final DateTime date;
   final String text;
+  final String? document;
+  final String note;
+  final String? noteDocument;
 }
 
 class HistoryPeriod {
@@ -40,12 +51,18 @@ class HistoryEvent {
     this.detail, {
     this.noteId,
     this.reflectionId,
+    this.document,
+    this.note = '',
+    this.noteDocument,
   });
   final HistoryEventType type;
   final DateTime date;
   final String detail;
   final int? noteId;
   final int? reflectionId;
+  final String? document;
+  final String note;
+  final String? noteDocument;
 }
 
 abstract interface class HistoryStore {

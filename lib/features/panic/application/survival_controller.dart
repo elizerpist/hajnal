@@ -1,10 +1,23 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../core/editor/application/draft_saver.dart';
 import '../domain/survival_session.dart';
 import 'panic_store.dart';
 
 class SurvivalController extends ChangeNotifier {
-  SurvivalController(this._store, this._now);
+  SurvivalController(this._store, this._now) {
+    _saver = DraftSaver<SurvivalSession>(
+      _store.saveSession,
+      onError: (error) {
+        _error = error;
+        _notify();
+      },
+      onSaved: () {
+        _error = null;
+        _notify();
+      },
+    );
+  }
   final PanicStore _store;
   final DateTime Function() _now;
   SurvivalSession? _session;
@@ -18,7 +31,7 @@ class SurvivalController extends ChangeNotifier {
   bool get saving => _saving;
   Object? get error => _error;
   Timer? _timer;
-  Future<void> _pending = Future.value();
+  late final DraftSaver<SurvivalSession> _saver;
   bool _disposed = false;
 
   Duration get remaining => _session?.remaining(_now()) ?? Duration.zero;
@@ -27,7 +40,11 @@ class SurvivalController extends ChangeNotifier {
   bool get complete => _session?.reassessment == Reassessment.complete;
   bool get stillHard => _session?.reassessment == Reassessment.stillHard;
   bool get stronger => _session?.reassessment == Reassessment.stronger;
-  Future<void> get idle => _pending;
+  Future<void> get idle async {
+    await _saver.flush();
+  }
+
+  Future<bool> flush() => _saver.flush();
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -54,21 +71,10 @@ class SurvivalController extends ChangeNotifier {
     _notify();
   }
 
-  void _queue() {
-    final value = _session!;
-    _pending = _pending
-        .then((_) async {
-          await _store.saveSession(value);
-          _error = null;
-          _notify();
-        })
-        .catchError((Object e) {
-          _error = e;
-          _notify();
-        });
-  }
+  void _queue() => _saver.schedule(_session!);
 
   void update(SurvivalSession value) {
+    if (_saving) return;
     _session = value;
     _queue();
     _notify();
@@ -123,24 +129,32 @@ class SurvivalController extends ChangeNotifier {
     update(SurvivalSession(startedAt: _now()));
   }
 
-  void setNote(String value) => update(_session!.copyWith(note: value));
+  void setNote(String value, {String? document}) =>
+      update(_session!.copyWith(note: value, noteDocument: document));
   void retrySave() {
     _error = null;
-    _queue();
+    unawaited(_saver.flush());
     _notify();
   }
 
   Future<bool> saveNote() async {
-    if (_saving || _session!.note.trim().isEmpty || _error != null) {
+    if (_saving || _session!.note.trim().isEmpty) {
       return false;
     }
     _saving = true;
     _error = null;
     _notify();
     try {
-      await idle;
-      if (_error != null) return false;
-      await _store.saveNote(_session!.note.trim(), _now());
+      if (!await _saver.flush()) return false;
+      final current = _session!;
+      final id = await _store.saveNote(
+        current.note,
+        _now(),
+        document: current.noteDocument,
+        existingId: current.savedNoteId,
+        session: current,
+      );
+      _session = current.copyWith(savedNoteId: id);
       return true;
     } catch (e) {
       _error = e;
@@ -155,6 +169,8 @@ class SurvivalController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    unawaited(_saver.flush());
+    _saver.dispose();
     super.dispose();
   }
 }

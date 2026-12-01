@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/domain/style_roles.dart';
+import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
@@ -97,36 +98,58 @@ class HistoryEventList extends StatelessWidget {
                     color: Colors.transparent,
                     child: InkWell(
                       borderRadius: HistoryVisual.eventCorner,
-                      onTap: event.reflectionId != null && onReflection != null
-                          ? () => onReflection!(event.reflectionId!)
-                          : () => showDialog<void>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: Text(title),
-                                content: SingleChildScrollView(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        MaterialLocalizations.of(
-                                          context,
-                                        ).formatFullDate(event.date),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(event.detail),
-                                    ],
-                                  ),
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(title),
+                          content: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  MaterialLocalizations.of(
+                                    context,
+                                  ).formatFullDate(event.date),
                                 ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text('Bezárás'),
+                                const SizedBox(height: 12),
+                                if (event.type == HistoryEventType.note ||
+                                    event.type == HistoryEventType.reflection)
+                                  HajnalEditorReader(
+                                    document: event.document,
+                                    text: event.detail,
+                                  )
+                                else
+                                  Text(event.detail),
+                                if (event.note.isNotEmpty ||
+                                    event.noteDocument != null) ...[
+                                  const SizedBox(height: 12),
+                                  const Text('Gyakorlathoz fűzött jegyzet'),
+                                  HajnalEditorReader(
+                                    document: event.noteDocument,
+                                    text: event.note,
                                   ),
                                 ],
-                              ),
+                              ],
                             ),
+                          ),
+                          actions: [
+                            if (event.reflectionId != null &&
+                                onReflection != null)
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  onReflection!(event.reflectionId!);
+                                },
+                                child: const Text('Szerkesztés'),
+                              ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Bezárás'),
+                            ),
+                          ],
+                        ),
+                      ),
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 64),
                         padding: const EdgeInsets.symmetric(

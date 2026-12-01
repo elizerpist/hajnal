@@ -303,6 +303,12 @@ class _Artwork extends StatelessWidget {
       color: PracticeVisual.artworkSurface(context, id),
       shape: BoxShape.circle,
     ),
-    child: Image.asset(PracticeArtwork.forId(id).image, width: 44, height: 44),
+    child: Image.asset(
+      PracticeArtwork.forId(id).image,
+      width: 44,
+      height: 44,
+      cacheWidth: (44 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+      cacheHeight: (44 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+    ),
   );
 }

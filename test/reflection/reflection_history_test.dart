@@ -30,6 +30,8 @@ void main() {
       ),
     );
     await tester.tap(find.text('Napi reflexió'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Szerkesztés'));
     expect(opened, 47);
     opened = null;
     await tester.pumpWidget(
@@ -48,6 +50,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Napi reflexió'));
     await tester.tap(find.text('Napi reflexió'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Szerkesztés'));
     expect(opened, 47);
   });
 }

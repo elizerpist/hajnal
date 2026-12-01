@@ -5,9 +5,13 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsAnimationCompat
+import androidx.core.view.WindowInsetsCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.EventChannel
 import java.util.Calendar
 
 class MainActivity : FlutterFragmentActivity() {
@@ -16,6 +20,26 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/ime_insets")
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    ViewCompat.setWindowInsetsAnimationCallback(window.decorView,
+                        object : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                            override fun onProgress(insets: WindowInsetsCompat, runningAnimations: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
+                                if (runningAnimations.any { it.typeMask and WindowInsetsCompat.Type.ime() != 0 }) {
+                                    events.success(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+                                }
+                                return insets
+                            }
+                            override fun onEnd(animation: WindowInsetsAnimationCompat) {
+                                if (animation.typeMask and WindowInsetsCompat.Type.ime() != 0) events.success(null)
+                            }
+                        })
+                }
+                override fun onCancel(arguments: Any?) {
+                    ViewCompat.setWindowInsetsAnimationCallback(window.decorView, null)
+                }
+            })
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/lock_guard")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

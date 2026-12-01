@@ -2194,6 +2194,17 @@ class $SurvivalNotesTable extends SurvivalNotes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _bodyDocumentMeta = const VerificationMeta(
+    'bodyDocument',
+  );
+  @override
+  late final GeneratedColumn<String> bodyDocument = GeneratedColumn<String>(
+    'body_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<DateTime, DateTime> createdAtUtc =
       GeneratedColumn<DateTime>(
@@ -2218,7 +2229,13 @@ class $SurvivalNotesTable extends SurvivalNotes
     ),
   );
   @override
-  List<GeneratedColumn> get $columns => [id, body, createdAtUtc, periodId];
+  List<GeneratedColumn> get $columns => [
+    id,
+    body,
+    bodyDocument,
+    createdAtUtc,
+    periodId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2241,6 +2258,15 @@ class $SurvivalNotesTable extends SurvivalNotes
       );
     } else if (isInserting) {
       context.missing(_bodyMeta);
+    }
+    if (data.containsKey('body_document')) {
+      context.handle(
+        _bodyDocumentMeta,
+        bodyDocument.isAcceptableOrUnknown(
+          data['body_document']!,
+          _bodyDocumentMeta,
+        ),
+      );
     }
     if (data.containsKey('period_id')) {
       context.handle(
@@ -2265,6 +2291,10 @@ class $SurvivalNotesTable extends SurvivalNotes
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      bodyDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_document'],
+      ),
       createdAtUtc: $SurvivalNotesTable.$convertercreatedAtUtc.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.dateTime,
@@ -2290,11 +2320,13 @@ class $SurvivalNotesTable extends SurvivalNotes
 class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
   final int id;
   final String body;
+  final String? bodyDocument;
   final DateTime createdAtUtc;
   final int? periodId;
   const SurvivalNote({
     required this.id,
     required this.body,
+    this.bodyDocument,
     required this.createdAtUtc,
     this.periodId,
   });
@@ -2303,6 +2335,9 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['body'] = Variable<String>(body);
+    if (!nullToAbsent || bodyDocument != null) {
+      map['body_document'] = Variable<String>(bodyDocument);
+    }
     {
       map['created_at_utc'] = Variable<DateTime>(
         $SurvivalNotesTable.$convertercreatedAtUtc.toSql(createdAtUtc),
@@ -2318,6 +2353,9 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     return SurvivalNotesCompanion(
       id: Value(id),
       body: Value(body),
+      bodyDocument: bodyDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyDocument),
       createdAtUtc: Value(createdAtUtc),
       periodId: periodId == null && nullToAbsent
           ? const Value.absent()
@@ -2333,6 +2371,7 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     return SurvivalNote(
       id: serializer.fromJson<int>(json['id']),
       body: serializer.fromJson<String>(json['body']),
+      bodyDocument: serializer.fromJson<String?>(json['bodyDocument']),
       createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
       periodId: serializer.fromJson<int?>(json['periodId']),
     );
@@ -2343,6 +2382,7 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'body': serializer.toJson<String>(body),
+      'bodyDocument': serializer.toJson<String?>(bodyDocument),
       'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
       'periodId': serializer.toJson<int?>(periodId),
     };
@@ -2351,11 +2391,13 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
   SurvivalNote copyWith({
     int? id,
     String? body,
+    Value<String?> bodyDocument = const Value.absent(),
     DateTime? createdAtUtc,
     Value<int?> periodId = const Value.absent(),
   }) => SurvivalNote(
     id: id ?? this.id,
     body: body ?? this.body,
+    bodyDocument: bodyDocument.present ? bodyDocument.value : this.bodyDocument,
     createdAtUtc: createdAtUtc ?? this.createdAtUtc,
     periodId: periodId.present ? periodId.value : this.periodId,
   );
@@ -2363,6 +2405,9 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     return SurvivalNote(
       id: data.id.present ? data.id.value : this.id,
       body: data.body.present ? data.body.value : this.body,
+      bodyDocument: data.bodyDocument.present
+          ? data.bodyDocument.value
+          : this.bodyDocument,
       createdAtUtc: data.createdAtUtc.present
           ? data.createdAtUtc.value
           : this.createdAtUtc,
@@ -2375,6 +2420,7 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     return (StringBuffer('SurvivalNote(')
           ..write('id: $id, ')
           ..write('body: $body, ')
+          ..write('bodyDocument: $bodyDocument, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('periodId: $periodId')
           ..write(')'))
@@ -2382,13 +2428,15 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
   }
 
   @override
-  int get hashCode => Object.hash(id, body, createdAtUtc, periodId);
+  int get hashCode =>
+      Object.hash(id, body, bodyDocument, createdAtUtc, periodId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SurvivalNote &&
           other.id == this.id &&
           other.body == this.body &&
+          other.bodyDocument == this.bodyDocument &&
           other.createdAtUtc == this.createdAtUtc &&
           other.periodId == this.periodId);
 }
@@ -2396,17 +2444,20 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
 class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
   final Value<int> id;
   final Value<String> body;
+  final Value<String?> bodyDocument;
   final Value<DateTime> createdAtUtc;
   final Value<int?> periodId;
   const SurvivalNotesCompanion({
     this.id = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDocument = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
     this.periodId = const Value.absent(),
   });
   SurvivalNotesCompanion.insert({
     this.id = const Value.absent(),
     required String body,
+    this.bodyDocument = const Value.absent(),
     required DateTime createdAtUtc,
     this.periodId = const Value.absent(),
   }) : body = Value(body),
@@ -2414,12 +2465,14 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
   static Insertable<SurvivalNote> custom({
     Expression<int>? id,
     Expression<String>? body,
+    Expression<String>? bodyDocument,
     Expression<DateTime>? createdAtUtc,
     Expression<int>? periodId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (body != null) 'body': body,
+      if (bodyDocument != null) 'body_document': bodyDocument,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
       if (periodId != null) 'period_id': periodId,
     });
@@ -2428,12 +2481,14 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
   SurvivalNotesCompanion copyWith({
     Value<int>? id,
     Value<String>? body,
+    Value<String?>? bodyDocument,
     Value<DateTime>? createdAtUtc,
     Value<int?>? periodId,
   }) {
     return SurvivalNotesCompanion(
       id: id ?? this.id,
       body: body ?? this.body,
+      bodyDocument: bodyDocument ?? this.bodyDocument,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       periodId: periodId ?? this.periodId,
     );
@@ -2447,6 +2502,9 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
+    }
+    if (bodyDocument.present) {
+      map['body_document'] = Variable<String>(bodyDocument.value);
     }
     if (createdAtUtc.present) {
       map['created_at_utc'] = Variable<DateTime>(
@@ -2464,6 +2522,7 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     return (StringBuffer('SurvivalNotesCompanion(')
           ..write('id: $id, ')
           ..write('body: $body, ')
+          ..write('bodyDocument: $bodyDocument, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('periodId: $periodId')
           ..write(')'))
@@ -3219,6 +3278,28 @@ class $DailyReflectionsTable extends DailyReflections
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _bodyDocumentMeta = const VerificationMeta(
+    'bodyDocument',
+  );
+  @override
+  late final GeneratedColumn<String> bodyDocument = GeneratedColumn<String>(
+    'body_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteDocumentMeta = const VerificationMeta(
+    'noteDocument',
+  );
+  @override
+  late final GeneratedColumn<String> noteDocument = GeneratedColumn<String>(
+    'note_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _practiceSnapshotMeta = const VerificationMeta(
     'practiceSnapshot',
   );
@@ -3274,6 +3355,8 @@ class $DailyReflectionsTable extends DailyReflections
     mood,
     prompt,
     body,
+    bodyDocument,
+    noteDocument,
     practiceSnapshot,
     observation,
     note,
@@ -3326,6 +3409,24 @@ class $DailyReflectionsTable extends DailyReflections
       context.handle(
         _bodyMeta,
         body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('body_document')) {
+      context.handle(
+        _bodyDocumentMeta,
+        bodyDocument.isAcceptableOrUnknown(
+          data['body_document']!,
+          _bodyDocumentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note_document')) {
+      context.handle(
+        _noteDocumentMeta,
+        noteDocument.isAcceptableOrUnknown(
+          data['note_document']!,
+          _noteDocumentMeta,
+        ),
       );
     }
     if (data.containsKey('practice_snapshot')) {
@@ -3391,6 +3492,14 @@ class $DailyReflectionsTable extends DailyReflections
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
+      bodyDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_document'],
+      ),
+      noteDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_document'],
+      ),
       practiceSnapshot: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}practice_snapshot'],
@@ -3423,6 +3532,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
   final int? mood;
   final String prompt;
   final String body;
+  final String? bodyDocument;
+  final String? noteDocument;
   final String? practiceSnapshot;
   final String? observation;
   final String note;
@@ -3434,6 +3545,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     this.mood,
     required this.prompt,
     required this.body,
+    this.bodyDocument,
+    this.noteDocument,
     this.practiceSnapshot,
     this.observation,
     required this.note,
@@ -3450,6 +3563,12 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     }
     map['prompt'] = Variable<String>(prompt);
     map['body'] = Variable<String>(body);
+    if (!nullToAbsent || bodyDocument != null) {
+      map['body_document'] = Variable<String>(bodyDocument);
+    }
+    if (!nullToAbsent || noteDocument != null) {
+      map['note_document'] = Variable<String>(noteDocument);
+    }
     if (!nullToAbsent || practiceSnapshot != null) {
       map['practice_snapshot'] = Variable<String>(practiceSnapshot);
     }
@@ -3469,6 +3588,12 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
       prompt: Value(prompt),
       body: Value(body),
+      bodyDocument: bodyDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyDocument),
+      noteDocument: noteDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noteDocument),
       practiceSnapshot: practiceSnapshot == null && nullToAbsent
           ? const Value.absent()
           : Value(practiceSnapshot),
@@ -3492,6 +3617,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       mood: serializer.fromJson<int?>(json['mood']),
       prompt: serializer.fromJson<String>(json['prompt']),
       body: serializer.fromJson<String>(json['body']),
+      bodyDocument: serializer.fromJson<String?>(json['bodyDocument']),
+      noteDocument: serializer.fromJson<String?>(json['noteDocument']),
       practiceSnapshot: serializer.fromJson<String?>(json['practiceSnapshot']),
       observation: serializer.fromJson<String?>(json['observation']),
       note: serializer.fromJson<String>(json['note']),
@@ -3508,6 +3635,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       'mood': serializer.toJson<int?>(mood),
       'prompt': serializer.toJson<String>(prompt),
       'body': serializer.toJson<String>(body),
+      'bodyDocument': serializer.toJson<String?>(bodyDocument),
+      'noteDocument': serializer.toJson<String?>(noteDocument),
       'practiceSnapshot': serializer.toJson<String?>(practiceSnapshot),
       'observation': serializer.toJson<String?>(observation),
       'note': serializer.toJson<String>(note),
@@ -3522,6 +3651,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     Value<int?> mood = const Value.absent(),
     String? prompt,
     String? body,
+    Value<String?> bodyDocument = const Value.absent(),
+    Value<String?> noteDocument = const Value.absent(),
     Value<String?> practiceSnapshot = const Value.absent(),
     Value<String?> observation = const Value.absent(),
     String? note,
@@ -3533,6 +3664,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     mood: mood.present ? mood.value : this.mood,
     prompt: prompt ?? this.prompt,
     body: body ?? this.body,
+    bodyDocument: bodyDocument.present ? bodyDocument.value : this.bodyDocument,
+    noteDocument: noteDocument.present ? noteDocument.value : this.noteDocument,
     practiceSnapshot: practiceSnapshot.present
         ? practiceSnapshot.value
         : this.practiceSnapshot,
@@ -3548,6 +3681,12 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       mood: data.mood.present ? data.mood.value : this.mood,
       prompt: data.prompt.present ? data.prompt.value : this.prompt,
       body: data.body.present ? data.body.value : this.body,
+      bodyDocument: data.bodyDocument.present
+          ? data.bodyDocument.value
+          : this.bodyDocument,
+      noteDocument: data.noteDocument.present
+          ? data.noteDocument.value
+          : this.noteDocument,
       practiceSnapshot: data.practiceSnapshot.present
           ? data.practiceSnapshot.value
           : this.practiceSnapshot,
@@ -3568,6 +3707,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           ..write('mood: $mood, ')
           ..write('prompt: $prompt, ')
           ..write('body: $body, ')
+          ..write('bodyDocument: $bodyDocument, ')
+          ..write('noteDocument: $noteDocument, ')
           ..write('practiceSnapshot: $practiceSnapshot, ')
           ..write('observation: $observation, ')
           ..write('note: $note, ')
@@ -3584,6 +3725,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     mood,
     prompt,
     body,
+    bodyDocument,
+    noteDocument,
     practiceSnapshot,
     observation,
     note,
@@ -3599,6 +3742,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           other.mood == this.mood &&
           other.prompt == this.prompt &&
           other.body == this.body &&
+          other.bodyDocument == this.bodyDocument &&
+          other.noteDocument == this.noteDocument &&
           other.practiceSnapshot == this.practiceSnapshot &&
           other.observation == this.observation &&
           other.note == this.note &&
@@ -3612,6 +3757,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
   final Value<int?> mood;
   final Value<String> prompt;
   final Value<String> body;
+  final Value<String?> bodyDocument;
+  final Value<String?> noteDocument;
   final Value<String?> practiceSnapshot;
   final Value<String?> observation;
   final Value<String> note;
@@ -3623,6 +3770,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     this.mood = const Value.absent(),
     this.prompt = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDocument = const Value.absent(),
+    this.noteDocument = const Value.absent(),
     this.practiceSnapshot = const Value.absent(),
     this.observation = const Value.absent(),
     this.note = const Value.absent(),
@@ -3635,6 +3784,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     this.mood = const Value.absent(),
     this.prompt = const Value.absent(),
     this.body = const Value.absent(),
+    this.bodyDocument = const Value.absent(),
+    this.noteDocument = const Value.absent(),
     this.practiceSnapshot = const Value.absent(),
     this.observation = const Value.absent(),
     this.note = const Value.absent(),
@@ -3648,6 +3799,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     Expression<int>? mood,
     Expression<String>? prompt,
     Expression<String>? body,
+    Expression<String>? bodyDocument,
+    Expression<String>? noteDocument,
     Expression<String>? practiceSnapshot,
     Expression<String>? observation,
     Expression<String>? note,
@@ -3660,6 +3813,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
       if (mood != null) 'mood': mood,
       if (prompt != null) 'prompt': prompt,
       if (body != null) 'body': body,
+      if (bodyDocument != null) 'body_document': bodyDocument,
+      if (noteDocument != null) 'note_document': noteDocument,
       if (practiceSnapshot != null) 'practice_snapshot': practiceSnapshot,
       if (observation != null) 'observation': observation,
       if (note != null) 'note': note,
@@ -3674,6 +3829,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     Value<int?>? mood,
     Value<String>? prompt,
     Value<String>? body,
+    Value<String?>? bodyDocument,
+    Value<String?>? noteDocument,
     Value<String?>? practiceSnapshot,
     Value<String?>? observation,
     Value<String>? note,
@@ -3686,6 +3843,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
       mood: mood ?? this.mood,
       prompt: prompt ?? this.prompt,
       body: body ?? this.body,
+      bodyDocument: bodyDocument ?? this.bodyDocument,
+      noteDocument: noteDocument ?? this.noteDocument,
       practiceSnapshot: practiceSnapshot ?? this.practiceSnapshot,
       observation: observation ?? this.observation,
       note: note ?? this.note,
@@ -3714,6 +3873,12 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     if (body.present) {
       map['body'] = Variable<String>(body.value);
     }
+    if (bodyDocument.present) {
+      map['body_document'] = Variable<String>(bodyDocument.value);
+    }
+    if (noteDocument.present) {
+      map['note_document'] = Variable<String>(noteDocument.value);
+    }
     if (practiceSnapshot.present) {
       map['practice_snapshot'] = Variable<String>(practiceSnapshot.value);
     }
@@ -3738,6 +3903,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
           ..write('mood: $mood, ')
           ..write('prompt: $prompt, ')
           ..write('body: $body, ')
+          ..write('bodyDocument: $bodyDocument, ')
+          ..write('noteDocument: $noteDocument, ')
           ..write('practiceSnapshot: $practiceSnapshot, ')
           ..write('observation: $observation, ')
           ..write('note: $note, ')
@@ -5392,6 +5559,7 @@ typedef $$SurvivalNotesTableCreateCompanionBuilder =
     SurvivalNotesCompanion Function({
       Value<int> id,
       required String body,
+      Value<String?> bodyDocument,
       required DateTime createdAtUtc,
       Value<int?> periodId,
     });
@@ -5399,6 +5567,7 @@ typedef $$SurvivalNotesTableUpdateCompanionBuilder =
     SurvivalNotesCompanion Function({
       Value<int> id,
       Value<String> body,
+      Value<String?> bodyDocument,
       Value<DateTime> createdAtUtc,
       Value<int?> periodId,
     });
@@ -5451,6 +5620,11 @@ class $$SurvivalNotesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnWithTypeConverterFilters<DateTime, DateTime, DateTime>
   get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
@@ -5500,6 +5674,11 @@ class $$SurvivalNotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
     builder: (column) => ColumnOrderings(column),
@@ -5543,6 +5722,11 @@ class $$SurvivalNotesTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => column,
+  );
 
   GeneratedColumnWithTypeConverter<DateTime, DateTime> get createdAtUtc =>
       $composableBuilder(
@@ -5606,11 +5790,13 @@ class $$SurvivalNotesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> bodyDocument = const Value.absent(),
                 Value<DateTime> createdAtUtc = const Value.absent(),
                 Value<int?> periodId = const Value.absent(),
               }) => SurvivalNotesCompanion(
                 id: id,
                 body: body,
+                bodyDocument: bodyDocument,
                 createdAtUtc: createdAtUtc,
                 periodId: periodId,
               ),
@@ -5618,11 +5804,13 @@ class $$SurvivalNotesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String body,
+                Value<String?> bodyDocument = const Value.absent(),
                 required DateTime createdAtUtc,
                 Value<int?> periodId = const Value.absent(),
               }) => SurvivalNotesCompanion.insert(
                 id: id,
                 body: body,
+                bodyDocument: bodyDocument,
                 createdAtUtc: createdAtUtc,
                 periodId: periodId,
               ),
@@ -6035,6 +6223,8 @@ typedef $$DailyReflectionsTableCreateCompanionBuilder =
       Value<int?> mood,
       Value<String> prompt,
       Value<String> body,
+      Value<String?> bodyDocument,
+      Value<String?> noteDocument,
       Value<String?> practiceSnapshot,
       Value<String?> observation,
       Value<String> note,
@@ -6048,6 +6238,8 @@ typedef $$DailyReflectionsTableUpdateCompanionBuilder =
       Value<int?> mood,
       Value<String> prompt,
       Value<String> body,
+      Value<String?> bodyDocument,
+      Value<String?> noteDocument,
       Value<String?> practiceSnapshot,
       Value<String?> observation,
       Value<String> note,
@@ -6121,6 +6313,16 @@ class $$DailyReflectionsTableFilterComposer
 
   ColumnFilters<String> get body => $composableBuilder(
     column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6202,6 +6404,16 @@ class $$DailyReflectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get practiceSnapshot => $composableBuilder(
     column: $table.practiceSnapshot,
     builder: (column) => ColumnOrderings(column),
@@ -6269,6 +6481,16 @@ class $$DailyReflectionsTableAnnotationComposer
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get practiceSnapshot => $composableBuilder(
     column: $table.practiceSnapshot,
@@ -6346,6 +6568,8 @@ class $$DailyReflectionsTableTableManager
                 Value<int?> mood = const Value.absent(),
                 Value<String> prompt = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> bodyDocument = const Value.absent(),
+                Value<String?> noteDocument = const Value.absent(),
                 Value<String?> practiceSnapshot = const Value.absent(),
                 Value<String?> observation = const Value.absent(),
                 Value<String> note = const Value.absent(),
@@ -6357,6 +6581,8 @@ class $$DailyReflectionsTableTableManager
                 mood: mood,
                 prompt: prompt,
                 body: body,
+                bodyDocument: bodyDocument,
+                noteDocument: noteDocument,
                 practiceSnapshot: practiceSnapshot,
                 observation: observation,
                 note: note,
@@ -6370,6 +6596,8 @@ class $$DailyReflectionsTableTableManager
                 Value<int?> mood = const Value.absent(),
                 Value<String> prompt = const Value.absent(),
                 Value<String> body = const Value.absent(),
+                Value<String?> bodyDocument = const Value.absent(),
+                Value<String?> noteDocument = const Value.absent(),
                 Value<String?> practiceSnapshot = const Value.absent(),
                 Value<String?> observation = const Value.absent(),
                 Value<String> note = const Value.absent(),
@@ -6381,6 +6609,8 @@ class $$DailyReflectionsTableTableManager
                 mood: mood,
                 prompt: prompt,
                 body: body,
+                bodyDocument: bodyDocument,
+                noteDocument: noteDocument,
                 practiceSnapshot: practiceSnapshot,
                 observation: observation,
                 note: note,

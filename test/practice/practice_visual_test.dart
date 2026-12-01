@@ -78,7 +78,15 @@ void main() {
         );
         for (var id = 1; id <= 6; id++) {
           final artwork = PracticeArtwork.forId(id);
-          await precacheImage(AssetImage(artwork.image), context);
+          final pixels = (44 * MediaQuery.devicePixelRatioOf(context)).ceil();
+          await precacheImage(
+            ResizeImage(
+              AssetImage(artwork.image),
+              width: pixels,
+              height: pixels,
+            ),
+            context,
+          );
           await precacheImage(AssetImage(artwork.decoration), context);
         }
       });

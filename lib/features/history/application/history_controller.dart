@@ -71,6 +71,7 @@ class HistoryController extends ChangeNotifier {
           note.createdAt.toLocal(),
           note.text,
           noteId: note.id,
+          document: note.document,
         ),
       for (final reflection in period.reflections)
         HistoryEvent(
@@ -78,6 +79,9 @@ class HistoryController extends ChangeNotifier {
           reflection.date,
           reflection.text,
           reflectionId: reflection.id,
+          document: reflection.document,
+          note: reflection.note,
+          noteDocument: reflection.noteDocument,
         ),
       if (period.closedAt != null)
         HistoryEvent(

@@ -18,6 +18,8 @@ class ReflectionRepository implements ReflectionStore {
     mood: row.mood,
     prompt: row.prompt,
     text: row.body,
+    textDocument: row.bodyDocument,
+    noteDocument: row.noteDocument,
     snapshot: row.practiceSnapshot == null
         ? null
         : PracticeSnapshot.fromJson(
@@ -85,19 +87,29 @@ class ReflectionRepository implements ReflectionStore {
 
   Future<void> _write(ReflectionEntry entry, bool complete) async {
     final count =
-        await (_db.update(
-          _db.dailyReflections,
-        )..where((r) => r.id.equals(entry.id))).write(
-          DailyReflectionsCompanion(
-            mood: Value(entry.mood),
-            prompt: Value(entry.prompt),
-            body: Value(entry.text),
-            observation: Value(entry.observation),
-            note: Value(entry.note),
-            completed: Value(entry.completed || (complete && entry.hasContent)),
-          ),
-        );
-    if (count != 1) throw StateError('A reflexió már nem található.');
+        await (_db.update(_db.dailyReflections)..where(
+              (r) =>
+                  r.id.equals(entry.id) & r.completed.equals(entry.completed),
+            ))
+            .write(
+              DailyReflectionsCompanion(
+                mood: Value(entry.mood),
+                prompt: Value(entry.prompt),
+                body: Value(entry.text),
+                bodyDocument: Value(entry.textDocument),
+                noteDocument: Value(entry.noteDocument),
+                observation: Value(entry.observation),
+                note: Value(entry.note),
+                completed: Value(
+                  entry.completed || (complete && entry.hasContent),
+                ),
+              ),
+            );
+    if (count != 1) {
+      throw StateError(
+        'A reflexió időközben megváltozott vagy már nem található.',
+      );
+    }
   }
 
   @override

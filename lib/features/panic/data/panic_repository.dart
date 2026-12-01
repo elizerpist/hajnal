@@ -40,19 +40,43 @@ class PanicRepository implements PanicStore {
   }
 
   @override
-  Future<void> saveNote(String body, DateTime now) => _db.transaction(() async {
-    final active = await (_db.select(
-      _db.recoveryPeriods,
-    )..where((period) => period.closedAtUtc.isNull())).getSingleOrNull();
-    if (active == null) throw StateError('No active recovery period');
-    await _db
-        .into(_db.survivalNotes)
-        .insert(
-          SurvivalNotesCompanion.insert(
-            body: body,
-            createdAtUtc: now.toUtc(),
-            periodId: Value(active.id),
-          ),
-        );
+  Future<int> saveNote(
+    String body,
+    DateTime now, {
+    String? document,
+    int? existingId,
+    SurvivalSession? session,
+  }) => _db.transaction(() async {
+    final int id;
+    if (existingId == null) {
+      final active = await (_db.select(
+        _db.recoveryPeriods,
+      )..where((period) => period.closedAtUtc.isNull())).getSingleOrNull();
+      if (active == null) throw StateError('No active recovery period');
+      id = await _db
+          .into(_db.survivalNotes)
+          .insert(
+            SurvivalNotesCompanion.insert(
+              body: body,
+              bodyDocument: Value(document),
+              createdAtUtc: now.toUtc(),
+              periodId: Value(active.id),
+            ),
+          );
+    } else {
+      id = existingId;
+      final count =
+          await (_db.update(
+            _db.survivalNotes,
+          )..where((note) => note.id.equals(id))).write(
+            SurvivalNotesCompanion(
+              body: Value(body),
+              bodyDocument: Value(document),
+            ),
+          );
+      if (count != 1) throw StateError('The saved note no longer exists');
+    }
+    if (session != null) await saveSession(session.copyWith(savedNoteId: id));
+    return id;
   });
 }

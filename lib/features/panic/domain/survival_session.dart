@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 enum Reassessment { none, relieved, stillHard, stronger, complete }
 
 class SurvivalSession {
@@ -9,6 +11,8 @@ class SurvivalSession {
     this.water,
     this.environment,
     this.note = '',
+    this.noteDocument,
+    this.savedNoteId,
     this.breathingPaused = false,
   }) : stepStartedAt = stepStartedAt ?? startedAt;
 
@@ -18,6 +22,8 @@ class SurvivalSession {
   final Reassessment reassessment;
   final String? water, environment;
   final String note;
+  final String? noteDocument;
+  final int? savedNoteId;
   final bool breathingPaused;
 
   Duration remaining(DateTime now) {
@@ -31,6 +37,8 @@ class SurvivalSession {
     String? water,
     String? environment,
     String? note,
+    String? noteDocument,
+    int? savedNoteId,
     bool? breathingPaused,
     DateTime? stepStartedAt,
   }) => SurvivalSession(
@@ -41,6 +49,8 @@ class SurvivalSession {
     water: water ?? this.water,
     environment: environment ?? this.environment,
     note: note ?? this.note,
+    noteDocument: noteDocument ?? this.noteDocument,
+    savedNoteId: savedNoteId ?? this.savedNoteId,
     breathingPaused: breathingPaused ?? this.breathingPaused,
   );
 
@@ -53,6 +63,8 @@ class SurvivalSession {
     'water': water,
     'environment': environment,
     'note': note,
+    if (savedNoteId != null) 'savedNoteId': savedNoteId,
+    if (noteDocument != null) 'noteDocument': jsonDecode(noteDocument!),
     'breathingPaused': breathingPaused,
   };
 
@@ -73,6 +85,10 @@ class SurvivalSession {
       water: json['water'] as String?,
       environment: json['environment'] as String?,
       note: json['note'] as String? ?? '',
+      savedNoteId: json['savedNoteId'] as int?,
+      noteDocument: json['noteDocument'] == null
+          ? null
+          : jsonEncode(json['noteDocument']),
       breathingPaused: json['breathingPaused'] as bool? ?? false,
     );
   }

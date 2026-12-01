@@ -53,6 +53,9 @@ void main() {
       old.execute(
         "INSERT INTO recovery_periods VALUES (1, '2024-01-01', 1704067200, NULL)",
       );
+      old.execute(
+        'CREATE TABLE survival_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, body TEXT NOT NULL, created_at_utc INTEGER NOT NULL, period_id INTEGER)',
+      );
       old.execute('PRAGMA user_version = 6');
       old.dispose();
       var db = HajnalDatabase(NativeDatabase(file));

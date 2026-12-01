@@ -8,6 +8,8 @@ import 'app/hajnal_app.dart';
 import 'features/app_lock/application/lock_controller.dart';
 import 'core/artwork/artwork_source.dart';
 import 'core/platform/date_picker.dart';
+import 'core/platform/ime_insets.dart';
+import 'core/editor/presentation/hajnal_editor.dart';
 import 'features/onboarding/application/onboarding_store.dart';
 import 'core/theme/application/style_controller.dart';
 import 'features/panic/application/panic_controller.dart';
@@ -46,18 +48,21 @@ class _AppScope extends ConsumerWidget {
   const _AppScope({required this.onRetry});
   final VoidCallback onRetry;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => HajnalApp(
-    controller: ref.watch(bootstrapProvider),
-    artwork: ref.watch(artworkProvider),
-    picker: PlatformDatePicker(),
-    lock: ref.watch(lockProvider),
-    onboardingStore: ref.watch(onboardingProvider),
-    style: ref.watch(styleProvider),
-    panic: ref.watch(panicProvider),
-    history: ref.watch(historyProvider),
-    practice: ref.watch(practiceProvider),
-    reflection: ref.watch(reflectionProvider),
-    onRetry: onRetry,
+  Widget build(BuildContext context, WidgetRef ref) => HajnalImeInsets(
+    stream: androidImeInsets(),
+    child: HajnalApp(
+      controller: ref.watch(bootstrapProvider),
+      artwork: ref.watch(artworkProvider),
+      picker: PlatformDatePicker(),
+      lock: ref.watch(lockProvider),
+      onboardingStore: ref.watch(onboardingProvider),
+      style: ref.watch(styleProvider),
+      panic: ref.watch(panicProvider),
+      history: ref.watch(historyProvider),
+      practice: ref.watch(practiceProvider),
+      reflection: ref.watch(reflectionProvider),
+      onRetry: onRetry,
+    ),
   );
 }
 

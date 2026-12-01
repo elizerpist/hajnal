@@ -1,3 +1,4 @@
+import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -124,7 +125,15 @@ void main() {
     );
     await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Az utolsó betű');
+    await tester.tap(find.byType(HajnalEditor));
+    await tester.pump();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'Az utolsó betű\n',
+        selection: TextSelection.collapsed(offset: 14),
+      ),
+    );
+    await tester.pump();
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await controller.idle;
@@ -235,11 +244,27 @@ void main() {
     await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
     expect(find.text('Mi maradt meg benned ma?'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Az én napom');
+    await tester.tap(find.byType(HajnalEditor));
+    await tester.pump();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'Az én napom\n',
+        selection: TextSelection.collapsed(offset: 11),
+      ),
+    );
+    await tester.pump();
     await tester.tap(find.text('Amit megőrzök'));
     await tester.pumpAndSettle();
-    expect(find.text('Az én napom'), findsOneWidget);
+    expect(controller.entry!.text, 'Az én napom');
+    if (destination != null) {
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pump();
+    }
     await take('writing');
+    if (destination != null) {
+      tester.view.resetViewInsets();
+      await tester.pump();
+    }
     await tester.tap(find.text('Mentés és folytatás'));
     await tester.pumpAndSettle();
     expect(find.text('Megállok egy pillanatra.'), findsOneWidget);
@@ -383,4 +408,38 @@ void main() {
       await store.enabled.close();
     },
   );
+
+  testWidgets('backgrounding flushes the pending editor revision', (
+    tester,
+  ) async {
+    final store = MemoryReflection();
+    final controller = ReflectionController(store);
+    await controller.open(1, DateTime.now());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: ReflectionPage(controller: controller),
+      ),
+    );
+    await tester.tap(find.text('Tovább'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(HajnalEditor));
+    await tester.pump();
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: 'háttér előtt\n',
+        selection: TextSelection.collapsed(offset: 12),
+      ),
+    );
+    await tester.pump();
+    expect(store.entry.text, isEmpty);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    await tester.pump();
+    expect(store.entry.text, 'háttér előtt');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    await store.enabled.close();
+  });
 }

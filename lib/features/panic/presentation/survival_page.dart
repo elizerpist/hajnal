@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../core/artwork/artwork_catalog.dart';
+import '../../../core/editor/domain/editor_document.dart';
+import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../application/panic_controller.dart';
@@ -39,7 +41,7 @@ class SurvivalPage extends StatefulWidget {
 }
 
 class _SurvivalPageState extends State<SurvivalPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _breath = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 5),
@@ -48,7 +50,13 @@ class _SurvivalPageState extends State<SurvivalPage>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(flow.open());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) unawaited(flow.flush());
   }
 
   @override
@@ -63,6 +71,7 @@ class _SurvivalPageState extends State<SurvivalPage>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _breath.dispose();
     flow.dispose();
     super.dispose();
@@ -556,74 +565,81 @@ class _SurvivalNoteSheet extends StatefulWidget {
 }
 
 class _SurvivalNoteSheetState extends State<_SurvivalNoteSheet> {
-  late final TextEditingController input = TextEditingController(
-    text: widget.flow.session!.note,
+  late final input = HajnalEditorController(
+    EditorDocument.open(
+      widget.flow.session!.noteDocument,
+      widget.flow.session!.note,
+    ),
   );
   @override
   void dispose() {
+    unawaited(widget.flow.flush());
     input.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      20,
-      16,
-      20,
-      MediaQuery.viewInsetsOf(context).bottom + 20,
-    ),
-    child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Írd ki, ami benned van.',
-            style: HajnalStyle.of(context).text(TextRole.title1),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Nem kell szépen megfogalmaznod. Írj annyit, amennyi most jól esik.',
-            style: HajnalStyle.of(context).text(TextRole.helper),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('survival-note-input'),
-            controller: input,
-            maxLines: 6,
-            style: HajnalStyle.of(context).text(TextRole.editor),
-            decoration: const InputDecoration(
-              labelText: 'Szabad jegyzet',
-              hintText: 'Írj annyit, amennyi most jól esik…',
-              border: OutlineInputBorder(),
+  Widget build(BuildContext context) {
+    input.onBlur = () => unawaited(widget.flow.flush());
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height,
+      child: HajnalEditorHost(
+        controller: input,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Írd ki, ami benned van.',
+                  style: HajnalStyle.of(context).text(TextRole.title1),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Nem kell szépen megfogalmaznod. Írj annyit, amennyi most jól esik.',
+                  style: HajnalStyle.of(context).text(TextRole.helper),
+                ),
+                const SizedBox(height: 12),
+                HajnalEditor(
+                  key: const Key('survival-note-input'),
+                  controller: input,
+                  placeholder: 'Írj annyit, amennyi most jól esik…',
+                  onChanged: (value) => widget.flow.setNote(
+                    value.plainText,
+                    document: value.json,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListenableBuilder(
+                  listenable: widget.flow,
+                  builder: (context, _) => FilledButton(
+                    onPressed: widget.flow.saving
+                        ? null
+                        : () async {
+                            input.setReadOnly(true);
+                            final saved = await widget.flow.saveNote();
+                            if (!context.mounted) return;
+                            if (!saved) input.setReadOnly(false);
+                            if (saved) {
+                              Navigator.pop(context);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('A jegyzet nem menthető.'),
+                                ),
+                              );
+                            }
+                          },
+                    child: const Text('Jegyzet megőrzése'),
+                  ),
+                ),
+              ],
             ),
-            onChanged: widget.flow.setNote,
           ),
-          const SizedBox(height: 12),
-          ListenableBuilder(
-            listenable: widget.flow,
-            builder: (context, _) => FilledButton(
-              onPressed: widget.flow.saving
-                  ? null
-                  : () async {
-                      final saved = await widget.flow.saveNote();
-                      if (!context.mounted) return;
-                      if (saved) {
-                        Navigator.pop(context);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('A jegyzet nem menthető.'),
-                          ),
-                        );
-                      }
-                    },
-              child: const Text('Jegyzet megőrzése'),
-            ),
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

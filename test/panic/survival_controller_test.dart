@@ -18,8 +18,21 @@ class MemoryPanicStore implements PanicStore {
   }
 
   @override
-  Future<void> saveNote(String body, DateTime now) async {
-    notes.add(body);
+  Future<int> saveNote(
+    String body,
+    DateTime now, {
+    String? document,
+    int? existingId,
+    SurvivalSession? session,
+  }) async {
+    final id = existingId ?? notes.length + 1;
+    if (existingId == null) {
+      notes.add(body);
+    } else {
+      notes[id - 1] = body;
+    }
+    if (session != null) saved = session.copyWith(savedNoteId: id);
+    return id;
   }
 }
 

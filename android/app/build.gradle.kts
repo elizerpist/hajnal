@@ -55,6 +55,7 @@ flutter {
 
 
 dependencies {
+    implementation("androidx.core:core:1.18.0")
     // Flutter's integration_test brings an older runner into debugRuntimeClasspath.
     debugImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:runner:1.6.2")

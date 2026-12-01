@@ -4,5 +4,11 @@ abstract interface class PanicStore {
   Future<String> motivation();
   Future<SurvivalSession?> loadSession();
   Future<void> saveSession(SurvivalSession session);
-  Future<void> saveNote(String body, DateTime now);
+  Future<int> saveNote(
+    String body,
+    DateTime now, {
+    String? document,
+    int? existingId,
+    SurvivalSession? session,
+  });
 }

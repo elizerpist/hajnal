@@ -336,6 +336,8 @@ void main() {
         '../application/panic_controller.dart',
       },
       'lib/features/panic/presentation/survival_page.dart': {
+        '../../../core/editor/domain/editor_document.dart',
+        '../../../core/editor/presentation/hajnal_editor.dart',
         'dart:async',
         '../application/panic_controller.dart',
         '../application/survival_controller.dart',
@@ -360,6 +362,7 @@ void main() {
         'history_switch.dart',
       },
       'lib/features/history/presentation/history_event_list.dart': {
+        '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
       },
@@ -370,9 +373,23 @@ void main() {
     // The reflection renderer consumes its controller; dashboard owns the module subscription.
     const reflectionImports = <String, Set<String>>{
       'lib/features/reflection/presentation/reflection_page.dart': {
+        'dart:async',
+        '../../../core/editor/domain/editor_document.dart',
+        '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/reflection_controller.dart',
         '../../../core/theme/reflection_visual.dart',
       },
+    };
+    // Quill and IME events are confined to the shared editor adapter.
+    const sharedEditorImports = {
+      'dart:async',
+      'dart:math',
+      'package:flutter/material.dart',
+      'package:flutter_quill/flutter_quill.dart',
+      'package:flutter_quill/quill_delta.dart',
+      '../../theme/domain/style_roles.dart',
+      '../../theme/hajnal_theme.dart',
+      '../domain/editor_document.dart',
     };
     final imports = RegExp(r"""^import\s+['"]([^'"]+)['"]""", multiLine: true);
     final files = Directory('lib')
@@ -397,6 +414,9 @@ void main() {
           final uri = match.group(1);
           expect(
             presentationImports.contains(uri) ||
+                (file.path ==
+                        'lib/core/editor/presentation/hajnal_editor.dart' &&
+                    sharedEditorImports.contains(uri)) ||
                 (practiceImports[file.path]?.contains(uri) ?? false) ||
                 (panicImports[file.path]?.contains(uri) ?? false) ||
                 (historyImports[file.path]?.contains(uri) ?? false) ||
