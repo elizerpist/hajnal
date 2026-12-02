@@ -28,6 +28,7 @@ class MobileVoicePlatform implements VoicePlatform {
   final _playbackFailures = StreamController<void>.broadcast();
   int _playGeneration = 0;
   bool _playing = false;
+  bool _recorderDisposed = false, _playerDisposed = false;
   VoiceNativeError _safeError(Object error) => error is PlatformException
       ? switch (error.code) {
           'record' => VoiceNativeError.record,
@@ -38,7 +39,8 @@ class MobileVoicePlatform implements VoicePlatform {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   Future<void>? _initialized;
   int? _activeAttempt;
-  String? _activeId;
+  String? _activeId, _stoppingId;
+  bool _stopPending = false;
   StreamSubscription<RecordState>? _recordStates;
   VoiceStartGate? _startGate;
 
@@ -210,7 +212,7 @@ class MobileVoicePlatform implements VoicePlatform {
       return VoiceStartResult.cancelled;
     }
     diagnostics.event(attempt, VoiceEvent.engineStartCall);
-    unawaited(
+    gate.track(
       _recorder
           .start(
             const RecordConfig(
@@ -253,12 +255,15 @@ class MobileVoicePlatform implements VoicePlatform {
 
   @override
   Future<VoiceStopResult> stopRecording() async {
-    final id = _activeId;
+    final id = _activeId ?? _stoppingId;
+    _stoppingId = id;
+    _stopPending = true;
     _activeAttempt = null;
     _activeId = null;
     _startGate?.cancel();
     await _recordStates?.cancel();
     _recordStates = null;
+    await _startGate?.settled();
     final recorder = _recorder;
     String? stoppedPath;
     try {
@@ -268,6 +273,8 @@ class MobileVoicePlatform implements VoicePlatform {
       await session.setActive(false);
       await recorder.dispose();
       _recorder = AudioRecorder();
+      _stopPending = false;
+      _stoppingId = null;
     }
     if (stoppedPath == null) return VoiceStopResult.missing;
     return id != null && stoppedPath == _file(id, false).path
@@ -424,12 +431,25 @@ class MobileVoicePlatform implements VoicePlatform {
   Stream<void> get playbackFailures => _playbackFailures.stream;
   @override
   Future<void> dispose() async {
+    _activeAttempt = null;
+    _startGate?.cancel();
+    if (_stopPending) {
+      await stopRecording();
+    } else {
+      await _startGate?.settled();
+    }
     await _recordStates?.cancel();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
-    await _recorder.dispose();
-    await _player.dispose();
+    if (!_recorderDisposed) {
+      await _recorder.dispose();
+      _recorderDisposed = true;
+    }
+    if (!_playerDisposed) {
+      await _player.dispose();
+      _playerDisposed = true;
+    }
     await _interruptions.close();
     await _finished.close();
     await _playbackFailures.close();

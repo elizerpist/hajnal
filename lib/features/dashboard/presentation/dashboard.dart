@@ -14,6 +14,7 @@ import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_components.dart';
 import '../../../core/theme/panic_visual.dart';
 import 'dashboard_layout.dart';
+import 'application_reset_dialog.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({
@@ -28,6 +29,7 @@ class Dashboard extends StatefulWidget {
     this.practice,
     this.reflection,
     this.onReflection,
+    this.onApplicationReset,
   });
   final BootstrapController controller;
   final VoidCallback onOnboarding;
@@ -39,6 +41,7 @@ class Dashboard extends StatefulWidget {
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoidCallback? onReflection;
+  final VoidCallback? onApplicationReset;
   @override
   State<Dashboard> createState() => _DashboardState();
 }
@@ -148,6 +151,20 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                     widget.onStyle!();
                   },
                 ),
+              if (widget.onApplicationReset != null) ...[
+                SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+                Divider(color: HajnalStyle.of(context).color('border')),
+                SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+                HajnalNavigationRow(
+                  label: 'Alkalmazás alaphelyzetbe állítása',
+                  leading: const Icon(Icons.restart_alt),
+                  destructive: true,
+                  onTap: () async {
+                    final confirmed = await confirmApplicationReset(context);
+                    if (confirmed && mounted) widget.onApplicationReset?.call();
+                  },
+                ),
+              ],
             ],
           ),
         ),

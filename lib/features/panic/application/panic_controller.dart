@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../../core/lifecycle/operation_tracker.dart';
 import '../../recovery/application/restart_recovery.dart';
 import 'emergency_dialer.dart';
 import 'panic_store.dart';
@@ -21,6 +23,8 @@ class PanicController extends ChangeNotifier {
   bool _motivationLoading = false;
   bool _motivationFailed = false;
   bool _disposed = false;
+  final _operations = OperationTracker();
+  final _survivals = <SurvivalController>{};
   Object? _error;
   bool _busy = false;
   String get motivation => _motivation;
@@ -30,53 +34,74 @@ class PanicController extends ChangeNotifier {
   bool get busy => _busy;
 
   void _notify() {
-    if (!_disposed) notifyListeners();
+    if (!_disposed && !_operations.closed) notifyListeners();
   }
 
-  SurvivalController createSurvival() => SurvivalController(store, now);
-
-  Future<void> load() async {
-    _motivationLoading = true;
-    _motivationFailed = false;
-    _notify();
-    try {
-      _motivation = await store.motivation();
-    } catch (_) {
-      _motivationFailed = true;
-    } finally {
-      _motivationLoading = false;
-      _notify();
-    }
+  SurvivalController createSurvival() {
+    if (_operations.closed) throw StateError('Panic controller is closed');
+    final flow = SurvivalController(store, now, onClosed: _survivals.remove);
+    _survivals.add(flow);
+    return flow;
   }
+
+  Future<void> load() => _operations.closed
+      ? Future.value()
+      : _operations.run(() async {
+          _motivationLoading = true;
+          _motivationFailed = false;
+          _notify();
+          try {
+            _motivation = await store.motivation();
+          } catch (_) {
+            _motivationFailed = true;
+          } finally {
+            _motivationLoading = false;
+            _notify();
+          }
+        });
 
   Future<bool> restart(int? expectedId) async {
-    if (_busy || expectedId == null) return false;
-    _busy = true;
-    _error = null;
-    _notify();
-    try {
-      await restartRecovery(expectedId);
-      return true;
-    } catch (e) {
-      _error = e;
-      return false;
-    } finally {
-      _busy = false;
+    if (_busy || expectedId == null || _operations.closed) return false;
+    return _operations.run(() async {
+      _busy = true;
+      _error = null;
       _notify();
-    }
+      try {
+        await restartRecovery(expectedId);
+        return true;
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _busy = false;
+        _notify();
+      }
+    });
   }
 
   Future<bool> callEmergency() async {
-    try {
-      return await dialer.open112();
-    } catch (_) {
-      return false;
-    }
+    if (_operations.closed) return false;
+    return _operations.run(() async {
+      try {
+        return await dialer.open112();
+      } catch (_) {
+        return false;
+      }
+    });
+  }
+
+  Future<void> close() {
+    final pending = _operations.close();
+    return Future.wait([
+      pending,
+      for (final flow in _survivals.toList()) flow.close(),
+    ]);
   }
 
   @override
   void dispose() {
     _disposed = true;
+    unawaited(close());
     super.dispose();
   }
 }

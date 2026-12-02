@@ -186,13 +186,16 @@ class HajnalNavigationRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.leading,
+    this.destructive = false,
   });
   final String label;
   final VoidCallback? onTap;
   final Widget? leading;
+  final bool destructive;
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
+    final color = destructive ? Theme.of(context).colorScheme.error : null;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -207,13 +210,24 @@ class HajnalNavigationRow extends StatelessWidget {
             child: Row(
               children: [
                 if (leading != null) ...[
-                  leading!,
+                  IconTheme.merge(
+                    data: IconThemeData(color: color),
+                    child: leading!,
+                  ),
                   SizedBox(width: style.spacing('cardGap')),
                 ],
                 Expanded(
-                  child: Text(label, style: style.text(TextRole.cardTitle)),
+                  child: Text(
+                    label,
+                    style: style
+                        .text(TextRole.cardTitle)
+                        .copyWith(color: color),
+                  ),
                 ),
-                Icon(Icons.chevron_right, color: style.color('primary')),
+                Icon(
+                  Icons.chevron_right,
+                  color: color ?? style.color('primary'),
+                ),
               ],
             ),
           ),

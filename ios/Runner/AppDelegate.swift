@@ -17,6 +17,35 @@ import AVFoundation
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let resetMarker = FlutterMethodChannel(name: "hu.elizerpist.hajnal/reset_marker", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    resetMarker.setMethodCallHandler { call, result in
+      do {
+        let directory = try Self.resetMarkerDirectory()
+        let marker = directory.appendingPathComponent("application_reset_pending")
+        switch call.method {
+        case "exists":
+          var info = stat()
+          if lstat(marker.path, &info) == 0 { result(true) }
+          else if errno == ENOENT { result(false) }
+          else { throw Self.resetMarkerError() }
+        case "create":
+          let fd = open(marker.path, O_WRONLY | O_CREAT, S_IRUSR | S_IWUSR)
+          guard fd >= 0 else { throw Self.resetMarkerError() }
+          defer { close(fd) }
+          guard fcntl(fd, F_FULLFSYNC) == 0 else { throw Self.resetMarkerError() }
+          try Self.syncResetDirectory(directory.deletingLastPathComponent())
+          try Self.syncResetDirectory(directory)
+          result(nil)
+        case "clear":
+          if unlink(marker.path) != 0 && errno != ENOENT { throw Self.resetMarkerError() }
+          try Self.syncResetDirectory(directory)
+          result(nil)
+        default: result(FlutterMethodNotImplemented)
+        }
+      } catch {
+        result(FlutterError(code: "reset_marker", message: error.localizedDescription, details: nil))
+      }
+    }
     let diagnostics = FlutterMethodChannel(name: "hu.elizerpist.hajnal/voice_diagnostics", binaryMessenger: engineBridge.applicationRegistrar.messenger())
     diagnostics.setMethodCallHandler { call, result in
       if call.method == "hasSamples" {
@@ -129,5 +158,26 @@ import AVFoundation
     pendingDate = nil
     pickerAlert = nil
     result?(value)
+  }
+
+  private static func resetMarkerDirectory() throws -> URL {
+    let root = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    var directory = root.appendingPathComponent("reset_state", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try directory.setResourceValues(values)
+    return directory
+  }
+
+  private static func syncResetDirectory(_ directory: URL) throws {
+    let fd = open(directory.path, O_RDONLY)
+    guard fd >= 0 else { throw resetMarkerError() }
+    defer { close(fd) }
+    guard fsync(fd) == 0 else { throw resetMarkerError() }
+  }
+
+  private static func resetMarkerError() -> NSError {
+    NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
   }
 }

@@ -170,6 +170,7 @@ void main() {
         .map((f) => f.path)
         .toList();
     expect(channelOwners.toSet(), {
+      'lib/core/reset/data/platform_reset_marker.dart',
       'lib/core/platform/date_picker.dart',
       'lib/core/platform/lock_guard.dart',
       'lib/core/voice/data/voice_platform.dart',
@@ -300,12 +301,17 @@ void main() {
     };
     const practiceImports = <String, Set<String>>{
       'lib/features/dashboard/presentation/dashboard.dart': {
+        'application_reset_dialog.dart',
         '../../../core/theme/reflection_visual.dart',
         '../../reflection/application/reflection_store.dart',
         '../../practice/application/practice_controller.dart',
         '../../practice/presentation/practice_manager.dart',
         '../../../core/artwork/practice_artwork.dart',
         '../../../core/theme/practice_visual.dart',
+      },
+      'lib/features/dashboard/presentation/application_reset_dialog.dart': {
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
       },
       'lib/features/practice/presentation/practice_manager.dart': {
         '../../../core/artwork/practice_artwork.dart',

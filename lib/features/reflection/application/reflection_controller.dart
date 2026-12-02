@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
+import '../../../core/lifecycle/operation_tracker.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import 'reflection_store.dart';
 
@@ -26,11 +27,17 @@ class ReflectionController extends ChangeNotifier {
   int _step = 0;
   bool _saving = false;
   bool _disposed = false;
+  final _operations = OperationTracker();
   ReflectionEntry? get entry => _entry;
   Object? get error => _error;
   int get step => _step;
   bool get saving => _saving;
   Future<void> get idle async {
+    await _saver.flush();
+  }
+
+  Future<void> close() async {
+    await _operations.close();
     await _saver.flush();
   }
 
@@ -60,7 +67,7 @@ class ReflectionController extends ChangeNotifier {
   }
 
   void update(ReflectionEntry value) {
-    if (saving) return;
+    if (saving || _operations.closed) return;
     _entry = value;
     _saver.schedule(value);
     _notify();
@@ -81,45 +88,52 @@ class ReflectionController extends ChangeNotifier {
   Future<void> stopVoice() async => voice?.stop();
   Future<void> interruptVoice() async => voice?.interrupt();
   Future<bool> deleteVoice(String id) async {
-    if (saving || entry == null || voice == null) return false;
-    _saving = true;
-    _error = null;
-    _notify();
-    try {
-      if (!await flush()) return false;
-      final completed = await voice!.removeMemo(id, entry!.id);
-      _entry = entry!.copyWith(completed: completed);
-      return true;
-    } catch (e) {
-      _error = e;
+    if (saving || entry == null || voice == null || _operations.closed) {
       return false;
-    } finally {
-      _saving = false;
-      _notify();
     }
+    return _operations.run(() async {
+      _saving = true;
+      _error = null;
+      _notify();
+      try {
+        if (!await flush()) return false;
+        final completed = await voice!.removeMemo(id, entry!.id);
+        _entry = entry!.copyWith(completed: completed);
+        return true;
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _saving = false;
+        _notify();
+      }
+    });
   }
 
   Future<bool> finish() async {
     if (saving ||
+        _operations.closed ||
         entry == null ||
         voice?.recording == true ||
         voice?.busy == true) {
       return false;
     }
-    _saving = true;
-    _error = null;
-    _notify();
-    try {
-      if (!await _saver.flush()) return false;
-      await _store.finish(entry!);
-      return true;
-    } catch (e) {
-      _error = e;
-      return false;
-    } finally {
-      _saving = false;
+    return _operations.run(() async {
+      _saving = true;
+      _error = null;
       _notify();
-    }
+      try {
+        if (!await _saver.flush()) return false;
+        await _store.finish(entry!);
+        return true;
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _saving = false;
+        _notify();
+      }
+    });
   }
 
   @override

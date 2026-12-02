@@ -1,3 +1,6 @@
+import '../core/reset/application/reset_coordinator.dart';
+import '../core/reset/data/platform_reset_marker.dart';
+import '../core/reset/data/reset_data.dart';
 import '../core/voice/application/voice_coordinator.dart';
 import '../core/voice/application/voice_diagnostics.dart';
 import '../core/voice/data/voice_platform.dart';
@@ -60,6 +63,25 @@ class AppServices {
   final ReflectionStore reflection;
   final VoiceCoordinator voice;
 
+  static ResetCoordinator<AppServices> resetCoordinator({
+    required Future<void> Function() quiesce,
+  }) => ResetCoordinator<AppServices>(
+    marker: PlatformResetMarker(),
+    quiesce: quiesce,
+    erase: () async => ResetData(
+      await getApplicationSupportDirectory(),
+      clearPins: const SecureLockStore().clearHajnalPins,
+    ).erase(),
+    reopen: open,
+    validateFresh: (services) async {
+      await services.controller.waitUntilReady();
+      if (services.lock.error) {
+        throw StateError('Fresh lock initialization failed');
+      }
+    },
+    closeOpened: (services) => services.close(),
+  );
+
   static Future<AppServices> open() async {
     final directory = await getApplicationSupportDirectory();
     final database = HajnalDatabase(
@@ -71,18 +93,24 @@ class AppServices {
       DriftArtworkStore(database),
       Directory(p.join(directory.path, 'artwork')),
     );
+    BootstrapController? bootstrap;
+    LockController? appLock;
+    StyleOwner? styleOwner;
     try {
       await artwork.cleanup();
       final recovery = RecoveryRepository(database);
       final recoveryStore = DriftRecoveryStore(recovery);
       final controller = BootstrapController(recoveryStore, DateTime.now);
+      bootstrap = controller;
       final lock = LockController(
         LockRepository(database, const SecureLockStore(), PinHasher()),
         BiometricAdapter(),
         DeviceGuardAdapter(),
       );
+      appLock = lock;
       await lock.initialize();
       final style = StyleOwner(StyleRepository(database));
+      styleOwner = style;
       await style.load();
       final practiceRepository = PracticeRepository(database);
       final reflection = ReflectionRepository(database, practiceRepository);
@@ -117,20 +145,62 @@ class AppServices {
         voice,
       );
     } catch (_) {
+      await Future.wait([
+        artwork.close(),
+        if (bootstrap != null) bootstrap.close(),
+        if (appLock != null) appLock.close(),
+        if (styleOwner != null) styleOwner.close(),
+      ]);
+      bootstrap?.dispose();
+      appLock?.dispose();
+      styleOwner?.dispose();
       artwork.dispose();
       await database.close();
       rethrow;
     }
   }
 
-  Future<void> close() async {
-    await voice.close();
-    controller.dispose();
-    lock.dispose();
-    artwork.dispose();
-    style.dispose();
-    panic.dispose();
-    practice.dispose();
+  Future<void>? _closing;
+  bool _disposed = false;
+  bool _databaseClosed = false;
+
+  Future<void> close() {
+    final active = _closing;
+    if (active != null) return active;
+    final future = _close();
+    _closing = future;
+    return future.then(
+      (_) {
+        _closing = null;
+      },
+      onError: (Object error, StackTrace stack) {
+        _closing = null;
+        Error.throwWithStackTrace(error, stack);
+      },
+    );
+  }
+
+  Future<void> _close() async {
+    if (_databaseClosed) return;
+    if (!_disposed) {
+      await Future.wait([
+        voice.close(),
+        controller.close(),
+        lock.close(),
+        artwork.close(),
+        style.close(),
+        panic.close(),
+        practice.close(),
+      ]);
+      controller.dispose();
+      lock.dispose();
+      artwork.dispose();
+      style.dispose();
+      panic.dispose();
+      practice.dispose();
+      _disposed = true;
+    }
     await database.close();
+    _databaseClosed = true;
   }
 }

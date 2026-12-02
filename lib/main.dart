@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'core/voice/application/voice_coordinator.dart';
 import 'features/practice/application/practice_controller.dart';
 import 'features/reflection/application/reflection_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app_services.dart';
+import 'app/application_lifecycle.dart';
 import 'app/bootstrap_controller.dart';
 import 'app/hajnal_app.dart';
 import 'features/app_lock/application/lock_controller.dart';
@@ -49,8 +51,14 @@ final voiceProvider = Provider<VoiceCoordinator>(
 );
 
 class _AppScope extends ConsumerWidget {
-  const _AppScope({required this.onRetry});
+  const _AppScope({
+    required this.onRetry,
+    required this.onApplicationReset,
+    required this.trackRoute,
+  });
   final VoidCallback onRetry;
+  final VoidCallback onApplicationReset;
+  final void Function(Future<void>) trackRoute;
   @override
   Widget build(BuildContext context, WidgetRef ref) => HajnalImeInsets(
     stream: androidImeInsets(),
@@ -67,6 +75,8 @@ class _AppScope extends ConsumerWidget {
       reflection: ref.watch(reflectionProvider),
       voice: ref.watch(voiceProvider),
       onRetry: onRetry,
+      onApplicationReset: onApplicationReset,
+      trackRoute: trackRoute,
     ),
   );
 }
@@ -86,26 +96,39 @@ class _Root extends StatefulWidget {
 
 class _RootState extends State<_Root> {
   AppServices? services;
+  final lifecycle = ApplicationLifecycle();
   Object? error;
   bool opening = false;
+  bool resetRequested = false;
+  late final coordinator = AppServices.resetCoordinator(quiesce: _quiesce);
+
   @override
   void initState() {
     super.initState();
     open();
   }
 
+  Future<void> _quiesce() async {
+    if (!resetRequested && mounted) setState(() => resetRequested = true);
+    if (mounted) await WidgetsBinding.instance.endOfFrame;
+    await lifecycle.close();
+  }
+
   Future<void> open() async {
     if (opening) return;
     opening = true;
-    if (error != null && mounted) setState(() => error = null);
+    if (mounted) setState(() => error = null);
     try {
-      final result = await AppServices.open();
+      final result = resetRequested
+          ? await coordinator.start()
+          : await coordinator.resumeOrOpen();
       if (!mounted) {
         await result.close();
         return;
       }
       setState(() {
         services = result;
+        resetRequested = false;
         error = null;
       });
     } catch (e) {
@@ -115,15 +138,27 @@ class _RootState extends State<_Root> {
     }
   }
 
+  void reset() {
+    if (opening || resetRequested) return;
+    setState(() {
+      lifecycle.closeServices = services?.close;
+      services = null;
+      resetRequested = true;
+      error = null;
+    });
+    unawaited(open());
+  }
+
   void retry() {
-    final old = services;
+    if (opening) return;
+    lifecycle.closeServices = services?.close;
     setState(() {
       services = null;
       error = null;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        await old?.close();
+        await lifecycle.close();
         if (mounted) await open();
       } catch (e) {
         if (mounted) setState(() => error = e);
@@ -133,7 +168,7 @@ class _RootState extends State<_Root> {
 
   @override
   void dispose() {
-    services?.close();
+    unawaited(services?.close());
     super.dispose();
   }
 
@@ -154,18 +189,35 @@ class _RootState extends State<_Root> {
           reflectionProvider.overrideWithValue(current.reflection),
           voiceProvider.overrideWithValue(current.voice),
         ],
-        child: _AppScope(onRetry: retry),
+        child: _AppScope(
+          onRetry: retry,
+          onApplicationReset: reset,
+          trackRoute: lifecycle.trackRoute,
+        ),
       );
     }
     return MaterialApp(
       home: Scaffold(
         body: Center(
           child: error == null
-              ? const CircularProgressIndicator()
+              ? resetRequested
+                    ? const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(),
+                          SizedBox(height: 16),
+                          Text('Törlés folyamatban…'),
+                        ],
+                      )
+                    : const CircularProgressIndicator()
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('Az adatok nem tölthetők be.'),
+                    Text(
+                      resetRequested
+                          ? 'A törlés nem sikerült. Próbáld újra.'
+                          : 'Az adatok nem tölthetők be.',
+                    ),
                     TextButton(
                       onPressed: open,
                       child: const Text('Újrapróbálás'),

@@ -203,4 +203,58 @@ void main() {
     await earlier;
     expect(await (await service.resolve(role)).file!.readAsBytes(), [1]);
   });
+
+  test(
+    'close waits for pre-write validation and rejects new operations',
+    () async {
+      final validationStarted = Completer<void>();
+      final validationResume = Completer<bool>();
+      service.dispose();
+      service = ArtworkService(store, private, (_) {
+        validationStarted.complete();
+        return validationResume.future;
+      });
+      var notifications = 0;
+      service.addListener(() => notifications++);
+      final install = service.install(role, first);
+      await validationStarted.future;
+      var closed = false;
+      final closing = service.close().then((_) => closed = true);
+      await Future<void>.delayed(Duration.zero);
+      expect(closed, isFalse);
+      await expectLater(service.cleanup(), throwsStateError);
+      await expectLater(service.resolve(role), throwsStateError);
+      await expectLater(service.install(role, second), throwsStateError);
+      await expectLater(service.clear(role), throwsStateError);
+      await expectLater(service.release(first), throwsStateError);
+      expect(() => service.retain(first), throwsStateError);
+      validationResume.complete(true);
+      await install;
+      await closing;
+      expect(closed, isTrue);
+      expect(notifications, 0);
+      expect(await store.find(role), isNotNull);
+    },
+  );
+
+  test('close waits for an in-flight image resolution', () async {
+    await service.install(role, first);
+    service.dispose();
+    final validationStarted = Completer<void>();
+    final validationResume = Completer<bool>();
+    service = ArtworkService(store, private, (_) {
+      validationStarted.complete();
+      return validationResume.future;
+    });
+    final resolution = service.resolve(role);
+    await validationStarted.future;
+    var closed = false;
+    final closing = service.close().then((_) => closed = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(closed, isFalse);
+    validationResume.complete(true);
+    expect((await resolution).file, isNotNull);
+    await closing;
+    expect(closed, isTrue);
+  });
 }

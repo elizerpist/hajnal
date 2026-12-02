@@ -40,9 +40,13 @@ class MutationCalls extends RecursiveAstVisitor<void> {
         }
       }
     }
+    // These are domain/port operations, not File.create.
     if (!(source == 'lib/features/app_lock/data/lock_repository.dart' &&
-        node.methodName.name == 'create' &&
-        node.target?.toSource() == '_hasher')) {
+            node.methodName.name == 'create' &&
+            node.target?.toSource() == '_hasher') &&
+        !(source == 'lib/core/reset/application/reset_coordinator.dart' &&
+            node.methodName.name == 'create' &&
+            node.target?.toSource() == 'marker')) {
       calls.add(node.methodName.name);
     }
     if (node.methodName.name == 'update' &&
@@ -168,6 +172,8 @@ bool allowed(String source, String target) {
   if (target == 'dart:io' &&
       !const {
         'lib/app/app_services.dart',
+        // Sole private-data deletion adapter, retained while full reset exists.
+        'lib/core/reset/data/reset_data.dart',
         'lib/core/artwork/artwork_source.dart',
         'lib/core/artwork/artwork_service.dart',
         'lib/core/artwork/artwork_view.dart',
@@ -511,6 +517,7 @@ void main() {
         }
       }
       if (file.path != fileOwner &&
+          file.path != 'lib/core/reset/data/reset_data.dart' &&
           file.path != 'lib/features/app_lock/data/secure_lock_store.dart' &&
           file.path != 'lib/core/voice/data/voice_platform.dart' &&
           !dbWriters.contains(file.path)) {
@@ -524,6 +531,7 @@ void main() {
         );
       }
       if (file.path != fileOwner &&
+          file.path != 'lib/core/reset/data/reset_data.dart' &&
           file.path != 'lib/core/voice/data/voice_platform.dart') {
         expect(
           visitor.calls.where(fileMutations.contains),

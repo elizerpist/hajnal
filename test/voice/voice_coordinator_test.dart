@@ -169,6 +169,80 @@ class FakePlatform implements VoicePlatform {
   Future<void> dispose() => Future.value();
 }
 
+class SlowRecoveryStore extends FakeStore {
+  final entered = Completer<void>();
+  final gate = Completer<void>();
+
+  @override
+  Future<List<VoiceMemo>> pending() async {
+    if (!entered.isCompleted) {
+      entered.complete();
+      await gate.future;
+    }
+    return super.pending();
+  }
+}
+
+class SlowRemovalStore extends FakeStore {
+  bool fail = false;
+  final entered = Completer<void>();
+  final gate = Completer<void>();
+
+  @override
+  Future<bool> removeMemo(String id, int reflectionId) async {
+    entered.complete();
+    await gate.future;
+    if (fail) throw StateError('failed removal');
+    return super.removeMemo(id, reflectionId);
+  }
+}
+
+class SlowPermissionPlatform extends FakePlatform {
+  final entered = Completer<void>();
+  final gate = Completer<void>();
+  bool disposed = false;
+
+  @override
+  Future<bool> requestPermission() async {
+    entered.complete();
+    await gate.future;
+    return true;
+  }
+
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+  }
+}
+
+class FailsFirstRecordingStopPlatform extends FakePlatform {
+  int attempts = 0;
+  @override
+  Future<VoiceStopResult> stopRecording() async {
+    if (++attempts == 1) throw TimeoutException('native start pending');
+    return super.stopRecording();
+  }
+}
+
+class FailsFirstDisposePlatform extends FakePlatform {
+  int playbackStops = 0;
+  int disposals = 0;
+  @override
+  Future<void> stopPlayback() async => playbackStops++;
+  @override
+  Future<void> dispose() async {
+    if (++disposals == 1) throw StateError('dispose failed');
+  }
+}
+
+class FailsFirstStopPlatform extends FakePlatform {
+  int attempts = 0;
+  @override
+  Future<void> stopPlayback() async {
+    if (++attempts == 1) throw StateError('audio stop failed');
+  }
+}
+
 class SlowPlaybackPlatform extends FakePlatform {
   final gate = Completer<void>();
   @override
@@ -190,7 +264,161 @@ class SlowStartPlatform extends FakePlatform {
   }
 }
 
+class FailsFirstSlowStartPlatform extends SlowStartPlatform {
+  int attempts = 0;
+  @override
+  Future<VoiceStopResult> stopRecording() async {
+    if (++attempts == 1) throw TimeoutException('native start pending');
+    return super.stopRecording();
+  }
+}
+
 void main() {
+  test('failed native stop keeps unconfirmed memo for retry', () async {
+    final store = FakeStore();
+    final platform = FailsFirstSlowStartPlatform();
+    final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
+    final start = audio.start(1);
+    await platform.entered.future;
+    await expectLater(audio.close(), throwsA(isA<TimeoutException>()));
+    expect(store.pendingItems, contains('a' * 32));
+    expect(platform.stage, contains('a' * 32));
+    platform.gate.complete();
+    await start;
+    await audio.close();
+    expect(store.pendingItems, isEmpty);
+    expect(platform.stage, isEmpty);
+  });
+
+  test('failed recording stop reaches close and retry stops it', () async {
+    final store = FakeStore();
+    final platform = FailsFirstRecordingStopPlatform();
+    final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
+    await audio.start(1);
+    await expectLater(audio.close(), throwsA(isA<TimeoutException>()));
+    expect(platform.active, 'a' * 32);
+    await audio.close();
+    expect(platform.active, isNull);
+    expect(platform.attempts, 2);
+    expect(store.ready, isEmpty);
+  });
+
+  test('retry skips an already completed interruption', () async {
+    final platform = FailsFirstDisposePlatform();
+    final audio = VoiceCoordinator(FakeStore(), platform);
+    await expectLater(audio.close(), throwsStateError);
+    await audio.close();
+    expect(platform.playbackStops, 1);
+    expect(platform.disposals, 2);
+  });
+
+  test('failed close can be retried', () async {
+    final platform = FailsFirstStopPlatform();
+    final audio = VoiceCoordinator(FakeStore(), platform);
+    await expectLater(audio.close(), throwsStateError);
+    await audio.close();
+    expect(platform.attempts, 2);
+    await audio.start(1);
+    expect(platform.starts, 0);
+  });
+
+  test('close waits for native start acknowledgement', () async {
+    final store = FakeStore();
+    final platform = SlowStartPlatform();
+    final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
+    final starting = audio.start(1);
+    await platform.entered.future;
+    var closed = false;
+    final closing = audio.close().then((_) => closed = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(closed, isFalse);
+    platform.gate.complete();
+    await Future.wait([starting, closing]);
+    expect(closed, isTrue);
+    expect(store.pendingItems, isEmpty);
+    expect(store.ready, isEmpty);
+    expect(platform.stage, isEmpty);
+  });
+
+  test('close waits for in-flight recovery', () async {
+    final store = SlowRecoveryStore();
+    final audio = VoiceCoordinator(store, FakePlatform());
+    final recovery = audio.recover();
+    await store.entered.future;
+    var closed = false;
+    final closing = audio.close().then((_) => closed = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(closed, isFalse);
+    store.gate.complete();
+    await Future.wait([recovery, closing]);
+    expect(closed, isTrue);
+  });
+
+  test('close waits for playback and rejects a new playback', () async {
+    final platform = SlowPlaybackPlatform();
+    final audio = VoiceCoordinator(FakeStore(), platform);
+    final playing = audio.play('a' * 32);
+    await Future<void>.delayed(Duration.zero);
+    var closed = false;
+    final closing = audio.close().then((_) => closed = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(closed, isFalse);
+    await audio.play('b' * 32);
+    platform.gate.complete();
+    await Future.wait([playing, closing]);
+    expect(platform.plays, 1);
+    expect(closed, isTrue);
+  });
+
+  test('close waits for blocked permission and forbids new starts', () async {
+    final store = FakeStore();
+    final platform = SlowPermissionPlatform();
+    final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
+    final start = audio.start(1);
+    await platform.entered.future;
+    var closed = false;
+    final closing = audio.close().then((_) => closed = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(closed, isFalse);
+    expect(platform.disposed, isFalse);
+    await audio.start(2);
+    platform.gate.complete();
+    await Future.wait([start, closing]);
+    expect(platform.starts, 0);
+    expect(store.pendingItems, isEmpty);
+    expect(closed, isTrue);
+  });
+
+  test('close disposes after a pending deletion fails', () async {
+    final store = SlowRemovalStore()..fail = true;
+    final platform = SlowPermissionPlatform();
+    final audio = VoiceCoordinator(store, platform);
+    final removal = audio.removeMemo('a' * 32, 1);
+    final expectedError = expectLater(removal, throwsStateError);
+    await store.entered.future;
+    final closing = audio.close();
+    store.gate.complete();
+    await expectedError;
+    await closing;
+    expect(platform.disposed, isTrue);
+  });
+
+  test('close waits for deletion and rejects another deletion', () async {
+    final store = SlowRemovalStore();
+    final platform = FakePlatform();
+    final audio = VoiceCoordinator(store, platform);
+    final removal = audio.removeMemo('a' * 32, 1);
+    await store.entered.future;
+    var closed = false;
+    final closing = audio.close().then((_) => closed = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(closed, isFalse);
+    expect(await audio.removeMemo('b' * 32, 1), isFalse);
+    store.gate.complete();
+    await Future.wait([removal, closing]);
+    expect(closed, isTrue);
+  });
+
   test(
     'interrupt during startup does not wait for start confirmation',
     () async {

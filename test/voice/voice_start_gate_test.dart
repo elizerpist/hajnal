@@ -1,8 +1,35 @@
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/core/voice/application/voice_start_gate.dart';
 
 void main() {
+  test('stuck native start times out and can be awaited again', () async {
+    final gate = VoiceStartGate();
+    final start = Completer<void>();
+    gate.track(start.future);
+    await expectLater(
+      gate.settled(timeout: Duration.zero),
+      throwsA(isA<TimeoutException>()),
+    );
+    start.complete();
+    await gate.settled(timeout: const Duration(seconds: 1));
+  });
+
+  test('cancelled gate waits for late native start before stopping', () async {
+    final gate = VoiceStartGate();
+    final start = Completer<void>();
+    var stopped = false;
+    gate.track(start.future);
+    gate.cancel();
+    final stop = gate.settled().then((_) => stopped = true);
+    await Future<void>.delayed(Duration.zero);
+    expect(stopped, isFalse);
+    start.complete();
+    await stop;
+    expect(stopped, isTrue);
+  });
+
   test(
     'native error before start acknowledgement rejects the attempt',
     () async {

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../lifecycle/operation_tracker.dart';
 
 import '../domain/style_definitions.dart';
 import 'save_style.dart';
@@ -7,18 +9,28 @@ import 'style_store.dart';
 class StyleOwner extends ChangeNotifier {
   StyleOwner(this._store);
   final StyleStore _store;
+  final _operations = OperationTracker();
   StyleSnapshot _current = StyleSnapshot(StyleDefinitions.defaults(), 0);
   StyleSnapshot get current => _current;
 
-  Future<void> load() async {
+  Future<void> load() => _operations.run(() async {
     _current = await _store.load();
-    notifyListeners();
-  }
+    if (!_operations.closed) notifyListeners();
+  });
 
-  Future<void> save(StyleDefinitions draft, int revision) async {
-    final result = await SaveStyle(_store)(draft, revision);
-    _current = result;
-    notifyListeners();
+  Future<void> save(StyleDefinitions draft, int revision) =>
+      _operations.run(() async {
+        final result = await SaveStyle(_store)(draft, revision);
+        _current = result;
+        if (!_operations.closed) notifyListeners();
+      });
+
+  Future<void> close() => _operations.close();
+
+  @override
+  void dispose() {
+    unawaited(close());
+    super.dispose();
   }
 }
 
@@ -28,6 +40,19 @@ class StyleEditorController extends ChangeNotifier {
       revision = _owner.current.revision,
       _original = _owner.current.definitions.encode();
   final StyleOwner _owner;
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   final int revision;
   final String _original;
   StyleDefinitions _draft;

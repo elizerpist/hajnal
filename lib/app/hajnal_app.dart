@@ -36,6 +36,8 @@ class HajnalApp extends StatefulWidget {
     required this.picker,
     this.artwork,
     this.onRetry,
+    this.onApplicationReset,
+    this.trackRoute,
     this.lock,
     this.onboardingStore,
     this.style,
@@ -49,6 +51,8 @@ class HajnalApp extends StatefulWidget {
   final DatePicker picker;
   final ArtworkSource? artwork;
   final VoidCallback? onRetry;
+  final VoidCallback? onApplicationReset;
+  final void Function(Future<void>)? trackRoute;
   final LockController? lock;
   final OnboardingStore? onboardingStore;
   final StyleOwner? style;
@@ -154,6 +158,8 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       picker: widget.picker,
       artwork: widget.artwork,
       onRetry: widget.onRetry,
+      onApplicationReset: widget.onApplicationReset,
+      trackRoute: widget.trackRoute,
       lock: widget.lock,
       onboardingStore: widget.onboardingStore,
       style: widget.style,
@@ -172,6 +178,8 @@ class _Bootstrap extends StatefulWidget {
     required this.picker,
     this.artwork,
     this.onRetry,
+    this.onApplicationReset,
+    this.trackRoute,
     this.lock,
     this.onboardingStore,
     this.style,
@@ -185,6 +193,8 @@ class _Bootstrap extends StatefulWidget {
   final DatePicker picker;
   final ArtworkSource? artwork;
   final VoidCallback? onRetry;
+  final VoidCallback? onApplicationReset;
+  final void Function(Future<void>)? trackRoute;
   final LockController? lock;
   final OnboardingStore? onboardingStore;
   final StyleOwner? style;
@@ -210,7 +220,7 @@ class _BootstrapState extends State<_Bootstrap> {
     final opening = id == null
         ? controller.open(periodId!, DateTime.now())
         : controller.openById(id);
-    Navigator.of(context)
+    final route = Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
             builder: (_) => ReflectionPage(controller: controller),
@@ -218,10 +228,11 @@ class _BootstrapState extends State<_Bootstrap> {
         )
         .whenComplete(() async {
           await opening;
-          await controller.idle;
+          await controller.close();
           controller.dispose();
           _reflectionOpen = false;
         });
+    widget.trackRoute?.call(route);
   }
 
   bool _first = true;
@@ -235,15 +246,16 @@ class _BootstrapState extends State<_Bootstrap> {
       DateTime.now,
       dayChanges: widget.controller.tracker.calendarDay,
     );
-    Navigator.of(context)
+    final route = Navigator.of(context)
         .push(
           MaterialPageRoute<void>(builder: (_) => Onboarding(controller: flow)),
         )
         .whenComplete(() async {
-          await flow.idle;
+          await flow.close();
           flow.dispose();
           _onboardingOpen = false;
         });
+    widget.trackRoute?.call(route);
   }
 
   void _openLockSettings() {
@@ -334,6 +346,7 @@ class _BootstrapState extends State<_Bootstrap> {
         onOnboarding: _openOnboarding,
         onLockSettings: widget.lock == null ? null : _openLockSettings,
         onStyle: widget.style == null ? null : _openStyle,
+        onApplicationReset: widget.onApplicationReset,
         artwork: widget.artwork,
         onPanic: widget.panic == null ? null : _openPanic,
         onHistory: widget.history == null ? null : _openHistory,

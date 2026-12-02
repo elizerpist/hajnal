@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../core/lifecycle/operation_tracker.dart';
 import '../../recovery/domain/calendar.dart';
 import 'finish_onboarding.dart';
 import 'onboarding_draft.dart';
@@ -22,12 +23,17 @@ class OnboardingController extends ChangeNotifier {
   int get page => _page;
   bool _disposed = false;
   Future<void> _pending = Future.value();
+  final _operations = OperationTracker();
   Future<void> get idle => _pending;
+  Future<void> close() async {
+    await _operations.close();
+    await _pending;
+  }
 
   int get cleanDayCount => cleanDays(_draft!.date, _now());
   DateTime get today => _now();
 
-  Future<void> load() async {
+  Future<void> load() => _operations.run(() async {
     try {
       _draft = await _store.load(_now());
       _error = null;
@@ -36,14 +42,14 @@ class OnboardingController extends ChangeNotifier {
       _error = e;
     }
     _notify();
-  }
+  });
 
   void _notify() {
     if (!_disposed) notifyListeners();
   }
 
   void _change(OnboardingDraft value) {
-    if (_saving || _disposed) return;
+    if (_saving || _disposed || _operations.closed) return;
     _draft = value;
     _error = null;
     _notify();
@@ -114,37 +120,41 @@ class OnboardingController extends ChangeNotifier {
   }
 
   Future<bool> flushDraft() async {
-    if (_saving || _draft == null) return false;
-    _saving = true;
-    _notify();
-    try {
-      await _flush();
-      return true;
-    } catch (e) {
-      _error = e;
-      return false;
-    } finally {
-      _saving = false;
+    if (_saving || _draft == null || _operations.closed) return false;
+    return _operations.run(() async {
+      _saving = true;
       _notify();
-    }
+      try {
+        await _flush();
+        return true;
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _saving = false;
+        _notify();
+      }
+    });
   }
 
   Future<bool> finish() async {
-    if (_saving || _draft == null) return false;
-    _saving = true;
-    _notify();
-    try {
-      await _flush();
-      await FinishOnboarding(_store)(_draft!, _now());
-      _error = null;
-      return true;
-    } catch (e) {
-      _error = e;
-      return false;
-    } finally {
-      _saving = false;
+    if (_saving || _draft == null || _operations.closed) return false;
+    return _operations.run(() async {
+      _saving = true;
       _notify();
-    }
+      try {
+        await _flush();
+        await FinishOnboarding(_store)(_draft!, _now());
+        _error = null;
+        return true;
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _saving = false;
+        _notify();
+      }
+    });
   }
 
   @override

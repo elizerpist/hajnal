@@ -13,6 +13,14 @@ class SecureLockStore implements SecretStore {
     ),
   );
 
+  Future<void> clearHajnalPins() async {
+    final keys = await _storage.readAll();
+    final pinKey = RegExp(r'^lock-[a-f0-9]{32}$');
+    for (final key in keys.keys.where(pinKey.hasMatch).toList()) {
+      await _storage.delete(key: key);
+    }
+  }
+
   @override
   Future<String?> read(String key) => _storage.read(key: key);
   @override

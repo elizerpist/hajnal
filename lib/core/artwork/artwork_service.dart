@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
+import '../lifecycle/operation_tracker.dart';
 import 'artwork_catalog.dart';
 import 'artwork_source.dart';
 import 'artwork_store.dart';
@@ -19,6 +21,19 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
   int _latestAccepted = 0;
   Future<void> _pending = Future.value();
   final Map<String, int> _retained = {};
+  final _operations = OperationTracker();
+
+  Future<void> close() => _operations.close();
+
+  @override
+  void dispose() {
+    unawaited(_operations.close());
+    super.dispose();
+  }
+
+  void _notify() {
+    if (!_operations.closed) notifyListeners();
+  }
 
   Future<void> _enqueue(Future<void> Function() operation) {
     final result = _pending.then((_) => operation());
@@ -28,11 +43,12 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
 
   @override
   void retain(File file) {
+    if (_operations.closed) throw StateError('Artwork service is closed');
     _retained.update(file.path, (count) => count + 1, ifAbsent: () => 1);
   }
 
   @override
-  Future<void> release(File file) {
+  Future<void> release(File file) => _operations.run(() {
     final count = _retained[file.path];
     if (count == null) return Future.value();
     if (count > 1) {
@@ -40,8 +56,8 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
     } else {
       _retained.remove(file.path);
     }
-    return cleanup();
-  }
+    return _enqueue(_cleanup);
+  });
 
   static const maxBytes = 8 * 1024 * 1024;
 
@@ -76,7 +92,7 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
     if (role != dashboardArtwork.role) throw ArgumentError.value(role, 'role');
   }
 
-  Future<void> cleanup() => _enqueue(_cleanup);
+  Future<void> cleanup() => _operations.run(() => _enqueue(_cleanup));
 
   Future<void> _cleanup() async {
     await directory.create(recursive: true);
@@ -94,7 +110,7 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
   }
 
   @override
-  Future<ArtworkDescriptor> resolve(String role) async {
+  Future<ArtworkDescriptor> resolve(String role) => _operations.run(() async {
     _checkRole(role);
     await directory.create(recursive: true);
     final row = await _store.find(role);
@@ -116,9 +132,9 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
     } on FileSystemException {
       return ArtworkDescriptor(revision: dashboardArtwork.revision);
     }
-  }
+  });
 
-  Future<void> install(String role, File source) async {
+  Future<void> install(String role, File source) => _operations.run(() async {
     _checkRole(role);
     final generation = ++_sequence;
     if (await source.length() > maxBytes) {
@@ -150,7 +166,7 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
           if (target != null) {
             final referenced = (await _store.filenames()).contains(filename);
             if (referenced) {
-              notifyListeners();
+              _notify();
             } else if (await target.exists()) {
               await target.delete();
             }
@@ -161,18 +177,18 @@ class ArtworkService extends ChangeNotifier implements ArtworkSource {
         }
         rethrow;
       }
-      notifyListeners();
+      _notify();
       await _cleanup();
     });
-  }
+  });
 
-  Future<void> clear(String role) {
+  Future<void> clear(String role) => _operations.run(() {
     _checkRole(role);
     _latestAccepted = ++_sequence;
     return _enqueue(() async {
       await _store.delete(role);
-      notifyListeners();
+      _notify();
       await _cleanup();
     });
-  }
+  });
 }

@@ -6,6 +6,12 @@ class VoiceStartGate {
   final _result = Completer<VoiceStartResult>();
   bool _acknowledged = false, _recording = false;
   bool timedOut = false;
+  Future<void>? _nativeStart;
+
+  void track(Future<void> start) => _nativeStart = start;
+  Future<void> settled({Duration timeout = const Duration(seconds: 15)}) async {
+    await _nativeStart?.timeout(timeout);
+  }
 
   void acknowledge() {
     _acknowledged = true;

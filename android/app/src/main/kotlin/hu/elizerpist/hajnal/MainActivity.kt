@@ -8,6 +8,9 @@ import android.media.MediaFormat
 import java.io.File
 import java.nio.ByteBuffer
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.view.ViewCompat
@@ -18,6 +21,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.EventChannel
 import java.util.Calendar
+import java.io.FileOutputStream
 
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
@@ -25,6 +29,37 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/reset_marker")
+            .setMethodCallHandler { call, result ->
+                try {
+                    val directory = noBackupFilesDir
+                    val marker = File(directory, "application_reset_pending")
+                    when (call.method) {
+                        "exists" -> {
+                            val exists = try { Os.stat(marker.path); true } catch (error: ErrnoException) {
+                                if (error.errno != OsConstants.ENOENT) throw error
+                                false
+                            }
+                            result.success(exists)
+                        }
+                        "create" -> {
+                            FileOutputStream(marker, true).use { it.fd.sync() }
+                            syncResetDirectory(directory)
+                            result.success(null)
+                        }
+                        "clear" -> {
+                            try { Os.unlink(marker.path) } catch (error: ErrnoException) {
+                                if (error.errno != OsConstants.ENOENT) throw error
+                            }
+                            syncResetDirectory(directory)
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (error: Exception) {
+                    result.error("reset_marker", error.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/voice_diagnostics")
             .setMethodCallHandler { call, result ->
                 if (call.method == "hasSamples") {
@@ -125,6 +160,11 @@ class MainActivity : FlutterFragmentActivity() {
         pending = null
         picker = null
         result.success(value)
+    }
+
+    private fun syncResetDirectory(directory: File) {
+        val fd = Os.open(directory.path, OsConstants.O_RDONLY or OsConstants.O_DIRECTORY, 0)
+        try { Os.fsync(fd) } finally { Os.close(fd) }
     }
 
     override fun onDestroy() {

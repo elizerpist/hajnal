@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
+import '../../../core/lifecycle/operation_tracker.dart';
 import '../domain/survival_session.dart';
 import 'panic_store.dart';
 
 class SurvivalController extends ChangeNotifier {
-  SurvivalController(this._store, this._now) {
+  SurvivalController(this._store, this._now, {this.onClosed}) {
     _saver = DraftSaver<SurvivalSession>(
       _store.saveSession,
       onError: (error) {
@@ -19,6 +20,9 @@ class SurvivalController extends ChangeNotifier {
     );
   }
   final PanicStore _store;
+  final void Function(SurvivalController)? onClosed;
+  final _operations = OperationTracker();
+  Future<void>? _closing;
   final DateTime Function() _now;
   SurvivalSession? _session;
   bool _loading = true;
@@ -41,40 +45,48 @@ class SurvivalController extends ChangeNotifier {
   bool get stillHard => _session?.reassessment == Reassessment.stillHard;
   bool get stronger => _session?.reassessment == Reassessment.stronger;
   Future<void> get idle async {
-    await _saver.flush();
+    await flush();
   }
 
-  Future<bool> flush() => _saver.flush();
+  Future<bool> flush() => _operations.closed
+      ? close().then((_) => true)
+      : _operations.run(_saver.flush);
   void _notify() {
-    if (!_disposed) notifyListeners();
+    if (!_disposed && !_operations.closed) notifyListeners();
   }
 
-  Future<void> open() async {
-    _loading = true;
-    _error = null;
-    _notify();
-    try {
-      _session = await _store.loadSession();
-      if (_disposed) return;
-      _resumed =
-          _session != null && _session!.reassessment != Reassessment.complete;
-      _session ??= SurvivalSession(startedAt: _now());
-      if (!_resumed) {
-        _session = SurvivalSession(startedAt: _now());
-        _queue();
-      }
-      _timer ??= Timer.periodic(const Duration(seconds: 1), (_) => _notify());
-    } catch (e) {
-      _error = e;
-    }
-    _loading = false;
-    _notify();
-  }
+  Future<void> open() => _operations.closed
+      ? Future.value()
+      : _operations.run(() async {
+          _loading = true;
+          _error = null;
+          _notify();
+          try {
+            _session = await _store.loadSession();
+            if (_disposed || _operations.closed) return;
+            _resumed =
+                _session != null &&
+                _session!.reassessment != Reassessment.complete;
+            _session ??= SurvivalSession(startedAt: _now());
+            if (!_resumed) {
+              _session = SurvivalSession(startedAt: _now());
+              _queue();
+            }
+            _timer ??= Timer.periodic(
+              const Duration(seconds: 1),
+              (_) => _notify(),
+            );
+          } catch (e) {
+            _error = e;
+          }
+          _loading = false;
+          _notify();
+        });
 
   void _queue() => _saver.schedule(_session!);
 
   void update(SurvivalSession value) {
-    if (_saving) return;
+    if (_saving || _operations.closed) return;
     _session = value;
     _queue();
     _notify();
@@ -132,45 +144,59 @@ class SurvivalController extends ChangeNotifier {
   void setNote(String value, {String? document}) =>
       update(_session!.copyWith(note: value, noteDocument: document));
   void retrySave() {
+    if (_operations.closed) return;
     _error = null;
-    unawaited(_saver.flush());
+    unawaited(flush());
     _notify();
   }
 
   Future<bool> saveNote() async {
-    if (_saving || _session!.note.trim().isEmpty) {
+    if (_operations.closed || _saving || _session!.note.trim().isEmpty) {
       return false;
     }
-    _saving = true;
-    _error = null;
-    _notify();
-    try {
-      if (!await _saver.flush()) return false;
-      final current = _session!;
-      final id = await _store.saveNote(
-        current.note,
-        _now(),
-        document: current.noteDocument,
-        existingId: current.savedNoteId,
-        session: current,
-      );
-      _session = current.copyWith(savedNoteId: id);
-      return true;
-    } catch (e) {
-      _error = e;
-      return false;
-    } finally {
-      _saving = false;
+    return _operations.run(() async {
+      _saving = true;
+      _error = null;
       _notify();
-    }
+      try {
+        if (!await _saver.flush()) return false;
+        final current = _session!;
+        final id = await _store.saveNote(
+          current.note,
+          _now(),
+          document: current.noteDocument,
+          existingId: current.savedNoteId,
+          session: current,
+        );
+        _session = current.copyWith(savedNoteId: id);
+        return true;
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _saving = false;
+        _notify();
+      }
+    });
+  }
+
+  Future<void> close() {
+    if (_closing != null) return _closing!;
+    final pending = _operations.close();
+    _timer?.cancel();
+    _saver.dispose();
+    return _closing = () async {
+      await pending;
+      await _saver.flush();
+      _saver.dispose();
+      onClosed?.call(this);
+    }();
   }
 
   @override
   void dispose() {
     _disposed = true;
-    _timer?.cancel();
-    unawaited(_saver.flush());
-    _saver.dispose();
+    unawaited(close());
     super.dispose();
   }
 }
