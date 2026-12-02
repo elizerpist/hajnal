@@ -125,6 +125,30 @@ class DailyReflections extends Table {
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
 }
 
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
+)
+class VoiceMemos extends Table {
+  TextColumn get memoId => text()();
+  IntColumn get reflectionId => integer().references(
+    DailyReflections,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
+  IntColumn get durationMs => integer().withDefault(const Constant(0))();
+  IntColumn get byteLength => integer().withDefault(const Constant(0))();
+  TextColumn get state => text().withDefault(const Constant('pending'))();
+  @override
+  Set<Column> get primaryKey => {memoId};
+}
+
+class VoiceCleanup extends Table {
+  TextColumn get memoId => text()();
+  @override
+  Set<Column> get primaryKey => {memoId};
+}
+
 @DriftDatabase(
   tables: [
     RecoveryPeriods,
@@ -138,13 +162,20 @@ class DailyReflections extends Table {
     SurvivalNotes,
     PracticeCards,
     DailyReflections,
+    VoiceMemos,
+    VoiceCleanup,
   ],
 )
 class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
+
+  Future<void> _voiceTrigger() => customStatement(
+    'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
+    'BEGIN INSERT OR IGNORE INTO voice_cleanup(memo_id) VALUES (OLD.memo_id); END',
+  );
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -153,6 +184,7 @@ class HajnalDatabase extends _$HajnalDatabase {
       await customStatement(
         'INSERT INTO lock_settings (id, mode) VALUES (1, 0)',
       );
+      await _voiceTrigger();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -194,6 +226,14 @@ class HajnalDatabase extends _$HajnalDatabase {
       if (from >= 8 && from < 9) {
         await m.addColumn(dailyReflections, dailyReflections.bodyDocument);
         await m.addColumn(dailyReflections, dailyReflections.noteDocument);
+      }
+      if (from < 10) {
+        await m.createTable(voiceCleanup);
+        await m.createTable(voiceMemos);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
+        );
+        await _voiceTrigger();
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

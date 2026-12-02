@@ -33,6 +33,8 @@ class MutationCalls extends RecursiveAstVisitor<void> {
           'survivalNotes',
           'practiceCards',
           'dailyReflections',
+          'voiceMemos',
+          'voiceCleanup',
         ]) {
           if (expression.endsWith('.$table')) dbTables.add(table);
         }
@@ -79,6 +81,11 @@ List<Dependency> dependencies(String source, String from) {
 }
 
 bool allowed(String source, String target) {
+  if (target.startsWith('package:record/') ||
+      target.startsWith('package:just_audio/') ||
+      target.startsWith('package:audio_session/')) {
+    return source == 'lib/core/voice/data/voice_platform.dart';
+  }
   if (target.startsWith('package:flutter_quill/')) {
     return source == 'lib/core/editor/presentation/hajnal_editor.dart' ||
         source == 'lib/app/hajnal_app.dart';
@@ -154,7 +161,8 @@ bool allowed(String source, String target) {
       source != 'lib/features/sponsor/data/sponsor_repository.dart' &&
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
-      source != 'lib/core/database/hajnal_database.dart') {
+      source != 'lib/core/database/hajnal_database.dart' &&
+      source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
   }
   if (target == 'dart:io' &&
@@ -164,6 +172,7 @@ bool allowed(String source, String target) {
         'lib/core/artwork/artwork_service.dart',
         'lib/core/artwork/artwork_view.dart',
         'lib/core/platform/ime_insets.dart',
+        'lib/core/voice/data/voice_platform.dart',
       }.contains(source)) {
     return false;
   }
@@ -227,7 +236,8 @@ bool allowed(String source, String target) {
       source != 'lib/features/reflection/data/reflection_repository.dart' &&
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
-      source != 'lib/core/database/hajnal_database.dart') {
+      source != 'lib/core/database/hajnal_database.dart' &&
+      source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
   }
   return true;
@@ -331,6 +341,14 @@ void main() {
         allowed(view, 'lib/core/artwork/drift_artwork_store.dart'),
         isFalse,
       );
+      expect(allowed(view, 'package:record/record.dart'), isFalse);
+      expect(
+        allowed(
+          'lib/core/voice/data/voice_platform.dart',
+          'package:record/record.dart',
+        ),
+        isTrue,
+      );
       expect(allowed(view, 'package:unexpected/client.dart'), isFalse);
       expect(allowed(view, 'package:url_launcher/url_launcher.dart'), isFalse);
       expect(
@@ -429,6 +447,7 @@ void main() {
   test('storage mutations are owned by the designated adapters', () {
     const dbWriters = {
       'lib/features/recovery/data/recovery_repository.dart',
+      'lib/core/voice/data/voice_repository.dart',
       'lib/features/panic/data/panic_repository.dart',
       'lib/features/practice/data/practice_repository.dart',
       'lib/features/reflection/data/reflection_repository.dart',
@@ -478,6 +497,8 @@ void main() {
         'practiceCards': 'lib/features/practice/data/practice_repository.dart',
         'dailyReflections':
             'lib/features/reflection/data/reflection_repository.dart',
+        'voiceMemos': 'lib/core/voice/data/voice_repository.dart',
+        'voiceCleanup': 'lib/core/voice/data/voice_repository.dart',
       };
       for (final table in visitor.dbTables) {
         expect(file.path, tableOwners[table], reason: 'write owner of $table');
@@ -491,6 +512,7 @@ void main() {
       }
       if (file.path != fileOwner &&
           file.path != 'lib/features/app_lock/data/secure_lock_store.dart' &&
+          file.path != 'lib/core/voice/data/voice_platform.dart' &&
           !dbWriters.contains(file.path)) {
         expect(visitor.calls, isNot(contains('delete')), reason: file.path);
       }
@@ -501,7 +523,8 @@ void main() {
           reason: file.path,
         );
       }
-      if (file.path != fileOwner) {
+      if (file.path != fileOwner &&
+          file.path != 'lib/core/voice/data/voice_platform.dart') {
         expect(
           visitor.calls.where(fileMutations.contains),
           isEmpty,

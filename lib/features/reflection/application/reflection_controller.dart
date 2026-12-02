@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
+import '../../../core/voice/application/voice_coordinator.dart';
 import 'reflection_store.dart';
 
 class ReflectionController extends ChangeNotifier {
-  ReflectionController(this._store) {
+  ReflectionController(this._store, {this.voice}) {
     _saver = DraftSaver<ReflectionEntry>(
       _store.saveDraft,
       onError: (error) {
@@ -18,6 +19,7 @@ class ReflectionController extends ChangeNotifier {
     );
   }
   final ReflectionStore _store;
+  final VoiceCoordinator? voice;
   late final DraftSaver<ReflectionEntry> _saver;
   ReflectionEntry? _entry;
   Object? _error;
@@ -40,6 +42,7 @@ class ReflectionController extends ChangeNotifier {
   Future<void> open(int periodId, DateTime date) async {
     try {
       _entry = await _store.open(periodId, date);
+      await voice?.recover();
     } catch (e) {
       _error = e;
     }
@@ -49,6 +52,7 @@ class ReflectionController extends ChangeNotifier {
   Future<void> openById(int id) async {
     try {
       _entry = await _store.openById(id);
+      await voice?.recover();
     } catch (e) {
       _error = e;
     }
@@ -68,8 +72,40 @@ class ReflectionController extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> startVoice() async {
+    if (entry != null && !saving) await voice?.start(entry!.id);
+  }
+
+  Future<void> playVoice(String id) async => voice?.play(id);
+  Future<void> recoverVoice() async => voice?.recover();
+  Future<void> stopVoice() async => voice?.stop();
+  Future<void> interruptVoice() async => voice?.interrupt();
+  Future<bool> deleteVoice(String id) async {
+    if (saving || entry == null || voice == null) return false;
+    _saving = true;
+    _error = null;
+    _notify();
+    try {
+      if (!await flush()) return false;
+      final completed = await voice!.removeMemo(id, entry!.id);
+      _entry = entry!.copyWith(completed: completed);
+      return true;
+    } catch (e) {
+      _error = e;
+      return false;
+    } finally {
+      _saving = false;
+      _notify();
+    }
+  }
+
   Future<bool> finish() async {
-    if (saving || entry == null) return false;
+    if (saving ||
+        entry == null ||
+        voice?.recording == true ||
+        voice?.busy == true) {
+      return false;
+    }
     _saving = true;
     _error = null;
     _notify();

@@ -85,7 +85,11 @@ class ReflectionRepository implements ReflectionStore {
     )..where((r) => r.id.equals(id))).getSingle(),
   );
 
-  Future<void> _write(ReflectionEntry entry, bool complete) async {
+  Future<void> _write(
+    ReflectionEntry entry,
+    bool complete, {
+    bool hasVoice = false,
+  }) async {
     final count =
         await (_db.update(_db.dailyReflections)..where(
               (r) =>
@@ -101,7 +105,8 @@ class ReflectionRepository implements ReflectionStore {
                 observation: Value(entry.observation),
                 note: Value(entry.note),
                 completed: Value(
-                  entry.completed || (complete && entry.hasContent),
+                  entry.completed ||
+                      (complete && (entry.hasContent || hasVoice)),
                 ),
               ),
             );
@@ -115,5 +120,30 @@ class ReflectionRepository implements ReflectionStore {
   @override
   Future<void> saveDraft(ReflectionEntry entry) => _write(entry, false);
   @override
-  Future<void> finish(ReflectionEntry entry) => _write(entry, true);
+  Future<void> finish(ReflectionEntry entry) => _db.transaction(() async {
+    final ready =
+        await (_db.select(_db.voiceMemos)..where(
+              (m) => m.reflectionId.equals(entry.id) & m.state.equals('ready'),
+            ))
+            .get();
+    await _write(entry, true, hasVoice: ready.isNotEmpty);
+  });
+
+  Future<bool> afterVoiceDeletion(int reflectionId) async {
+    final row = await (_db.select(
+      _db.dailyReflections,
+    )..where((r) => r.id.equals(reflectionId))).getSingle();
+    if (!row.completed || _entry(row).hasContent) return row.completed;
+    final remaining =
+        await (_db.select(_db.voiceMemos)..where(
+              (m) =>
+                  m.reflectionId.equals(reflectionId) & m.state.equals('ready'),
+            ))
+            .get();
+    if (remaining.isNotEmpty) return true;
+    await (_db.update(_db.dailyReflections)
+          ..where((r) => r.id.equals(reflectionId)))
+        .write(const DailyReflectionsCompanion(completed: Value(false)));
+    return false;
+  }
 }

@@ -172,6 +172,7 @@ void main() {
     expect(channelOwners.toSet(), {
       'lib/core/platform/date_picker.dart',
       'lib/core/platform/lock_guard.dart',
+      'lib/core/voice/data/voice_platform.dart',
     });
     final gestureOwners = files
         .where((f) => f.readAsStringSync().contains('onVerticalDragUpdate:'))
@@ -377,8 +378,18 @@ void main() {
         '../../../core/editor/domain/editor_document.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/reflection_controller.dart',
+        'voice_memos.dart',
         '../../../core/theme/reflection_visual.dart',
       },
+    };
+    const voicePresentationImports = {
+      'dart:async',
+      'package:flutter/material.dart',
+      '../../../core/theme/domain/style_roles.dart',
+      '../../../core/theme/hajnal_theme.dart',
+      '../../../core/voice/application/voice_ports.dart',
+      '../../../core/voice/application/voice_coordinator.dart',
+      '../application/reflection_controller.dart',
     };
     // Quill and IME events are confined to the shared editor adapter.
     const sharedEditorImports = {
@@ -415,6 +426,9 @@ void main() {
           expect(
             presentationImports.contains(uri) ||
                 (file.path ==
+                        'lib/features/reflection/presentation/voice_memos.dart' &&
+                    voicePresentationImports.contains(uri)) ||
+                (file.path ==
                         'lib/core/editor/presentation/hajnal_editor.dart' &&
                     sharedEditorImports.contains(uri)) ||
                 (practiceImports[file.path]?.contains(uri) ?? false) ||
@@ -448,6 +462,7 @@ void main() {
           source.contains('db.delete(') ||
           source.contains('_db.delete(')) {
         expect([
+          'lib/core/voice/data/voice_repository.dart',
           'lib/features/recovery/data/recovery_repository.dart',
           'lib/features/panic/data/panic_repository.dart',
           'lib/features/practice/data/practice_repository.dart',

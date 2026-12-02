@@ -1,0 +1,128 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_quill/flutter_quill.dart'
+    show FlutterQuillLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/core/voice/application/voice_coordinator.dart';
+import 'package:hajnal/core/voice/application/voice_ports.dart';
+import 'package:hajnal/core/voice/data/voice_platform.dart';
+import 'package:hajnal/features/reflection/application/reflection_controller.dart';
+import 'package:hajnal/features/reflection/application/reflection_store.dart';
+import 'package:hajnal/features/practice/application/practice_store.dart';
+import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
+
+import '../test/reflection/reflection_widget_test.dart' show MemoryReflection;
+import '../test/voice/voice_coordinator_test.dart' show FakeStore;
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Android voice fixture and real microphone lifecycle', (
+    tester,
+  ) async {
+    final directory = await getApplicationSupportDirectory();
+    final store = FakeStore();
+    for (final (index, seconds) in [24, 68].indexed) {
+      final id = '${index + 1}' * 32;
+      store.ready[id] = VoiceMemo(
+        id: id,
+        reflectionId: 1,
+        createdAt: DateTime.utc(2026, 1, index + 1),
+        duration: Duration(seconds: seconds),
+        byteLength: 100,
+      );
+    }
+    final audio = VoiceCoordinator(
+      store,
+      MobileVoicePlatform(Directory('${directory.path}/voice-test')),
+      newId: () => 'a' * 32,
+    );
+    final reflections = MemoryReflection();
+    reflections.entry = ReflectionEntry(
+      id: 1,
+      periodId: 1,
+      date: DateTime(2026),
+      prompt: 'keep',
+      text: 'Az én napom',
+      snapshot: const PracticeSnapshot(text: 'Megállok egy pillanatra.'),
+    );
+    final controller = ReflectionController(reflections, voice: audio);
+    await controller.open(1, reflections.entry.date);
+    controller.move(1);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('hu'),
+        supportedLocales: const [Locale('hu')],
+        localizationsDelegates: const [
+          FlutterQuillLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: ReflectionPage(controller: controller),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage(
+          'assets/artwork/reflection/daily_reflection_writing.png',
+        ),
+        tester.element(find.byType(Scaffold)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Új felvétel'));
+    await tester.pumpAndSettle();
+
+    Future<void> capture(String name) async {
+      await tester.runAsync(() async {
+        final ready = File('${directory.path}/voice-$name-ready');
+        final copied = File('${directory.path}/voice-$name-copied');
+        await ready.writeAsString('fixture', flush: true);
+        final until = DateTime.now().add(const Duration(seconds: 45));
+        while (!await copied.exists() && DateTime.now().isBefore(until)) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        if (!await copied.exists()) {
+          throw StateError('Voice screenshot not collected');
+        }
+      });
+    }
+
+    try {
+      expect(find.text('Hangmemó 1'), findsOneWidget);
+      expect(find.text('Hangmemó 2'), findsOneWidget);
+      await capture('list');
+      await tester.runAsync(() => audio.start(1));
+      await tester.pump();
+      expect(audio.error, isNull);
+      expect(audio.recording, isTrue);
+      await tester.ensureVisible(find.text('Leállítás'));
+      await tester.pump();
+      await capture('recording');
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        await audio.interrupt();
+      });
+      expect(audio.error, isNull);
+      expect(store.ready['a' * 32]?.duration, greaterThan(Duration.zero));
+      expect(store.ready['a' * 32]?.byteLength, greaterThan(0));
+      await tester.runAsync(() => audio.play('a' * 32));
+      expect(audio.error, isNull);
+      expect(audio.isPlaying, isTrue);
+      await tester.runAsync(() => audio.interrupt());
+      expect(audio.isPlaying, isFalse);
+      await capture('complete');
+    } finally {
+      await tester.pumpWidget(const SizedBox());
+      controller.dispose();
+      await tester.runAsync(audio.close);
+      await reflections.enabled.close();
+    }
+  });
+}

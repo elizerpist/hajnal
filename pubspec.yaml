@@ -37,6 +37,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   flutter_quill: 11.5.0
+  record: 6.2.0
+  just_audio: 0.10.5
+  audio_session: 0.2.4
   drift: 2.30.0
   sqlite3_flutter_libs: 0.5.41
   path_provider: ^2.1.6

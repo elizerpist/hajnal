@@ -1,3 +1,4 @@
+import '../core/voice/application/voice_coordinator.dart';
 import '../features/practice/application/practice_controller.dart';
 import '../features/reflection/application/reflection_store.dart';
 import '../features/reflection/application/reflection_controller.dart';
@@ -41,6 +42,7 @@ class HajnalApp extends StatefulWidget {
     this.history,
     this.practice,
     this.reflection,
+    this.voice,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -53,6 +55,7 @@ class HajnalApp extends StatefulWidget {
   final HistoryStore? history;
   final PracticeController? practice;
   final ReflectionStore? reflection;
+  final VoiceCoordinator? voice;
   @override
   State<HajnalApp> createState() => _HajnalAppState();
 }
@@ -62,6 +65,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.lock?.addListener(_voiceLockChanged);
     widget.controller.tracker.resume();
     final state = WidgetsBinding.instance.lifecycleState;
     if (state == AppLifecycleState.paused ||
@@ -92,6 +96,10 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
     }
   }
 
+  void _voiceLockChanged() {
+    if (widget.lock?.locked == true) unawaited(widget.voice?.interrupt());
+  }
+
   void _revealAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && widget.lock != null) {
@@ -111,6 +119,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.lock?.removeListener(_voiceLockChanged);
     widget.controller.tracker.pause();
     super.dispose();
   }
@@ -149,6 +158,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       history: widget.history,
       practice: widget.practice,
       reflection: widget.reflection,
+      voice: widget.voice,
     ),
   );
 }
@@ -166,6 +176,7 @@ class _Bootstrap extends StatefulWidget {
     this.history,
     this.practice,
     this.reflection,
+    this.voice,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -178,6 +189,7 @@ class _Bootstrap extends StatefulWidget {
   final HistoryStore? history;
   final PracticeController? practice;
   final ReflectionStore? reflection;
+  final VoiceCoordinator? voice;
   @override
   State<_Bootstrap> createState() => _BootstrapState();
 }
@@ -191,7 +203,7 @@ class _BootstrapState extends State<_Bootstrap> {
       return;
     }
     _reflectionOpen = true;
-    final controller = ReflectionController(store);
+    final controller = ReflectionController(store, voice: widget.voice);
     final opening = id == null
         ? controller.open(periodId!, DateTime.now())
         : controller.openById(id);

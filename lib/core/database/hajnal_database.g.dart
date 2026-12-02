@@ -3914,6 +3914,595 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
   }
 }
 
+class $VoiceMemosTable extends VoiceMemos
+    with TableInfo<$VoiceMemosTable, VoiceMemo> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VoiceMemosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _memoIdMeta = const VerificationMeta('memoId');
+  @override
+  late final GeneratedColumn<String> memoId = GeneratedColumn<String>(
+    'memo_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reflectionIdMeta = const VerificationMeta(
+    'reflectionId',
+  );
+  @override
+  late final GeneratedColumn<int> reflectionId = GeneratedColumn<int>(
+    'reflection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES daily_reflections (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, DateTime> createdAtUtc =
+      GeneratedColumn<DateTime>(
+        'created_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($VoiceMemosTable.$convertercreatedAtUtc);
+  static const VerificationMeta _durationMsMeta = const VerificationMeta(
+    'durationMs',
+  );
+  @override
+  late final GeneratedColumn<int> durationMs = GeneratedColumn<int>(
+    'duration_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _byteLengthMeta = const VerificationMeta(
+    'byteLength',
+  );
+  @override
+  late final GeneratedColumn<int> byteLength = GeneratedColumn<int>(
+    'byte_length',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    memoId,
+    reflectionId,
+    createdAtUtc,
+    durationMs,
+    byteLength,
+    state,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'voice_memos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VoiceMemo> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('memo_id')) {
+      context.handle(
+        _memoIdMeta,
+        memoId.isAcceptableOrUnknown(data['memo_id']!, _memoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_memoIdMeta);
+    }
+    if (data.containsKey('reflection_id')) {
+      context.handle(
+        _reflectionIdMeta,
+        reflectionId.isAcceptableOrUnknown(
+          data['reflection_id']!,
+          _reflectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reflectionIdMeta);
+    }
+    if (data.containsKey('duration_ms')) {
+      context.handle(
+        _durationMsMeta,
+        durationMs.isAcceptableOrUnknown(data['duration_ms']!, _durationMsMeta),
+      );
+    }
+    if (data.containsKey('byte_length')) {
+      context.handle(
+        _byteLengthMeta,
+        byteLength.isAcceptableOrUnknown(data['byte_length']!, _byteLengthMeta),
+      );
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {memoId};
+  @override
+  VoiceMemo map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VoiceMemo(
+      memoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}memo_id'],
+      )!,
+      reflectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reflection_id'],
+      )!,
+      createdAtUtc: $VoiceMemosTable.$convertercreatedAtUtc.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime,
+          data['${effectivePrefix}created_at_utc'],
+        )!,
+      ),
+      durationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_ms'],
+      )!,
+      byteLength: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}byte_length'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+    );
+  }
+
+  @override
+  $VoiceMemosTable createAlias(String alias) {
+    return $VoiceMemosTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, DateTime> $convertercreatedAtUtc =
+      const UtcInstant();
+}
+
+class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
+  final String memoId;
+  final int reflectionId;
+  final DateTime createdAtUtc;
+  final int durationMs;
+  final int byteLength;
+  final String state;
+  const VoiceMemo({
+    required this.memoId,
+    required this.reflectionId,
+    required this.createdAtUtc,
+    required this.durationMs,
+    required this.byteLength,
+    required this.state,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['memo_id'] = Variable<String>(memoId);
+    map['reflection_id'] = Variable<int>(reflectionId);
+    {
+      map['created_at_utc'] = Variable<DateTime>(
+        $VoiceMemosTable.$convertercreatedAtUtc.toSql(createdAtUtc),
+      );
+    }
+    map['duration_ms'] = Variable<int>(durationMs);
+    map['byte_length'] = Variable<int>(byteLength);
+    map['state'] = Variable<String>(state);
+    return map;
+  }
+
+  VoiceMemosCompanion toCompanion(bool nullToAbsent) {
+    return VoiceMemosCompanion(
+      memoId: Value(memoId),
+      reflectionId: Value(reflectionId),
+      createdAtUtc: Value(createdAtUtc),
+      durationMs: Value(durationMs),
+      byteLength: Value(byteLength),
+      state: Value(state),
+    );
+  }
+
+  factory VoiceMemo.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VoiceMemo(
+      memoId: serializer.fromJson<String>(json['memoId']),
+      reflectionId: serializer.fromJson<int>(json['reflectionId']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      durationMs: serializer.fromJson<int>(json['durationMs']),
+      byteLength: serializer.fromJson<int>(json['byteLength']),
+      state: serializer.fromJson<String>(json['state']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'memoId': serializer.toJson<String>(memoId),
+      'reflectionId': serializer.toJson<int>(reflectionId),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'durationMs': serializer.toJson<int>(durationMs),
+      'byteLength': serializer.toJson<int>(byteLength),
+      'state': serializer.toJson<String>(state),
+    };
+  }
+
+  VoiceMemo copyWith({
+    String? memoId,
+    int? reflectionId,
+    DateTime? createdAtUtc,
+    int? durationMs,
+    int? byteLength,
+    String? state,
+  }) => VoiceMemo(
+    memoId: memoId ?? this.memoId,
+    reflectionId: reflectionId ?? this.reflectionId,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    durationMs: durationMs ?? this.durationMs,
+    byteLength: byteLength ?? this.byteLength,
+    state: state ?? this.state,
+  );
+  VoiceMemo copyWithCompanion(VoiceMemosCompanion data) {
+    return VoiceMemo(
+      memoId: data.memoId.present ? data.memoId.value : this.memoId,
+      reflectionId: data.reflectionId.present
+          ? data.reflectionId.value
+          : this.reflectionId,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      durationMs: data.durationMs.present
+          ? data.durationMs.value
+          : this.durationMs,
+      byteLength: data.byteLength.present
+          ? data.byteLength.value
+          : this.byteLength,
+      state: data.state.present ? data.state.value : this.state,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceMemo(')
+          ..write('memoId: $memoId, ')
+          ..write('reflectionId: $reflectionId, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('byteLength: $byteLength, ')
+          ..write('state: $state')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    memoId,
+    reflectionId,
+    createdAtUtc,
+    durationMs,
+    byteLength,
+    state,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VoiceMemo &&
+          other.memoId == this.memoId &&
+          other.reflectionId == this.reflectionId &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.durationMs == this.durationMs &&
+          other.byteLength == this.byteLength &&
+          other.state == this.state);
+}
+
+class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
+  final Value<String> memoId;
+  final Value<int> reflectionId;
+  final Value<DateTime> createdAtUtc;
+  final Value<int> durationMs;
+  final Value<int> byteLength;
+  final Value<String> state;
+  final Value<int> rowid;
+  const VoiceMemosCompanion({
+    this.memoId = const Value.absent(),
+    this.reflectionId = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.durationMs = const Value.absent(),
+    this.byteLength = const Value.absent(),
+    this.state = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VoiceMemosCompanion.insert({
+    required String memoId,
+    required int reflectionId,
+    required DateTime createdAtUtc,
+    this.durationMs = const Value.absent(),
+    this.byteLength = const Value.absent(),
+    this.state = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : memoId = Value(memoId),
+       reflectionId = Value(reflectionId),
+       createdAtUtc = Value(createdAtUtc);
+  static Insertable<VoiceMemo> custom({
+    Expression<String>? memoId,
+    Expression<int>? reflectionId,
+    Expression<DateTime>? createdAtUtc,
+    Expression<int>? durationMs,
+    Expression<int>? byteLength,
+    Expression<String>? state,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (memoId != null) 'memo_id': memoId,
+      if (reflectionId != null) 'reflection_id': reflectionId,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (durationMs != null) 'duration_ms': durationMs,
+      if (byteLength != null) 'byte_length': byteLength,
+      if (state != null) 'state': state,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VoiceMemosCompanion copyWith({
+    Value<String>? memoId,
+    Value<int>? reflectionId,
+    Value<DateTime>? createdAtUtc,
+    Value<int>? durationMs,
+    Value<int>? byteLength,
+    Value<String>? state,
+    Value<int>? rowid,
+  }) {
+    return VoiceMemosCompanion(
+      memoId: memoId ?? this.memoId,
+      reflectionId: reflectionId ?? this.reflectionId,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      durationMs: durationMs ?? this.durationMs,
+      byteLength: byteLength ?? this.byteLength,
+      state: state ?? this.state,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (memoId.present) {
+      map['memo_id'] = Variable<String>(memoId.value);
+    }
+    if (reflectionId.present) {
+      map['reflection_id'] = Variable<int>(reflectionId.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(
+        $VoiceMemosTable.$convertercreatedAtUtc.toSql(createdAtUtc.value),
+      );
+    }
+    if (durationMs.present) {
+      map['duration_ms'] = Variable<int>(durationMs.value);
+    }
+    if (byteLength.present) {
+      map['byte_length'] = Variable<int>(byteLength.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceMemosCompanion(')
+          ..write('memoId: $memoId, ')
+          ..write('reflectionId: $reflectionId, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('durationMs: $durationMs, ')
+          ..write('byteLength: $byteLength, ')
+          ..write('state: $state, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VoiceCleanupTable extends VoiceCleanup
+    with TableInfo<$VoiceCleanupTable, VoiceCleanupData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VoiceCleanupTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _memoIdMeta = const VerificationMeta('memoId');
+  @override
+  late final GeneratedColumn<String> memoId = GeneratedColumn<String>(
+    'memo_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [memoId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'voice_cleanup';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VoiceCleanupData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('memo_id')) {
+      context.handle(
+        _memoIdMeta,
+        memoId.isAcceptableOrUnknown(data['memo_id']!, _memoIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_memoIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {memoId};
+  @override
+  VoiceCleanupData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VoiceCleanupData(
+      memoId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}memo_id'],
+      )!,
+    );
+  }
+
+  @override
+  $VoiceCleanupTable createAlias(String alias) {
+    return $VoiceCleanupTable(attachedDatabase, alias);
+  }
+}
+
+class VoiceCleanupData extends DataClass
+    implements Insertable<VoiceCleanupData> {
+  final String memoId;
+  const VoiceCleanupData({required this.memoId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['memo_id'] = Variable<String>(memoId);
+    return map;
+  }
+
+  VoiceCleanupCompanion toCompanion(bool nullToAbsent) {
+    return VoiceCleanupCompanion(memoId: Value(memoId));
+  }
+
+  factory VoiceCleanupData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VoiceCleanupData(
+      memoId: serializer.fromJson<String>(json['memoId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{'memoId': serializer.toJson<String>(memoId)};
+  }
+
+  VoiceCleanupData copyWith({String? memoId}) =>
+      VoiceCleanupData(memoId: memoId ?? this.memoId);
+  VoiceCleanupData copyWithCompanion(VoiceCleanupCompanion data) {
+    return VoiceCleanupData(
+      memoId: data.memoId.present ? data.memoId.value : this.memoId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceCleanupData(')
+          ..write('memoId: $memoId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => memoId.hashCode;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VoiceCleanupData && other.memoId == this.memoId);
+}
+
+class VoiceCleanupCompanion extends UpdateCompanion<VoiceCleanupData> {
+  final Value<String> memoId;
+  final Value<int> rowid;
+  const VoiceCleanupCompanion({
+    this.memoId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VoiceCleanupCompanion.insert({
+    required String memoId,
+    this.rowid = const Value.absent(),
+  }) : memoId = Value(memoId);
+  static Insertable<VoiceCleanupData> custom({
+    Expression<String>? memoId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (memoId != null) 'memo_id': memoId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VoiceCleanupCompanion copyWith({Value<String>? memoId, Value<int>? rowid}) {
+    return VoiceCleanupCompanion(
+      memoId: memoId ?? this.memoId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (memoId.present) {
+      map['memo_id'] = Variable<String>(memoId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceCleanupCompanion(')
+          ..write('memoId: $memoId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HajnalDatabase extends GeneratedDatabase {
   _$HajnalDatabase(QueryExecutor e) : super(e);
   $HajnalDatabaseManager get managers => $HajnalDatabaseManager(this);
@@ -3941,6 +4530,8 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final $DailyReflectionsTable dailyReflections = $DailyReflectionsTable(
     this,
   );
+  late final $VoiceMemosTable voiceMemos = $VoiceMemosTable(this);
+  late final $VoiceCleanupTable voiceCleanup = $VoiceCleanupTable(this);
   late final Index oneActivePeriod = Index(
     'one_active_period',
     'CREATE UNIQUE INDEX one_active_period ON recovery_periods ((1)) WHERE closed_at_utc IS NULL',
@@ -3952,6 +4543,10 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final Index reflectionPeriodDay = Index(
     'reflection_period_day',
     'CREATE UNIQUE INDEX reflection_period_day ON daily_reflections (period_id, local_date)',
+  );
+  late final Index voiceReflectionOrder = Index(
+    'voice_reflection_order',
+    'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos (reflection_id, created_at_utc, memo_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3969,10 +4564,23 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     survivalNotes,
     practiceCards,
     dailyReflections,
+    voiceMemos,
+    voiceCleanup,
     oneActivePeriod,
     oneActivePractice,
     reflectionPeriodDay,
+    voiceReflectionOrder,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'daily_reflections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('voice_memos', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$RecoveryPeriodsTableCreateCompanionBuilder =
@@ -6280,6 +6888,27 @@ final class $$DailyReflectionsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$VoiceMemosTable, List<VoiceMemo>>
+  _voiceMemosRefsTable(_$HajnalDatabase db) => MultiTypedResultKey.fromTable(
+    db.voiceMemos,
+    aliasName: $_aliasNameGenerator(
+      db.dailyReflections.id,
+      db.voiceMemos.reflectionId,
+    ),
+  );
+
+  $$VoiceMemosTableProcessedTableManager get voiceMemosRefs {
+    final manager = $$VoiceMemosTableTableManager(
+      $_db,
+      $_db.voiceMemos,
+    ).filter((f) => f.reflectionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_voiceMemosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DailyReflectionsTableFilterComposer
@@ -6367,6 +6996,31 @@ class $$DailyReflectionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> voiceMemosRefs(
+    Expression<bool> Function($$VoiceMemosTableFilterComposer f) f,
+  ) {
+    final $$VoiceMemosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.voiceMemos,
+      getReferencedColumn: (t) => t.reflectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VoiceMemosTableFilterComposer(
+            $db: $db,
+            $table: $db.voiceMemos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -6530,6 +7184,31 @@ class $$DailyReflectionsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> voiceMemosRefs<T extends Object>(
+    Expression<T> Function($$VoiceMemosTableAnnotationComposer a) f,
+  ) {
+    final $$VoiceMemosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.voiceMemos,
+      getReferencedColumn: (t) => t.reflectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VoiceMemosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.voiceMemos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DailyReflectionsTableTableManager
@@ -6545,7 +7224,7 @@ class $$DailyReflectionsTableTableManager
           $$DailyReflectionsTableUpdateCompanionBuilder,
           (DailyReflection, $$DailyReflectionsTableReferences),
           DailyReflection,
-          PrefetchHooks Function({bool periodId})
+          PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
         > {
   $$DailyReflectionsTableTableManager(
     _$HajnalDatabase db,
@@ -6624,10 +7303,10 @@ class $$DailyReflectionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({periodId = false}) {
+          prefetchHooksCallback: ({periodId = false, voiceMemosRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (voiceMemosRefs) db.voiceMemos],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -6663,7 +7342,29 @@ class $$DailyReflectionsTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (voiceMemosRefs)
+                    await $_getPrefetchedData<
+                      DailyReflection,
+                      $DailyReflectionsTable,
+                      VoiceMemo
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DailyReflectionsTableReferences
+                          ._voiceMemosRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DailyReflectionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).voiceMemosRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where(
+                            (e) => e.reflectionId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -6683,7 +7384,472 @@ typedef $$DailyReflectionsTableProcessedTableManager =
       $$DailyReflectionsTableUpdateCompanionBuilder,
       (DailyReflection, $$DailyReflectionsTableReferences),
       DailyReflection,
-      PrefetchHooks Function({bool periodId})
+      PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
+    >;
+typedef $$VoiceMemosTableCreateCompanionBuilder =
+    VoiceMemosCompanion Function({
+      required String memoId,
+      required int reflectionId,
+      required DateTime createdAtUtc,
+      Value<int> durationMs,
+      Value<int> byteLength,
+      Value<String> state,
+      Value<int> rowid,
+    });
+typedef $$VoiceMemosTableUpdateCompanionBuilder =
+    VoiceMemosCompanion Function({
+      Value<String> memoId,
+      Value<int> reflectionId,
+      Value<DateTime> createdAtUtc,
+      Value<int> durationMs,
+      Value<int> byteLength,
+      Value<String> state,
+      Value<int> rowid,
+    });
+
+final class $$VoiceMemosTableReferences
+    extends BaseReferences<_$HajnalDatabase, $VoiceMemosTable, VoiceMemo> {
+  $$VoiceMemosTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DailyReflectionsTable _reflectionIdTable(_$HajnalDatabase db) =>
+      db.dailyReflections.createAlias(
+        $_aliasNameGenerator(
+          db.voiceMemos.reflectionId,
+          db.dailyReflections.id,
+        ),
+      );
+
+  $$DailyReflectionsTableProcessedTableManager get reflectionId {
+    final $_column = $_itemColumn<int>('reflection_id')!;
+
+    final manager = $$DailyReflectionsTableTableManager(
+      $_db,
+      $_db.dailyReflections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reflectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VoiceMemosTableFilterComposer
+    extends Composer<_$HajnalDatabase, $VoiceMemosTable> {
+  $$VoiceMemosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get memoId => $composableBuilder(
+    column: $table.memoId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, DateTime>
+  get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get byteLength => $composableBuilder(
+    column: $table.byteLength,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DailyReflectionsTableFilterComposer get reflectionId {
+    final $$DailyReflectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.dailyReflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyReflectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VoiceMemosTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $VoiceMemosTable> {
+  $$VoiceMemosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get memoId => $composableBuilder(
+    column: $table.memoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get byteLength => $composableBuilder(
+    column: $table.byteLength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DailyReflectionsTableOrderingComposer get reflectionId {
+    final $$DailyReflectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.dailyReflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyReflectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VoiceMemosTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $VoiceMemosTable> {
+  $$VoiceMemosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get memoId =>
+      $composableBuilder(column: $table.memoId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, DateTime> get createdAtUtc =>
+      $composableBuilder(
+        column: $table.createdAtUtc,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get durationMs => $composableBuilder(
+    column: $table.durationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get byteLength => $composableBuilder(
+    column: $table.byteLength,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  $$DailyReflectionsTableAnnotationComposer get reflectionId {
+    final $$DailyReflectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.dailyReflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyReflectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VoiceMemosTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $VoiceMemosTable,
+          VoiceMemo,
+          $$VoiceMemosTableFilterComposer,
+          $$VoiceMemosTableOrderingComposer,
+          $$VoiceMemosTableAnnotationComposer,
+          $$VoiceMemosTableCreateCompanionBuilder,
+          $$VoiceMemosTableUpdateCompanionBuilder,
+          (VoiceMemo, $$VoiceMemosTableReferences),
+          VoiceMemo,
+          PrefetchHooks Function({bool reflectionId})
+        > {
+  $$VoiceMemosTableTableManager(_$HajnalDatabase db, $VoiceMemosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VoiceMemosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VoiceMemosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VoiceMemosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> memoId = const Value.absent(),
+                Value<int> reflectionId = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<int> durationMs = const Value.absent(),
+                Value<int> byteLength = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceMemosCompanion(
+                memoId: memoId,
+                reflectionId: reflectionId,
+                createdAtUtc: createdAtUtc,
+                durationMs: durationMs,
+                byteLength: byteLength,
+                state: state,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String memoId,
+                required int reflectionId,
+                required DateTime createdAtUtc,
+                Value<int> durationMs = const Value.absent(),
+                Value<int> byteLength = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceMemosCompanion.insert(
+                memoId: memoId,
+                reflectionId: reflectionId,
+                createdAtUtc: createdAtUtc,
+                durationMs: durationMs,
+                byteLength: byteLength,
+                state: state,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$VoiceMemosTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({reflectionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (reflectionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.reflectionId,
+                                referencedTable: $$VoiceMemosTableReferences
+                                    ._reflectionIdTable(db),
+                                referencedColumn: $$VoiceMemosTableReferences
+                                    ._reflectionIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VoiceMemosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $VoiceMemosTable,
+      VoiceMemo,
+      $$VoiceMemosTableFilterComposer,
+      $$VoiceMemosTableOrderingComposer,
+      $$VoiceMemosTableAnnotationComposer,
+      $$VoiceMemosTableCreateCompanionBuilder,
+      $$VoiceMemosTableUpdateCompanionBuilder,
+      (VoiceMemo, $$VoiceMemosTableReferences),
+      VoiceMemo,
+      PrefetchHooks Function({bool reflectionId})
+    >;
+typedef $$VoiceCleanupTableCreateCompanionBuilder =
+    VoiceCleanupCompanion Function({required String memoId, Value<int> rowid});
+typedef $$VoiceCleanupTableUpdateCompanionBuilder =
+    VoiceCleanupCompanion Function({Value<String> memoId, Value<int> rowid});
+
+class $$VoiceCleanupTableFilterComposer
+    extends Composer<_$HajnalDatabase, $VoiceCleanupTable> {
+  $$VoiceCleanupTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get memoId => $composableBuilder(
+    column: $table.memoId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VoiceCleanupTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $VoiceCleanupTable> {
+  $$VoiceCleanupTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get memoId => $composableBuilder(
+    column: $table.memoId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VoiceCleanupTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $VoiceCleanupTable> {
+  $$VoiceCleanupTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get memoId =>
+      $composableBuilder(column: $table.memoId, builder: (column) => column);
+}
+
+class $$VoiceCleanupTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $VoiceCleanupTable,
+          VoiceCleanupData,
+          $$VoiceCleanupTableFilterComposer,
+          $$VoiceCleanupTableOrderingComposer,
+          $$VoiceCleanupTableAnnotationComposer,
+          $$VoiceCleanupTableCreateCompanionBuilder,
+          $$VoiceCleanupTableUpdateCompanionBuilder,
+          (
+            VoiceCleanupData,
+            BaseReferences<
+              _$HajnalDatabase,
+              $VoiceCleanupTable,
+              VoiceCleanupData
+            >,
+          ),
+          VoiceCleanupData,
+          PrefetchHooks Function()
+        > {
+  $$VoiceCleanupTableTableManager(_$HajnalDatabase db, $VoiceCleanupTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VoiceCleanupTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VoiceCleanupTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VoiceCleanupTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> memoId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceCleanupCompanion(memoId: memoId, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String memoId,
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceCleanupCompanion.insert(memoId: memoId, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VoiceCleanupTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $VoiceCleanupTable,
+      VoiceCleanupData,
+      $$VoiceCleanupTableFilterComposer,
+      $$VoiceCleanupTableOrderingComposer,
+      $$VoiceCleanupTableAnnotationComposer,
+      $$VoiceCleanupTableCreateCompanionBuilder,
+      $$VoiceCleanupTableUpdateCompanionBuilder,
+      (
+        VoiceCleanupData,
+        BaseReferences<_$HajnalDatabase, $VoiceCleanupTable, VoiceCleanupData>,
+      ),
+      VoiceCleanupData,
+      PrefetchHooks Function()
     >;
 
 class $HajnalDatabaseManager {
@@ -6711,4 +7877,8 @@ class $HajnalDatabaseManager {
       $$PracticeCardsTableTableManager(_db, _db.practiceCards);
   $$DailyReflectionsTableTableManager get dailyReflections =>
       $$DailyReflectionsTableTableManager(_db, _db.dailyReflections);
+  $$VoiceMemosTableTableManager get voiceMemos =>
+      $$VoiceMemosTableTableManager(_db, _db.voiceMemos);
+  $$VoiceCleanupTableTableManager get voiceCleanup =>
+      $$VoiceCleanupTableTableManager(_db, _db.voiceCleanup);
 }

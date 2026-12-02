@@ -30,6 +30,21 @@ import UIKit
       default: result(FlutterMethodNotImplemented)
       }
     }
+    let voiceBackup = FlutterMethodChannel(name: "hu.elizerpist.hajnal/voice_backup", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    voiceBackup.setMethodCallHandler { call, result in
+      guard call.method == "excludeStaging" else { result(FlutterMethodNotImplemented); return }
+      do {
+        let root = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        var staging = root.appendingPathComponent("voice_staging", isDirectory: true)
+        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try staging.setResourceValues(values)
+        result(nil)
+      } catch {
+        result(FlutterError(code: "voice_backup", message: "Could not protect staging directory", details: nil))
+      }
+    }
     let channel = FlutterMethodChannel(name: "hu.elizerpist.hajnal/date_picker", binaryMessenger: engineBridge.applicationRegistrar.messenger())
     channel.setMethodCallHandler { [weak self] call, result in
       guard call.method == "pick" else { result(FlutterMethodNotImplemented); return }

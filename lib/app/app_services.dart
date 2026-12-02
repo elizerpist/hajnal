@@ -1,3 +1,6 @@
+import '../core/voice/application/voice_coordinator.dart';
+import '../core/voice/data/voice_platform.dart';
+import '../core/voice/data/voice_repository.dart';
 import '../features/practice/application/practice_controller.dart';
 import '../features/practice/data/practice_repository.dart';
 import '../features/reflection/application/reflection_store.dart';
@@ -42,6 +45,7 @@ class AppServices {
     this.history,
     this.practice,
     this.reflection,
+    this.voice,
   );
   final HajnalDatabase database;
   final BootstrapController controller;
@@ -53,6 +57,7 @@ class AppServices {
   final HistoryStore history;
   final PracticeController practice;
   final ReflectionStore reflection;
+  final VoiceCoordinator voice;
 
   static Future<AppServices> open() async {
     final directory = await getApplicationSupportDirectory();
@@ -79,6 +84,11 @@ class AppServices {
       final style = StyleOwner(StyleRepository(database));
       await style.load();
       final practiceRepository = PracticeRepository(database);
+      final reflection = ReflectionRepository(database, practiceRepository);
+      final voice = VoiceCoordinator(
+        VoiceRepository(database, reflection.afterVoiceDeletion),
+        MobileVoicePlatform(directory),
+      );
       return AppServices._(
         database,
         controller,
@@ -95,7 +105,8 @@ class AppServices {
         ),
         HistoryRepository(database),
         PracticeController(practiceRepository),
-        ReflectionRepository(database, practiceRepository),
+        reflection,
+        voice,
       );
     } catch (_) {
       artwork.dispose();
@@ -105,6 +116,7 @@ class AppServices {
   }
 
   Future<void> close() async {
+    await voice.close();
     controller.dispose();
     lock.dispose();
     artwork.dispose();

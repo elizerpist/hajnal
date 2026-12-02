@@ -171,6 +171,7 @@ class StarterSmokeTest {
 
     private fun calendarDensity(name: String) {
         launch(); assertNotNull(find("Tiszta napok")); newCalendar(true)
+        clickScrolling("Ma")
         val now = LocalDate.now(); val previous = now.minusDays(1)
         if (previous.month != now.month) clickScrolling("Előző hónap")
         val label = previous.format(DateTimeFormatter.ofPattern("yyyy. MMMM d.", Locale("hu", "HU")))

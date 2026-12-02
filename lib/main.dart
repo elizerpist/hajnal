@@ -1,3 +1,4 @@
+import 'core/voice/application/voice_coordinator.dart';
 import 'features/practice/application/practice_controller.dart';
 import 'features/reflection/application/reflection_store.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,9 @@ final practiceProvider = Provider<PracticeController>(
 final reflectionProvider = Provider<ReflectionStore>(
   (ref) => throw StateError('Reflection not initialized'),
 );
+final voiceProvider = Provider<VoiceCoordinator>(
+  (ref) => throw StateError('Voice not initialized'),
+);
 
 class _AppScope extends ConsumerWidget {
   const _AppScope({required this.onRetry});
@@ -61,6 +65,7 @@ class _AppScope extends ConsumerWidget {
       history: ref.watch(historyProvider),
       practice: ref.watch(practiceProvider),
       reflection: ref.watch(reflectionProvider),
+      voice: ref.watch(voiceProvider),
       onRetry: onRetry,
     ),
   );
@@ -147,6 +152,7 @@ class _RootState extends State<_Root> {
           historyProvider.overrideWithValue(current.history),
           practiceProvider.overrideWithValue(current.practice),
           reflectionProvider.overrideWithValue(current.reflection),
+          voiceProvider.overrideWithValue(current.voice),
         ],
         child: _AppScope(onRetry: retry),
       );

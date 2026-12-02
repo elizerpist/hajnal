@@ -56,6 +56,7 @@ done
 adb shell settings put global animator_duration_scale 1
 adb shell settings put global window_animation_scale 1
 adb shell settings put global transition_animation_scale 1
+adb shell pm grant hu.elizerpist.hajnal android.permission.RECORD_AUDIO
 (timeout 5m flutter test --no-pub integration_test/ci_integration_test.dart | tee evidence/artwork-test.log evidence/lock-visual-test.log) &
 visual_pid=$!
 for name in reflection panic; do
@@ -103,6 +104,54 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell run-as hu.elizerpist.hajnal touch files/editor-complete-copied
+# The two list rows are fixtures; recording and playback use the Android adapter.
+# Disable both emulator network transports until the microphone flow completes.
+adb shell svc wifi disable
+adb shell svc data disable
+for name in list recording; do
+  ready=false
+  for attempt in $(seq 1 90); do
+    if adb shell run-as hu.elizerpist.hajnal test -f "files/voice-$name-ready" 2>/dev/null; then
+      ready=true
+      break
+    fi
+    if ! kill -0 "$visual_pid" 2>/dev/null; then
+      wait "$visual_pid" || true
+      capture_android_failure
+      exit 1
+    fi
+    sleep 1
+  done
+  if [ "$ready" != true ]; then
+    kill "$visual_pid" 2>/dev/null || true
+    capture_android_failure
+    exit 1
+  fi
+  adb exec-out screencap -p > "evidence/voice-$name.png"
+  python3 scripts/validate_png.py "evidence/voice-$name.png"
+  adb shell run-as hu.elizerpist.hajnal touch "files/voice-$name-copied"
+done
+ready=false
+for attempt in $(seq 1 90); do
+  if adb shell run-as hu.elizerpist.hajnal test -f files/voice-complete-ready 2>/dev/null; then
+    ready=true
+    break
+  fi
+  if ! kill -0 "$visual_pid" 2>/dev/null; then
+    wait "$visual_pid" || true
+    capture_android_failure
+    exit 1
+  fi
+  sleep 1
+done
+if [ "$ready" != true ]; then
+  kill "$visual_pid" 2>/dev/null || true
+  capture_android_failure
+  exit 1
+fi
+adb shell svc wifi enable
+adb shell svc data enable
+adb shell run-as hu.elizerpist.hajnal touch files/voice-complete-copied
 ready=false
 for attempt in $(seq 1 300); do
   if adb shell run-as hu.elizerpist.hajnal test -f files/lock-visual-ready 2>/dev/null; then

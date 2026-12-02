@@ -19,7 +19,8 @@ void main() {
       expect(rules, contains('FlutterSecureStorage.xml'));
       expect(rules, contains('FlutterSecureKeyStorage.xml'));
       expect(rules, isNot(contains('domain="database"')));
-      expect(rules, isNot(contains('domain="file"')));
+      expect(rules, contains('domain="file" path="voice_staging/"'));
+      expect(rules, isNot(contains('domain="file" path="voice/"')));
     }
   });
 }
