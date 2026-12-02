@@ -8,8 +8,9 @@ import 'package:record/record.dart';
 import '../application/voice_ports.dart';
 import '../application/voice_diagnostics.dart';
 import '../application/voice_start_gate.dart';
+import '../application/pcm_capture.dart';
 
-class MobileVoicePlatform implements VoicePlatform {
+class MobileVoicePlatform implements VoicePlatform, PcmCapture {
   MobileVoicePlatform(
     this._root, {
     VoiceDiagnostics? diagnostics,
@@ -40,7 +41,10 @@ class MobileVoicePlatform implements VoicePlatform {
   int? _activeAttempt;
   String? _activeId;
   StreamSubscription<RecordState>? _recordStates;
+  StreamSubscription<List<int>>? _pcmSource;
+  StreamController<List<int>>? _pcmRelay;
   VoiceStartGate? _startGate;
+  bool _pcm = false;
 
   Future<void> initializeDiagnostics() async {
     if (!diagnostics.enabled) return;
@@ -61,10 +65,6 @@ class MobileVoicePlatform implements VoicePlatform {
           'build=$sha app=unknown platform=unknown model=unknown os=unknown';
     }
   }
-
-  @override
-  Future<void> copyDiagnostics(String snapshot) =>
-      Clipboard.setData(ClipboardData(text: snapshot));
 
   static void _validate(String id) {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id)) {
@@ -154,6 +154,7 @@ class MobileVoicePlatform implements VoicePlatform {
 
   @override
   Future<VoiceStartResult> start(String id, int attempt) async {
+    _pcm = false;
     _activeAttempt = attempt;
     _activeId = id;
     final gate = _startGate = VoiceStartGate();
@@ -161,42 +162,7 @@ class MobileVoicePlatform implements VoicePlatform {
     if (_activeAttempt != attempt) return VoiceStartResult.cancelled;
     if (Platform.isIOS) await _recorder.ios?.manageAudioSession(false);
     if (_activeAttempt != attempt) return VoiceStartResult.cancelled;
-    _recordStates = _recorder.onStateChanged().listen(
-      (state) {
-        if (_activeAttempt != attempt) return;
-        final code = switch (state) {
-          RecordState.record => VoiceEvent.engineRecord,
-          RecordState.pause => VoiceEvent.enginePause,
-          RecordState.stop => VoiceEvent.engineStop,
-        };
-        diagnostics.event(attempt, code);
-        if (state == RecordState.record) {
-          gate.nativeRecord();
-        } else {
-          gate.nativeStop();
-          _interruptions.add(
-            VoiceInterruption(
-              attempt,
-              state == RecordState.pause
-                  ? VoiceOutcome.nativePause
-                  : VoiceOutcome.nativeStop,
-            ),
-          );
-        }
-      },
-      onError: (Object error) {
-        if (_activeAttempt != attempt) return;
-        diagnostics.event(
-          attempt,
-          VoiceEvent.engineError,
-          nativeError: _safeError(error),
-        );
-        gate.nativeError();
-        _interruptions.add(
-          VoiceInterruption(attempt, VoiceOutcome.nativeError),
-        );
-      },
-    );
+    _listenForRecorderState(attempt, gate);
     final session = await AudioSession.instance;
     diagnostics.event(attempt, VoiceEvent.focusRequest);
     final active = await session.setActive(true);
@@ -251,6 +217,110 @@ class MobileVoicePlatform implements VoicePlatform {
     });
   }
 
+  void _listenForRecorderState(int attempt, VoiceStartGate gate) {
+    _recordStates = _recorder.onStateChanged().listen(
+      (state) {
+        if (_activeAttempt != attempt) return;
+        final code = switch (state) {
+          RecordState.record => VoiceEvent.engineRecord,
+          RecordState.pause => VoiceEvent.enginePause,
+          RecordState.stop => VoiceEvent.engineStop,
+        };
+        if (!_pcm) diagnostics.event(attempt, code);
+        if (state == RecordState.record) {
+          gate.nativeRecord();
+        } else {
+          gate.nativeStop();
+          _interruptions.add(
+            VoiceInterruption(
+              attempt,
+              state == RecordState.pause
+                  ? VoiceOutcome.nativePause
+                  : VoiceOutcome.nativeStop,
+            ),
+          );
+        }
+      },
+      onError: (Object error) {
+        if (_activeAttempt != attempt) return;
+        if (_pcm) {
+          diagnostics.dictationEvent(
+            attempt,
+            DictationEvent.error,
+            error: DictationError.microphone,
+          );
+        } else {
+          diagnostics.event(
+            attempt,
+            VoiceEvent.engineError,
+            nativeError: _safeError(error),
+          );
+        }
+        gate.nativeError();
+        _interruptions.add(
+          VoiceInterruption(attempt, VoiceOutcome.nativeError),
+        );
+      },
+    );
+  }
+
+  @override
+  Future<Stream<List<int>>> startPcm(int attempt) async {
+    _pcm = true;
+    _activeAttempt = attempt;
+    _activeId = null;
+    final gate = _startGate = VoiceStartGate();
+    await _init();
+    if (Platform.isIOS) await _recorder.ios?.manageAudioSession(false);
+    if (_activeAttempt != attempt) throw StateError('Capture cancelled');
+    _listenForRecorderState(attempt, gate);
+    final session = await AudioSession.instance;
+    if (!await session.setActive(true)) throw StateError('Audio focus denied');
+    if (_activeAttempt != attempt) {
+      await session.setActive(false);
+      throw StateError('Capture cancelled');
+    }
+    Stream<List<int>>? stream;
+    unawaited(
+      _recorder
+          .startStream(
+            const RecordConfig(
+              encoder: AudioEncoder.pcm16bits,
+              sampleRate: 16000,
+              numChannels: 1,
+              audioInterruption: AudioInterruptionMode.none,
+            ),
+          )
+          .then((value) {
+            if (_activeAttempt != attempt) return;
+            final relay = _pcmRelay = StreamController<List<int>>();
+            _pcmSource = value.listen(
+              relay.add,
+              onError: relay.addError,
+              onDone: () {
+                if (identical(_pcmRelay, relay)) {
+                  _pcmSource = null;
+                  _pcmRelay = null;
+                }
+                unawaited(relay.close());
+              },
+            );
+            stream = relay.stream;
+            gate.acknowledge();
+          }, onError: (Object _) => gate.nativeError()),
+    );
+    if (await gate.result(startTimeout) != VoiceStartResult.confirmed ||
+        stream == null) {
+      throw StateError('Native PCM capture did not start');
+    }
+    return stream!;
+  }
+
+  @override
+  Future<void> stopPcm() async {
+    await stopRecording();
+  }
+
   @override
   Future<VoiceStopResult> stopRecording() async {
     final id = _activeId;
@@ -264,10 +334,13 @@ class MobileVoicePlatform implements VoicePlatform {
     try {
       stoppedPath = await recorder.stop();
     } finally {
-      final session = await AudioSession.instance;
-      await session.setActive(false);
-      await recorder.dispose();
-      _recorder = AudioRecorder();
+      try {
+        final session = await AudioSession.instance;
+        await session.setActive(false);
+      } finally {
+        await recorder.dispose();
+        _recorder = AudioRecorder();
+      }
     }
     if (stoppedPath == null) return VoiceStopResult.missing;
     return id != null && stoppedPath == _file(id, false).path
@@ -425,6 +498,10 @@ class MobileVoicePlatform implements VoicePlatform {
   @override
   Future<void> dispose() async {
     await _recordStates?.cancel();
+    await _pcmSource?.cancel();
+    if (_pcmRelay case final relay?) {
+      if (!relay.isClosed) unawaited(relay.close());
+    }
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }

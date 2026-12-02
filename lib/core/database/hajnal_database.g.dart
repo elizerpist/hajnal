@@ -4503,6 +4503,195 @@ class VoiceCleanupCompanion extends UpdateCompanion<VoiceCleanupData> {
   }
 }
 
+class $DictationSettingsTable extends DictationSettings
+    with TableInfo<$DictationSettingsTable, DictationSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DictationSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _engineMeta = const VerificationMeta('engine');
+  @override
+  late final GeneratedColumn<String> engine = GeneratedColumn<String>(
+    'engine',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, engine];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dictation_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DictationSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('engine')) {
+      context.handle(
+        _engineMeta,
+        engine.isAcceptableOrUnknown(data['engine']!, _engineMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_engineMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DictationSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DictationSetting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      engine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}engine'],
+      )!,
+    );
+  }
+
+  @override
+  $DictationSettingsTable createAlias(String alias) {
+    return $DictationSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class DictationSetting extends DataClass
+    implements Insertable<DictationSetting> {
+  final int id;
+  final String engine;
+  const DictationSetting({required this.id, required this.engine});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['engine'] = Variable<String>(engine);
+    return map;
+  }
+
+  DictationSettingsCompanion toCompanion(bool nullToAbsent) {
+    return DictationSettingsCompanion(id: Value(id), engine: Value(engine));
+  }
+
+  factory DictationSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DictationSetting(
+      id: serializer.fromJson<int>(json['id']),
+      engine: serializer.fromJson<String>(json['engine']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'engine': serializer.toJson<String>(engine),
+    };
+  }
+
+  DictationSetting copyWith({int? id, String? engine}) =>
+      DictationSetting(id: id ?? this.id, engine: engine ?? this.engine);
+  DictationSetting copyWithCompanion(DictationSettingsCompanion data) {
+    return DictationSetting(
+      id: data.id.present ? data.id.value : this.id,
+      engine: data.engine.present ? data.engine.value : this.engine,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DictationSetting(')
+          ..write('id: $id, ')
+          ..write('engine: $engine')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, engine);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DictationSetting &&
+          other.id == this.id &&
+          other.engine == this.engine);
+}
+
+class DictationSettingsCompanion extends UpdateCompanion<DictationSetting> {
+  final Value<int> id;
+  final Value<String> engine;
+  const DictationSettingsCompanion({
+    this.id = const Value.absent(),
+    this.engine = const Value.absent(),
+  });
+  DictationSettingsCompanion.insert({
+    this.id = const Value.absent(),
+    required String engine,
+  }) : engine = Value(engine);
+  static Insertable<DictationSetting> custom({
+    Expression<int>? id,
+    Expression<String>? engine,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (engine != null) 'engine': engine,
+    });
+  }
+
+  DictationSettingsCompanion copyWith({Value<int>? id, Value<String>? engine}) {
+    return DictationSettingsCompanion(
+      id: id ?? this.id,
+      engine: engine ?? this.engine,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (engine.present) {
+      map['engine'] = Variable<String>(engine.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DictationSettingsCompanion(')
+          ..write('id: $id, ')
+          ..write('engine: $engine')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HajnalDatabase extends GeneratedDatabase {
   _$HajnalDatabase(QueryExecutor e) : super(e);
   $HajnalDatabaseManager get managers => $HajnalDatabaseManager(this);
@@ -4532,6 +4721,8 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   );
   late final $VoiceMemosTable voiceMemos = $VoiceMemosTable(this);
   late final $VoiceCleanupTable voiceCleanup = $VoiceCleanupTable(this);
+  late final $DictationSettingsTable dictationSettings =
+      $DictationSettingsTable(this);
   late final Index oneActivePeriod = Index(
     'one_active_period',
     'CREATE UNIQUE INDEX one_active_period ON recovery_periods ((1)) WHERE closed_at_utc IS NULL',
@@ -4566,6 +4757,7 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     dailyReflections,
     voiceMemos,
     voiceCleanup,
+    dictationSettings,
     oneActivePeriod,
     oneActivePractice,
     reflectionPeriodDay,
@@ -7851,6 +8043,147 @@ typedef $$VoiceCleanupTableProcessedTableManager =
       VoiceCleanupData,
       PrefetchHooks Function()
     >;
+typedef $$DictationSettingsTableCreateCompanionBuilder =
+    DictationSettingsCompanion Function({
+      Value<int> id,
+      required String engine,
+    });
+typedef $$DictationSettingsTableUpdateCompanionBuilder =
+    DictationSettingsCompanion Function({Value<int> id, Value<String> engine});
+
+class $$DictationSettingsTableFilterComposer
+    extends Composer<_$HajnalDatabase, $DictationSettingsTable> {
+  $$DictationSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get engine => $composableBuilder(
+    column: $table.engine,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DictationSettingsTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $DictationSettingsTable> {
+  $$DictationSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get engine => $composableBuilder(
+    column: $table.engine,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DictationSettingsTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $DictationSettingsTable> {
+  $$DictationSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get engine =>
+      $composableBuilder(column: $table.engine, builder: (column) => column);
+}
+
+class $$DictationSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $DictationSettingsTable,
+          DictationSetting,
+          $$DictationSettingsTableFilterComposer,
+          $$DictationSettingsTableOrderingComposer,
+          $$DictationSettingsTableAnnotationComposer,
+          $$DictationSettingsTableCreateCompanionBuilder,
+          $$DictationSettingsTableUpdateCompanionBuilder,
+          (
+            DictationSetting,
+            BaseReferences<
+              _$HajnalDatabase,
+              $DictationSettingsTable,
+              DictationSetting
+            >,
+          ),
+          DictationSetting,
+          PrefetchHooks Function()
+        > {
+  $$DictationSettingsTableTableManager(
+    _$HajnalDatabase db,
+    $DictationSettingsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DictationSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DictationSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DictationSettingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> engine = const Value.absent(),
+              }) => DictationSettingsCompanion(id: id, engine: engine),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String engine,
+              }) => DictationSettingsCompanion.insert(id: id, engine: engine),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DictationSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $DictationSettingsTable,
+      DictationSetting,
+      $$DictationSettingsTableFilterComposer,
+      $$DictationSettingsTableOrderingComposer,
+      $$DictationSettingsTableAnnotationComposer,
+      $$DictationSettingsTableCreateCompanionBuilder,
+      $$DictationSettingsTableUpdateCompanionBuilder,
+      (
+        DictationSetting,
+        BaseReferences<
+          _$HajnalDatabase,
+          $DictationSettingsTable,
+          DictationSetting
+        >,
+      ),
+      DictationSetting,
+      PrefetchHooks Function()
+    >;
 
 class $HajnalDatabaseManager {
   final _$HajnalDatabase _db;
@@ -7881,4 +8214,6 @@ class $HajnalDatabaseManager {
       $$VoiceMemosTableTableManager(_db, _db.voiceMemos);
   $$VoiceCleanupTableTableManager get voiceCleanup =>
       $$VoiceCleanupTableTableManager(_db, _db.voiceCleanup);
+  $$DictationSettingsTableTableManager get dictationSettings =>
+      $$DictationSettingsTableTableManager(_db, _db.dictationSettings);
 }

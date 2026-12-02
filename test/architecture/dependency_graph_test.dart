@@ -35,6 +35,7 @@ class MutationCalls extends RecursiveAstVisitor<void> {
           'dailyReflections',
           'voiceMemos',
           'voiceCleanup',
+          'dictationSettings',
         ]) {
           if (expression.endsWith('.$table')) dbTables.add(table);
         }
@@ -81,6 +82,10 @@ List<Dependency> dependencies(String source, String from) {
 }
 
 bool allowed(String source, String target) {
+  if (target.startsWith('package:flutter_whisper_ggml/') ||
+      target.startsWith('package:sherpa_onnx/')) {
+    return source == 'lib/core/dictation/data/model_runtime.dart';
+  }
   if (target.startsWith('package:record/') ||
       target.startsWith('package:just_audio/') ||
       target.startsWith('package:audio_session/')) {
@@ -161,6 +166,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/sponsor/data/sponsor_repository.dart' &&
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
+      source != 'lib/core/dictation/data/dictation_settings_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
       source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
@@ -215,6 +221,7 @@ bool allowed(String source, String target) {
   if (presentation &&
       target.contains('/domain/') &&
       target != 'lib/features/app_lock/domain/lock_mode.dart' &&
+      target != 'lib/core/dictation/domain/dictation_engine.dart' &&
       target != 'lib/core/theme/domain/style_roles.dart' &&
       target != 'lib/core/editor/domain/editor_document.dart') {
     return false;
@@ -236,6 +243,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/reflection/data/reflection_repository.dart' &&
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
+      source != 'lib/core/dictation/data/dictation_settings_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
       source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
@@ -456,6 +464,7 @@ void main() {
       'lib/features/app_lock/data/lock_repository.dart',
       'lib/core/artwork/drift_artwork_store.dart',
       'lib/core/theme/data/style_repository.dart',
+      'lib/core/dictation/data/dictation_settings_repository.dart',
     };
     const fileOwner = 'lib/core/artwork/artwork_service.dart';
     const fileMutations = {
@@ -499,6 +508,8 @@ void main() {
             'lib/features/reflection/data/reflection_repository.dart',
         'voiceMemos': 'lib/core/voice/data/voice_repository.dart',
         'voiceCleanup': 'lib/core/voice/data/voice_repository.dart',
+        'dictationSettings':
+            'lib/core/dictation/data/dictation_settings_repository.dart',
       };
       for (final table in visitor.dbTables) {
         expect(file.path, tableOwners[table], reason: 'write owner of $table');

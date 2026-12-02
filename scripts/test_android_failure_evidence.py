@@ -77,6 +77,8 @@ esac
             test_apk.write_bytes(b'test')
             (root / 'scripts').mkdir()
             shutil.copyfile(Path(__file__).with_name('validate_png.py'), root / 'scripts/validate_png.py')
+            (root / 'test/fixtures').mkdir(parents=True)
+            (root / 'test/fixtures/dictation_hu_cc0.wav').write_bytes(b'test')
             adb = root / 'adb'
             adb.write_text('''#!/bin/sh
 case "$*" in

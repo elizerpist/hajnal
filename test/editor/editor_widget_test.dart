@@ -8,6 +8,41 @@ import 'package:hajnal/core/editor/domain/editor_document.dart';
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 
 void main() {
+  testWidgets(
+    'dictation replaces only the selected text through editor updates',
+    (tester) async {
+      final editor = HajnalEditorController(
+        EditorDocument.open(null, 'abc def'),
+      );
+      EditorDocument? saved;
+      addTearDown(editor.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [FlutterQuillLocalizations.delegate],
+          home: Scaffold(
+            body: HajnalEditor(
+              controller: editor,
+              onChanged: (value) => saved = value,
+            ),
+          ),
+        ),
+      );
+      editor.focusNode.requestFocus();
+      await tester.pump();
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'abc def\n',
+          selection: TextSelection(baseOffset: 4, extentOffset: 7),
+        ),
+      );
+      await tester.pump();
+      expect(editor.insertText('példa'), isTrue);
+      await tester.pump();
+      expect(saved?.plainText, 'abc példa');
+      editor.setReadOnly(true);
+      expect(editor.insertText('nem'), isFalse);
+    },
+  );
   testWidgets('dock tracks each measured inset without double padding', (
     tester,
   ) async {

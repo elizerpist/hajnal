@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
+import 'package:hajnal/core/diagnostics/presentation/diagnostic_host.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
@@ -47,13 +48,18 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: hajnalTheme(),
+        builder: (context, child) => DiagnosticHost(
+          diagnostics: audio.diagnostics,
+          copySnapshot: (_) async {},
+          child: child!,
+        ),
         home: Scaffold(
           body: VoiceMemosSection(controller: controller, reflectionId: 1),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Diagnosztika'));
+    await tester.tap(find.byIcon(Icons.terminal));
     await tester.pumpAndSettle();
     expect(
       tester
@@ -89,7 +95,11 @@ void main() {
             size: Size(412, 892),
             textScaler: TextScaler.linear(3),
           ),
-          child: child!,
+          child: DiagnosticHost(
+            diagnostics: audio.diagnostics,
+            copySnapshot: (_) async {},
+            child: child!,
+          ),
         ),
         home: Scaffold(
           body: SingleChildScrollView(
@@ -99,7 +109,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Diagnosztika'));
+    await tester.tap(find.byIcon(Icons.terminal));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -174,6 +184,11 @@ void main() {
         key: screenshotKey,
         child: MaterialApp(
           theme: hajnalTheme(),
+          builder: (context, child) => DiagnosticHost(
+            diagnostics: diagnostics,
+            copySnapshot: platform.copyDiagnostics,
+            child: child!,
+          ),
           home: Scaffold(
             body: VoiceMemosSection(controller: controller, reflectionId: 1),
           ),
@@ -182,9 +197,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('<0:01'), findsOneWidget);
-    await tester.tap(find.byTooltip('Diagnosztika'));
+    await tester.tap(find.byIcon(Icons.terminal));
     await tester.pumpAndSettle();
-    expect(find.text('Hangdiagnosztika'), findsOneWidget);
+    expect(find.text('Diagnosztika'), findsOneWidget);
     if (Platform.environment['HAJNAL_VOICE_SCREENSHOT'] case final path?) {
       final boundary =
           screenshotKey.currentContext!.findRenderObject()!

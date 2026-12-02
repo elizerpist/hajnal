@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
+import 'package:hajnal/core/voice/application/microphone_lease.dart';
 
 class FakeStore implements VoiceStore {
   final pendingItems = <String, VoiceMemo>{};
@@ -74,7 +75,6 @@ class FakeStore implements VoiceStore {
 
 class FakePlatform implements VoicePlatform {
   String? copied;
-  @override
   Future<void> copyDiagnostics(String snapshot) async {
     copied = snapshot;
   }
@@ -190,7 +190,58 @@ class SlowStartPlatform extends FakePlatform {
   }
 }
 
+class SlowPermissionPlatform extends FakePlatform {
+  final entered = Completer<void>();
+  final gate = Completer<bool>();
+  @override
+  Future<bool> requestPermission() {
+    entered.complete();
+    return gate.future;
+  }
+}
+
+class FailingStopPlatform extends FakePlatform {
+  @override
+  Future<VoiceStopResult> stopRecording() async =>
+      throw StateError('stop failed');
+}
+
 void main() {
+  test(
+    'failed native close retains microphone reservation until disposal',
+    () async {
+      final lease = MicrophoneLease();
+      final audio = VoiceCoordinator(
+        FakeStore(),
+        FailingStopPlatform(),
+        microphone: lease,
+      );
+      await audio.start(1);
+      await audio.stop();
+      expect(lease.tryAcquire(), isNull);
+      await audio.close();
+      expect(lease.tryAcquire(), isNotNull);
+    },
+  );
+  test(
+    'microphone remains reserved until interrupted startup completes',
+    () async {
+      final lease = MicrophoneLease();
+      final platform = SlowPermissionPlatform();
+      final audio = VoiceCoordinator(FakeStore(), platform, microphone: lease);
+      final starting = audio.start(1);
+      await platform.entered.future;
+      expect(lease.tryAcquire(), isNull);
+      await audio.interrupt();
+      expect(lease.tryAcquire(), isNull);
+      platform.gate.complete(true);
+      await starting;
+      final after = lease.tryAcquire();
+      expect(after, isNotNull);
+      after!.release();
+      await audio.close();
+    },
+  );
   test(
     'interrupt during startup does not wait for start confirmation',
     () async {

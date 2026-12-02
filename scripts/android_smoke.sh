@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 adb_binary="$(type -P adb)"
-adb() { timeout --kill-after=2s 30s "$adb_binary" "$@"; }
+adb() { timeout --kill-after=5s 240s "$adb_binary" "$@"; }
 mkdir -p evidence
 adb shell wm size 412x892
 adb shell wm density 160
@@ -10,7 +10,7 @@ test -n "$test_apk"
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb install -r -t "$test_apk"
 capture_android_failure() {
-  adb exec-out screencap -p > evidence/android-failure.png || true
+  timeout --kill-after=5s 30s "$adb_binary" exec-out screencap -p > evidence/android-failure.png || true
   adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
   adb shell uiautomator dump /sdcard/hajnal-failure.xml >/dev/null 2>&1 || true
   adb exec-out cat /sdcard/hajnal-failure.xml > evidence/android-failure-ui.xml || true
@@ -57,11 +57,11 @@ adb shell settings put global animator_duration_scale 1
 adb shell settings put global window_animation_scale 1
 adb shell settings put global transition_animation_scale 1
 adb shell pm grant hu.elizerpist.hajnal android.permission.RECORD_AUDIO
-(timeout 5m flutter test --no-pub integration_test/ci_integration_test.dart | tee evidence/artwork-test.log evidence/lock-visual-test.log) &
+(timeout 20m flutter test --no-pub integration_test/ci_integration_test.dart | tee evidence/artwork-test.log evidence/lock-visual-test.log) &
 visual_pid=$!
 for name in reflection panic; do
   ready=false
-  for attempt in $(seq 1 90); do
+  for attempt in $(seq 1 300); do
     if adb shell run-as hu.elizerpist.hajnal test -f "files/editor-$name-ready" 2>/dev/null; then
       ready=true
       break
@@ -149,9 +149,71 @@ if [ "$ready" != true ]; then
   capture_android_failure
   exit 1
 fi
+adb shell run-as hu.elizerpist.hajnal touch files/voice-complete-copied
+ready=false
+for attempt in $(seq 1 120); do
+  if adb shell run-as hu.elizerpist.hajnal test -f files/dictation-sample-ready 2>/dev/null; then
+    ready=true
+    break
+  fi
+  if ! kill -0 "$visual_pid" 2>/dev/null; then
+    wait "$visual_pid" || true
+    capture_android_failure
+    exit 1
+  fi
+  sleep 1
+done
+if [ "$ready" != true ]; then
+  kill "$visual_pid" 2>/dev/null || true
+  capture_android_failure
+  exit 1
+fi
+adb exec-out run-as hu.elizerpist.hajnal tee files/dictation-hu.wav < test/fixtures/dictation_hu_cc0.wav > /dev/null
+adb shell run-as hu.elizerpist.hajnal touch files/dictation-sample-copied
+for name in selector diagnostics; do
+  ready=false
+  for attempt in $(seq 1 900); do
+    if adb shell run-as hu.elizerpist.hajnal test -f "files/dictation-$name-ready" 2>/dev/null; then
+      ready=true
+      break
+    fi
+    if ! kill -0 "$visual_pid" 2>/dev/null; then
+      wait "$visual_pid" || true
+      capture_android_failure
+      exit 1
+    fi
+    sleep 1
+  done
+  if [ "$ready" != true ]; then
+    kill "$visual_pid" 2>/dev/null || true
+    capture_android_failure
+    exit 1
+  fi
+  adb exec-out screencap -p > "evidence/dictation-$name.png"
+  python3 scripts/validate_png.py "evidence/dictation-$name.png"
+  adb shell run-as hu.elizerpist.hajnal touch "files/dictation-$name-copied"
+done
+ready=false
+for attempt in $(seq 1 120); do
+  if adb shell run-as hu.elizerpist.hajnal test -f files/dictation-complete-ready 2>/dev/null; then
+    ready=true
+    break
+  fi
+  if ! kill -0 "$visual_pid" 2>/dev/null; then
+    wait "$visual_pid" || true
+    capture_android_failure
+    exit 1
+  fi
+  sleep 1
+done
+if [ "$ready" != true ]; then
+  kill "$visual_pid" 2>/dev/null || true
+  capture_android_failure
+  exit 1
+fi
 adb shell svc wifi enable
 adb shell svc data enable
-adb shell run-as hu.elizerpist.hajnal touch files/voice-complete-copied
+adb shell run-as hu.elizerpist.hajnal touch files/dictation-complete-copied
 ready=false
 for attempt in $(seq 1 300); do
   if adb shell run-as hu.elizerpist.hajnal test -f files/lock-visual-ready 2>/dev/null; then

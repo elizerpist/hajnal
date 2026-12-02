@@ -12,7 +12,7 @@ void main() {
     expect(source, isNot(contains('VoiceStore')));
     expect(source, isNot(contains('VoicePlatform')));
     final panel = File(
-      'lib/features/reflection/presentation/voice_diagnostics.dart',
+      'lib/core/diagnostics/presentation/diagnostic_host.dart',
     );
     expect(panel.existsSync(), isTrue);
     expect(panel.readAsStringSync(), isNot(contains('package:record/')));
@@ -26,7 +26,11 @@ void main() {
     ).readAsStringSync();
     expect(coordinator, contains('_store.confirmStarted('));
     expect(coordinator, contains('_store.starting()'));
-    expect(coordinator, contains('_platform.copyDiagnostics('));
+    expect(coordinator, isNot(contains('copyDiagnostics(')));
+    final clipboard = File(
+      'lib/core/diagnostics/data/diagnostic_clipboard.dart',
+    );
+    expect(clipboard.readAsStringSync(), contains('Clipboard.setData('));
   });
   test('audio plugins and private files have one adapter owner', () {
     final files = Directory('lib')

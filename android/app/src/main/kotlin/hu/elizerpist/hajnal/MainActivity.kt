@@ -22,9 +22,13 @@ import java.util.Calendar
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
     private var picker: DatePickerDialog? = null
+    private var dictationModels: DictationModels? = null
+    private var dictationSpeech: DictationSpeech? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        dictationModels = DictationModels(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        dictationSpeech = DictationSpeech(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/voice_diagnostics")
             .setMethodCallHandler { call, result ->
                 if (call.method == "hasSamples") {
@@ -128,6 +132,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        dictationModels?.close()
+        dictationSpeech?.close()
         picker?.dismiss()
         finishPicker(null)
         super.onDestroy()

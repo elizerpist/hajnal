@@ -2,6 +2,11 @@ import '../core/voice/application/voice_coordinator.dart';
 import '../core/voice/application/voice_diagnostics.dart';
 import '../core/voice/data/voice_platform.dart';
 import '../core/voice/data/voice_repository.dart';
+import '../core/dictation/application/dictation_coordinator.dart';
+import '../core/dictation/data/dictation_platform.dart';
+import '../core/dictation/data/dictation_settings_repository.dart';
+import '../core/dictation/data/mobile_dictation_runtime.dart';
+import '../core/dictation/data/model_runtime.dart';
 import '../features/practice/application/practice_controller.dart';
 import '../features/practice/data/practice_repository.dart';
 import '../features/reflection/application/reflection_store.dart';
@@ -47,6 +52,8 @@ class AppServices {
     this.practice,
     this.reflection,
     this.voice,
+    this.dictation,
+    this._dictationRuntime,
   );
   final HajnalDatabase database;
   final BootstrapController controller;
@@ -59,8 +66,10 @@ class AppServices {
   final PracticeController practice;
   final ReflectionStore reflection;
   final VoiceCoordinator voice;
+  final DictationCoordinator dictation;
+  final MobileDictationRuntime _dictationRuntime;
 
-  static Future<AppServices> open() async {
+  static Future<AppServices> open({VoiceDiagnostics? diagnostics}) async {
     final directory = await getApplicationSupportDirectory();
     final database = HajnalDatabase(
       NativeDatabase.createInBackground(
@@ -86,17 +95,32 @@ class AppServices {
       await style.load();
       final practiceRepository = PracticeRepository(database);
       final reflection = ReflectionRepository(database, practiceRepository);
-      final diagnostics = VoiceDiagnostics();
+      final eventLog = diagnostics ?? VoiceDiagnostics();
       final voicePlatform = MobileVoicePlatform(
         directory,
-        diagnostics: diagnostics,
+        diagnostics: eventLog,
       );
       await voicePlatform.initializeDiagnostics();
       final voice = VoiceCoordinator(
         VoiceRepository(database, reflection.afterVoiceDeletion),
         voicePlatform,
-        diagnostics: diagnostics,
+        diagnostics: eventLog,
       );
+      final dictationRuntime = MobileDictationRuntime(
+        voicePlatform,
+        NativeModelResolver(),
+        ModelRuntime(),
+        NativeSystemSpeech(),
+        eventLog,
+      );
+      final dictation = DictationCoordinator(
+        DictationSettingsRepository(database),
+        dictationRuntime,
+        voice.microphone,
+        prepareAudio: voice.interrupt,
+        diagnostics: eventLog,
+      );
+      await dictation.load();
       return AppServices._(
         database,
         controller,
@@ -115,6 +139,8 @@ class AppServices {
         PracticeController(practiceRepository),
         reflection,
         voice,
+        dictation,
+        dictationRuntime,
       );
     } catch (_) {
       artwork.dispose();
@@ -124,6 +150,8 @@ class AppServices {
   }
 
   Future<void> close() async {
+    await dictation.close();
+    await _dictationRuntime.close();
     await voice.close();
     controller.dispose();
     lock.dispose();

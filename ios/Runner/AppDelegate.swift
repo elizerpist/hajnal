@@ -7,6 +7,8 @@ import AVFoundation
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var pendingDate: FlutterResult?
   private weak var pickerAlert: UIAlertController?
+  private var dictationModels: DictationModels?
+  private var dictationSpeech: DictationSpeech?
 
   override func application(
     _ application: UIApplication,
@@ -17,6 +19,8 @@ import AVFoundation
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    dictationModels = DictationModels(messenger: engineBridge.applicationRegistrar.messenger())
+    dictationSpeech = DictationSpeech(messenger: engineBridge.applicationRegistrar.messenger())
     let diagnostics = FlutterMethodChannel(name: "hu.elizerpist.hajnal/voice_diagnostics", binaryMessenger: engineBridge.applicationRegistrar.messenger())
     diagnostics.setMethodCallHandler { call, result in
       if call.method == "hasSamples" {

@@ -30,7 +30,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
     needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
@@ -48,6 +48,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: build/dictation-assets/dictation
+          key: dictation-models-${{ hashFiles('models/dictation-manifest.json') }}
+      - name: Prepare and verify offline models
+        run: python3 scripts/prepare_dictation_models.py
       - name: Build signed HUMAN APK
         env:
           HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
@@ -60,6 +66,7 @@ jobs:
           printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
           export HAJNAL_KEYSTORE_PATH="$RUNNER_TEMP/hajnal.jks"
           flutter build apk --profile --target lib/main.dart --build-number "$GITHUB_RUN_NUMBER" --dart-define=HAJNAL_VOICE_DIAGNOSTICS=true --dart-define="HAJNAL_BUILD_SHA=$GITHUB_SHA"
+          python3 scripts/check_dictation_package.py --apk build/app/outputs/flutter-apk/app-profile.apk
           date -u '+%Y-%m-%dT%H:%M:%SZ' > "$RUNNER_TEMP/hajnal-build-time"
           tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$tools_dir/apksigner" verify --verbose --print-certs build/app/outputs/flutter-apk/app-profile.apk > "$RUNNER_TEMP/hajnal-signature.txt"
@@ -85,6 +92,55 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/stage_human.sh
+  verify-ios:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: build/dictation-assets/dictation
+          key: dictation-models-${{ hashFiles('models/dictation-manifest.json') }}
+      - name: Prepare offline models
+        run: python3 scripts/prepare_dictation_models.py
+      - name: Compile iOS without signing
+        run: flutter build ios --debug --no-codesign
+      - name: Verify iOS offline resources
+        run: python3 scripts/check_dictation_package.py --ios-bundle build/ios/iphoneos/Runner.app
+  verify-aab:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: build/dictation-assets/dictation
+          key: dictation-models-${{ hashFiles('models/dictation-manifest.json') }}
+      - run: python3 scripts/prepare_dictation_models.py
+      - name: Compile and verify install-time asset pack
+        run: |
+          flutter build appbundle --debug
+          python3 scripts/check_dictation_package.py --aab build/app/outputs/bundle/debug/app-debug.aab
   human-apk:
     if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
     needs: [verify, build-human]
@@ -113,6 +169,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: build/dictation-assets/dictation
+          key: dictation-models-${{ hashFiles('models/dictation-manifest.json') }}
+      - name: Prepare and verify offline models
+        run: python3 scripts/prepare_dictation_models.py
       - name: Run local and schema checks in the release workspace
         run: bash scripts/ci_verify.sh
       - name: Capture HTML reference
@@ -140,6 +202,7 @@ jobs:
           mkdir -p candidate
           gh release download "$tag" --pattern "$apk" --pattern candidate.json --dir candidate
           python3 scripts/record_validation.py candidate/candidate.json "candidate/$apk" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > /dev/null
+          python3 scripts/check_dictation_package.py --apk "candidate/$apk"
           cp "candidate/$apk" build/app/outputs/flutter-apk/app-profile.apk
           python3 -c 'import json; print(json.load(open("candidate/candidate.json"))["buildTime"])' > "$RUNNER_TEMP/hajnal-build-time"
           test -n "$HAJNAL_KEYSTORE_BASE64" && test -n "$HAJNAL_KEYSTORE_PASSWORD" && test -n "$HAJNAL_KEY_ALIAS"
@@ -168,7 +231,8 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
-          disk-size: 3072M
+          ram-size: 4096M
+          disk-size: 6144M
           disable-animations: true
           emulator-boot-timeout: 420
           script: bash scripts/android_smoke.sh
@@ -216,7 +280,7 @@ jobs:
             gh release upload "$tag" candidate/validation.json
           fi
   publish-reviewed:
-    needs: [verify, build-human, human-apk]
+    needs: [verify, build-human, human-apk, verify-ios, verify-aab]
     if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -253,7 +317,7 @@ jobs:
           tag="hajnal-s0-${GITHUB_SHA:0:12}"
           apk="hajnal_S0_HUMAN_${GITHUB_SHA:0:12}.apk"
           mkdir -p reviewed
-          gh release download "$tag" --pattern "$apk" --pattern 'candidate.json' --pattern 'validation.json' --pattern 'visual-review.json' --pattern 'html-*.png' --pattern 'onboarding.png' --pattern 'boarding-*.png' --pattern 'dashboard-*.png' --pattern 'picker-*.png' --pattern 'lock-*.png' --pattern 'calendar-*.png' --pattern 'style-*.png' --pattern 'launcher-mask-*.png' --pattern 'practice-*.png' --pattern 'editor-*.png' --pattern 'voice-*.png' --dir reviewed
+          gh release download "$tag" --pattern "$apk" --pattern 'candidate.json' --pattern 'validation.json' --pattern 'visual-review.json' --pattern 'html-*.png' --pattern 'onboarding.png' --pattern 'boarding-*.png' --pattern 'dashboard-*.png' --pattern 'picker-*.png' --pattern 'lock-*.png' --pattern 'calendar-*.png' --pattern 'style-*.png' --pattern 'launcher-mask-*.png' --pattern 'practice-*.png' --pattern 'editor-*.png' --pattern 'voice-*.png' --pattern 'dictation-*.png' --dir reviewed
           source_attempt="$(python3 -c 'import json; print(json.load(open("reviewed/validation.json"))["attempt"])')"
           [[ "$source_attempt" =~ ^[0-9]+$ ]]
           gh run view "$GITHUB_RUN_ID" --attempt "$source_attempt" --json headSha,headBranch,event,status,conclusion,jobs > reviewed/run.json

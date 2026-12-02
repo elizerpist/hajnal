@@ -53,7 +53,6 @@ abstract interface class VoiceStore {
 }
 
 abstract interface class VoicePlatform {
-  Future<void> copyDiagnostics(String snapshot);
   Future<bool> requestPermission();
   Future<VoiceStartResult> start(String id, int attempt);
   Future<VoiceStopResult> stopRecording();

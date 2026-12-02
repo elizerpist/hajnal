@@ -38,6 +38,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_quill: 11.5.0
   record: 6.2.0
+  flutter_whisper_ggml: 0.1.0
+  sherpa_onnx: 2.0.3
   just_audio: 0.10.5
   audio_session: 0.2.4
   drift: 2.30.0

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
+import 'package:hajnal/core/diagnostics/presentation/diagnostic_host.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/core/voice/data/voice_platform.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
@@ -68,6 +69,12 @@ void main() {
       MaterialApp(
         theme: hajnalTheme(),
         debugShowCheckedModeBanner: false,
+        builder: (context, child) => DiagnosticHost(
+          diagnostics: diagnostics,
+          copySnapshot: (snapshot) =>
+              Clipboard.setData(ClipboardData(text: snapshot)),
+          child: child!,
+        ),
         locale: const Locale('hu'),
         supportedLocales: const [Locale('hu')],
         localizationsDelegates: const [
@@ -146,11 +153,9 @@ void main() {
       expect(audio.isPlaying, isTrue);
       await tester.runAsync(() => audio.interrupt());
       expect(audio.isPlaying, isFalse);
-      await tester.ensureVisible(find.byTooltip('Diagnosztika'));
+      await tester.tap(find.byIcon(Icons.terminal));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Diagnosztika'));
-      await tester.pumpAndSettle();
-      expect(find.text('Hangdiagnosztika'), findsOneWidget);
+      expect(find.text('Diagnosztika'), findsOneWidget);
       await capture('diagnostics');
       await tester.tap(find.text('Napló másolása'));
       await tester.pump();

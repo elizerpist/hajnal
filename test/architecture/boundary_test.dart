@@ -173,6 +173,7 @@ void main() {
       'lib/core/platform/date_picker.dart',
       'lib/core/platform/lock_guard.dart',
       'lib/core/voice/data/voice_platform.dart',
+      'lib/core/dictation/data/dictation_platform.dart',
     });
     final gestureOwners = files
         .where((f) => f.readAsStringSync().contains('onVerticalDragUpdate:'))
@@ -285,6 +286,8 @@ void main() {
       'lib/features/history/presentation/history_event_list.dart',
       'lib/features/history/presentation/history_switch.dart',
       'lib/features/reflection/presentation/reflection_page.dart',
+      'lib/features/dictation/presentation/dictation_page.dart',
+      'lib/features/dictation/presentation/dictation_controls.dart',
     };
     const themeImports = {
       '../../../core/theme/hajnal_theme.dart',
@@ -378,6 +381,7 @@ void main() {
         '../../../core/editor/domain/editor_document.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/reflection_controller.dart',
+        '../../dictation/presentation/dictation_controls.dart',
         'voice_memos.dart',
         '../../../core/theme/reflection_visual.dart',
       },
@@ -407,6 +411,23 @@ void main() {
       '../../theme/domain/style_roles.dart',
       '../../theme/hajnal_theme.dart',
       '../domain/editor_document.dart',
+    };
+    // These are view contracts and the single global diagnostic renderer.
+    const dictationImports = <String, Set<String>>{
+      'lib/features/dictation/presentation/dictation_page.dart': {
+        '../../../core/dictation/application/dictation_coordinator.dart',
+        '../../../core/dictation/application/dictation_ports.dart',
+        '../../../core/dictation/domain/dictation_engine.dart',
+      },
+      'lib/features/dictation/presentation/dictation_controls.dart': {
+        'dart:async',
+        '../../../core/dictation/application/dictation_coordinator.dart',
+      },
+      'lib/core/diagnostics/presentation/diagnostic_host.dart': {
+        '../../theme/domain/style_roles.dart',
+        '../../theme/hajnal_theme.dart',
+        '../../voice/application/voice_diagnostics.dart',
+      },
     };
     final imports = RegExp(r"""^import\s+['"]([^'"]+)['"]""", multiLine: true);
     final files = Directory('lib')
@@ -441,6 +462,7 @@ void main() {
                 (panicImports[file.path]?.contains(uri) ?? false) ||
                 (historyImports[file.path]?.contains(uri) ?? false) ||
                 (reflectionImports[file.path]?.contains(uri) ?? false) ||
+                (dictationImports[file.path]?.contains(uri) ?? false) ||
                 (uri == '../../../core/theme/panic_visual.dart' &&
                     (file.path ==
                             'lib/features/dashboard/presentation/dashboard.dart' ||
@@ -478,6 +500,7 @@ void main() {
           'lib/features/app_lock/data/lock_repository.dart',
           'lib/core/artwork/drift_artwork_store.dart',
           'lib/core/theme/data/style_repository.dart',
+          'lib/core/dictation/data/dictation_settings_repository.dart',
         ], contains(file.path));
       }
     }

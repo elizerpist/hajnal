@@ -8,6 +8,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/reflection_visual.dart';
 import '../application/reflection_controller.dart';
+import '../../dictation/presentation/dictation_controls.dart';
 import 'voice_memos.dart';
 
 class ReflectionPage extends StatefulWidget {
@@ -33,6 +34,7 @@ class _ReflectionPageState extends State<ReflectionPage>
           state == AppLifecycleState.hidden ||
           state == AppLifecycleState.detached) {
         unawaited(widget.controller.interruptVoice());
+        unawaited(widget.controller.dictation?.cancel());
       }
     }
   }
@@ -47,6 +49,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     _closing = true;
     final wasRecording =
         controller.voice?.recording == true || controller.voice?.busy == true;
+    await controller.dictation?.cancel();
     await controller.interruptVoice();
     if ((wasRecording && controller.voice?.error != null) ||
         !await controller.flush() ||
@@ -62,6 +65,7 @@ class _ReflectionPageState extends State<ReflectionPage>
   Future<void> _finish(ReflectionController controller) async {
     text?.setReadOnly(true);
     note?.setReadOnly(true);
+    await controller.dictation?.cancel();
     await controller.interruptVoice();
     final saved = await controller.finish();
     if (!mounted) return;
@@ -80,6 +84,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     WidgetsBinding.instance.removeObserver(this);
     unawaited(widget.controller.flush());
     unawaited(widget.controller.interruptVoice());
+    unawaited(widget.controller.dictation?.cancel());
     text?.dispose();
     note?.dispose();
     super.dispose();
@@ -90,6 +95,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     listenable: Listenable.merge([
       widget.controller,
       if (widget.controller.voice != null) widget.controller.voice!,
+      if (widget.controller.dictation != null) widget.controller.dictation!,
     ]),
     builder: (context, _) {
       final c = widget.controller;
@@ -393,6 +399,35 @@ class _ReflectionPageState extends State<ReflectionPage>
                                           ),
                                         ),
                                       ),
+                                      if (c.dictation case final dictation?)
+                                        DictationControls(
+                                          coordinator: dictation,
+                                          enabled:
+                                              !c.saving &&
+                                              c.voice?.busy != true &&
+                                              c.voice?.recording != true,
+                                          onStart: () =>
+                                              dictation.start(entry.id),
+                                          onStop: () async {
+                                            final result = await dictation
+                                                .stop();
+                                            if (result == null) return;
+                                            final inserted =
+                                                mounted &&
+                                                !_closing &&
+                                                c.step == 1 &&
+                                                c.entry?.id ==
+                                                    result.reflectionId &&
+                                                (text?.insertText(
+                                                      result.text,
+                                                    ) ??
+                                                    false);
+                                            dictation.recordInsertion(
+                                              result,
+                                              inserted: inserted,
+                                            );
+                                          },
+                                        ),
                                       if (c.voice != null)
                                         VoiceMemosSection(
                                           controller: c,
@@ -491,6 +526,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                               Opacity(
                                 opacity:
                                     c.saving ||
+                                        c.dictating ||
                                         c.voice?.recording == true ||
                                         c.voice?.busy == true
                                     ? .6
@@ -510,6 +546,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                                         ),
                                     onPressed:
                                         c.saving ||
+                                            c.dictating ||
                                             c.voice?.recording == true ||
                                             c.voice?.busy == true
                                         ? null
@@ -535,6 +572,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                               TextButton(
                                 onPressed:
                                     c.saving ||
+                                        c.dictating ||
                                         c.voice?.recording == true ||
                                         c.voice?.busy == true
                                     ? null

@@ -70,6 +70,21 @@ class HajnalEditorController extends ChangeNotifier {
     if (value) focusNode.unfocus();
   }
 
+  bool insertText(String value) {
+    if (_quill.readOnly || !_initial.canEdit || value.isEmpty) return false;
+    final last = _quill.document.length - 1;
+    final selection = _quill.selection;
+    final start = selection.isValid ? selection.start.clamp(0, last) : last;
+    final end = selection.isValid ? selection.end.clamp(start, last) : start;
+    _quill.replaceText(
+      start,
+      end - start,
+      value,
+      TextSelection.collapsed(offset: start + value.length),
+    );
+    return true;
+  }
+
   void _focusChanged() {
     if (!focusNode.hasFocus) onBlur?.call();
     notifyListeners();

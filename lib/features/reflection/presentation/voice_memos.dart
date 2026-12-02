@@ -5,7 +5,6 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/voice/application/voice_ports.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import '../application/reflection_controller.dart';
-import 'voice_diagnostics.dart';
 
 class VoiceMemosSection extends StatefulWidget {
   const VoiceMemosSection({
@@ -77,7 +76,10 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
         builder: (context, snapshot) {
           final memos = snapshot.data ?? const <VoiceMemo>[];
           final disabled =
-              voice.recording || voice.busy || widget.controller.saving;
+              voice.recording ||
+              voice.busy ||
+              widget.controller.saving ||
+              widget.controller.dictating;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -90,15 +92,6 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
                       style: style.text(TextRole.cardTitle),
                     ),
                   ),
-                  if (voice.diagnostics.enabled)
-                    IconButton(
-                      tooltip: 'Diagnosztika',
-                      onPressed: () => showVoiceDiagnostics(context, voice),
-                      icon: Icon(
-                        Icons.monitor_heart_outlined,
-                        color: style.color('accent'),
-                      ),
-                    ),
                 ],
               ),
               const SizedBox(height: 8),

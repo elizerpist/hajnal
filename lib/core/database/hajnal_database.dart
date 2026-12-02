@@ -149,6 +149,13 @@ class VoiceCleanup extends Table {
   Set<Column> get primaryKey => {memoId};
 }
 
+class DictationSettings extends Table {
+  IntColumn get id => integer()();
+  TextColumn get engine => text()();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     RecoveryPeriods,
@@ -164,13 +171,14 @@ class VoiceCleanup extends Table {
     DailyReflections,
     VoiceMemos,
     VoiceCleanup,
+    DictationSettings,
   ],
 )
 class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -234,6 +242,9 @@ class HajnalDatabase extends _$HajnalDatabase {
           'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
         );
         await _voiceTrigger();
+      }
+      if (from < 11) {
+        await m.createTable(dictationSettings);
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

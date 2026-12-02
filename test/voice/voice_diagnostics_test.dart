@@ -25,4 +25,25 @@ void main() {
     log.begin();
     expect(log.snapshot, isEmpty);
   });
+  test(
+    'voice and dictation share sequence, filter independently and redact',
+    () {
+      final log = VoiceDiagnostics(enabled: true);
+      final voice = log.begin();
+      final dictation = log.beginDictation(DictationEngineTag.whisperBase);
+      log.dictationEvent(dictation, DictationEvent.result, resultLength: 12);
+      log.event(voice, VoiceEvent.engineStop);
+      expect(log.snapshot.map((entry) => entry.sequence), [1, 2, 3, 4]);
+      expect(
+        log.snapshot.where(
+          (entry) => entry.category == DiagnosticCategory.dictation,
+        ),
+        hasLength(2),
+      );
+      final copied = log.copySnapshot();
+      expect(copied, contains('whisper_base'));
+      expect(copied, contains('result_length=12'));
+      expect(copied, isNot(contains('naplószöveg')));
+    },
+  );
 }

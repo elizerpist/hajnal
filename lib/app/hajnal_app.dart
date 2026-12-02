@@ -1,5 +1,8 @@
 import '../core/voice/application/voice_coordinator.dart';
 import '../core/voice/application/voice_diagnostics.dart';
+import '../core/diagnostics/presentation/diagnostic_host.dart';
+import '../core/dictation/application/dictation_coordinator.dart';
+import '../features/dictation/presentation/dictation_page.dart';
 import '../features/practice/application/practice_controller.dart';
 import '../features/reflection/application/reflection_store.dart';
 import '../features/reflection/application/reflection_controller.dart';
@@ -44,6 +47,8 @@ class HajnalApp extends StatefulWidget {
     this.practice,
     this.reflection,
     this.voice,
+    this.dictation,
+    this.copyDiagnostics,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -57,6 +62,8 @@ class HajnalApp extends StatefulWidget {
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
+  final DictationCoordinator? dictation;
+  final Future<void> Function(String)? copyDiagnostics;
   @override
   State<HajnalApp> createState() => _HajnalAppState();
 }
@@ -89,6 +96,11 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
     } else {
       widget.controller.tracker.pause();
       if (state == AppLifecycleState.paused ||
+          state == AppLifecycleState.hidden ||
+          state == AppLifecycleState.detached) {
+        unawaited(widget.dictation?.cancel(VoiceOutcome.lifecycle));
+      }
+      if (state == AppLifecycleState.paused ||
           state == AppLifecycleState.detached) {
         widget.lock?.background();
       } else {
@@ -100,6 +112,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
   void _voiceLockChanged() {
     if (widget.lock?.locked == true) {
       unawaited(widget.voice?.interrupt(VoiceOutcome.appLock));
+      unawaited(widget.dictation?.cancel(VoiceOutcome.appLock));
     }
   }
 
@@ -146,9 +159,22 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       ...GlobalMaterialLocalizations.delegates,
     ],
     theme: theme,
-    builder: (context, child) => widget.lock == null
-        ? child!
-        : LockGate(controller: widget.lock!, child: child!),
+    builder: (context, child) {
+      final diagnostics = widget.voice?.diagnostics;
+      final copy = widget.copyDiagnostics;
+      final hosted = diagnostics != null && copy != null
+          ? DiagnosticHost(
+              diagnostics: diagnostics,
+              copySnapshot: copy,
+              canAccess: () =>
+                  widget.lock?.locked != true && widget.lock?.obscured != true,
+              child: child!,
+            )
+          : child!;
+      return widget.lock == null
+          ? hosted
+          : LockGate(controller: widget.lock!, child: hosted);
+    },
     home: _Bootstrap(
       controller: widget.controller,
       picker: widget.picker,
@@ -162,6 +188,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       practice: widget.practice,
       reflection: widget.reflection,
       voice: widget.voice,
+      dictation: widget.dictation,
     ),
   );
 }
@@ -180,6 +207,7 @@ class _Bootstrap extends StatefulWidget {
     this.practice,
     this.reflection,
     this.voice,
+    this.dictation,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -193,6 +221,7 @@ class _Bootstrap extends StatefulWidget {
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
+  final DictationCoordinator? dictation;
   @override
   State<_Bootstrap> createState() => _BootstrapState();
 }
@@ -206,7 +235,11 @@ class _BootstrapState extends State<_Bootstrap> {
       return;
     }
     _reflectionOpen = true;
-    final controller = ReflectionController(store, voice: widget.voice);
+    final controller = ReflectionController(
+      store,
+      voice: widget.voice,
+      dictation: widget.dictation,
+    );
     final opening = id == null
         ? controller.open(periodId!, DateTime.now())
         : controller.openById(id);
@@ -262,6 +295,16 @@ class _BootstrapState extends State<_Bootstrap> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => StyleEditor(owner: owner)));
+  }
+
+  void _openDictation() {
+    final coordinator = widget.dictation;
+    if (coordinator == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DictationPage(coordinator: coordinator),
+      ),
+    );
   }
 
   bool _panicOpen = false;
@@ -334,6 +377,7 @@ class _BootstrapState extends State<_Bootstrap> {
         onOnboarding: _openOnboarding,
         onLockSettings: widget.lock == null ? null : _openLockSettings,
         onStyle: widget.style == null ? null : _openStyle,
+        onDictation: widget.dictation == null ? null : _openDictation,
         artwork: widget.artwork,
         onPanic: widget.panic == null ? null : _openPanic,
         onHistory: widget.history == null ? null : _openHistory,

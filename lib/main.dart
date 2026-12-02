@@ -1,4 +1,9 @@
 import 'core/voice/application/voice_coordinator.dart';
+import 'core/voice/application/voice_diagnostics.dart';
+import 'core/dictation/application/dictation_coordinator.dart';
+import 'core/diagnostics/data/diagnostic_clipboard.dart';
+import 'core/diagnostics/presentation/diagnostic_host.dart';
+import 'core/theme/hajnal_theme.dart';
 import 'features/practice/application/practice_controller.dart';
 import 'features/reflection/application/reflection_store.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +52,9 @@ final reflectionProvider = Provider<ReflectionStore>(
 final voiceProvider = Provider<VoiceCoordinator>(
   (ref) => throw StateError('Voice not initialized'),
 );
+final dictationProvider = Provider<DictationCoordinator>(
+  (ref) => throw StateError('Dictation not initialized'),
+);
 
 class _AppScope extends ConsumerWidget {
   const _AppScope({required this.onRetry});
@@ -66,6 +74,8 @@ class _AppScope extends ConsumerWidget {
       practice: ref.watch(practiceProvider),
       reflection: ref.watch(reflectionProvider),
       voice: ref.watch(voiceProvider),
+      dictation: ref.watch(dictationProvider),
+      copyDiagnostics: copyDiagnosticSnapshot,
       onRetry: onRetry,
     ),
   );
@@ -85,6 +95,7 @@ class _Root extends StatefulWidget {
 }
 
 class _RootState extends State<_Root> {
+  final diagnostics = VoiceDiagnostics();
   AppServices? services;
   Object? error;
   bool opening = false;
@@ -99,7 +110,7 @@ class _RootState extends State<_Root> {
     opening = true;
     if (error != null && mounted) setState(() => error = null);
     try {
-      final result = await AppServices.open();
+      final result = await AppServices.open(diagnostics: diagnostics);
       if (!mounted) {
         await result.close();
         return;
@@ -153,11 +164,19 @@ class _RootState extends State<_Root> {
           practiceProvider.overrideWithValue(current.practice),
           reflectionProvider.overrideWithValue(current.reflection),
           voiceProvider.overrideWithValue(current.voice),
+          dictationProvider.overrideWithValue(current.dictation),
         ],
         child: _AppScope(onRetry: retry),
       );
     }
     return MaterialApp(
+      theme: hajnalTheme(),
+      builder: (context, child) => DiagnosticHost(
+        diagnostics: diagnostics,
+        copySnapshot: copyDiagnosticSnapshot,
+        canAccess: () => false,
+        child: child!,
+      ),
       home: Scaffold(
         body: Center(
           child: error == null

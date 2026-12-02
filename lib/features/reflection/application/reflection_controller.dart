@@ -2,10 +2,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
+import '../../../core/dictation/application/dictation_coordinator.dart';
 import 'reflection_store.dart';
 
 class ReflectionController extends ChangeNotifier {
-  ReflectionController(this._store, {this.voice}) {
+  ReflectionController(this._store, {this.voice, this.dictation}) {
     _saver = DraftSaver<ReflectionEntry>(
       _store.saveDraft,
       onError: (error) {
@@ -20,6 +21,7 @@ class ReflectionController extends ChangeNotifier {
   }
   final ReflectionStore _store;
   final VoiceCoordinator? voice;
+  final DictationCoordinator? dictation;
   late final DraftSaver<ReflectionEntry> _saver;
   ReflectionEntry? _entry;
   Object? _error;
@@ -30,6 +32,10 @@ class ReflectionController extends ChangeNotifier {
   Object? get error => _error;
   int get step => _step;
   bool get saving => _saving;
+  bool get dictating =>
+      dictation?.phase == DictationPhase.starting ||
+      dictation?.phase == DictationPhase.recording ||
+      dictation?.phase == DictationPhase.transcribing;
   Future<void> get idle async {
     await _saver.flush();
   }
@@ -102,6 +108,7 @@ class ReflectionController extends ChangeNotifier {
   Future<bool> finish() async {
     if (saving ||
         entry == null ||
+        dictating ||
         voice?.recording == true ||
         voice?.busy == true) {
       return false;

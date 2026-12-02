@@ -22,6 +22,7 @@ class Dashboard extends StatefulWidget {
     required this.onOnboarding,
     this.onLockSettings,
     this.onStyle,
+    this.onDictation,
     this.artwork,
     this.onPanic,
     this.onHistory,
@@ -33,6 +34,7 @@ class Dashboard extends StatefulWidget {
   final VoidCallback onOnboarding;
   final VoidCallback? onLockSettings;
   final VoidCallback? onStyle;
+  final VoidCallback? onDictation;
   final ArtworkSource? artwork;
   final VoidCallback? onPanic;
   final VoidCallback? onHistory;
@@ -128,6 +130,17 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                 },
               ),
               SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+              if (widget.onDictation != null) ...[
+                HajnalNavigationRow(
+                  label: 'Diktálás',
+                  leading: const Icon(Icons.mic_none),
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onDictation!();
+                  },
+                ),
+                SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+              ],
               if (widget.onLockSettings != null) ...[
                 HajnalNavigationRow(
                   label: 'Alkalmazászár',

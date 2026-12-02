@@ -1,10 +1,18 @@
 import 'dart:collection';
+import 'package:flutter/foundation.dart';
 
 const voiceDiagnosticsEnabled = bool.fromEnvironment(
   'HAJNAL_VOICE_DIAGNOSTICS',
 );
 
-enum VoiceEvent {
+enum DiagnosticCategory { voice, dictation }
+
+abstract interface class DiagnosticCode {
+  String get code;
+  DiagnosticCategory get category;
+}
+
+enum VoiceEvent implements DiagnosticCode {
   startRequest('start.request'),
   permissionBegin('permission.begin'),
   permissionGranted('permission.result.granted'),
@@ -27,7 +35,10 @@ enum VoiceEvent {
   dbDiscard('db.discard');
 
   const VoiceEvent(this.code);
+  @override
   final String code;
+  @override
+  DiagnosticCategory get category => DiagnosticCategory.voice;
 }
 
 enum VoiceOutcome {
@@ -43,11 +54,52 @@ enum VoiceOutcome {
   expected,
   unexpected,
   missing,
+  unknown,
   readable,
   invalid,
 }
 
 enum VoiceNativeError { record, stateMinusOne, platformOther, other }
+
+enum DictationEngineTag {
+  system('system'),
+  whisperBase('whisper_base'),
+  whisperSmall('whisper_small'),
+  parakeetV3('parakeet_v3');
+
+  const DictationEngineTag(this.id);
+  final String id;
+}
+
+enum DictationEvent implements DiagnosticCode {
+  selected('dictation.selected'),
+  availability('dictation.availability'),
+  modelCheck('dictation.model.check'),
+  modelLoad('dictation.model.load'),
+  permission('dictation.permission'),
+  recordStart('dictation.record.start'),
+  recordStop('dictation.record.stop'),
+  recognition('dictation.recognition'),
+  error('dictation.error'),
+  result('dictation.result'),
+  insertion('dictation.insertion');
+
+  const DictationEvent(this.code);
+  @override
+  final String code;
+  @override
+  DiagnosticCategory get category => DiagnosticCategory.dictation;
+}
+
+enum DictationError {
+  unavailable,
+  permission,
+  microphone,
+  model,
+  recognition,
+  cancelled,
+  other,
+}
 
 class VoiceDiagnosticEntry {
   const VoiceDiagnosticEntry(
@@ -60,23 +112,34 @@ class VoiceDiagnosticEntry {
     this.durationMs,
     this.exists,
     this.nativeError,
+    this.engine,
+    this.resultLength,
+    this.samples,
+    this.dictationError,
   });
   final int sequence, elapsedMs, attempt;
-  final VoiceEvent event;
+  final DiagnosticCode event;
   final VoiceOutcome? outcome;
-  final int? bytes, durationMs;
+  final int? bytes, durationMs, resultLength, samples;
   final bool? exists;
   final VoiceNativeError? nativeError;
+  final DictationEngineTag? engine;
+  final DictationError? dictationError;
+  DiagnosticCategory get category => event.category;
   String get line =>
-      '#$sequence +${elapsedMs}ms attempt=$attempt ${event.code}'
+      '#$sequence +${elapsedMs}ms category=${category.name} attempt=$attempt ${event.code}'
       '${outcome == null ? '' : ' result=${outcome!.name}'}'
       '${exists == null ? '' : ' exists=$exists'}'
       '${bytes == null ? '' : ' bytes=$bytes'}'
       '${durationMs == null ? '' : ' duration_ms=$durationMs'}'
+      '${engine == null ? '' : ' engine=${engine!.id}'}'
+      '${samples == null ? '' : ' samples=$samples'}'
+      '${resultLength == null ? '' : ' result_length=$resultLength'}'
+      '${dictationError == null ? '' : ' error_code=${dictationError!.name}'}'
       '${nativeError == null ? '' : ' error_class=${nativeError == VoiceNativeError.other ? 'other' : 'platform'} error_code=${nativeError!.name}'}';
 }
 
-class VoiceDiagnostics {
+class VoiceDiagnostics extends ChangeNotifier {
   VoiceDiagnostics({
     this.enabled = voiceDiagnosticsEnabled,
     this.capacity = 256,
@@ -96,6 +159,12 @@ class VoiceDiagnostics {
     return id;
   }
 
+  int beginDictation(DictationEngineTag engine) {
+    final id = ++_attempt;
+    dictationEvent(id, DictationEvent.selected, engine: engine);
+    return id;
+  }
+
   void event(
     int attempt,
     VoiceEvent code, {
@@ -106,8 +175,7 @@ class VoiceDiagnostics {
     VoiceNativeError? nativeError,
   }) {
     if (!enabled) return;
-    if (_events.length == capacity) _events.removeFirst();
-    _events.add(
+    _add(
       VoiceDiagnosticEntry(
         ++_sequence,
         _clock.elapsedMilliseconds,
@@ -120,6 +188,39 @@ class VoiceDiagnostics {
         nativeError: nativeError,
       ),
     );
+  }
+
+  void dictationEvent(
+    int attempt,
+    DictationEvent code, {
+    VoiceOutcome? outcome,
+    DictationEngineTag? engine,
+    DictationError? error,
+    int? durationMs,
+    int? resultLength,
+    int? samples,
+  }) {
+    if (!enabled) return;
+    _add(
+      VoiceDiagnosticEntry(
+        ++_sequence,
+        _clock.elapsedMilliseconds,
+        attempt,
+        code,
+        outcome: outcome,
+        engine: engine,
+        dictationError: error,
+        durationMs: durationMs,
+        resultLength: resultLength,
+        samples: samples,
+      ),
+    );
+  }
+
+  void _add(VoiceDiagnosticEntry entry) {
+    if (_events.length == capacity) _events.removeFirst();
+    _events.add(entry);
+    notifyListeners();
   }
 
   List<VoiceDiagnosticEntry> get snapshot => List.unmodifiable(_events);

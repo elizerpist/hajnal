@@ -5,10 +5,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val buildingBundle = gradle.startParameter.taskNames.any {
+    it.substringAfterLast(':').startsWith("bundle", ignoreCase = true)
+}
+
 android {
     namespace = "hu.elizerpist.hajnal"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+    if (buildingBundle) {
+        assetPacks += listOf(":offline_models")
+    } else {
+        sourceSets.getByName("main").assets.srcDir("../../build/dictation-assets")
+    }
+    androidResources { noCompress += listOf("bin", "onnx") }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -21,6 +31,7 @@ android {
 
     defaultConfig {
         applicationId = "hu.elizerpist.hajnal"
+        ndk { abiFilters += setOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -48,6 +59,12 @@ android {
     }
 
 }
+
+val verifyDictationModels by tasks.registering(Exec::class) {
+    workingDir = rootProject.projectDir.parentFile
+    commandLine("python3", "scripts/prepare_dictation_models.py", "--verify-only")
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(verifyDictationModels) }
 
 flutter {
     source = "../.."

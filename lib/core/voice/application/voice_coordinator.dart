@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'voice_ports.dart';
 import 'voice_diagnostics.dart';
+import 'microphone_lease.dart';
 
 enum VoiceFailure { start, saving, playback, deletion, interrupted }
 
 class _Attempt {
-  _Attempt(this.number);
+  _Attempt(this.number, this.reservation);
   final int number;
+  final MicrophoneReservation reservation;
   String? id;
   bool pending = false,
       nativeStarted = false,
@@ -25,8 +27,10 @@ class VoiceCoordinator extends ChangeNotifier {
     this._platform, {
     String Function()? newId,
     VoiceDiagnostics? diagnostics,
+    MicrophoneLease? microphone,
   }) : _newId = newId ?? _randomId,
-       diagnostics = diagnostics ?? VoiceDiagnostics() {
+       diagnostics = diagnostics ?? VoiceDiagnostics(),
+       microphone = microphone ?? MicrophoneLease() {
     _interrupt = _platform.interruptions.listen((event) {
       if (_attempt?.number == event.attempt ||
           (event.attempt == 0 &&
@@ -55,6 +59,8 @@ class VoiceCoordinator extends ChangeNotifier {
   final VoicePlatform _platform;
   final String Function() _newId;
   final VoiceDiagnostics diagnostics;
+  final MicrophoneLease microphone;
+  final Set<MicrophoneReservation> _blockedReservations = {};
   late final StreamSubscription<VoiceInterruption> _interrupt;
   late final StreamSubscription<void> _finished, _playbackFailure;
   late final StreamSubscription<Duration> _position;
@@ -80,9 +86,6 @@ class VoiceCoordinator extends ChangeNotifier {
       _playbackOperation != null;
   Stream<List<VoiceMemo>> watchReady(int reflectionId) =>
       _store.watchReady(reflectionId);
-  Future<void> copyDiagnostics() =>
-      _platform.copyDiagnostics(diagnostics.copySnapshot());
-
   static String _randomId() {
     final random = Random.secure();
     return List.generate(
@@ -92,17 +95,37 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   Future<void> start(int reflectionId) {
-    if (busy || recording) return Future.value();
-    final attempt = _Attempt(diagnostics.begin());
+    if (busy || recording || _closed) return Future.value();
+    final reservation = microphone.tryAcquire();
+    if (reservation == null) {
+      error = 'A mikrofont egy másik hangművelet használja.';
+      failure = VoiceFailure.start;
+      notifyListeners();
+      return Future.value();
+    }
+    final attempt = _Attempt(diagnostics.begin(), reservation);
     _attempt = attempt;
     final operation = _begin(reflectionId, attempt);
     _starting = operation;
     notifyListeners();
-    return operation.whenComplete(() {
+    return operation.whenComplete(() async {
       _starting = null;
-      if (identical(_attempt, attempt) && !attempt.confirmed) _attempt = null;
+      if (!attempt.confirmed) {
+        await _releaseAfterClose(attempt);
+        if (identical(_attempt, attempt)) _attempt = null;
+      }
       notifyListeners();
     });
+  }
+
+  Future<void> _releaseAfterClose(_Attempt attempt) async {
+    try {
+      await _starting;
+      await attempt.closing;
+      attempt.reservation.release();
+    } catch (_) {
+      _blockedReservations.add(attempt.reservation);
+    }
   }
 
   Future<void> _begin(int reflectionId, _Attempt attempt) async {
@@ -225,6 +248,11 @@ class VoiceCoordinator extends ChangeNotifier {
     } finally {
       saving = false;
       attempt.confirmed = false;
+      if (_starting == null) {
+        await _releaseAfterClose(attempt);
+      } else {
+        unawaited(_releaseAfterClose(attempt));
+      }
       if (identical(_attempt, attempt) && _starting == null) _attempt = null;
     }
   }
@@ -461,12 +489,17 @@ class VoiceCoordinator extends ChangeNotifier {
 
   Future<void> close() async {
     await interrupt();
+    await _starting;
     _closed = true;
     await _interrupt.cancel();
     await _finished.cancel();
     await _playbackFailure.cancel();
     await _position.cancel();
     await _platform.dispose();
+    for (final reservation in _blockedReservations) {
+      reservation.release();
+    }
+    _blockedReservations.clear();
     elapsed.dispose();
     position.dispose();
     super.dispose();
