@@ -48,7 +48,7 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(null)
                         }
                         "clear" -> {
-                            try { Os.unlink(marker.path) } catch (error: ErrnoException) {
+                            try { Os.remove(marker.path) } catch (error: ErrnoException) {
                                 if (error.errno != OsConstants.ENOENT) throw error
                             }
                             syncResetDirectory(directory)
@@ -163,7 +163,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun syncResetDirectory(directory: File) {
-        val fd = Os.open(directory.path, OsConstants.O_RDONLY or OsConstants.O_DIRECTORY, 0)
+        val fd = Os.open(directory.path, OsConstants.O_RDONLY, 0)
         try { Os.fsync(fd) } finally { Os.close(fd) }
     }
 
