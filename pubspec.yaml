@@ -52,6 +52,10 @@ dependencies:
   vector_graphics: 1.3.1
   url_launcher: ^6.3.3
 
+dependency_overrides:
+  record_ios:
+    path: third_party/record_ios
+
 dev_dependencies:
   analyzer: 9.0.0
   sqlite3: 2.9.4

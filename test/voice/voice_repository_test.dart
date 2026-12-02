@@ -22,6 +22,17 @@ void main() {
       final before = await HistoryRepository(db).watch().first;
       expect(before.single.reflections, isEmpty);
       await voices.createPending('a' * 32, entry.id, DateTime.utc(2026));
+      expect((await voices.starting()).single.id, 'a' * 32);
+      expect(await voices.pending(), isEmpty);
+      expect(
+        await voices.markReady(
+          'a' * 32,
+          const VoiceMedia(Duration(seconds: 1), 256),
+        ),
+        isFalse,
+      );
+      expect(await voices.confirmStarted('a' * 32), isTrue);
+      expect((await voices.pending()).single.id, 'a' * 32);
       expect(await voices.watchReady(entry.id).first, isEmpty);
       expect(
         await voices.markReady(
@@ -92,6 +103,7 @@ void main() {
       ('c' * 32, second.id),
     ]) {
       await voices.createPending(id, parent, DateTime.utc(2026));
+      await voices.confirmStarted(id);
       await voices.markReady(id, const VoiceMedia(Duration(seconds: 2), 128));
     }
     await reflections.finish(first.copyWith(text: 'Megmarad a szöveg'));

@@ -31,6 +31,9 @@ class HajnalStyle extends ThemeExtension<HajnalStyle> {
     );
   }
 
+  TextStyle diagnosticText() =>
+      text(TextRole.helper).copyWith(fontFamily: 'monospace');
+
   BoxDecoration card(CardRole role, {bool selected = false}) {
     final c = definitions.cards[role]!;
     return BoxDecoration(

@@ -381,6 +381,11 @@ void main() {
         'voice_memos.dart',
         '../../../core/theme/reflection_visual.dart',
       },
+      'lib/features/reflection/presentation/voice_diagnostics.dart': {
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
+      },
     };
     const voicePresentationImports = {
       'dart:async',
@@ -390,6 +395,7 @@ void main() {
       '../../../core/voice/application/voice_ports.dart',
       '../../../core/voice/application/voice_coordinator.dart',
       '../application/reflection_controller.dart',
+      'voice_diagnostics.dart',
     };
     // Quill and IME events are confined to the shared editor adapter.
     const sharedEditorImports = {

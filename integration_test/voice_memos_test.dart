@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart'
     show FlutterQuillLocalizations;
@@ -9,6 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
+import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/core/voice/data/voice_platform.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
@@ -36,9 +38,18 @@ void main() {
         byteLength: 100,
       );
     }
+    final diagnostics = VoiceDiagnostics(enabled: true);
+    final voicePlatform = MobileVoicePlatform(
+      Directory('${directory.path}/voice-test'),
+      diagnostics: diagnostics,
+    );
+    await voicePlatform.initializeDiagnostics();
+    expect(diagnostics.buildInfo, contains('platform=Android'));
+    expect(diagnostics.buildInfo, contains('os=API'));
     final audio = VoiceCoordinator(
       store,
-      MobileVoicePlatform(Directory('${directory.path}/voice-test')),
+      voicePlatform,
+      diagnostics: diagnostics,
       newId: () => 'a' * 32,
     );
     final reflections = MemoryReflection();
@@ -98,7 +109,16 @@ void main() {
       expect(find.text('Hangmemó 1'), findsOneWidget);
       expect(find.text('Hangmemó 2'), findsOneWidget);
       await capture('list');
-      await tester.runAsync(() => audio.start(1));
+      await tester.tap(find.text('Új felvétel'));
+      await tester.pump();
+      await tester.runAsync(() async {
+        final deadline = DateTime.now().add(const Duration(seconds: 10));
+        while (!audio.recording &&
+            audio.error == null &&
+            DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      });
       await tester.pump();
       expect(audio.error, isNull);
       expect(audio.recording, isTrue);
@@ -107,8 +127,17 @@ void main() {
       await capture('recording');
       await tester.runAsync(() async {
         await Future<void>.delayed(const Duration(seconds: 2));
-        await audio.interrupt();
       });
+      expect(audio.recording, isTrue);
+      await tester.tap(find.text('Leállítás'));
+      await tester.pump();
+      await tester.runAsync(() async {
+        final deadline = DateTime.now().add(const Duration(seconds: 10));
+        while (audio.busy && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      });
+      await tester.pump();
       expect(audio.error, isNull);
       expect(store.ready['a' * 32]?.duration, greaterThan(Duration.zero));
       expect(store.ready['a' * 32]?.byteLength, greaterThan(0));
@@ -117,6 +146,26 @@ void main() {
       expect(audio.isPlaying, isTrue);
       await tester.runAsync(() => audio.interrupt());
       expect(audio.isPlaying, isFalse);
+      await tester.ensureVisible(find.byTooltip('Diagnosztika'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Diagnosztika'));
+      await tester.pumpAndSettle();
+      expect(find.text('Hangdiagnosztika'), findsOneWidget);
+      await capture('diagnostics');
+      await tester.tap(find.text('Napló másolása'));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      await tester.pump();
+      expect(find.text('Napló másolva'), findsOneWidget);
+      final clipboard = await tester.runAsync(
+        () => Clipboard.getData(Clipboard.kTextPlain),
+      );
+      expect(clipboard?.text, contains('HAJNAL_VOICE_CAPTURE_V1'));
+      expect(clipboard?.text, contains('engine.stop.result'));
+      expect(clipboard?.text, contains('duration_ms='));
+      expect(clipboard?.text, isNot(contains('Az én napom')));
       await capture('complete');
     } finally {
       await tester.pumpWidget(const SizedBox());

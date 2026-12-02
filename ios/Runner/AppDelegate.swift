@@ -1,5 +1,7 @@
 import Flutter
 import UIKit
+import Darwin
+import AVFoundation
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -15,6 +17,36 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let diagnostics = FlutterMethodChannel(name: "hu.elizerpist.hajnal/voice_diagnostics", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    diagnostics.setMethodCallHandler { call, result in
+      if call.method == "hasSamples" {
+        guard let args = call.arguments as? [String: String], let path = args["path"],
+              let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { result(false); return }
+        let url = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+        guard url.path.hasPrefix(root.resolvingSymlinksInPath().path + "/") else { result(false); return }
+        let asset = AVURLAsset(url: url)
+        guard let track = asset.tracks(withMediaType: .audio).first,
+              let reader = try? AVAssetReader(asset: asset) else { result(false); return }
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
+        guard reader.canAdd(output) else { result(false); return }
+        reader.add(output)
+        guard reader.startReading(), let sample = output.copyNextSampleBuffer() else { result(false); return }
+        result(CMSampleBufferGetTotalSampleSize(sample) > 0)
+        reader.cancelReading()
+        return
+      }
+      guard call.method == "metadata" else { result(FlutterMethodNotImplemented); return }
+      var system = utsname()
+      uname(&system)
+      let modelCapacity = MemoryLayout.size(ofValue: system.machine)
+      let model = withUnsafePointer(to: &system.machine) {
+        $0.withMemoryRebound(to: CChar.self, capacity: modelCapacity) { String(cString: $0) }
+      }
+      let bundle = Bundle.main
+      let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+      let build = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown"
+      result(["platform": "iOS", "model": model, "os": "iOS \(UIDevice.current.systemVersion)", "version": "\(version)+\(build)"])
+    }
     let guardChannel = FlutterMethodChannel(name: "hu.elizerpist.hajnal/lock_guard", binaryMessenger: engineBridge.applicationRegistrar.messenger())
     guardChannel.setMethodCallHandler { call, result in
       switch call.method {

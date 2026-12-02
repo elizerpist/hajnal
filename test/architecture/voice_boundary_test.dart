@@ -2,6 +2,32 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('diagnostics is bounded, opt-in and does not own recording', () {
+    final diagnostic = File(
+      'lib/core/voice/application/voice_diagnostics.dart',
+    );
+    expect(diagnostic.existsSync(), isTrue);
+    final source = diagnostic.readAsStringSync();
+    expect(source, contains('HAJNAL_VOICE_DIAGNOSTICS'));
+    expect(source, isNot(contains('VoiceStore')));
+    expect(source, isNot(contains('VoicePlatform')));
+    final panel = File(
+      'lib/features/reflection/presentation/voice_diagnostics.dart',
+    );
+    expect(panel.existsSync(), isTrue);
+    expect(panel.readAsStringSync(), isNot(contains('package:record/')));
+    expect(panel.readAsStringSync(), isNot(contains('dart:io')));
+    expect(panel.readAsStringSync(), isNot(contains('Clipboard.')));
+    expect(panel.readAsStringSync(), isNot(contains('Timer(')));
+    expect(source, isNot(contains('dart:io')));
+    expect(source, isNot(contains('MethodChannel')));
+    final coordinator = File(
+      'lib/core/voice/application/voice_coordinator.dart',
+    ).readAsStringSync();
+    expect(coordinator, contains('_store.confirmStarted('));
+    expect(coordinator, contains('_store.starting()'));
+    expect(coordinator, contains('_platform.copyDiagnostics('));
+  });
   test('audio plugins and private files have one adapter owner', () {
     final files = Directory('lib')
         .listSync(recursive: true)
@@ -65,5 +91,28 @@ void main() {
         expect(file.path, 'lib/core/voice/data/voice_repository.dart');
       }
     }
+  });
+
+  test('iOS only reports record after AVAudioRecorder confirms startup', () {
+    final delegate = File(
+      'third_party/record_ios/ios/record_ios/Sources/record_ios/delegate/RecorderFileDelegate.swift',
+    );
+    expect(delegate.existsSync(), isTrue);
+    final source = delegate.readAsStringSync();
+    expect(
+      source,
+      contains('guard recorder.record(), recorder.isRecording else'),
+    );
+    expect(
+      source.indexOf('guard recorder.record()'),
+      lessThan(source.indexOf('m_onRecord()')),
+    );
+    expect(source, contains('audioRecorderEncodeErrorDidOccur'));
+    expect(source, contains('m_onUnexpectedStop(!flag)'));
+    final recorder = File(
+      'third_party/record_ios/ios/record_ios/Sources/record_ios/Recorder.swift',
+    ).readAsStringSync();
+    expect(recorder, contains('onUnexpectedStop:'));
+    expect(recorder, contains('FlutterError(code: "record"'));
   });
 }

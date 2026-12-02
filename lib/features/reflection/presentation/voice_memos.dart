@@ -5,6 +5,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/voice/application/voice_ports.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import '../application/reflection_controller.dart';
+import 'voice_diagnostics.dart';
 
 class VoiceMemosSection extends StatefulWidget {
   const VoiceMemosSection({
@@ -37,6 +38,10 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
 
   String _time(Duration value) =>
       '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+  String _memoTime(Duration value) =>
+      value > Duration.zero && value < const Duration(seconds: 1)
+      ? '<0:01'
+      : _time(value);
   Future<void> _delete(String id, int number) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -77,7 +82,25 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 18),
-              Text('Hangmemók', style: style.text(TextRole.cardTitle)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Hangmemók',
+                      style: style.text(TextRole.cardTitle),
+                    ),
+                  ),
+                  if (voice.diagnostics.enabled)
+                    IconButton(
+                      tooltip: 'Diagnosztika',
+                      onPressed: () => showVoiceDiagnostics(context, voice),
+                      icon: Icon(
+                        Icons.monitor_heart_outlined,
+                        color: style.color('accent'),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 8),
               for (var index = 0; index < memos.length; index++)
                 Padding(
@@ -120,7 +143,7 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
                               ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 72),
                                 child: Text(
-                                  _time(memos[index].duration),
+                                  _memoTime(memos[index].duration),
                                   style: style.text(TextRole.helper),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -249,7 +272,8 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
                 ),
               if (voice.error != null) ...[
                 Text(voice.error!, style: style.text(TextRole.helper)),
-                if (!voice.recording)
+                if (!voice.recording &&
+                    voice.failure != VoiceFailure.interrupted)
                   TextButton(
                     onPressed: voice.busy
                         ? null
@@ -276,6 +300,8 @@ class _VoiceMemosSectionState extends State<VoiceMemosSection> {
                               case VoiceFailure.saving:
                               case null:
                                 unawaited(widget.controller.recoverVoice());
+                              case VoiceFailure.interrupted:
+                                break;
                             }
                           },
                     child: const Text('Újrapróbálás'),

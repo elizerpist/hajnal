@@ -6,23 +6,65 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 import '../application/voice_ports.dart';
+import '../application/voice_diagnostics.dart';
+import '../application/voice_start_gate.dart';
 
 class MobileVoicePlatform implements VoicePlatform {
-  MobileVoicePlatform(this._root);
+  MobileVoicePlatform(
+    this._root, {
+    VoiceDiagnostics? diagnostics,
+    this.startTimeout = const Duration(seconds: 5),
+  }) : diagnostics = diagnostics ?? VoiceDiagnostics();
   final Directory _root;
-  final AudioRecorder _recorder = AudioRecorder();
+  final VoiceDiagnostics diagnostics;
+  final Duration startTimeout;
+  AudioRecorder _recorder = AudioRecorder();
   final AudioPlayer _player = AudioPlayer(
     handleInterruptions: false,
     useProxyForRequestHeaders: false,
   );
-  final _interruptions = StreamController<void>.broadcast();
+  final _interruptions = StreamController<VoiceInterruption>.broadcast();
   final _finished = StreamController<void>.broadcast();
   final _playbackFailures = StreamController<void>.broadcast();
   int _playGeneration = 0;
   bool _playing = false;
+  VoiceNativeError _safeError(Object error) => error is PlatformException
+      ? switch (error.code) {
+          'record' => VoiceNativeError.record,
+          '-1' => VoiceNativeError.stateMinusOne,
+          _ => VoiceNativeError.platformOther,
+        }
+      : VoiceNativeError.other;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   Future<void>? _initialized;
-  bool _recording = false;
+  int? _activeAttempt;
+  String? _activeId;
+  StreamSubscription<RecordState>? _recordStates;
+  VoiceStartGate? _startGate;
+
+  Future<void> initializeDiagnostics() async {
+    if (!diagnostics.enabled) return;
+    const sha = String.fromEnvironment(
+      'HAJNAL_BUILD_SHA',
+      defaultValue: 'local',
+    );
+    try {
+      final metadata = await const MethodChannel(
+        'hu.elizerpist.hajnal/voice_diagnostics',
+      ).invokeMapMethod<String, dynamic>('metadata');
+      String safe(String key) => (metadata?[key]?.toString() ?? 'unknown')
+          .replaceAll(RegExp(r'[^a-zA-Z0-9 ._+\-]'), '_');
+      diagnostics.buildInfo =
+          'build=$sha app=${safe('version')} platform=${safe('platform')} model=${safe('model')} os=${safe('os')}';
+    } catch (_) {
+      diagnostics.buildInfo =
+          'build=$sha app=unknown platform=unknown model=unknown os=unknown';
+    }
+  }
+
+  @override
+  Future<void> copyDiagnostics(String snapshot) =>
+      Clipboard.setData(ClipboardData(text: snapshot));
 
   static void _validate(String id) {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id)) {
@@ -54,7 +96,6 @@ class MobileVoicePlatform implements VoicePlatform {
       await const MethodChannel(
         'hu.elizerpist.hajnal/voice_backup',
       ).invokeMethod<void>('excludeStaging');
-      await _recorder.ios?.manageAudioSession(false);
     }
     final session = await AudioSession.instance;
     await session.configure(
@@ -73,23 +114,19 @@ class MobileVoicePlatform implements VoicePlatform {
     );
     _subscriptions.add(
       session.interruptionEventStream.listen((event) {
-        if (event.begin) _interruptions.add(null);
+        if (event.begin) {
+          _interruptions.add(
+            VoiceInterruption(_activeAttempt ?? 0, VoiceOutcome.focus),
+          );
+        }
       }),
     );
     _subscriptions.add(
-      session.becomingNoisyEventStream.listen((_) => _interruptions.add(null)),
-    );
-    _subscriptions.add(
-      _recorder.onStateChanged().listen(
-        (state) {
-          if (_recording && state != RecordState.record) {
-            _interruptions.add(null);
-          }
-        },
-        onError: (Object _) {
-          if (_recording) _interruptions.add(null);
-        },
-      ),
+      session.becomingNoisyEventStream.listen((_) {
+        _interruptions.add(
+          VoiceInterruption(_activeAttempt ?? 0, VoiceOutcome.focus),
+        );
+      }),
     );
     _subscriptions.add(
       _player.playerStateStream.listen((state) {
@@ -116,57 +153,185 @@ class MobileVoicePlatform implements VoicePlatform {
   }
 
   @override
-  Future<void> start(String id) async {
+  Future<VoiceStartResult> start(String id, int attempt) async {
+    _activeAttempt = attempt;
+    _activeId = id;
+    final gate = _startGate = VoiceStartGate();
     await _init();
+    if (_activeAttempt != attempt) return VoiceStartResult.cancelled;
+    if (Platform.isIOS) await _recorder.ios?.manageAudioSession(false);
+    if (_activeAttempt != attempt) return VoiceStartResult.cancelled;
+    _recordStates = _recorder.onStateChanged().listen(
+      (state) {
+        if (_activeAttempt != attempt) return;
+        final code = switch (state) {
+          RecordState.record => VoiceEvent.engineRecord,
+          RecordState.pause => VoiceEvent.enginePause,
+          RecordState.stop => VoiceEvent.engineStop,
+        };
+        diagnostics.event(attempt, code);
+        if (state == RecordState.record) {
+          gate.nativeRecord();
+        } else {
+          gate.nativeStop();
+          _interruptions.add(
+            VoiceInterruption(
+              attempt,
+              state == RecordState.pause
+                  ? VoiceOutcome.nativePause
+                  : VoiceOutcome.nativeStop,
+            ),
+          );
+        }
+      },
+      onError: (Object error) {
+        if (_activeAttempt != attempt) return;
+        diagnostics.event(
+          attempt,
+          VoiceEvent.engineError,
+          nativeError: _safeError(error),
+        );
+        gate.nativeError();
+        _interruptions.add(
+          VoiceInterruption(attempt, VoiceOutcome.nativeError),
+        );
+      },
+    );
     final session = await AudioSession.instance;
-    if (!await session.setActive(true)) {
-      throw StateError('Audio focus unavailable');
-    }
-    try {
-      await _recorder.start(
-        const RecordConfig(
-          encoder: AudioEncoder.aacLc,
-          bitRate: 64000,
-          sampleRate: 44100,
-          numChannels: 1,
-          audioInterruption: AudioInterruptionMode.pause,
-        ),
-        path: _file(id, false).path,
-      );
-      _recording = true;
-    } catch (_) {
-      try {
-        await _recorder.stop();
-      } catch (_) {
-        // The recorder may not have started; keep any file for recovery.
-      }
+    diagnostics.event(attempt, VoiceEvent.focusRequest);
+    final active = await session.setActive(true);
+    diagnostics.event(
+      attempt,
+      active ? VoiceEvent.focusGranted : VoiceEvent.focusDenied,
+    );
+    if (!active) return VoiceStartResult.focusDenied;
+    if (_activeAttempt != attempt) {
       await session.setActive(false);
-      rethrow;
+      return VoiceStartResult.cancelled;
     }
+    diagnostics.event(attempt, VoiceEvent.engineStartCall);
+    unawaited(
+      _recorder
+          .start(
+            const RecordConfig(
+              encoder: AudioEncoder.aacLc,
+              bitRate: 64000,
+              sampleRate: 44100,
+              numChannels: 1,
+              audioInterruption: AudioInterruptionMode.none,
+            ),
+            path: _file(id, false).path,
+          )
+          .then(
+            (_) {
+              if (_activeAttempt != attempt) return;
+              diagnostics.event(attempt, VoiceEvent.engineStartAck);
+              gate.acknowledge();
+            },
+            onError: (Object error) {
+              if (_activeAttempt != attempt) return;
+              diagnostics.event(
+                attempt,
+                VoiceEvent.engineStartError,
+                nativeError: _safeError(error),
+              );
+              gate.nativeError();
+            },
+          ),
+    );
+    return gate.result(startTimeout).then((value) {
+      if (gate.timedOut && _activeAttempt == attempt) {
+        diagnostics.event(
+          attempt,
+          VoiceEvent.engineStartError,
+          outcome: VoiceOutcome.timeout,
+        );
+      }
+      return value;
+    });
   }
 
   @override
-  Future<void> stopRecording() async {
-    _recording = false;
+  Future<VoiceStopResult> stopRecording() async {
+    final id = _activeId;
+    _activeAttempt = null;
+    _activeId = null;
+    _startGate?.cancel();
+    await _recordStates?.cancel();
+    _recordStates = null;
+    final recorder = _recorder;
+    String? stoppedPath;
     try {
-      await _recorder.stop();
+      stoppedPath = await recorder.stop();
     } finally {
       final session = await AudioSession.instance;
       await session.setActive(false);
+      await recorder.dispose();
+      _recorder = AudioRecorder();
     }
+    if (stoppedPath == null) return VoiceStopResult.missing;
+    return id != null && stoppedPath == _file(id, false).path
+        ? VoiceStopResult.expected
+        : VoiceStopResult.unexpected;
   }
 
   @override
-  Future<VoiceMedia?> inspect(String id, {required bool finalFile}) async {
+  Future<VoiceMedia?> inspect(
+    String id, {
+    required bool finalFile,
+    int attempt = 0,
+  }) async {
     await _init();
     final file = _file(id, finalFile);
-    if (!await file.exists()) return null;
+    if (!await file.exists()) {
+      diagnostics.event(
+        attempt,
+        VoiceEvent.mediaProbe,
+        exists: false,
+        outcome: VoiceOutcome.missing,
+      );
+      return null;
+    }
     final bytes = await file.length();
-    if (bytes == 0) return null;
-    final duration = await _player.setFilePath(file.path);
-    await _player.stop();
-    if (duration == null || duration <= Duration.zero) {
-      throw StateError('Recording is not readable');
+    if (bytes == 0) {
+      diagnostics.event(
+        attempt,
+        VoiceEvent.mediaProbe,
+        exists: true,
+        bytes: 0,
+        outcome: VoiceOutcome.invalid,
+      );
+      return null;
+    }
+    Duration? duration;
+    try {
+      duration = await _player.setFilePath(file.path);
+      await _player.stop();
+      if (duration == null || duration <= Duration.zero) {
+        diagnostics.event(
+          attempt,
+          VoiceEvent.mediaProbe,
+          exists: true,
+          bytes: bytes,
+          durationMs: duration?.inMilliseconds,
+          outcome: VoiceOutcome.invalid,
+        );
+        throw StateError('Recording is not readable');
+      }
+      final hasSamples = await const MethodChannel(
+        'hu.elizerpist.hajnal/voice_diagnostics',
+      ).invokeMethod<bool>('hasSamples', {'path': file.path});
+      if (hasSamples != true) throw StateError('Recording contains no samples');
+    } catch (_) {
+      diagnostics.event(
+        attempt,
+        VoiceEvent.mediaProbe,
+        exists: true,
+        bytes: bytes,
+        durationMs: duration?.inMilliseconds,
+        outcome: VoiceOutcome.invalid,
+      );
+      rethrow;
     }
     return VoiceMedia(duration, bytes);
   }
@@ -252,13 +417,14 @@ class MobileVoicePlatform implements VoicePlatform {
   @override
   Stream<Duration> get positions => _player.positionStream;
   @override
-  Stream<void> get interruptions => _interruptions.stream;
+  Stream<VoiceInterruption> get interruptions => _interruptions.stream;
   @override
   Stream<void> get playbackFinished => _finished.stream;
   @override
   Stream<void> get playbackFailures => _playbackFailures.stream;
   @override
   Future<void> dispose() async {
+    await _recordStates?.cancel();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }

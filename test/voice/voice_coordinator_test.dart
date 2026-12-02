@@ -2,21 +2,31 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
+import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
 
 class FakeStore implements VoiceStore {
   final pendingItems = <String, VoiceMemo>{};
   final ready = <String, VoiceMemo>{};
+  final startingIds = <String>{};
   final cleanup = <String>[];
   bool failReady = false;
   @override
-  Future<void> createPending(String id, int reflectionId, DateTime now) async =>
-      pendingItems[id] = VoiceMemo(
-        id: id,
-        reflectionId: reflectionId,
-        createdAt: now,
-        duration: Duration.zero,
-        byteLength: 0,
-      );
+  Future<void> createPending(String id, int reflectionId, DateTime now) async {
+    startingIds.add(id);
+    pendingItems[id] = VoiceMemo(
+      id: id,
+      reflectionId: reflectionId,
+      createdAt: now,
+      duration: Duration.zero,
+      byteLength: 0,
+    );
+  }
+
+  @override
+  Future<bool> confirmStarted(String id) async => startingIds.remove(id);
+  @override
+  Future<List<VoiceMemo>> starting() async =>
+      pendingItems.values.where((m) => startingIds.contains(m.id)).toList();
   @override
   Future<bool> markReady(String id, VoiceMedia media) async {
     if (failReady) throw StateError('disk');
@@ -33,10 +43,12 @@ class FakeStore implements VoiceStore {
   }
 
   @override
-  Future<List<VoiceMemo>> pending() async => pendingItems.values.toList();
+  Future<List<VoiceMemo>> pending() async =>
+      pendingItems.values.where((m) => !startingIds.contains(m.id)).toList();
   @override
   Future<void> discard(String id) async {
     pendingItems.remove(id);
+    startingIds.remove(id);
     cleanup.add(id);
   }
 
@@ -61,39 +73,51 @@ class FakeStore implements VoiceStore {
 }
 
 class FakePlatform implements VoicePlatform {
+  String? copied;
+  @override
+  Future<void> copyDiagnostics(String snapshot) async {
+    copied = snapshot;
+  }
+
   bool permitted = true;
   bool failInspect = false;
   bool failStartAfterWriting = false;
+  VoiceMedia media = const VoiceMedia(Duration(seconds: 2), 128);
+  VoiceStopResult stopResult = VoiceStopResult.expected;
   int starts = 0, stops = 0, promotes = 0, plays = 0, pauses = 0, resumes = 0;
   final stage = <String>{};
   final finals = <String>{};
   String? active;
-  final onInterrupt = StreamController<void>.broadcast();
+  final onInterrupt = StreamController<VoiceInterruption>.broadcast();
   final onPlaybackFailure = StreamController<void>.broadcast();
   @override
   Future<bool> requestPermission() async => permitted;
   @override
-  Future<void> start(String id) async {
+  Future<VoiceStartResult> start(String id, int attempt) async {
     starts++;
     active = id;
     stage.add(id);
     if (failStartAfterWriting) throw StateError('Start failed after writing');
+    return VoiceStartResult.confirmed;
   }
 
   @override
-  Future<void> stopRecording() async {
+  Future<VoiceStopResult> stopRecording() async {
     stops++;
     active = null;
+    return stopResult;
   }
 
   @override
-  Future<VoiceMedia?> inspect(String id, {required bool finalFile}) async {
+  Future<VoiceMedia?> inspect(
+    String id, {
+    required bool finalFile,
+    int attempt = 0,
+  }) async {
     if (failInspect && (finalFile ? finals : stage).contains(id)) {
       throw StateError('Temporary read failure');
     }
-    return (finalFile ? finals : stage).contains(id)
-        ? const VoiceMedia(Duration(seconds: 2), 128)
-        : null;
+    return (finalFile ? finals : stage).contains(id) ? media : null;
   }
 
   @override
@@ -136,7 +160,7 @@ class FakePlatform implements VoicePlatform {
   @override
   Stream<Duration> get positions => const Stream.empty();
   @override
-  Stream<void> get interruptions => onInterrupt.stream;
+  Stream<VoiceInterruption> get interruptions => onInterrupt.stream;
   @override
   Stream<void> get playbackFinished => const Stream.empty();
   @override
@@ -154,7 +178,138 @@ class SlowPlaybackPlatform extends FakePlatform {
   }
 }
 
+class SlowStartPlatform extends FakePlatform {
+  final entered = Completer<void>();
+  final gate = Completer<void>();
+  @override
+  Future<VoiceStartResult> start(String id, int attempt) async {
+    await super.start(id, attempt);
+    entered.complete();
+    await gate.future;
+    return VoiceStartResult.confirmed;
+  }
+}
+
 void main() {
+  test(
+    'interrupt during startup does not wait for start confirmation',
+    () async {
+      final store = FakeStore();
+      final platform = SlowStartPlatform();
+      final audio = VoiceCoordinator(store, platform, newId: () => 'd' * 32);
+      final starting = audio.start(1);
+      await platform.entered.future;
+      final stopped = audio.interrupt();
+      final completed = await Future.any([
+        stopped.then((_) => true),
+        Future<void>.delayed(
+          const Duration(milliseconds: 100),
+        ).then((_) => false),
+      ]);
+      platform.gate.complete();
+      await Future.wait([starting, stopped]);
+      expect(completed, isTrue);
+      expect(audio.recording, isFalse);
+      expect(store.ready, isEmpty);
+      await audio.close();
+    },
+  );
+  test('unconfirmed pending start is discarded after restart', () async {
+    final store = FakeStore();
+    final platform = FakePlatform()..stage.add('a' * 32);
+    await store.createPending('a' * 32, 1, DateTime.utc(2026));
+    final audio = VoiceCoordinator(store, platform);
+    await audio.recover();
+    expect(store.ready, isEmpty);
+    expect(platform.stage, isEmpty);
+    await audio.close();
+  });
+  test('native failure before start result discards the attempt', () async {
+    final store = FakeStore();
+    final platform = SlowStartPlatform();
+    final diagnostics = VoiceDiagnostics(enabled: true);
+    final audio = VoiceCoordinator(
+      store,
+      platform,
+      newId: () => 'd' * 32,
+      diagnostics: diagnostics,
+    );
+    final starting = audio.start(1);
+    await platform.entered.future;
+    platform.onInterrupt.add(
+      const VoiceInterruption(1, VoiceOutcome.nativeError),
+    );
+    await Future<void>.delayed(Duration.zero);
+    platform.gate.complete();
+    await starting;
+    await Future<void>.delayed(Duration.zero);
+    expect(store.ready, isEmpty);
+    expect(audio.recording, isFalse);
+    expect(
+      diagnostics.snapshot
+          .where((e) => e.event == VoiceEvent.stopRequest)
+          .first
+          .outcome,
+      VoiceOutcome.nativeError,
+    );
+    await audio.close();
+  });
+  test(
+    'late prior event cannot stop the next attempt; first cause wins',
+    () async {
+      final platform = FakePlatform();
+      final diagnostics = VoiceDiagnostics(enabled: true);
+      var n = 0;
+      final audio = VoiceCoordinator(
+        FakeStore(),
+        platform,
+        diagnostics: diagnostics,
+        newId: () => '${++n}' * 32,
+      );
+      await audio.start(1);
+      await audio.stop();
+      await audio.start(1);
+      platform.onInterrupt.add(
+        const VoiceInterruption(1, VoiceOutcome.nativeStop),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(audio.recording, isTrue);
+      await Future.wait([
+        audio.interrupt(VoiceOutcome.focus),
+        audio.interrupt(VoiceOutcome.lifecycle),
+      ]);
+      final stops = diagnostics.snapshot.where(
+        (e) => e.event == VoiceEvent.stopRequest && e.attempt == 2,
+      );
+      expect(stops.single.outcome, VoiceOutcome.focus);
+      await audio.close();
+    },
+  );
+  test('zero duration files cannot become ready', () async {
+    final store = FakeStore();
+    final platform = FakePlatform()
+      ..media = const VoiceMedia(Duration.zero, 128);
+    final audio = VoiceCoordinator(store, platform, newId: () => 'f' * 32);
+    await audio.start(1);
+    await audio.stop();
+    expect(store.ready, isEmpty);
+    expect(audio.failure, VoiceFailure.start);
+    await audio.close();
+  });
+  test('unexpected stop retains a confirmed recording for recovery', () async {
+    final store = FakeStore();
+    final platform = FakePlatform()..stopResult = VoiceStopResult.missing;
+    final audio = VoiceCoordinator(store, platform, newId: () => 'f' * 32);
+    await audio.start(1);
+    await audio.stop();
+    expect(store.ready, isEmpty);
+    expect(store.pendingItems, contains('f' * 32));
+    expect(platform.stage, contains('f' * 32));
+    expect(audio.failure, VoiceFailure.saving);
+    await audio.recover();
+    expect(store.ready, contains('f' * 32));
+    await audio.close();
+  });
   test('concurrent stops finalize once for the original reflection', () async {
     final store = FakeStore();
     final platform = FakePlatform();
@@ -221,6 +376,7 @@ void main() {
       final store = FakeStore();
       final platform = FakePlatform()..stage.addAll(['a' * 32, 'b' * 32]);
       await store.createPending('a' * 32, 1, DateTime.utc(2026));
+      await store.confirmStarted('a' * 32);
       final audio = VoiceCoordinator(store, platform);
       await audio.recover();
       expect(store.ready, contains('a' * 32));
@@ -244,6 +400,36 @@ void main() {
     expect(platform.resumes, 1);
     await audio.close();
   });
+  test('focus loss stops playback when no recording attempt exists', () async {
+    final platform = FakePlatform();
+    final audio = VoiceCoordinator(FakeStore(), platform);
+    await audio.play('a' * 32);
+    platform.onInterrupt.add(const VoiceInterruption(0, VoiceOutcome.focus));
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(audio.isPlaying, isFalse);
+    expect(audio.playingId, isNull);
+    await audio.close();
+  });
+  test(
+    'native failure after confirmation reports interruption and keeps valid audio',
+    () async {
+      final store = FakeStore();
+      final platform = FakePlatform();
+      final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
+      await audio.start(1);
+      platform.onInterrupt.add(
+        const VoiceInterruption(1, VoiceOutcome.nativeError),
+      );
+      for (var i = 0; i < 10 && store.ready.isEmpty; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(store.ready, contains('a' * 32));
+      expect(audio.failure, VoiceFailure.interrupted);
+      expect(audio.error, contains('megszakadt'));
+      await audio.close();
+    },
+  );
   test(
     'pending playback cannot race with a second play or recording',
     () async {
@@ -305,17 +491,17 @@ void main() {
     },
   );
 
-  test('a start error never discards audio that was already written', () async {
+  test('failed startup cannot be recovered as a ready memo', () async {
     final store = FakeStore();
     final platform = FakePlatform()..failStartAfterWriting = true;
     final audio = VoiceCoordinator(store, platform, newId: () => 'e' * 32);
     await audio.start(1);
-    expect(store.pendingItems, contains('e' * 32));
-    expect(platform.stage, contains('e' * 32));
-    expect(store.cleanup, isEmpty);
+    expect(store.pendingItems, isEmpty);
+    expect(audio.recording, isFalse);
+    expect(audio.failure, VoiceFailure.start);
     platform.failStartAfterWriting = false;
     await audio.recover();
-    expect(store.ready, contains('e' * 32));
+    expect(store.ready, isEmpty);
     await audio.close();
   });
   test(

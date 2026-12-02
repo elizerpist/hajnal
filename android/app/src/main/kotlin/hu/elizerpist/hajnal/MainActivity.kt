@@ -2,6 +2,11 @@ package hu.elizerpist.hajnal
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.os.Build
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import java.io.File
+import java.nio.ByteBuffer
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
@@ -20,6 +25,37 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/voice_diagnostics")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "hasSamples") {
+                    val path = call.argument<String>("path")
+                    val root = applicationInfo.dataDir
+                    val extractor = MediaExtractor()
+                    try {
+                        val file = File(path ?: "").canonicalFile
+                        if (!file.path.startsWith(File(root).canonicalPath + File.separator)) {
+                            result.success(false); return@setMethodCallHandler
+                        }
+                        extractor.setDataSource(file.path)
+                        val audioTrack = (0 until extractor.trackCount).firstOrNull {
+                            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+                        }
+                        if (audioTrack == null) result.success(false)
+                        else {
+                            extractor.selectTrack(audioTrack)
+                            result.success(extractor.readSampleData(ByteBuffer.allocate(65536), 0) > 0)
+                        }
+                    } catch (_: Exception) { result.success(false) }
+                    finally { extractor.release() }
+                    return@setMethodCallHandler
+                }
+                if (call.method != "metadata") { result.notImplemented(); return@setMethodCallHandler }
+                val info = packageManager.getPackageInfo(packageName, 0)
+                @Suppress("DEPRECATION")
+                val code = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+                result.success(mapOf("platform" to "Android", "model" to Build.MODEL,
+                    "os" to "API ${Build.VERSION.SDK_INT}", "version" to "${info.versionName}+$code"))
+            }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/ime_insets")
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {

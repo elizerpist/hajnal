@@ -1,4 +1,5 @@
 import '../core/voice/application/voice_coordinator.dart';
+import '../core/voice/application/voice_diagnostics.dart';
 import '../features/practice/application/practice_controller.dart';
 import '../features/reflection/application/reflection_store.dart';
 import '../features/reflection/application/reflection_controller.dart';
@@ -97,7 +98,9 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
   }
 
   void _voiceLockChanged() {
-    if (widget.lock?.locked == true) unawaited(widget.voice?.interrupt());
+    if (widget.lock?.locked == true) {
+      unawaited(widget.voice?.interrupt(VoiceOutcome.appLock));
+    }
   }
 
   void _revealAfterFrame() {

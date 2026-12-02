@@ -1,9 +1,14 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
+import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
@@ -30,6 +35,178 @@ class RetryDeleteStore extends FakeStore {
 }
 
 void main() {
+  testWidgets('empty diagnostics cannot be copied', (tester) async {
+    final audio = VoiceCoordinator(
+      FakeStore(),
+      FakePlatform(),
+      diagnostics: VoiceDiagnostics(enabled: true),
+    );
+    final reflection = MemoryReflection();
+    final controller = ReflectionController(reflection, voice: audio);
+    await controller.open(1, reflection.entry.date);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: Scaffold(
+          body: VoiceMemosSection(controller: controller, reflectionId: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Diagnosztika'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Napló másolása'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    await tester.runAsync(audio.close);
+    await reflection.enabled.close();
+  });
+  testWidgets('diagnostics stays usable with enlarged text', (tester) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final audio = VoiceCoordinator(
+      FakeStore(),
+      FakePlatform(),
+      diagnostics: VoiceDiagnostics(enabled: true)..begin(),
+    );
+    final reflection = MemoryReflection();
+    final controller = ReflectionController(reflection, voice: audio);
+    await controller.open(1, reflection.entry.date);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        builder: (context, child) => MediaQuery(
+          data: const MediaQueryData(
+            size: Size(412, 892),
+            textScaler: TextScaler.linear(3),
+          ),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: VoiceMemosSection(controller: controller, reflectionId: 1),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Diagnosztika'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    await tester.runAsync(audio.close);
+    await reflection.enabled.close();
+  });
+  testWidgets('short memos and diagnostic copy are visible', (tester) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final screenshotKey = GlobalKey();
+    if (Platform.environment.containsKey('HAJNAL_VOICE_SCREENSHOT')) {
+      await tester.runAsync(() async {
+        final font = FontLoader('Roboto')
+          ..addFont(rootBundle.load('assets/fonts/roboto/Roboto.ttf'));
+        final icons = FontLoader('MaterialIcons')
+          ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+        final mono = FontLoader('monospace')
+          ..addFont(
+            File(
+              '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',
+            ).readAsBytes().then(ByteData.sublistView),
+          );
+        await font.load();
+        await icons.load();
+        await mono.load();
+      });
+    }
+    final store = FakeStore();
+    store.ready['a' * 32] = VoiceMemo(
+      id: 'a' * 32,
+      reflectionId: 1,
+      createdAt: DateTime.utc(2026),
+      duration: const Duration(milliseconds: 148),
+      byteLength: 10,
+    );
+    final diagnostics = VoiceDiagnostics(enabled: true);
+    final attempt = diagnostics.begin();
+    diagnostics.event(attempt, VoiceEvent.permissionBegin);
+    diagnostics.event(attempt, VoiceEvent.permissionGranted);
+    diagnostics.event(attempt, VoiceEvent.focusRequest);
+    diagnostics.event(attempt, VoiceEvent.focusGranted);
+    diagnostics.event(attempt, VoiceEvent.engineStartCall);
+    diagnostics.event(attempt, VoiceEvent.engineRecord);
+    diagnostics.event(attempt, VoiceEvent.engineStartAck);
+    diagnostics.event(
+      attempt,
+      VoiceEvent.stopRequest,
+      outcome: VoiceOutcome.user,
+    );
+    diagnostics.event(
+      attempt,
+      VoiceEvent.mediaProbe,
+      exists: true,
+      bytes: 32000,
+      durationMs: 3120,
+      outcome: VoiceOutcome.readable,
+    );
+    final platform = FakePlatform();
+    final audio = VoiceCoordinator(store, platform, diagnostics: diagnostics);
+    final reflection = MemoryReflection();
+    final controller = ReflectionController(reflection, voice: audio);
+    await controller.open(1, reflection.entry.date);
+    if (Platform.environment.containsKey('HAJNAL_VOICE_SCREENSHOT')) {
+      audio.error = 'A felvétel túl korán leállt';
+      audio.failure = VoiceFailure.interrupted;
+    }
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          theme: hajnalTheme(),
+          home: Scaffold(
+            body: VoiceMemosSection(controller: controller, reflectionId: 1),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('<0:01'), findsOneWidget);
+    await tester.tap(find.byTooltip('Diagnosztika'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hangdiagnosztika'), findsOneWidget);
+    if (Platform.environment['HAJNAL_VOICE_SCREENSHOT'] case final path?) {
+      final boundary =
+          screenshotKey.currentContext!.findRenderObject()!
+              as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        await File(path).writeAsBytes(bytes!.buffer.asUint8List());
+      });
+    }
+    await tester.tap(find.text('Napló másolása'));
+    await tester.pump();
+    expect(platform.copied, contains('HAJNAL_VOICE_CAPTURE_V1'));
+    expect(platform.copied, contains('start.request'));
+    expect(platform.copied, isNot(contains('a' * 32)));
+    expect(find.text('Napló másolva'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    await tester.runAsync(audio.close);
+    await reflection.enabled.close();
+  });
   testWidgets(
     'reflection shows saved memos and disables actions while recording',
     (tester) async {

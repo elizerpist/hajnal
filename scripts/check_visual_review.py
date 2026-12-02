@@ -13,7 +13,7 @@ SCREENSHOTS = ('practice-manager.png', 'practice-editor.png', 'calendar-density1
                'lock-settings.png', 'lock-pin-setup.png', 'lock-biometric-step.png',
                'lock-real-setup.png', 'lock-launcher.png',
                'lock-settings-comparison.png', 'lock-pin-setup-comparison.png',
-               'lock-biometric-step-comparison.png', 'editor-reflection.png', 'editor-panic.png', 'voice-list.png', 'voice-recording.png')
+               'lock-biometric-step-comparison.png', 'editor-reflection.png', 'editor-panic.png', 'voice-list.png', 'voice-recording.png', 'voice-diagnostics.png')
 
 
 def check(directory: str, commit: str) -> None:

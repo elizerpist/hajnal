@@ -40,9 +40,22 @@ class VoiceRepository implements VoiceStore {
             memoId: id,
             reflectionId: reflectionId,
             createdAtUtc: now.toUtc(),
+            state: const Value('starting'),
           ),
         );
   }
+
+  @override
+  Future<bool> confirmStarted(String id) async =>
+      await (_db.update(_db.voiceMemos)
+            ..where((m) => m.memoId.equals(id) & m.state.equals('starting')))
+          .write(const VoiceMemosCompanion(state: Value('pending'))) ==
+      1;
+
+  @override
+  Future<List<VoiceMemo>> starting() async => (await (_db.select(
+    _db.voiceMemos,
+  )..where((m) => m.state.equals('starting'))).get()).map(_memo).toList();
 
   @override
   Future<List<VoiceMemo>> pending() async => (await (_db.select(

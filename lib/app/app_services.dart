@@ -1,4 +1,5 @@
 import '../core/voice/application/voice_coordinator.dart';
+import '../core/voice/application/voice_diagnostics.dart';
 import '../core/voice/data/voice_platform.dart';
 import '../core/voice/data/voice_repository.dart';
 import '../features/practice/application/practice_controller.dart';
@@ -85,9 +86,16 @@ class AppServices {
       await style.load();
       final practiceRepository = PracticeRepository(database);
       final reflection = ReflectionRepository(database, practiceRepository);
+      final diagnostics = VoiceDiagnostics();
+      final voicePlatform = MobileVoicePlatform(
+        directory,
+        diagnostics: diagnostics,
+      );
+      await voicePlatform.initializeDiagnostics();
       final voice = VoiceCoordinator(
         VoiceRepository(database, reflection.afterVoiceDeletion),
-        MobileVoicePlatform(directory),
+        voicePlatform,
+        diagnostics: diagnostics,
       );
       return AppServices._(
         database,

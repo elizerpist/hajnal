@@ -108,7 +108,7 @@ adb shell run-as hu.elizerpist.hajnal touch files/editor-complete-copied
 # Disable both emulator network transports until the microphone flow completes.
 adb shell svc wifi disable
 adb shell svc data disable
-for name in list recording; do
+for name in list recording diagnostics; do
   ready=false
   for attempt in $(seq 1 90); do
     if adb shell run-as hu.elizerpist.hajnal test -f "files/voice-$name-ready" 2>/dev/null; then
