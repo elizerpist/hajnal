@@ -7,6 +7,48 @@ import unittest
 
 
 class AndroidFailureEvidenceTest(unittest.TestCase):
+    def test_dictation_fixture_is_copied_before_signalling_the_app(self):
+        script = Path(__file__).with_name('android_smoke.sh').read_text()
+        start = script.index('stage_dictation_fixture() {')
+        end = script.index('\n}', start) + 2
+        function = script[start:end]
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = root / 'fixture.wav'
+            fixture.write_bytes(bytes(range(256)))
+            adb = root / 'adb'
+            adb.write_text('''#!/bin/sh
+set -e
+case "$1:$2:$3" in
+  push:*) cp "$2" "$MOCK_ROOT/staged";;
+  shell:run-as:*)
+    case "$4" in
+      cp) test "${FAIL_COPY:-0}" != 1; cp "$MOCK_ROOT/staged" "$MOCK_ROOT/private";;
+      touch) test -f "$MOCK_ROOT/private"; touch "$MOCK_ROOT/ready";;
+      *) exit 1;;
+    esac;;
+  shell:rm:*) rm -f "$MOCK_ROOT/staged";;
+  *) exit 1;;
+esac
+''')
+            adb.chmod(0o755)
+            subprocess.run(
+                ['bash', '-ec', function + '\nstage_dictation_fixture "$1"', 'test', str(fixture)],
+                check=True, timeout=5,
+                env=dict(os.environ, MOCK_ROOT=str(root), PATH=f'{root}:{os.environ["PATH"]}'),
+            )
+            self.assertEqual((root / 'private').read_bytes(), fixture.read_bytes())
+            self.assertTrue((root / 'ready').exists())
+            self.assertFalse((root / 'staged').exists())
+            (root / 'ready').unlink()
+            result = subprocess.run(
+                ['bash', '-ec', function + '\nstage_dictation_fixture "$1"', 'test', str(fixture)],
+                timeout=5,
+                env=dict(os.environ, MOCK_ROOT=str(root), FAIL_COPY='1', PATH=f'{root}:{os.environ["PATH"]}'),
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((root / 'ready').exists())
+
     def test_offline_screenshot_timeout_does_not_hide_the_test_failure(self):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)

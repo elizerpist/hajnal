@@ -2,6 +2,12 @@
 set -euo pipefail
 adb_binary="$(type -P adb)"
 adb() { timeout --kill-after=5s 240s "$adb_binary" "$@"; }
+stage_dictation_fixture() {
+  adb push "$1" /data/local/tmp/hajnal-dictation-fixture.wav
+  adb shell run-as hu.elizerpist.hajnal cp /data/local/tmp/hajnal-dictation-fixture.wav files/dictation-hu.wav
+  adb shell rm -f /data/local/tmp/hajnal-dictation-fixture.wav
+  adb shell run-as hu.elizerpist.hajnal touch files/dictation-sample-copied
+}
 mkdir -p evidence
 adb shell wm size 412x892
 adb shell wm density 160
@@ -168,8 +174,7 @@ if [ "$ready" != true ]; then
   capture_android_failure
   exit 1
 fi
-adb exec-out run-as hu.elizerpist.hajnal tee files/dictation-hu.wav < test/fixtures/dictation_hu_cc0.wav > /dev/null
-adb shell run-as hu.elizerpist.hajnal touch files/dictation-sample-copied
+stage_dictation_fixture test/fixtures/dictation_hu_cc0.wav
 for name in selector diagnostics; do
   ready=false
   for attempt in $(seq 1 900); do
