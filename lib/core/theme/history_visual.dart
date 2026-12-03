@@ -9,6 +9,12 @@ abstract final class HistoryVisual {
   static const infoTop = 151.0;
   static const cardRadius = 25.0;
   static const nodeSize = 32.0;
+  static const eventTarget = 48.0;
+  static const metricIconSize = 22.0;
+  static const eventLineLeft = (eventTarget - 2) / 2;
+  static final metricIconShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(8),
+  );
   static const eventRadius = 17.0;
   static final infoCorner = BorderRadius.circular(cardRadius);
   static final eventCorner = BorderRadius.circular(eventRadius);
@@ -91,7 +97,9 @@ abstract final class HistoryVisual {
   static const mutedIcon = Color(0xff5f5f5f);
   static const node = Color(0xffece5fc);
   static const noteNode = Color(0xffffe6ec);
-  static const noteIcon = Color(0xffe5416c);
+  static const noteIcon = Color(0xffb52b52);
+  static const reflectionNode = Color(0xffe9e9ff);
+  static const reflectionIcon = Color(0xff5250a4);
   static const heroFade = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,

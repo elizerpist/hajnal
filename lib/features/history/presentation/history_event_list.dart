@@ -4,6 +4,7 @@ import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
+import 'history_event_appearance.dart';
 
 String historyDate(BuildContext context, DateTime date) =>
     MaterialLocalizations.of(context).formatCompactDate(date);
@@ -12,17 +13,28 @@ class HistoryEventList extends StatelessWidget {
   const HistoryEventList({
     super.key,
     required this.events,
-    required this.active,
+    this.active = true,
     this.scrollable = true,
     this.onReflection,
+    this.filter,
+    this.onTypeTap,
   });
   final List<HistoryEvent> events;
-  final bool active, scrollable;
+  final bool scrollable;
+  final bool active;
+  final HistoryEventType? filter;
+  final ValueChanged<HistoryEventType>? onTypeTap;
   final ValueChanged<int>? onReflection;
   @override
   Widget build(BuildContext context) {
     if (events.isEmpty) {
-      return const Center(child: Text('Ezen a napon nincs esemény.'));
+      return Center(
+        child: Text(
+          filter == null
+              ? 'Ezen a napon nincs esemény.'
+              : 'Ebben a nézetben nincs ilyen esemény.',
+        ),
+      );
     }
     final style = HajnalStyle.of(context);
     return ListView.separated(
@@ -30,12 +42,13 @@ class HistoryEventList extends StatelessWidget {
       shrinkWrap: !scrollable,
       physics: scrollable ? null : const NeverScrollableScrollPhysics(),
       itemCount: events.length,
+      addAutomaticKeepAlives: false,
       separatorBuilder: (_, _) => SizedBox(
         height: 7,
         child: Align(
           alignment: Alignment.centerLeft,
           child: Padding(
-            padding: const EdgeInsets.only(left: 15),
+            padding: const EdgeInsets.only(left: HistoryVisual.eventLineLeft),
             child: ColoredBox(
               color: style.color('accent').withValues(alpha: .5),
               child: const SizedBox(width: 2, height: 7),
@@ -45,26 +58,20 @@ class HistoryEventList extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final event = events[index];
-        final isNote = event.type == HistoryEventType.note;
-        final title = switch (event.type) {
-          HistoryEventType.start => 'Kezdet',
-          HistoryEventType.close => 'Lezárás',
-          HistoryEventType.note => 'Pánikjegyzet',
-          HistoryEventType.reflection => 'Napi reflexió',
-        };
-        final icon = switch (event.type) {
-          HistoryEventType.start => Icons.flag_outlined,
-          HistoryEventType.close => Icons.check,
-          HistoryEventType.note => Icons.favorite_border,
-          HistoryEventType.reflection => Icons.favorite_border,
-        };
+        final appearance = HistoryEventAppearance.of(
+          event.type,
+          style,
+          active: active,
+        );
+        final toggle = onTypeTap;
         return Stack(
+          key: ValueKey((event.type, event.noteId ?? event.reflectionId)),
           children: [
             if (events.length > 1)
               Positioned(
-                left: 15,
-                top: index == 0 ? 32 : 0,
-                bottom: index == events.length - 1 ? 32 : 0,
+                left: HistoryVisual.eventLineLeft,
+                top: index == 0 ? HistoryVisual.nodeSize : 0,
+                bottom: index == events.length - 1 ? HistoryVisual.nodeSize : 0,
                 width: 2,
                 child: ColoredBox(
                   color: style.color('accent').withValues(alpha: .5),
@@ -72,25 +79,15 @@ class HistoryEventList extends StatelessWidget {
               ),
             Row(
               children: [
-                Container(
-                  width: HistoryVisual.nodeSize,
-                  height: HistoryVisual.nodeSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: active
-                        ? (isNote ? HistoryVisual.noteNode : HistoryVisual.node)
-                        : HistoryVisual.mutedNode,
-                    border: Border.all(color: style.color('surface'), width: 3),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 15,
-                    color: active
-                        ? (isNote
-                              ? HistoryVisual.noteIcon
-                              : style.color('accent'))
-                        : HistoryVisual.mutedIcon,
-                  ),
+                HistoryEventIcon(
+                  appearance: appearance,
+                  circular: true,
+                  selected: filter == event.type,
+                  onTap:
+                      toggle != null &&
+                          HistoryEventType.filterable.contains(event.type)
+                      ? () => toggle(event.type)
+                      : null,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -101,7 +98,7 @@ class HistoryEventList extends StatelessWidget {
                       onTap: () => showDialog<void>(
                         context: context,
                         builder: (context) => AlertDialog(
-                          title: Text(title),
+                          title: Text(appearance.label),
                           content: SingleChildScrollView(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -167,7 +164,7 @@ class HistoryEventList extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    title,
+                                    appearance.label,
                                     style: HistoryVisual.eventTitle(style),
                                   ),
                                 ),

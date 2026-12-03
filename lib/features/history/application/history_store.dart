@@ -31,6 +31,7 @@ class HistoryPeriod {
     required this.closedAt,
     required List<HistoryNote> notes,
     List<HistoryReflection> reflections = const [],
+    this.isScrollFixture = false,
   }) : notes = List.unmodifiable(notes),
        reflections = List.unmodifiable(reflections);
   final int id;
@@ -39,10 +40,18 @@ class HistoryPeriod {
   final DateTime? closedAt;
   final List<HistoryNote> notes;
   final List<HistoryReflection> reflections;
+  final bool isScrollFixture;
   bool get active => closedAt == null;
 }
 
-enum HistoryEventType { start, note, close, reflection }
+enum HistoryEventType {
+  start,
+  note,
+  close,
+  reflection;
+
+  static const filterable = [reflection, note];
+}
 
 class HistoryEvent {
   const HistoryEvent(

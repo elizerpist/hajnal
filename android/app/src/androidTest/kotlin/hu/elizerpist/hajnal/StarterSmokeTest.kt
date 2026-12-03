@@ -275,5 +275,17 @@ class StarterSmokeTest {
         assertNotNull(find("Tiszta napok"))
         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT start_local_date, closed_at_utc FROM recovery_periods WHERE id = -20250101", null).use { cursor ->
+                assertTrue("Signed test build is missing the test period", cursor.moveToFirst())
+                assertEquals("2025-01-01", cursor.getString(0)); assertFalse(cursor.isNull(1))
+                assertFalse(cursor.moveToNext())
+            }
+            for (table in listOf("survival_notes", "daily_reflections")) {
+                db.rawQuery("SELECT COUNT(*) FROM $table WHERE period_id = -20250101", null).use { cursor ->
+                    assertTrue(cursor.moveToFirst()); assertEquals("$table fixture count", 100, cursor.getInt(0))
+                }
+            }
+        }
     }
 }

@@ -68,4 +68,39 @@ void main() {
     controller.dispose();
     await store.changes.close();
   });
+  test(
+    'filter persists across periods and equal dates have stable ids',
+    () async {
+      final store = FakeHistory();
+      final controller = HistoryController(store, () => DateTime(2024, 1, 5));
+      final same = DateTime(2024, 1, 2);
+      final first = period(
+        1,
+        active: false,
+        notes: [
+          HistoryNote(5, 'five', same.toUtc()),
+          HistoryNote(2, 'two', same.toUtc()),
+        ],
+      );
+      final second = period(2);
+      store.changes.add([first, second]);
+      controller.select(1);
+      controller.toggleFilter(HistoryEventType.note);
+      expect(controller.visibleEvents(first).map((event) => event.noteId), [
+        2,
+        5,
+      ]);
+      controller.select(2);
+      expect(controller.filter, HistoryEventType.note);
+      expect(controller.visibleEvents(second), isEmpty);
+      controller.toggleFilter(HistoryEventType.note);
+      expect(
+        controller.visibleEvents(first).first.type,
+        HistoryEventType.start,
+      );
+      expect(controller.visibleEvents(first).last.type, HistoryEventType.close);
+      controller.dispose();
+      await store.changes.close();
+    },
+  );
 }

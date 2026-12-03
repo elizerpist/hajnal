@@ -3,12 +3,109 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
+import 'package:hajnal/core/database/history_scroll_fixture.dart';
+import 'package:hajnal/core/reset/data/reset_data.dart';
 import 'package:hajnal/features/history/data/history_repository.dart';
 import 'package:hajnal/features/panic/data/panic_repository.dart';
+import 'package:hajnal/features/practice/data/practice_repository.dart';
 import 'package:hajnal/features/recovery/data/recovery_repository.dart';
+import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
+  test(
+    'seeded chapter has two hundred events without affecting real periods or reset',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'hajnal-history-scroll',
+      );
+      final db = HajnalDatabase(NativeDatabase.memory());
+      addTearDown(() => directory.delete(recursive: true));
+      addTearDown(db.close);
+      final initial = await RecoveryRepository(
+        db,
+      ).initialize(DateTime(2026), DateTime(2026, 2));
+      await HistoryScrollFixture.install(db, directory);
+      await HistoryScrollFixture.install(db, directory);
+      final chapters = await HistoryRepository(
+        db,
+        includeScrollFixture: true,
+      ).watch().first;
+      expect(chapters.length, 2);
+      final fixture = chapters.first;
+      expect(fixture.isScrollFixture, isTrue);
+      expect(fixture.active, isFalse);
+      expect(fixture.start, DateTime(2025));
+      expect(fixture.closedAt, DateTime(2026).toUtc());
+      expect(fixture.notes, hasLength(100));
+      expect(fixture.reflections, hasLength(100));
+      expect(
+        fixture.reflections.map((entry) => entry.date).toSet(),
+        hasLength(100),
+      );
+      expect(
+        fixture.notes.map((entry) => entry.createdAt.toLocal().year).toSet(),
+        {2025},
+      );
+      expect(
+        fixture.notes
+            .map(
+              (entry) =>
+                  entry.createdAt.toLocal().day +
+                  32 * entry.createdAt.toLocal().month,
+            )
+            .toSet(),
+        hasLength(100),
+      );
+      expect(chapters.last.id, initial.id);
+      expect((await HistoryRepository(db).watch().first).single.id, initial.id);
+      final afterReset = HajnalDatabase(NativeDatabase.memory());
+      addTearDown(afterReset.close);
+      await HistoryScrollFixture.install(afterReset, directory);
+      expect(
+        await HistoryRepository(
+          afterReset,
+          includeScrollFixture: true,
+        ).watch().first,
+        isEmpty,
+      );
+    },
+  );
+
+  test('fixture survives a reopen but not a real full reset', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'hajnal-seed-reset',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/hajnal.sqlite');
+    var db = HajnalDatabase(NativeDatabase(file));
+    final recovery = RecoveryRepository(db);
+    final active = await recovery.initialize(DateTime(2026), DateTime(2026, 2));
+    await PanicRepository(db).saveNote('Valódi jegyzet', DateTime.utc(2026, 2));
+    await HistoryScrollFixture.install(db, directory);
+    await db.close();
+    db = HajnalDatabase(NativeDatabase(file));
+    await HistoryScrollFixture.install(db, directory);
+    final chapters = await HistoryRepository(
+      db,
+      includeScrollFixture: true,
+    ).watch().first;
+    expect(chapters, hasLength(2));
+    expect(chapters.last.id, active.id);
+    expect(chapters.last.notes.single.text, 'Valódi jegyzet');
+    expect(chapters.first.notes, hasLength(100));
+    expect(chapters.first.reflections, hasLength(100));
+    await db.close();
+    await ResetData(directory, clearPins: () async {}).erase();
+    db = HajnalDatabase(NativeDatabase(file));
+    await HistoryScrollFixture.install(db, directory);
+    expect(
+      await HistoryRepository(db, includeScrollFixture: true).watch().first,
+      isEmpty,
+    );
+    await db.close();
+  });
+
   test(
     'v5 migration retains unlinked notes and links new notes to the active period',
     () async {
@@ -63,6 +160,16 @@ void main() {
     ).saveNote('teljes jegyzet', DateTime.utc(2024, 1, 3));
     expect(await iterator.moveNext(), isTrue);
     expect(iterator.current.single.notes.single.text, 'teljes jegyzet');
+    final reflection = ReflectionRepository(db, PracticeRepository(db));
+    final draft = await reflection.open(initial.id, DateTime(2024, 1, 3));
+    expect(await iterator.moveNext(), isTrue);
+    expect(iterator.current.single.reflections, isEmpty);
+    await reflection.finish(draft.copyWith(text: 'Elmentett reflexió'));
+    expect(await iterator.moveNext(), isTrue);
+    expect(
+      iterator.current.single.reflections.single.text,
+      'Elmentett reflexió',
+    );
     final next = await recovery.restart(initial.id, DateTime(2024, 1, 4));
     expect(await iterator.moveNext(), isTrue);
     expect(iterator.current.length, 2);

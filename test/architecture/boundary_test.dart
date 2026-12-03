@@ -283,6 +283,7 @@ void main() {
       'lib/features/panic/presentation/survival_page.dart',
       'lib/features/history/presentation/history_page.dart',
       'lib/features/history/presentation/history_calendar.dart',
+      'lib/features/history/presentation/history_event_appearance.dart',
       'lib/features/history/presentation/history_event_list.dart',
       'lib/features/history/presentation/history_switch.dart',
       'lib/features/reflection/presentation/reflection_page.dart',
@@ -359,6 +360,7 @@ void main() {
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
         'history_calendar.dart',
+        'history_event_appearance.dart',
         'history_event_list.dart',
         'history_switch.dart',
       },
@@ -372,6 +374,11 @@ void main() {
         '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
+        'history_event_appearance.dart',
+      },
+      'lib/features/history/presentation/history_event_appearance.dart': {
+        '../../../core/theme/history_visual.dart',
+        '../application/history_store.dart',
       },
       'lib/features/history/presentation/history_switch.dart': {
         '../../../core/theme/history_visual.dart',
@@ -484,6 +491,8 @@ void main() {
           'lib/features/app_lock/data/lock_repository.dart',
           'lib/core/artwork/drift_artwork_store.dart',
           'lib/core/theme/data/style_repository.dart',
+          // Flagged test data only; remove when the scroll-test build is retired.
+          'lib/core/database/history_scroll_fixture.dart',
         ], contains(file.path));
       }
     }

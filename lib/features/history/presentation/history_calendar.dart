@@ -11,11 +11,15 @@ class HistoryCalendar extends StatefulWidget {
     super.key,
     required this.events,
     this.onReflection,
+    this.filter,
+    this.onTypeTap,
     required this.initialDate,
-    required this.active,
+    this.active = true,
   });
   final List<HistoryEvent> events;
   final ValueChanged<int>? onReflection;
+  final HistoryEventType? filter;
+  final ValueChanged<HistoryEventType>? onTypeTap;
   final DateTime initialDate;
   final bool active;
   @override
@@ -26,6 +30,29 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
   late DateTime selected = DateUtils.dateOnly(widget.initialDate);
   late DateTime month = DateTime(selected.year, selected.month);
   bool rail = false;
+  late Map<DateTime, List<HistoryEvent>> _eventsByDay;
+  late List<DateTime> _eventDays;
+
+  @override
+  void initState() {
+    super.initState();
+    _indexEvents();
+  }
+
+  @override
+  void didUpdateWidget(covariant HistoryCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.events != widget.events) _indexEvents();
+  }
+
+  void _indexEvents() {
+    final grouped = <DateTime, List<HistoryEvent>>{};
+    for (final event in widget.events) {
+      (grouped[DateUtils.dateOnly(event.date)] ??= []).add(event);
+    }
+    _eventsByDay = grouped;
+    _eventDays = grouped.keys.toList()..sort();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,17 +65,9 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
     );
     final days = DateUtils.getDaysInMonth(month.year, month.month);
     final cells = ((firstOffset + days + 6) ~/ 7) * 7;
-    final selectedEvents = widget.events
-        .where((e) => DateUtils.isSameDay(e.date, selected))
-        .toList();
+    final selectedEvents = _eventsByDay[selected] ?? const <HistoryEvent>[];
     final weekday = local.narrowWeekdays;
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    final eventDays =
-        widget.events
-            .map((event) => DateUtils.dateOnly(event.date))
-            .toSet()
-            .toList()
-          ..sort();
     return ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: [
@@ -67,10 +86,10 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
             height: 64,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: eventDays.length,
+              itemCount: _eventDays.length,
               separatorBuilder: (_, _) => const SizedBox(width: 6),
               itemBuilder: (context, index) {
-                final date = eventDays[index];
+                final date = _eventDays[index];
                 return ChoiceChip(
                   label: Text(historyDate(context, date)),
                   selected: DateUtils.isSameDay(date, selected),
@@ -145,9 +164,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                     );
                     final inMonth = date.month == month.month;
                     final isSelected = DateUtils.isSameDay(date, selected);
-                    final hasEvent = widget.events.any(
-                      (e) => DateUtils.isSameDay(e.date, date),
-                    );
+                    final hasEvent = _eventsByDay.containsKey(date);
                     return Semantics(
                       selected: isSelected,
                       button: true,
@@ -214,8 +231,10 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
         const SizedBox(height: 8),
         HistoryEventList(
           events: selectedEvents,
-          onReflection: widget.onReflection,
           active: widget.active,
+          filter: widget.filter,
+          onTypeTap: widget.onTypeTap,
+          onReflection: widget.onReflection,
           scrollable: false,
         ),
       ],
