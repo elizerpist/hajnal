@@ -1,3 +1,6 @@
+import 'package:intl/date_symbol_data_local.dart';
+import 'features/meetings/application/meeting_store.dart';
+import 'features/history/application/history_deletion.dart';
 import 'dart:async';
 import 'core/voice/application/voice_coordinator.dart';
 import 'features/practice/application/practice_controller.dart';
@@ -40,6 +43,16 @@ final historyProvider = Provider<HistoryStore>(
   (ref) => throw StateError('History not initialized'),
 );
 
+final externalLinkProvider = Provider<Future<void> Function(String)>(
+  (ref) => throw StateError('External link not initialized'),
+);
+final meetingsProvider = Provider<MeetingStore>(
+  (ref) => throw StateError('Meetings not initialized'),
+);
+final historyDeletionProvider = Provider<HistoryDeletion>(
+  (ref) => throw StateError('Deletion not initialized'),
+);
+
 final practiceProvider = Provider<PracticeController>(
   (ref) => throw StateError('Practice not initialized'),
 );
@@ -71,6 +84,9 @@ class _AppScope extends ConsumerWidget {
       style: ref.watch(styleProvider),
       panic: ref.watch(panicProvider),
       history: ref.watch(historyProvider),
+      meetings: ref.watch(meetingsProvider),
+      openExternal: ref.watch(externalLinkProvider),
+      historyDeletion: ref.watch(historyDeletionProvider),
       practice: ref.watch(practiceProvider),
       reflection: ref.watch(reflectionProvider),
       voice: ref.watch(voiceProvider),
@@ -83,6 +99,7 @@ class _AppScope extends ConsumerWidget {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('hu');
   PaintingBinding.instance.imageCache.maximumSize = 40;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
   runApp(const _Root());
@@ -185,6 +202,9 @@ class _RootState extends State<_Root> {
           styleProvider.overrideWithValue(current.style),
           panicProvider.overrideWithValue(current.panic),
           historyProvider.overrideWithValue(current.history),
+          meetingsProvider.overrideWithValue(current.meetings),
+          externalLinkProvider.overrideWithValue(current.openExternal),
+          historyDeletionProvider.overrideWithValue(current.historyDeletion),
           practiceProvider.overrideWithValue(current.practice),
           reflectionProvider.overrideWithValue(current.reflection),
           voiceProvider.overrideWithValue(current.voice),

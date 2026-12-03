@@ -20,6 +20,10 @@ void main() {
     old.execute('DROP TRIGGER IF EXISTS voice_memo_cleanup');
     old.execute('DROP TABLE IF EXISTS voice_memos');
     old.execute('DROP TABLE IF EXISTS voice_cleanup');
+    old.execute('DROP TABLE IF EXISTS meeting_memories');
+    old.execute('DROP TABLE IF EXISTS meeting_attendances');
+    old.execute('DROP TABLE IF EXISTS meeting_occurrences');
+    old.execute('DROP TABLE IF EXISTS meetings');
     old.execute('PRAGMA user_version=9');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));
@@ -30,7 +34,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      10,
+      11,
     );
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type='table'")

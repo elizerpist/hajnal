@@ -2,12 +2,27 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../recovery/domain/calendar.dart';
 import 'history_store.dart';
+import 'history_deletion.dart';
 
 class HistoryController extends ChangeNotifier {
-  HistoryController(HistoryStore store, this.now) {
+  HistoryController(HistoryStore store, this.now, {this.deletion}) {
     _subscription = store.watch().listen(_receive, onError: _fail);
   }
   final DateTime Function() now;
+  final HistoryDeletion? deletion;
+
+  Future<void> deleteEvent(HistoryEvent event) async {
+    final owner = deletion;
+    if (owner == null) throw StateError('A törlés nem érhető el.');
+    await owner.deleteEvent(event);
+  }
+
+  Future<void> deletePeriod(int id) async {
+    final owner = deletion;
+    if (owner == null) throw StateError('A törlés nem érhető el.');
+    await owner.deletePeriod(id);
+  }
+
   late final StreamSubscription<List<HistoryPeriod>> _subscription;
   List<HistoryPeriod> _periods = const [];
   Map<int, List<HistoryEvent>> _events = const {};
@@ -36,11 +51,15 @@ class HistoryController extends ChangeNotifier {
     for (final period in value) {
       if (period.active) active = period;
     }
+    final previousIndex = _periods.indexWhere((p) => p.id == selectedId);
     _periods = List.unmodifiable(value);
     _events = {for (final period in value) period.id: _makeEvents(period)};
     _updateFiltered();
     if (_followActive || !selectedStillExists) {
-      _selectedId = active?.id ?? (value.isEmpty ? null : value.last.id);
+      _selectedId = !_followActive && previousIndex >= 0 && value.isNotEmpty
+          ? value[previousIndex.clamp(0, value.length - 1)].id
+          : active?.id ?? (value.isEmpty ? null : value.last.id);
+      if (_selectedId == active?.id) _followActive = true;
     }
     _loading = false;
     _error = null;
@@ -114,6 +133,13 @@ class HistoryController extends ChangeNotifier {
           note: reflection.note,
           noteDocument: reflection.noteDocument,
         ),
+      for (final meeting in period.meetings)
+        HistoryEvent(
+          HistoryEventType.meeting,
+          meeting.date,
+          meeting.name,
+          meetingOccurrenceId: meeting.occurrenceId,
+        ),
       if (period.closedAt != null)
         HistoryEvent(
           HistoryEventType.close,
@@ -126,9 +152,8 @@ class HistoryController extends ChangeNotifier {
       if (dateOrder != 0) return dateOrder;
       final typeOrder = a.type.index.compareTo(b.type.index);
       if (typeOrder != 0) return typeOrder;
-      return (a.noteId ?? a.reflectionId ?? 0).compareTo(
-        b.noteId ?? b.reflectionId ?? 0,
-      );
+      return (a.noteId ?? a.reflectionId ?? a.meetingOccurrenceId ?? 0)
+          .compareTo(b.noteId ?? b.reflectionId ?? b.meetingOccurrenceId ?? 0);
     });
     return List.unmodifiable(result);
   }

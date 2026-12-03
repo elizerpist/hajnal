@@ -19,18 +19,18 @@ import 'voice_coordinator_test.dart' show FakePlatform, FakeStore;
 class BlockingDeleteStore extends FakeStore {
   final gate = Completer<void>();
   @override
-  Future<bool> removeMemo(String id, int reflectionId) async {
+  Future<bool> removeFor(String id, VoiceOwner owner) async {
     await gate.future;
-    return super.removeMemo(id, reflectionId);
+    return super.removeFor(id, owner);
   }
 }
 
 class RetryDeleteStore extends FakeStore {
   bool fail = true;
   @override
-  Future<bool> removeMemo(String id, int reflectionId) async {
+  Future<bool> removeFor(String id, VoiceOwner owner) async {
     if (fail) throw StateError('Temporary failure');
-    return super.removeMemo(id, reflectionId);
+    return super.removeFor(id, owner);
   }
 }
 
@@ -133,7 +133,7 @@ void main() {
     final store = FakeStore();
     store.ready['a' * 32] = VoiceMemo(
       id: 'a' * 32,
-      reflectionId: 1,
+      owner: VoiceOwner.reflection(1),
       createdAt: DateTime.utc(2026),
       duration: const Duration(milliseconds: 148),
       byteLength: 10,
@@ -218,14 +218,14 @@ void main() {
       final now = DateTime.utc(2026);
       store.ready['a' * 32] = VoiceMemo(
         id: 'a' * 32,
-        reflectionId: 1,
+        owner: VoiceOwner.reflection(1),
         createdAt: now,
         duration: const Duration(seconds: 24),
         byteLength: 10,
       );
       store.ready['b' * 32] = VoiceMemo(
         id: 'b' * 32,
-        reflectionId: 1,
+        owner: VoiceOwner.reflection(1),
         createdAt: now,
         duration: const Duration(seconds: 68),
         byteLength: 10,
@@ -293,7 +293,7 @@ void main() {
     final now = DateTime.utc(2026);
     store.ready['a' * 32] = VoiceMemo(
       id: 'a' * 32,
-      reflectionId: 1,
+      owner: VoiceOwner.reflection(1),
       createdAt: now,
       duration: const Duration(minutes: 12, seconds: 34),
       byteLength: 10,
@@ -329,7 +329,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.runAsync(() => audio.start(1));
+    await tester.runAsync(() => audio.startFor(VoiceOwner.reflection(1)));
     await tester.pump();
     expect(find.text('Leállítás'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -346,7 +346,7 @@ void main() {
       final id = 'a' * 32;
       store.ready[id] = VoiceMemo(
         id: id,
-        reflectionId: 1,
+        owner: VoiceOwner.reflection(1),
         createdAt: DateTime.utc(2026),
         duration: const Duration(seconds: 4),
         byteLength: 10,
@@ -417,7 +417,7 @@ void main() {
     final id = 'a' * 32;
     store.ready[id] = VoiceMemo(
       id: id,
-      reflectionId: 1,
+      owner: VoiceOwner.reflection(1),
       createdAt: DateTime.utc(2026),
       duration: const Duration(seconds: 4),
       byteLength: 10,

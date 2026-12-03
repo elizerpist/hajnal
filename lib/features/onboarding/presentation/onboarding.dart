@@ -443,17 +443,10 @@ class _OnboardingState extends State<Onboarding> {
                   style: HajnalStyle.of(context).text(TextRole.cardTitle),
                 ),
                 subtitle: Text(
-                  'Tiszta napok · Pánik mód\nIdővonal · Gyakorlatkártyák',
+                  'Tiszta napok · Pánik mód\nIdővonal · Gyakorlatkártyák\nNapi reflexió',
                 ),
               ),
               selected: true,
-            ),
-            _module(
-              draft,
-              OnboardingModule.reflection,
-              Icons.edit_outlined,
-              'Napi reflexiók',
-              'Hely a gondolataidnak',
             ),
             _module(
               draft,

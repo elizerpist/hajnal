@@ -24,12 +24,22 @@ class HistoryRepository implements HistoryStore {
       UNION ALL
       SELECT period_id, 2, id, local_date, NULL, NULL, body, body_document, note, note_document
         FROM daily_reflections WHERE completed = 1
+      UNION ALL
+      SELECT a.period_id, 3, o.id, printf('%s %02d:%02d', o.local_date, o.start_minute / 60, o.start_minute % 60),
+             NULL, NULL, m.name, NULL, NULL, NULL
+        FROM meeting_attendances a
+        JOIN meeting_occurrences o ON o.id = a.occurrence_id
+        JOIN meetings m ON m.id = o.meeting_id
+       WHERE a.period_id IS NOT NULL
       ORDER BY period_id, kind, item_id
       ''',
           readsFrom: {
             _db.recoveryPeriods,
             _db.survivalNotes,
             _db.dailyReflections,
+            _db.meetings,
+            _db.meetingOccurrences,
+            _db.meetingAttendances,
           },
         )
         .watch()
@@ -41,6 +51,7 @@ class HistoryRepository implements HistoryStore {
     QueryRow? chapter;
     var notes = <HistoryNote>[];
     var reflections = <HistoryReflection>[];
+    var meetings = <HistoryMeeting>[];
 
     void finishChapter() {
       final row = chapter;
@@ -54,6 +65,7 @@ class HistoryRepository implements HistoryStore {
           closedAt: row.readNullable<DateTime>('closed')?.toUtc(),
           notes: notes,
           reflections: reflections,
+          meetings: meetings,
           isScrollFixture: id == HistoryScrollFixture.periodId,
         ),
       );
@@ -72,6 +84,7 @@ class HistoryRepository implements HistoryStore {
           chapter = row;
           notes = [];
           reflections = [];
+          meetings = [];
         case 1:
           notes.add(
             HistoryNote(
@@ -90,6 +103,14 @@ class HistoryRepository implements HistoryStore {
               document: row.readNullable<String>('document'),
               note: row.read<String>('note'),
               noteDocument: row.readNullable<String>('note_document'),
+            ),
+          );
+        case 3:
+          meetings.add(
+            HistoryMeeting(
+              row.read<int>('item_id'),
+              DateTime.parse(row.read<String>('day')),
+              row.read<String>('body'),
             ),
           );
       }

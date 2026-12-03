@@ -33,6 +33,12 @@ class HistoryEventAppearance {
       HistoryVisual.noteNode,
       HistoryVisual.noteIcon,
     ),
+    HistoryEventType.meeting => const HistoryEventAppearance(
+      'Gyűlés',
+      Icons.groups_outlined,
+      HistoryVisual.meetingNode,
+      HistoryVisual.meetingIcon,
+    ),
     HistoryEventType.reflection => const HistoryEventAppearance(
       'Napi reflexió',
       Icons.nightlight_outlined,

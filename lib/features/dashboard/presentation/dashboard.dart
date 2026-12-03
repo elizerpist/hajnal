@@ -3,6 +3,7 @@ import '../../../core/theme/reflection_visual.dart';
 import '../../practice/application/practice_controller.dart';
 import '../../practice/presentation/practice_manager.dart';
 import '../../reflection/application/reflection_store.dart';
+import '../../onboarding/application/onboarding_draft.dart';
 import '../../../core/artwork/practice_artwork.dart';
 import 'package:flutter/material.dart';
 import '../../../app/bootstrap_controller.dart';
@@ -26,6 +27,8 @@ class Dashboard extends StatefulWidget {
     this.artwork,
     this.onPanic,
     this.onHistory,
+    this.modules,
+    this.onMeetings,
     this.practice,
     this.reflection,
     this.onReflection,
@@ -38,6 +41,8 @@ class Dashboard extends StatefulWidget {
   final ArtworkSource? artwork;
   final VoidCallback? onPanic;
   final VoidCallback? onHistory;
+  final Stream<Set<OnboardingModule>>? modules;
+  final VoidCallback? onMeetings;
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoidCallback? onReflection;
@@ -131,6 +136,30 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                 },
               ),
               SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+              if (widget.modules != null && widget.onMeetings != null)
+                StreamBuilder<Set<OnboardingModule>>(
+                  stream: widget.modules,
+                  builder: (context, snapshot) =>
+                      snapshot.data?.contains(OnboardingModule.meetings) != true
+                      ? const SizedBox.shrink()
+                      : Column(
+                          children: [
+                            HajnalNavigationRow(
+                              label: 'Gyűlések',
+                              leading: const Icon(Icons.groups_outlined),
+                              onTap: () {
+                                Navigator.pop(context);
+                                widget.onMeetings!();
+                              },
+                            ),
+                            SizedBox(
+                              height: HajnalStyle.of(
+                                context,
+                              ).spacing('cardGap'),
+                            ),
+                          ],
+                        ),
+                ),
               if (widget.onLockSettings != null) ...[
                 HajnalNavigationRow(
                   label: 'Alkalmazászár',

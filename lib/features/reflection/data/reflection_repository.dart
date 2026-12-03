@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
-import '../../onboarding/application/onboarding_draft.dart';
 import '../../practice/application/practice_store.dart';
 import '../../recovery/domain/calendar.dart';
 import '../application/reflection_store.dart';
@@ -32,14 +31,9 @@ class ReflectionRepository implements ReflectionStore {
 
   @override
   Stream<bool> watchEnabled() =>
-      (_db.select(
-        _db.onboardingProfiles,
-      )..where((p) => p.id.equals(1))).watchSingleOrNull().map(
-        (profile) =>
-            ((profile?.modules ?? 0) &
-                (1 << OnboardingModule.reflection.index)) !=
-            0,
-      );
+      (_db.select(_db.recoveryPeriods)..where((p) => p.closedAtUtc.isNull()))
+          .watchSingleOrNull()
+          .map((period) => period != null);
 
   @override
   Future<ReflectionEntry> open(

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,6 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/core/database/hajnal_database.dart' hide VoiceMemo;
+import 'package:hajnal/core/voice/data/voice_repository.dart';
+import 'package:hajnal/features/meetings/application/meeting_store.dart';
+import 'package:hajnal/features/meetings/data/meeting_repository.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_diagnostics.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
@@ -32,7 +37,7 @@ void main() {
       final id = '${index + 1}' * 32;
       store.ready[id] = VoiceMemo(
         id: id,
-        reflectionId: 1,
+        owner: VoiceOwner.reflection(1),
         createdAt: DateTime.utc(2026, 1, index + 1),
         duration: Duration(seconds: seconds),
         byteLength: 100,
@@ -166,6 +171,70 @@ void main() {
       expect(clipboard?.text, contains('engine.stop.result'));
       expect(clipboard?.text, contains('duration_ms='));
       expect(clipboard?.text, isNot(contains('Az én napom')));
+      // Exercise the same native recorder with a persistent meeting owner while
+      // the CI harness still has both network transports disabled.
+      await tester.runAsync(() async {
+        final temp = await directory.createTemp('meeting-voice-');
+        final dbFile = File('${temp.path}/meeting.sqlite');
+        final memoId = 'b' * 32;
+        var database = HajnalDatabase(NativeDatabase(dbFile));
+        final meetings = MeetingRepository(database);
+        final series = await meetings.saveMeeting(
+          MeetingDraft(
+            name: 'Hangteszt',
+            startDay: DateTime(2026, 1, 1),
+            startMinute: 600,
+            endMinute: 660,
+          ),
+        );
+        final occurrence = await meetings.ensureOccurrence(
+          series,
+          DateTime(2026, 1, 1),
+        );
+        final owner = VoiceOwner.meeting(
+          await meetings.ensureMemory(occurrence),
+        );
+        var platform = MobileVoicePlatform(temp);
+        var voice = VoiceCoordinator(
+          VoiceRepository(database, (_) async => false),
+          platform,
+          newId: () => memoId,
+        );
+        try {
+          await voice.startFor(owner);
+          expect(voice.recording, isTrue);
+          await Future<void>.delayed(const Duration(seconds: 2));
+          await voice.stop();
+          expect(voice.error, isNull);
+          final first = (await voice.watchOwner(owner).first).single;
+          expect(first.owner, owner);
+          expect(first.duration, greaterThan(Duration.zero));
+          expect(first.byteLength, greaterThan(0));
+          final savedFile = File('${temp.path}/voice/$memoId.m4a');
+          expect(await savedFile.exists(), isTrue);
+          await voice.close();
+          await database.close();
+          database = HajnalDatabase(NativeDatabase(dbFile));
+          platform = MobileVoicePlatform(temp);
+          voice = VoiceCoordinator(
+            VoiceRepository(database, (_) async => false),
+            platform,
+          );
+          final reopened = (await voice.watchOwner(owner).first).single;
+          expect(reopened.id, memoId);
+          expect(reopened.owner, owner);
+          await voice.play(memoId);
+          expect(voice.error, isNull);
+          expect(voice.isPlaying, isTrue);
+          await voice.interrupt();
+          await voice.removeFor(memoId, owner);
+          expect(await savedFile.exists(), isFalse);
+        } finally {
+          await voice.close();
+          await database.close();
+          await temp.delete(recursive: true);
+        }
+      });
       await capture('complete');
     } finally {
       await tester.pumpWidget(const SizedBox());

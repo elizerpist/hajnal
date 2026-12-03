@@ -18,8 +18,10 @@ class OperationTracker {
     }
   }
 
+  Future<void> drain() => Future.wait(List.of(_pending)).then((_) {});
+
   Future<void> close() {
     _closed = true;
-    return Future.wait(_pending).then((_) {});
+    return drain();
   }
 }

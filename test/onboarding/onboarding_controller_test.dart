@@ -6,6 +6,9 @@ import 'package:hajnal/features/onboarding/application/onboarding_draft.dart';
 import 'package:hajnal/features/onboarding/application/onboarding_store.dart';
 
 class DelayedStore implements OnboardingStore {
+  @override
+  Stream<Set<OnboardingModule>> watchModules() => Stream.value({});
+
   final gate = Completer<void>();
   int finished = 0;
   final writes = <String>[];

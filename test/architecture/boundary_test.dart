@@ -303,6 +303,7 @@ void main() {
     const practiceImports = <String, Set<String>>{
       'lib/features/dashboard/presentation/dashboard.dart': {
         'application_reset_dialog.dart',
+        '../../onboarding/application/onboarding_draft.dart',
         '../../../core/theme/reflection_visual.dart',
         '../../reflection/application/reflection_store.dart',
         '../../practice/application/practice_controller.dart',
@@ -363,6 +364,7 @@ void main() {
         'history_event_appearance.dart',
         'history_event_list.dart',
         'history_switch.dart',
+        'history_deletion_dialog.dart',
       },
       'lib/features/history/presentation/history_calendar.dart': {
         '../application/history_store.dart',
@@ -375,6 +377,7 @@ void main() {
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
         'history_event_appearance.dart',
+        'history_deletion_dialog.dart',
       },
       'lib/features/history/presentation/history_event_appearance.dart': {
         '../../../core/theme/history_visual.dart',
@@ -407,8 +410,64 @@ void main() {
       '../../../core/theme/hajnal_theme.dart',
       '../../../core/voice/application/voice_ports.dart',
       '../../../core/voice/application/voice_coordinator.dart',
+      '../../../core/voice/presentation/voice_memos.dart',
       '../application/reflection_controller.dart',
       'voice_diagnostics.dart',
+    };
+    // Each new presentation owner has only the dependencies it actually renders.
+    const meetingAndSharedVoiceImports = <String, Set<String>>{
+      'lib/core/voice/presentation/voice_memos.dart': {
+        'dart:async',
+        'package:flutter/material.dart',
+        '../../theme/domain/style_roles.dart',
+        '../../theme/hajnal_theme.dart',
+        '../application/voice_ports.dart',
+        '../application/voice_coordinator.dart',
+        'voice_diagnostics.dart',
+      },
+      'lib/core/voice/presentation/voice_diagnostics.dart': {
+        'package:flutter/material.dart',
+        '../../theme/domain/style_roles.dart',
+        '../../theme/hajnal_theme.dart',
+        '../application/voice_coordinator.dart',
+      },
+      'lib/features/meetings/presentation/meetings_page.dart': {
+        '../../../core/theme/meeting_visual.dart', // Shared meeting markers and stripes.
+        'dart:async',
+        'package:flutter/material.dart',
+        'package:intl/intl.dart',
+        '../../../core/artwork/artwork_catalog.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
+        '../application/meeting_store.dart',
+        '../application/meetings_controller.dart',
+        'meeting_detail.dart',
+        'meeting_form.dart',
+      },
+      'lib/features/meetings/presentation/meeting_detail.dart': {
+        '../../../core/theme/meeting_visual.dart', // Shared meeting visual policy.
+        'dart:async',
+        'package:flutter/material.dart',
+        'package:intl/intl.dart',
+        '../../../core/artwork/artwork_catalog.dart',
+        '../../../core/editor/domain/editor_document.dart',
+        '../../../core/editor/presentation/hajnal_editor.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
+        '../../../core/voice/presentation/voice_memos.dart',
+        '../application/meeting_store.dart',
+        '../application/meeting_memory_controller.dart',
+        '../application/meetings_controller.dart',
+      },
+      'lib/features/meetings/presentation/meeting_form.dart': {
+        'package:flutter/material.dart',
+        'package:intl/intl.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../application/meeting_store.dart',
+      },
     };
     // Quill and IME events are confined to the shared editor adapter.
     const sharedEditorImports = {
@@ -450,6 +509,8 @@ void main() {
                 (file.path ==
                         'lib/core/editor/presentation/hajnal_editor.dart' &&
                     sharedEditorImports.contains(uri)) ||
+                (meetingAndSharedVoiceImports[file.path]?.contains(uri) ??
+                    false) ||
                 (practiceImports[file.path]?.contains(uri) ?? false) ||
                 (panicImports[file.path]?.contains(uri) ?? false) ||
                 (historyImports[file.path]?.contains(uri) ?? false) ||
@@ -483,6 +544,8 @@ void main() {
         expect([
           'lib/core/voice/data/voice_repository.dart',
           'lib/features/recovery/data/recovery_repository.dart',
+          'lib/features/history/data/history_deletion_repository.dart',
+          'lib/features/meetings/data/meeting_repository.dart',
           'lib/features/panic/data/panic_repository.dart',
           'lib/features/practice/data/practice_repository.dart',
           'lib/features/reflection/data/reflection_repository.dart',

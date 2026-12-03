@@ -61,6 +61,9 @@ class CancelPicker implements DatePicker {
 }
 
 class MemoryOnboarding implements OnboardingStore {
+  @override
+  Stream<Set<OnboardingModule>> watchModules() => Stream.value({});
+
   MemoryOnboarding(this.bootstrap, this.recovery);
   final BootstrapController bootstrap;
   final MemoryStore recovery;

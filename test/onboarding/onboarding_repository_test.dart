@@ -1,8 +1,9 @@
 import 'dart:io';
+import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hajnal/core/database/hajnal_database.dart';
+import 'package:hajnal/core/database/hajnal_database.dart' hide OnboardingDraft;
 import 'package:hajnal/features/onboarding/data/onboarding_repository.dart';
 import 'package:hajnal/features/recovery/data/recovery_repository.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -11,38 +12,106 @@ import 'package:hajnal/features/sponsor/data/sponsor_repository.dart';
 void main() {
   final now = DateTime(2026, 11, 27);
 
-  test('all four extras are independent and persist after reopening', () async {
-    final dir = await Directory.systemTemp.createTemp('hajnal-modules-');
-    final file = File('${dir.path}/app.sqlite');
-    var db = HajnalDatabase(NativeDatabase(file));
-    var repository = OnboardingRepository(
+  test(
+    'three extras persist without changing the legacy reflection bit',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('hajnal-modules-');
+      final file = File('${dir.path}/app.sqlite');
+      var db = HajnalDatabase(NativeDatabase(file));
+      var repository = OnboardingRepository(
+        db,
+        RecoveryRepository(db),
+        SponsorRepository(db),
+      );
+      var draft = await repository.load(now);
+      draft = draft.copyWith(
+        modules: {
+          OnboardingModule.sponsor,
+          OnboardingModule.meetings,
+          OnboardingModule.steps,
+        },
+        dirty: {'modules'},
+      );
+      await repository.finish(draft, now);
+      await db.close();
+      db = HajnalDatabase(NativeDatabase(file));
+      repository = OnboardingRepository(
+        db,
+        RecoveryRepository(db),
+        SponsorRepository(db),
+      );
+      final saved = await repository.load(now);
+      expect(saved.modules, {
+        OnboardingModule.sponsor,
+        OnboardingModule.meetings,
+        OnboardingModule.steps,
+      });
+      final row = await db.select(db.onboardingProfiles).getSingle();
+      expect(row.modules, 14);
+      final next = {...saved.modules}..remove(OnboardingModule.meetings);
+      await repository.finish(
+        saved.copyWith(modules: next, dirty: {'modules'}),
+        now,
+      );
+      expect((await repository.load(now)).modules, next);
+      await db.close();
+      await dir.delete(recursive: true);
+    },
+  );
+
+  test(
+    'legacy draft keeps reflection bit and optional module identities',
+    () async {
+      final db = HajnalDatabase(NativeDatabase.memory());
+      final repo = OnboardingRepository(
+        db,
+        RecoveryRepository(db),
+        SponsorRepository(db),
+      );
+      await db.customStatement(
+        "INSERT INTO onboarding_profiles (id,motivation,modules,completed) VALUES (1,'',21,1)",
+      );
+      final initial = await repo.load(now);
+      final encoded = initial
+          .copyWith(
+            modules: {
+              OnboardingModule.reflection,
+              OnboardingModule.meetings,
+              OnboardingModule.steps,
+            },
+            dirty: {'modules'},
+          )
+          .encode();
+      final legacy = OnboardingDraft.decode(encoded);
+      expect(legacy.modules, contains(OnboardingModule.reflection));
+      expect(legacy.modules, contains(OnboardingModule.meetings));
+      await repo.finish(legacy, now);
+      final row = await db.select(db.onboardingProfiles).getSingle();
+      expect(row.modules, 29);
+      await db.close();
+    },
+  );
+
+  test('finalized meetings setting is observed, draft is not', () async {
+    final db = HajnalDatabase(NativeDatabase.memory());
+    final repo = OnboardingRepository(
       db,
       RecoveryRepository(db),
       SponsorRepository(db),
     );
-    var draft = await repository.load(now);
-    draft = draft.copyWith(
-      modules: OnboardingModule.values.toSet(),
-      dirty: {'modules'},
-    );
-    await repository.finish(draft, now);
-    await db.close();
-    db = HajnalDatabase(NativeDatabase(file));
-    repository = OnboardingRepository(
-      db,
-      RecoveryRepository(db),
-      SponsorRepository(db),
-    );
-    final saved = await repository.load(now);
-    expect(saved.modules, OnboardingModule.values.toSet());
-    final next = {...saved.modules}..remove(OnboardingModule.reflection);
-    await repository.finish(
-      saved.copyWith(modules: next, dirty: {'modules'}),
+    final events = StreamIterator(repo.watchModules());
+    expect(await events.moveNext(), isTrue);
+    expect(events.current, isEmpty);
+    final draft = (await repo.load(
       now,
-    );
-    expect((await repository.load(now)).modules, next);
+    )).copyWith(modules: {OnboardingModule.meetings}, dirty: {'modules'});
+    await repo.saveDraft(draft);
+    final next = events.moveNext();
+    await repo.finish(draft, now);
+    expect(await next, isTrue);
+    expect(events.current, {OnboardingModule.meetings});
+    await events.cancel();
     await db.close();
-    await dir.delete(recursive: true);
   });
 
   test(

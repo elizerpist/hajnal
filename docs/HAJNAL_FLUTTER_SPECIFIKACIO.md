@@ -28,13 +28,12 @@ Az onboarding során, később a beállításokban választható, mire használj
 
 | Modul | Tartalom |
 | --- | --- |
-| Alap, mindig elérhető | Tiszta napok, időszakok, pánikmód, idővonal, elnyert képek, gyakorlatkártyák |
-| Extra 1: napi reflexió | Napi szöveges és hangos bejegyzések |
-| Extra 2: szponzor | Elérhetőség, átbeszélendő témák, átbeszélt tartalmak |
-| Extra 3: gyűlések | Gyűlések, részvétel és megjegyzések |
-| Extra 4: lépésmunka | Párhuzamos lépésmunkák, lépések és válaszok |
+| Alap, mindig elérhető | Tiszta napok, időszakok, pánikmód, idővonal, elnyert képek, gyakorlatkártyák, napi szöveges és hangos reflexió |
+| Extra 1: szponzor | Elérhetőség, átbeszélendő témák, átbeszélt tartalmak |
+| Extra 2: gyűlések | Gyűlések, részvétel és megjegyzések |
+| Extra 3: lépésmunka | Párhuzamos lépésmunkák, lépések és válaszok |
 
-Az extrák egymástól függetlenül bekapcsolhatók. A lépésmunka nem követelhet aktív szponzor- vagy gyűlésmodult.
+A napi reflexió alapfunkció; aktív időszakkal a korábbi reflexióbit értékétől függetlenül elérhető. A három extra egymástól függetlenül bekapcsolható. Az aktív Gyűlések a hamburgerből nyílik; a beállítás mentése után a menü azonnal igazodik. A régebbi bitmaszk és onboardingpiszkozat megőrzendő. A lépésmunka nem követelhet aktív szponzor- vagy gyűlésmodult.
 
 Kikapcsolás nem adattörlés. A korábbi adatok és a mentési csomagban való szereplésük megmaradnak. A modulhoz kötődő belépési pontok és emlékeztetők az aktiváláshoz igazodnak. A kikapcsolt modul korábbi tartalmának szerkeszthetőségét még pontosítani kell; megőrzése kötelező.
 
@@ -129,7 +128,7 @@ Az elnevezések tervezési munkanevek, nem végleges SQL-séma.
 - A gyakorlatkártya nem idővonali forrás. Létrehozása, szerkesztése, aktiválása, szüneteltetése, archiválása és törlése sem hoz létre idővonaleseményt.
 - Átbeszélés után az adott időszak idővonala az átbeszélt témára/tartalomra hivatkozik.
 - A tárcsázó vagy SMS-alkalmazás megnyitása nem bizonyít megtörtént hívást vagy elküldött üzenetet.
-- A gyűlésrészvétel konkrét alkalomhoz kötődik. Egy megjegyzés önmagában nem bizonyít részvételt.
+- A gyűlésrészvétel konkrét alkalomhoz kötődik. Egy megjegyzés önmagában nem bizonyít részvételt. Az alkalom előtt előzetes jegyzet menthető, a tényleges jelenlét kezdéstől jelölhető; a részvétel időpont szerinti időszakba kerül, besorolás hiányában az alkalomnál marad.
 - A létrehozás, a módosítás és a megjelenített esemény időpontja nem keverhető össze.
 - Az összetett események csoportosításának és a pánikeljárás idővonali lezárásának részletes szabályai még pontosítandók.
 
@@ -146,11 +145,13 @@ Törléskor:
 - minden rá mutató idővonali bejegyzés eltűnik;
 - pusztán hivatkozott, más tulajdonoshoz tartozó önálló tartalom nem törlődik automatikusan.
 
+Az idővonalon a gyűlésrészvétel törlése a részvétel visszavonása: az ütemezett alkalom és a hozzá tartozó szöveges és hangos emlék megmarad. Egy napi reflexió a saját hangjaival, egy pánikjegyzet a saját tartalmával törlődik. A törlést az eseményablakban külön megerősítés előzi meg.
+
 Például szponzori listaelem törlése nem törli a csak hivatkozott eredeti lépésválaszt.
 
 ### 7.2. Teljes időszak/idővonal törlése
 
-A művelet a tulajdonos modulokból is törli az időszakhoz tartozó:
+A lezárt időszak kibontott Számokban kártyájából indított, külön megerősített művelet a tulajdonos modulokból is törli az időszakhoz tartozó:
 - napi reflexiókat;
 - pánik flaggel ellátott reflexiókat;
 - gyűlésrészvételeket és megjegyzéseket;
@@ -158,7 +159,7 @@ A művelet a tulajdonos modulokból is törli az időszakhoz tartozó:
 - elnyerési rekordokat;
 - saját hangmemókat és az idővonal hivatkozásait.
 
-**A lépésmunka külön választható kivétel.** A törlés rákérdez, hogy a felhasználó a kapcsolódó lépésmunkát is törölni akarja-e.
+**A lépésmunka külön választható kivétel.** Kapcsolt lépésmunka esetén a törlés rákérdez, hogy a felhasználó azt is törölni akarja-e; alapból megtartja. Amíg ilyen adatmodell nincs, üres választó nem jelenik meg.
 
 - Megtartás: lépésmunka, válaszok és hangmemók megmaradnak a lépésmenüben; a törölt idővonal hivatkozásai megszűnnek.
 - Törlés: a megerősítésben felsorolt érintett lépésmunka-tartalmak is törlődnek.
@@ -229,7 +230,7 @@ A HTML lépésválaszból is tud gyakorlatot indítani. Ez opcionális belépés
 
 **Elfogadott kiegészítés: gyakorlat-pillanatkép a napi reflexióban.** A napi reflexió az akkori aktív gyakorlat pillanatképét és az ahhoz opcionálisan írt megfigyelést is tárolja.
 
-Az offline napi reflexiót az onboarding véglegesített reflexiómodulja teszi elérhetővé a dashboardon. Egy helyi naphoz és időszakhoz egy stabil azonosítójú bejegyzés tartozik; a piszkozat automatikusan mentődik, és az első tartalmas befejezés után jelenik meg a Történetem idővonalán és naptárában. Egy hangulatválasztás is tartalmas. A modul kikapcsolása a korábbi bejegyzéseket és a piszkozatot megőrzi; az idővonali bejegyzésből a régebbi reflexió is szerkeszthető. A gyakorlat címe és szövege pillanatkép, így az eredeti kártya későbbi változtatása vagy törlése nem módosítja.
+Az offline napi reflexiót a rendelkezésre álló aktív időszak teszi elérhetővé a dashboardon. Egy helyi naphoz és időszakhoz egy stabil azonosítójú bejegyzés tartozik; a piszkozat automatikusan mentődik, és az első tartalmas befejezés után jelenik meg a Történetem idővonalán és naptárában. Egy hangulatválasztás is tartalmas. Az idővonali bejegyzésből a régebbi reflexió is szerkeszthető. A gyakorlat címe és szövege pillanatkép, így az eredeti kártya későbbi változtatása vagy törlése nem módosítja.
 
 - A pillanatkép a reflexióhoz való első hozzárendeléskor rögzíti a gyakorlat opcionális címét és saját szövegét. Újranyitáskor nem frissül automatikusan az élő gyakorlatból.
 - A pillanatkép és a megfigyelés tulajdonosa a Reflection. Nem új Practice entitás és nem külön idővonalesemény.
@@ -250,7 +251,7 @@ Mindig elérhető:
 
 Gyűlések csak aktív gyűlésmodulnál, szponzor csak aktív szponzormodulnál jelenik meg. Kikapcsolt modulhoz nem marad letiltott helykitöltő gomb.
 
-A pánikírás önálló Content, a reflexiók birtokolják pánik flaggel. A reflexiók adattárolási képessége az alapapp része akkor is, ha a napi reflexió extra nincs bekapcsolva.
+A pánikírás önálló tartalom, és a napi reflexiótól függetlenül az alapapp része.
 
 A 15 perces idő háttérbe lépés közben tovább telik; visszatéréskor az eltelt idő alapján frissítünk. Az idő lejárta nem jelent automatikus befejezést.
 
@@ -407,7 +408,7 @@ Ezek követelmények, nem lefuttatott tesztek.
 - Visszaesés megőrzi a korábbi időszakot és nem reseteli a lépésmunkát.
 - Egyedi törlés minden hivatkozást eltávolít, idegen tulajdonú hivatkozott tartalmat nem töröl.
 - Időszaktörlés mindkét lépésmunka-választással helyesen működik.
-- Pánikreflexió menthető kikapcsolt napi reflexió extra mellett.
+- Pánikírás és napi reflexió minden extra kikapcsolása mellett is menthető.
 - Gyakorlatkártyák minden extra kikapcsolása mellett használhatók; egyszerre legfeljebb egy aktív.
 - Gyakorlatművelet nem hoz létre idővonaleseményt; visszaesés, reset és időszaktörlés nem módosítja a gyakorlatokat.
 - Opcionális lépésforrás törlése megőrzi a gyakorlatot és annak forrásszöveg-pillanatképét.
@@ -479,7 +480,7 @@ Az aktuális flow: három welcome oldal, inline kezdődátum, személyes emléke
 
 A beágyazott, magyar naptár felülírja az S0 natív dialog-előírását. Mai vagy korábbi kezdődátumot fogad; a számláló a naptári különbséget mutatja. A meglévő időszak korrekciója nem hoz létre új időszakot és megőrzi az azonosítót és létrehozási időt.
 
-A személyes emlékeztető időszaktól független, opcionális. A napi reflexió, szponzor, gyűlések és lépésmunka függetlenül választható extra; kikapcsolásuk nem töröl adatot. A szponzor kézzel megadható neve kötelező, telefonszáma opcionális; a kihagyás nem törli a mentett kapcsolatot. Az alapfunkciók nem kapcsolhatók ki. Az onboarding helyi piszkozatot ment; véglegesítéskor a kapcsolódó adatok egy tranzakcióban frissülnek, csak a módosított mezőkkel és elavult időszak ellenőrzésével. Az alkalmazászár meglévő életciklus- és navigációs védelme változatlan.
+A személyes emlékeztető időszaktól független, opcionális. A napi reflexió az alapfunkciók része; a szponzor, gyűlések és lépésmunka függetlenül választható extra, kikapcsolásuk nem töröl adatot. A szponzor kézzel megadható neve kötelező, telefonszáma opcionális; a kihagyás nem törli a mentett kapcsolatot. Az alapfunkciók nem kapcsolhatók ki. Az onboarding helyi piszkozatot ment; véglegesítéskor a kapcsolódó adatok egy tranzakcióban frissülnek, csak a módosított mezőkkel és elavult időszak ellenőrzésével. Az alkalmazászár meglévő életciklus- és navigációs védelme változatlan.
 
 A tényleges megvalósítás és ellenőrzés állapotát a `docs/implementation/ONBOARDING_ACCEPTANCE.md` tartalmazza. A későbbi pánik-, szponzor- és egyéb extra képernyők, illetve az export/import ebben a feladatban nem készülnek el.
 

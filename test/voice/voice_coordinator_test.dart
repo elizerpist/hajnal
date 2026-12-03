@@ -11,11 +11,15 @@ class FakeStore implements VoiceStore {
   final cleanup = <String>[];
   bool failReady = false;
   @override
-  Future<void> createPending(String id, int reflectionId, DateTime now) async {
+  Future<void> createPendingFor(
+    String id,
+    VoiceOwner owner,
+    DateTime now,
+  ) async {
     startingIds.add(id);
     pendingItems[id] = VoiceMemo(
       id: id,
-      reflectionId: reflectionId,
+      owner: owner,
       createdAt: now,
       duration: Duration.zero,
       byteLength: 0,
@@ -34,7 +38,7 @@ class FakeStore implements VoiceStore {
     if (pending == null) return false;
     ready[id] = VoiceMemo(
       id: id,
-      reflectionId: pending.reflectionId,
+      owner: pending.owner,
       createdAt: pending.createdAt,
       duration: media.duration,
       byteLength: media.byteLength,
@@ -53,7 +57,7 @@ class FakeStore implements VoiceStore {
   }
 
   @override
-  Future<bool> removeMemo(String id, int reflectionId) async {
+  Future<bool> removeFor(String id, VoiceOwner owner) async {
     ready.remove(id);
     cleanup.add(id);
     return false;
@@ -67,9 +71,8 @@ class FakeStore implements VoiceStore {
   }
 
   @override
-  Stream<List<VoiceMemo>> watchReady(int reflectionId) => Stream.value(
-    ready.values.where((m) => m.reflectionId == reflectionId).toList(),
-  );
+  Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner) =>
+      Stream.value(ready.values.where((m) => m.owner == owner).toList());
 }
 
 class FakePlatform implements VoicePlatform {
@@ -189,11 +192,11 @@ class SlowRemovalStore extends FakeStore {
   final gate = Completer<void>();
 
   @override
-  Future<bool> removeMemo(String id, int reflectionId) async {
+  Future<bool> removeFor(String id, VoiceOwner owner) async {
     entered.complete();
     await gate.future;
     if (fail) throw StateError('failed removal');
-    return super.removeMemo(id, reflectionId);
+    return super.removeFor(id, owner);
   }
 }
 
@@ -213,6 +216,11 @@ class SlowPermissionPlatform extends FakePlatform {
   Future<void> dispose() async {
     disposed = true;
   }
+}
+
+class FailCleanupPlatform extends FakePlatform {
+  @override
+  Future<void> remove(String id) async => throw StateError('disk');
 }
 
 class FailsFirstRecordingStopPlatform extends FakePlatform {
@@ -278,7 +286,7 @@ void main() {
     final store = FakeStore();
     final platform = FailsFirstSlowStartPlatform();
     final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
-    final start = audio.start(1);
+    final start = audio.startFor(VoiceOwner.reflection(1));
     await platform.entered.future;
     await expectLater(audio.close(), throwsA(isA<TimeoutException>()));
     expect(store.pendingItems, contains('a' * 32));
@@ -294,7 +302,7 @@ void main() {
     final store = FakeStore();
     final platform = FailsFirstRecordingStopPlatform();
     final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     await expectLater(audio.close(), throwsA(isA<TimeoutException>()));
     expect(platform.active, 'a' * 32);
     await audio.close();
@@ -318,7 +326,7 @@ void main() {
     await expectLater(audio.close(), throwsStateError);
     await audio.close();
     expect(platform.attempts, 2);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     expect(platform.starts, 0);
   });
 
@@ -326,7 +334,7 @@ void main() {
     final store = FakeStore();
     final platform = SlowStartPlatform();
     final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
-    final starting = audio.start(1);
+    final starting = audio.startFor(VoiceOwner.reflection(1));
     await platform.entered.future;
     var closed = false;
     final closing = audio.close().then((_) => closed = true);
@@ -374,14 +382,14 @@ void main() {
     final store = FakeStore();
     final platform = SlowPermissionPlatform();
     final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
-    final start = audio.start(1);
+    final start = audio.startFor(VoiceOwner.reflection(1));
     await platform.entered.future;
     var closed = false;
     final closing = audio.close().then((_) => closed = true);
     await Future<void>.delayed(Duration.zero);
     expect(closed, isFalse);
     expect(platform.disposed, isFalse);
-    await audio.start(2);
+    await audio.startFor(VoiceOwner.reflection(2));
     platform.gate.complete();
     await Future.wait([start, closing]);
     expect(platform.starts, 0);
@@ -393,7 +401,7 @@ void main() {
     final store = SlowRemovalStore()..fail = true;
     final platform = SlowPermissionPlatform();
     final audio = VoiceCoordinator(store, platform);
-    final removal = audio.removeMemo('a' * 32, 1);
+    final removal = audio.removeFor('a' * 32, VoiceOwner.reflection(1));
     final expectedError = expectLater(removal, throwsStateError);
     await store.entered.future;
     final closing = audio.close();
@@ -407,13 +415,13 @@ void main() {
     final store = SlowRemovalStore();
     final platform = FakePlatform();
     final audio = VoiceCoordinator(store, platform);
-    final removal = audio.removeMemo('a' * 32, 1);
+    final removal = audio.removeFor('a' * 32, VoiceOwner.reflection(1));
     await store.entered.future;
     var closed = false;
     final closing = audio.close().then((_) => closed = true);
     await Future<void>.delayed(Duration.zero);
     expect(closed, isFalse);
-    expect(await audio.removeMemo('b' * 32, 1), isFalse);
+    expect(await audio.removeFor('b' * 32, VoiceOwner.reflection(1)), isFalse);
     store.gate.complete();
     await Future.wait([removal, closing]);
     expect(closed, isTrue);
@@ -425,7 +433,7 @@ void main() {
       final store = FakeStore();
       final platform = SlowStartPlatform();
       final audio = VoiceCoordinator(store, platform, newId: () => 'd' * 32);
-      final starting = audio.start(1);
+      final starting = audio.startFor(VoiceOwner.reflection(1));
       await platform.entered.future;
       final stopped = audio.interrupt();
       final completed = await Future.any([
@@ -442,10 +450,59 @@ void main() {
       await audio.close();
     },
   );
+  test(
+    'deletion waits for startup, blocks new audio and drains queued files',
+    () async {
+      final store = FakeStore();
+      final platform = SlowStartPlatform();
+      final audio = VoiceCoordinator(store, platform, newId: () => 'd' * 32);
+      final starting = audio.startFor(VoiceOwner.reflection(1));
+      await platform.entered.future;
+      var suspended = false;
+      final stopping = audio.suspendForDeletion().then((_) {
+        suspended = true;
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(suspended, isFalse);
+      await audio.play('a' * 32);
+      expect(platform.plays, 0);
+      platform.gate.complete();
+      await Future.wait([starting, stopping]);
+      expect(suspended, isTrue);
+      expect(store.ready, isEmpty);
+      final oldId = 'c' * 32;
+      store.cleanup.add(oldId);
+      platform.finals.add(oldId);
+      await audio.resumeAfterDeletion();
+      expect(store.cleanup, isEmpty);
+      expect(platform.finals, isNot(contains(oldId)));
+      await audio.play('a' * 32);
+      expect(platform.plays, 1);
+      await audio.close();
+    },
+  );
+  test(
+    'failed post-deletion cleanup retains queue and releases audio',
+    () async {
+      final store = FakeStore()..cleanup.add('a' * 32);
+      final platform = FailCleanupPlatform();
+      final audio = VoiceCoordinator(store, platform);
+      await audio.suspendForDeletion();
+      await expectLater(audio.resumeAfterDeletion(), throwsStateError);
+      expect(store.cleanup, ['a' * 32]);
+      await audio.play('a' * 32);
+      expect(platform.plays, 1);
+      await audio.close();
+    },
+  );
   test('unconfirmed pending start is discarded after restart', () async {
     final store = FakeStore();
     final platform = FakePlatform()..stage.add('a' * 32);
-    await store.createPending('a' * 32, 1, DateTime.utc(2026));
+    await store.createPendingFor(
+      'a' * 32,
+      VoiceOwner.reflection(1),
+      DateTime.utc(2026),
+    );
     final audio = VoiceCoordinator(store, platform);
     await audio.recover();
     expect(store.ready, isEmpty);
@@ -462,7 +519,7 @@ void main() {
       newId: () => 'd' * 32,
       diagnostics: diagnostics,
     );
-    final starting = audio.start(1);
+    final starting = audio.startFor(VoiceOwner.reflection(1));
     await platform.entered.future;
     platform.onInterrupt.add(
       const VoiceInterruption(1, VoiceOutcome.nativeError),
@@ -494,9 +551,9 @@ void main() {
         diagnostics: diagnostics,
         newId: () => '${++n}' * 32,
       );
-      await audio.start(1);
+      await audio.startFor(VoiceOwner.reflection(1));
       await audio.stop();
-      await audio.start(1);
+      await audio.startFor(VoiceOwner.reflection(1));
       platform.onInterrupt.add(
         const VoiceInterruption(1, VoiceOutcome.nativeStop),
       );
@@ -518,7 +575,7 @@ void main() {
     final platform = FakePlatform()
       ..media = const VoiceMedia(Duration.zero, 128);
     final audio = VoiceCoordinator(store, platform, newId: () => 'f' * 32);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     await audio.stop();
     expect(store.ready, isEmpty);
     expect(audio.failure, VoiceFailure.start);
@@ -528,7 +585,7 @@ void main() {
     final store = FakeStore();
     final platform = FakePlatform()..stopResult = VoiceStopResult.missing;
     final audio = VoiceCoordinator(store, platform, newId: () => 'f' * 32);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     await audio.stop();
     expect(store.ready, isEmpty);
     expect(store.pendingItems, contains('f' * 32));
@@ -542,11 +599,11 @@ void main() {
     final store = FakeStore();
     final platform = FakePlatform();
     final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
-    await audio.start(7);
+    await audio.startFor(VoiceOwner.reflection(7));
     await Future.wait([audio.stop(), audio.stop()]);
     expect(platform.stops, 1);
     expect(platform.promotes, 1);
-    expect(store.ready.values.single.reflectionId, 7);
+    expect(store.ready.values.single.owner, const VoiceOwner.reflection(7));
     expect(store.ready.values.single.duration, const Duration(seconds: 2));
     await audio.close();
   });
@@ -557,7 +614,7 @@ void main() {
       final store = FakeStore()..failReady = true;
       final platform = FakePlatform();
       final audio = VoiceCoordinator(store, platform, newId: () => 'b' * 32);
-      await audio.start(9);
+      await audio.startFor(VoiceOwner.reflection(9));
       await audio.stop();
       expect(store.pendingItems, contains('b' * 32));
       expect(platform.finals, contains('b' * 32));
@@ -572,7 +629,7 @@ void main() {
     final store = FakeStore();
     final platform = FakePlatform()..permitted = false;
     final audio = VoiceCoordinator(store, platform, newId: () => 'c' * 32);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     expect(platform.starts, 0);
     expect(store.pendingItems, isEmpty);
     await audio.close();
@@ -587,11 +644,11 @@ void main() {
       platform,
       newId: () => '${++next}' * 32,
     );
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     await Future.wait([audio.interrupt(), audio.interrupt()]);
     expect(store.ready.keys, contains('1' * 32));
     expect(platform.stops, 1);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     expect(audio.recording, isTrue);
     await audio.stop();
     expect(store.ready, hasLength(2));
@@ -603,7 +660,11 @@ void main() {
     () async {
       final store = FakeStore();
       final platform = FakePlatform()..stage.addAll(['a' * 32, 'b' * 32]);
-      await store.createPending('a' * 32, 1, DateTime.utc(2026));
+      await store.createPendingFor(
+        'a' * 32,
+        VoiceOwner.reflection(1),
+        DateTime.utc(2026),
+      );
       await store.confirmStarted('a' * 32);
       final audio = VoiceCoordinator(store, platform);
       await audio.recover();
@@ -645,7 +706,7 @@ void main() {
       final store = FakeStore();
       final platform = FakePlatform();
       final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
-      await audio.start(1);
+      await audio.startFor(VoiceOwner.reflection(1));
       platform.onInterrupt.add(
         const VoiceInterruption(1, VoiceOutcome.nativeError),
       );
@@ -667,7 +728,7 @@ void main() {
       final first = audio.play('a' * 32);
       await Future<void>.delayed(Duration.zero);
       await audio.play('b' * 32);
-      await audio.start(1);
+      await audio.startFor(VoiceOwner.reflection(1));
       expect(store.pendingItems, isEmpty);
       expect(platform.starts, 0);
       final interruption = audio.interrupt();
@@ -707,7 +768,7 @@ void main() {
       final store = FakeStore();
       final platform = FakePlatform()..failInspect = true;
       final audio = VoiceCoordinator(store, platform, newId: () => 'f' * 32);
-      await audio.start(1);
+      await audio.startFor(VoiceOwner.reflection(1));
       await audio.stop();
       expect(store.pendingItems, contains('f' * 32));
       expect(platform.stage, contains('f' * 32));
@@ -723,7 +784,7 @@ void main() {
     final store = FakeStore();
     final platform = FakePlatform()..failStartAfterWriting = true;
     final audio = VoiceCoordinator(store, platform, newId: () => 'e' * 32);
-    await audio.start(1);
+    await audio.startFor(VoiceOwner.reflection(1));
     expect(store.pendingItems, isEmpty);
     expect(audio.recording, isFalse);
     expect(audio.failure, VoiceFailure.start);

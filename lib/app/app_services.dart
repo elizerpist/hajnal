@@ -1,3 +1,9 @@
+import '../core/platform/external_link.dart';
+import '../features/meetings/application/meeting_store.dart';
+import '../features/meetings/data/meeting_repository.dart';
+import '../features/history/application/history_deletion.dart';
+import '../features/history/application/history_deletion_coordinator.dart';
+import '../features/history/data/history_deletion_repository.dart';
 import '../core/reset/application/reset_coordinator.dart';
 import '../core/reset/data/platform_reset_marker.dart';
 import '../core/reset/data/reset_data.dart';
@@ -51,6 +57,8 @@ class AppServices {
     this.practice,
     this.reflection,
     this.voice,
+    this.meetings,
+    this.historyDeletion,
   );
   final HajnalDatabase database;
   final BootstrapController controller;
@@ -63,6 +71,9 @@ class AppServices {
   final PracticeController practice;
   final ReflectionStore reflection;
   final VoiceCoordinator voice;
+  final MeetingStore meetings;
+  final HistoryDeletion historyDeletion;
+  Future<void> openExternal(String value) => openExternalLink(value);
 
   static ResetCoordinator<AppServices> resetCoordinator({
     required Future<void> Function() quiesce,
@@ -129,6 +140,16 @@ class AppServices {
         voicePlatform,
         diagnostics: diagnostics,
       );
+      final meetings = MeetingRepository(database);
+      final deletion = HistoryDeletionCoordinator(
+        HistoryDeletionRepository(
+          database,
+          resolveDueMemoriesForPeriod: meetings.resolveDueMemoriesForPeriod,
+        ),
+        stopAudio: voice.suspendForDeletion,
+        cleanupAudio: voice.resumeAfterDeletion,
+        revokeAttendance: (id) => meetings.setAttendance(id, false),
+      );
       return AppServices._(
         database,
         controller,
@@ -150,6 +171,8 @@ class AppServices {
         PracticeController(practiceRepository),
         reflection,
         voice,
+        meetings,
+        deletion,
       );
     } catch (_) {
       await Future.wait([

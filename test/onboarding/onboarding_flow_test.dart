@@ -8,6 +8,9 @@ import 'package:hajnal/features/onboarding/presentation/onboarding.dart';
 import 'package:hajnal/features/onboarding/presentation/onboarding_calendar.dart';
 
 class MemoryOnboarding implements OnboardingStore {
+  @override
+  Stream<Set<OnboardingModule>> watchModules() => Stream.value({});
+
   late OnboardingDraft draft;
   int finished = 0;
   @override
@@ -289,6 +292,11 @@ void main() {
     await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
     expect(find.text('Mire használom a Hajnalt?'), findsOneWidget);
+    expect(find.textContaining('Napi reflexió'), findsOneWidget);
+    expect(find.text('Napi reflexiók'), findsNothing);
+    expect(find.text('Szponzor'), findsOneWidget);
+    expect(find.text('Gyűlések'), findsOneWidget);
+    expect(find.text('Lépésmunka'), findsOneWidget);
     await tester.tap(find.text('Szponzor'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Tovább'));

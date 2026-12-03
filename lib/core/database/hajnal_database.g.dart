@@ -3914,6 +3914,1655 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
   }
 }
 
+class $MeetingsTable extends Meetings with TableInfo<$MeetingsTable, Meeting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MeetingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startLocalDateMeta = const VerificationMeta(
+    'startLocalDate',
+  );
+  @override
+  late final GeneratedColumn<String> startLocalDate = GeneratedColumn<String>(
+    'start_local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startMinuteMeta = const VerificationMeta(
+    'startMinute',
+  );
+  @override
+  late final GeneratedColumn<int> startMinute = GeneratedColumn<int>(
+    'start_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  @override
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weekdaysMeta = const VerificationMeta(
+    'weekdays',
+  );
+  @override
+  late final GeneratedColumn<String> weekdays = GeneratedColumn<String>(
+    'weekdays',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _onlineMeta = const VerificationMeta('online');
+  @override
+  late final GeneratedColumn<bool> online = GeneratedColumn<bool>(
+    'online',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("online" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _linkMeta = const VerificationMeta('link');
+  @override
+  late final GeneratedColumn<String> link = GeneratedColumn<String>(
+    'link',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _closedMeta = const VerificationMeta('closed');
+  @override
+  late final GeneratedColumn<bool> closed = GeneratedColumn<bool>(
+    'closed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("closed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    startLocalDate,
+    startMinute,
+    endMinute,
+    weekdays,
+    online,
+    location,
+    address,
+    link,
+    closed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meetings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Meeting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('start_local_date')) {
+      context.handle(
+        _startLocalDateMeta,
+        startLocalDate.isAcceptableOrUnknown(
+          data['start_local_date']!,
+          _startLocalDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startLocalDateMeta);
+    }
+    if (data.containsKey('start_minute')) {
+      context.handle(
+        _startMinuteMeta,
+        startMinute.isAcceptableOrUnknown(
+          data['start_minute']!,
+          _startMinuteMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startMinuteMeta);
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endMinuteMeta);
+    }
+    if (data.containsKey('weekdays')) {
+      context.handle(
+        _weekdaysMeta,
+        weekdays.isAcceptableOrUnknown(data['weekdays']!, _weekdaysMeta),
+      );
+    }
+    if (data.containsKey('online')) {
+      context.handle(
+        _onlineMeta,
+        online.isAcceptableOrUnknown(data['online']!, _onlineMeta),
+      );
+    }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    }
+    if (data.containsKey('link')) {
+      context.handle(
+        _linkMeta,
+        link.isAcceptableOrUnknown(data['link']!, _linkMeta),
+      );
+    }
+    if (data.containsKey('closed')) {
+      context.handle(
+        _closedMeta,
+        closed.isAcceptableOrUnknown(data['closed']!, _closedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Meeting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Meeting(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      startLocalDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_local_date'],
+      )!,
+      startMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_minute'],
+      )!,
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      )!,
+      weekdays: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weekdays'],
+      )!,
+      online: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}online'],
+      )!,
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      )!,
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      )!,
+      link: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link'],
+      )!,
+      closed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}closed'],
+      )!,
+    );
+  }
+
+  @override
+  $MeetingsTable createAlias(String alias) {
+    return $MeetingsTable(attachedDatabase, alias);
+  }
+}
+
+class Meeting extends DataClass implements Insertable<Meeting> {
+  final int id;
+  final String name;
+  final String startLocalDate;
+  final int startMinute;
+  final int endMinute;
+  final String weekdays;
+  final bool online;
+  final String location;
+  final String address;
+  final String link;
+  final bool closed;
+  const Meeting({
+    required this.id,
+    required this.name,
+    required this.startLocalDate,
+    required this.startMinute,
+    required this.endMinute,
+    required this.weekdays,
+    required this.online,
+    required this.location,
+    required this.address,
+    required this.link,
+    required this.closed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['start_local_date'] = Variable<String>(startLocalDate);
+    map['start_minute'] = Variable<int>(startMinute);
+    map['end_minute'] = Variable<int>(endMinute);
+    map['weekdays'] = Variable<String>(weekdays);
+    map['online'] = Variable<bool>(online);
+    map['location'] = Variable<String>(location);
+    map['address'] = Variable<String>(address);
+    map['link'] = Variable<String>(link);
+    map['closed'] = Variable<bool>(closed);
+    return map;
+  }
+
+  MeetingsCompanion toCompanion(bool nullToAbsent) {
+    return MeetingsCompanion(
+      id: Value(id),
+      name: Value(name),
+      startLocalDate: Value(startLocalDate),
+      startMinute: Value(startMinute),
+      endMinute: Value(endMinute),
+      weekdays: Value(weekdays),
+      online: Value(online),
+      location: Value(location),
+      address: Value(address),
+      link: Value(link),
+      closed: Value(closed),
+    );
+  }
+
+  factory Meeting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Meeting(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      startLocalDate: serializer.fromJson<String>(json['startLocalDate']),
+      startMinute: serializer.fromJson<int>(json['startMinute']),
+      endMinute: serializer.fromJson<int>(json['endMinute']),
+      weekdays: serializer.fromJson<String>(json['weekdays']),
+      online: serializer.fromJson<bool>(json['online']),
+      location: serializer.fromJson<String>(json['location']),
+      address: serializer.fromJson<String>(json['address']),
+      link: serializer.fromJson<String>(json['link']),
+      closed: serializer.fromJson<bool>(json['closed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'startLocalDate': serializer.toJson<String>(startLocalDate),
+      'startMinute': serializer.toJson<int>(startMinute),
+      'endMinute': serializer.toJson<int>(endMinute),
+      'weekdays': serializer.toJson<String>(weekdays),
+      'online': serializer.toJson<bool>(online),
+      'location': serializer.toJson<String>(location),
+      'address': serializer.toJson<String>(address),
+      'link': serializer.toJson<String>(link),
+      'closed': serializer.toJson<bool>(closed),
+    };
+  }
+
+  Meeting copyWith({
+    int? id,
+    String? name,
+    String? startLocalDate,
+    int? startMinute,
+    int? endMinute,
+    String? weekdays,
+    bool? online,
+    String? location,
+    String? address,
+    String? link,
+    bool? closed,
+  }) => Meeting(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    startLocalDate: startLocalDate ?? this.startLocalDate,
+    startMinute: startMinute ?? this.startMinute,
+    endMinute: endMinute ?? this.endMinute,
+    weekdays: weekdays ?? this.weekdays,
+    online: online ?? this.online,
+    location: location ?? this.location,
+    address: address ?? this.address,
+    link: link ?? this.link,
+    closed: closed ?? this.closed,
+  );
+  Meeting copyWithCompanion(MeetingsCompanion data) {
+    return Meeting(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      startLocalDate: data.startLocalDate.present
+          ? data.startLocalDate.value
+          : this.startLocalDate,
+      startMinute: data.startMinute.present
+          ? data.startMinute.value
+          : this.startMinute,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+      weekdays: data.weekdays.present ? data.weekdays.value : this.weekdays,
+      online: data.online.present ? data.online.value : this.online,
+      location: data.location.present ? data.location.value : this.location,
+      address: data.address.present ? data.address.value : this.address,
+      link: data.link.present ? data.link.value : this.link,
+      closed: data.closed.present ? data.closed.value : this.closed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Meeting(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('startLocalDate: $startLocalDate, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('weekdays: $weekdays, ')
+          ..write('online: $online, ')
+          ..write('location: $location, ')
+          ..write('address: $address, ')
+          ..write('link: $link, ')
+          ..write('closed: $closed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    startLocalDate,
+    startMinute,
+    endMinute,
+    weekdays,
+    online,
+    location,
+    address,
+    link,
+    closed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Meeting &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.startLocalDate == this.startLocalDate &&
+          other.startMinute == this.startMinute &&
+          other.endMinute == this.endMinute &&
+          other.weekdays == this.weekdays &&
+          other.online == this.online &&
+          other.location == this.location &&
+          other.address == this.address &&
+          other.link == this.link &&
+          other.closed == this.closed);
+}
+
+class MeetingsCompanion extends UpdateCompanion<Meeting> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> startLocalDate;
+  final Value<int> startMinute;
+  final Value<int> endMinute;
+  final Value<String> weekdays;
+  final Value<bool> online;
+  final Value<String> location;
+  final Value<String> address;
+  final Value<String> link;
+  final Value<bool> closed;
+  const MeetingsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.startLocalDate = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.weekdays = const Value.absent(),
+    this.online = const Value.absent(),
+    this.location = const Value.absent(),
+    this.address = const Value.absent(),
+    this.link = const Value.absent(),
+    this.closed = const Value.absent(),
+  });
+  MeetingsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String startLocalDate,
+    required int startMinute,
+    required int endMinute,
+    this.weekdays = const Value.absent(),
+    this.online = const Value.absent(),
+    this.location = const Value.absent(),
+    this.address = const Value.absent(),
+    this.link = const Value.absent(),
+    this.closed = const Value.absent(),
+  }) : name = Value(name),
+       startLocalDate = Value(startLocalDate),
+       startMinute = Value(startMinute),
+       endMinute = Value(endMinute);
+  static Insertable<Meeting> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? startLocalDate,
+    Expression<int>? startMinute,
+    Expression<int>? endMinute,
+    Expression<String>? weekdays,
+    Expression<bool>? online,
+    Expression<String>? location,
+    Expression<String>? address,
+    Expression<String>? link,
+    Expression<bool>? closed,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (startLocalDate != null) 'start_local_date': startLocalDate,
+      if (startMinute != null) 'start_minute': startMinute,
+      if (endMinute != null) 'end_minute': endMinute,
+      if (weekdays != null) 'weekdays': weekdays,
+      if (online != null) 'online': online,
+      if (location != null) 'location': location,
+      if (address != null) 'address': address,
+      if (link != null) 'link': link,
+      if (closed != null) 'closed': closed,
+    });
+  }
+
+  MeetingsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? startLocalDate,
+    Value<int>? startMinute,
+    Value<int>? endMinute,
+    Value<String>? weekdays,
+    Value<bool>? online,
+    Value<String>? location,
+    Value<String>? address,
+    Value<String>? link,
+    Value<bool>? closed,
+  }) {
+    return MeetingsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      startLocalDate: startLocalDate ?? this.startLocalDate,
+      startMinute: startMinute ?? this.startMinute,
+      endMinute: endMinute ?? this.endMinute,
+      weekdays: weekdays ?? this.weekdays,
+      online: online ?? this.online,
+      location: location ?? this.location,
+      address: address ?? this.address,
+      link: link ?? this.link,
+      closed: closed ?? this.closed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (startLocalDate.present) {
+      map['start_local_date'] = Variable<String>(startLocalDate.value);
+    }
+    if (startMinute.present) {
+      map['start_minute'] = Variable<int>(startMinute.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    if (weekdays.present) {
+      map['weekdays'] = Variable<String>(weekdays.value);
+    }
+    if (online.present) {
+      map['online'] = Variable<bool>(online.value);
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (link.present) {
+      map['link'] = Variable<String>(link.value);
+    }
+    if (closed.present) {
+      map['closed'] = Variable<bool>(closed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('startLocalDate: $startLocalDate, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('weekdays: $weekdays, ')
+          ..write('online: $online, ')
+          ..write('location: $location, ')
+          ..write('address: $address, ')
+          ..write('link: $link, ')
+          ..write('closed: $closed')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MeetingOccurrencesTable extends MeetingOccurrences
+    with TableInfo<$MeetingOccurrencesTable, MeetingOccurrence> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MeetingOccurrencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _meetingIdMeta = const VerificationMeta(
+    'meetingId',
+  );
+  @override
+  late final GeneratedColumn<int> meetingId = GeneratedColumn<int>(
+    'meeting_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meetings (id)',
+    ),
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startMinuteMeta = const VerificationMeta(
+    'startMinute',
+  );
+  @override
+  late final GeneratedColumn<int> startMinute = GeneratedColumn<int>(
+    'start_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  @override
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    meetingId,
+    localDate,
+    startMinute,
+    endMinute,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meeting_occurrences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MeetingOccurrence> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('meeting_id')) {
+      context.handle(
+        _meetingIdMeta,
+        meetingId.isAcceptableOrUnknown(data['meeting_id']!, _meetingIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_meetingIdMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('start_minute')) {
+      context.handle(
+        _startMinuteMeta,
+        startMinute.isAcceptableOrUnknown(
+          data['start_minute']!,
+          _startMinuteMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startMinuteMeta);
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endMinuteMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MeetingOccurrence map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MeetingOccurrence(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      meetingId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}meeting_id'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      startMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_minute'],
+      )!,
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      )!,
+    );
+  }
+
+  @override
+  $MeetingOccurrencesTable createAlias(String alias) {
+    return $MeetingOccurrencesTable(attachedDatabase, alias);
+  }
+}
+
+class MeetingOccurrence extends DataClass
+    implements Insertable<MeetingOccurrence> {
+  final int id;
+  final int meetingId;
+  final String localDate;
+  final int startMinute;
+  final int endMinute;
+  const MeetingOccurrence({
+    required this.id,
+    required this.meetingId,
+    required this.localDate,
+    required this.startMinute,
+    required this.endMinute,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['meeting_id'] = Variable<int>(meetingId);
+    map['local_date'] = Variable<String>(localDate);
+    map['start_minute'] = Variable<int>(startMinute);
+    map['end_minute'] = Variable<int>(endMinute);
+    return map;
+  }
+
+  MeetingOccurrencesCompanion toCompanion(bool nullToAbsent) {
+    return MeetingOccurrencesCompanion(
+      id: Value(id),
+      meetingId: Value(meetingId),
+      localDate: Value(localDate),
+      startMinute: Value(startMinute),
+      endMinute: Value(endMinute),
+    );
+  }
+
+  factory MeetingOccurrence.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MeetingOccurrence(
+      id: serializer.fromJson<int>(json['id']),
+      meetingId: serializer.fromJson<int>(json['meetingId']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      startMinute: serializer.fromJson<int>(json['startMinute']),
+      endMinute: serializer.fromJson<int>(json['endMinute']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'meetingId': serializer.toJson<int>(meetingId),
+      'localDate': serializer.toJson<String>(localDate),
+      'startMinute': serializer.toJson<int>(startMinute),
+      'endMinute': serializer.toJson<int>(endMinute),
+    };
+  }
+
+  MeetingOccurrence copyWith({
+    int? id,
+    int? meetingId,
+    String? localDate,
+    int? startMinute,
+    int? endMinute,
+  }) => MeetingOccurrence(
+    id: id ?? this.id,
+    meetingId: meetingId ?? this.meetingId,
+    localDate: localDate ?? this.localDate,
+    startMinute: startMinute ?? this.startMinute,
+    endMinute: endMinute ?? this.endMinute,
+  );
+  MeetingOccurrence copyWithCompanion(MeetingOccurrencesCompanion data) {
+    return MeetingOccurrence(
+      id: data.id.present ? data.id.value : this.id,
+      meetingId: data.meetingId.present ? data.meetingId.value : this.meetingId,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      startMinute: data.startMinute.present
+          ? data.startMinute.value
+          : this.startMinute,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingOccurrence(')
+          ..write('id: $id, ')
+          ..write('meetingId: $meetingId, ')
+          ..write('localDate: $localDate, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, meetingId, localDate, startMinute, endMinute);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MeetingOccurrence &&
+          other.id == this.id &&
+          other.meetingId == this.meetingId &&
+          other.localDate == this.localDate &&
+          other.startMinute == this.startMinute &&
+          other.endMinute == this.endMinute);
+}
+
+class MeetingOccurrencesCompanion extends UpdateCompanion<MeetingOccurrence> {
+  final Value<int> id;
+  final Value<int> meetingId;
+  final Value<String> localDate;
+  final Value<int> startMinute;
+  final Value<int> endMinute;
+  const MeetingOccurrencesCompanion({
+    this.id = const Value.absent(),
+    this.meetingId = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.endMinute = const Value.absent(),
+  });
+  MeetingOccurrencesCompanion.insert({
+    this.id = const Value.absent(),
+    required int meetingId,
+    required String localDate,
+    required int startMinute,
+    required int endMinute,
+  }) : meetingId = Value(meetingId),
+       localDate = Value(localDate),
+       startMinute = Value(startMinute),
+       endMinute = Value(endMinute);
+  static Insertable<MeetingOccurrence> custom({
+    Expression<int>? id,
+    Expression<int>? meetingId,
+    Expression<String>? localDate,
+    Expression<int>? startMinute,
+    Expression<int>? endMinute,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (meetingId != null) 'meeting_id': meetingId,
+      if (localDate != null) 'local_date': localDate,
+      if (startMinute != null) 'start_minute': startMinute,
+      if (endMinute != null) 'end_minute': endMinute,
+    });
+  }
+
+  MeetingOccurrencesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? meetingId,
+    Value<String>? localDate,
+    Value<int>? startMinute,
+    Value<int>? endMinute,
+  }) {
+    return MeetingOccurrencesCompanion(
+      id: id ?? this.id,
+      meetingId: meetingId ?? this.meetingId,
+      localDate: localDate ?? this.localDate,
+      startMinute: startMinute ?? this.startMinute,
+      endMinute: endMinute ?? this.endMinute,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (meetingId.present) {
+      map['meeting_id'] = Variable<int>(meetingId.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (startMinute.present) {
+      map['start_minute'] = Variable<int>(startMinute.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingOccurrencesCompanion(')
+          ..write('id: $id, ')
+          ..write('meetingId: $meetingId, ')
+          ..write('localDate: $localDate, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MeetingAttendancesTable extends MeetingAttendances
+    with TableInfo<$MeetingAttendancesTable, MeetingAttendance> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MeetingAttendancesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  @override
+  late final GeneratedColumn<int> occurrenceId = GeneratedColumn<int>(
+    'occurrence_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meeting_occurrences (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _periodIdMeta = const VerificationMeta(
+    'periodId',
+  );
+  @override
+  late final GeneratedColumn<int> periodId = GeneratedColumn<int>(
+    'period_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES recovery_periods (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [occurrenceId, periodId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meeting_attendances';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MeetingAttendance> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('period_id')) {
+      context.handle(
+        _periodIdMeta,
+        periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {occurrenceId};
+  @override
+  MeetingAttendance map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MeetingAttendance(
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurrence_id'],
+      )!,
+      periodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_id'],
+      ),
+    );
+  }
+
+  @override
+  $MeetingAttendancesTable createAlias(String alias) {
+    return $MeetingAttendancesTable(attachedDatabase, alias);
+  }
+}
+
+class MeetingAttendance extends DataClass
+    implements Insertable<MeetingAttendance> {
+  final int occurrenceId;
+  final int? periodId;
+  const MeetingAttendance({required this.occurrenceId, this.periodId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['occurrence_id'] = Variable<int>(occurrenceId);
+    if (!nullToAbsent || periodId != null) {
+      map['period_id'] = Variable<int>(periodId);
+    }
+    return map;
+  }
+
+  MeetingAttendancesCompanion toCompanion(bool nullToAbsent) {
+    return MeetingAttendancesCompanion(
+      occurrenceId: Value(occurrenceId),
+      periodId: periodId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(periodId),
+    );
+  }
+
+  factory MeetingAttendance.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MeetingAttendance(
+      occurrenceId: serializer.fromJson<int>(json['occurrenceId']),
+      periodId: serializer.fromJson<int?>(json['periodId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'occurrenceId': serializer.toJson<int>(occurrenceId),
+      'periodId': serializer.toJson<int?>(periodId),
+    };
+  }
+
+  MeetingAttendance copyWith({
+    int? occurrenceId,
+    Value<int?> periodId = const Value.absent(),
+  }) => MeetingAttendance(
+    occurrenceId: occurrenceId ?? this.occurrenceId,
+    periodId: periodId.present ? periodId.value : this.periodId,
+  );
+  MeetingAttendance copyWithCompanion(MeetingAttendancesCompanion data) {
+    return MeetingAttendance(
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      periodId: data.periodId.present ? data.periodId.value : this.periodId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingAttendance(')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('periodId: $periodId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(occurrenceId, periodId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MeetingAttendance &&
+          other.occurrenceId == this.occurrenceId &&
+          other.periodId == this.periodId);
+}
+
+class MeetingAttendancesCompanion extends UpdateCompanion<MeetingAttendance> {
+  final Value<int> occurrenceId;
+  final Value<int?> periodId;
+  const MeetingAttendancesCompanion({
+    this.occurrenceId = const Value.absent(),
+    this.periodId = const Value.absent(),
+  });
+  MeetingAttendancesCompanion.insert({
+    this.occurrenceId = const Value.absent(),
+    this.periodId = const Value.absent(),
+  });
+  static Insertable<MeetingAttendance> custom({
+    Expression<int>? occurrenceId,
+    Expression<int>? periodId,
+  }) {
+    return RawValuesInsertable({
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (periodId != null) 'period_id': periodId,
+    });
+  }
+
+  MeetingAttendancesCompanion copyWith({
+    Value<int>? occurrenceId,
+    Value<int?>? periodId,
+  }) {
+    return MeetingAttendancesCompanion(
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      periodId: periodId ?? this.periodId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<int>(occurrenceId.value);
+    }
+    if (periodId.present) {
+      map['period_id'] = Variable<int>(periodId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingAttendancesCompanion(')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('periodId: $periodId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MeetingMemoriesTable extends MeetingMemories
+    with TableInfo<$MeetingMemoriesTable, MeetingMemory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MeetingMemoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _occurrenceIdMeta = const VerificationMeta(
+    'occurrenceId',
+  );
+  @override
+  late final GeneratedColumn<int> occurrenceId = GeneratedColumn<int>(
+    'occurrence_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meeting_occurrences (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _periodIdMeta = const VerificationMeta(
+    'periodId',
+  );
+  @override
+  late final GeneratedColumn<int> periodId = GeneratedColumn<int>(
+    'period_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES recovery_periods (id)',
+    ),
+  );
+  static const VerificationMeta _periodResolvedMeta = const VerificationMeta(
+    'periodResolved',
+  );
+  @override
+  late final GeneratedColumn<bool> periodResolved = GeneratedColumn<bool>(
+    'period_resolved',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("period_resolved" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _bodyDocumentMeta = const VerificationMeta(
+    'bodyDocument',
+  );
+  @override
+  late final GeneratedColumn<String> bodyDocument = GeneratedColumn<String>(
+    'body_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    occurrenceId,
+    periodId,
+    periodResolved,
+    body,
+    bodyDocument,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'meeting_memories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MeetingMemory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('occurrence_id')) {
+      context.handle(
+        _occurrenceIdMeta,
+        occurrenceId.isAcceptableOrUnknown(
+          data['occurrence_id']!,
+          _occurrenceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurrenceIdMeta);
+    }
+    if (data.containsKey('period_id')) {
+      context.handle(
+        _periodIdMeta,
+        periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta),
+      );
+    }
+    if (data.containsKey('period_resolved')) {
+      context.handle(
+        _periodResolvedMeta,
+        periodResolved.isAcceptableOrUnknown(
+          data['period_resolved']!,
+          _periodResolvedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('body_document')) {
+      context.handle(
+        _bodyDocumentMeta,
+        bodyDocument.isAcceptableOrUnknown(
+          data['body_document']!,
+          _bodyDocumentMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MeetingMemory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MeetingMemory(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      occurrenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurrence_id'],
+      )!,
+      periodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_id'],
+      ),
+      periodResolved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}period_resolved'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      bodyDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_document'],
+      ),
+    );
+  }
+
+  @override
+  $MeetingMemoriesTable createAlias(String alias) {
+    return $MeetingMemoriesTable(attachedDatabase, alias);
+  }
+}
+
+class MeetingMemory extends DataClass implements Insertable<MeetingMemory> {
+  final int id;
+  final int occurrenceId;
+  final int? periodId;
+  final bool periodResolved;
+  final String body;
+  final String? bodyDocument;
+  const MeetingMemory({
+    required this.id,
+    required this.occurrenceId,
+    this.periodId,
+    required this.periodResolved,
+    required this.body,
+    this.bodyDocument,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['occurrence_id'] = Variable<int>(occurrenceId);
+    if (!nullToAbsent || periodId != null) {
+      map['period_id'] = Variable<int>(periodId);
+    }
+    map['period_resolved'] = Variable<bool>(periodResolved);
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || bodyDocument != null) {
+      map['body_document'] = Variable<String>(bodyDocument);
+    }
+    return map;
+  }
+
+  MeetingMemoriesCompanion toCompanion(bool nullToAbsent) {
+    return MeetingMemoriesCompanion(
+      id: Value(id),
+      occurrenceId: Value(occurrenceId),
+      periodId: periodId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(periodId),
+      periodResolved: Value(periodResolved),
+      body: Value(body),
+      bodyDocument: bodyDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyDocument),
+    );
+  }
+
+  factory MeetingMemory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MeetingMemory(
+      id: serializer.fromJson<int>(json['id']),
+      occurrenceId: serializer.fromJson<int>(json['occurrenceId']),
+      periodId: serializer.fromJson<int?>(json['periodId']),
+      periodResolved: serializer.fromJson<bool>(json['periodResolved']),
+      body: serializer.fromJson<String>(json['body']),
+      bodyDocument: serializer.fromJson<String?>(json['bodyDocument']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'occurrenceId': serializer.toJson<int>(occurrenceId),
+      'periodId': serializer.toJson<int?>(periodId),
+      'periodResolved': serializer.toJson<bool>(periodResolved),
+      'body': serializer.toJson<String>(body),
+      'bodyDocument': serializer.toJson<String?>(bodyDocument),
+    };
+  }
+
+  MeetingMemory copyWith({
+    int? id,
+    int? occurrenceId,
+    Value<int?> periodId = const Value.absent(),
+    bool? periodResolved,
+    String? body,
+    Value<String?> bodyDocument = const Value.absent(),
+  }) => MeetingMemory(
+    id: id ?? this.id,
+    occurrenceId: occurrenceId ?? this.occurrenceId,
+    periodId: periodId.present ? periodId.value : this.periodId,
+    periodResolved: periodResolved ?? this.periodResolved,
+    body: body ?? this.body,
+    bodyDocument: bodyDocument.present ? bodyDocument.value : this.bodyDocument,
+  );
+  MeetingMemory copyWithCompanion(MeetingMemoriesCompanion data) {
+    return MeetingMemory(
+      id: data.id.present ? data.id.value : this.id,
+      occurrenceId: data.occurrenceId.present
+          ? data.occurrenceId.value
+          : this.occurrenceId,
+      periodId: data.periodId.present ? data.periodId.value : this.periodId,
+      periodResolved: data.periodResolved.present
+          ? data.periodResolved.value
+          : this.periodResolved,
+      body: data.body.present ? data.body.value : this.body,
+      bodyDocument: data.bodyDocument.present
+          ? data.bodyDocument.value
+          : this.bodyDocument,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingMemory(')
+          ..write('id: $id, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('periodId: $periodId, ')
+          ..write('periodResolved: $periodResolved, ')
+          ..write('body: $body, ')
+          ..write('bodyDocument: $bodyDocument')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    occurrenceId,
+    periodId,
+    periodResolved,
+    body,
+    bodyDocument,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MeetingMemory &&
+          other.id == this.id &&
+          other.occurrenceId == this.occurrenceId &&
+          other.periodId == this.periodId &&
+          other.periodResolved == this.periodResolved &&
+          other.body == this.body &&
+          other.bodyDocument == this.bodyDocument);
+}
+
+class MeetingMemoriesCompanion extends UpdateCompanion<MeetingMemory> {
+  final Value<int> id;
+  final Value<int> occurrenceId;
+  final Value<int?> periodId;
+  final Value<bool> periodResolved;
+  final Value<String> body;
+  final Value<String?> bodyDocument;
+  const MeetingMemoriesCompanion({
+    this.id = const Value.absent(),
+    this.occurrenceId = const Value.absent(),
+    this.periodId = const Value.absent(),
+    this.periodResolved = const Value.absent(),
+    this.body = const Value.absent(),
+    this.bodyDocument = const Value.absent(),
+  });
+  MeetingMemoriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int occurrenceId,
+    this.periodId = const Value.absent(),
+    this.periodResolved = const Value.absent(),
+    this.body = const Value.absent(),
+    this.bodyDocument = const Value.absent(),
+  }) : occurrenceId = Value(occurrenceId);
+  static Insertable<MeetingMemory> custom({
+    Expression<int>? id,
+    Expression<int>? occurrenceId,
+    Expression<int>? periodId,
+    Expression<bool>? periodResolved,
+    Expression<String>? body,
+    Expression<String>? bodyDocument,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (occurrenceId != null) 'occurrence_id': occurrenceId,
+      if (periodId != null) 'period_id': periodId,
+      if (periodResolved != null) 'period_resolved': periodResolved,
+      if (body != null) 'body': body,
+      if (bodyDocument != null) 'body_document': bodyDocument,
+    });
+  }
+
+  MeetingMemoriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? occurrenceId,
+    Value<int?>? periodId,
+    Value<bool>? periodResolved,
+    Value<String>? body,
+    Value<String?>? bodyDocument,
+  }) {
+    return MeetingMemoriesCompanion(
+      id: id ?? this.id,
+      occurrenceId: occurrenceId ?? this.occurrenceId,
+      periodId: periodId ?? this.periodId,
+      periodResolved: periodResolved ?? this.periodResolved,
+      body: body ?? this.body,
+      bodyDocument: bodyDocument ?? this.bodyDocument,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (occurrenceId.present) {
+      map['occurrence_id'] = Variable<int>(occurrenceId.value);
+    }
+    if (periodId.present) {
+      map['period_id'] = Variable<int>(periodId.value);
+    }
+    if (periodResolved.present) {
+      map['period_resolved'] = Variable<bool>(periodResolved.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (bodyDocument.present) {
+      map['body_document'] = Variable<String>(bodyDocument.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MeetingMemoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('occurrenceId: $occurrenceId, ')
+          ..write('periodId: $periodId, ')
+          ..write('periodResolved: $periodResolved, ')
+          ..write('body: $body, ')
+          ..write('bodyDocument: $bodyDocument')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $VoiceMemosTable extends VoiceMemos
     with TableInfo<$VoiceMemosTable, VoiceMemo> {
   @override
@@ -3936,11 +5585,25 @@ class $VoiceMemosTable extends VoiceMemos
   late final GeneratedColumn<int> reflectionId = GeneratedColumn<int>(
     'reflection_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES daily_reflections (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _meetingMemoryIdMeta = const VerificationMeta(
+    'meetingMemoryId',
+  );
+  @override
+  late final GeneratedColumn<int> meetingMemoryId = GeneratedColumn<int>(
+    'meeting_memory_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES meeting_memories (id) ON DELETE CASCADE',
     ),
   );
   @override
@@ -3990,6 +5653,7 @@ class $VoiceMemosTable extends VoiceMemos
   List<GeneratedColumn> get $columns => [
     memoId,
     reflectionId,
+    meetingMemoryId,
     createdAtUtc,
     durationMs,
     byteLength,
@@ -4023,8 +5687,15 @@ class $VoiceMemosTable extends VoiceMemos
           _reflectionIdMeta,
         ),
       );
-    } else if (isInserting) {
-      context.missing(_reflectionIdMeta);
+    }
+    if (data.containsKey('meeting_memory_id')) {
+      context.handle(
+        _meetingMemoryIdMeta,
+        meetingMemoryId.isAcceptableOrUnknown(
+          data['meeting_memory_id']!,
+          _meetingMemoryIdMeta,
+        ),
+      );
     }
     if (data.containsKey('duration_ms')) {
       context.handle(
@@ -4060,7 +5731,11 @@ class $VoiceMemosTable extends VoiceMemos
       reflectionId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}reflection_id'],
-      )!,
+      ),
+      meetingMemoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}meeting_memory_id'],
+      ),
       createdAtUtc: $VoiceMemosTable.$convertercreatedAtUtc.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.dateTime,
@@ -4093,14 +5768,16 @@ class $VoiceMemosTable extends VoiceMemos
 
 class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
   final String memoId;
-  final int reflectionId;
+  final int? reflectionId;
+  final int? meetingMemoryId;
   final DateTime createdAtUtc;
   final int durationMs;
   final int byteLength;
   final String state;
   const VoiceMemo({
     required this.memoId,
-    required this.reflectionId,
+    this.reflectionId,
+    this.meetingMemoryId,
     required this.createdAtUtc,
     required this.durationMs,
     required this.byteLength,
@@ -4110,7 +5787,12 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['memo_id'] = Variable<String>(memoId);
-    map['reflection_id'] = Variable<int>(reflectionId);
+    if (!nullToAbsent || reflectionId != null) {
+      map['reflection_id'] = Variable<int>(reflectionId);
+    }
+    if (!nullToAbsent || meetingMemoryId != null) {
+      map['meeting_memory_id'] = Variable<int>(meetingMemoryId);
+    }
     {
       map['created_at_utc'] = Variable<DateTime>(
         $VoiceMemosTable.$convertercreatedAtUtc.toSql(createdAtUtc),
@@ -4125,7 +5807,12 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
   VoiceMemosCompanion toCompanion(bool nullToAbsent) {
     return VoiceMemosCompanion(
       memoId: Value(memoId),
-      reflectionId: Value(reflectionId),
+      reflectionId: reflectionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reflectionId),
+      meetingMemoryId: meetingMemoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(meetingMemoryId),
       createdAtUtc: Value(createdAtUtc),
       durationMs: Value(durationMs),
       byteLength: Value(byteLength),
@@ -4140,7 +5827,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return VoiceMemo(
       memoId: serializer.fromJson<String>(json['memoId']),
-      reflectionId: serializer.fromJson<int>(json['reflectionId']),
+      reflectionId: serializer.fromJson<int?>(json['reflectionId']),
+      meetingMemoryId: serializer.fromJson<int?>(json['meetingMemoryId']),
       createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
       durationMs: serializer.fromJson<int>(json['durationMs']),
       byteLength: serializer.fromJson<int>(json['byteLength']),
@@ -4152,7 +5840,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'memoId': serializer.toJson<String>(memoId),
-      'reflectionId': serializer.toJson<int>(reflectionId),
+      'reflectionId': serializer.toJson<int?>(reflectionId),
+      'meetingMemoryId': serializer.toJson<int?>(meetingMemoryId),
       'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
       'durationMs': serializer.toJson<int>(durationMs),
       'byteLength': serializer.toJson<int>(byteLength),
@@ -4162,14 +5851,18 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
 
   VoiceMemo copyWith({
     String? memoId,
-    int? reflectionId,
+    Value<int?> reflectionId = const Value.absent(),
+    Value<int?> meetingMemoryId = const Value.absent(),
     DateTime? createdAtUtc,
     int? durationMs,
     int? byteLength,
     String? state,
   }) => VoiceMemo(
     memoId: memoId ?? this.memoId,
-    reflectionId: reflectionId ?? this.reflectionId,
+    reflectionId: reflectionId.present ? reflectionId.value : this.reflectionId,
+    meetingMemoryId: meetingMemoryId.present
+        ? meetingMemoryId.value
+        : this.meetingMemoryId,
     createdAtUtc: createdAtUtc ?? this.createdAtUtc,
     durationMs: durationMs ?? this.durationMs,
     byteLength: byteLength ?? this.byteLength,
@@ -4181,6 +5874,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       reflectionId: data.reflectionId.present
           ? data.reflectionId.value
           : this.reflectionId,
+      meetingMemoryId: data.meetingMemoryId.present
+          ? data.meetingMemoryId.value
+          : this.meetingMemoryId,
       createdAtUtc: data.createdAtUtc.present
           ? data.createdAtUtc.value
           : this.createdAtUtc,
@@ -4199,6 +5895,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     return (StringBuffer('VoiceMemo(')
           ..write('memoId: $memoId, ')
           ..write('reflectionId: $reflectionId, ')
+          ..write('meetingMemoryId: $meetingMemoryId, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('durationMs: $durationMs, ')
           ..write('byteLength: $byteLength, ')
@@ -4211,6 +5908,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
   int get hashCode => Object.hash(
     memoId,
     reflectionId,
+    meetingMemoryId,
     createdAtUtc,
     durationMs,
     byteLength,
@@ -4222,6 +5920,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       (other is VoiceMemo &&
           other.memoId == this.memoId &&
           other.reflectionId == this.reflectionId &&
+          other.meetingMemoryId == this.meetingMemoryId &&
           other.createdAtUtc == this.createdAtUtc &&
           other.durationMs == this.durationMs &&
           other.byteLength == this.byteLength &&
@@ -4230,7 +5929,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
 
 class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
   final Value<String> memoId;
-  final Value<int> reflectionId;
+  final Value<int?> reflectionId;
+  final Value<int?> meetingMemoryId;
   final Value<DateTime> createdAtUtc;
   final Value<int> durationMs;
   final Value<int> byteLength;
@@ -4239,6 +5939,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
   const VoiceMemosCompanion({
     this.memoId = const Value.absent(),
     this.reflectionId = const Value.absent(),
+    this.meetingMemoryId = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
     this.durationMs = const Value.absent(),
     this.byteLength = const Value.absent(),
@@ -4247,18 +5948,19 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
   });
   VoiceMemosCompanion.insert({
     required String memoId,
-    required int reflectionId,
+    this.reflectionId = const Value.absent(),
+    this.meetingMemoryId = const Value.absent(),
     required DateTime createdAtUtc,
     this.durationMs = const Value.absent(),
     this.byteLength = const Value.absent(),
     this.state = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : memoId = Value(memoId),
-       reflectionId = Value(reflectionId),
        createdAtUtc = Value(createdAtUtc);
   static Insertable<VoiceMemo> custom({
     Expression<String>? memoId,
     Expression<int>? reflectionId,
+    Expression<int>? meetingMemoryId,
     Expression<DateTime>? createdAtUtc,
     Expression<int>? durationMs,
     Expression<int>? byteLength,
@@ -4268,6 +5970,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     return RawValuesInsertable({
       if (memoId != null) 'memo_id': memoId,
       if (reflectionId != null) 'reflection_id': reflectionId,
+      if (meetingMemoryId != null) 'meeting_memory_id': meetingMemoryId,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
       if (durationMs != null) 'duration_ms': durationMs,
       if (byteLength != null) 'byte_length': byteLength,
@@ -4278,7 +5981,8 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
 
   VoiceMemosCompanion copyWith({
     Value<String>? memoId,
-    Value<int>? reflectionId,
+    Value<int?>? reflectionId,
+    Value<int?>? meetingMemoryId,
     Value<DateTime>? createdAtUtc,
     Value<int>? durationMs,
     Value<int>? byteLength,
@@ -4288,6 +5992,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     return VoiceMemosCompanion(
       memoId: memoId ?? this.memoId,
       reflectionId: reflectionId ?? this.reflectionId,
+      meetingMemoryId: meetingMemoryId ?? this.meetingMemoryId,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       durationMs: durationMs ?? this.durationMs,
       byteLength: byteLength ?? this.byteLength,
@@ -4304,6 +6009,9 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     }
     if (reflectionId.present) {
       map['reflection_id'] = Variable<int>(reflectionId.value);
+    }
+    if (meetingMemoryId.present) {
+      map['meeting_memory_id'] = Variable<int>(meetingMemoryId.value);
     }
     if (createdAtUtc.present) {
       map['created_at_utc'] = Variable<DateTime>(
@@ -4330,6 +6038,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     return (StringBuffer('VoiceMemosCompanion(')
           ..write('memoId: $memoId, ')
           ..write('reflectionId: $reflectionId, ')
+          ..write('meetingMemoryId: $meetingMemoryId, ')
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('durationMs: $durationMs, ')
           ..write('byteLength: $byteLength, ')
@@ -4530,6 +6239,14 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final $DailyReflectionsTable dailyReflections = $DailyReflectionsTable(
     this,
   );
+  late final $MeetingsTable meetings = $MeetingsTable(this);
+  late final $MeetingOccurrencesTable meetingOccurrences =
+      $MeetingOccurrencesTable(this);
+  late final $MeetingAttendancesTable meetingAttendances =
+      $MeetingAttendancesTable(this);
+  late final $MeetingMemoriesTable meetingMemories = $MeetingMemoriesTable(
+    this,
+  );
   late final $VoiceMemosTable voiceMemos = $VoiceMemosTable(this);
   late final $VoiceCleanupTable voiceCleanup = $VoiceCleanupTable(this);
   late final Index oneActivePeriod = Index(
@@ -4543,6 +6260,26 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final Index reflectionPeriodDay = Index(
     'reflection_period_day',
     'CREATE UNIQUE INDEX reflection_period_day ON daily_reflections (period_id, local_date)',
+  );
+  late final Index meetingStartDay = Index(
+    'meeting_start_day',
+    'CREATE INDEX meeting_start_day ON meetings (start_local_date)',
+  );
+  late final Index meetingOccurrenceDay = Index(
+    'meeting_occurrence_day',
+    'CREATE UNIQUE INDEX meeting_occurrence_day ON meeting_occurrences (meeting_id, local_date)',
+  );
+  late final Index meetingOccurrenceDate = Index(
+    'meeting_occurrence_date',
+    'CREATE INDEX meeting_occurrence_date ON meeting_occurrences (local_date)',
+  );
+  late final Index meetingMemoryOccurrence = Index(
+    'meeting_memory_occurrence',
+    'CREATE UNIQUE INDEX meeting_memory_occurrence ON meeting_memories (occurrence_id)',
+  );
+  late final Index voiceMeetingOrder = Index(
+    'voice_meeting_order',
+    'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos (meeting_memory_id, created_at_utc, memo_id)',
   );
   late final Index voiceReflectionOrder = Index(
     'voice_reflection_order',
@@ -4564,18 +6301,48 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     survivalNotes,
     practiceCards,
     dailyReflections,
+    meetings,
+    meetingOccurrences,
+    meetingAttendances,
+    meetingMemories,
     voiceMemos,
     voiceCleanup,
     oneActivePeriod,
     oneActivePractice,
     reflectionPeriodDay,
+    meetingStartDay,
+    meetingOccurrenceDay,
+    meetingOccurrenceDate,
+    meetingMemoryOccurrence,
+    voiceMeetingOrder,
     voiceReflectionOrder,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'meeting_occurrences',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('meeting_attendances', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'meeting_occurrences',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('meeting_memories', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'daily_reflections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('voice_memos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'meeting_memories',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('voice_memos', kind: UpdateKind.delete)],
@@ -4655,6 +6422,54 @@ final class $$RecoveryPeriodsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$MeetingAttendancesTable, List<MeetingAttendance>>
+  _meetingAttendancesRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.meetingAttendances,
+        aliasName: $_aliasNameGenerator(
+          db.recoveryPeriods.id,
+          db.meetingAttendances.periodId,
+        ),
+      );
+
+  $$MeetingAttendancesTableProcessedTableManager get meetingAttendancesRefs {
+    final manager = $$MeetingAttendancesTableTableManager(
+      $_db,
+      $_db.meetingAttendances,
+    ).filter((f) => f.periodId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _meetingAttendancesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MeetingMemoriesTable, List<MeetingMemory>>
+  _meetingMemoriesRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.meetingMemories,
+        aliasName: $_aliasNameGenerator(
+          db.recoveryPeriods.id,
+          db.meetingMemories.periodId,
+        ),
+      );
+
+  $$MeetingMemoriesTableProcessedTableManager get meetingMemoriesRefs {
+    final manager = $$MeetingMemoriesTableTableManager(
+      $_db,
+      $_db.meetingMemories,
+    ).filter((f) => f.periodId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _meetingMemoriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$RecoveryPeriodsTableFilterComposer
@@ -4729,6 +6544,56 @@ class $$RecoveryPeriodsTableFilterComposer
           }) => $$DailyReflectionsTableFilterComposer(
             $db: $db,
             $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> meetingAttendancesRefs(
+    Expression<bool> Function($$MeetingAttendancesTableFilterComposer f) f,
+  ) {
+    final $$MeetingAttendancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingAttendances,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingAttendancesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingAttendances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> meetingMemoriesRefs(
+    Expression<bool> Function($$MeetingMemoriesTableFilterComposer f) f,
+  ) {
+    final $$MeetingMemoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4847,6 +6712,57 @@ class $$RecoveryPeriodsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> meetingAttendancesRefs<T extends Object>(
+    Expression<T> Function($$MeetingAttendancesTableAnnotationComposer a) f,
+  ) {
+    final $$MeetingAttendancesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.meetingAttendances,
+          getReferencedColumn: (t) => t.periodId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MeetingAttendancesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.meetingAttendances,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> meetingMemoriesRefs<T extends Object>(
+    Expression<T> Function($$MeetingMemoriesTableAnnotationComposer a) f,
+  ) {
+    final $$MeetingMemoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RecoveryPeriodsTableTableManager
@@ -4865,6 +6781,8 @@ class $$RecoveryPeriodsTableTableManager
           PrefetchHooks Function({
             bool survivalNotesRefs,
             bool dailyReflectionsRefs,
+            bool meetingAttendancesRefs,
+            bool meetingMemoriesRefs,
           })
         > {
   $$RecoveryPeriodsTableTableManager(
@@ -4913,12 +6831,19 @@ class $$RecoveryPeriodsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({survivalNotesRefs = false, dailyReflectionsRefs = false}) {
+              ({
+                survivalNotesRefs = false,
+                dailyReflectionsRefs = false,
+                meetingAttendancesRefs = false,
+                meetingMemoriesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (survivalNotesRefs) db.survivalNotes,
                     if (dailyReflectionsRefs) db.dailyReflections,
+                    if (meetingAttendancesRefs) db.meetingAttendances,
+                    if (meetingMemoriesRefs) db.meetingMemories,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4965,6 +6890,48 @@ class $$RecoveryPeriodsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (meetingAttendancesRefs)
+                        await $_getPrefetchedData<
+                          RecoveryPeriod,
+                          $RecoveryPeriodsTable,
+                          MeetingAttendance
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RecoveryPeriodsTableReferences
+                              ._meetingAttendancesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RecoveryPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).meetingAttendancesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.periodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (meetingMemoriesRefs)
+                        await $_getPrefetchedData<
+                          RecoveryPeriod,
+                          $RecoveryPeriodsTable,
+                          MeetingMemory
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RecoveryPeriodsTableReferences
+                              ._meetingMemoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RecoveryPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).meetingMemoriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.periodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4988,6 +6955,8 @@ typedef $$RecoveryPeriodsTableProcessedTableManager =
       PrefetchHooks Function({
         bool survivalNotesRefs,
         bool dailyReflectionsRefs,
+        bool meetingAttendancesRefs,
+        bool meetingMemoriesRefs,
       })
     >;
 typedef $$ArtworkOverridesTableCreateCompanionBuilder =
@@ -7386,10 +9355,1888 @@ typedef $$DailyReflectionsTableProcessedTableManager =
       DailyReflection,
       PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
     >;
+typedef $$MeetingsTableCreateCompanionBuilder =
+    MeetingsCompanion Function({
+      Value<int> id,
+      required String name,
+      required String startLocalDate,
+      required int startMinute,
+      required int endMinute,
+      Value<String> weekdays,
+      Value<bool> online,
+      Value<String> location,
+      Value<String> address,
+      Value<String> link,
+      Value<bool> closed,
+    });
+typedef $$MeetingsTableUpdateCompanionBuilder =
+    MeetingsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> startLocalDate,
+      Value<int> startMinute,
+      Value<int> endMinute,
+      Value<String> weekdays,
+      Value<bool> online,
+      Value<String> location,
+      Value<String> address,
+      Value<String> link,
+      Value<bool> closed,
+    });
+
+final class $$MeetingsTableReferences
+    extends BaseReferences<_$HajnalDatabase, $MeetingsTable, Meeting> {
+  $$MeetingsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$MeetingOccurrencesTable, List<MeetingOccurrence>>
+  _meetingOccurrencesRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.meetingOccurrences,
+        aliasName: $_aliasNameGenerator(
+          db.meetings.id,
+          db.meetingOccurrences.meetingId,
+        ),
+      );
+
+  $$MeetingOccurrencesTableProcessedTableManager get meetingOccurrencesRefs {
+    final manager = $$MeetingOccurrencesTableTableManager(
+      $_db,
+      $_db.meetingOccurrences,
+    ).filter((f) => f.meetingId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _meetingOccurrencesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MeetingsTableFilterComposer
+    extends Composer<_$HajnalDatabase, $MeetingsTable> {
+  $$MeetingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startLocalDate => $composableBuilder(
+    column: $table.startLocalDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get weekdays => $composableBuilder(
+    column: $table.weekdays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get online => $composableBuilder(
+    column: $table.online,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get closed => $composableBuilder(
+    column: $table.closed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> meetingOccurrencesRefs(
+    Expression<bool> Function($$MeetingOccurrencesTableFilterComposer f) f,
+  ) {
+    final $$MeetingOccurrencesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingOccurrences,
+      getReferencedColumn: (t) => t.meetingId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingOccurrencesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingOccurrences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MeetingsTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $MeetingsTable> {
+  $$MeetingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startLocalDate => $composableBuilder(
+    column: $table.startLocalDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get weekdays => $composableBuilder(
+    column: $table.weekdays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get online => $composableBuilder(
+    column: $table.online,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get link => $composableBuilder(
+    column: $table.link,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get closed => $composableBuilder(
+    column: $table.closed,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MeetingsTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $MeetingsTable> {
+  $$MeetingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get startLocalDate => $composableBuilder(
+    column: $table.startLocalDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  GeneratedColumn<String> get weekdays =>
+      $composableBuilder(column: $table.weekdays, builder: (column) => column);
+
+  GeneratedColumn<bool> get online =>
+      $composableBuilder(column: $table.online, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get link =>
+      $composableBuilder(column: $table.link, builder: (column) => column);
+
+  GeneratedColumn<bool> get closed =>
+      $composableBuilder(column: $table.closed, builder: (column) => column);
+
+  Expression<T> meetingOccurrencesRefs<T extends Object>(
+    Expression<T> Function($$MeetingOccurrencesTableAnnotationComposer a) f,
+  ) {
+    final $$MeetingOccurrencesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.meetingOccurrences,
+          getReferencedColumn: (t) => t.meetingId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MeetingOccurrencesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.meetingOccurrences,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$MeetingsTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $MeetingsTable,
+          Meeting,
+          $$MeetingsTableFilterComposer,
+          $$MeetingsTableOrderingComposer,
+          $$MeetingsTableAnnotationComposer,
+          $$MeetingsTableCreateCompanionBuilder,
+          $$MeetingsTableUpdateCompanionBuilder,
+          (Meeting, $$MeetingsTableReferences),
+          Meeting,
+          PrefetchHooks Function({bool meetingOccurrencesRefs})
+        > {
+  $$MeetingsTableTableManager(_$HajnalDatabase db, $MeetingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MeetingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MeetingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MeetingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> startLocalDate = const Value.absent(),
+                Value<int> startMinute = const Value.absent(),
+                Value<int> endMinute = const Value.absent(),
+                Value<String> weekdays = const Value.absent(),
+                Value<bool> online = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                Value<String> address = const Value.absent(),
+                Value<String> link = const Value.absent(),
+                Value<bool> closed = const Value.absent(),
+              }) => MeetingsCompanion(
+                id: id,
+                name: name,
+                startLocalDate: startLocalDate,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                weekdays: weekdays,
+                online: online,
+                location: location,
+                address: address,
+                link: link,
+                closed: closed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String startLocalDate,
+                required int startMinute,
+                required int endMinute,
+                Value<String> weekdays = const Value.absent(),
+                Value<bool> online = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                Value<String> address = const Value.absent(),
+                Value<String> link = const Value.absent(),
+                Value<bool> closed = const Value.absent(),
+              }) => MeetingsCompanion.insert(
+                id: id,
+                name: name,
+                startLocalDate: startLocalDate,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                weekdays: weekdays,
+                online: online,
+                location: location,
+                address: address,
+                link: link,
+                closed: closed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$MeetingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({meetingOccurrencesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (meetingOccurrencesRefs) db.meetingOccurrences,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (meetingOccurrencesRefs)
+                    await $_getPrefetchedData<
+                      Meeting,
+                      $MeetingsTable,
+                      MeetingOccurrence
+                    >(
+                      currentTable: table,
+                      referencedTable: $$MeetingsTableReferences
+                          ._meetingOccurrencesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$MeetingsTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).meetingOccurrencesRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.meetingId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MeetingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $MeetingsTable,
+      Meeting,
+      $$MeetingsTableFilterComposer,
+      $$MeetingsTableOrderingComposer,
+      $$MeetingsTableAnnotationComposer,
+      $$MeetingsTableCreateCompanionBuilder,
+      $$MeetingsTableUpdateCompanionBuilder,
+      (Meeting, $$MeetingsTableReferences),
+      Meeting,
+      PrefetchHooks Function({bool meetingOccurrencesRefs})
+    >;
+typedef $$MeetingOccurrencesTableCreateCompanionBuilder =
+    MeetingOccurrencesCompanion Function({
+      Value<int> id,
+      required int meetingId,
+      required String localDate,
+      required int startMinute,
+      required int endMinute,
+    });
+typedef $$MeetingOccurrencesTableUpdateCompanionBuilder =
+    MeetingOccurrencesCompanion Function({
+      Value<int> id,
+      Value<int> meetingId,
+      Value<String> localDate,
+      Value<int> startMinute,
+      Value<int> endMinute,
+    });
+
+final class $$MeetingOccurrencesTableReferences
+    extends
+        BaseReferences<
+          _$HajnalDatabase,
+          $MeetingOccurrencesTable,
+          MeetingOccurrence
+        > {
+  $$MeetingOccurrencesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MeetingsTable _meetingIdTable(_$HajnalDatabase db) =>
+      db.meetings.createAlias(
+        $_aliasNameGenerator(db.meetingOccurrences.meetingId, db.meetings.id),
+      );
+
+  $$MeetingsTableProcessedTableManager get meetingId {
+    final $_column = $_itemColumn<int>('meeting_id')!;
+
+    final manager = $$MeetingsTableTableManager(
+      $_db,
+      $_db.meetings,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_meetingIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$MeetingAttendancesTable, List<MeetingAttendance>>
+  _meetingAttendancesRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.meetingAttendances,
+        aliasName: $_aliasNameGenerator(
+          db.meetingOccurrences.id,
+          db.meetingAttendances.occurrenceId,
+        ),
+      );
+
+  $$MeetingAttendancesTableProcessedTableManager get meetingAttendancesRefs {
+    final manager = $$MeetingAttendancesTableTableManager(
+      $_db,
+      $_db.meetingAttendances,
+    ).filter((f) => f.occurrenceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _meetingAttendancesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MeetingMemoriesTable, List<MeetingMemory>>
+  _meetingMemoriesRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.meetingMemories,
+        aliasName: $_aliasNameGenerator(
+          db.meetingOccurrences.id,
+          db.meetingMemories.occurrenceId,
+        ),
+      );
+
+  $$MeetingMemoriesTableProcessedTableManager get meetingMemoriesRefs {
+    final manager = $$MeetingMemoriesTableTableManager(
+      $_db,
+      $_db.meetingMemories,
+    ).filter((f) => f.occurrenceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _meetingMemoriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MeetingOccurrencesTableFilterComposer
+    extends Composer<_$HajnalDatabase, $MeetingOccurrencesTable> {
+  $$MeetingOccurrencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MeetingsTableFilterComposer get meetingId {
+    final $$MeetingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.meetingId,
+      referencedTable: $db.meetings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingsTableFilterComposer(
+            $db: $db,
+            $table: $db.meetings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> meetingAttendancesRefs(
+    Expression<bool> Function($$MeetingAttendancesTableFilterComposer f) f,
+  ) {
+    final $$MeetingAttendancesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingAttendances,
+      getReferencedColumn: (t) => t.occurrenceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingAttendancesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingAttendances,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> meetingMemoriesRefs(
+    Expression<bool> Function($$MeetingMemoriesTableFilterComposer f) f,
+  ) {
+    final $$MeetingMemoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.occurrenceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MeetingOccurrencesTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $MeetingOccurrencesTable> {
+  $$MeetingOccurrencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MeetingsTableOrderingComposer get meetingId {
+    final $$MeetingsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.meetingId,
+      referencedTable: $db.meetings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingsTableOrderingComposer(
+            $db: $db,
+            $table: $db.meetings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MeetingOccurrencesTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $MeetingOccurrencesTable> {
+  $$MeetingOccurrencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  $$MeetingsTableAnnotationComposer get meetingId {
+    final $$MeetingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.meetingId,
+      referencedTable: $db.meetings,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meetings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> meetingAttendancesRefs<T extends Object>(
+    Expression<T> Function($$MeetingAttendancesTableAnnotationComposer a) f,
+  ) {
+    final $$MeetingAttendancesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.meetingAttendances,
+          getReferencedColumn: (t) => t.occurrenceId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MeetingAttendancesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.meetingAttendances,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> meetingMemoriesRefs<T extends Object>(
+    Expression<T> Function($$MeetingMemoriesTableAnnotationComposer a) f,
+  ) {
+    final $$MeetingMemoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.occurrenceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MeetingOccurrencesTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $MeetingOccurrencesTable,
+          MeetingOccurrence,
+          $$MeetingOccurrencesTableFilterComposer,
+          $$MeetingOccurrencesTableOrderingComposer,
+          $$MeetingOccurrencesTableAnnotationComposer,
+          $$MeetingOccurrencesTableCreateCompanionBuilder,
+          $$MeetingOccurrencesTableUpdateCompanionBuilder,
+          (MeetingOccurrence, $$MeetingOccurrencesTableReferences),
+          MeetingOccurrence,
+          PrefetchHooks Function({
+            bool meetingId,
+            bool meetingAttendancesRefs,
+            bool meetingMemoriesRefs,
+          })
+        > {
+  $$MeetingOccurrencesTableTableManager(
+    _$HajnalDatabase db,
+    $MeetingOccurrencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MeetingOccurrencesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MeetingOccurrencesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MeetingOccurrencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> meetingId = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int> startMinute = const Value.absent(),
+                Value<int> endMinute = const Value.absent(),
+              }) => MeetingOccurrencesCompanion(
+                id: id,
+                meetingId: meetingId,
+                localDate: localDate,
+                startMinute: startMinute,
+                endMinute: endMinute,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int meetingId,
+                required String localDate,
+                required int startMinute,
+                required int endMinute,
+              }) => MeetingOccurrencesCompanion.insert(
+                id: id,
+                meetingId: meetingId,
+                localDate: localDate,
+                startMinute: startMinute,
+                endMinute: endMinute,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$MeetingOccurrencesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                meetingId = false,
+                meetingAttendancesRefs = false,
+                meetingMemoriesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (meetingAttendancesRefs) db.meetingAttendances,
+                    if (meetingMemoriesRefs) db.meetingMemories,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (meetingId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.meetingId,
+                                    referencedTable:
+                                        $$MeetingOccurrencesTableReferences
+                                            ._meetingIdTable(db),
+                                    referencedColumn:
+                                        $$MeetingOccurrencesTableReferences
+                                            ._meetingIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (meetingAttendancesRefs)
+                        await $_getPrefetchedData<
+                          MeetingOccurrence,
+                          $MeetingOccurrencesTable,
+                          MeetingAttendance
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MeetingOccurrencesTableReferences
+                              ._meetingAttendancesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MeetingOccurrencesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).meetingAttendancesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.occurrenceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (meetingMemoriesRefs)
+                        await $_getPrefetchedData<
+                          MeetingOccurrence,
+                          $MeetingOccurrencesTable,
+                          MeetingMemory
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MeetingOccurrencesTableReferences
+                              ._meetingMemoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MeetingOccurrencesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).meetingMemoriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.occurrenceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$MeetingOccurrencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $MeetingOccurrencesTable,
+      MeetingOccurrence,
+      $$MeetingOccurrencesTableFilterComposer,
+      $$MeetingOccurrencesTableOrderingComposer,
+      $$MeetingOccurrencesTableAnnotationComposer,
+      $$MeetingOccurrencesTableCreateCompanionBuilder,
+      $$MeetingOccurrencesTableUpdateCompanionBuilder,
+      (MeetingOccurrence, $$MeetingOccurrencesTableReferences),
+      MeetingOccurrence,
+      PrefetchHooks Function({
+        bool meetingId,
+        bool meetingAttendancesRefs,
+        bool meetingMemoriesRefs,
+      })
+    >;
+typedef $$MeetingAttendancesTableCreateCompanionBuilder =
+    MeetingAttendancesCompanion Function({
+      Value<int> occurrenceId,
+      Value<int?> periodId,
+    });
+typedef $$MeetingAttendancesTableUpdateCompanionBuilder =
+    MeetingAttendancesCompanion Function({
+      Value<int> occurrenceId,
+      Value<int?> periodId,
+    });
+
+final class $$MeetingAttendancesTableReferences
+    extends
+        BaseReferences<
+          _$HajnalDatabase,
+          $MeetingAttendancesTable,
+          MeetingAttendance
+        > {
+  $$MeetingAttendancesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MeetingOccurrencesTable _occurrenceIdTable(_$HajnalDatabase db) =>
+      db.meetingOccurrences.createAlias(
+        $_aliasNameGenerator(
+          db.meetingAttendances.occurrenceId,
+          db.meetingOccurrences.id,
+        ),
+      );
+
+  $$MeetingOccurrencesTableProcessedTableManager get occurrenceId {
+    final $_column = $_itemColumn<int>('occurrence_id')!;
+
+    final manager = $$MeetingOccurrencesTableTableManager(
+      $_db,
+      $_db.meetingOccurrences,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_occurrenceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RecoveryPeriodsTable _periodIdTable(_$HajnalDatabase db) =>
+      db.recoveryPeriods.createAlias(
+        $_aliasNameGenerator(
+          db.meetingAttendances.periodId,
+          db.recoveryPeriods.id,
+        ),
+      );
+
+  $$RecoveryPeriodsTableProcessedTableManager? get periodId {
+    final $_column = $_itemColumn<int>('period_id');
+    if ($_column == null) return null;
+    final manager = $$RecoveryPeriodsTableTableManager(
+      $_db,
+      $_db.recoveryPeriods,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_periodIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MeetingAttendancesTableFilterComposer
+    extends Composer<_$HajnalDatabase, $MeetingAttendancesTable> {
+  $$MeetingAttendancesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$MeetingOccurrencesTableFilterComposer get occurrenceId {
+    final $$MeetingOccurrencesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.occurrenceId,
+      referencedTable: $db.meetingOccurrences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingOccurrencesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingOccurrences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecoveryPeriodsTableFilterComposer get periodId {
+    final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableFilterComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MeetingAttendancesTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $MeetingAttendancesTable> {
+  $$MeetingAttendancesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$MeetingOccurrencesTableOrderingComposer get occurrenceId {
+    final $$MeetingOccurrencesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.occurrenceId,
+      referencedTable: $db.meetingOccurrences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingOccurrencesTableOrderingComposer(
+            $db: $db,
+            $table: $db.meetingOccurrences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecoveryPeriodsTableOrderingComposer get periodId {
+    final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableOrderingComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MeetingAttendancesTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $MeetingAttendancesTable> {
+  $$MeetingAttendancesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$MeetingOccurrencesTableAnnotationComposer get occurrenceId {
+    final $$MeetingOccurrencesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.occurrenceId,
+          referencedTable: $db.meetingOccurrences,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MeetingOccurrencesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.meetingOccurrences,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$RecoveryPeriodsTableAnnotationComposer get periodId {
+    final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MeetingAttendancesTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $MeetingAttendancesTable,
+          MeetingAttendance,
+          $$MeetingAttendancesTableFilterComposer,
+          $$MeetingAttendancesTableOrderingComposer,
+          $$MeetingAttendancesTableAnnotationComposer,
+          $$MeetingAttendancesTableCreateCompanionBuilder,
+          $$MeetingAttendancesTableUpdateCompanionBuilder,
+          (MeetingAttendance, $$MeetingAttendancesTableReferences),
+          MeetingAttendance,
+          PrefetchHooks Function({bool occurrenceId, bool periodId})
+        > {
+  $$MeetingAttendancesTableTableManager(
+    _$HajnalDatabase db,
+    $MeetingAttendancesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MeetingAttendancesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MeetingAttendancesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MeetingAttendancesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> occurrenceId = const Value.absent(),
+                Value<int?> periodId = const Value.absent(),
+              }) => MeetingAttendancesCompanion(
+                occurrenceId: occurrenceId,
+                periodId: periodId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> occurrenceId = const Value.absent(),
+                Value<int?> periodId = const Value.absent(),
+              }) => MeetingAttendancesCompanion.insert(
+                occurrenceId: occurrenceId,
+                periodId: periodId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$MeetingAttendancesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({occurrenceId = false, periodId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (occurrenceId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.occurrenceId,
+                                referencedTable:
+                                    $$MeetingAttendancesTableReferences
+                                        ._occurrenceIdTable(db),
+                                referencedColumn:
+                                    $$MeetingAttendancesTableReferences
+                                        ._occurrenceIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (periodId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.periodId,
+                                referencedTable:
+                                    $$MeetingAttendancesTableReferences
+                                        ._periodIdTable(db),
+                                referencedColumn:
+                                    $$MeetingAttendancesTableReferences
+                                        ._periodIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MeetingAttendancesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $MeetingAttendancesTable,
+      MeetingAttendance,
+      $$MeetingAttendancesTableFilterComposer,
+      $$MeetingAttendancesTableOrderingComposer,
+      $$MeetingAttendancesTableAnnotationComposer,
+      $$MeetingAttendancesTableCreateCompanionBuilder,
+      $$MeetingAttendancesTableUpdateCompanionBuilder,
+      (MeetingAttendance, $$MeetingAttendancesTableReferences),
+      MeetingAttendance,
+      PrefetchHooks Function({bool occurrenceId, bool periodId})
+    >;
+typedef $$MeetingMemoriesTableCreateCompanionBuilder =
+    MeetingMemoriesCompanion Function({
+      Value<int> id,
+      required int occurrenceId,
+      Value<int?> periodId,
+      Value<bool> periodResolved,
+      Value<String> body,
+      Value<String?> bodyDocument,
+    });
+typedef $$MeetingMemoriesTableUpdateCompanionBuilder =
+    MeetingMemoriesCompanion Function({
+      Value<int> id,
+      Value<int> occurrenceId,
+      Value<int?> periodId,
+      Value<bool> periodResolved,
+      Value<String> body,
+      Value<String?> bodyDocument,
+    });
+
+final class $$MeetingMemoriesTableReferences
+    extends
+        BaseReferences<_$HajnalDatabase, $MeetingMemoriesTable, MeetingMemory> {
+  $$MeetingMemoriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MeetingOccurrencesTable _occurrenceIdTable(_$HajnalDatabase db) =>
+      db.meetingOccurrences.createAlias(
+        $_aliasNameGenerator(
+          db.meetingMemories.occurrenceId,
+          db.meetingOccurrences.id,
+        ),
+      );
+
+  $$MeetingOccurrencesTableProcessedTableManager get occurrenceId {
+    final $_column = $_itemColumn<int>('occurrence_id')!;
+
+    final manager = $$MeetingOccurrencesTableTableManager(
+      $_db,
+      $_db.meetingOccurrences,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_occurrenceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $RecoveryPeriodsTable _periodIdTable(_$HajnalDatabase db) =>
+      db.recoveryPeriods.createAlias(
+        $_aliasNameGenerator(
+          db.meetingMemories.periodId,
+          db.recoveryPeriods.id,
+        ),
+      );
+
+  $$RecoveryPeriodsTableProcessedTableManager? get periodId {
+    final $_column = $_itemColumn<int>('period_id');
+    if ($_column == null) return null;
+    final manager = $$RecoveryPeriodsTableTableManager(
+      $_db,
+      $_db.recoveryPeriods,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_periodIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$VoiceMemosTable, List<VoiceMemo>>
+  _voiceMemosRefsTable(_$HajnalDatabase db) => MultiTypedResultKey.fromTable(
+    db.voiceMemos,
+    aliasName: $_aliasNameGenerator(
+      db.meetingMemories.id,
+      db.voiceMemos.meetingMemoryId,
+    ),
+  );
+
+  $$VoiceMemosTableProcessedTableManager get voiceMemosRefs {
+    final manager = $$VoiceMemosTableTableManager(
+      $_db,
+      $_db.voiceMemos,
+    ).filter((f) => f.meetingMemoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_voiceMemosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MeetingMemoriesTableFilterComposer
+    extends Composer<_$HajnalDatabase, $MeetingMemoriesTable> {
+  $$MeetingMemoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get periodResolved => $composableBuilder(
+    column: $table.periodResolved,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MeetingOccurrencesTableFilterComposer get occurrenceId {
+    final $$MeetingOccurrencesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.occurrenceId,
+      referencedTable: $db.meetingOccurrences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingOccurrencesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingOccurrences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecoveryPeriodsTableFilterComposer get periodId {
+    final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableFilterComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> voiceMemosRefs(
+    Expression<bool> Function($$VoiceMemosTableFilterComposer f) f,
+  ) {
+    final $$VoiceMemosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.voiceMemos,
+      getReferencedColumn: (t) => t.meetingMemoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VoiceMemosTableFilterComposer(
+            $db: $db,
+            $table: $db.voiceMemos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MeetingMemoriesTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $MeetingMemoriesTable> {
+  $$MeetingMemoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get periodResolved => $composableBuilder(
+    column: $table.periodResolved,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MeetingOccurrencesTableOrderingComposer get occurrenceId {
+    final $$MeetingOccurrencesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.occurrenceId,
+      referencedTable: $db.meetingOccurrences,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingOccurrencesTableOrderingComposer(
+            $db: $db,
+            $table: $db.meetingOccurrences,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$RecoveryPeriodsTableOrderingComposer get periodId {
+    final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableOrderingComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MeetingMemoriesTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $MeetingMemoriesTable> {
+  $$MeetingMemoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get periodResolved => $composableBuilder(
+    column: $table.periodResolved,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get bodyDocument => $composableBuilder(
+    column: $table.bodyDocument,
+    builder: (column) => column,
+  );
+
+  $$MeetingOccurrencesTableAnnotationComposer get occurrenceId {
+    final $$MeetingOccurrencesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.occurrenceId,
+          referencedTable: $db.meetingOccurrences,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MeetingOccurrencesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.meetingOccurrences,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$RecoveryPeriodsTableAnnotationComposer get periodId {
+    final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> voiceMemosRefs<T extends Object>(
+    Expression<T> Function($$VoiceMemosTableAnnotationComposer a) f,
+  ) {
+    final $$VoiceMemosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.voiceMemos,
+      getReferencedColumn: (t) => t.meetingMemoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VoiceMemosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.voiceMemos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MeetingMemoriesTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $MeetingMemoriesTable,
+          MeetingMemory,
+          $$MeetingMemoriesTableFilterComposer,
+          $$MeetingMemoriesTableOrderingComposer,
+          $$MeetingMemoriesTableAnnotationComposer,
+          $$MeetingMemoriesTableCreateCompanionBuilder,
+          $$MeetingMemoriesTableUpdateCompanionBuilder,
+          (MeetingMemory, $$MeetingMemoriesTableReferences),
+          MeetingMemory,
+          PrefetchHooks Function({
+            bool occurrenceId,
+            bool periodId,
+            bool voiceMemosRefs,
+          })
+        > {
+  $$MeetingMemoriesTableTableManager(
+    _$HajnalDatabase db,
+    $MeetingMemoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MeetingMemoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MeetingMemoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MeetingMemoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> occurrenceId = const Value.absent(),
+                Value<int?> periodId = const Value.absent(),
+                Value<bool> periodResolved = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String?> bodyDocument = const Value.absent(),
+              }) => MeetingMemoriesCompanion(
+                id: id,
+                occurrenceId: occurrenceId,
+                periodId: periodId,
+                periodResolved: periodResolved,
+                body: body,
+                bodyDocument: bodyDocument,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int occurrenceId,
+                Value<int?> periodId = const Value.absent(),
+                Value<bool> periodResolved = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String?> bodyDocument = const Value.absent(),
+              }) => MeetingMemoriesCompanion.insert(
+                id: id,
+                occurrenceId: occurrenceId,
+                periodId: periodId,
+                periodResolved: periodResolved,
+                body: body,
+                bodyDocument: bodyDocument,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$MeetingMemoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                occurrenceId = false,
+                periodId = false,
+                voiceMemosRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (voiceMemosRefs) db.voiceMemos],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (occurrenceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.occurrenceId,
+                                    referencedTable:
+                                        $$MeetingMemoriesTableReferences
+                                            ._occurrenceIdTable(db),
+                                    referencedColumn:
+                                        $$MeetingMemoriesTableReferences
+                                            ._occurrenceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (periodId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.periodId,
+                                    referencedTable:
+                                        $$MeetingMemoriesTableReferences
+                                            ._periodIdTable(db),
+                                    referencedColumn:
+                                        $$MeetingMemoriesTableReferences
+                                            ._periodIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (voiceMemosRefs)
+                        await $_getPrefetchedData<
+                          MeetingMemory,
+                          $MeetingMemoriesTable,
+                          VoiceMemo
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MeetingMemoriesTableReferences
+                              ._voiceMemosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MeetingMemoriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).voiceMemosRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.meetingMemoryId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$MeetingMemoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $MeetingMemoriesTable,
+      MeetingMemory,
+      $$MeetingMemoriesTableFilterComposer,
+      $$MeetingMemoriesTableOrderingComposer,
+      $$MeetingMemoriesTableAnnotationComposer,
+      $$MeetingMemoriesTableCreateCompanionBuilder,
+      $$MeetingMemoriesTableUpdateCompanionBuilder,
+      (MeetingMemory, $$MeetingMemoriesTableReferences),
+      MeetingMemory,
+      PrefetchHooks Function({
+        bool occurrenceId,
+        bool periodId,
+        bool voiceMemosRefs,
+      })
+    >;
 typedef $$VoiceMemosTableCreateCompanionBuilder =
     VoiceMemosCompanion Function({
       required String memoId,
-      required int reflectionId,
+      Value<int?> reflectionId,
+      Value<int?> meetingMemoryId,
       required DateTime createdAtUtc,
       Value<int> durationMs,
       Value<int> byteLength,
@@ -7399,7 +11246,8 @@ typedef $$VoiceMemosTableCreateCompanionBuilder =
 typedef $$VoiceMemosTableUpdateCompanionBuilder =
     VoiceMemosCompanion Function({
       Value<String> memoId,
-      Value<int> reflectionId,
+      Value<int?> reflectionId,
+      Value<int?> meetingMemoryId,
       Value<DateTime> createdAtUtc,
       Value<int> durationMs,
       Value<int> byteLength,
@@ -7419,14 +11267,36 @@ final class $$VoiceMemosTableReferences
         ),
       );
 
-  $$DailyReflectionsTableProcessedTableManager get reflectionId {
-    final $_column = $_itemColumn<int>('reflection_id')!;
-
+  $$DailyReflectionsTableProcessedTableManager? get reflectionId {
+    final $_column = $_itemColumn<int>('reflection_id');
+    if ($_column == null) return null;
     final manager = $$DailyReflectionsTableTableManager(
       $_db,
       $_db.dailyReflections,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_reflectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MeetingMemoriesTable _meetingMemoryIdTable(_$HajnalDatabase db) =>
+      db.meetingMemories.createAlias(
+        $_aliasNameGenerator(
+          db.voiceMemos.meetingMemoryId,
+          db.meetingMemories.id,
+        ),
+      );
+
+  $$MeetingMemoriesTableProcessedTableManager? get meetingMemoryId {
+    final $_column = $_itemColumn<int>('meeting_memory_id');
+    if ($_column == null) return null;
+    final manager = $$MeetingMemoriesTableTableManager(
+      $_db,
+      $_db.meetingMemories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_meetingMemoryIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -7483,6 +11353,29 @@ class $$VoiceMemosTableFilterComposer
           }) => $$DailyReflectionsTableFilterComposer(
             $db: $db,
             $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MeetingMemoriesTableFilterComposer get meetingMemoryId {
+    final $$MeetingMemoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.meetingMemoryId,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7549,6 +11442,29 @@ class $$VoiceMemosTableOrderingComposer
     );
     return composer;
   }
+
+  $$MeetingMemoriesTableOrderingComposer get meetingMemoryId {
+    final $$MeetingMemoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.meetingMemoryId,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$VoiceMemosTableAnnotationComposer
@@ -7604,6 +11520,29 @@ class $$VoiceMemosTableAnnotationComposer
     );
     return composer;
   }
+
+  $$MeetingMemoriesTableAnnotationComposer get meetingMemoryId {
+    final $$MeetingMemoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.meetingMemoryId,
+      referencedTable: $db.meetingMemories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MeetingMemoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.meetingMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$VoiceMemosTableTableManager
@@ -7619,7 +11558,7 @@ class $$VoiceMemosTableTableManager
           $$VoiceMemosTableUpdateCompanionBuilder,
           (VoiceMemo, $$VoiceMemosTableReferences),
           VoiceMemo,
-          PrefetchHooks Function({bool reflectionId})
+          PrefetchHooks Function({bool reflectionId, bool meetingMemoryId})
         > {
   $$VoiceMemosTableTableManager(_$HajnalDatabase db, $VoiceMemosTable table)
     : super(
@@ -7635,7 +11574,8 @@ class $$VoiceMemosTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> memoId = const Value.absent(),
-                Value<int> reflectionId = const Value.absent(),
+                Value<int?> reflectionId = const Value.absent(),
+                Value<int?> meetingMemoryId = const Value.absent(),
                 Value<DateTime> createdAtUtc = const Value.absent(),
                 Value<int> durationMs = const Value.absent(),
                 Value<int> byteLength = const Value.absent(),
@@ -7644,6 +11584,7 @@ class $$VoiceMemosTableTableManager
               }) => VoiceMemosCompanion(
                 memoId: memoId,
                 reflectionId: reflectionId,
+                meetingMemoryId: meetingMemoryId,
                 createdAtUtc: createdAtUtc,
                 durationMs: durationMs,
                 byteLength: byteLength,
@@ -7653,7 +11594,8 @@ class $$VoiceMemosTableTableManager
           createCompanionCallback:
               ({
                 required String memoId,
-                required int reflectionId,
+                Value<int?> reflectionId = const Value.absent(),
+                Value<int?> meetingMemoryId = const Value.absent(),
                 required DateTime createdAtUtc,
                 Value<int> durationMs = const Value.absent(),
                 Value<int> byteLength = const Value.absent(),
@@ -7662,6 +11604,7 @@ class $$VoiceMemosTableTableManager
               }) => VoiceMemosCompanion.insert(
                 memoId: memoId,
                 reflectionId: reflectionId,
+                meetingMemoryId: meetingMemoryId,
                 createdAtUtc: createdAtUtc,
                 durationMs: durationMs,
                 byteLength: byteLength,
@@ -7676,47 +11619,63 @@ class $$VoiceMemosTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({reflectionId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (reflectionId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.reflectionId,
-                                referencedTable: $$VoiceMemosTableReferences
-                                    ._reflectionIdTable(db),
-                                referencedColumn: $$VoiceMemosTableReferences
-                                    ._reflectionIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({reflectionId = false, meetingMemoryId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (reflectionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.reflectionId,
+                                    referencedTable: $$VoiceMemosTableReferences
+                                        ._reflectionIdTable(db),
+                                    referencedColumn:
+                                        $$VoiceMemosTableReferences
+                                            ._reflectionIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (meetingMemoryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.meetingMemoryId,
+                                    referencedTable: $$VoiceMemosTableReferences
+                                        ._meetingMemoryIdTable(db),
+                                    referencedColumn:
+                                        $$VoiceMemosTableReferences
+                                            ._meetingMemoryIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -7733,7 +11692,7 @@ typedef $$VoiceMemosTableProcessedTableManager =
       $$VoiceMemosTableUpdateCompanionBuilder,
       (VoiceMemo, $$VoiceMemosTableReferences),
       VoiceMemo,
-      PrefetchHooks Function({bool reflectionId})
+      PrefetchHooks Function({bool reflectionId, bool meetingMemoryId})
     >;
 typedef $$VoiceCleanupTableCreateCompanionBuilder =
     VoiceCleanupCompanion Function({required String memoId, Value<int> rowid});
@@ -7877,6 +11836,14 @@ class $HajnalDatabaseManager {
       $$PracticeCardsTableTableManager(_db, _db.practiceCards);
   $$DailyReflectionsTableTableManager get dailyReflections =>
       $$DailyReflectionsTableTableManager(_db, _db.dailyReflections);
+  $$MeetingsTableTableManager get meetings =>
+      $$MeetingsTableTableManager(_db, _db.meetings);
+  $$MeetingOccurrencesTableTableManager get meetingOccurrences =>
+      $$MeetingOccurrencesTableTableManager(_db, _db.meetingOccurrences);
+  $$MeetingAttendancesTableTableManager get meetingAttendances =>
+      $$MeetingAttendancesTableTableManager(_db, _db.meetingAttendances);
+  $$MeetingMemoriesTableTableManager get meetingMemories =>
+      $$MeetingMemoriesTableTableManager(_db, _db.meetingMemories);
   $$VoiceMemosTableTableManager get voiceMemos =>
       $$VoiceMemosTableTableManager(_db, _db.voiceMemos);
   $$VoiceCleanupTableTableManager get voiceCleanup =>

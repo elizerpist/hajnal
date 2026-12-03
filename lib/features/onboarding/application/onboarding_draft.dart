@@ -1,6 +1,14 @@
 import 'dart:convert';
 
-enum OnboardingModule { reflection, sponsor, meetings, steps }
+enum OnboardingModule {
+  reflection(0), // Kept only for old saved drafts and bitmasks.
+  sponsor(1),
+  meetings(2),
+  steps(3);
+
+  const OnboardingModule(this.bit);
+  final int bit;
+}
 
 enum SponsorChoice { add, skip }
 

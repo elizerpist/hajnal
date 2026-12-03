@@ -1,0 +1,315 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../theme/domain/style_roles.dart';
+import '../../theme/hajnal_theme.dart';
+import '../application/voice_ports.dart';
+import '../application/voice_coordinator.dart';
+import 'voice_diagnostics.dart';
+
+class VoiceMemosPanel extends StatefulWidget {
+  const VoiceMemosPanel({
+    super.key,
+    required this.voice,
+    required this.owner,
+    required this.saving,
+    required this.start,
+    required this.stop,
+    required this.play,
+    required this.remove,
+    required this.recover,
+  });
+  final VoiceCoordinator voice;
+  final VoiceOwner owner;
+  final bool saving;
+  final Future<void> Function() start, stop, recover;
+  final Future<void> Function(String) play;
+  final Future<bool> Function(String) remove;
+  @override
+  State<VoiceMemosPanel> createState() => _VoiceMemosPanelState();
+}
+
+class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
+  late Stream<List<VoiceMemo>> _memos;
+  @override
+  void initState() {
+    super.initState();
+    _memos = widget.voice.watchOwner(widget.owner);
+  }
+
+  @override
+  void didUpdateWidget(covariant VoiceMemosPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.owner != widget.owner || oldWidget.voice != widget.voice) {
+      _memos = widget.voice.watchOwner(widget.owner);
+    }
+  }
+
+  String _time(Duration value) =>
+      '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+  String _memoTime(Duration value) =>
+      value > Duration.zero && value < const Duration(seconds: 1)
+      ? '<0:01'
+      : _time(value);
+  Future<void> _delete(String id, int number) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hangmemó törlése?'),
+        content: Text('Törlöd a(z) $number. hangmemót?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Mégse'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Törlés'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await widget.remove(id);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final voice = widget.voice;
+    final style = HajnalStyle.of(context);
+    return ListenableBuilder(
+      listenable: voice,
+      builder: (context, _) => StreamBuilder<List<VoiceMemo>>(
+        stream: _memos,
+        builder: (context, snapshot) {
+          final memos = snapshot.data ?? const <VoiceMemo>[];
+          final disabled = voice.recording || voice.busy || widget.saving;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Hangmemók',
+                      style: style.text(TextRole.cardTitle),
+                    ),
+                  ),
+                  if (voice.diagnostics.enabled)
+                    IconButton(
+                      tooltip: 'Diagnosztika',
+                      onPressed: () => showVoiceDiagnostics(context, voice),
+                      icon: Icon(
+                        Icons.monitor_heart_outlined,
+                        color: style.color('accent'),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              for (var index = 0; index < memos.length; index++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Opacity(
+                    opacity: disabled ? .45 : 1,
+                    child: Container(
+                      decoration: style.card(CardRole.small),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              IconButton(
+                                tooltip:
+                                    voice.playingId == memos[index].id &&
+                                        voice.isPlaying
+                                    ? 'Hangmemó szüneteltetése'
+                                    : 'Hangmemó lejátszása',
+                                onPressed: disabled
+                                    ? null
+                                    : () => unawaited(
+                                        widget.play(memos[index].id),
+                                      ),
+                                icon: Icon(
+                                  voice.playingId == memos[index].id &&
+                                          voice.isPlaying
+                                      ? Icons.pause_circle_filled
+                                      : Icons.play_circle_fill,
+                                  color: style.color('accent'),
+                                ),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  'Hangmemó ${index + 1}',
+                                  style: style.text(TextRole.body),
+                                ),
+                              ),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 72),
+                                child: Text(
+                                  _memoTime(memos[index].duration),
+                                  style: style.text(TextRole.helper),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Hangmemó ${index + 1} törlése',
+                                onPressed: disabled
+                                    ? null
+                                    : () => _delete(memos[index].id, index + 1),
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  color: style.color('accent'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (voice.playingId == memos[index].id)
+                            ValueListenableBuilder<Duration>(
+                              valueListenable: voice.position,
+                              builder: (context, position, _) => Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  0,
+                                  16,
+                                  8,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(_time(position)),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: LinearProgressIndicator(
+                                        value:
+                                            memos[index]
+                                                    .duration
+                                                    .inMilliseconds ==
+                                                0
+                                            ? 0
+                                            : (position.inMilliseconds /
+                                                      memos[index]
+                                                          .duration
+                                                          .inMilliseconds)
+                                                  .clamp(0, 1),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              if (voice.recording)
+                Container(
+                  decoration: style
+                      .card(CardRole.small)
+                      .copyWith(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.errorContainer.withValues(alpha: .35),
+                      ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
+                  child: ValueListenableBuilder<Duration>(
+                    valueListenable: voice.elapsed,
+                    builder: (context, elapsed, _) => Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 4,
+                      children: [
+                        IntrinsicWidth(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.circle,
+                                size: 10,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Felvétel folyamatban',
+                                  style: style.text(TextRole.body),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(_time(elapsed)),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            minimumSize: const Size(0, 48),
+                          ),
+                          onPressed: voice.busy
+                              ? null
+                              : () => unawaited(widget.stop()),
+                          icon: const Icon(Icons.stop),
+                          label: const Text('Leállítás'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (voice.saving)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text('Mentés…'),
+                )
+              else
+                OutlinedButton.icon(
+                  onPressed: disabled
+                      ? null
+                      : () {
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          unawaited(widget.start());
+                        },
+                  icon: const Icon(Icons.mic_none),
+                  label: const Text('Új felvétel'),
+                ),
+              if (voice.error != null) ...[
+                Text(voice.error!, style: style.text(TextRole.helper)),
+                if (!voice.recording &&
+                    voice.failure != VoiceFailure.interrupted)
+                  TextButton(
+                    onPressed: voice.busy
+                        ? null
+                        : () {
+                            switch (voice.failure) {
+                              case VoiceFailure.start:
+                                FocusManager.instance.primaryFocus?.unfocus();
+                                unawaited(widget.start());
+                              case VoiceFailure.playback:
+                                if (voice.retryId != null) {
+                                  unawaited(widget.play(voice.retryId!));
+                                }
+                              case VoiceFailure.deletion:
+                                if (voice.retryId != null) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                  unawaited(widget.remove(voice.retryId!));
+                                }
+                              case VoiceFailure.saving:
+                              case null:
+                                unawaited(widget.recover());
+                              case VoiceFailure.interrupted:
+                                break;
+                            }
+                          },
+                    child: const Text('Újrapróbálás'),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

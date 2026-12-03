@@ -1,3 +1,4 @@
+import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,7 +52,11 @@ void main() {
       await reflections.saveDraft(draft.copyWith(text: 'régi reflexió'));
       final voices = VoiceRepository(db, reflections.afterVoiceDeletion);
       final memoId = '12345678901234567890123456789012';
-      await voices.createPending(memoId, draft.id, now);
+      await voices.createPendingFor(
+        memoId,
+        VoiceOwner.reflection(draft.id),
+        now,
+      );
       await voices.confirmStarted(memoId);
       final voiceDir = await Directory('${directory.path}/voice').create();
       final voiceFile = await File(
@@ -95,7 +100,11 @@ void main() {
         db,
         freshReflections.afterVoiceDeletion,
       );
-      await freshVoices.createPending(memoId, freshDraft.id, now);
+      await freshVoices.createPendingFor(
+        memoId,
+        VoiceOwner.reflection(freshDraft.id),
+        now,
+      );
       expect(await freshVoices.confirmStarted(memoId), isTrue);
       await db.close();
       db = HajnalDatabase(NativeDatabase(File(path)));

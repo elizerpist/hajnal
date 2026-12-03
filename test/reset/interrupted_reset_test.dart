@@ -1,3 +1,4 @@
+import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -52,7 +53,11 @@ void main() {
       await reflections.saveDraft(reflection.copyWith(text: 'régi reflexió'));
       final voices = VoiceRepository(old, reflections.afterVoiceDeletion);
       const memoId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-      await voices.createPending(memoId, reflection.id, now);
+      await voices.createPendingFor(
+        memoId,
+        VoiceOwner.reflection(reflection.id),
+        now,
+      );
       await voices.confirmStarted(memoId);
       final audioDirectory = await Directory(
         '${directory.path}/voice',

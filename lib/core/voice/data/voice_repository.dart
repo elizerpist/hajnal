@@ -10,26 +10,35 @@ class VoiceRepository implements VoiceStore {
 
   VoiceMemo _memo(database.VoiceMemo row) => VoiceMemo(
     id: row.memoId,
-    reflectionId: row.reflectionId,
+    owner: row.reflectionId != null
+        ? VoiceOwner.reflection(row.reflectionId!)
+        : VoiceOwner.meeting(row.meetingMemoryId!),
     createdAt: row.createdAtUtc,
     duration: Duration(milliseconds: row.durationMs),
     byteLength: row.byteLength,
   );
+  Expression<bool> _owner($VoiceMemosTable m, VoiceOwner owner) =>
+      owner.kind == VoiceOwnerKind.reflection
+      ? m.reflectionId.equals(owner.id)
+      : m.meetingMemoryId.equals(owner.id);
+
   @override
-  Stream<List<VoiceMemo>> watchReady(int reflectionId) =>
+  Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner) =>
       (_db.select(_db.voiceMemos)
-            ..where(
-              (m) =>
-                  m.reflectionId.equals(reflectionId) & m.state.equals('ready'),
-            )
+            ..where((m) => _owner(m, owner) & m.state.equals('ready'))
             ..orderBy([
               (m) => OrderingTerm.asc(m.createdAtUtc),
               (m) => OrderingTerm.asc(m.memoId),
             ]))
           .watch()
           .map((rows) => List.unmodifiable(rows.map(_memo)));
+
   @override
-  Future<void> createPending(String id, int reflectionId, DateTime now) async {
+  Future<void> createPendingFor(
+    String id,
+    VoiceOwner owner,
+    DateTime now,
+  ) async {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id)) {
       throw ArgumentError('Invalid memo id');
     }
@@ -38,7 +47,12 @@ class VoiceRepository implements VoiceStore {
         .insert(
           VoiceMemosCompanion.insert(
             memoId: id,
-            reflectionId: reflectionId,
+            reflectionId: Value(
+              owner.kind == VoiceOwnerKind.reflection ? owner.id : null,
+            ),
+            meetingMemoryId: Value(
+              owner.kind == VoiceOwnerKind.meeting ? owner.id : null,
+            ),
             createdAtUtc: now.toUtc(),
             state: const Value('starting'),
           ),
@@ -87,16 +101,15 @@ class VoiceRepository implements VoiceStore {
         .insertOnConflictUpdate(VoiceCleanupCompanion.insert(memoId: id));
   });
   @override
-  Future<bool> removeMemo(String id, int reflectionId) =>
+  Future<bool> removeFor(String id, VoiceOwner owner) =>
       _db.transaction(() async {
-        final count =
-            await (_db.delete(_db.voiceMemos)..where(
-                  (m) =>
-                      m.memoId.equals(id) & m.reflectionId.equals(reflectionId),
-                ))
-                .go();
+        final count = await (_db.delete(
+          _db.voiceMemos,
+        )..where((m) => m.memoId.equals(id) & _owner(m, owner))).go();
         if (count != 1) throw StateError('Memo no longer exists');
-        return _afterDelete(reflectionId);
+        return owner.kind == VoiceOwnerKind.reflection
+            ? _afterDelete(owner.id)
+            : true;
       });
   @override
   Future<List<String>> cleanupTasks() async =>

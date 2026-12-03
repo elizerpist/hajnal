@@ -50,3 +50,6 @@ const reflectionArtworks = [
   'assets/artwork/reflection/daily_reflection_writing.png',
   'assets/artwork/reflection/daily_reflection_practice.png',
 ];
+
+const meetingsArtwork = 'assets/artwork/meetings/meetings_hero_soft.png';
+const meetingMemoryArtwork = 'assets/artwork/meetings/timelinehero.png';

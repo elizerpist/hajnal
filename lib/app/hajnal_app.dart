@@ -1,3 +1,9 @@
+import '../features/meetings/application/meeting_store.dart';
+import '../features/meetings/application/meetings_controller.dart';
+import '../features/meetings/presentation/meetings_page.dart';
+import '../features/meetings/presentation/meeting_detail.dart';
+import '../features/meetings/presentation/meeting_form.dart';
+import '../features/history/application/history_deletion.dart';
 import '../core/voice/application/voice_coordinator.dart';
 import '../core/voice/application/voice_diagnostics.dart';
 import '../features/practice/application/practice_controller.dart';
@@ -43,6 +49,9 @@ class HajnalApp extends StatefulWidget {
     this.style,
     this.panic,
     this.history,
+    this.meetings,
+    this.openExternal,
+    this.historyDeletion,
     this.practice,
     this.reflection,
     this.voice,
@@ -58,6 +67,9 @@ class HajnalApp extends StatefulWidget {
   final StyleOwner? style;
   final PanicController? panic;
   final HistoryStore? history;
+  final MeetingStore? meetings;
+  final Future<void> Function(String)? openExternal;
+  final HistoryDeletion? historyDeletion;
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
@@ -165,6 +177,9 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       style: widget.style,
       panic: widget.panic,
       history: widget.history,
+      meetings: widget.meetings,
+      openExternal: widget.openExternal,
+      historyDeletion: widget.historyDeletion,
       practice: widget.practice,
       reflection: widget.reflection,
       voice: widget.voice,
@@ -185,6 +200,9 @@ class _Bootstrap extends StatefulWidget {
     this.style,
     this.panic,
     this.history,
+    this.meetings,
+    this.openExternal,
+    this.historyDeletion,
     this.practice,
     this.reflection,
     this.voice,
@@ -200,6 +218,9 @@ class _Bootstrap extends StatefulWidget {
   final StyleOwner? style;
   final PanicController? panic;
   final HistoryStore? history;
+  final MeetingStore? meetings;
+  final Future<void> Function(String)? openExternal;
+  final HistoryDeletion? historyDeletion;
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
@@ -276,19 +297,101 @@ class _BootstrapState extends State<_Bootstrap> {
     ).push(MaterialPageRoute<void>(builder: (_) => StyleEditor(owner: owner)));
   }
 
+  void _openMeetingFromHistory(int id) {
+    final opening = _openMeetingFromHistoryRoute(id);
+    widget.trackRoute?.call(opening);
+  }
+
+  Future<void> _openMeetingFromHistoryRoute(int id) async {
+    final store = widget.meetings;
+    if (store == null) return;
+    try {
+      final occurrence = await store.getOccurrence(id);
+      if (!mounted) return;
+      final route = Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MeetingDetailPage(
+            store: store,
+            occurrenceId: id,
+            voice: widget.voice,
+            openExternal: widget.openExternal ?? (_) async {},
+            trackRoute: widget.trackRoute,
+            onEdit: () {
+              final editing = _editMeetingFromHistory(store, occurrence);
+              widget.trackRoute?.call(editing);
+              return editing;
+            },
+          ),
+        ),
+      );
+      await route;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('A gyűlés nem nyitható meg.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _editMeetingFromHistory(
+    MeetingStore store,
+    MeetingOccurrence occurrence,
+  ) async {
+    final draft = await Navigator.of(context).push<MeetingDraft>(
+      MaterialPageRoute(
+        builder: (_) =>
+            MeetingForm(day: occurrence.day, initial: occurrence.meeting),
+      ),
+    );
+    if (draft != null && mounted) {
+      await store.saveMeeting(draft, id: occurrence.meetingId);
+    }
+  }
+
+  bool _meetingsOpen = false;
+  void _openMeetings() {
+    final store = widget.meetings;
+    if (_meetingsOpen || store == null) return;
+    _meetingsOpen = true;
+    final controller = MeetingsController(store);
+    final route = Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => MeetingsPage(
+              controller: controller,
+              voice: widget.voice,
+              openExternal: widget.openExternal ?? (_) async {},
+              trackRoute: widget.trackRoute,
+            ),
+          ),
+        )
+        .whenComplete(() async {
+          await controller.close();
+          controller.dispose();
+          _meetingsOpen = false;
+        });
+    widget.trackRoute?.call(route);
+  }
+
   bool _panicOpen = false;
   bool _historyOpen = false;
   void _openHistory() {
     final history = widget.history;
     if (_historyOpen || history == null) return;
     _historyOpen = true;
-    final controller = HistoryController(history, DateTime.now);
+    final controller = HistoryController(
+      history,
+      DateTime.now,
+      deletion: widget.historyDeletion,
+    );
     Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
             builder: (_) => HistoryPage(
               controller: controller,
               onReflection: _openReflection,
+              onMeeting: _openMeetingFromHistory,
             ),
           ),
         )
@@ -344,6 +447,8 @@ class _BootstrapState extends State<_Bootstrap> {
       return Dashboard(
         controller: controller,
         onOnboarding: _openOnboarding,
+        modules: widget.onboardingStore?.watchModules(),
+        onMeetings: widget.meetings == null ? null : _openMeetings,
         onLockSettings: widget.lock == null ? null : _openLockSettings,
         onStyle: widget.style == null ? null : _openStyle,
         onApplicationReset: widget.onApplicationReset,

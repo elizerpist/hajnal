@@ -17,7 +17,7 @@ class MutationCalls extends RecursiveAstVisitor<void> {
   final String source;
   final calls = <String>[];
   final dbUpdates = <String>[];
-  final dbTables = <String>[];
+  final dbTableMethods = <(String, String)>[];
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (const {
@@ -40,8 +40,14 @@ class MutationCalls extends RecursiveAstVisitor<void> {
           'dailyReflections',
           'voiceMemos',
           'voiceCleanup',
+          'meetings',
+          'meetingOccurrences',
+          'meetingAttendances',
+          'meetingMemories',
         ]) {
-          if (expression.endsWith('.$table')) dbTables.add(table);
+          if (expression.endsWith('.$table')) {
+            dbTableMethods.add((table, node.methodName.name));
+          }
         }
       }
     }
@@ -103,7 +109,21 @@ bool allowed(String source, String target) {
   final emergencyLauncher =
       source == 'lib/core/platform/emergency_dialer.dart' &&
       target.startsWith('package:url_launcher/');
+  // The meeting link adapter alone owns external map and HTTP(S) launches.
+  final meetingLauncher =
+      source == 'lib/core/platform/external_link.dart' &&
+      target.startsWith('package:url_launcher/');
   // Flutter SVG exposes its backdrop rendering strategy through this one API.
+  final dateSymbolsBootstrap =
+      source == 'lib/main.dart' &&
+      target == 'package:intl/date_symbol_data_local.dart';
+  final meetingDateFormat =
+      const {
+        'lib/features/meetings/presentation/meeting_detail.dart',
+        'lib/features/meetings/presentation/meeting_form.dart',
+        'lib/features/meetings/presentation/meetings_page.dart',
+      }.contains(source) &&
+      target == 'package:intl/intl.dart';
   final welcomeRaster =
       source == 'lib/features/onboarding/presentation/onboarding.dart' &&
       target == 'package:vector_graphics/vector_graphics_compat.dart';
@@ -148,12 +168,16 @@ bool allowed(String source, String target) {
           'flutter_svg',
         }.contains(package) &&
         !welcomeRaster &&
-        !emergencyLauncher) {
+        !meetingDateFormat &&
+        !dateSymbolsBootstrap &&
+        !emergencyLauncher &&
+        !meetingLauncher) {
       return false;
     }
     if ((presentation || application) &&
         package != 'flutter' &&
         !welcomeRaster &&
+        !meetingDateFormat &&
         !(presentation &&
             (package == 'flutter_svg' || package == 'flutter_localizations'))) {
       return false;
@@ -163,6 +187,8 @@ bool allowed(String source, String target) {
       source != 'lib/app/app_services.dart' &&
       source != 'lib/features/recovery/data/recovery_repository.dart' &&
       source != 'lib/features/history/data/history_repository.dart' &&
+      source != 'lib/features/history/data/history_deletion_repository.dart' &&
+      source != 'lib/features/meetings/data/meeting_repository.dart' &&
       source != 'lib/features/panic/data/panic_repository.dart' &&
       source != 'lib/features/practice/data/practice_repository.dart' &&
       source != 'lib/features/reflection/data/reflection_repository.dart' &&
@@ -244,6 +270,8 @@ bool allowed(String source, String target) {
       source != 'lib/core/artwork/drift_artwork_store.dart' &&
       source != 'lib/features/recovery/data/recovery_repository.dart' &&
       source != 'lib/features/history/data/history_repository.dart' &&
+      source != 'lib/features/history/data/history_deletion_repository.dart' &&
+      source != 'lib/features/meetings/data/meeting_repository.dart' &&
       source != 'lib/features/panic/data/panic_repository.dart' &&
       source != 'lib/features/practice/data/practice_repository.dart' &&
       source != 'lib/features/reflection/data/reflection_repository.dart' &&
@@ -461,6 +489,8 @@ void main() {
   test('storage mutations are owned by the designated adapters', () {
     const dbWriters = {
       'lib/features/recovery/data/recovery_repository.dart',
+      'lib/features/history/data/history_deletion_repository.dart',
+      'lib/features/meetings/data/meeting_repository.dart',
       'lib/core/voice/data/voice_repository.dart',
       'lib/features/panic/data/panic_repository.dart',
       'lib/features/practice/data/practice_repository.dart',
@@ -516,8 +546,27 @@ void main() {
             'lib/features/reflection/data/reflection_repository.dart',
         'voiceMemos': 'lib/core/voice/data/voice_repository.dart',
         'voiceCleanup': 'lib/core/voice/data/voice_repository.dart',
+        'meetings': 'lib/features/meetings/data/meeting_repository.dart',
+        'meetingOccurrences':
+            'lib/features/meetings/data/meeting_repository.dart',
+        'meetingAttendances':
+            'lib/features/meetings/data/meeting_repository.dart',
+        'meetingMemories': 'lib/features/meetings/data/meeting_repository.dart',
       };
-      for (final table in visitor.dbTables) {
+      for (final (table, method) in visitor.dbTableMethods) {
+        // Transactional period/event deletion may delete these rows only; it cannot insert or update another owner's data.
+        if (file.path ==
+                'lib/features/history/data/history_deletion_repository.dart' &&
+            method == 'delete' &&
+            const {
+              'recoveryPeriods',
+              'survivalNotes',
+              'dailyReflections',
+              'meetingAttendances',
+              'meetingMemories',
+            }.contains(table)) {
+          continue;
+        }
         if (file.path == testFixture) {
           expect(
             table,
@@ -530,6 +579,18 @@ void main() {
             reason: 'write owner of $table',
           );
         }
+      }
+      if (file.path ==
+              'lib/features/history/data/history_deletion_repository.dart' ||
+          file.path == 'lib/features/meetings/data/meeting_repository.dart') {
+        for (final method in ['customInsert', 'customUpdate', 'customDelete']) {
+          expect(visitor.calls, isNot(contains(method)), reason: file.path);
+        }
+      }
+      if (file.path ==
+          'lib/features/history/data/history_deletion_repository.dart') {
+        expect(visitor.calls, isNot(contains('into')), reason: file.path);
+        expect(visitor.calls, isNot(contains('update')), reason: file.path);
       }
       if (!dbWriters.contains(file.path)) {
         expect(visitor.dbUpdates, isEmpty, reason: file.path);

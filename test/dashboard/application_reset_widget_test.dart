@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/app/bootstrap_controller.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/dashboard/presentation/dashboard.dart';
+import 'package:hajnal/features/onboarding/application/onboarding_draft.dart';
 import 'package:hajnal/features/recovery/application/recovery_store.dart';
 
 class _RecoveryStore implements RecoveryStore {
@@ -17,6 +18,44 @@ class _RecoveryStore implements RecoveryStore {
 }
 
 void main() {
+  testWidgets('meetings menu follows saved module and opens its route', (
+    tester,
+  ) async {
+    final controller = BootstrapController(_RecoveryStore(), DateTime.now);
+    final modules = StreamController<Set<OnboardingModule>>.broadcast();
+    var opened = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: Dashboard(
+          controller: controller,
+          onOnboarding: () {},
+          modules: modules.stream,
+          onMeetings: () => opened++,
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Menü'));
+    await tester.pumpAndSettle();
+    modules.add({});
+    await tester.pumpAndSettle();
+    expect(find.text('Gyűlések'), findsNothing);
+    modules.add({OnboardingModule.meetings});
+    await tester.pumpAndSettle();
+    expect(find.text('Gyűlések'), findsOneWidget);
+    await tester.tap(find.text('Gyűlések'));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    await tester.tap(find.byTooltip('Menü'));
+    await tester.pumpAndSettle();
+    modules.add({});
+    await tester.pumpAndSettle();
+    expect(find.text('Gyűlések'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await modules.close();
+    controller.dispose();
+  });
+
   testWidgets('only confirmed application reset triggers the intent', (
     tester,
   ) async {

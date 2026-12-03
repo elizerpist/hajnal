@@ -68,7 +68,10 @@ class VoiceCoordinator extends ChangeNotifier {
   Future<void>? _starting, _stopping, _interrupting, _playbackOperation;
   final _operations = OperationTracker();
   Future<void>? _closeOperation;
-  bool _removing = false, _quiescent = false, _closed = false;
+  bool _removing = false,
+      _quiescent = false,
+      _closed = false,
+      _suspended = false;
   Timer? _timer;
   final Stopwatch _recordingClock = Stopwatch();
   String? error;
@@ -77,13 +80,15 @@ class VoiceCoordinator extends ChangeNotifier {
   bool saving = false;
   bool get recording => _recordingId != null;
   bool get busy =>
+      _suspended ||
       saving ||
       _starting != null ||
       _stopping != null ||
       _playbackOperation != null ||
       _removing;
-  Stream<List<VoiceMemo>> watchReady(int reflectionId) =>
-      _store.watchReady(reflectionId);
+  Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner) =>
+      _store.watchOwner(owner);
+
   Future<void> copyDiagnostics() =>
       _platform.copyDiagnostics(diagnostics.copySnapshot());
 
@@ -95,14 +100,14 @@ class VoiceCoordinator extends ChangeNotifier {
     ).join();
   }
 
-  Future<void> start(int reflectionId) {
-    if (_operations.closed || _closed || busy || recording) {
+  Future<void> startFor(VoiceOwner owner) {
+    if (_operations.closed || _closed || _suspended || busy || recording) {
       return Future.value();
     }
     return _operations.run(() {
       final attempt = _Attempt(diagnostics.begin());
       _attempt = attempt;
-      final operation = _begin(reflectionId, attempt);
+      final operation = _begin(owner, attempt);
       _starting = operation;
       notifyListeners();
       return operation.whenComplete(() {
@@ -113,7 +118,7 @@ class VoiceCoordinator extends ChangeNotifier {
     });
   }
 
-  Future<void> _begin(int reflectionId, _Attempt attempt) async {
+  Future<void> _begin(VoiceOwner owner, _Attempt attempt) async {
     error = null;
     failure = null;
     try {
@@ -136,7 +141,7 @@ class VoiceCoordinator extends ChangeNotifier {
       }
       final id = _newId();
       attempt.id = id;
-      await _store.createPending(id, reflectionId, DateTime.now().toUtc());
+      await _store.createPendingFor(id, owner, DateTime.now().toUtc());
       attempt.pending = true;
       diagnostics.event(attempt.number, VoiceEvent.dbPending);
       if (attempt.cancelled) {
@@ -195,7 +200,7 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   Future<void> stop() {
-    if (_operations.closed || _closed) return Future.value();
+    if (_operations.closed || _closed || _suspended) return Future.value();
     if (_stopping case final active?) return active;
     return _operations.run(() {
       final operation = _finish(VoiceOutcome.user);
@@ -348,7 +353,7 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   Future<void> recover() {
-    if (_operations.closed || _closed || busy || recording) {
+    if (_operations.closed || _closed || _suspended || busy || recording) {
       return Future.value();
     }
     return _operations.run(_recover);
@@ -392,28 +397,28 @@ class VoiceCoordinator extends ChangeNotifier {
     }
   }
 
-  Future<bool> removeMemo(String id, int reflectionId) {
-    if (_operations.closed || _closed || busy || recording) {
+  Future<bool> removeFor(String id, VoiceOwner owner) {
+    if (_operations.closed || _closed || _suspended || busy || recording) {
       return Future.value(false);
     }
     _removing = true;
     return _operations.run(() async {
       try {
-        return await _removeMemo(id, reflectionId);
+        return await _removeMemo(id, owner);
       } finally {
         _removing = false;
       }
     });
   }
 
-  Future<bool> _removeMemo(String id, int reflectionId) async {
+  Future<bool> _removeMemo(String id, VoiceOwner owner) async {
     try {
       if (playingId == id) {
         await _platform.stopPlayback();
         playingId = null;
         isPlaying = false;
       }
-      final completed = await _store.removeMemo(id, reflectionId);
+      final completed = await _store.removeFor(id, owner);
       try {
         await _cleanup();
         error = null;
@@ -433,7 +438,7 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   Future<void> play(String id) {
-    if (_operations.closed || _closed || busy || recording) {
+    if (_operations.closed || _closed || _suspended || busy || recording) {
       return Future.value();
     }
     return _operations.run(() {
@@ -475,6 +480,34 @@ class VoiceCoordinator extends ChangeNotifier {
       retryId = id;
     }
     notifyListeners();
+  }
+
+  /// Blocks new audio work while a destructive transaction is in progress.
+  Future<void> suspendForDeletion() async {
+    if (_closed || _operations.closed || _suspended) {
+      throw StateError('Audio is unavailable');
+    }
+    _suspended = true;
+    notifyListeners();
+    try {
+      await _interruptNow(VoiceOutcome.lifecycle);
+      await _operations.drain();
+    } catch (_) {
+      _suspended = false;
+      if (!_closed) notifyListeners();
+      rethrow;
+    }
+  }
+
+  /// Runs the durable file-deletion queue after commit, even if the UI closed.
+  Future<void> resumeAfterDeletion() async {
+    if (!_suspended) return;
+    try {
+      await _cleanup();
+    } finally {
+      _suspended = false;
+      if (!_closed) notifyListeners();
+    }
   }
 
   Future<void> interrupt([VoiceOutcome reason = VoiceOutcome.lifecycle]) {

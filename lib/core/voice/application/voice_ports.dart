@@ -18,16 +18,30 @@ class VoiceInterruption {
   final VoiceOutcome reason;
 }
 
+enum VoiceOwnerKind { reflection, meeting }
+
+class VoiceOwner {
+  const VoiceOwner.reflection(this.id) : kind = VoiceOwnerKind.reflection;
+  const VoiceOwner.meeting(this.id) : kind = VoiceOwnerKind.meeting;
+  final VoiceOwnerKind kind;
+  final int id;
+  @override
+  bool operator ==(Object other) =>
+      other is VoiceOwner && kind == other.kind && id == other.id;
+  @override
+  int get hashCode => Object.hash(kind, id);
+}
+
 class VoiceMemo {
   const VoiceMemo({
     required this.id,
-    required this.reflectionId,
+    required this.owner,
     required this.createdAt,
     required this.duration,
     required this.byteLength,
   });
   final String id;
-  final int reflectionId;
+  final VoiceOwner owner;
   final DateTime createdAt;
   final Duration duration;
   final int byteLength;
@@ -40,14 +54,14 @@ class VoiceMedia {
 }
 
 abstract interface class VoiceStore {
-  Stream<List<VoiceMemo>> watchReady(int reflectionId);
-  Future<void> createPending(String id, int reflectionId, DateTime now);
+  Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner);
+  Future<void> createPendingFor(String id, VoiceOwner owner, DateTime now);
   Future<bool> confirmStarted(String id);
   Future<List<VoiceMemo>> starting();
   Future<List<VoiceMemo>> pending();
   Future<bool> markReady(String id, VoiceMedia media);
   Future<void> discard(String id);
-  Future<bool> removeMemo(String id, int reflectionId);
+  Future<bool> removeFor(String id, VoiceOwner owner);
   Future<List<String>> cleanupTasks();
   Future<void> finishCleanup(String id);
 }

@@ -95,6 +95,9 @@ class VisualPicker implements DatePicker {
 }
 
 class VisualOnboarding implements OnboardingStore {
+  @override
+  Stream<Set<OnboardingModule>> watchModules() => Stream.value({});
+
   OnboardingDraft? draft;
   @override
   Future<OnboardingDraft> load(DateTime now) async =>

@@ -98,6 +98,9 @@ abstract final class HistoryVisual {
   static const node = Color(0xffece5fc);
   static const noteNode = Color(0xffffe6ec);
   static const noteIcon = Color(0xffb52b52);
+  static const deletionIcon = Color(0xff914357);
+  static const meetingNode = Color(0xfffff0d9);
+  static const meetingIcon = Color(0xffd7971b);
   static const reflectionNode = Color(0xffe9e9ff);
   static const reflectionIcon = Color(0xff5250a4);
   static const heroFade = LinearGradient(

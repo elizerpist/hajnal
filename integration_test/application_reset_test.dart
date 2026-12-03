@@ -1,3 +1,4 @@
+import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
@@ -82,11 +83,13 @@ void main() {
           fresh.database,
         ).initialize(today, today);
         final reflection = await fresh.reflection.open(freshPeriod.id, today);
-        await fresh.voice.start(reflection.id);
+        await fresh.voice.startFor(VoiceOwner.reflection(reflection.id));
         expect(fresh.voice.recording, isTrue, reason: fresh.voice.error);
         await Future<void>.delayed(const Duration(seconds: 2));
         await fresh.voice.stop();
-        final memos = await fresh.voice.watchReady(reflection.id).first;
+        final memos = await fresh.voice
+            .watchOwner(VoiceOwner.reflection(reflection.id))
+            .first;
         expect(memos, hasLength(1));
         expect(memos.single.duration, greaterThan(Duration.zero));
         await fresh.close();

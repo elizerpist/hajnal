@@ -5,6 +5,9 @@ import 'package:hajnal/features/onboarding/application/onboarding_draft.dart';
 import 'package:hajnal/features/onboarding/application/onboarding_store.dart';
 
 class BlockingOnboarding implements OnboardingStore {
+  @override
+  Stream<Set<OnboardingModule>> watchModules() => Stream.value({});
+
   final entered = Completer<void>();
   final release = Completer<void>();
   @override

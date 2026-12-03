@@ -8,13 +8,20 @@ import '../application/history_controller.dart';
 import '../application/history_store.dart';
 import 'history_calendar.dart';
 import 'history_event_list.dart';
+import 'history_deletion_dialog.dart';
 import 'history_event_appearance.dart';
 import 'history_switch.dart';
 
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({super.key, required this.controller, this.onReflection});
+  const HistoryPage({
+    super.key,
+    required this.controller,
+    this.onReflection,
+    this.onMeeting,
+  });
   final HistoryController controller;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onMeeting;
   @override
   State<HistoryPage> createState() => _HistoryPageState();
 }
@@ -72,7 +79,11 @@ class _HistoryPageState extends State<HistoryPage> {
               key: const Key('history-pager'),
               controller: _pages,
               itemCount: c.periods.length,
-              onPageChanged: (index) => c.select(c.periods[index].id),
+              onPageChanged: (index) {
+                if (index >= 0 && index < c.periods.length) {
+                  c.select(c.periods[index].id);
+                }
+              },
               itemBuilder: (context, index) {
                 final period = c.periods[index];
                 return _HistoryChapter(
@@ -81,6 +92,7 @@ class _HistoryPageState extends State<HistoryPage> {
                   period: period,
                   calendar: _calendar,
                   onReflection: widget.onReflection,
+                  onMeeting: widget.onMeeting,
                 );
               },
             ),
@@ -138,11 +150,13 @@ class _HistoryChapter extends StatefulWidget {
     required this.period,
     required this.calendar,
     this.onReflection,
+    this.onMeeting,
   });
   final HistoryController controller;
   final HistoryPeriod period;
   final bool calendar;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onMeeting;
   @override
   State<_HistoryChapter> createState() => _HistoryChapterState();
 }
@@ -305,24 +319,49 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                   ),
                                   const SizedBox(height: 8),
                                   Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       for (final type
                                           in HistoryEventType.filterable)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 7,
-                                          ),
-                                          child: _HistoryMetric(
-                                            type: type,
-                                            count: type == HistoryEventType.note
-                                                ? p.notes.length
-                                                : p.reflections.length,
-                                            selected: type == filter,
-                                            onTap: () => c.toggleFilter(type),
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: 7,
+                                            ),
+                                            child: _HistoryMetric(
+                                              type: type,
+                                              count: switch (type) {
+                                                HistoryEventType.note =>
+                                                  p.notes.length,
+                                                HistoryEventType.reflection =>
+                                                  p.reflections.length,
+                                                HistoryEventType.meeting =>
+                                                  p.meetings.length,
+                                                _ => 0,
+                                              },
+                                              selected: type == filter,
+                                              onTap: () => c.toggleFilter(type),
+                                            ),
                                           ),
                                         ),
+                                      if (!p.active && c.deletion != null) ...[
+                                        IconButton(
+                                          tooltip: 'Időszak törlése',
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                          color: HistoryVisual.deletionIcon,
+                                          onPressed: () => confirmHistoryDeletion(
+                                            context,
+                                            title: 'Időszak törlése?',
+                                            message:
+                                                '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
+                                            action: 'Időszak törlése',
+                                            onConfirm: () => widget.controller
+                                                .deletePeriod(p.id),
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ],
@@ -373,6 +412,8 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                         active: p.active,
                         filter: filter,
                         onTypeTap: c.toggleFilter,
+                        onDelete: c.deletion == null ? null : c.deleteEvent,
+                        onMeeting: widget.onMeeting,
                         onReflection: p.isScrollFixture
                             ? null
                             : widget.onReflection,
@@ -386,6 +427,8 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                         key: ValueKey((p.id, filter)),
                         filter: filter,
                         onTypeTap: widget.controller.toggleFilter,
+                        onDelete: c.deletion == null ? null : c.deleteEvent,
+                        onMeeting: widget.onMeeting,
                         onReflection: p.isScrollFixture
                             ? null
                             : widget.onReflection,

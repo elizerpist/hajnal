@@ -125,16 +125,87 @@ class DailyReflections extends Table {
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
 }
 
+@TableIndex.sql('CREATE INDEX meeting_start_day ON meetings(start_local_date)')
+class Meetings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get startLocalDate => text()();
+  IntColumn get startMinute => integer()();
+  IntColumn get endMinute => integer()();
+  TextColumn get weekdays => text().withDefault(const Constant(''))();
+  BoolColumn get online => boolean().withDefault(const Constant(false))();
+  TextColumn get location => text().withDefault(const Constant(''))();
+  TextColumn get address => text().withDefault(const Constant(''))();
+  TextColumn get link => text().withDefault(const Constant(''))();
+  BoolColumn get closed => boolean().withDefault(const Constant(false))();
+}
+
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX meeting_occurrence_day ON meeting_occurrences(meeting_id, local_date)',
+)
+@TableIndex.sql(
+  'CREATE INDEX meeting_occurrence_date ON meeting_occurrences(local_date)',
+)
+class MeetingOccurrences extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get meetingId => integer().references(Meetings, #id)();
+  TextColumn get localDate => text()();
+  IntColumn get startMinute => integer()();
+  IntColumn get endMinute => integer()();
+}
+
+class MeetingAttendances extends Table {
+  IntColumn get occurrenceId => integer().references(
+    MeetingOccurrences,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get periodId =>
+      integer().nullable().references(RecoveryPeriods, #id)();
+  @override
+  Set<Column> get primaryKey => {occurrenceId};
+}
+
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX meeting_memory_occurrence ON meeting_memories(occurrence_id)',
+)
+class MeetingMemories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get occurrenceId => integer().references(
+    MeetingOccurrences,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get periodId =>
+      integer().nullable().references(RecoveryPeriods, #id)();
+  BoolColumn get periodResolved =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get bodyDocument => text().nullable()();
+}
+
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)',
+)
 @TableIndex.sql(
   'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
 )
 class VoiceMemos extends Table {
   TextColumn get memoId => text()();
-  IntColumn get reflectionId => integer().references(
+  IntColumn get reflectionId => integer().nullable().references(
     DailyReflections,
     #id,
     onDelete: KeyAction.cascade,
   )();
+  IntColumn get meetingMemoryId => integer().nullable().references(
+    MeetingMemories,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  @override
+  List<String> get customConstraints => [
+    'CHECK ((reflection_id IS NOT NULL) != (meeting_memory_id IS NOT NULL))',
+  ];
   Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
   IntColumn get durationMs => integer().withDefault(const Constant(0))();
   IntColumn get byteLength => integer().withDefault(const Constant(0))();
@@ -162,6 +233,10 @@ class VoiceCleanup extends Table {
     SurvivalNotes,
     PracticeCards,
     DailyReflections,
+    Meetings,
+    MeetingOccurrences,
+    MeetingAttendances,
+    MeetingMemories,
     VoiceMemos,
     VoiceCleanup,
   ],
@@ -170,7 +245,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -229,9 +304,43 @@ class HajnalDatabase extends _$HajnalDatabase {
       }
       if (from < 10) {
         await m.createTable(voiceCleanup);
+      }
+      if (from < 11) {
+        await m.createTable(meetings);
+        await m.createTable(meetingOccurrences);
+        await m.createTable(meetingAttendances);
+        await m.createTable(meetingMemories);
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS meeting_start_day ON meetings(start_local_date)',
+        );
+        await customStatement(
+          'CREATE UNIQUE INDEX IF NOT EXISTS meeting_occurrence_day ON meeting_occurrences(meeting_id, local_date)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS meeting_occurrence_date ON meeting_occurrences(local_date)',
+        );
+        await customStatement(
+          'CREATE UNIQUE INDEX IF NOT EXISTS meeting_memory_occurrence ON meeting_memories(occurrence_id)',
+        );
+        if (from >= 10) {
+          await customStatement('DROP TRIGGER IF EXISTS voice_memo_cleanup');
+          await customStatement('DROP INDEX IF EXISTS voice_reflection_order');
+          await customStatement(
+            'ALTER TABLE voice_memos RENAME TO old_voice_memos',
+          );
+        }
         await m.createTable(voiceMemos);
+        if (from >= 10) {
+          await customStatement(
+            'INSERT INTO voice_memos(memo_id, reflection_id, created_at_utc, duration_ms, byte_length, state) SELECT memo_id, reflection_id, created_at_utc, duration_ms, byte_length, state FROM old_voice_memos',
+          );
+          await customStatement('DROP TABLE old_voice_memos');
+        }
         await customStatement(
           'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)',
         );
         await _voiceTrigger();
       }

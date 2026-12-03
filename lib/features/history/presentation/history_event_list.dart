@@ -5,6 +5,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
 import 'history_event_appearance.dart';
+import 'history_deletion_dialog.dart';
 
 String historyDate(BuildContext context, DateTime date) =>
     MaterialLocalizations.of(context).formatCompactDate(date);
@@ -16,8 +17,10 @@ class HistoryEventList extends StatelessWidget {
     this.active = true,
     this.scrollable = true,
     this.onReflection,
+    this.onMeeting,
     this.filter,
     this.onTypeTap,
+    this.onDelete,
   });
   final List<HistoryEvent> events;
   final bool scrollable;
@@ -25,6 +28,8 @@ class HistoryEventList extends StatelessWidget {
   final HistoryEventType? filter;
   final ValueChanged<HistoryEventType>? onTypeTap;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onMeeting;
+  final Future<void> Function(HistoryEvent)? onDelete;
   @override
   Widget build(BuildContext context) {
     if (events.isEmpty) {
@@ -65,7 +70,10 @@ class HistoryEventList extends StatelessWidget {
         );
         final toggle = onTypeTap;
         return Stack(
-          key: ValueKey((event.type, event.noteId ?? event.reflectionId)),
+          key: ValueKey((
+            event.type,
+            event.noteId ?? event.reflectionId ?? event.meetingOccurrenceId,
+          )),
           children: [
             if (events.length > 1)
               Positioned(
@@ -131,6 +139,15 @@ class HistoryEventList extends StatelessWidget {
                             ),
                           ),
                           actions: [
+                            if (event.meetingOccurrenceId != null &&
+                                onMeeting != null)
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                  onMeeting!(event.meetingOccurrenceId!);
+                                },
+                                child: const Text('Gyűlés megnyitása'),
+                              ),
                             if (event.reflectionId != null &&
                                 onReflection != null)
                               TextButton(
@@ -139,6 +156,34 @@ class HistoryEventList extends StatelessWidget {
                                   onReflection!(event.reflectionId!);
                                 },
                                 child: const Text('Szerkesztés'),
+                              ),
+                            if (onDelete != null &&
+                                (event.noteId != null ||
+                                    event.reflectionId != null ||
+                                    event.meetingOccurrenceId != null))
+                              TextButton(
+                                onPressed: () async {
+                                  final deleted = await confirmHistoryDeletion(
+                                    context,
+                                    title: '${appearance.label} törlése?',
+                                    message: event.meetingOccurrenceId != null
+                                        ? 'A részvétel visszavonódik, de a gyűlés és a szöveges és hangos emlékek megmaradnak.'
+                                        : event.reflectionId != null
+                                        ? 'A napi reflexió és a hozzá tartozó hangmemók végleg törlődnek.'
+                                        : 'Ez a pánikjegyzet végleg törlődik.',
+                                    action: 'Törlés',
+                                    onConfirm: () => onDelete!(event),
+                                  );
+                                  if (deleted && context.mounted) {
+                                    Navigator.pop(context);
+                                  }
+                                },
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.error,
+                                ),
+                                child: const Text('Törlés'),
                               ),
                             TextButton(
                               onPressed: () => Navigator.pop(context),

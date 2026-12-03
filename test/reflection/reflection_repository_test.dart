@@ -14,6 +14,24 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
   test(
+    'reflection availability follows active period rather than legacy bit',
+    () async {
+      final db = HajnalDatabase(NativeDatabase.memory());
+      final repository = ReflectionRepository(db, PracticeRepository(db));
+      final enabled = StreamIterator(repository.watchEnabled());
+      expect(await enabled.moveNext(), isTrue);
+      expect(enabled.current, isFalse);
+      final active = enabled.moveNext();
+      await RecoveryRepository(
+        db,
+      ).initialize(DateTime(2026, 1, 1), DateTime(2026, 1, 2));
+      expect(await active, isTrue);
+      expect(enabled.current, isTrue);
+      await enabled.cancel();
+      await db.close();
+    },
+  );
+  test(
     'module changes do not discard a draft and empty finish is not an event',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
@@ -39,16 +57,12 @@ void main() {
         isEmpty,
       );
       await repo.saveDraft(entry.copyWith(text: 'Piszkozat'));
-      final disabling = enabled.moveNext();
       await (db.update(db.onboardingProfiles)..where((p) => p.id.equals(1)))
           .write(const OnboardingProfilesCompanion(modules: Value(0)));
-      expect(await disabling, isTrue);
-      expect(enabled.current, isFalse);
-      final enabling = enabled.moveNext();
+      expect(await repo.watchEnabled().first, isTrue);
       await (db.update(db.onboardingProfiles)..where((p) => p.id.equals(1)))
           .write(const OnboardingProfilesCompanion(modules: Value(1)));
-      expect(await enabling, isTrue);
-      expect(enabled.current, isTrue);
+      expect(await repo.watchEnabled().first, isTrue);
       expect(
         (await repo.open(period.id, DateTime(2026, 1, 2))).text,
         'Piszkozat',

@@ -11,13 +11,17 @@ class HistoryCalendar extends StatefulWidget {
     super.key,
     required this.events,
     this.onReflection,
+    this.onMeeting,
     this.filter,
     this.onTypeTap,
+    this.onDelete,
     required this.initialDate,
     this.active = true,
   });
   final List<HistoryEvent> events;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onMeeting;
+  final Future<void> Function(HistoryEvent)? onDelete;
   final HistoryEventType? filter;
   final ValueChanged<HistoryEventType>? onTypeTap;
   final DateTime initialDate;
@@ -235,6 +239,8 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
           filter: widget.filter,
           onTypeTap: widget.onTypeTap,
           onReflection: widget.onReflection,
+          onMeeting: widget.onMeeting,
+          onDelete: widget.onDelete,
           scrollable: false,
         ),
       ],

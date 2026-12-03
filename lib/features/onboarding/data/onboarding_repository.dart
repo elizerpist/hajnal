@@ -15,9 +15,15 @@ class OnboardingRepository implements OnboardingStore {
   final SponsorRepository _sponsors;
 
   int _mask(Set<OnboardingModule> modules) =>
-      modules.fold(0, (v, m) => v | (1 << m.index));
+      modules.fold(0, (v, m) => v | (1 << m.bit));
   Set<OnboardingModule> _modules(int mask) =>
-      OnboardingModule.values.where((m) => mask & (1 << m.index) != 0).toSet();
+      OnboardingModule.values.where((m) => mask & (1 << m.bit) != 0).toSet();
+
+  @override
+  Stream<Set<OnboardingModule>> watchModules() =>
+      (_db.select(_db.onboardingProfiles)..where((p) => p.id.equals(1)))
+          .watchSingleOrNull()
+          .map((profile) => _modules(profile?.modules ?? 0));
 
   Future<RecoveryPeriod?> _active() => (_db.select(
     _db.recoveryPeriods,
@@ -103,7 +109,13 @@ class OnboardingRepository implements OnboardingStore {
       if (draft.dirty.contains('modules')) {
         final base = draft.baseline['modules'] as int;
         final target = _mask(draft.modules);
-        final changed = base ^ target;
+        final changed =
+            (base ^ target) &
+            _mask({
+              OnboardingModule.sponsor,
+              OnboardingModule.meetings,
+              OnboardingModule.steps,
+            });
         if (((modules ^ base) & changed) != 0) {
           throw StateError('Modules changed');
         }

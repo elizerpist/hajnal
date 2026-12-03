@@ -103,4 +103,25 @@ void main() {
       await store.changes.close();
     },
   );
+  test(
+    'deleting selected closed chapter selects its neighbour and resumes active following',
+    () async {
+      final store = FakeHistory();
+      final controller = HistoryController(store, DateTime.now);
+      store.changes.add([
+        period(1, active: false),
+        period(2, active: false),
+        period(3),
+      ]);
+      controller.select(1);
+      store.changes.add([period(2, active: false), period(3)]);
+      expect(controller.selectedId, 2);
+      store.changes.add([period(3)]);
+      expect(controller.selectedId, 3);
+      store.changes.add([period(3, active: false), period(4)]);
+      expect(controller.selectedId, 4);
+      controller.dispose();
+      await store.changes.close();
+    },
+  );
 }

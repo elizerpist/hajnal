@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
 import '../../../core/lifecycle/operation_tracker.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
+import '../../../core/voice/application/voice_ports.dart';
 import 'reflection_store.dart';
 
 class ReflectionController extends ChangeNotifier {
@@ -80,7 +81,9 @@ class ReflectionController extends ChangeNotifier {
   }
 
   Future<void> startVoice() async {
-    if (entry != null && !saving) await voice?.start(entry!.id);
+    if (entry != null && !saving) {
+      await voice?.startFor(VoiceOwner.reflection(entry!.id));
+    }
   }
 
   Future<void> playVoice(String id) async => voice?.play(id);
@@ -97,7 +100,10 @@ class ReflectionController extends ChangeNotifier {
       _notify();
       try {
         if (!await flush()) return false;
-        final completed = await voice!.removeMemo(id, entry!.id);
+        final completed = await voice!.removeFor(
+          id,
+          VoiceOwner.reflection(entry!.id),
+        );
         _entry = entry!.copyWith(completed: completed);
         return true;
       } catch (e) {
