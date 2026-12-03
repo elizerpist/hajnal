@@ -10,10 +10,6 @@ class HistoryController extends ChangeNotifier {
   final DateTime Function() now;
   late final StreamSubscription<List<HistoryPeriod>> _subscription;
   List<HistoryPeriod> _periods = const [];
-  Map<int, List<HistoryEvent>> _events = const {};
-  Map<int, List<HistoryEvent>> _filtered = const {};
-  HistoryEventType? _filter;
-  HistoryEventType? get filter => _filter;
   int? _selectedId;
   bool _followActive = true;
   bool _loading = true;
@@ -37,8 +33,6 @@ class HistoryController extends ChangeNotifier {
       if (period.active) active = period;
     }
     _periods = List.unmodifiable(value);
-    _events = {for (final period in value) period.id: _makeEvents(period)};
-    _updateFiltered();
     if (_followActive || !selectedStillExists) {
       _selectedId = active?.id ?? (value.isEmpty ? null : value.last.id);
     }
@@ -64,32 +58,7 @@ class HistoryController extends ChangeNotifier {
   int days(HistoryPeriod period) =>
       cleanDays(period.start, period.closedAt?.toLocal() ?? now());
 
-  List<HistoryEvent> events(HistoryPeriod period) =>
-      _events[period.id] ?? const [];
-
-  List<HistoryEvent> visibleEvents(HistoryPeriod period) =>
-      _filter == null ? events(period) : (_filtered[period.id] ?? const []);
-
-  void toggleFilter(HistoryEventType type) {
-    if (!HistoryEventType.filterable.contains(type)) return;
-    _filter = _filter == type ? null : type;
-    _updateFiltered();
-    notifyListeners();
-  }
-
-  void _updateFiltered() {
-    final filter = _filter;
-    _filtered = filter == null
-        ? const {}
-        : _events.map(
-            (id, events) => MapEntry(
-              id,
-              List.unmodifiable(events.where((event) => event.type == filter)),
-            ),
-          );
-  }
-
-  List<HistoryEvent> _makeEvents(HistoryPeriod period) {
+  List<HistoryEvent> events(HistoryPeriod period) {
     final result = <HistoryEvent>[
       HistoryEvent(
         HistoryEventType.start,
@@ -121,16 +90,8 @@ class HistoryController extends ChangeNotifier {
           'Az időszak lezárult.',
         ),
     ];
-    result.sort((a, b) {
-      final dateOrder = a.date.compareTo(b.date);
-      if (dateOrder != 0) return dateOrder;
-      final typeOrder = a.type.index.compareTo(b.type.index);
-      if (typeOrder != 0) return typeOrder;
-      return (a.noteId ?? a.reflectionId ?? 0).compareTo(
-        b.noteId ?? b.reflectionId ?? 0,
-      );
-    });
-    return List.unmodifiable(result);
+    result.sort((a, b) => a.date.compareTo(b.date));
+    return result;
   }
 
   @override

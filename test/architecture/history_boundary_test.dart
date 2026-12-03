@@ -31,24 +31,4 @@ void main() {
       }
     }
   });
-
-  test('timeline has one bounded list and one filter owner', () {
-    final page = File(
-      'lib/features/history/presentation/history_page.dart',
-    ).readAsStringSync();
-    final rows = File(
-      'lib/features/history/presentation/history_event_list.dart',
-    ).readAsStringSync();
-    final controller = File(
-      'lib/features/history/application/history_controller.dart',
-    ).readAsStringSync();
-    final repository = File(
-      'lib/features/history/data/history_repository.dart',
-    ).readAsStringSync();
-    expect(rows, contains('ListView.separated('));
-    expect(page, contains('onTypeTap: widget.controller.toggleFilter'));
-    expect(controller, contains('void toggleFilter('));
-    expect(repository, contains('UNION ALL'));
-    expect(repository, isNot(contains('leftOuterJoin(')));
-  });
 }

@@ -20,12 +20,7 @@ class MutationCalls extends RecursiveAstVisitor<void> {
   final dbTables = <String>[];
   @override
   void visitMethodInvocation(MethodInvocation node) {
-    if (const {
-      'into',
-      'insertAll',
-      'update',
-      'delete',
-    }.contains(node.methodName.name)) {
+    if (const {'into', 'update', 'delete'}.contains(node.methodName.name)) {
       for (final argument in node.argumentList.arguments) {
         final expression = argument.toSource();
         for (final table in const [
@@ -171,14 +166,12 @@ bool allowed(String source, String target) {
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
-      source != 'lib/core/database/history_scroll_fixture.dart' &&
       source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
   }
   if (target == 'dart:io' &&
       !const {
         'lib/app/app_services.dart',
-        'lib/core/database/history_scroll_fixture.dart',
         // Sole private-data deletion adapter, retained while full reset exists.
         'lib/core/reset/data/reset_data.dart',
         'lib/core/artwork/artwork_source.dart',
@@ -250,7 +243,6 @@ bool allowed(String source, String target) {
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
-      source != 'lib/core/database/history_scroll_fixture.dart' &&
       source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
   }
@@ -472,7 +464,6 @@ void main() {
       'lib/core/theme/data/style_repository.dart',
     };
     const fileOwner = 'lib/core/artwork/artwork_service.dart';
-    const testFixture = 'lib/core/database/history_scroll_fixture.dart';
     const fileMutations = {
       'writeAsBytes',
       'writeAsString',
@@ -516,24 +507,11 @@ void main() {
         'voiceCleanup': 'lib/core/voice/data/voice_repository.dart',
       };
       for (final table in visitor.dbTables) {
-        if (file.path == testFixture) {
-          expect(
-            table,
-            isIn(['recoveryPeriods', 'survivalNotes', 'dailyReflections']),
-          );
-        } else {
-          expect(
-            file.path,
-            tableOwners[table],
-            reason: 'write owner of $table',
-          );
-        }
+        expect(file.path, tableOwners[table], reason: 'write owner of $table');
       }
       if (!dbWriters.contains(file.path)) {
         expect(visitor.dbUpdates, isEmpty, reason: file.path);
-        if (file.path != testFixture) {
-          expect(visitor.calls, isNot(contains('into')), reason: file.path);
-        }
+        expect(visitor.calls, isNot(contains('into')), reason: file.path);
         for (final method in ['customInsert', 'customUpdate', 'customDelete']) {
           expect(visitor.calls, isNot(contains(method)), reason: file.path);
         }
@@ -555,13 +533,8 @@ void main() {
       if (file.path != fileOwner &&
           file.path != 'lib/core/reset/data/reset_data.dart' &&
           file.path != 'lib/core/voice/data/voice_platform.dart') {
-        final permitted = file.path == testFixture
-            ? const {'writeAsString'}
-            : const <String>{};
         expect(
-          visitor.calls.where(
-            (call) => fileMutations.contains(call) && !permitted.contains(call),
-          ),
+          visitor.calls.where(fileMutations.contains),
           isEmpty,
           reason: file.path,
         );

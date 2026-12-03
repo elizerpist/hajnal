@@ -16,7 +16,6 @@ import 'package:path_provider/path_provider.dart';
 import '../core/artwork/artwork_service.dart';
 import '../core/artwork/drift_artwork_store.dart';
 import '../core/database/hajnal_database.dart';
-import '../core/database/history_scroll_fixture.dart';
 import '../core/theme/application/style_controller.dart';
 import '../core/theme/data/style_repository.dart';
 import '../features/recovery/data/drift_recovery_store.dart';
@@ -98,9 +97,6 @@ class AppServices {
     LockController? appLock;
     StyleOwner? styleOwner;
     try {
-      if (historyScrollFixtureEnabled) {
-        await HistoryScrollFixture.install(database, directory);
-      }
       await artwork.cleanup();
       final recovery = RecoveryRepository(database);
       final recoveryStore = DriftRecoveryStore(recovery);
@@ -143,10 +139,7 @@ class AppServices {
           () => controller.activePeriod?.id,
           DateTime.now,
         ),
-        HistoryRepository(
-          database,
-          includeScrollFixture: historyScrollFixtureEnabled,
-        ),
+        HistoryRepository(database),
         PracticeController(practiceRepository),
         reflection,
         voice,

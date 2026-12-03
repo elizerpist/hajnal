@@ -8,7 +8,6 @@ import '../application/history_controller.dart';
 import '../application/history_store.dart';
 import 'history_calendar.dart';
 import 'history_event_list.dart';
-import 'history_event_appearance.dart';
 import 'history_switch.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -154,9 +153,7 @@ class _HistoryChapterState extends State<_HistoryChapter> {
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
     final p = widget.period;
-    final c = widget.controller;
-    final events = c.visibleEvents(p);
-    final filter = c.filter;
+    final events = widget.controller.events(p);
     final infoTop = HistoryVisual.infoTopFor(context);
     return Stack(
       children: [
@@ -231,9 +228,7 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          p.isScrollFixture
-                                              ? 'LEZÁRT TESZTIDŐSZAK'
-                                              : p.active
+                                          p.active
                                               ? 'JELENLEGI IDŐSZAK'
                                               : 'LEZÁRT IDŐSZAK',
                                           style: HistoryVisual.heading(style),
@@ -303,24 +298,10 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                     'Idővonalam számokban',
                                     style: style.text(TextRole.helper),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      for (final type
-                                          in HistoryEventType.filterable)
-                                        Expanded(
-                                          child: _HistoryMetric(
-                                            type: type,
-                                            count: type == HistoryEventType.note
-                                                ? p.notes.length
-                                                : p.reflections.length,
-                                            selected: type == filter,
-                                            onTap: () => c.toggleFilter(type),
-                                          ),
-                                        ),
-                                    ],
+                                  Text(
+                                    '${p.notes.length} pánikjegyzet',
+                                    key: const Key('history-note-count'),
+                                    style: style.text(TextRole.cardTitle),
                                   ),
                                 ],
                               ),
@@ -343,22 +324,13 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                           style: style.text(TextRole.cardTitle),
                         ),
                         Text(
-                          filter == null
-                              ? '${events.length} esemény'
-                              : '${events.length} esemény · ${HistoryEventAppearance.of(filter, style).label}',
+                          '${events.length} esemény',
                           style: style.text(TextRole.helper),
                         ),
                       ],
                     ),
                   ),
-                  if (filter != null)
-                    IconButton(
-                      icon: const Icon(Icons.filter_alt_off_outlined),
-                      tooltip: 'Szűrés törlése',
-                      onPressed: () => c.toggleFilter(filter),
-                    )
-                  else
-                    Icon(Icons.bar_chart, color: style.color('secondary')),
+                  Icon(Icons.bar_chart, color: style.color('secondary')),
                 ],
               ),
               const SizedBox(height: 12),
@@ -367,64 +339,20 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                     ? HistoryCalendar(
                         key: ValueKey('calendar-${p.id}'),
                         events: events,
-                        filter: filter,
-                        onTypeTap: c.toggleFilter,
-                        onReflection: p.isScrollFixture
-                            ? null
-                            : widget.onReflection,
+                        onReflection: widget.onReflection,
                         initialDate: p.active
                             ? widget.controller.now()
                             : p.start,
+                        active: p.active,
                       )
                     : HistoryEventList(
                         events: events,
-                        key: ValueKey((p.id, filter)),
-                        filter: filter,
-                        onTypeTap: widget.controller.toggleFilter,
-                        onReflection: p.isScrollFixture
-                            ? null
-                            : widget.onReflection,
+                        active: p.active,
+                        onReflection: widget.onReflection,
                       ),
               ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _HistoryMetric extends StatelessWidget {
-  const _HistoryMetric({
-    required this.type,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final HistoryEventType type;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = HajnalStyle.of(context);
-    final appearance = HistoryEventAppearance.of(type, style);
-    return Column(
-      key: ValueKey(('history-metric', type)),
-      children: [
-        HistoryEventIcon(
-          appearance: appearance,
-          circular: false,
-          selected: selected,
-          onTap: onTap,
-        ),
-        Text('$count', style: style.text(TextRole.cardTitle)),
-        Text(
-          appearance.label,
-          textAlign: TextAlign.center,
-          style: style.text(TextRole.helper),
         ),
       ],
     );
