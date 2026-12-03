@@ -11,13 +11,15 @@ class HistoryCalendar extends StatefulWidget {
     super.key,
     required this.events,
     this.onReflection,
+    this.filter,
+    this.onTypeTap,
     required this.initialDate,
-    required this.active,
   });
   final List<HistoryEvent> events;
   final ValueChanged<int>? onReflection;
+  final HistoryEventType? filter;
+  final ValueChanged<HistoryEventType>? onTypeTap;
   final DateTime initialDate;
-  final bool active;
   @override
   State<HistoryCalendar> createState() => _HistoryCalendarState();
 }
@@ -43,12 +45,10 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
         .toList();
     final weekday = local.narrowWeekdays;
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    final eventDays =
-        widget.events
-            .map((event) => DateUtils.dateOnly(event.date))
-            .toSet()
-            .toList()
-          ..sort();
+    final eventDates = widget.events
+        .map((event) => DateUtils.dateOnly(event.date))
+        .toSet();
+    final eventDays = rail ? (eventDates.toList()..sort()) : const <DateTime>[];
     return ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: [
@@ -145,9 +145,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                     );
                     final inMonth = date.month == month.month;
                     final isSelected = DateUtils.isSameDay(date, selected);
-                    final hasEvent = widget.events.any(
-                      (e) => DateUtils.isSameDay(e.date, date),
-                    );
+                    final hasEvent = eventDates.contains(date);
                     return Semantics(
                       selected: isSelected,
                       button: true,
@@ -214,8 +212,9 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
         const SizedBox(height: 8),
         HistoryEventList(
           events: selectedEvents,
+          filter: widget.filter,
+          onTypeTap: widget.onTypeTap,
           onReflection: widget.onReflection,
-          active: widget.active,
           scrollable: false,
         ),
       ],

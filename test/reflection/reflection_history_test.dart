@@ -23,7 +23,6 @@ void main() {
         home: Scaffold(
           body: HistoryEventList(
             events: [event],
-            active: false,
             onReflection: (id) => opened = id,
           ),
         ),
@@ -41,7 +40,6 @@ void main() {
           body: HistoryCalendar(
             events: [event],
             initialDate: date,
-            active: false,
             onReflection: (id) => opened = id,
           ),
         ),

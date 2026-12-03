@@ -15,6 +15,8 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/history/application/history_controller.dart';
 import 'package:hajnal/features/history/application/history_store.dart';
 import 'package:hajnal/features/history/presentation/history_page.dart';
+import 'package:hajnal/features/history/presentation/history_event_appearance.dart';
+import 'package:hajnal/features/history/presentation/history_event_list.dart';
 import 'package:hajnal/features/history/presentation/history_calendar.dart';
 import 'package:hajnal/features/history/data/history_repository.dart';
 import 'package:hajnal/features/panic/data/panic_repository.dart';
@@ -59,6 +61,110 @@ HistoryPeriod chapter(
 );
 
 void main() {
+  testWidgets(
+    'large chapter builds a viewport of rows and both icons use the same filter',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final history = HistoryFixture();
+      final controller = HistoryController(history, () => DateTime(2026, 8, 1));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('hu'),
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('hu')],
+          theme: hajnalTheme(),
+          home: HistoryPage(controller: controller),
+        ),
+      );
+      history.stream.add([
+        HistoryPeriod(
+          id: 1,
+          start: DateTime(2025),
+          createdAt: DateTime.utc(2025),
+          closedAt: DateTime.utc(2026),
+          notes: [
+            for (var index = 1; index <= 100; index++)
+              HistoryNote(
+                index,
+                'Pánik $index',
+                DateTime(2025, 1, index, 12).toUtc(),
+              ),
+          ],
+          reflections: [
+            for (var index = 1; index <= 100; index++)
+              HistoryReflection(
+                index,
+                DateTime(2025, 1, index),
+                'Reflexió $index',
+              ),
+          ],
+        ),
+      ]);
+      await tester.pumpAndSettle();
+      expect(find.text('202 esemény'), findsOneWidget);
+      final list = find.byType(HistoryEventList);
+      final rows = find.descendant(
+        of: list,
+        matching: find.byType(HistoryEventIcon),
+        skipOffstage: false,
+      );
+      expect(rows.evaluate().length, inInclusiveRange(2, 30));
+      expect(find.text('Reflexió 100'), findsNothing);
+      final rendered = tester.widgetList<HistoryEventIcon>(rows);
+      final panic = rendered.firstWhere(
+        (row) => row.appearance.label == 'Pánikjegyzet',
+      );
+      final reflection = rendered.firstWhere(
+        (row) => row.appearance.label == 'Napi reflexió',
+      );
+      expect(panic.appearance.icon, isNot(reflection.appearance.icon));
+      expect(panic.appearance.fill, isNot(reflection.appearance.fill));
+      await tester.tap(
+        find
+            .descendant(
+              of: list,
+              matching: find.byTooltip('Pánikjegyzet szűrése'),
+            )
+            .hitTestable()
+            .first,
+      );
+      await tester.pumpAndSettle();
+      expect(controller.filter, HistoryEventType.note);
+      expect(find.text('100 esemény · Pánikjegyzet'), findsOneWidget);
+      expect(find.text('Napi reflexió'), findsNothing);
+      await tester.drag(list, const Offset(0, -450));
+      await tester.pumpAndSettle();
+      expect(rows.evaluate().length, inInclusiveRange(2, 30));
+      await tester.tap(find.text('Számokban'));
+      await tester.pumpAndSettle();
+      final metric = find.byKey(
+        const ValueKey(('history-metric', HistoryEventType.reflection)),
+      );
+      expect(
+        find.descendant(of: metric, matching: find.text('100')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(
+          of: metric,
+          matching: find.byTooltip('Napi reflexió szűrése'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.filter, HistoryEventType.reflection);
+      expect(find.text('100 esemény · Napi reflexió'), findsOneWidget);
+      await tester.tap(find.byTooltip('Szűrés törlése'));
+      await tester.pumpAndSettle();
+      expect(find.text('202 esemény'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      controller.dispose();
+      await history.stream.close();
+    },
+  );
+
   testWidgets('history remains usable on a small screen with enlarged text', (
     tester,
   ) async {
@@ -180,7 +286,15 @@ void main() {
       expect(find.text('Frissen mentett'), findsOneWidget);
       await tester.tap(find.text('Számokban'));
       await tester.pumpAndSettle();
-      expect(find.text('1 pánikjegyzet'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey(('history-metric', HistoryEventType.note)),
+          ),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.byTooltip('Naptár'));
       await tester.pumpAndSettle();
       expect(
@@ -299,7 +413,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Számokban'));
       await tester.pumpAndSettle();
-      expect(find.text('1 pánikjegyzet'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey(('history-metric', HistoryEventType.note)),
+          ),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
       await shot('history-expanded');
       await tester.tap(find.text('Számokban'));
       await tester.pumpAndSettle();

@@ -59,7 +59,7 @@ jobs:
           umask 077
           printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
           export HAJNAL_KEYSTORE_PATH="$RUNNER_TEMP/hajnal.jks"
-          flutter build apk --profile --target lib/main.dart --build-number "$GITHUB_RUN_NUMBER" --dart-define=HAJNAL_VOICE_DIAGNOSTICS=true --dart-define="HAJNAL_BUILD_SHA=$GITHUB_SHA"
+          flutter build apk --profile --target lib/main.dart --build-number "$GITHUB_RUN_NUMBER" --dart-define=HAJNAL_VOICE_DIAGNOSTICS=true --dart-define=HAJNAL_HISTORY_SCROLL_FIXTURE=true --dart-define="HAJNAL_BUILD_SHA=$GITHUB_SHA"
           date -u '+%Y-%m-%dT%H:%M:%SZ' > "$RUNNER_TEMP/hajnal-build-time"
           tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$tools_dir/apksigner" verify --verbose --print-certs build/app/outputs/flutter-apk/app-profile.apk > "$RUNNER_TEMP/hajnal-signature.txt"
