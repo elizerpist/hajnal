@@ -72,7 +72,10 @@ class HistoryEventList extends StatelessWidget {
         return Stack(
           key: ValueKey((
             event.type,
-            event.noteId ?? event.reflectionId ?? event.meetingOccurrenceId,
+            event.noteId ??
+                event.reflectionId ??
+                event.meetingOccurrenceId ??
+                event.sponsorTopicId,
           )),
           children: [
             if (events.length > 1)
@@ -129,7 +132,11 @@ class HistoryEventList extends StatelessWidget {
                                 if (event.note.isNotEmpty ||
                                     event.noteDocument != null) ...[
                                   const SizedBox(height: 12),
-                                  const Text('Gyakorlathoz fűzött jegyzet'),
+                                  Text(
+                                    event.type == HistoryEventType.sponsor
+                                        ? 'Útravaló'
+                                        : 'Gyakorlathoz fűzött jegyzet',
+                                  ),
                                   HajnalEditorReader(
                                     document: event.noteDocument,
                                     text: event.note,
@@ -160,7 +167,8 @@ class HistoryEventList extends StatelessWidget {
                             if (onDelete != null &&
                                 (event.noteId != null ||
                                     event.reflectionId != null ||
-                                    event.meetingOccurrenceId != null))
+                                    event.meetingOccurrenceId != null ||
+                                    event.sponsorTopicId != null))
                               TextButton(
                                 onPressed: () async {
                                   final deleted = await confirmHistoryDeletion(
@@ -170,6 +178,8 @@ class HistoryEventList extends StatelessWidget {
                                         ? 'A részvétel visszavonódik, de a gyűlés és a szöveges és hangos emlékek megmaradnak.'
                                         : event.reflectionId != null
                                         ? 'A napi reflexió és a hozzá tartozó hangmemók végleg törlődnek.'
+                                        : event.sponsorTopicId != null
+                                        ? 'A téma és az útravaló végleg törlődik.'
                                         : 'Ez a pánikjegyzet végleg törlődik.',
                                     action: 'Törlés',
                                     onConfirm: () => onDelete!(event),

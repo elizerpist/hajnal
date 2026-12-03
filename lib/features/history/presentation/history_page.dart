@@ -125,7 +125,7 @@ class _HistoryPageState extends State<HistoryPage> {
                       ],
                     ),
                   ),
-                  HistorySwitch(
+                  HajnalViewSwitch(
                     firstLabel: 'Idővonal',
                     secondLabel: 'Naptár',
                     firstIcon: Icons.menu,
@@ -337,6 +337,8 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                                   p.reflections.length,
                                                 HistoryEventType.meeting =>
                                                   p.meetings.length,
+                                                HistoryEventType.sponsor =>
+                                                  p.sponsorTopics.length,
                                                 _ => 0,
                                               },
                                               selected: type == filter,
@@ -355,7 +357,7 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                             context,
                                             title: 'Időszak törlése?',
                                             message:
-                                                '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
+                                                '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
                                             action: 'Időszak törlése',
                                             onConfirm: () => widget.controller
                                                 .deletePeriod(p.id),
@@ -474,7 +476,7 @@ class _HistoryMetric extends StatelessWidget {
           ),
           Text('$count', style: style.text(TextRole.cardTitle)),
           Text(
-            appearance.label,
+            type == HistoryEventType.sponsor ? 'Szponzor' : appearance.label,
             textAlign: TextAlign.center,
             style: HistoryVisual.caption(style),
           ),

@@ -53,3 +53,8 @@ const reflectionArtworks = [
 
 const meetingsArtwork = 'assets/artwork/meetings/meetings_hero_soft.png';
 const meetingMemoryArtwork = 'assets/artwork/meetings/timelinehero.png';
+
+const sponsorArtwork = 'assets/artwork/sponsor/sponsor_hero_soft.png';
+const sponsorAvatar = 'assets/artwork/sponsor/hero_s.png';
+const sponsorWorkArtwork =
+    'assets/artwork/sponsor/sponsor_shared_work_card.png';

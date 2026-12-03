@@ -1,6 +1,11 @@
 package hu.elizerpist.hajnal
 
 import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.ContactsContract
 import android.os.Bundle
 import android.os.Build
 import android.media.MediaExtractor
@@ -26,6 +31,10 @@ import java.io.FileOutputStream
 class MainActivity : FlutterFragmentActivity() {
     private var pending: MethodChannel.Result? = null
     private var picker: DatePickerDialog? = null
+    private var pendingTime: MethodChannel.Result? = null
+    private var timePicker: TimePickerDialog? = null
+    private var pendingContact: MethodChannel.Result? = null
+    private val contactRequestCode = 49278
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -123,6 +132,46 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/contact_picker")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "pick") { result.notImplemented(); return@setMethodCallHandler }
+                if (pendingContact != null) { result.error("busy", "Contact picker is already open", null); return@setMethodCallHandler }
+                val intent = Intent(Intent.ACTION_PICK).setType(ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE)
+                pendingContact = result
+                try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(intent, contactRequestCode)
+                } catch (_: ActivityNotFoundException) {
+                    pendingContact = null
+                    result.error("unavailable", "Contact picker is unavailable", null)
+                } catch (_: SecurityException) {
+                    pendingContact = null
+                    result.error("unavailable", "Contact picker is unavailable", null)
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/time_picker")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "pick") { result.notImplemented(); return@setMethodCallHandler }
+                if (pendingTime != null) { result.error("busy", "Időválasztás folyamatban", null); return@setMethodCallHandler }
+                val hour = call.argument<Int>("hour")
+                val minute = call.argument<Int>("minute")
+                if (hour == null || minute == null || hour !in 0..23 || minute !in 0..59) {
+                    result.error("arguments", "Érvénytelen időpont", null); return@setMethodCallHandler
+                }
+                try {
+                    pendingTime = result
+                    timePicker = TimePickerDialog(this, { _, h, m ->
+                        finishTimePicker(mapOf("hour" to h, "minute" to m))
+                    }, hour, minute, android.text.format.DateFormat.is24HourFormat(this)).also { dialog ->
+                        dialog.setOnCancelListener { finishTimePicker(null) }
+                        dialog.show()
+                    }
+                } catch (_: Exception) {
+                    pendingTime = null
+                    timePicker = null
+                    result.error("unavailable", "Az időválasztó nem érhető el", null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/date_picker")
             .setMethodCallHandler { call, result ->
                 if (call.method != "pick") { result.notImplemented(); return@setMethodCallHandler }
@@ -150,9 +199,38 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != contactRequestCode) return
+        val result = pendingContact ?: return
+        pendingContact = null
+        if (resultCode != Activity.RESULT_OK || data?.data == null) { result.success(null); return }
+        try {
+            val columns = arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER)
+            val contact = contentResolver.query(data.data!!, columns, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) null else mapOf(
+                    "name" to (cursor.getString(0) ?: ""),
+                    "phone" to (cursor.getString(1) ?: "")
+                )
+            }
+            if (contact == null || contact["phone"].isNullOrBlank()) result.error("invalid_contact", "Selected phone is unavailable", null)
+            else result.success(contact)
+        } catch (_: Exception) {
+            result.error("unavailable", "Selected contact is unavailable", null)
+        }
+    }
+
     override fun onPause() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onPause()
+    }
+
+    private fun finishTimePicker(value: Map<String, Int>?) {
+        val result = pendingTime ?: return
+        pendingTime = null
+        timePicker = null
+        result.success(value)
     }
 
     private fun finishPicker(value: Map<String, Int>?) {
@@ -170,6 +248,10 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onDestroy() {
         picker?.dismiss()
         finishPicker(null)
+        timePicker?.dismiss()
+        finishTimePicker(null)
+        pendingContact?.success(null)
+        pendingContact = null
         super.onDestroy()
     }
 }

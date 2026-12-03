@@ -4,6 +4,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/panic_visual.dart';
 import '../application/panic_controller.dart';
+import '../../sponsor/application/contact_actions.dart';
 
 Future<void> showPanicHelp(BuildContext context, PanicController controller) =>
     showDialog<void>(
@@ -15,6 +16,42 @@ Future<void> showPanicHelp(BuildContext context, PanicController controller) =>
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Bezárás'),
+          ),
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              if (!controller.sponsorEnabled) return const SizedBox.shrink();
+              Future<void> contact(bool sms) async {
+                final result = await controller.contactSponsor(sms: sms);
+                if (!context.mounted || result == ContactActionResult.opened) {
+                  return;
+                }
+                final message = result == ContactActionResult.missingNumber
+                    ? 'A szponzor telefonszáma nincs megadva.'
+                    : sms
+                    ? 'Az üzenetküldő nem nyitható meg.'
+                    : 'A tárcsázó nem nyitható meg.';
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(message)));
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  TextButton.icon(
+                    onPressed: () => contact(false),
+                    icon: const Icon(Icons.phone_outlined),
+                    label: const Text('Szponzor hívása'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => contact(true),
+                    icon: const Icon(Icons.message_outlined),
+                    label: const Text('Üzenet a szponzornak'),
+                  ),
+                ],
+              );
+            },
           ),
           FilledButton.icon(
             key: const Key('emergency-112'),

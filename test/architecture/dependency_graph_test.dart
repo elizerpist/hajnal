@@ -113,6 +113,10 @@ bool allowed(String source, String target) {
   final meetingLauncher =
       source == 'lib/core/platform/external_link.dart' &&
       target.startsWith('package:url_launcher/');
+  // Sponsor dialing and SMS share this single platform adapter.
+  final sponsorLauncher =
+      source == 'lib/core/platform/contact_actions.dart' &&
+      target.startsWith('package:url_launcher/');
   // Flutter SVG exposes its backdrop rendering strategy through this one API.
   final dateSymbolsBootstrap =
       source == 'lib/main.dart' &&
@@ -122,6 +126,10 @@ bool allowed(String source, String target) {
         'lib/features/meetings/presentation/meeting_detail.dart',
         'lib/features/meetings/presentation/meeting_form.dart',
         'lib/features/meetings/presentation/meetings_page.dart',
+        'lib/core/theme/presentation/hajnal_month_calendar.dart',
+        'lib/features/sponsor/presentation/sponsor_appointments.dart',
+        'lib/features/sponsor/presentation/sponsor_shared.dart',
+        'lib/features/sponsor/presentation/sponsor_details.dart',
       }.contains(source) &&
       target == 'package:intl/intl.dart';
   final welcomeRaster =
@@ -171,7 +179,8 @@ bool allowed(String source, String target) {
         !meetingDateFormat &&
         !dateSymbolsBootstrap &&
         !emergencyLauncher &&
-        !meetingLauncher) {
+        !meetingLauncher &&
+        !sponsorLauncher) {
       return false;
     }
     if ((presentation || application) &&

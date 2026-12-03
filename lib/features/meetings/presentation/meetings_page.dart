@@ -5,6 +5,7 @@ import '../../../core/artwork/artwork_catalog.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/meeting_visual.dart';
+import '../../../core/theme/presentation/hajnal_month_calendar.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import '../application/meeting_store.dart';
 import '../application/meetings_controller.dart';
@@ -361,144 +362,30 @@ class _Calendar extends StatelessWidget {
   const _Calendar({required this.c});
   final MeetingsController c;
   @override
-  Widget build(BuildContext context) {
-    final style = HajnalStyle.of(context);
-    final first = DateTime(c.month.year, c.month.month, 1);
-    final start = first.subtract(Duration(days: first.weekday - 1));
-    return Container(
-      decoration: style.card(CardRole.large),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                tooltip: 'Előző hónap',
-                onPressed: () => c.moveMonth(-1),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              Text(
-                DateFormat('y. MMMM', 'hu').format(c.month),
-                style: style.text(TextRole.cardTitle),
-              ),
-              IconButton(
-                tooltip: 'Következő hónap',
-                onPressed: () => c.moveMonth(1),
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
+  Widget build(BuildContext context) => HajnalMonthCalendar(
+    month: c.month,
+    selected: c.selected,
+    onMoveMonth: c.moveMonth,
+    onSelect: c.select,
+    markerLabel: 'gyűlés',
+    markers: (date) => c.occurrences
+        .where((e) => DateUtilsDay.same(e.day, date))
+        .map(
+          (e) => MeetingVisual.tone(
+            isOnline: e.meeting.online,
+            isClosed: e.meeting.closed,
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                for (final day in const [
-                  'H',
-                  'K',
-                  'Sze',
-                  'Cs',
-                  'P',
-                  'Szo',
-                  'V',
-                ])
-                  Text(day, style: MeetingVisual.small(style)),
-              ],
-            ),
-          ),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: 42,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisExtent: 50,
-              mainAxisSpacing: 5,
-              crossAxisSpacing: 5,
-            ),
-            itemBuilder: (context, index) {
-              final date = start.add(Duration(days: index));
-              final tones = c.occurrences
-                  .where((e) => DateUtilsDay.same(e.day, date))
-                  .map(
-                    (e) => MeetingVisual.tone(
-                      isOnline: e.meeting.online,
-                      isClosed: e.meeting.closed,
-                    ),
-                  )
-                  .toSet()
-                  .take(3)
-                  .toList();
-              final marked = tones.isNotEmpty;
-              final selected = DateUtilsDay.same(c.selected, date);
-              return Semantics(
-                label:
-                    '${DateFormat('y. MMMM d.', 'hu').format(date)}${marked ? ', gyűlés' : ''}',
-                selected: selected,
-                button: true,
-                child: InkWell(
-                  onTap: () => c.select(date),
-                  child: Container(
-                    decoration: style
-                        .card(CardRole.small, selected: selected)
-                        .copyWith(
-                          color: selected
-                              ? style.color('accent')
-                              : style.color('surface'),
-                          boxShadow: const [],
-                        ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${date.day}',
-                          style: MeetingVisual.calendarDay(style).copyWith(
-                            color: selected
-                                ? style.color('onAccent')
-                                : date.month == c.month.month
-                                ? null
-                                : style.color('secondary'),
-                          ),
-                        ),
-                        if (marked)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              for (final tone in tones)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 1,
-                                  ),
-                                  child: Icon(
-                                    Icons.circle,
-                                    size: 5,
-                                    color: tone,
-                                  ),
-                                ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            children: [
-              _Legend('Nyitott', MeetingVisual.open),
-              _Legend('Zárt', MeetingVisual.closed),
-              _Legend('Online', MeetingVisual.online),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+    footer: Wrap(
+      alignment: WrapAlignment.center,
+      spacing: 12,
+      children: [
+        _Legend('Nyitott', MeetingVisual.open),
+        _Legend('Zárt', MeetingVisual.closed),
+        _Legend('Online', MeetingVisual.online),
+      ],
+    ),
+  );
 }
 
 class _MeetingCard extends StatelessWidget {

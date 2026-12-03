@@ -45,6 +45,12 @@ class HistoryEventAppearance {
       HistoryVisual.reflectionNode,
       HistoryVisual.reflectionIcon,
     ),
+    HistoryEventType.sponsor => const HistoryEventAppearance(
+      'Szponzorral megbeszélve',
+      Icons.forum_outlined,
+      HistoryVisual.sponsorNode,
+      HistoryVisual.sponsorIcon,
+    ),
   };
 }
 

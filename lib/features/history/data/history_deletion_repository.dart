@@ -7,9 +7,11 @@ class HistoryDeletionRepository implements HistoryDeletionStore {
   HistoryDeletionRepository(
     this._db, {
     required this.resolveDueMemoriesForPeriod,
+    required this.deleteDiscussedForPeriod,
   });
   final HajnalDatabase _db;
   final Future<void> Function(int) resolveDueMemoriesForPeriod;
+  final Future<void> Function(int) deleteDiscussedForPeriod;
 
   @override
   Future<void> deleteEvent(HistoryEvent event) => _db.transaction(() async {
@@ -34,6 +36,7 @@ class HistoryDeletionRepository implements HistoryDeletionStore {
             .getSingleOrNull();
     if (period == null) throw StateError('A lezárt időszak már nem található.');
     await resolveDueMemoriesForPeriod(periodId);
+    await deleteDiscussedForPeriod(periodId);
     await (_db.delete(
       _db.meetingAttendances,
     )..where((a) => a.periodId.equals(periodId))).go();

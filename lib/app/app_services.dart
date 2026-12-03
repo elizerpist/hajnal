@@ -1,3 +1,10 @@
+import '../features/sponsor/application/time_picker.dart';
+import '../core/platform/time_picker.dart';
+import '../features/sponsor/application/contact_picker.dart';
+import '../core/platform/contact_picker.dart';
+import '../features/sponsor/application/sponsor_store.dart';
+import '../features/sponsor/application/contact_actions.dart';
+import '../core/platform/contact_actions.dart';
 import '../core/platform/external_link.dart';
 import '../features/meetings/application/meeting_store.dart';
 import '../features/meetings/data/meeting_repository.dart';
@@ -59,6 +66,8 @@ class AppServices {
     this.voice,
     this.meetings,
     this.historyDeletion,
+    this.sponsor,
+    this.contactActions,
   );
   final HajnalDatabase database;
   final BootstrapController controller;
@@ -73,6 +82,10 @@ class AppServices {
   final VoiceCoordinator voice;
   final MeetingStore meetings;
   final HistoryDeletion historyDeletion;
+  final SponsorStore sponsor;
+  final ContactActions contactActions;
+  ContactPicker createContactPicker() => PlatformContactPicker();
+  TimePicker createTimePicker() => PlatformTimePicker();
   Future<void> openExternal(String value) => openExternalLink(value);
 
   static ResetCoordinator<AppServices> resetCoordinator({
@@ -141,21 +154,26 @@ class AppServices {
         diagnostics: diagnostics,
       );
       final meetings = MeetingRepository(database);
+      final sponsors = SponsorRepository(database);
+      final onboarding = OnboardingRepository(database, recovery, sponsors);
+      const contactActions = PlatformContactActions();
       final deletion = HistoryDeletionCoordinator(
         HistoryDeletionRepository(
           database,
           resolveDueMemoriesForPeriod: meetings.resolveDueMemoriesForPeriod,
+          deleteDiscussedForPeriod: sponsors.deleteDiscussedForPeriod,
         ),
         stopAudio: voice.suspendForDeletion,
         cleanupAudio: voice.resumeAfterDeletion,
         revokeAttendance: (id) => meetings.setAttendance(id, false),
+        deleteSponsorTopic: sponsors.deleteTopic,
       );
       return AppServices._(
         database,
         controller,
         artwork,
         lock,
-        OnboardingRepository(database, recovery, SponsorRepository(database)),
+        onboarding,
         style,
         PanicController(
           PanicRepository(database),
@@ -163,6 +181,9 @@ class AppServices {
           const PlatformEmergencyDialer(),
           () => controller.activePeriod?.id,
           DateTime.now,
+          sponsorModules: onboarding.watchModules(),
+          sponsorContacts: sponsors.watchContact(),
+          contactActions: contactActions,
         ),
         HistoryRepository(
           database,
@@ -173,6 +194,8 @@ class AppServices {
         voice,
         meetings,
         deletion,
+        sponsors,
+        contactActions,
       );
     } catch (_) {
       await Future.wait([

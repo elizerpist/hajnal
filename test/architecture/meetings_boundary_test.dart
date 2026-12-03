@@ -70,4 +70,24 @@ void main() {
     expect(detail, contains('widget.trackRoute?.call('));
     expect(app, contains('await controller.close()'));
   });
+  test(
+    'meetings and sponsor planning use the same calendar and view switch owner',
+    () {
+      final meeting = File(
+        'lib/features/meetings/presentation/meetings_page.dart',
+      ).readAsStringSync();
+      final sponsor = File(
+        'lib/features/sponsor/presentation/sponsor_appointments.dart',
+      ).readAsStringSync();
+      final historySwitch = File(
+        'lib/features/history/presentation/history_switch.dart',
+      ).readAsStringSync();
+      expect(meeting, contains('HajnalMonthCalendar('));
+      expect(sponsor, contains('HajnalMonthCalendar('));
+      expect(sponsor, contains('HajnalViewSwitch('));
+      expect(historySwitch, contains('hajnal_view_switch.dart'));
+      expect(meeting, isNot(contains('GridView.builder(')));
+      expect(sponsor, isNot(contains('GridView.builder(')));
+    },
+  );
 }

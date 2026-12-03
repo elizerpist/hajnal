@@ -2,6 +2,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/lifecycle/operation_tracker.dart';
 import '../../recovery/application/restart_recovery.dart';
+import '../../onboarding/application/onboarding_draft.dart';
+import '../../sponsor/application/contact_actions.dart';
+import '../../sponsor/application/sponsor_store.dart';
 import 'emergency_dialer.dart';
 import 'panic_store.dart';
 import 'survival_controller.dart';
@@ -12,13 +15,52 @@ class PanicController extends ChangeNotifier {
     this.restartRecovery,
     this.dialer,
     this.activeId,
-    this.now,
-  );
+    this.now, {
+    Stream<Set<OnboardingModule>>? sponsorModules,
+    Stream<SponsorProfile?>? sponsorContacts,
+    this.contactActions,
+  }) {
+    if (sponsorModules != null) {
+      _subscriptions.add(
+        sponsorModules.listen(
+          (modules) {
+            _sponsorEnabled = modules.contains(OnboardingModule.sponsor);
+            _notify();
+          },
+          onError: (Object _) {
+            _sponsorEnabled = false;
+            _notify();
+          },
+        ),
+      );
+    }
+    if (sponsorContacts != null) {
+      _subscriptions.add(
+        sponsorContacts.listen(
+          (contact) {
+            _sponsor = contact;
+            _notify();
+          },
+          onError: (Object _) {
+            _sponsor = null;
+            _notify();
+          },
+        ),
+      );
+    }
+  }
   final PanicStore store;
   final RestartRecovery restartRecovery;
   final EmergencyDialer dialer;
   final int? Function() activeId;
   final DateTime Function() now;
+  final ContactActions? contactActions;
+  final _subscriptions = <StreamSubscription<dynamic>>[];
+  bool _sponsorEnabled = false;
+  SponsorProfile? _sponsor;
+  Future<void>? _closingSubscriptions;
+  bool get sponsorEnabled => _sponsorEnabled && contactActions != null;
+  SponsorProfile? get sponsor => _sponsor;
   String _motivation = '';
   bool _motivationLoading = false;
   bool _motivationFailed = false;
@@ -79,6 +121,17 @@ class PanicController extends ChangeNotifier {
     });
   }
 
+  Future<ContactActionResult> contactSponsor({required bool sms}) async {
+    if (!sponsorEnabled || _operations.closed) {
+      return ContactActionResult.unavailable;
+    }
+    final actions = contactActions!;
+    final number = _sponsor?.phone ?? '';
+    return _operations.run(
+      () => sms ? actions.sms(number) : actions.call(number),
+    );
+  }
+
   Future<bool> callEmergency() async {
     if (_operations.closed) return false;
     return _operations.run(() async {
@@ -92,8 +145,12 @@ class PanicController extends ChangeNotifier {
 
   Future<void> close() {
     final pending = _operations.close();
+    _closingSubscriptions ??= Future.wait(
+      _subscriptions.map((subscription) => subscription.cancel()),
+    );
     return Future.wait([
       pending,
+      _closingSubscriptions!,
       for (final flow in _survivals.toList()) flow.close(),
     ]);
   }

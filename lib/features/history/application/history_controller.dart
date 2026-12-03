@@ -140,6 +140,15 @@ class HistoryController extends ChangeNotifier {
           meeting.name,
           meetingOccurrenceId: meeting.occurrenceId,
         ),
+      for (final topic in period.sponsorTopics)
+        HistoryEvent(
+          HistoryEventType.sponsor,
+          topic.date.toLocal(),
+          topic.title,
+          sponsorTopicId: topic.id,
+          note: topic.takeaway,
+          noteDocument: topic.document,
+        ),
       if (period.closedAt != null)
         HistoryEvent(
           HistoryEventType.close,
@@ -152,8 +161,18 @@ class HistoryController extends ChangeNotifier {
       if (dateOrder != 0) return dateOrder;
       final typeOrder = a.type.index.compareTo(b.type.index);
       if (typeOrder != 0) return typeOrder;
-      return (a.noteId ?? a.reflectionId ?? a.meetingOccurrenceId ?? 0)
-          .compareTo(b.noteId ?? b.reflectionId ?? b.meetingOccurrenceId ?? 0);
+      return (a.noteId ??
+              a.reflectionId ??
+              a.meetingOccurrenceId ??
+              a.sponsorTopicId ??
+              0)
+          .compareTo(
+            b.noteId ??
+                b.reflectionId ??
+                b.meetingOccurrenceId ??
+                b.sponsorTopicId ??
+                0,
+          );
     });
     return List.unmodifiable(result);
   }

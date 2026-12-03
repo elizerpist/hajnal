@@ -1332,8 +1332,40 @@ class $SponsorContactsTable extends SponsorContacts
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _sinceLocalDateMeta = const VerificationMeta(
+    'sinceLocalDate',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, phone];
+  late final GeneratedColumn<String> sinceLocalDate = GeneratedColumn<String>(
+    'since_local_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _anytimeMeta = const VerificationMeta(
+    'anytime',
+  );
+  @override
+  late final GeneratedColumn<bool> anytime = GeneratedColumn<bool>(
+    'anytime',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("anytime" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    phone,
+    sinceLocalDate,
+    anytime,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1363,6 +1395,21 @@ class $SponsorContactsTable extends SponsorContacts
         phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
       );
     }
+    if (data.containsKey('since_local_date')) {
+      context.handle(
+        _sinceLocalDateMeta,
+        sinceLocalDate.isAcceptableOrUnknown(
+          data['since_local_date']!,
+          _sinceLocalDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('anytime')) {
+      context.handle(
+        _anytimeMeta,
+        anytime.isAcceptableOrUnknown(data['anytime']!, _anytimeMeta),
+      );
+    }
     return context;
   }
 
@@ -1384,6 +1431,14 @@ class $SponsorContactsTable extends SponsorContacts
         DriftSqlType.string,
         data['${effectivePrefix}phone'],
       )!,
+      sinceLocalDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}since_local_date'],
+      ),
+      anytime: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}anytime'],
+      )!,
     );
   }
 
@@ -1397,7 +1452,625 @@ class SponsorContact extends DataClass implements Insertable<SponsorContact> {
   final int id;
   final String name;
   final String phone;
+  final String? sinceLocalDate;
+  final bool anytime;
   const SponsorContact({
+    required this.id,
+    required this.name,
+    required this.phone,
+    this.sinceLocalDate,
+    required this.anytime,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['phone'] = Variable<String>(phone);
+    if (!nullToAbsent || sinceLocalDate != null) {
+      map['since_local_date'] = Variable<String>(sinceLocalDate);
+    }
+    map['anytime'] = Variable<bool>(anytime);
+    return map;
+  }
+
+  SponsorContactsCompanion toCompanion(bool nullToAbsent) {
+    return SponsorContactsCompanion(
+      id: Value(id),
+      name: Value(name),
+      phone: Value(phone),
+      sinceLocalDate: sinceLocalDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sinceLocalDate),
+      anytime: Value(anytime),
+    );
+  }
+
+  factory SponsorContact.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SponsorContact(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      phone: serializer.fromJson<String>(json['phone']),
+      sinceLocalDate: serializer.fromJson<String?>(json['sinceLocalDate']),
+      anytime: serializer.fromJson<bool>(json['anytime']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'phone': serializer.toJson<String>(phone),
+      'sinceLocalDate': serializer.toJson<String?>(sinceLocalDate),
+      'anytime': serializer.toJson<bool>(anytime),
+    };
+  }
+
+  SponsorContact copyWith({
+    int? id,
+    String? name,
+    String? phone,
+    Value<String?> sinceLocalDate = const Value.absent(),
+    bool? anytime,
+  }) => SponsorContact(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    sinceLocalDate: sinceLocalDate.present
+        ? sinceLocalDate.value
+        : this.sinceLocalDate,
+    anytime: anytime ?? this.anytime,
+  );
+  SponsorContact copyWithCompanion(SponsorContactsCompanion data) {
+    return SponsorContact(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      sinceLocalDate: data.sinceLocalDate.present
+          ? data.sinceLocalDate.value
+          : this.sinceLocalDate,
+      anytime: data.anytime.present ? data.anytime.value : this.anytime,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorContact(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('sinceLocalDate: $sinceLocalDate, ')
+          ..write('anytime: $anytime')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, phone, sinceLocalDate, anytime);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SponsorContact &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.phone == this.phone &&
+          other.sinceLocalDate == this.sinceLocalDate &&
+          other.anytime == this.anytime);
+}
+
+class SponsorContactsCompanion extends UpdateCompanion<SponsorContact> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> phone;
+  final Value<String?> sinceLocalDate;
+  final Value<bool> anytime;
+  const SponsorContactsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.sinceLocalDate = const Value.absent(),
+    this.anytime = const Value.absent(),
+  });
+  SponsorContactsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.phone = const Value.absent(),
+    this.sinceLocalDate = const Value.absent(),
+    this.anytime = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<SponsorContact> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? phone,
+    Expression<String>? sinceLocalDate,
+    Expression<bool>? anytime,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (phone != null) 'phone': phone,
+      if (sinceLocalDate != null) 'since_local_date': sinceLocalDate,
+      if (anytime != null) 'anytime': anytime,
+    });
+  }
+
+  SponsorContactsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? phone,
+    Value<String?>? sinceLocalDate,
+    Value<bool>? anytime,
+  }) {
+    return SponsorContactsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      sinceLocalDate: sinceLocalDate ?? this.sinceLocalDate,
+      anytime: anytime ?? this.anytime,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (sinceLocalDate.present) {
+      map['since_local_date'] = Variable<String>(sinceLocalDate.value);
+    }
+    if (anytime.present) {
+      map['anytime'] = Variable<bool>(anytime.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorContactsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('phone: $phone, ')
+          ..write('sinceLocalDate: $sinceLocalDate, ')
+          ..write('anytime: $anytime')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SponsorAvailabilityTable extends SponsorAvailability
+    with TableInfo<$SponsorAvailabilityTable, SponsorAvailabilityData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SponsorAvailabilityTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _weekdayMeta = const VerificationMeta(
+    'weekday',
+  );
+  @override
+  late final GeneratedColumn<int> weekday = GeneratedColumn<int>(
+    'weekday',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startMinuteMeta = const VerificationMeta(
+    'startMinute',
+  );
+  @override
+  late final GeneratedColumn<int> startMinute = GeneratedColumn<int>(
+    'start_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endMinuteMeta = const VerificationMeta(
+    'endMinute',
+  );
+  @override
+  late final GeneratedColumn<int> endMinute = GeneratedColumn<int>(
+    'end_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    weekday,
+    startMinute,
+    endMinute,
+    enabled,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sponsor_availability';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SponsorAvailabilityData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('weekday')) {
+      context.handle(
+        _weekdayMeta,
+        weekday.isAcceptableOrUnknown(data['weekday']!, _weekdayMeta),
+      );
+    }
+    if (data.containsKey('start_minute')) {
+      context.handle(
+        _startMinuteMeta,
+        startMinute.isAcceptableOrUnknown(
+          data['start_minute']!,
+          _startMinuteMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startMinuteMeta);
+    }
+    if (data.containsKey('end_minute')) {
+      context.handle(
+        _endMinuteMeta,
+        endMinute.isAcceptableOrUnknown(data['end_minute']!, _endMinuteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endMinuteMeta);
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {weekday};
+  @override
+  SponsorAvailabilityData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SponsorAvailabilityData(
+      weekday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weekday'],
+      )!,
+      startMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_minute'],
+      )!,
+      endMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}end_minute'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+    );
+  }
+
+  @override
+  $SponsorAvailabilityTable createAlias(String alias) {
+    return $SponsorAvailabilityTable(attachedDatabase, alias);
+  }
+}
+
+class SponsorAvailabilityData extends DataClass
+    implements Insertable<SponsorAvailabilityData> {
+  final int weekday;
+  final int startMinute;
+  final int endMinute;
+  final bool enabled;
+  const SponsorAvailabilityData({
+    required this.weekday,
+    required this.startMinute,
+    required this.endMinute,
+    required this.enabled,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['weekday'] = Variable<int>(weekday);
+    map['start_minute'] = Variable<int>(startMinute);
+    map['end_minute'] = Variable<int>(endMinute);
+    map['enabled'] = Variable<bool>(enabled);
+    return map;
+  }
+
+  SponsorAvailabilityCompanion toCompanion(bool nullToAbsent) {
+    return SponsorAvailabilityCompanion(
+      weekday: Value(weekday),
+      startMinute: Value(startMinute),
+      endMinute: Value(endMinute),
+      enabled: Value(enabled),
+    );
+  }
+
+  factory SponsorAvailabilityData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SponsorAvailabilityData(
+      weekday: serializer.fromJson<int>(json['weekday']),
+      startMinute: serializer.fromJson<int>(json['startMinute']),
+      endMinute: serializer.fromJson<int>(json['endMinute']),
+      enabled: serializer.fromJson<bool>(json['enabled']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'weekday': serializer.toJson<int>(weekday),
+      'startMinute': serializer.toJson<int>(startMinute),
+      'endMinute': serializer.toJson<int>(endMinute),
+      'enabled': serializer.toJson<bool>(enabled),
+    };
+  }
+
+  SponsorAvailabilityData copyWith({
+    int? weekday,
+    int? startMinute,
+    int? endMinute,
+    bool? enabled,
+  }) => SponsorAvailabilityData(
+    weekday: weekday ?? this.weekday,
+    startMinute: startMinute ?? this.startMinute,
+    endMinute: endMinute ?? this.endMinute,
+    enabled: enabled ?? this.enabled,
+  );
+  SponsorAvailabilityData copyWithCompanion(SponsorAvailabilityCompanion data) {
+    return SponsorAvailabilityData(
+      weekday: data.weekday.present ? data.weekday.value : this.weekday,
+      startMinute: data.startMinute.present
+          ? data.startMinute.value
+          : this.startMinute,
+      endMinute: data.endMinute.present ? data.endMinute.value : this.endMinute,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorAvailabilityData(')
+          ..write('weekday: $weekday, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('enabled: $enabled')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(weekday, startMinute, endMinute, enabled);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SponsorAvailabilityData &&
+          other.weekday == this.weekday &&
+          other.startMinute == this.startMinute &&
+          other.endMinute == this.endMinute &&
+          other.enabled == this.enabled);
+}
+
+class SponsorAvailabilityCompanion
+    extends UpdateCompanion<SponsorAvailabilityData> {
+  final Value<int> weekday;
+  final Value<int> startMinute;
+  final Value<int> endMinute;
+  final Value<bool> enabled;
+  const SponsorAvailabilityCompanion({
+    this.weekday = const Value.absent(),
+    this.startMinute = const Value.absent(),
+    this.endMinute = const Value.absent(),
+    this.enabled = const Value.absent(),
+  });
+  SponsorAvailabilityCompanion.insert({
+    this.weekday = const Value.absent(),
+    required int startMinute,
+    required int endMinute,
+    this.enabled = const Value.absent(),
+  }) : startMinute = Value(startMinute),
+       endMinute = Value(endMinute);
+  static Insertable<SponsorAvailabilityData> custom({
+    Expression<int>? weekday,
+    Expression<int>? startMinute,
+    Expression<int>? endMinute,
+    Expression<bool>? enabled,
+  }) {
+    return RawValuesInsertable({
+      if (weekday != null) 'weekday': weekday,
+      if (startMinute != null) 'start_minute': startMinute,
+      if (endMinute != null) 'end_minute': endMinute,
+      if (enabled != null) 'enabled': enabled,
+    });
+  }
+
+  SponsorAvailabilityCompanion copyWith({
+    Value<int>? weekday,
+    Value<int>? startMinute,
+    Value<int>? endMinute,
+    Value<bool>? enabled,
+  }) {
+    return SponsorAvailabilityCompanion(
+      weekday: weekday ?? this.weekday,
+      startMinute: startMinute ?? this.startMinute,
+      endMinute: endMinute ?? this.endMinute,
+      enabled: enabled ?? this.enabled,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (weekday.present) {
+      map['weekday'] = Variable<int>(weekday.value);
+    }
+    if (startMinute.present) {
+      map['start_minute'] = Variable<int>(startMinute.value);
+    }
+    if (endMinute.present) {
+      map['end_minute'] = Variable<int>(endMinute.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorAvailabilityCompanion(')
+          ..write('weekday: $weekday, ')
+          ..write('startMinute: $startMinute, ')
+          ..write('endMinute: $endMinute, ')
+          ..write('enabled: $enabled')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SponsorBackupContactsTable extends SponsorBackupContacts
+    with TableInfo<$SponsorBackupContactsTable, SponsorBackupContact> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SponsorBackupContactsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, phone];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sponsor_backup_contacts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SponsorBackupContact> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SponsorBackupContact map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SponsorBackupContact(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+    );
+  }
+
+  @override
+  $SponsorBackupContactsTable createAlias(String alias) {
+    return $SponsorBackupContactsTable(attachedDatabase, alias);
+  }
+}
+
+class SponsorBackupContact extends DataClass
+    implements Insertable<SponsorBackupContact> {
+  final int id;
+  final String name;
+  final String phone;
+  const SponsorBackupContact({
     required this.id,
     required this.name,
     required this.phone,
@@ -1411,20 +2084,20 @@ class SponsorContact extends DataClass implements Insertable<SponsorContact> {
     return map;
   }
 
-  SponsorContactsCompanion toCompanion(bool nullToAbsent) {
-    return SponsorContactsCompanion(
+  SponsorBackupContactsCompanion toCompanion(bool nullToAbsent) {
+    return SponsorBackupContactsCompanion(
       id: Value(id),
       name: Value(name),
       phone: Value(phone),
     );
   }
 
-  factory SponsorContact.fromJson(
+  factory SponsorBackupContact.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return SponsorContact(
+    return SponsorBackupContact(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       phone: serializer.fromJson<String>(json['phone']),
@@ -1440,14 +2113,14 @@ class SponsorContact extends DataClass implements Insertable<SponsorContact> {
     };
   }
 
-  SponsorContact copyWith({int? id, String? name, String? phone}) =>
-      SponsorContact(
+  SponsorBackupContact copyWith({int? id, String? name, String? phone}) =>
+      SponsorBackupContact(
         id: id ?? this.id,
         name: name ?? this.name,
         phone: phone ?? this.phone,
       );
-  SponsorContact copyWithCompanion(SponsorContactsCompanion data) {
-    return SponsorContact(
+  SponsorBackupContact copyWithCompanion(SponsorBackupContactsCompanion data) {
+    return SponsorBackupContact(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       phone: data.phone.present ? data.phone.value : this.phone,
@@ -1456,7 +2129,7 @@ class SponsorContact extends DataClass implements Insertable<SponsorContact> {
 
   @override
   String toString() {
-    return (StringBuffer('SponsorContact(')
+    return (StringBuffer('SponsorBackupContact(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('phone: $phone')
@@ -1469,27 +2142,28 @@ class SponsorContact extends DataClass implements Insertable<SponsorContact> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is SponsorContact &&
+      (other is SponsorBackupContact &&
           other.id == this.id &&
           other.name == this.name &&
           other.phone == this.phone);
 }
 
-class SponsorContactsCompanion extends UpdateCompanion<SponsorContact> {
+class SponsorBackupContactsCompanion
+    extends UpdateCompanion<SponsorBackupContact> {
   final Value<int> id;
   final Value<String> name;
   final Value<String> phone;
-  const SponsorContactsCompanion({
+  const SponsorBackupContactsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.phone = const Value.absent(),
   });
-  SponsorContactsCompanion.insert({
+  SponsorBackupContactsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.phone = const Value.absent(),
   }) : name = Value(name);
-  static Insertable<SponsorContact> custom({
+  static Insertable<SponsorBackupContact> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<String>? phone,
@@ -1501,12 +2175,12 @@ class SponsorContactsCompanion extends UpdateCompanion<SponsorContact> {
     });
   }
 
-  SponsorContactsCompanion copyWith({
+  SponsorBackupContactsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
     Value<String>? phone,
   }) {
-    return SponsorContactsCompanion(
+    return SponsorBackupContactsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       phone: phone ?? this.phone,
@@ -1530,10 +2204,791 @@ class SponsorContactsCompanion extends UpdateCompanion<SponsorContact> {
 
   @override
   String toString() {
-    return (StringBuffer('SponsorContactsCompanion(')
+    return (StringBuffer('SponsorBackupContactsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('phone: $phone')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SponsorAppointmentsTable extends SponsorAppointments
+    with TableInfo<$SponsorAppointmentsTable, SponsorAppointment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SponsorAppointmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+    'minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, localDate, minute];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sponsor_appointments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SponsorAppointment> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('minute')) {
+      context.handle(
+        _minuteMeta,
+        minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_minuteMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SponsorAppointment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SponsorAppointment(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      minute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute'],
+      )!,
+    );
+  }
+
+  @override
+  $SponsorAppointmentsTable createAlias(String alias) {
+    return $SponsorAppointmentsTable(attachedDatabase, alias);
+  }
+}
+
+class SponsorAppointment extends DataClass
+    implements Insertable<SponsorAppointment> {
+  final int id;
+  final String localDate;
+  final int minute;
+  const SponsorAppointment({
+    required this.id,
+    required this.localDate,
+    required this.minute,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['local_date'] = Variable<String>(localDate);
+    map['minute'] = Variable<int>(minute);
+    return map;
+  }
+
+  SponsorAppointmentsCompanion toCompanion(bool nullToAbsent) {
+    return SponsorAppointmentsCompanion(
+      id: Value(id),
+      localDate: Value(localDate),
+      minute: Value(minute),
+    );
+  }
+
+  factory SponsorAppointment.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SponsorAppointment(
+      id: serializer.fromJson<int>(json['id']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      minute: serializer.fromJson<int>(json['minute']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'localDate': serializer.toJson<String>(localDate),
+      'minute': serializer.toJson<int>(minute),
+    };
+  }
+
+  SponsorAppointment copyWith({int? id, String? localDate, int? minute}) =>
+      SponsorAppointment(
+        id: id ?? this.id,
+        localDate: localDate ?? this.localDate,
+        minute: minute ?? this.minute,
+      );
+  SponsorAppointment copyWithCompanion(SponsorAppointmentsCompanion data) {
+    return SponsorAppointment(
+      id: data.id.present ? data.id.value : this.id,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      minute: data.minute.present ? data.minute.value : this.minute,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorAppointment(')
+          ..write('id: $id, ')
+          ..write('localDate: $localDate, ')
+          ..write('minute: $minute')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, localDate, minute);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SponsorAppointment &&
+          other.id == this.id &&
+          other.localDate == this.localDate &&
+          other.minute == this.minute);
+}
+
+class SponsorAppointmentsCompanion extends UpdateCompanion<SponsorAppointment> {
+  final Value<int> id;
+  final Value<String> localDate;
+  final Value<int> minute;
+  const SponsorAppointmentsCompanion({
+    this.id = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.minute = const Value.absent(),
+  });
+  SponsorAppointmentsCompanion.insert({
+    this.id = const Value.absent(),
+    required String localDate,
+    required int minute,
+  }) : localDate = Value(localDate),
+       minute = Value(minute);
+  static Insertable<SponsorAppointment> custom({
+    Expression<int>? id,
+    Expression<String>? localDate,
+    Expression<int>? minute,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (localDate != null) 'local_date': localDate,
+      if (minute != null) 'minute': minute,
+    });
+  }
+
+  SponsorAppointmentsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? localDate,
+    Value<int>? minute,
+  }) {
+    return SponsorAppointmentsCompanion(
+      id: id ?? this.id,
+      localDate: localDate ?? this.localDate,
+      minute: minute ?? this.minute,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorAppointmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('localDate: $localDate, ')
+          ..write('minute: $minute')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SponsorTopicsTable extends SponsorTopics
+    with TableInfo<$SponsorTopicsTable, SponsorTopic> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SponsorTopicsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _takeawayMeta = const VerificationMeta(
+    'takeaway',
+  );
+  @override
+  late final GeneratedColumn<String> takeaway = GeneratedColumn<String>(
+    'takeaway',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _takeawayDocumentMeta = const VerificationMeta(
+    'takeawayDocument',
+  );
+  @override
+  late final GeneratedColumn<String> takeawayDocument = GeneratedColumn<String>(
+    'takeaway_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, DateTime> createdAtUtc =
+      GeneratedColumn<DateTime>(
+        'created_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($SponsorTopicsTable.$convertercreatedAtUtc);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, DateTime> updatedAtUtc =
+      GeneratedColumn<DateTime>(
+        'updated_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($SponsorTopicsTable.$converterupdatedAtUtc);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, DateTime>
+  discussedAtUtc = GeneratedColumn<DateTime>(
+    'discussed_at_utc',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  ).withConverter<DateTime?>($SponsorTopicsTable.$converterdiscussedAtUtcn);
+  static const VerificationMeta _discussedPeriodIdMeta = const VerificationMeta(
+    'discussedPeriodId',
+  );
+  @override
+  late final GeneratedColumn<int> discussedPeriodId = GeneratedColumn<int>(
+    'discussed_period_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES recovery_periods (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    takeaway,
+    takeawayDocument,
+    createdAtUtc,
+    updatedAtUtc,
+    discussedAtUtc,
+    discussedPeriodId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sponsor_topics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SponsorTopic> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('takeaway')) {
+      context.handle(
+        _takeawayMeta,
+        takeaway.isAcceptableOrUnknown(data['takeaway']!, _takeawayMeta),
+      );
+    }
+    if (data.containsKey('takeaway_document')) {
+      context.handle(
+        _takeawayDocumentMeta,
+        takeawayDocument.isAcceptableOrUnknown(
+          data['takeaway_document']!,
+          _takeawayDocumentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discussed_period_id')) {
+      context.handle(
+        _discussedPeriodIdMeta,
+        discussedPeriodId.isAcceptableOrUnknown(
+          data['discussed_period_id']!,
+          _discussedPeriodIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SponsorTopic map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SponsorTopic(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      takeaway: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}takeaway'],
+      )!,
+      takeawayDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}takeaway_document'],
+      ),
+      createdAtUtc: $SponsorTopicsTable.$convertercreatedAtUtc.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime,
+          data['${effectivePrefix}created_at_utc'],
+        )!,
+      ),
+      updatedAtUtc: $SponsorTopicsTable.$converterupdatedAtUtc.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime,
+          data['${effectivePrefix}updated_at_utc'],
+        )!,
+      ),
+      discussedAtUtc: $SponsorTopicsTable.$converterdiscussedAtUtcn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.dateTime,
+          data['${effectivePrefix}discussed_at_utc'],
+        ),
+      ),
+      discussedPeriodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discussed_period_id'],
+      ),
+    );
+  }
+
+  @override
+  $SponsorTopicsTable createAlias(String alias) {
+    return $SponsorTopicsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, DateTime> $convertercreatedAtUtc =
+      const UtcInstant();
+  static TypeConverter<DateTime, DateTime> $converterupdatedAtUtc =
+      const UtcInstant();
+  static TypeConverter<DateTime, DateTime> $converterdiscussedAtUtc =
+      const UtcInstant();
+  static TypeConverter<DateTime?, DateTime?> $converterdiscussedAtUtcn =
+      NullAwareTypeConverter.wrap($converterdiscussedAtUtc);
+}
+
+class SponsorTopic extends DataClass implements Insertable<SponsorTopic> {
+  final int id;
+  final String title;
+  final String takeaway;
+  final String? takeawayDocument;
+  final DateTime createdAtUtc;
+  final DateTime updatedAtUtc;
+  final DateTime? discussedAtUtc;
+  final int? discussedPeriodId;
+  const SponsorTopic({
+    required this.id,
+    required this.title,
+    required this.takeaway,
+    this.takeawayDocument,
+    required this.createdAtUtc,
+    required this.updatedAtUtc,
+    this.discussedAtUtc,
+    this.discussedPeriodId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['takeaway'] = Variable<String>(takeaway);
+    if (!nullToAbsent || takeawayDocument != null) {
+      map['takeaway_document'] = Variable<String>(takeawayDocument);
+    }
+    {
+      map['created_at_utc'] = Variable<DateTime>(
+        $SponsorTopicsTable.$convertercreatedAtUtc.toSql(createdAtUtc),
+      );
+    }
+    {
+      map['updated_at_utc'] = Variable<DateTime>(
+        $SponsorTopicsTable.$converterupdatedAtUtc.toSql(updatedAtUtc),
+      );
+    }
+    if (!nullToAbsent || discussedAtUtc != null) {
+      map['discussed_at_utc'] = Variable<DateTime>(
+        $SponsorTopicsTable.$converterdiscussedAtUtcn.toSql(discussedAtUtc),
+      );
+    }
+    if (!nullToAbsent || discussedPeriodId != null) {
+      map['discussed_period_id'] = Variable<int>(discussedPeriodId);
+    }
+    return map;
+  }
+
+  SponsorTopicsCompanion toCompanion(bool nullToAbsent) {
+    return SponsorTopicsCompanion(
+      id: Value(id),
+      title: Value(title),
+      takeaway: Value(takeaway),
+      takeawayDocument: takeawayDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(takeawayDocument),
+      createdAtUtc: Value(createdAtUtc),
+      updatedAtUtc: Value(updatedAtUtc),
+      discussedAtUtc: discussedAtUtc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discussedAtUtc),
+      discussedPeriodId: discussedPeriodId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discussedPeriodId),
+    );
+  }
+
+  factory SponsorTopic.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SponsorTopic(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      takeaway: serializer.fromJson<String>(json['takeaway']),
+      takeawayDocument: serializer.fromJson<String?>(json['takeawayDocument']),
+      createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
+      updatedAtUtc: serializer.fromJson<DateTime>(json['updatedAtUtc']),
+      discussedAtUtc: serializer.fromJson<DateTime?>(json['discussedAtUtc']),
+      discussedPeriodId: serializer.fromJson<int?>(json['discussedPeriodId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'takeaway': serializer.toJson<String>(takeaway),
+      'takeawayDocument': serializer.toJson<String?>(takeawayDocument),
+      'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
+      'updatedAtUtc': serializer.toJson<DateTime>(updatedAtUtc),
+      'discussedAtUtc': serializer.toJson<DateTime?>(discussedAtUtc),
+      'discussedPeriodId': serializer.toJson<int?>(discussedPeriodId),
+    };
+  }
+
+  SponsorTopic copyWith({
+    int? id,
+    String? title,
+    String? takeaway,
+    Value<String?> takeawayDocument = const Value.absent(),
+    DateTime? createdAtUtc,
+    DateTime? updatedAtUtc,
+    Value<DateTime?> discussedAtUtc = const Value.absent(),
+    Value<int?> discussedPeriodId = const Value.absent(),
+  }) => SponsorTopic(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    takeaway: takeaway ?? this.takeaway,
+    takeawayDocument: takeawayDocument.present
+        ? takeawayDocument.value
+        : this.takeawayDocument,
+    createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+    updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+    discussedAtUtc: discussedAtUtc.present
+        ? discussedAtUtc.value
+        : this.discussedAtUtc,
+    discussedPeriodId: discussedPeriodId.present
+        ? discussedPeriodId.value
+        : this.discussedPeriodId,
+  );
+  SponsorTopic copyWithCompanion(SponsorTopicsCompanion data) {
+    return SponsorTopic(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      takeaway: data.takeaway.present ? data.takeaway.value : this.takeaway,
+      takeawayDocument: data.takeawayDocument.present
+          ? data.takeawayDocument.value
+          : this.takeawayDocument,
+      createdAtUtc: data.createdAtUtc.present
+          ? data.createdAtUtc.value
+          : this.createdAtUtc,
+      updatedAtUtc: data.updatedAtUtc.present
+          ? data.updatedAtUtc.value
+          : this.updatedAtUtc,
+      discussedAtUtc: data.discussedAtUtc.present
+          ? data.discussedAtUtc.value
+          : this.discussedAtUtc,
+      discussedPeriodId: data.discussedPeriodId.present
+          ? data.discussedPeriodId.value
+          : this.discussedPeriodId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorTopic(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('takeaway: $takeaway, ')
+          ..write('takeawayDocument: $takeawayDocument, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('discussedAtUtc: $discussedAtUtc, ')
+          ..write('discussedPeriodId: $discussedPeriodId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    takeaway,
+    takeawayDocument,
+    createdAtUtc,
+    updatedAtUtc,
+    discussedAtUtc,
+    discussedPeriodId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SponsorTopic &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.takeaway == this.takeaway &&
+          other.takeawayDocument == this.takeawayDocument &&
+          other.createdAtUtc == this.createdAtUtc &&
+          other.updatedAtUtc == this.updatedAtUtc &&
+          other.discussedAtUtc == this.discussedAtUtc &&
+          other.discussedPeriodId == this.discussedPeriodId);
+}
+
+class SponsorTopicsCompanion extends UpdateCompanion<SponsorTopic> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> takeaway;
+  final Value<String?> takeawayDocument;
+  final Value<DateTime> createdAtUtc;
+  final Value<DateTime> updatedAtUtc;
+  final Value<DateTime?> discussedAtUtc;
+  final Value<int?> discussedPeriodId;
+  const SponsorTopicsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.takeaway = const Value.absent(),
+    this.takeawayDocument = const Value.absent(),
+    this.createdAtUtc = const Value.absent(),
+    this.updatedAtUtc = const Value.absent(),
+    this.discussedAtUtc = const Value.absent(),
+    this.discussedPeriodId = const Value.absent(),
+  });
+  SponsorTopicsCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    this.takeaway = const Value.absent(),
+    this.takeawayDocument = const Value.absent(),
+    required DateTime createdAtUtc,
+    required DateTime updatedAtUtc,
+    this.discussedAtUtc = const Value.absent(),
+    this.discussedPeriodId = const Value.absent(),
+  }) : title = Value(title),
+       createdAtUtc = Value(createdAtUtc),
+       updatedAtUtc = Value(updatedAtUtc);
+  static Insertable<SponsorTopic> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? takeaway,
+    Expression<String>? takeawayDocument,
+    Expression<DateTime>? createdAtUtc,
+    Expression<DateTime>? updatedAtUtc,
+    Expression<DateTime>? discussedAtUtc,
+    Expression<int>? discussedPeriodId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (takeaway != null) 'takeaway': takeaway,
+      if (takeawayDocument != null) 'takeaway_document': takeawayDocument,
+      if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
+      if (updatedAtUtc != null) 'updated_at_utc': updatedAtUtc,
+      if (discussedAtUtc != null) 'discussed_at_utc': discussedAtUtc,
+      if (discussedPeriodId != null) 'discussed_period_id': discussedPeriodId,
+    });
+  }
+
+  SponsorTopicsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<String>? takeaway,
+    Value<String?>? takeawayDocument,
+    Value<DateTime>? createdAtUtc,
+    Value<DateTime>? updatedAtUtc,
+    Value<DateTime?>? discussedAtUtc,
+    Value<int?>? discussedPeriodId,
+  }) {
+    return SponsorTopicsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      takeaway: takeaway ?? this.takeaway,
+      takeawayDocument: takeawayDocument ?? this.takeawayDocument,
+      createdAtUtc: createdAtUtc ?? this.createdAtUtc,
+      updatedAtUtc: updatedAtUtc ?? this.updatedAtUtc,
+      discussedAtUtc: discussedAtUtc ?? this.discussedAtUtc,
+      discussedPeriodId: discussedPeriodId ?? this.discussedPeriodId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (takeaway.present) {
+      map['takeaway'] = Variable<String>(takeaway.value);
+    }
+    if (takeawayDocument.present) {
+      map['takeaway_document'] = Variable<String>(takeawayDocument.value);
+    }
+    if (createdAtUtc.present) {
+      map['created_at_utc'] = Variable<DateTime>(
+        $SponsorTopicsTable.$convertercreatedAtUtc.toSql(createdAtUtc.value),
+      );
+    }
+    if (updatedAtUtc.present) {
+      map['updated_at_utc'] = Variable<DateTime>(
+        $SponsorTopicsTable.$converterupdatedAtUtc.toSql(updatedAtUtc.value),
+      );
+    }
+    if (discussedAtUtc.present) {
+      map['discussed_at_utc'] = Variable<DateTime>(
+        $SponsorTopicsTable.$converterdiscussedAtUtcn.toSql(
+          discussedAtUtc.value,
+        ),
+      );
+    }
+    if (discussedPeriodId.present) {
+      map['discussed_period_id'] = Variable<int>(discussedPeriodId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SponsorTopicsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('takeaway: $takeaway, ')
+          ..write('takeawayDocument: $takeawayDocument, ')
+          ..write('createdAtUtc: $createdAtUtc, ')
+          ..write('updatedAtUtc: $updatedAtUtc, ')
+          ..write('discussedAtUtc: $discussedAtUtc, ')
+          ..write('discussedPeriodId: $discussedPeriodId')
           ..write(')'))
         .toString();
   }
@@ -6227,6 +7682,13 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final $SponsorContactsTable sponsorContacts = $SponsorContactsTable(
     this,
   );
+  late final $SponsorAvailabilityTable sponsorAvailability =
+      $SponsorAvailabilityTable(this);
+  late final $SponsorBackupContactsTable sponsorBackupContacts =
+      $SponsorBackupContactsTable(this);
+  late final $SponsorAppointmentsTable sponsorAppointments =
+      $SponsorAppointmentsTable(this);
+  late final $SponsorTopicsTable sponsorTopics = $SponsorTopicsTable(this);
   late final $OnboardingDraftsTable onboardingDrafts = $OnboardingDraftsTable(
     this,
   );
@@ -6252,6 +7714,14 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final Index oneActivePeriod = Index(
     'one_active_period',
     'CREATE UNIQUE INDEX one_active_period ON recovery_periods ((1)) WHERE closed_at_utc IS NULL',
+  );
+  late final Index sponsorTopicList = Index(
+    'sponsor_topic_list',
+    'CREATE INDEX sponsor_topic_list ON sponsor_topics (discussed_at_utc, created_at_utc, id)',
+  );
+  late final Index sponsorTopicPeriod = Index(
+    'sponsor_topic_period',
+    'CREATE INDEX sponsor_topic_period ON sponsor_topics (discussed_period_id, discussed_at_utc)',
   );
   late final Index oneActivePractice = Index(
     'one_active_practice',
@@ -6295,6 +7765,10 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     lockSettings,
     onboardingProfiles,
     sponsorContacts,
+    sponsorAvailability,
+    sponsorBackupContacts,
+    sponsorAppointments,
+    sponsorTopics,
     onboardingDrafts,
     styleSettings,
     survivalSessions,
@@ -6308,6 +7782,8 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     voiceMemos,
     voiceCleanup,
     oneActivePeriod,
+    sponsorTopicList,
+    sponsorTopicPeriod,
     oneActivePractice,
     reflectionPeriodDay,
     meetingStartDay,
@@ -6377,6 +7853,27 @@ final class $$RecoveryPeriodsTableReferences
     super.$_table,
     super.$_typedResult,
   );
+
+  static MultiTypedResultKey<$SponsorTopicsTable, List<SponsorTopic>>
+  _sponsorTopicsRefsTable(_$HajnalDatabase db) => MultiTypedResultKey.fromTable(
+    db.sponsorTopics,
+    aliasName: $_aliasNameGenerator(
+      db.recoveryPeriods.id,
+      db.sponsorTopics.discussedPeriodId,
+    ),
+  );
+
+  $$SponsorTopicsTableProcessedTableManager get sponsorTopicsRefs {
+    final manager = $$SponsorTopicsTableTableManager(
+      $_db,
+      $_db.sponsorTopics,
+    ).filter((f) => f.discussedPeriodId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sponsorTopicsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$SurvivalNotesTable, List<SurvivalNote>>
   _survivalNotesRefsTable(_$HajnalDatabase db) => MultiTypedResultKey.fromTable(
@@ -6502,6 +7999,31 @@ class $$RecoveryPeriodsTableFilterComposer
     column: $table.closedAtUtc,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  Expression<bool> sponsorTopicsRefs(
+    Expression<bool> Function($$SponsorTopicsTableFilterComposer f) f,
+  ) {
+    final $$SponsorTopicsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sponsorTopics,
+      getReferencedColumn: (t) => t.discussedPeriodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SponsorTopicsTableFilterComposer(
+            $db: $db,
+            $table: $db.sponsorTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> survivalNotesRefs(
     Expression<bool> Function($$SurvivalNotesTableFilterComposer f) f,
@@ -6663,6 +8185,31 @@ class $$RecoveryPeriodsTableAnnotationComposer
         builder: (column) => column,
       );
 
+  Expression<T> sponsorTopicsRefs<T extends Object>(
+    Expression<T> Function($$SponsorTopicsTableAnnotationComposer a) f,
+  ) {
+    final $$SponsorTopicsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sponsorTopics,
+      getReferencedColumn: (t) => t.discussedPeriodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SponsorTopicsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sponsorTopics,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> survivalNotesRefs<T extends Object>(
     Expression<T> Function($$SurvivalNotesTableAnnotationComposer a) f,
   ) {
@@ -6779,6 +8326,7 @@ class $$RecoveryPeriodsTableTableManager
           (RecoveryPeriod, $$RecoveryPeriodsTableReferences),
           RecoveryPeriod,
           PrefetchHooks Function({
+            bool sponsorTopicsRefs,
             bool survivalNotesRefs,
             bool dailyReflectionsRefs,
             bool meetingAttendancesRefs,
@@ -6832,6 +8380,7 @@ class $$RecoveryPeriodsTableTableManager
               .toList(),
           prefetchHooksCallback:
               ({
+                sponsorTopicsRefs = false,
                 survivalNotesRefs = false,
                 dailyReflectionsRefs = false,
                 meetingAttendancesRefs = false,
@@ -6840,6 +8389,7 @@ class $$RecoveryPeriodsTableTableManager
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (sponsorTopicsRefs) db.sponsorTopics,
                     if (survivalNotesRefs) db.survivalNotes,
                     if (dailyReflectionsRefs) db.dailyReflections,
                     if (meetingAttendancesRefs) db.meetingAttendances,
@@ -6848,6 +8398,27 @@ class $$RecoveryPeriodsTableTableManager
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (sponsorTopicsRefs)
+                        await $_getPrefetchedData<
+                          RecoveryPeriod,
+                          $RecoveryPeriodsTable,
+                          SponsorTopic
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RecoveryPeriodsTableReferences
+                              ._sponsorTopicsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RecoveryPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).sponsorTopicsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.discussedPeriodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (survivalNotesRefs)
                         await $_getPrefetchedData<
                           RecoveryPeriod,
@@ -6953,6 +8524,7 @@ typedef $$RecoveryPeriodsTableProcessedTableManager =
       (RecoveryPeriod, $$RecoveryPeriodsTableReferences),
       RecoveryPeriod,
       PrefetchHooks Function({
+        bool sponsorTopicsRefs,
         bool survivalNotesRefs,
         bool dailyReflectionsRefs,
         bool meetingAttendancesRefs,
@@ -7545,12 +9117,16 @@ typedef $$SponsorContactsTableCreateCompanionBuilder =
       Value<int> id,
       required String name,
       Value<String> phone,
+      Value<String?> sinceLocalDate,
+      Value<bool> anytime,
     });
 typedef $$SponsorContactsTableUpdateCompanionBuilder =
     SponsorContactsCompanion Function({
       Value<int> id,
       Value<String> name,
       Value<String> phone,
+      Value<String?> sinceLocalDate,
+      Value<bool> anytime,
     });
 
 class $$SponsorContactsTableFilterComposer
@@ -7574,6 +9150,16 @@ class $$SponsorContactsTableFilterComposer
 
   ColumnFilters<String> get phone => $composableBuilder(
     column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sinceLocalDate => $composableBuilder(
+    column: $table.sinceLocalDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get anytime => $composableBuilder(
+    column: $table.anytime,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7601,6 +9187,16 @@ class $$SponsorContactsTableOrderingComposer
     column: $table.phone,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get sinceLocalDate => $composableBuilder(
+    column: $table.sinceLocalDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get anytime => $composableBuilder(
+    column: $table.anytime,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SponsorContactsTableAnnotationComposer
@@ -7620,6 +9216,14 @@ class $$SponsorContactsTableAnnotationComposer
 
   GeneratedColumn<String> get phone =>
       $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get sinceLocalDate => $composableBuilder(
+    column: $table.sinceLocalDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get anytime =>
+      $composableBuilder(column: $table.anytime, builder: (column) => column);
 }
 
 class $$SponsorContactsTableTableManager
@@ -7662,16 +9266,28 @@ class $$SponsorContactsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> phone = const Value.absent(),
-              }) => SponsorContactsCompanion(id: id, name: name, phone: phone),
+                Value<String?> sinceLocalDate = const Value.absent(),
+                Value<bool> anytime = const Value.absent(),
+              }) => SponsorContactsCompanion(
+                id: id,
+                name: name,
+                phone: phone,
+                sinceLocalDate: sinceLocalDate,
+                anytime: anytime,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
                 Value<String> phone = const Value.absent(),
+                Value<String?> sinceLocalDate = const Value.absent(),
+                Value<bool> anytime = const Value.absent(),
               }) => SponsorContactsCompanion.insert(
                 id: id,
                 name: name,
                 phone: phone,
+                sinceLocalDate: sinceLocalDate,
+                anytime: anytime,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -7697,6 +9313,940 @@ typedef $$SponsorContactsTableProcessedTableManager =
       ),
       SponsorContact,
       PrefetchHooks Function()
+    >;
+typedef $$SponsorAvailabilityTableCreateCompanionBuilder =
+    SponsorAvailabilityCompanion Function({
+      Value<int> weekday,
+      required int startMinute,
+      required int endMinute,
+      Value<bool> enabled,
+    });
+typedef $$SponsorAvailabilityTableUpdateCompanionBuilder =
+    SponsorAvailabilityCompanion Function({
+      Value<int> weekday,
+      Value<int> startMinute,
+      Value<int> endMinute,
+      Value<bool> enabled,
+    });
+
+class $$SponsorAvailabilityTableFilterComposer
+    extends Composer<_$HajnalDatabase, $SponsorAvailabilityTable> {
+  $$SponsorAvailabilityTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SponsorAvailabilityTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $SponsorAvailabilityTable> {
+  $$SponsorAvailabilityTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get weekday => $composableBuilder(
+    column: $table.weekday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endMinute => $composableBuilder(
+    column: $table.endMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SponsorAvailabilityTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $SponsorAvailabilityTable> {
+  $$SponsorAvailabilityTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get weekday =>
+      $composableBuilder(column: $table.weekday, builder: (column) => column);
+
+  GeneratedColumn<int> get startMinute => $composableBuilder(
+    column: $table.startMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get endMinute =>
+      $composableBuilder(column: $table.endMinute, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+}
+
+class $$SponsorAvailabilityTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $SponsorAvailabilityTable,
+          SponsorAvailabilityData,
+          $$SponsorAvailabilityTableFilterComposer,
+          $$SponsorAvailabilityTableOrderingComposer,
+          $$SponsorAvailabilityTableAnnotationComposer,
+          $$SponsorAvailabilityTableCreateCompanionBuilder,
+          $$SponsorAvailabilityTableUpdateCompanionBuilder,
+          (
+            SponsorAvailabilityData,
+            BaseReferences<
+              _$HajnalDatabase,
+              $SponsorAvailabilityTable,
+              SponsorAvailabilityData
+            >,
+          ),
+          SponsorAvailabilityData,
+          PrefetchHooks Function()
+        > {
+  $$SponsorAvailabilityTableTableManager(
+    _$HajnalDatabase db,
+    $SponsorAvailabilityTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SponsorAvailabilityTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SponsorAvailabilityTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SponsorAvailabilityTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> weekday = const Value.absent(),
+                Value<int> startMinute = const Value.absent(),
+                Value<int> endMinute = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+              }) => SponsorAvailabilityCompanion(
+                weekday: weekday,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                enabled: enabled,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> weekday = const Value.absent(),
+                required int startMinute,
+                required int endMinute,
+                Value<bool> enabled = const Value.absent(),
+              }) => SponsorAvailabilityCompanion.insert(
+                weekday: weekday,
+                startMinute: startMinute,
+                endMinute: endMinute,
+                enabled: enabled,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SponsorAvailabilityTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $SponsorAvailabilityTable,
+      SponsorAvailabilityData,
+      $$SponsorAvailabilityTableFilterComposer,
+      $$SponsorAvailabilityTableOrderingComposer,
+      $$SponsorAvailabilityTableAnnotationComposer,
+      $$SponsorAvailabilityTableCreateCompanionBuilder,
+      $$SponsorAvailabilityTableUpdateCompanionBuilder,
+      (
+        SponsorAvailabilityData,
+        BaseReferences<
+          _$HajnalDatabase,
+          $SponsorAvailabilityTable,
+          SponsorAvailabilityData
+        >,
+      ),
+      SponsorAvailabilityData,
+      PrefetchHooks Function()
+    >;
+typedef $$SponsorBackupContactsTableCreateCompanionBuilder =
+    SponsorBackupContactsCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<String> phone,
+    });
+typedef $$SponsorBackupContactsTableUpdateCompanionBuilder =
+    SponsorBackupContactsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> phone,
+    });
+
+class $$SponsorBackupContactsTableFilterComposer
+    extends Composer<_$HajnalDatabase, $SponsorBackupContactsTable> {
+  $$SponsorBackupContactsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SponsorBackupContactsTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $SponsorBackupContactsTable> {
+  $$SponsorBackupContactsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SponsorBackupContactsTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $SponsorBackupContactsTable> {
+  $$SponsorBackupContactsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+}
+
+class $$SponsorBackupContactsTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $SponsorBackupContactsTable,
+          SponsorBackupContact,
+          $$SponsorBackupContactsTableFilterComposer,
+          $$SponsorBackupContactsTableOrderingComposer,
+          $$SponsorBackupContactsTableAnnotationComposer,
+          $$SponsorBackupContactsTableCreateCompanionBuilder,
+          $$SponsorBackupContactsTableUpdateCompanionBuilder,
+          (
+            SponsorBackupContact,
+            BaseReferences<
+              _$HajnalDatabase,
+              $SponsorBackupContactsTable,
+              SponsorBackupContact
+            >,
+          ),
+          SponsorBackupContact,
+          PrefetchHooks Function()
+        > {
+  $$SponsorBackupContactsTableTableManager(
+    _$HajnalDatabase db,
+    $SponsorBackupContactsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SponsorBackupContactsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$SponsorBackupContactsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SponsorBackupContactsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+              }) => SponsorBackupContactsCompanion(
+                id: id,
+                name: name,
+                phone: phone,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> phone = const Value.absent(),
+              }) => SponsorBackupContactsCompanion.insert(
+                id: id,
+                name: name,
+                phone: phone,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SponsorBackupContactsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $SponsorBackupContactsTable,
+      SponsorBackupContact,
+      $$SponsorBackupContactsTableFilterComposer,
+      $$SponsorBackupContactsTableOrderingComposer,
+      $$SponsorBackupContactsTableAnnotationComposer,
+      $$SponsorBackupContactsTableCreateCompanionBuilder,
+      $$SponsorBackupContactsTableUpdateCompanionBuilder,
+      (
+        SponsorBackupContact,
+        BaseReferences<
+          _$HajnalDatabase,
+          $SponsorBackupContactsTable,
+          SponsorBackupContact
+        >,
+      ),
+      SponsorBackupContact,
+      PrefetchHooks Function()
+    >;
+typedef $$SponsorAppointmentsTableCreateCompanionBuilder =
+    SponsorAppointmentsCompanion Function({
+      Value<int> id,
+      required String localDate,
+      required int minute,
+    });
+typedef $$SponsorAppointmentsTableUpdateCompanionBuilder =
+    SponsorAppointmentsCompanion Function({
+      Value<int> id,
+      Value<String> localDate,
+      Value<int> minute,
+    });
+
+class $$SponsorAppointmentsTableFilterComposer
+    extends Composer<_$HajnalDatabase, $SponsorAppointmentsTable> {
+  $$SponsorAppointmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SponsorAppointmentsTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $SponsorAppointmentsTable> {
+  $$SponsorAppointmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SponsorAppointmentsTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $SponsorAppointmentsTable> {
+  $$SponsorAppointmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
+}
+
+class $$SponsorAppointmentsTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $SponsorAppointmentsTable,
+          SponsorAppointment,
+          $$SponsorAppointmentsTableFilterComposer,
+          $$SponsorAppointmentsTableOrderingComposer,
+          $$SponsorAppointmentsTableAnnotationComposer,
+          $$SponsorAppointmentsTableCreateCompanionBuilder,
+          $$SponsorAppointmentsTableUpdateCompanionBuilder,
+          (
+            SponsorAppointment,
+            BaseReferences<
+              _$HajnalDatabase,
+              $SponsorAppointmentsTable,
+              SponsorAppointment
+            >,
+          ),
+          SponsorAppointment,
+          PrefetchHooks Function()
+        > {
+  $$SponsorAppointmentsTableTableManager(
+    _$HajnalDatabase db,
+    $SponsorAppointmentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SponsorAppointmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SponsorAppointmentsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SponsorAppointmentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int> minute = const Value.absent(),
+              }) => SponsorAppointmentsCompanion(
+                id: id,
+                localDate: localDate,
+                minute: minute,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String localDate,
+                required int minute,
+              }) => SponsorAppointmentsCompanion.insert(
+                id: id,
+                localDate: localDate,
+                minute: minute,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SponsorAppointmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $SponsorAppointmentsTable,
+      SponsorAppointment,
+      $$SponsorAppointmentsTableFilterComposer,
+      $$SponsorAppointmentsTableOrderingComposer,
+      $$SponsorAppointmentsTableAnnotationComposer,
+      $$SponsorAppointmentsTableCreateCompanionBuilder,
+      $$SponsorAppointmentsTableUpdateCompanionBuilder,
+      (
+        SponsorAppointment,
+        BaseReferences<
+          _$HajnalDatabase,
+          $SponsorAppointmentsTable,
+          SponsorAppointment
+        >,
+      ),
+      SponsorAppointment,
+      PrefetchHooks Function()
+    >;
+typedef $$SponsorTopicsTableCreateCompanionBuilder =
+    SponsorTopicsCompanion Function({
+      Value<int> id,
+      required String title,
+      Value<String> takeaway,
+      Value<String?> takeawayDocument,
+      required DateTime createdAtUtc,
+      required DateTime updatedAtUtc,
+      Value<DateTime?> discussedAtUtc,
+      Value<int?> discussedPeriodId,
+    });
+typedef $$SponsorTopicsTableUpdateCompanionBuilder =
+    SponsorTopicsCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<String> takeaway,
+      Value<String?> takeawayDocument,
+      Value<DateTime> createdAtUtc,
+      Value<DateTime> updatedAtUtc,
+      Value<DateTime?> discussedAtUtc,
+      Value<int?> discussedPeriodId,
+    });
+
+final class $$SponsorTopicsTableReferences
+    extends
+        BaseReferences<_$HajnalDatabase, $SponsorTopicsTable, SponsorTopic> {
+  $$SponsorTopicsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RecoveryPeriodsTable _discussedPeriodIdTable(_$HajnalDatabase db) =>
+      db.recoveryPeriods.createAlias(
+        $_aliasNameGenerator(
+          db.sponsorTopics.discussedPeriodId,
+          db.recoveryPeriods.id,
+        ),
+      );
+
+  $$RecoveryPeriodsTableProcessedTableManager? get discussedPeriodId {
+    final $_column = $_itemColumn<int>('discussed_period_id');
+    if ($_column == null) return null;
+    final manager = $$RecoveryPeriodsTableTableManager(
+      $_db,
+      $_db.recoveryPeriods,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_discussedPeriodIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SponsorTopicsTableFilterComposer
+    extends Composer<_$HajnalDatabase, $SponsorTopicsTable> {
+  $$SponsorTopicsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get takeaway => $composableBuilder(
+    column: $table.takeaway,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get takeawayDocument => $composableBuilder(
+    column: $table.takeawayDocument,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, DateTime>
+  get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, DateTime>
+  get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, DateTime>
+  get discussedAtUtc => $composableBuilder(
+    column: $table.discussedAtUtc,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  $$RecoveryPeriodsTableFilterComposer get discussedPeriodId {
+    final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.discussedPeriodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableFilterComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SponsorTopicsTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $SponsorTopicsTable> {
+  $$SponsorTopicsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get takeaway => $composableBuilder(
+    column: $table.takeaway,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get takeawayDocument => $composableBuilder(
+    column: $table.takeawayDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
+    column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAtUtc => $composableBuilder(
+    column: $table.updatedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get discussedAtUtc => $composableBuilder(
+    column: $table.discussedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RecoveryPeriodsTableOrderingComposer get discussedPeriodId {
+    final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.discussedPeriodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableOrderingComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SponsorTopicsTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $SponsorTopicsTable> {
+  $$SponsorTopicsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get takeaway =>
+      $composableBuilder(column: $table.takeaway, builder: (column) => column);
+
+  GeneratedColumn<String> get takeawayDocument => $composableBuilder(
+    column: $table.takeawayDocument,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DateTime, DateTime> get createdAtUtc =>
+      $composableBuilder(
+        column: $table.createdAtUtc,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<DateTime, DateTime> get updatedAtUtc =>
+      $composableBuilder(
+        column: $table.updatedAtUtc,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<DateTime?, DateTime> get discussedAtUtc =>
+      $composableBuilder(
+        column: $table.discussedAtUtc,
+        builder: (column) => column,
+      );
+
+  $$RecoveryPeriodsTableAnnotationComposer get discussedPeriodId {
+    final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.discussedPeriodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SponsorTopicsTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $SponsorTopicsTable,
+          SponsorTopic,
+          $$SponsorTopicsTableFilterComposer,
+          $$SponsorTopicsTableOrderingComposer,
+          $$SponsorTopicsTableAnnotationComposer,
+          $$SponsorTopicsTableCreateCompanionBuilder,
+          $$SponsorTopicsTableUpdateCompanionBuilder,
+          (SponsorTopic, $$SponsorTopicsTableReferences),
+          SponsorTopic,
+          PrefetchHooks Function({bool discussedPeriodId})
+        > {
+  $$SponsorTopicsTableTableManager(
+    _$HajnalDatabase db,
+    $SponsorTopicsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SponsorTopicsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SponsorTopicsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SponsorTopicsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> takeaway = const Value.absent(),
+                Value<String?> takeawayDocument = const Value.absent(),
+                Value<DateTime> createdAtUtc = const Value.absent(),
+                Value<DateTime> updatedAtUtc = const Value.absent(),
+                Value<DateTime?> discussedAtUtc = const Value.absent(),
+                Value<int?> discussedPeriodId = const Value.absent(),
+              }) => SponsorTopicsCompanion(
+                id: id,
+                title: title,
+                takeaway: takeaway,
+                takeawayDocument: takeawayDocument,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                discussedAtUtc: discussedAtUtc,
+                discussedPeriodId: discussedPeriodId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                Value<String> takeaway = const Value.absent(),
+                Value<String?> takeawayDocument = const Value.absent(),
+                required DateTime createdAtUtc,
+                required DateTime updatedAtUtc,
+                Value<DateTime?> discussedAtUtc = const Value.absent(),
+                Value<int?> discussedPeriodId = const Value.absent(),
+              }) => SponsorTopicsCompanion.insert(
+                id: id,
+                title: title,
+                takeaway: takeaway,
+                takeawayDocument: takeawayDocument,
+                createdAtUtc: createdAtUtc,
+                updatedAtUtc: updatedAtUtc,
+                discussedAtUtc: discussedAtUtc,
+                discussedPeriodId: discussedPeriodId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SponsorTopicsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({discussedPeriodId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (discussedPeriodId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.discussedPeriodId,
+                                referencedTable: $$SponsorTopicsTableReferences
+                                    ._discussedPeriodIdTable(db),
+                                referencedColumn: $$SponsorTopicsTableReferences
+                                    ._discussedPeriodIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SponsorTopicsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $SponsorTopicsTable,
+      SponsorTopic,
+      $$SponsorTopicsTableFilterComposer,
+      $$SponsorTopicsTableOrderingComposer,
+      $$SponsorTopicsTableAnnotationComposer,
+      $$SponsorTopicsTableCreateCompanionBuilder,
+      $$SponsorTopicsTableUpdateCompanionBuilder,
+      (SponsorTopic, $$SponsorTopicsTableReferences),
+      SponsorTopic,
+      PrefetchHooks Function({bool discussedPeriodId})
     >;
 typedef $$OnboardingDraftsTableCreateCompanionBuilder =
     OnboardingDraftsCompanion Function({
@@ -11824,6 +14374,14 @@ class $HajnalDatabaseManager {
       $$OnboardingProfilesTableTableManager(_db, _db.onboardingProfiles);
   $$SponsorContactsTableTableManager get sponsorContacts =>
       $$SponsorContactsTableTableManager(_db, _db.sponsorContacts);
+  $$SponsorAvailabilityTableTableManager get sponsorAvailability =>
+      $$SponsorAvailabilityTableTableManager(_db, _db.sponsorAvailability);
+  $$SponsorBackupContactsTableTableManager get sponsorBackupContacts =>
+      $$SponsorBackupContactsTableTableManager(_db, _db.sponsorBackupContacts);
+  $$SponsorAppointmentsTableTableManager get sponsorAppointments =>
+      $$SponsorAppointmentsTableTableManager(_db, _db.sponsorAppointments);
+  $$SponsorTopicsTableTableManager get sponsorTopics =>
+      $$SponsorTopicsTableTableManager(_db, _db.sponsorTopics);
   $$OnboardingDraftsTableTableManager get onboardingDrafts =>
       $$OnboardingDraftsTableTableManager(_db, _db.onboardingDrafts);
   $$StyleSettingsTableTableManager get styleSettings =>

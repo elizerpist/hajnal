@@ -160,6 +160,39 @@ class StarterSmokeTest {
         newCalendar(true); click("Bezárás")
     }
 
+    @Test fun prepareSponsorContactPicker() {
+        launch(); assertNotNull(find("Tiszta napok"))
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("UPDATE onboarding_profiles SET modules = modules | 2 WHERE id = 1")
+            db.execSQL("INSERT OR REPLACE INTO sponsor_contacts (id, name, phone) VALUES (1, ?, ?)", arrayOf("Teszt szponzor", "+36123456"))
+        }
+    }
+
+    @Test fun nativeSponsorContactPickerCancel() {
+        launch(); assertNotNull(find("Tiszta napok"))
+        click("Menü"); click("Szponzor"); click("Teszt szponzor")
+        assertNotNull(find("Szponzor adatai"))
+        click("Telefonszám")
+        val deadline = android.os.SystemClock.elapsedRealtime() + 15000
+        var pickerPackage: String? = null
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val current = device.currentPackageName
+            if (current != null && current.endsWith(".contacts")) { pickerPackage = current; break }
+            Thread.sleep(200)
+        }
+        assertNotNull("System contact picker did not open", pickerPackage)
+        device.pressBack()
+        assertNotNull("App did not return to sponsor details", find("Szponzor adatai"))
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT name, phone FROM sponsor_contacts WHERE id=1", null).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Teszt szponzor", cursor.getString(0))
+                assertEquals("+36123456", cursor.getString(1))
+                assertFalse(cursor.moveToNext())
+            }
+        }
+    }
+
     @Test fun verifyRelaunch() {
         launch(); assertNotNull(find("Tiszta napok")); assertNotNull(find("0"))
     }

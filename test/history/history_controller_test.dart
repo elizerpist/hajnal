@@ -22,6 +22,38 @@ HistoryPeriod period(
 );
 
 void main() {
+  test(
+    'discussed sponsor topic is a filterable event with its original id and text',
+    () async {
+      final store = FakeHistory();
+      final controller = HistoryController(store, DateTime.now);
+      final chapter = HistoryPeriod(
+        id: 8,
+        start: DateTime(2024),
+        createdAt: DateTime.utc(2024),
+        closedAt: null,
+        notes: const [],
+        sponsorTopics: [
+          HistorySponsorTopic(
+            23,
+            DateTime.utc(2024, 1, 3),
+            'Cím',
+            'Tanulság',
+            document: 'formatted',
+          ),
+        ],
+      );
+      store.changes.add([chapter]);
+      controller.toggleFilter(HistoryEventType.sponsor);
+      final event = controller.visibleEvents(chapter).single;
+      expect(event.sponsorTopicId, 23);
+      expect(event.detail, 'Cím');
+      expect(event.note, 'Tanulság');
+      expect(event.noteDocument, 'formatted');
+      controller.dispose();
+      await store.changes.close();
+    },
+  );
   test('follows restart only while following the current period', () async {
     final store = FakeHistory();
     final controller = HistoryController(store, () => DateTime(2024, 1, 5));

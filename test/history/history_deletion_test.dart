@@ -85,6 +85,7 @@ void main() {
       final repository = HistoryDeletionRepository(
         db,
         resolveDueMemoriesForPeriod: (_) async {},
+        deleteDiscussedForPeriod: (_) async {},
       );
       await repository.deleteEvent(
         HistoryEvent(
@@ -122,6 +123,7 @@ void main() {
       final repository = HistoryDeletionRepository(
         db,
         resolveDueMemoriesForPeriod: (_) async {},
+        deleteDiscussedForPeriod: (_) async {},
       );
       await expectLater(repository.deletePeriod(2), throwsStateError);
       expect(await count(db, 'recovery_periods'), 2);
@@ -158,10 +160,12 @@ void main() {
         HistoryDeletionRepository(
           db,
           resolveDueMemoriesForPeriod: (_) async {},
+          deleteDiscussedForPeriod: (_) async {},
         ),
         stopAudio: () async => calls.add('stop'),
         cleanupAudio: () async => calls.add('cleanup'),
         revokeAttendance: (id) async => calls.add('revoke:$id'),
+        deleteSponsorTopic: (_) async {},
       );
       await coordinator.deleteEvent(
         HistoryEvent(
@@ -180,10 +184,15 @@ void main() {
     await populate(db);
     final meeting = MeetingRepository(db);
     final deletion = HistoryDeletionCoordinator(
-      HistoryDeletionRepository(db, resolveDueMemoriesForPeriod: (_) async {}),
+      HistoryDeletionRepository(
+        db,
+        resolveDueMemoriesForPeriod: (_) async {},
+        deleteDiscussedForPeriod: (_) async {},
+      ),
       stopAudio: () async {},
       cleanupAudio: () async {},
       revokeAttendance: (id) => meeting.setAttendance(id, false),
+      deleteSponsorTopic: (_) async {},
     );
     await deletion.deleteEvent(
       HistoryEvent(
@@ -220,10 +229,12 @@ void main() {
         HistoryDeletionRepository(
           db,
           resolveDueMemoriesForPeriod: (_) async {},
+          deleteDiscussedForPeriod: (_) async {},
         ),
         stopAudio: () => voice.interrupt(),
         cleanupAudio: voice.recover,
         revokeAttendance: (_) async {},
+        deleteSponsorTopic: (_) async {},
       );
       await deletion.deleteEvent(
         HistoryEvent(
@@ -276,6 +287,7 @@ void main() {
       final repository = HistoryDeletionRepository(
         db,
         resolveDueMemoriesForPeriod: meeting.resolveDueMemoriesForPeriod,
+        deleteDiscussedForPeriod: (_) async {},
       );
       await db.customStatement(
         "CREATE TRIGGER fail_delete BEFORE DELETE ON recovery_periods WHEN OLD.id = 1 BEGIN SELECT RAISE(ABORT, 'test'); END",

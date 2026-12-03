@@ -29,6 +29,7 @@ class Dashboard extends StatefulWidget {
     this.onHistory,
     this.modules,
     this.onMeetings,
+    this.onSponsor,
     this.practice,
     this.reflection,
     this.onReflection,
@@ -43,6 +44,7 @@ class Dashboard extends StatefulWidget {
   final VoidCallback? onHistory;
   final Stream<Set<OnboardingModule>>? modules;
   final VoidCallback? onMeetings;
+  final VoidCallback? onSponsor;
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoidCallback? onReflection;
@@ -150,6 +152,30 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                               onTap: () {
                                 Navigator.pop(context);
                                 widget.onMeetings!();
+                              },
+                            ),
+                            SizedBox(
+                              height: HajnalStyle.of(
+                                context,
+                              ).spacing('cardGap'),
+                            ),
+                          ],
+                        ),
+                ),
+              if (widget.modules != null && widget.onSponsor != null)
+                StreamBuilder<Set<OnboardingModule>>(
+                  stream: widget.modules,
+                  builder: (context, snapshot) =>
+                      snapshot.data?.contains(OnboardingModule.sponsor) != true
+                      ? const SizedBox.shrink()
+                      : Column(
+                          children: [
+                            HajnalNavigationRow(
+                              label: 'Szponzor',
+                              leading: const Icon(Icons.person_outline),
+                              onTap: () {
+                                Navigator.pop(context);
+                                widget.onSponsor!();
                               },
                             ),
                             SizedBox(

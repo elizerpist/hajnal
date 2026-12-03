@@ -172,6 +172,8 @@ void main() {
     expect(channelOwners.toSet(), {
       'lib/core/reset/data/platform_reset_marker.dart',
       'lib/core/platform/date_picker.dart',
+      'lib/core/platform/time_picker.dart',
+      'lib/core/platform/contact_picker.dart',
       'lib/core/platform/lock_guard.dart',
       'lib/core/voice/data/voice_platform.dart',
     });
@@ -340,6 +342,7 @@ void main() {
       },
       'lib/features/panic/presentation/panic_dialogs.dart': {
         '../application/panic_controller.dart',
+        '../../sponsor/application/contact_actions.dart',
       },
       'lib/features/panic/presentation/relapse_page.dart': {
         '../application/panic_controller.dart',
@@ -370,6 +373,7 @@ void main() {
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
         'history_event_list.dart',
+        'history_event_appearance.dart',
         'history_switch.dart',
       },
       'lib/features/history/presentation/history_event_list.dart': {
@@ -416,6 +420,90 @@ void main() {
     };
     // Each new presentation owner has only the dependencies it actually renders.
     const meetingAndSharedVoiceImports = <String, Set<String>>{
+      'lib/core/theme/presentation/hajnal_month_calendar.dart': {
+        'package:flutter/material.dart',
+        'package:intl/intl.dart',
+        '../domain/style_roles.dart',
+        '../hajnal_theme.dart',
+        '../meeting_visual.dart',
+      },
+      'lib/core/theme/presentation/hajnal_view_switch.dart': {
+        'package:flutter/material.dart',
+        '../domain/style_roles.dart',
+        '../hajnal_theme.dart',
+        '../history_visual.dart',
+      },
+      'lib/features/sponsor/presentation/sponsor_appointments.dart': {
+        '../application/time_picker.dart',
+        'package:flutter/material.dart',
+        'package:intl/intl.dart',
+        '../../../core/artwork/artwork_catalog.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/history_visual.dart',
+        '../../../core/theme/meeting_visual.dart',
+        '../../../core/theme/presentation/hajnal_month_calendar.dart',
+        '../../../core/theme/presentation/hajnal_view_switch.dart',
+        '../application/sponsor_controller.dart',
+        '../application/sponsor_store.dart',
+      },
+      'lib/features/sponsor/presentation/sponsor_page.dart': {
+        '../../../core/theme/sponsor_visual.dart',
+        '../../onboarding/application/date_picker.dart',
+        '../application/time_picker.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../application/contact_picker.dart',
+        '../application/sponsor_controller.dart',
+        'sponsor_appointments.dart',
+        'sponsor_backups.dart',
+        'sponsor_details.dart',
+        'sponsor_work.dart',
+        'sponsor_shared.dart',
+      },
+      'lib/features/sponsor/presentation/sponsor_shared.dart': {
+        '../../../core/theme/sponsor_visual.dart',
+        'package:intl/intl.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/meeting_visual.dart',
+        '../application/contact_actions.dart',
+        '../application/sponsor_controller.dart',
+      },
+      'lib/features/sponsor/presentation/sponsor_details.dart': {
+        '../../../core/theme/sponsor_visual.dart',
+        '../../onboarding/application/date_picker.dart',
+        '../application/time_picker.dart',
+        'dart:async',
+        'package:intl/intl.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../application/contact_picker.dart',
+        '../application/sponsor_controller.dart',
+        '../application/sponsor_store.dart',
+      },
+      'lib/features/sponsor/presentation/sponsor_backups.dart': {
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../application/contact_actions.dart',
+        '../application/contact_picker.dart',
+        '../application/sponsor_controller.dart',
+        '../application/sponsor_store.dart',
+      },
+      'lib/features/sponsor/presentation/sponsor_work.dart': {
+        '../../../core/theme/sponsor_visual.dart',
+        '../../onboarding/application/date_picker.dart',
+        '../application/time_picker.dart',
+        '../../../core/editor/domain/editor_document.dart',
+        '../../../core/editor/presentation/hajnal_editor.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../application/contact_picker.dart',
+        '../application/sponsor_controller.dart',
+        '../application/sponsor_store.dart',
+        'sponsor_details.dart',
+        'sponsor_shared.dart',
+      },
       'lib/core/voice/presentation/voice_memos.dart': {
         'dart:async',
         'package:flutter/material.dart',
@@ -432,6 +520,7 @@ void main() {
         '../application/voice_coordinator.dart',
       },
       'lib/features/meetings/presentation/meetings_page.dart': {
+        '../../../core/theme/presentation/hajnal_month_calendar.dart',
         '../../../core/theme/meeting_visual.dart', // Shared meeting markers and stripes.
         'dart:async',
         'package:flutter/material.dart',

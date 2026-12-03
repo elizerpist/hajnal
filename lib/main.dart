@@ -1,3 +1,7 @@
+import 'features/sponsor/application/time_picker.dart';
+import 'features/sponsor/application/contact_picker.dart';
+import 'features/sponsor/application/sponsor_store.dart';
+import 'features/sponsor/application/contact_actions.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/meetings/application/meeting_store.dart';
 import 'features/history/application/history_deletion.dart';
@@ -46,6 +50,18 @@ final historyProvider = Provider<HistoryStore>(
 final externalLinkProvider = Provider<Future<void> Function(String)>(
   (ref) => throw StateError('External link not initialized'),
 );
+final timePickerFactoryProvider = Provider<TimePicker Function()>(
+  (ref) => throw StateError('Time picker not initialized'),
+);
+final contactPickerFactoryProvider = Provider<ContactPicker Function()>(
+  (ref) => throw StateError('Contact picker not initialized'),
+);
+final sponsorProvider = Provider<SponsorStore>(
+  (ref) => throw StateError('Sponsor not initialized'),
+);
+final contactActionsProvider = Provider<ContactActions>(
+  (ref) => throw StateError('Contact actions not initialized'),
+);
 final meetingsProvider = Provider<MeetingStore>(
   (ref) => throw StateError('Meetings not initialized'),
 );
@@ -85,6 +101,10 @@ class _AppScope extends ConsumerWidget {
       panic: ref.watch(panicProvider),
       history: ref.watch(historyProvider),
       meetings: ref.watch(meetingsProvider),
+      sponsor: ref.watch(sponsorProvider),
+      contactActions: ref.watch(contactActionsProvider),
+      createContactPicker: ref.watch(contactPickerFactoryProvider),
+      createTimePicker: ref.watch(timePickerFactoryProvider),
       openExternal: ref.watch(externalLinkProvider),
       historyDeletion: ref.watch(historyDeletionProvider),
       practice: ref.watch(practiceProvider),
@@ -203,6 +223,12 @@ class _RootState extends State<_Root> {
           panicProvider.overrideWithValue(current.panic),
           historyProvider.overrideWithValue(current.history),
           meetingsProvider.overrideWithValue(current.meetings),
+          sponsorProvider.overrideWithValue(current.sponsor),
+          contactActionsProvider.overrideWithValue(current.contactActions),
+          timePickerFactoryProvider.overrideWithValue(current.createTimePicker),
+          contactPickerFactoryProvider.overrideWithValue(
+            current.createContactPicker,
+          ),
           externalLinkProvider.overrideWithValue(current.openExternal),
           historyDeletionProvider.overrideWithValue(current.historyDeletion),
           practiceProvider.overrideWithValue(current.practice),

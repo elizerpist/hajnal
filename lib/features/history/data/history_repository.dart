@@ -31,6 +31,9 @@ class HistoryRepository implements HistoryStore {
         JOIN meeting_occurrences o ON o.id = a.occurrence_id
         JOIN meetings m ON m.id = o.meeting_id
        WHERE a.period_id IS NOT NULL
+      UNION ALL
+      SELECT discussed_period_id, 4, id, NULL, discussed_at_utc, NULL, title, NULL, takeaway, takeaway_document
+        FROM sponsor_topics WHERE discussed_period_id IS NOT NULL
       ORDER BY period_id, kind, item_id
       ''',
           readsFrom: {
@@ -40,6 +43,7 @@ class HistoryRepository implements HistoryStore {
             _db.meetings,
             _db.meetingOccurrences,
             _db.meetingAttendances,
+            _db.sponsorTopics,
           },
         )
         .watch()
@@ -52,6 +56,7 @@ class HistoryRepository implements HistoryStore {
     var notes = <HistoryNote>[];
     var reflections = <HistoryReflection>[];
     var meetings = <HistoryMeeting>[];
+    var sponsorTopics = <HistorySponsorTopic>[];
 
     void finishChapter() {
       final row = chapter;
@@ -66,6 +71,7 @@ class HistoryRepository implements HistoryStore {
           notes: notes,
           reflections: reflections,
           meetings: meetings,
+          sponsorTopics: sponsorTopics,
           isScrollFixture: id == HistoryScrollFixture.periodId,
         ),
       );
@@ -85,6 +91,7 @@ class HistoryRepository implements HistoryStore {
           notes = [];
           reflections = [];
           meetings = [];
+          sponsorTopics = [];
         case 1:
           notes.add(
             HistoryNote(
@@ -111,6 +118,16 @@ class HistoryRepository implements HistoryStore {
               row.read<int>('item_id'),
               DateTime.parse(row.read<String>('day')),
               row.read<String>('body'),
+            ),
+          );
+        case 4:
+          sponsorTopics.add(
+            HistorySponsorTopic(
+              row.read<int>('item_id'),
+              row.read<DateTime>('instant').toUtc(),
+              row.read<String>('body'),
+              row.read<String>('note'),
+              document: row.readNullable<String>('note_document'),
             ),
           );
       }

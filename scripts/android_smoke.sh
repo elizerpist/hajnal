@@ -47,6 +47,9 @@ adb shell wm size 412x892
 adb shell wm density 160
 run_test appLockPinAndBackground evidence/lock-native-test.log
 run_test launcherIcon evidence/lock-launcher-test.log
+run_test prepareSponsorContactPicker evidence/contact-picker-prepare.log
+adb shell am force-stop hu.elizerpist.hajnal
+run_test nativeSponsorContactPickerCancel evidence/contact-picker-cancel.log
 for name in onboarding dashboard-closed dashboard-open picker-open picker-night lock-real-setup lock-launcher; do
   adb exec-out run-as hu.elizerpist.hajnal cat "files/$name.png" > "evidence/$name.png"
   python3 scripts/validate_png.py "evidence/$name.png"

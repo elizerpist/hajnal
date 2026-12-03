@@ -4,6 +4,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
 import 'history_event_list.dart';
+import 'history_event_appearance.dart';
 import 'history_switch.dart';
 
 class HistoryCalendar extends StatefulWidget {
@@ -77,7 +78,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
       children: [
         Align(
           alignment: Alignment.centerRight,
-          child: HistorySwitch(
+          child: HajnalViewSwitch(
             firstLabel: 'Naptár',
             secondLabel: 'Sáv',
             secondSelected: rail,
@@ -203,18 +204,34 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                                     ),
                               ),
                               if (hasEvent)
-                                Container(
+                                Row(
                                   key: ValueKey(
                                     'history-dot-${date.year}-${date.month}-${date.day}',
                                   ),
-                                  width: 5,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isSelected
-                                        ? HistoryVisual.white
-                                        : style.color('accent'),
-                                  ),
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    for (final type
+                                        in _eventsByDay[date]!
+                                            .map((e) => e.type)
+                                            .toSet())
+                                      Container(
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 1,
+                                        ),
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: isSelected
+                                              ? HistoryVisual.white
+                                              : HistoryEventAppearance.of(
+                                                  type,
+                                                  style,
+                                                  active: widget.active,
+                                                ).ink,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                             ],
                           ),

@@ -53,8 +53,63 @@ class SponsorContacts extends Table {
   IntColumn get id => integer()();
   TextColumn get name => text()();
   TextColumn get phone => text().withDefault(const Constant(''))();
+  TextColumn get sinceLocalDate => text().nullable()();
+  BoolColumn get anytime => boolean().withDefault(const Constant(true))();
   @override
   Set<Column> get primaryKey => {id};
+}
+
+class SponsorAvailability extends Table {
+  IntColumn get weekday => integer()();
+  IntColumn get startMinute => integer()();
+  IntColumn get endMinute => integer()();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+  @override
+  Set<Column> get primaryKey => {weekday};
+  @override
+  List<String> get customConstraints => [
+    'CHECK (weekday BETWEEN 1 AND 7)',
+    'CHECK (start_minute >= 0 AND end_minute <= 1440 AND start_minute < end_minute)',
+  ];
+}
+
+class SponsorBackupContacts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get phone => text().withDefault(const Constant(''))();
+}
+
+class SponsorAppointments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get localDate => text()();
+  IntColumn get minute => integer()();
+  @override
+  List<String> get customConstraints => [
+    'CHECK (minute >= 0 AND minute < 1440)',
+  ];
+}
+
+@TableIndex.sql(
+  'CREATE INDEX sponsor_topic_list ON sponsor_topics(discussed_at_utc, created_at_utc, id)',
+)
+@TableIndex.sql(
+  'CREATE INDEX sponsor_topic_period ON sponsor_topics(discussed_period_id, discussed_at_utc)',
+)
+class SponsorTopics extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get takeaway => text().withDefault(const Constant(''))();
+  TextColumn get takeawayDocument => text().nullable()();
+  Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
+  Column<DateTime> get updatedAtUtc => dateTime().map(const UtcInstant())();
+  Column<DateTime> get discussedAtUtc =>
+      dateTime().map(const UtcInstant()).nullable()();
+  IntColumn get discussedPeriodId =>
+      integer().nullable().references(RecoveryPeriods, #id)();
+  @override
+  List<String> get customConstraints => [
+    'CHECK ((discussed_at_utc IS NULL) = (discussed_period_id IS NULL))',
+  ];
 }
 
 class OnboardingDrafts extends Table {
@@ -227,6 +282,10 @@ class VoiceCleanup extends Table {
     LockSettings,
     OnboardingProfiles,
     SponsorContacts,
+    SponsorAvailability,
+    SponsorBackupContacts,
+    SponsorAppointments,
+    SponsorTopics,
     OnboardingDrafts,
     StyleSettings,
     SurvivalSessions,
@@ -245,7 +304,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -343,6 +402,42 @@ class HajnalDatabase extends _$HajnalDatabase {
           'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)',
         );
         await _voiceTrigger();
+      }
+      if (from < 12) {
+        final tables = (await customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table'",
+        ).get()).map((row) => row.read<String>('name')).toSet();
+        if (!tables.contains('sponsor_contacts')) {
+          await m.createTable(sponsorContacts);
+        } else {
+          final columns = (await customSelect(
+            'PRAGMA table_info(sponsor_contacts)',
+          ).get()).map((row) => row.read<String>('name')).toSet();
+          if (!columns.contains('since_local_date')) {
+            await m.addColumn(sponsorContacts, sponsorContacts.sinceLocalDate);
+          }
+          if (!columns.contains('anytime')) {
+            await m.addColumn(sponsorContacts, sponsorContacts.anytime);
+          }
+        }
+        if (!tables.contains('sponsor_availability')) {
+          await m.createTable(sponsorAvailability);
+        }
+        if (!tables.contains('sponsor_backup_contacts')) {
+          await m.createTable(sponsorBackupContacts);
+        }
+        if (!tables.contains('sponsor_appointments')) {
+          await m.createTable(sponsorAppointments);
+        }
+        if (!tables.contains('sponsor_topics')) {
+          await m.createTable(sponsorTopics);
+        }
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS sponsor_topic_list ON sponsor_topics(discussed_at_utc, created_at_utc, id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS sponsor_topic_period ON sponsor_topics(discussed_period_id, discussed_at_utc)',
+        );
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

@@ -1,3 +1,9 @@
+import '../features/sponsor/application/time_picker.dart';
+import '../features/sponsor/application/sponsor_store.dart';
+import '../features/sponsor/application/contact_actions.dart';
+import '../features/sponsor/application/sponsor_controller.dart';
+import '../features/sponsor/presentation/sponsor_page.dart';
+import '../features/sponsor/application/contact_picker.dart';
 import '../features/meetings/application/meeting_store.dart';
 import '../features/meetings/application/meetings_controller.dart';
 import '../features/meetings/presentation/meetings_page.dart';
@@ -50,6 +56,10 @@ class HajnalApp extends StatefulWidget {
     this.panic,
     this.history,
     this.meetings,
+    this.sponsor,
+    this.contactActions,
+    this.createContactPicker,
+    this.createTimePicker,
     this.openExternal,
     this.historyDeletion,
     this.practice,
@@ -68,6 +78,10 @@ class HajnalApp extends StatefulWidget {
   final PanicController? panic;
   final HistoryStore? history;
   final MeetingStore? meetings;
+  final SponsorStore? sponsor;
+  final ContactActions? contactActions;
+  final ContactPicker Function()? createContactPicker;
+  final TimePicker Function()? createTimePicker;
   final Future<void> Function(String)? openExternal;
   final HistoryDeletion? historyDeletion;
   final PracticeController? practice;
@@ -178,6 +192,10 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       panic: widget.panic,
       history: widget.history,
       meetings: widget.meetings,
+      sponsor: widget.sponsor,
+      contactActions: widget.contactActions,
+      createContactPicker: widget.createContactPicker,
+      createTimePicker: widget.createTimePicker,
       openExternal: widget.openExternal,
       historyDeletion: widget.historyDeletion,
       practice: widget.practice,
@@ -201,6 +219,10 @@ class _Bootstrap extends StatefulWidget {
     this.panic,
     this.history,
     this.meetings,
+    this.sponsor,
+    this.contactActions,
+    this.createContactPicker,
+    this.createTimePicker,
     this.openExternal,
     this.historyDeletion,
     this.practice,
@@ -219,6 +241,10 @@ class _Bootstrap extends StatefulWidget {
   final PanicController? panic;
   final HistoryStore? history;
   final MeetingStore? meetings;
+  final SponsorStore? sponsor;
+  final ContactActions? contactActions;
+  final ContactPicker Function()? createContactPicker;
+  final TimePicker Function()? createTimePicker;
   final Future<void> Function(String)? openExternal;
   final HistoryDeletion? historyDeletion;
   final PracticeController? practice;
@@ -349,6 +375,41 @@ class _BootstrapState extends State<_Bootstrap> {
     }
   }
 
+  bool _sponsorOpen = false;
+  void _openSponsor() {
+    final store = widget.sponsor;
+    final actions = widget.contactActions;
+    final createPicker = widget.createContactPicker;
+    if (_sponsorOpen ||
+        store == null ||
+        actions == null ||
+        createPicker == null) {
+      return;
+    }
+    _sponsorOpen = true;
+    final controller = SponsorController(store, actions);
+    final picker = createPicker();
+    final timePicker = widget.createTimePicker?.call();
+    final route = Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => SponsorPage(
+              controller: controller,
+              picker: picker,
+              datePicker: widget.picker,
+              timePicker: timePicker,
+            ),
+          ),
+        )
+        .whenComplete(() async {
+          picker.dispose();
+          await controller.close();
+          controller.dispose();
+          _sponsorOpen = false;
+        });
+    widget.trackRoute?.call(route);
+  }
+
   bool _meetingsOpen = false;
   void _openMeetings() {
     final store = widget.meetings;
@@ -449,6 +510,9 @@ class _BootstrapState extends State<_Bootstrap> {
         onOnboarding: _openOnboarding,
         modules: widget.onboardingStore?.watchModules(),
         onMeetings: widget.meetings == null ? null : _openMeetings,
+        onSponsor: widget.sponsor == null || widget.createContactPicker == null
+            ? null
+            : _openSponsor,
         onLockSettings: widget.lock == null ? null : _openLockSettings,
         onStyle: widget.style == null ? null : _openStyle,
         onApplicationReset: widget.onApplicationReset,

@@ -37,6 +37,93 @@ class DeletionFixture implements HistoryDeletion {
 }
 
 void main() {
+  testWidgets('capture sponsor history event and its detail when requested', (
+    tester,
+  ) async {
+    final destination =
+        Platform.environment['HAJNAL_SPONSOR_HISTORY_CAPTURE_DIR'];
+    if (destination == null) return;
+    await tester.runAsync(() async {
+      final text = FontLoader('Roboto')
+        ..addFont(rootBundle.load('assets/fonts/roboto/Roboto.ttf'));
+      final icons = FontLoader('MaterialIcons')
+        ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+      await text.load();
+      await icons.load();
+    });
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final history = HistoryFixture();
+    final controller = HistoryController(
+      history,
+      () => DateTime(2024, 1, 8),
+      deletion: DeletionFixture(),
+    );
+    final capture = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: capture,
+        child: MaterialApp(
+          locale: const Locale('hu'),
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('hu')],
+          theme: hajnalTheme(),
+          debugShowCheckedModeBanner: false,
+          home: HistoryPage(controller: controller),
+        ),
+      ),
+    );
+    history.events.add([
+      HistoryPeriod(
+        id: 1,
+        start: DateTime(2024),
+        createdAt: DateTime.utc(2024),
+        closedAt: null,
+        notes: const [],
+        sponsorTopics: [
+          HistorySponsorTopic(
+            42,
+            DateTime.utc(2024, 1, 5),
+            'A türelem gyakorlása',
+            'Egy nap egyszerre.',
+          ),
+        ],
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage(historyArtwork),
+        tester.element(find.byType(HistoryPage)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> shot(String name) async {
+      final boundary =
+          capture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final image = await boundary.toImage(pixelRatio: 1);
+        final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+        await Directory(destination).create(recursive: true);
+        await File(
+          '$destination/$name.png',
+        ).writeAsBytes(bytes.buffer.asUint8List());
+        image.dispose();
+      });
+    }
+
+    await tester.tap(find.text('Számokban'));
+    await tester.pumpAndSettle();
+    await shot('sponsor-timeline');
+    await tester.tap(find.text('A türelem gyakorlása'));
+    await tester.pumpAndSettle();
+    await shot('sponsor-timeline-detail');
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.dispose();
+    await history.events.close();
+  });
   testWidgets(
     'capture closed chapter trash and event deletion confirmation when requested',
     (tester) async {
@@ -287,6 +374,60 @@ void main() {
     await tester.tap(find.text('Gyűlés megnyitása'));
     await tester.pumpAndSettle();
     expect(opened, 42);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.dispose();
+    await history.events.close();
+  });
+  testWidgets('sponsor topic exposes its takeaway and confirms deletion', (
+    tester,
+  ) async {
+    final history = HistoryFixture();
+    final deletion = DeletionFixture();
+    final controller = HistoryController(
+      history,
+      DateTime.now,
+      deletion: deletion,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('hu'),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('hu')],
+        theme: hajnalTheme(),
+        home: HistoryPage(controller: controller),
+      ),
+    );
+    history.events.add([
+      HistoryPeriod(
+        id: 1,
+        start: DateTime(2024),
+        createdAt: DateTime.utc(2024),
+        closedAt: null,
+        notes: const [],
+        sponsorTopics: [
+          HistorySponsorTopic(
+            42,
+            DateTime.utc(2024, 1, 2),
+            'Türelem',
+            'Egy nap egyszerre',
+          ),
+        ],
+      ),
+    ]);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Türelem'));
+    await tester.pumpAndSettle();
+    expect(find.text('Egy nap egyszerre', findRichText: true), findsOneWidget);
+    await tester.tap(find.text('Törlés'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mégse'));
+    await tester.pumpAndSettle();
+    expect(deletion.events, isEmpty);
+    await tester.tap(find.text('Törlés'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Törlés').last);
+    await tester.pumpAndSettle();
+    expect(deletion.events.single.sponsorTopicId, 42);
     await tester.pumpWidget(const SizedBox.shrink());
     controller.dispose();
     await history.events.close();
