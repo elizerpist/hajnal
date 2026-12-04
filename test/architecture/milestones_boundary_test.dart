@@ -50,4 +50,34 @@ void main() {
       );
     },
   );
+  test(
+    'one domain rule owns connectivity and placement is confirmed by controller',
+    () {
+      final rules = File('lib/features/milestones/domain/path_rules.dart');
+      expect(rules.existsSync(), isTrue);
+      final ruleSource = rules.readAsStringSync();
+      expect(ruleSource, isNot(contains('package:flutter/')));
+      final ui = File(
+        'lib/features/milestones/presentation/water_page.dart',
+      ).readAsStringSync();
+      final controller = File(
+        'lib/features/milestones/application/water_controller.dart',
+      ).readAsStringSync();
+      final repository = File(
+        'lib/features/milestones/data/water_board_repository.dart',
+      ).readAsStringSync();
+      expect(ui, isNot(contains('.place(')));
+      expect(ui, isNot(contains('path_rules.dart')));
+      expect(controller, contains('PathRules'));
+      expect(repository, contains('PathRules'));
+    },
+  );
+  test('shared water view values contain no rules or dependencies', () {
+    final values = File(
+      'lib/features/milestones/domain/water_view_data.dart',
+    ).readAsStringSync();
+    expect(values, isNot(contains('import ')));
+    expect(values, isNot(contains('PathRules')));
+    expect(values, isNot(contains('WaterBoard')));
+  });
 }

@@ -267,7 +267,10 @@ bool allowed(String source, String target) {
       target.contains('/domain/') &&
       target != 'lib/features/app_lock/domain/lock_mode.dart' &&
       target != 'lib/core/theme/domain/style_roles.dart' &&
-      target != 'lib/core/editor/domain/editor_document.dart') {
+      target != 'lib/core/editor/domain/editor_document.dart' &&
+      // Milestones owns these immutable view values; remove this exception if
+      // presentation receives a separate view contract without domain values.
+      target != 'lib/features/milestones/domain/water_view_data.dart') {
     return false;
   }
   if (application &&

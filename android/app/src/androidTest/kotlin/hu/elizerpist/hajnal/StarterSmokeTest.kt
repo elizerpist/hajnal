@@ -301,11 +301,24 @@ class StarterSmokeTest {
         val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
         assertNotNull(find(days.toString())); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        click("Mérföldkövek"); click("+1 lapka"); click("7. sor, 7. oszlop, üres")
+        click("Mérföldkövek"); click("+1 lapka"); click("4. sor, 3. oszlop, előnézet")
+        device.waitForIdle(); Thread.sleep(500)
+        screenshot("picker-water-upgrade-preview")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=6 AND \"row\"=6", null).use { cursor ->
+            db.rawQuery("SELECT COUNT(*) FROM water_tiles", null).use { cursor ->
+                assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
+            }
+        }
+        click("Lerakom a lapkát")
+        assertNotNull(find("4. sor, 3. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
+        screenshot("picker-water-upgrade-placed")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=2 AND \"row\"=3", null).use { cursor ->
                 assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
+            }
+            db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { cursor ->
+                assertTrue(cursor.moveToFirst()); assertEquals(0, cursor.getInt(0))
             }
         }
         device.pressBack(); assertNotNull(find("Tiszta napok"))
@@ -315,11 +328,18 @@ class StarterSmokeTest {
     @Test fun verifyCorrectedRelaunch() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
         assertNotNull(find("Tiszta napok"))
-        click("Mérföldkövek"); assertNotNull(find("7. sor, 7. oszlop, foglalt"))
+        click("Mérföldkövek"); assertNotNull(find("4. sor, 3. oszlop, foglalt"))
         device.pressBack(); assertNotNull(find("Tiszta napok"))
         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=2 AND \"row\"=3", null).use { cursor ->
+                assertTrue("Tile must survive restart", cursor.moveToFirst())
+                assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
+            }
+            db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { cursor ->
+                assertTrue(cursor.moveToFirst()); assertEquals(0, cursor.getInt(0))
+            }
             db.rawQuery("SELECT start_local_date, closed_at_utc FROM recovery_periods WHERE id = -20250101", null).use { cursor ->
                 assertTrue("Signed test build is missing the test period", cursor.moveToFirst())
                 assertEquals("2025-01-01", cursor.getString(0)); assertFalse(cursor.isNull(1))

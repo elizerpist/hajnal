@@ -208,6 +208,10 @@ adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-before-u
 adb install -r build/app/outputs/flutter-apk/app-profile.apk
 adb shell am force-stop hu.elizerpist.hajnal
 run_test verifyUpgradeAndCorrect evidence/signed-after-upgrade.log
+for name in picker-water-upgrade-preview picker-water-upgrade-placed; do
+  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+  python3 scripts/validate_png.py "evidence/$name.png"
+done
 adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-after-upgrade.png > evidence/picker-after-upgrade.png
 adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-after-upgrade-theme.txt > evidence/picker-after-upgrade-theme.txt
 adb shell am force-stop hu.elizerpist.hajnal

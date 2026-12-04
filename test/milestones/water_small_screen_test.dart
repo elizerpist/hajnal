@@ -18,6 +18,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: hajnalTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.5)),
+          child: child!,
+        ),
         home: WaterPage(controller: controller),
       ),
     );
@@ -32,6 +38,10 @@ void main() {
     await tester.tap(find.text('+1 lapka'));
     await tester.pumpAndSettle();
     expect(store.counts.values.reduce((a, b) => a + b), 1);
+    await tester.ensureVisible(find.text('Lerakom a lapkát'));
+    await tester.tap(find.text('Lerakom a lapkát'));
+    await tester.pumpAndSettle();
+    expect(store.tiles, hasLength(1));
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

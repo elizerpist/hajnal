@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 import 'water_page_test.dart' show MemoryBoard;
+import 'package:hajnal/features/milestones/domain/water_board.dart';
 
 void main() {
   testWidgets('capture water board reference states', (tester) async {
@@ -24,7 +25,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final controller = WaterController(MemoryBoard());
+    final store = MemoryBoard();
+    final controller = WaterController(store);
     final key = GlobalKey();
     await tester.pumpWidget(
       MaterialApp(
@@ -49,24 +51,30 @@ void main() {
       });
     }
 
-    await capture('viztabla-empty');
-    await tester.tap(find.text('+1 lapka'));
+    await capture('utepites-start');
+    store.tiles.addAll([
+      const WaterTile(2, 3, TileType.straight, 0),
+      const WaterTile(3, 3, TileType.tee, 0),
+    ]);
+    store.counts[TileType.straight] = 1;
+    store.counts[TileType.curve] = 2;
+    await controller.refresh();
     await tester.pumpAndSettle();
-    var rect = tester.getRect(find.byKey(const Key('water-board')));
+    await tester.tap(find.text('Kanyar ×2'));
+    await tester.pumpAndSettle();
+    await capture('utepites-agvalasztas');
+    final rect = tester.getRect(find.byKey(const Key('water-board')));
     await tester.tapAt(
-      Offset(rect.right - rect.width / 14, rect.bottom - rect.height / 14),
+      Offset(
+        rect.left + rect.width * 3.5 / 7,
+        rect.top + rect.height * 4.5 / 7,
+      ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Kanyar ×0'));
+    await tester.ensureVisible(find.text('Forgatás'));
+    await tester.tap(find.text('Forgatás'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('+1 lapka'));
-    await tester.pumpAndSettle();
-    rect = tester.getRect(find.byKey(const Key('water-board')));
-    await tester.tapAt(
-      Offset(rect.left + rect.width / 14, rect.top + rect.height / 14),
-    );
-    await tester.pumpAndSettle();
-    await capture('viztabla-placed');
+    await capture('utepites-elonezet');
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

@@ -9,6 +9,7 @@ import sys
 
 SCREENSHOTS = ('practice-manager.png', 'practice-editor.png', 'calendar-density160.png', 'calendar-density240.png', 'calendar-years.png', 'calendar-months.png', 'calendar-today-outline.png', 'style-editor.png', 'style-preview-card.png', 'style-onboarding.png', 'style-lock.png', 'launcher-mask-circle.png', 'launcher-mask-rounded.png', 'boarding-welcome-1.png', 'boarding-welcome-2.png', 'boarding-welcome-3.png', 'boarding-date.png', 'boarding-motivation.png', 'boarding-modules.png', 'boarding-sponsor.png', 'boarding-sponsor-expanded.png', 'html-closed.png', 'html-open.png', 'onboarding.png',
                'dashboard-closed.png', 'dashboard-open.png', 'picker-open.png',
+               'picker-water-upgrade-preview.png', 'picker-water-upgrade-placed.png',
                'picker-night.png', 'picker-before-upgrade.png', 'picker-after-upgrade.png',
                'lock-settings.png', 'lock-pin-setup.png', 'lock-biometric-step.png',
                'lock-real-setup.png', 'lock-launcher.png',

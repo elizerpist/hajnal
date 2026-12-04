@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'hajnal_theme.dart';
+import 'domain/style_roles.dart';
+
+const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
   static BorderRadius border(double side) =>
@@ -12,6 +15,24 @@ abstract final class WaterVisual {
       colors: [Color(0xffc7e6d9), Color(0xff9ed5cf)],
     ),
   );
+  static BoxDecoration lookoutLabel(HajnalStyle style) => BoxDecoration(
+    color: style.color('surface'),
+    borderRadius: BorderRadius.circular(12),
+  );
+  static TextStyle lookoutText(HajnalStyle style, double unit) => style
+      .text(TextRole.helper)
+      .copyWith(fontSize: unit * .16, fontWeight: FontWeight.bold);
+  static BoxDecoration targetMarker(HajnalStyle style) => BoxDecoration(
+    color: style.color('surface'),
+    shape: BoxShape.circle,
+    border: Border.all(color: style.color('accent')),
+  );
+  static BoxDecoration previewFill(HajnalStyle style) => BoxDecoration(
+    color: style.color('selected').withValues(alpha: .95),
+    borderRadius: BorderRadius.circular(_previewRadius),
+  );
+  static double sandOpacity(bool preview) => preview ? .12 : 1;
+  static double roadOpacity(bool preview) => preview ? .85 : 1;
   static ButtonStyle tileButton(HajnalStyle style, bool selected) =>
       OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -22,6 +43,37 @@ abstract final class WaterVisual {
           width: selected ? 2 : 1,
         ),
       );
+}
+
+class WaterPreviewBorder extends CustomPainter {
+  WaterPreviewBorder(this.color);
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Offset.zero & size,
+          const Radius.circular(_previewRadius),
+        ),
+      );
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final metric in path.computeMetrics()) {
+      for (double d = 0; d < metric.length; d += 8) {
+        canvas.drawPath(
+          metric.extractPath(d, (d + 5).clamp(0, metric.length)),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(WaterPreviewBorder oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class WaterWaves extends CustomPainter {

@@ -1,13 +1,5 @@
-class Cell {
-  const Cell(this.column, this.row);
-  final int column;
-  final int row;
-  @override
-  bool operator ==(Object other) =>
-      other is Cell && other.column == column && other.row == row;
-  @override
-  int get hashCode => Object.hash(column, row);
-}
+import 'water_view_data.dart';
+export 'water_view_data.dart';
 
 abstract final class WaterBoard {
   static const size = 7;
