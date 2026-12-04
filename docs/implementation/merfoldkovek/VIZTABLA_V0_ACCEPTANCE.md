@@ -11,9 +11,9 @@ Forrás: `HAJNAL_VIZTABLA_V0_IMPLEMENTACIOS_PROMPT.md`, a felhasználó pontosí
 
 | ID | Forrás / kódterület | Elfogadási feltétel | Ellenőrzés | Státusz |
 |---|---|---|---|---|
-| VIZ-01 | prompt 1; dashboard, app, víztábla UI; `fomenu-belepo.webp`, `viztabla-v0.webp` | Középre igazított belépő, visszaút; kártyahúzás és reflexió változatlan; reszponzív, görgethető oldal | widgetpróba, képernyőkép | DONE |
+| VIZ-01 | prompt 1; dashboard, app, víztábla UI; `fomenu-belepo.webp`, `viztabla-v0.webp` | Középre igazított belépő, visszaút; kártyahúzás és reflexió változatlan; reszponzív, görgethető oldal | widgetpróba, képernyőkép | PARTIAL – widgetpróba sikeres; natív húzás és panelnyitás újbóli ellenőrzése folyamatban |
 | VIZ-02 | prompt 2; domain, UI | Üres 7×7, nulla készlet, pontos koordináták és lekerekített határ | domain/widgetpróba, üres képernyőkép | DONE |
-| VIZ-03 | felhasználó és prompt 3; controller/store/UI | +1 kiválasztott lapka, egy koppintásos lerakás távoli sarkokban | widget- és adattárteszt | DONE |
+| VIZ-03 | felhasználó és prompt 3; controller/store/UI | +1 kiválasztott lapka, egy koppintásos lerakás távoli sarkokban | widget- és adattárteszt | PARTIAL – widget- és adattárpróba sikeres; HUMAN-eszközpróba folyamatban |
 | VIZ-04 | prompt 3–4; SVG-k és közös renderer | Három típus, külön készlet, forgó út és változatlan homok; azonos előnézet/tábla | widgetteszt és képernyőkép | DONE |
 | VIZ-05 | prompt 2–3, 5; domain/store | Foglalt/üres visszajelzés, külső pont figyelmen kívül, versenyhelyzetben konzisztens mentés | koordináta- és konkurenciatesztek | DONE |
 | VIZ-06 | prompt 5; Drift és migráció | Újranyitás után állapot, 12→13 additív migráció a korábbi adatokkal | adattár- és migrációs teszt, sémagenerálás | DONE |

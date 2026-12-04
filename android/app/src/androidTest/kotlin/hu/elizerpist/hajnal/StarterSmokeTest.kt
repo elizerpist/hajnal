@@ -156,7 +156,8 @@ class StarterSmokeTest {
         val card = find("Napi összegzés"); assertNotNull(card)
         val bounds = card!!.visibleBounds
         assertTrue(device.swipe(bounds.centerX(), bounds.centerY(), bounds.centerX(), bounds.centerY() - 100, 20))
-        Thread.sleep(500); screenshot("dashboard-open"); device.pressBack()
+        assertNotNull("Summary panel did not open after drag", find("Amit gyakorlok"))
+        screenshot("dashboard-open"); device.pressBack()
         newCalendar(true); click("Bezárás")
     }
 
@@ -300,12 +301,22 @@ class StarterSmokeTest {
         val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
         assertNotNull(find(days.toString())); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
+        click("Mérföldkövek"); click("+1 lapka"); click("7. sor, 7. oszlop, üres")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=6 AND \"row\"=6", null).use { cursor ->
+                assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
+                assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
+            }
+        }
+        device.pressBack(); assertNotNull(find("Tiszta napok"))
         File(context.filesDir, "upgrade-after.txt").writeText(period())
     }
 
     @Test fun verifyCorrectedRelaunch() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
         assertNotNull(find("Tiszta napok"))
+        click("Mérföldkövek"); assertNotNull(find("7. sor, 7. oszlop, foglalt"))
+        device.pressBack(); assertNotNull(find("Tiszta napok"))
         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
