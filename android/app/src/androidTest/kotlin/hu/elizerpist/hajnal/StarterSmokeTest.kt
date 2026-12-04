@@ -111,17 +111,30 @@ class StarterSmokeTest {
     }
     private fun clickEnabledScrolling(label: String) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        val safeTop = 80
+        val safeBottom = device.displayHeight - 56
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
             val item = device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
-            if (item != null && !item.visibleBounds.isEmpty) {
-                if (item.isEnabled) { item.click(); return }
+            val bounds = item?.visibleBounds
+            if (item != null && bounds != null && !bounds.isEmpty && bounds.top >= safeTop && bounds.bottom <= safeBottom) {
+                if (item.isEnabled) {
+                    println("Clicking $label at $bounds")
+                    if (label == "Kertmozi lerakása") {
+                        screenshot("picker-water-upgrade-cinema-before")
+                        device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-cinema-before-ui.xml"))
+                    }
+                    item.click(); return
+                }
                 Thread.sleep(200)
             } else {
-                device.swipe(device.displayWidth / 2, device.displayHeight * 4 / 5, device.displayWidth / 2, device.displayHeight / 3, 20)
+                val down = bounds != null && bounds.top < safeTop
+                val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
+                val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
+                device.swipe(device.displayWidth / 2, from, device.displayWidth / 2, to, 20)
                 device.waitForIdle()
             }
         }
-        fail("Button did not become enabled: $label")
+        fail("Button did not become visible and enabled: $label")
     }
     private fun newCalendar(editing: Boolean) {
         if (editing) menuOnboarding()
@@ -421,13 +434,13 @@ class StarterSmokeTest {
             db.rawQuery("SELECT shown FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
         }
         device.pressBack(); click("Reset"); click("Pálya visszaállítása")
-        clickScrolling("Rambópanda"); assertNotNull(find("Vissza")); device.pressBack()
+        clickEnabledScrolling("Rambópanda"); assertNotNull(find("Vissza")); device.pressBack()
         device.pressBack(); assertNotNull(find("Tiszta napok"))
     }
 
     @Test fun verifyRewardRelaunch() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
-        click("Mérföldkövek"); clickScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
+        click("Mérföldkövek"); clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
         screenshot("picker-water-upgrade-reward-reopen")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }
