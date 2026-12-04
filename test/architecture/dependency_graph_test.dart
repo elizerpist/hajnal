@@ -44,6 +44,8 @@ class MutationCalls extends RecursiveAstVisitor<void> {
           'meetingOccurrences',
           'meetingAttendances',
           'meetingMemories',
+          'waterInventory',
+          'waterTiles',
         ]) {
           if (expression.endsWith('.$table')) {
             dbTableMethods.add((table, node.methodName.name));
@@ -197,6 +199,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/recovery/data/recovery_repository.dart' &&
       source != 'lib/features/history/data/history_repository.dart' &&
       source != 'lib/features/history/data/history_deletion_repository.dart' &&
+      source != 'lib/features/milestones/data/water_board_repository.dart' &&
       source != 'lib/features/meetings/data/meeting_repository.dart' &&
       source != 'lib/features/panic/data/panic_repository.dart' &&
       source != 'lib/features/practice/data/practice_repository.dart' &&
@@ -280,6 +283,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/recovery/data/recovery_repository.dart' &&
       source != 'lib/features/history/data/history_repository.dart' &&
       source != 'lib/features/history/data/history_deletion_repository.dart' &&
+      source != 'lib/features/milestones/data/water_board_repository.dart' &&
       source != 'lib/features/meetings/data/meeting_repository.dart' &&
       source != 'lib/features/panic/data/panic_repository.dart' &&
       source != 'lib/features/practice/data/practice_repository.dart' &&
@@ -500,6 +504,7 @@ void main() {
       'lib/features/recovery/data/recovery_repository.dart',
       'lib/features/history/data/history_deletion_repository.dart',
       'lib/features/meetings/data/meeting_repository.dart',
+      'lib/features/milestones/data/water_board_repository.dart',
       'lib/core/voice/data/voice_repository.dart',
       'lib/features/panic/data/panic_repository.dart',
       'lib/features/practice/data/practice_repository.dart',
@@ -540,6 +545,10 @@ void main() {
         path: file.path,
       ).unit.accept(visitor);
       const tableOwners = {
+        'waterInventory':
+            'lib/features/milestones/data/water_board_repository.dart',
+        'waterTiles':
+            'lib/features/milestones/data/water_board_repository.dart',
         'recoveryPeriods':
             'lib/features/recovery/data/recovery_repository.dart',
         'sponsorContacts': 'lib/features/sponsor/data/sponsor_repository.dart',

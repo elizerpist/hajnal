@@ -7667,6 +7667,516 @@ class VoiceCleanupCompanion extends UpdateCompanion<VoiceCleanupData> {
   }
 }
 
+class $WaterInventoryTable extends WaterInventory
+    with TableInfo<$WaterInventoryTable, WaterInventoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterInventoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [type, count];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_inventory';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterInventoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {type};
+  @override
+  WaterInventoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterInventoryData(
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterInventoryTable createAlias(String alias) {
+    return $WaterInventoryTable(attachedDatabase, alias);
+  }
+}
+
+class WaterInventoryData extends DataClass
+    implements Insertable<WaterInventoryData> {
+  final String type;
+  final int count;
+  const WaterInventoryData({required this.type, required this.count});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['type'] = Variable<String>(type);
+    map['count'] = Variable<int>(count);
+    return map;
+  }
+
+  WaterInventoryCompanion toCompanion(bool nullToAbsent) {
+    return WaterInventoryCompanion(type: Value(type), count: Value(count));
+  }
+
+  factory WaterInventoryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterInventoryData(
+      type: serializer.fromJson<String>(json['type']),
+      count: serializer.fromJson<int>(json['count']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'type': serializer.toJson<String>(type),
+      'count': serializer.toJson<int>(count),
+    };
+  }
+
+  WaterInventoryData copyWith({String? type, int? count}) =>
+      WaterInventoryData(type: type ?? this.type, count: count ?? this.count);
+  WaterInventoryData copyWithCompanion(WaterInventoryCompanion data) {
+    return WaterInventoryData(
+      type: data.type.present ? data.type.value : this.type,
+      count: data.count.present ? data.count.value : this.count,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterInventoryData(')
+          ..write('type: $type, ')
+          ..write('count: $count')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(type, count);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterInventoryData &&
+          other.type == this.type &&
+          other.count == this.count);
+}
+
+class WaterInventoryCompanion extends UpdateCompanion<WaterInventoryData> {
+  final Value<String> type;
+  final Value<int> count;
+  final Value<int> rowid;
+  const WaterInventoryCompanion({
+    this.type = const Value.absent(),
+    this.count = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaterInventoryCompanion.insert({
+    required String type,
+    this.count = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : type = Value(type);
+  static Insertable<WaterInventoryData> custom({
+    Expression<String>? type,
+    Expression<int>? count,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (type != null) 'type': type,
+      if (count != null) 'count': count,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaterInventoryCompanion copyWith({
+    Value<String>? type,
+    Value<int>? count,
+    Value<int>? rowid,
+  }) {
+    return WaterInventoryCompanion(
+      type: type ?? this.type,
+      count: count ?? this.count,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterInventoryCompanion(')
+          ..write('type: $type, ')
+          ..write('count: $count, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WaterTilesTable extends WaterTiles
+    with TableInfo<$WaterTilesTable, WaterTile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterTilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _columnMeta = const VerificationMeta('column');
+  @override
+  late final GeneratedColumn<int> column = GeneratedColumn<int>(
+    'column',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rowMeta = const VerificationMeta('row');
+  @override
+  late final GeneratedColumn<int> row = GeneratedColumn<int>(
+    'row',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _turnsMeta = const VerificationMeta('turns');
+  @override
+  late final GeneratedColumn<int> turns = GeneratedColumn<int>(
+    'turns',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [column, row, type, turns];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_tiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterTile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('column')) {
+      context.handle(
+        _columnMeta,
+        column.isAcceptableOrUnknown(data['column']!, _columnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_columnMeta);
+    }
+    if (data.containsKey('row')) {
+      context.handle(
+        _rowMeta,
+        row.isAcceptableOrUnknown(data['row']!, _rowMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rowMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('turns')) {
+      context.handle(
+        _turnsMeta,
+        turns.isAcceptableOrUnknown(data['turns']!, _turnsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_turnsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {column, row};
+  @override
+  WaterTile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterTile(
+      column: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}column'],
+      )!,
+      row: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}row'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      turns: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}turns'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterTilesTable createAlias(String alias) {
+    return $WaterTilesTable(attachedDatabase, alias);
+  }
+}
+
+class WaterTile extends DataClass implements Insertable<WaterTile> {
+  final int column;
+  final int row;
+  final String type;
+  final int turns;
+  const WaterTile({
+    required this.column,
+    required this.row,
+    required this.type,
+    required this.turns,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['column'] = Variable<int>(column);
+    map['row'] = Variable<int>(row);
+    map['type'] = Variable<String>(type);
+    map['turns'] = Variable<int>(turns);
+    return map;
+  }
+
+  WaterTilesCompanion toCompanion(bool nullToAbsent) {
+    return WaterTilesCompanion(
+      column: Value(column),
+      row: Value(row),
+      type: Value(type),
+      turns: Value(turns),
+    );
+  }
+
+  factory WaterTile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterTile(
+      column: serializer.fromJson<int>(json['column']),
+      row: serializer.fromJson<int>(json['row']),
+      type: serializer.fromJson<String>(json['type']),
+      turns: serializer.fromJson<int>(json['turns']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'column': serializer.toJson<int>(column),
+      'row': serializer.toJson<int>(row),
+      'type': serializer.toJson<String>(type),
+      'turns': serializer.toJson<int>(turns),
+    };
+  }
+
+  WaterTile copyWith({int? column, int? row, String? type, int? turns}) =>
+      WaterTile(
+        column: column ?? this.column,
+        row: row ?? this.row,
+        type: type ?? this.type,
+        turns: turns ?? this.turns,
+      );
+  WaterTile copyWithCompanion(WaterTilesCompanion data) {
+    return WaterTile(
+      column: data.column.present ? data.column.value : this.column,
+      row: data.row.present ? data.row.value : this.row,
+      type: data.type.present ? data.type.value : this.type,
+      turns: data.turns.present ? data.turns.value : this.turns,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterTile(')
+          ..write('column: $column, ')
+          ..write('row: $row, ')
+          ..write('type: $type, ')
+          ..write('turns: $turns')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(column, row, type, turns);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterTile &&
+          other.column == this.column &&
+          other.row == this.row &&
+          other.type == this.type &&
+          other.turns == this.turns);
+}
+
+class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
+  final Value<int> column;
+  final Value<int> row;
+  final Value<String> type;
+  final Value<int> turns;
+  final Value<int> rowid;
+  const WaterTilesCompanion({
+    this.column = const Value.absent(),
+    this.row = const Value.absent(),
+    this.type = const Value.absent(),
+    this.turns = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaterTilesCompanion.insert({
+    required int column,
+    required int row,
+    required String type,
+    required int turns,
+    this.rowid = const Value.absent(),
+  }) : column = Value(column),
+       row = Value(row),
+       type = Value(type),
+       turns = Value(turns);
+  static Insertable<WaterTile> custom({
+    Expression<int>? column,
+    Expression<int>? row,
+    Expression<String>? type,
+    Expression<int>? turns,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (column != null) 'column': column,
+      if (row != null) 'row': row,
+      if (type != null) 'type': type,
+      if (turns != null) 'turns': turns,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaterTilesCompanion copyWith({
+    Value<int>? column,
+    Value<int>? row,
+    Value<String>? type,
+    Value<int>? turns,
+    Value<int>? rowid,
+  }) {
+    return WaterTilesCompanion(
+      column: column ?? this.column,
+      row: row ?? this.row,
+      type: type ?? this.type,
+      turns: turns ?? this.turns,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (column.present) {
+      map['column'] = Variable<int>(column.value);
+    }
+    if (row.present) {
+      map['row'] = Variable<int>(row.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (turns.present) {
+      map['turns'] = Variable<int>(turns.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterTilesCompanion(')
+          ..write('column: $column, ')
+          ..write('row: $row, ')
+          ..write('type: $type, ')
+          ..write('turns: $turns, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HajnalDatabase extends GeneratedDatabase {
   _$HajnalDatabase(QueryExecutor e) : super(e);
   $HajnalDatabaseManager get managers => $HajnalDatabaseManager(this);
@@ -7711,6 +8221,8 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   );
   late final $VoiceMemosTable voiceMemos = $VoiceMemosTable(this);
   late final $VoiceCleanupTable voiceCleanup = $VoiceCleanupTable(this);
+  late final $WaterInventoryTable waterInventory = $WaterInventoryTable(this);
+  late final $WaterTilesTable waterTiles = $WaterTilesTable(this);
   late final Index oneActivePeriod = Index(
     'one_active_period',
     'CREATE UNIQUE INDEX one_active_period ON recovery_periods ((1)) WHERE closed_at_utc IS NULL',
@@ -7781,6 +8293,8 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     meetingMemories,
     voiceMemos,
     voiceCleanup,
+    waterInventory,
+    waterTiles,
     oneActivePeriod,
     sponsorTopicList,
     sponsorTopicPeriod,
@@ -14360,6 +14874,340 @@ typedef $$VoiceCleanupTableProcessedTableManager =
       VoiceCleanupData,
       PrefetchHooks Function()
     >;
+typedef $$WaterInventoryTableCreateCompanionBuilder =
+    WaterInventoryCompanion Function({
+      required String type,
+      Value<int> count,
+      Value<int> rowid,
+    });
+typedef $$WaterInventoryTableUpdateCompanionBuilder =
+    WaterInventoryCompanion Function({
+      Value<String> type,
+      Value<int> count,
+      Value<int> rowid,
+    });
+
+class $$WaterInventoryTableFilterComposer
+    extends Composer<_$HajnalDatabase, $WaterInventoryTable> {
+  $$WaterInventoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterInventoryTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $WaterInventoryTable> {
+  $$WaterInventoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterInventoryTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $WaterInventoryTable> {
+  $$WaterInventoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+}
+
+class $$WaterInventoryTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $WaterInventoryTable,
+          WaterInventoryData,
+          $$WaterInventoryTableFilterComposer,
+          $$WaterInventoryTableOrderingComposer,
+          $$WaterInventoryTableAnnotationComposer,
+          $$WaterInventoryTableCreateCompanionBuilder,
+          $$WaterInventoryTableUpdateCompanionBuilder,
+          (
+            WaterInventoryData,
+            BaseReferences<
+              _$HajnalDatabase,
+              $WaterInventoryTable,
+              WaterInventoryData
+            >,
+          ),
+          WaterInventoryData,
+          PrefetchHooks Function()
+        > {
+  $$WaterInventoryTableTableManager(
+    _$HajnalDatabase db,
+    $WaterInventoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterInventoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterInventoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterInventoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> type = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterInventoryCompanion(
+                type: type,
+                count: count,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String type,
+                Value<int> count = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterInventoryCompanion.insert(
+                type: type,
+                count: count,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterInventoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $WaterInventoryTable,
+      WaterInventoryData,
+      $$WaterInventoryTableFilterComposer,
+      $$WaterInventoryTableOrderingComposer,
+      $$WaterInventoryTableAnnotationComposer,
+      $$WaterInventoryTableCreateCompanionBuilder,
+      $$WaterInventoryTableUpdateCompanionBuilder,
+      (
+        WaterInventoryData,
+        BaseReferences<
+          _$HajnalDatabase,
+          $WaterInventoryTable,
+          WaterInventoryData
+        >,
+      ),
+      WaterInventoryData,
+      PrefetchHooks Function()
+    >;
+typedef $$WaterTilesTableCreateCompanionBuilder =
+    WaterTilesCompanion Function({
+      required int column,
+      required int row,
+      required String type,
+      required int turns,
+      Value<int> rowid,
+    });
+typedef $$WaterTilesTableUpdateCompanionBuilder =
+    WaterTilesCompanion Function({
+      Value<int> column,
+      Value<int> row,
+      Value<String> type,
+      Value<int> turns,
+      Value<int> rowid,
+    });
+
+class $$WaterTilesTableFilterComposer
+    extends Composer<_$HajnalDatabase, $WaterTilesTable> {
+  $$WaterTilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get column => $composableBuilder(
+    column: $table.column,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get row => $composableBuilder(
+    column: $table.row,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get turns => $composableBuilder(
+    column: $table.turns,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterTilesTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $WaterTilesTable> {
+  $$WaterTilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get column => $composableBuilder(
+    column: $table.column,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get row => $composableBuilder(
+    column: $table.row,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get turns => $composableBuilder(
+    column: $table.turns,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterTilesTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $WaterTilesTable> {
+  $$WaterTilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get column =>
+      $composableBuilder(column: $table.column, builder: (column) => column);
+
+  GeneratedColumn<int> get row =>
+      $composableBuilder(column: $table.row, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get turns =>
+      $composableBuilder(column: $table.turns, builder: (column) => column);
+}
+
+class $$WaterTilesTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $WaterTilesTable,
+          WaterTile,
+          $$WaterTilesTableFilterComposer,
+          $$WaterTilesTableOrderingComposer,
+          $$WaterTilesTableAnnotationComposer,
+          $$WaterTilesTableCreateCompanionBuilder,
+          $$WaterTilesTableUpdateCompanionBuilder,
+          (
+            WaterTile,
+            BaseReferences<_$HajnalDatabase, $WaterTilesTable, WaterTile>,
+          ),
+          WaterTile,
+          PrefetchHooks Function()
+        > {
+  $$WaterTilesTableTableManager(_$HajnalDatabase db, $WaterTilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterTilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterTilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterTilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> column = const Value.absent(),
+                Value<int> row = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<int> turns = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterTilesCompanion(
+                column: column,
+                row: row,
+                type: type,
+                turns: turns,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int column,
+                required int row,
+                required String type,
+                required int turns,
+                Value<int> rowid = const Value.absent(),
+              }) => WaterTilesCompanion.insert(
+                column: column,
+                row: row,
+                type: type,
+                turns: turns,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterTilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $WaterTilesTable,
+      WaterTile,
+      $$WaterTilesTableFilterComposer,
+      $$WaterTilesTableOrderingComposer,
+      $$WaterTilesTableAnnotationComposer,
+      $$WaterTilesTableCreateCompanionBuilder,
+      $$WaterTilesTableUpdateCompanionBuilder,
+      (
+        WaterTile,
+        BaseReferences<_$HajnalDatabase, $WaterTilesTable, WaterTile>,
+      ),
+      WaterTile,
+      PrefetchHooks Function()
+    >;
 
 class $HajnalDatabaseManager {
   final _$HajnalDatabase _db;
@@ -14406,4 +15254,8 @@ class $HajnalDatabaseManager {
       $$VoiceMemosTableTableManager(_db, _db.voiceMemos);
   $$VoiceCleanupTableTableManager get voiceCleanup =>
       $$VoiceCleanupTableTableManager(_db, _db.voiceCleanup);
+  $$WaterInventoryTableTableManager get waterInventory =>
+      $$WaterInventoryTableTableManager(_db, _db.waterInventory);
+  $$WaterTilesTableTableManager get waterTiles =>
+      $$WaterTilesTableTableManager(_db, _db.waterTiles);
 }

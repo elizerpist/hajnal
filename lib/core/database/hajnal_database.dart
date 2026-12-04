@@ -275,6 +275,34 @@ class VoiceCleanup extends Table {
   Set<Column> get primaryKey => {memoId};
 }
 
+class WaterInventory extends Table {
+  TextColumn get type => text()();
+  IntColumn get count => integer().withDefault(const Constant(0))();
+  @override
+  Set<Column> get primaryKey => {type};
+  @override
+  List<String> get customConstraints => [
+    "CHECK (type IN ('straight', 'curve', 'tee'))",
+    'CHECK (count >= 0)',
+  ];
+}
+
+class WaterTiles extends Table {
+  IntColumn get column => integer()();
+  IntColumn get row => integer()();
+  TextColumn get type => text()();
+  IntColumn get turns => integer()();
+  @override
+  Set<Column> get primaryKey => {column, row};
+  @override
+  List<String> get customConstraints => [
+    'CHECK ("column" >= 0)',
+    'CHECK ("row" >= 0)',
+    "CHECK (type IN ('straight', 'curve', 'tee'))",
+    'CHECK (turns BETWEEN 0 AND 3)',
+  ];
+}
+
 @DriftDatabase(
   tables: [
     RecoveryPeriods,
@@ -298,13 +326,15 @@ class VoiceCleanup extends Table {
     MeetingMemories,
     VoiceMemos,
     VoiceCleanup,
+    WaterInventory,
+    WaterTiles,
   ],
 )
 class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -402,6 +432,10 @@ class HajnalDatabase extends _$HajnalDatabase {
           'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)',
         );
         await _voiceTrigger();
+      }
+      if (from < 13) {
+        await m.createTable(waterInventory);
+        await m.createTable(waterTiles);
       }
       if (from < 12) {
         final tables = (await customSelect(

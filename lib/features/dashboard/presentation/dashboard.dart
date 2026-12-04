@@ -33,6 +33,7 @@ class Dashboard extends StatefulWidget {
     this.practice,
     this.reflection,
     this.onReflection,
+    this.onMilestones,
     this.onApplicationReset,
   });
   final BootstrapController controller;
@@ -48,6 +49,7 @@ class Dashboard extends StatefulWidget {
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoidCallback? onReflection;
+  final VoidCallback? onMilestones;
   final VoidCallback? onApplicationReset;
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -477,6 +479,43 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                   ),
                 ),
               ),
+              if (widget.onMilestones != null)
+                AnimatedBuilder(
+                  animation: progress,
+                  builder: (context, _) => Positioned(
+                    top: layout.cardTop(progress.value) - 56,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: IgnorePointer(
+                        ignoring: progress.value > .1,
+                        child: Opacity(
+                          opacity: 1 - progress.value,
+                          child: OutlinedButton(
+                            onPressed: widget.onMilestones,
+                            style: HajnalStyle.of(context)
+                                .button(ButtonRole.compact)
+                                .copyWith(
+                                  side: const WidgetStatePropertyAll(
+                                    BorderSide.none,
+                                  ),
+                                ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.map_outlined),
+                                SizedBox(width: 8),
+                                Text('Mérföldkövek'),
+                                SizedBox(width: 8),
+                                Icon(Icons.chevron_right),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               AnimatedBuilder(
                 animation: progress,
                 builder: (context, _) => Positioned(

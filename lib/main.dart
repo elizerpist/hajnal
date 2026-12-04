@@ -1,3 +1,4 @@
+import 'features/milestones/application/water_board_store.dart';
 import 'features/sponsor/application/time_picker.dart';
 import 'features/sponsor/application/contact_picker.dart';
 import 'features/sponsor/application/sponsor_store.dart';
@@ -24,6 +25,10 @@ import 'features/onboarding/application/onboarding_store.dart';
 import 'core/theme/application/style_controller.dart';
 import 'features/panic/application/panic_controller.dart';
 import 'features/history/application/history_store.dart';
+
+final waterBoardProvider = Provider<WaterBoardStore>(
+  (ref) => throw StateError('Water board not initialized'),
+);
 
 final bootstrapProvider = Provider<BootstrapController>(
   (ref) => throw StateError('Bootstrap not initialized'),
@@ -93,6 +98,7 @@ class _AppScope extends ConsumerWidget {
     stream: androidImeInsets(),
     child: HajnalApp(
       controller: ref.watch(bootstrapProvider),
+      waterBoard: ref.watch(waterBoardProvider),
       artwork: ref.watch(artworkProvider),
       picker: PlatformDatePicker(),
       lock: ref.watch(lockProvider),
@@ -216,6 +222,7 @@ class _RootState extends State<_Root> {
       return ProviderScope(
         overrides: [
           bootstrapProvider.overrideWithValue(current.controller),
+          waterBoardProvider.overrideWithValue(current.waterBoard),
           artworkProvider.overrideWithValue(current.artwork),
           lockProvider.overrideWithValue(current.lock),
           onboardingProvider.overrideWithValue(current.onboarding),

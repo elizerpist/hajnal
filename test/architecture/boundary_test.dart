@@ -302,6 +302,15 @@ void main() {
       '../hajnal_components.dart',
       '../hajnal_theme.dart',
     };
+    const milestoneImports = <String, Set<String>>{
+      'lib/features/milestones/presentation/water_page.dart': {
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/water_visual.dart',
+        '../application/water_board_store.dart',
+        '../application/water_controller.dart',
+      },
+    };
     const practiceImports = <String, Set<String>>{
       'lib/features/dashboard/presentation/dashboard.dart': {
         'application_reset_dialog.dart',
@@ -601,6 +610,7 @@ void main() {
                 (meetingAndSharedVoiceImports[file.path]?.contains(uri) ??
                     false) ||
                 (practiceImports[file.path]?.contains(uri) ?? false) ||
+                (milestoneImports[file.path]?.contains(uri) ?? false) ||
                 (panicImports[file.path]?.contains(uri) ?? false) ||
                 (historyImports[file.path]?.contains(uri) ?? false) ||
                 (reflectionImports[file.path]?.contains(uri) ?? false) ||
@@ -635,6 +645,7 @@ void main() {
           'lib/features/recovery/data/recovery_repository.dart',
           'lib/features/history/data/history_deletion_repository.dart',
           'lib/features/meetings/data/meeting_repository.dart',
+          'lib/features/milestones/data/water_board_repository.dart',
           'lib/features/panic/data/panic_repository.dart',
           'lib/features/practice/data/practice_repository.dart',
           'lib/features/reflection/data/reflection_repository.dart',

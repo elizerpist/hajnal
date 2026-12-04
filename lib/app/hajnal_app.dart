@@ -1,3 +1,6 @@
+import '../features/milestones/application/water_board_store.dart';
+import '../features/milestones/application/water_controller.dart';
+import '../features/milestones/presentation/water_page.dart';
 import '../features/sponsor/application/time_picker.dart';
 import '../features/sponsor/application/sponsor_store.dart';
 import '../features/sponsor/application/contact_actions.dart';
@@ -65,6 +68,7 @@ class HajnalApp extends StatefulWidget {
     this.practice,
     this.reflection,
     this.voice,
+    this.waterBoard,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -87,6 +91,7 @@ class HajnalApp extends StatefulWidget {
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
+  final WaterBoardStore? waterBoard;
   @override
   State<HajnalApp> createState() => _HajnalAppState();
 }
@@ -201,6 +206,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       practice: widget.practice,
       reflection: widget.reflection,
       voice: widget.voice,
+      waterBoard: widget.waterBoard,
     ),
   );
 }
@@ -228,6 +234,7 @@ class _Bootstrap extends StatefulWidget {
     this.practice,
     this.reflection,
     this.voice,
+    this.waterBoard,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -250,11 +257,32 @@ class _Bootstrap extends StatefulWidget {
   final PracticeController? practice;
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
+  final WaterBoardStore? waterBoard;
   @override
   State<_Bootstrap> createState() => _BootstrapState();
 }
 
 class _BootstrapState extends State<_Bootstrap> {
+  bool _waterOpen = false;
+  void _openWater() {
+    final store = widget.waterBoard;
+    if (_waterOpen || store == null) return;
+    _waterOpen = true;
+    final controller = WaterController(store);
+    final route = Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => WaterPage(controller: controller),
+          ),
+        )
+        .whenComplete(() async {
+          await controller.close();
+          controller.dispose();
+          _waterOpen = false;
+        });
+    widget.trackRoute?.call(route);
+  }
+
   bool _reflectionOpen = false;
   void _openReflection([int? id]) {
     final store = widget.reflection;
@@ -521,6 +549,7 @@ class _BootstrapState extends State<_Bootstrap> {
         onHistory: widget.history == null ? null : _openHistory,
         practice: widget.practice,
         reflection: widget.reflection,
+        onMilestones: widget.waterBoard == null ? null : _openWater,
         onReflection: widget.reflection == null
             ? null
             : () => _openReflection(),

@@ -1,3 +1,5 @@
+import '../features/milestones/application/water_board_store.dart';
+import '../features/milestones/data/water_board_repository.dart';
 import '../features/sponsor/application/time_picker.dart';
 import '../core/platform/time_picker.dart';
 import '../features/sponsor/application/contact_picker.dart';
@@ -68,6 +70,7 @@ class AppServices {
     this.historyDeletion,
     this.sponsor,
     this.contactActions,
+    this.waterBoard,
   );
   final HajnalDatabase database;
   final BootstrapController controller;
@@ -84,6 +87,7 @@ class AppServices {
   final HistoryDeletion historyDeletion;
   final SponsorStore sponsor;
   final ContactActions contactActions;
+  final WaterBoardStore waterBoard;
   ContactPicker createContactPicker() => PlatformContactPicker();
   TimePicker createTimePicker() => PlatformTimePicker();
   Future<void> openExternal(String value) => openExternalLink(value);
@@ -196,6 +200,7 @@ class AppServices {
         deletion,
         sponsors,
         contactActions,
+        WaterBoardRepository(database),
       );
     } catch (_) {
       await Future.wait([
