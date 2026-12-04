@@ -109,6 +109,20 @@ class StarterSmokeTest {
         }
         click(label)
     }
+    private fun clickEnabledScrolling(label: String) {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val item = device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
+            if (item != null && !item.visibleBounds.isEmpty) {
+                if (item.isEnabled) { item.click(); return }
+                Thread.sleep(200)
+            } else {
+                device.swipe(device.displayWidth / 2, device.displayHeight * 4 / 5, device.displayWidth / 2, device.displayHeight / 3, 20)
+                device.waitForIdle()
+            }
+        }
+        fail("Button did not become enabled: $label")
+    }
     private fun newCalendar(editing: Boolean) {
         if (editing) menuOnboarding()
         click(if (editing) "Beállítások áttekintése" else "Kezdjük el")
@@ -371,8 +385,11 @@ class StarterSmokeTest {
             db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(2, c.getInt(0)) }
             db.rawQuery("SELECT count FROM water_inventory WHERE type='curve'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
         }
-        clickScrolling("Kertmozi lerakása"); device.waitForIdle(); Thread.sleep(500)
-        screenshot("picker-water-upgrade-cinema")
+        clickEnabledScrolling("Kertmozi lerakása")
+        val cinemaShown = find("Kertmozi mutatása")
+        device.waitForIdle(); screenshot("picker-water-upgrade-cinema")
+        device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-cinema-ui.xml"))
+        assertNotNull("Cinema was not deployed", cinemaShown)
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT COUNT(*) FROM water_milestones", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
         }
@@ -383,16 +400,29 @@ class StarterSmokeTest {
         }
         click("Mérföldkövek"); click("+1 lapka")
         for (column in 6..8) {
+            device.swipe(device.displayWidth / 2, device.displayHeight / 3, device.displayWidth / 2, device.displayHeight * 4 / 5, 15)
             click("7. sor, $column. oszlop, választható útvég")
-            clickScrolling("Lerakom a lapkát")
+            clickEnabledScrolling("Lerakom a lapkát")
+            if (column < 8) assertNotNull(find("7. sor, $column. oszlop, foglalt"))
         }
-        device.waitForIdle(); Thread.sleep(3000); screenshot("picker-water-upgrade-reward")
+        assertNotNull(find("Vissza"))
+        val rewardDeadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var rewardShown = false
+        while (android.os.SystemClock.elapsedRealtime() < rewardDeadline && !rewardShown) {
+            SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                db.rawQuery("SELECT shown FROM water_rewards WHERE key='rambo_panda'", null).use { c -> rewardShown = c.moveToFirst() && c.getInt(0) == 1 }
+            }
+            if (!rewardShown) Thread.sleep(200)
+        }
+        device.waitForIdle(); screenshot("picker-water-upgrade-reward")
+        assertTrue("Reward image was not presented", rewardShown)
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT reached FROM water_milestones WHERE key='garden_cinema'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
             db.rawQuery("SELECT shown FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
         }
         device.pressBack(); click("Reset"); click("Pálya visszaállítása")
-        assertNotNull(find("Rambópanda")); device.pressBack(); assertNotNull(find("Tiszta napok"))
+        clickScrolling("Rambópanda"); assertNotNull(find("Vissza")); device.pressBack()
+        device.pressBack(); assertNotNull(find("Tiszta napok"))
     }
 
     @Test fun verifyRewardRelaunch() {

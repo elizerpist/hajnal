@@ -14,6 +14,11 @@ capture_android_failure() {
   adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
   adb shell uiautomator dump /sdcard/hajnal-failure.xml >/dev/null 2>&1 || true
   adb exec-out cat /sdcard/hajnal-failure.xml > evidence/android-failure-ui.xml || true
+  for name in picker-water-upgrade-reset.png picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png; do
+    if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
+      adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
+    fi
+  done
 }
 run_test() {
   local method="$1"
