@@ -25,6 +25,11 @@ void main() {
     old.execute('ALTER TABLE daily_reflections DROP COLUMN body_document');
     old.execute('ALTER TABLE daily_reflections DROP COLUMN note_document');
     old.execute('ALTER TABLE survival_notes DROP COLUMN body_document');
+    old.execute('DROP TABLE IF EXISTS water_game');
+    old.execute('DROP TABLE IF EXISTS water_milestones');
+    old.execute('DROP TABLE IF EXISTS water_rewards');
+    old.execute('DROP TABLE IF EXISTS water_tiles');
+    old.execute('DROP TABLE IF EXISTS water_inventory');
     old.execute('PRAGMA user_version=8');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));

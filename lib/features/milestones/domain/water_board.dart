@@ -2,8 +2,14 @@ import 'water_view_data.dart';
 export 'water_view_data.dart';
 
 abstract final class WaterBoard {
-  static const size = 7;
-  static Cell? cellAt(double x, double y, double side) {
+  static const size = 14;
+  static const viewSize = 7;
+  static Cell? cellAt(
+    double x,
+    double y,
+    double side, {
+    Cell origin = const Cell(0, 0),
+  }) {
     if (!x.isFinite ||
         !y.isFinite ||
         !side.isFinite ||
@@ -14,6 +20,9 @@ abstract final class WaterBoard {
         y >= side) {
       return null;
     }
-    return Cell((x * size / side).floor(), (y * size / side).floor());
+    return Cell(
+      origin.column + (x * viewSize / side).floor(),
+      origin.row + (y * viewSize / side).floor(),
+    );
   }
 }

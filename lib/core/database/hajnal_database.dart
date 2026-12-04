@@ -303,6 +303,33 @@ class WaterTiles extends Table {
   ];
 }
 
+class WaterGame extends Table {
+  IntColumn get id => integer()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class WaterMilestones extends Table {
+  TextColumn get key => text()();
+  IntColumn get column => integer()();
+  IntColumn get row => integer()();
+  BoolColumn get reached => boolean().withDefault(const Constant(false))();
+  @override
+  Set<Column> get primaryKey => {key};
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {column, row},
+  ];
+}
+
+class WaterRewards extends Table {
+  TextColumn get key => text()();
+  BoolColumn get shown => boolean().withDefault(const Constant(false))();
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 @DriftDatabase(
   tables: [
     RecoveryPeriods,
@@ -328,13 +355,16 @@ class WaterTiles extends Table {
     VoiceCleanup,
     WaterInventory,
     WaterTiles,
+    WaterGame,
+    WaterMilestones,
+    WaterRewards,
   ],
 )
 class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -345,6 +375,9 @@ class HajnalDatabase extends _$HajnalDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
+      await customStatement(
+        'INSERT INTO water_game (id, revision) VALUES (1, 0)',
+      );
       await customStatement(
         'INSERT INTO lock_settings (id, mode) VALUES (1, 0)',
       );
@@ -472,6 +505,26 @@ class HajnalDatabase extends _$HajnalDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS sponsor_topic_period ON sponsor_topics(discussed_period_id, discussed_at_utc)',
         );
+      }
+      if (from < 14) {
+        await transaction(() async {
+          await customStatement(
+            'ALTER TABLE water_tiles RENAME TO old_water_tiles_v13',
+          );
+          await m.createTable(waterTiles);
+          await customStatement(
+            'INSERT INTO water_tiles ("column", "row", type, turns) SELECT "column" + 3, "row" + 3, type, turns FROM old_water_tiles_v13',
+          );
+          await customStatement('DROP TABLE old_water_tiles_v13');
+          await m.createTable(waterGame);
+          await m.createTable(waterMilestones);
+          await m.createTable(waterRewards);
+          await customStatement(
+            'INSERT INTO water_game (id, revision) VALUES (1, 0)',
+          );
+          // Commit the version with the coordinate shift so retry cannot shift twice.
+          await customStatement('PRAGMA user_version = 14');
+        });
       }
     },
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),

@@ -1,0 +1,94 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/core/database/hajnal_database.dart';
+import 'package:hajnal/features/milestones/application/water_controller.dart';
+import 'package:hajnal/features/milestones/data/water_board_repository.dart';
+import 'package:hajnal/features/milestones/domain/path_rules.dart';
+import 'package:hajnal/features/milestones/domain/water_board.dart';
+import 'package:hajnal/features/milestones/presentation/water_page.dart';
+
+void main() {
+  testWidgets('earned reward opens, survives reset and opens again', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final db = HajnalDatabase(NativeDatabase.memory());
+    final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+    final store = WaterBoardRepository(db, choose: (_) => index);
+    await store.deploy(null);
+    for (final x in [5, 6]) {
+      await store.add(TileType.straight);
+      await store.place(x, 6, TileType.straight, 0);
+    }
+    await store.add(TileType.straight);
+    final controller = WaterController(store);
+    await tester.pumpWidget(
+      MaterialApp(home: WaterPage(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+    controller.move(1, 0);
+    await tester.pump();
+    controller.select(const Cell(7, 6));
+    await tester.pump();
+    expect((await store.load()).rewardEarned, isFalse);
+    await controller.confirm();
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Vissza'), findsOneWidget);
+    expect((await store.load()).rewardShown, isTrue);
+    await tester.tap(find.byTooltip('Vissza'));
+    await tester.pumpAndSettle();
+    expect(controller.origin, const Cell(4, 3));
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pálya visszaállítása'));
+    await tester.pumpAndSettle();
+    final after = await store.load();
+    expect(after.cinema, isNull);
+    expect(after.tiles, isEmpty);
+    expect(after.rewardEarned, isTrue);
+    await tester.ensureVisible(find.text('Rambópanda'));
+    await tester.tap(find.text('Rambópanda'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Vissza'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+    await db.close();
+  });
+  testWidgets('a pending reward is presented on the next entry', (
+    tester,
+  ) async {
+    final db = HajnalDatabase(NativeDatabase.memory());
+    final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+    final store = WaterBoardRepository(db, choose: (_) => index);
+    await store.deploy(null);
+    for (final x in [5, 6, 7]) {
+      await store.add(TileType.straight);
+      await store.place(x, 6, TileType.straight, 0);
+    }
+    expect((await store.load()).rewardShown, isFalse);
+    final controller = WaterController(store);
+    await tester.pumpWidget(
+      MaterialApp(home: WaterPage(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Vissza'), findsOneWidget);
+    expect((await store.load()).rewardShown, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+    await db.close();
+  });
+}

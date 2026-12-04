@@ -20,6 +20,11 @@ void main() {
     await db.customStatement('DROP TABLE survival_notes');
     await db.customStatement('DROP TABLE practice_cards');
     await db.customStatement('DROP TABLE daily_reflections');
+    await db.customStatement('DROP TABLE IF EXISTS water_game');
+    await db.customStatement('DROP TABLE IF EXISTS water_milestones');
+    await db.customStatement('DROP TABLE IF EXISTS water_rewards');
+    await db.customStatement('DROP TABLE IF EXISTS water_tiles');
+    await db.customStatement('DROP TABLE IF EXISTS water_inventory');
     await db.customStatement('PRAGMA user_version=4');
     await db.close();
     db = HajnalDatabase(NativeDatabase(file));

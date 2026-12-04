@@ -15,10 +15,10 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final store = MemoryBoard();
     store.tiles.addAll([
-      const WaterTile(2, 3, TileType.straight, 0),
-      const WaterTile(3, 3, TileType.tee, 0),
-      const WaterTile(3, 4, TileType.curve, 1),
-      const WaterTile(4, 3, TileType.curve, 3),
+      const WaterTile(5, 6, TileType.straight, 0),
+      const WaterTile(6, 6, TileType.tee, 0),
+      const WaterTile(6, 7, TileType.curve, 1),
+      const WaterTile(7, 6, TileType.curve, 3),
     ]);
     store.counts[TileType.curve] = 1;
     final controller = WaterController(store);

@@ -2,6 +2,19 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('cinema rules and persistence remain outside the screen', () {
+    final ui = File(
+      'lib/features/milestones/presentation/water_page.dart',
+    ).readAsStringSync();
+    final controller = File(
+      'lib/features/milestones/application/water_controller.dart',
+    ).readAsStringSync();
+    expect(ui, isNot(contains('PathRules')));
+    expect(ui, isNot(contains('WaterBoardRepository')));
+    expect(ui, isNot(contains('customStatement')));
+    expect(controller, isNot(contains('BuildContext')));
+    expect(controller, isNot(contains('package:drift/')));
+  });
   test('water board has one repository and one shared tile renderer', () {
     final directory = Directory('lib/features/milestones');
     expect(directory.existsSync(), isTrue);

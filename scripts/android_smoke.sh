@@ -216,4 +216,14 @@ adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-after-up
 adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-after-upgrade-theme.txt > evidence/picker-after-upgrade-theme.txt
 adb shell am force-stop hu.elizerpist.hajnal
 run_test verifyCorrectedRelaunch evidence/signed-relaunch.log
-cat evidence/signed-before-upgrade.log evidence/signed-after-upgrade.log evidence/signed-relaunch.log > evidence/signed-upgrade-test.log
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyResetAndReward evidence/signed-reset-reward.log
+for name in picker-water-upgrade-reset picker-water-upgrade-cinema picker-water-upgrade-reward; do
+  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+  python3 scripts/validate_png.py "evidence/$name.png"
+done
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyRewardRelaunch evidence/signed-reward-relaunch.log
+adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-water-upgrade-reward-reopen.png > evidence/picker-water-upgrade-reward-reopen.png
+python3 scripts/validate_png.py evidence/picker-water-upgrade-reward-reopen.png
+cat evidence/signed-before-upgrade.log evidence/signed-after-upgrade.log evidence/signed-relaunch.log evidence/signed-reset-reward.log evidence/signed-reward-relaunch.log > evidence/signed-upgrade-test.log

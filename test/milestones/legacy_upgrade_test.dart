@@ -25,7 +25,7 @@ void main() {
       db = HajnalDatabase(NativeDatabase(file));
       store = WaterBoardRepository(db);
       expect(PathRules.compatible((await store.load()).tiles), isTrue);
-      expect(await store.place(2, 3, TileType.straight, 2), PlaceResult.placed);
+      expect(await store.place(5, 6, TileType.straight, 2), PlaceResult.placed);
       await store.add(TileType.curve);
       await db.close();
       db = HajnalDatabase(NativeDatabase(file));

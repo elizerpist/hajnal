@@ -110,6 +110,11 @@ void main() {
     old.execute('DROP TABLE sponsor_availability');
     old.execute('ALTER TABLE sponsor_contacts DROP COLUMN since_local_date');
     old.execute('ALTER TABLE sponsor_contacts DROP COLUMN anytime');
+    old.execute('DROP TABLE IF EXISTS water_game');
+    old.execute('DROP TABLE IF EXISTS water_milestones');
+    old.execute('DROP TABLE IF EXISTS water_rewards');
+    old.execute('DROP TABLE IF EXISTS water_tiles');
+    old.execute('DROP TABLE IF EXISTS water_inventory');
     old.execute('PRAGMA user_version=11');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));

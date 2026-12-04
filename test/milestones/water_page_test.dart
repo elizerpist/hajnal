@@ -8,20 +8,31 @@ import 'package:hajnal/features/milestones/presentation/water_page.dart';
 class MemoryBoard implements WaterBoardStore {
   final counts = {for (final type in TileType.values) type: 0};
   final tiles = <WaterTile>[];
+  Cell? cinema;
+  bool rewardEarned = false, rewardShown = false;
+  int revision = 0;
   @override
   Future<void> add(TileType type) async {
     counts[type] = counts[type]! + 1;
   }
 
   @override
-  Future<WaterState> load() async => WaterState(Map.of(counts), List.of(tiles));
+  Future<WaterState> load() async => WaterState(
+    Map.of(counts),
+    List.of(tiles),
+    cinema: cinema,
+    rewardEarned: rewardEarned,
+    rewardShown: rewardShown,
+    revision: revision,
+  );
   @override
   Future<PlaceResult> place(
     int column,
     int row,
     TileType type,
-    int turns,
-  ) async {
+    int turns, {
+    int? expectedRevision,
+  }) async {
     if (tiles.any((t) => t.column == column && t.row == row)) {
       return PlaceResult.occupied;
     }
@@ -33,6 +44,32 @@ class MemoryBoard implements WaterBoardStore {
     counts[type] = counts[type]! - 1;
     tiles.add(WaterTile(column, row, type, turns));
     return PlaceResult.placed;
+  }
+
+  @override
+  Future<Cell?> deploy(Cell? preview, {int? expectedRevision}) async {
+    final choices = PathRules.cinemaCandidates(tiles, preview: preview);
+    if (choices.isEmpty) return null;
+    return cinema ??= choices.contains(const Cell(10, 6))
+        ? const Cell(10, 6)
+        : choices.first;
+  }
+
+  @override
+  Future<bool> reset(int expectedRevision) async {
+    if (expectedRevision != revision) return false;
+    for (final tile in tiles) {
+      counts[tile.type] = counts[tile.type]! + 1;
+    }
+    tiles.clear();
+    cinema = null;
+    revision++;
+    return true;
+  }
+
+  @override
+  Future<void> markRewardShown() async {
+    rewardShown = true;
   }
 
   @override
@@ -71,8 +108,8 @@ void main() {
       final semantics = tester.ensureSemantics();
       final store = MemoryBoard();
       store.tiles.addAll([
-        const WaterTile(2, 3, TileType.straight, 0),
-        const WaterTile(3, 3, TileType.tee, 0),
+        const WaterTile(5, 6, TileType.straight, 0),
+        const WaterTile(6, 6, TileType.tee, 0),
       ]);
       store.counts[TileType.straight] = 1;
       store.counts[TileType.curve] = 2;
@@ -81,7 +118,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kanyar ×2'));
       await tester.pumpAndSettle();
-      expect(c.targets.keys.toSet(), {const Cell(4, 3), const Cell(3, 4)});
+      expect(c.targets.keys.toSet(), {const Cell(7, 6), const Cell(6, 7)});
       final board = tester.getRect(find.byKey(const Key('water-board')));
       await tester.tapAt(
         Offset(
@@ -90,21 +127,21 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(c.target, const Cell(3, 4));
+      expect(c.target, const Cell(6, 7));
       expect(store.tiles, hasLength(2));
       expect(store.counts[TileType.curve], 2);
       final alternate = find.semantics.byLabel(
-        '4. sor, 5. oszlop, választható útvég',
+        '7. sor, 8. oszlop, választható útvég',
       );
       tester.semantics.tap(alternate);
       await tester.pumpAndSettle();
-      expect(c.target, const Cell(4, 3));
+      expect(c.target, const Cell(7, 6));
       final lower = find.semantics.byLabel(
-        '5. sor, 4. oszlop, választható útvég',
+        '8. sor, 7. oszlop, választható útvég',
       );
       tester.semantics.tap(lower);
       await tester.pumpAndSettle();
-      expect(c.target, const Cell(3, 4));
+      expect(c.target, const Cell(6, 7));
       await tester.ensureVisible(find.text('Forgatás'));
       await tester.tap(find.text('Forgatás'));
       await tester.pumpAndSettle();
@@ -114,7 +151,7 @@ void main() {
       expect(store.tiles.last.turns, 1);
       expect(store.counts[TileType.curve], 1);
       expect(c.target, isNull);
-      expect(c.targets.containsKey(const Cell(4, 3)), isTrue);
+      expect(c.targets.containsKey(const Cell(7, 6)), isTrue);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox());
       await c.close();
@@ -133,21 +170,21 @@ void main() {
     final c = WaterController(store);
     await tester.pumpWidget(MaterialApp(home: WaterPage(controller: c)));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('4. sor, 2. oszlop, kilátó'), findsOneWidget);
+    expect(find.bySemanticsLabel('7. sor, 5. oszlop, kilátó'), findsOneWidget);
     await tester.tap(find.text('+1 lapka'));
     await tester.pumpAndSettle();
     expect(
-      find.bySemanticsLabel('4. sor, 3. oszlop, előnézet'),
+      find.bySemanticsLabel('7. sor, 6. oszlop, előnézet'),
       findsOneWidget,
     );
-    tester.semantics.tap(find.semantics.byLabel('4. sor, 3. oszlop, előnézet'));
+    tester.semantics.tap(find.semantics.byLabel('7. sor, 6. oszlop, előnézet'));
     await tester.pumpAndSettle();
     expect(store.tiles, isEmpty);
     await tester.ensureVisible(find.text('Lerakom a lapkát'));
     await tester.tap(find.text('Lerakom a lapkát'));
     await tester.pumpAndSettle();
-    expect(store.tiles.single.column, 2);
-    expect(store.tiles.single.row, 3);
+    expect(store.tiles.single.column, 5);
+    expect(store.tiles.single.row, 6);
     expect(store.counts[TileType.straight], 0);
     semantics.dispose();
     await tester.pumpWidget(const SizedBox());

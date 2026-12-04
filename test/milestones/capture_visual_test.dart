@@ -29,11 +29,12 @@ void main() {
     final controller = WaterController(store);
     final key = GlobalKey();
     await tester.pumpWidget(
-      MaterialApp(
-        theme: hajnalTheme(),
-        home: RepaintBoundary(
-          key: key,
-          child: WaterPage(controller: controller),
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: hajnalTheme(),
+          home: WaterPage(controller: controller),
         ),
       ),
     );
@@ -53,8 +54,8 @@ void main() {
 
     await capture('utepites-start');
     store.tiles.addAll([
-      const WaterTile(2, 3, TileType.straight, 0),
-      const WaterTile(3, 3, TileType.tee, 0),
+      const WaterTile(5, 6, TileType.straight, 0),
+      const WaterTile(6, 6, TileType.tee, 0),
     ]);
     store.counts[TileType.straight] = 1;
     store.counts[TileType.curve] = 2;
@@ -75,6 +76,23 @@ void main() {
     await tester.tap(find.text('Forgatás'));
     await tester.pumpAndSettle();
     await capture('utepites-elonezet');
+    await controller.deploy();
+    await tester.pumpAndSettle();
+    await capture('kertmozi-deployed');
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    await capture('kertmozi-reset');
+    await tester.tap(find.text('Mégse'));
+    await tester.pumpAndSettle();
+    store.rewardEarned = true;
+    await controller.refresh();
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 3));
+    });
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await capture('kertmozi-reward');
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

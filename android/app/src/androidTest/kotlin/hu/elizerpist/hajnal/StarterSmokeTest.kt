@@ -272,6 +272,8 @@ class StarterSmokeTest {
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
             db.execSQL("UPDATE onboarding_profiles SET motivation=?, modules=? WHERE id=1", arrayOf("Upgrade teszt", 3))
             db.execSQL("INSERT OR REPLACE INTO sponsor_contacts (id,name,phone) VALUES (1,?,?)", arrayOf("Teszt szponzor", "+36123456"))
+            db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (1,3,'straight',0),(4,6,'curve',1)")
+            db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',0),('curve',0)")
         }
         click("Menü"); click("Alkalmazászár"); click("Csak PIN")
         enterPin(); click("Tovább"); enterPin(); click("Tovább")
@@ -301,7 +303,13 @@ class StarterSmokeTest {
         val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
         assertNotNull(find(days.toString())); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        click("Mérföldkövek"); click("+1 lapka"); click("4. sor, 3. oszlop, előnézet")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT \"column\", \"row\", type, turns FROM water_tiles ORDER BY \"column\"", null).use { cursor ->
+                assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
+                assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
+            }
+        }
+        click("Mérföldkövek"); click("Visszaveszem a lapkákat"); click("+1 lapka"); click("7. sor, 6. oszlop, választható útvég")
         device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-preview")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
@@ -310,15 +318,15 @@ class StarterSmokeTest {
             }
         }
         click("Lerakom a lapkát")
-        assertNotNull(find("4. sor, 3. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
+        assertNotNull(find("7. sor, 6. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-placed")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=2 AND \"row\"=3", null).use { cursor ->
+            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=5 AND \"row\"=6", null).use { cursor ->
                 assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
             }
             db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { cursor ->
-                assertTrue(cursor.moveToFirst()); assertEquals(0, cursor.getInt(0))
+                assertTrue(cursor.moveToFirst()); assertEquals(1, cursor.getInt(0))
             }
         }
         device.pressBack(); assertNotNull(find("Tiszta napok"))
@@ -328,17 +336,17 @@ class StarterSmokeTest {
     @Test fun verifyCorrectedRelaunch() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
         assertNotNull(find("Tiszta napok"))
-        click("Mérföldkövek"); assertNotNull(find("4. sor, 3. oszlop, foglalt"))
+        click("Mérföldkövek"); assertNotNull(find("7. sor, 6. oszlop, foglalt"))
         device.pressBack(); assertNotNull(find("Tiszta napok"))
         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=2 AND \"row\"=3", null).use { cursor ->
+            db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=5 AND \"row\"=6", null).use { cursor ->
                 assertTrue("Tile must survive restart", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
             }
             db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { cursor ->
-                assertTrue(cursor.moveToFirst()); assertEquals(0, cursor.getInt(0))
+                assertTrue(cursor.moveToFirst()); assertEquals(1, cursor.getInt(0))
             }
             db.rawQuery("SELECT start_local_date, closed_at_utc FROM recovery_periods WHERE id = -20250101", null).use { cursor ->
                 assertTrue("Signed test build is missing the test period", cursor.moveToFirst())
@@ -352,4 +360,48 @@ class StarterSmokeTest {
             }
         }
     }
+    @Test fun verifyResetAndReward() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        click("Mérföldkövek"); assertNotNull(find("7. sor, 6. oszlop, foglalt"))
+        click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
+        click("Mégse"); assertNotNull(find("7. sor, 6. oszlop, foglalt"))
+        click("Reset"); click("Pálya visszaállítása")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT COUNT(*) FROM water_tiles", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
+            db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(2, c.getInt(0)) }
+            db.rawQuery("SELECT count FROM water_inventory WHERE type='curve'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
+        }
+        clickScrolling("Kertmozi lerakása"); device.waitForIdle(); Thread.sleep(500)
+        screenshot("picker-water-upgrade-cinema")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT COUNT(*) FROM water_milestones", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
+        }
+        device.pressBack(); assertNotNull(find("Tiszta napok"))
+        // Place the already deployed island on a known three-straight witness for this device test.
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("UPDATE water_milestones SET \"column\"=8, \"row\"=6 WHERE key='garden_cinema'")
+        }
+        click("Mérföldkövek"); click("+1 lapka")
+        for (column in 6..8) {
+            click("7. sor, $column. oszlop, választható útvég")
+            clickScrolling("Lerakom a lapkát")
+        }
+        device.waitForIdle(); Thread.sleep(3000); screenshot("picker-water-upgrade-reward")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT reached FROM water_milestones WHERE key='garden_cinema'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
+            db.rawQuery("SELECT shown FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
+        }
+        device.pressBack(); click("Reset"); click("Pálya visszaállítása")
+        assertNotNull(find("Rambópanda")); device.pressBack(); assertNotNull(find("Tiszta napok"))
+    }
+
+    @Test fun verifyRewardRelaunch() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        click("Mérföldkövek"); clickScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
+        screenshot("picker-water-upgrade-reward-reopen")
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }
+        }
+    }
+
 }

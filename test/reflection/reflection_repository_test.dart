@@ -128,6 +128,11 @@ void main() {
       final old = sqlite.sqlite3.open(file.path);
       old.execute('DROP TABLE daily_reflections');
       old.execute('ALTER TABLE survival_notes DROP COLUMN body_document');
+      old.execute('DROP TABLE IF EXISTS water_game');
+      old.execute('DROP TABLE IF EXISTS water_milestones');
+      old.execute('DROP TABLE IF EXISTS water_rewards');
+      old.execute('DROP TABLE IF EXISTS water_tiles');
+      old.execute('DROP TABLE IF EXISTS water_inventory');
       old.execute('PRAGMA user_version = 7');
       old.dispose();
       db = HajnalDatabase(NativeDatabase(file));

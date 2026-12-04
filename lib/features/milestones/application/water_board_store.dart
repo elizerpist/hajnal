@@ -5,6 +5,15 @@ export '../domain/water_view_data.dart'
 abstract interface class WaterBoardStore {
   Future<WaterState> load();
   Future<void> add(TileType type);
-  Future<PlaceResult> place(int column, int row, TileType type, int turns);
+  Future<PlaceResult> place(
+    int column,
+    int row,
+    TileType type,
+    int turns, {
+    int? expectedRevision,
+  });
   Future<bool> reclaim(List<WaterTile> expected);
+  Future<Cell?> deploy(Cell? preview, {int? expectedRevision});
+  Future<bool> reset(int expectedRevision);
+  Future<void> markRewardShown();
 }

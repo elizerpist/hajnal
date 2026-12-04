@@ -14,8 +14,8 @@ void main() {
       final store = WaterBoardRepository(db);
       await store.add(TileType.straight);
       final result = await Future.wait([
-        store.place(2, 3, TileType.straight, 0),
-        store.place(2, 3, TileType.straight, 0),
+        store.place(5, 6, TileType.straight, 0),
+        store.place(5, 6, TileType.straight, 0),
       ]);
       expect(result.where((r) => r == PlaceResult.placed), hasLength(1));
       final state = await store.load();
@@ -28,13 +28,13 @@ void main() {
     final db = HajnalDatabase(NativeDatabase.memory());
     final store = WaterBoardRepository(db);
     await store.add(TileType.straight);
-    await store.place(2, 3, TileType.straight, 0);
+    await store.place(5, 6, TileType.straight, 0);
     await store.add(TileType.tee);
-    await store.place(3, 3, TileType.tee, 0);
+    await store.place(6, 6, TileType.tee, 0);
     await store.add(TileType.curve);
     final result = await Future.wait([
-      store.place(4, 3, TileType.curve, 0),
-      store.place(3, 4, TileType.curve, 0),
+      store.place(7, 6, TileType.curve, 0),
+      store.place(6, 7, TileType.curve, 0),
     ]);
     expect(result.where((r) => r == PlaceResult.placed), hasLength(1));
     expect((await store.load()).counts[TileType.curve], 0);
@@ -54,6 +54,9 @@ void main() {
     final old = sqlite.sqlite3.open(file.path);
     old.execute('DROP TABLE water_tiles');
     old.execute('DROP TABLE water_inventory');
+    old.execute('DROP TABLE water_game');
+    old.execute('DROP TABLE water_milestones');
+    old.execute('DROP TABLE water_rewards');
     old.execute('PRAGMA user_version=12');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));
@@ -111,14 +114,14 @@ void main() {
       final store = WaterBoardRepository(db);
       await store.add(TileType.straight);
       expect(
-        await store.place(6, 6, TileType.straight, 0),
+        await store.place(9, 9, TileType.straight, 0),
         PlaceResult.invalid,
       );
       await db.customStatement(
         "CREATE TRIGGER reject_update BEFORE UPDATE ON water_inventory BEGIN SELECT RAISE(ABORT, 'rejected'); END",
       );
       await expectLater(
-        store.place(2, 3, TileType.straight, 0),
+        store.place(5, 6, TileType.straight, 0),
         throwsA(anything),
       );
       expect((await store.load()).tiles, isEmpty);

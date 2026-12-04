@@ -8177,6 +8177,718 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
   }
 }
 
+class $WaterGameTable extends WaterGame
+    with TableInfo<$WaterGameTable, WaterGameData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterGameTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, revision];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_game';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterGameData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WaterGameData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterGameData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterGameTable createAlias(String alias) {
+    return $WaterGameTable(attachedDatabase, alias);
+  }
+}
+
+class WaterGameData extends DataClass implements Insertable<WaterGameData> {
+  final int id;
+  final int revision;
+  const WaterGameData({required this.id, required this.revision});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['revision'] = Variable<int>(revision);
+    return map;
+  }
+
+  WaterGameCompanion toCompanion(bool nullToAbsent) {
+    return WaterGameCompanion(id: Value(id), revision: Value(revision));
+  }
+
+  factory WaterGameData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterGameData(
+      id: serializer.fromJson<int>(json['id']),
+      revision: serializer.fromJson<int>(json['revision']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'revision': serializer.toJson<int>(revision),
+    };
+  }
+
+  WaterGameData copyWith({int? id, int? revision}) =>
+      WaterGameData(id: id ?? this.id, revision: revision ?? this.revision);
+  WaterGameData copyWithCompanion(WaterGameCompanion data) {
+    return WaterGameData(
+      id: data.id.present ? data.id.value : this.id,
+      revision: data.revision.present ? data.revision.value : this.revision,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterGameData(')
+          ..write('id: $id, ')
+          ..write('revision: $revision')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, revision);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterGameData &&
+          other.id == this.id &&
+          other.revision == this.revision);
+}
+
+class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
+  final Value<int> id;
+  final Value<int> revision;
+  const WaterGameCompanion({
+    this.id = const Value.absent(),
+    this.revision = const Value.absent(),
+  });
+  WaterGameCompanion.insert({
+    this.id = const Value.absent(),
+    this.revision = const Value.absent(),
+  });
+  static Insertable<WaterGameData> custom({
+    Expression<int>? id,
+    Expression<int>? revision,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (revision != null) 'revision': revision,
+    });
+  }
+
+  WaterGameCompanion copyWith({Value<int>? id, Value<int>? revision}) {
+    return WaterGameCompanion(
+      id: id ?? this.id,
+      revision: revision ?? this.revision,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterGameCompanion(')
+          ..write('id: $id, ')
+          ..write('revision: $revision')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WaterMilestonesTable extends WaterMilestones
+    with TableInfo<$WaterMilestonesTable, WaterMilestone> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterMilestonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _columnMeta = const VerificationMeta('column');
+  @override
+  late final GeneratedColumn<int> column = GeneratedColumn<int>(
+    'column',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rowMeta = const VerificationMeta('row');
+  @override
+  late final GeneratedColumn<int> row = GeneratedColumn<int>(
+    'row',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reachedMeta = const VerificationMeta(
+    'reached',
+  );
+  @override
+  late final GeneratedColumn<bool> reached = GeneratedColumn<bool>(
+    'reached',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reached" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, column, row, reached];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_milestones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterMilestone> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('column')) {
+      context.handle(
+        _columnMeta,
+        column.isAcceptableOrUnknown(data['column']!, _columnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_columnMeta);
+    }
+    if (data.containsKey('row')) {
+      context.handle(
+        _rowMeta,
+        row.isAcceptableOrUnknown(data['row']!, _rowMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rowMeta);
+    }
+    if (data.containsKey('reached')) {
+      context.handle(
+        _reachedMeta,
+        reached.isAcceptableOrUnknown(data['reached']!, _reachedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {column, row},
+  ];
+  @override
+  WaterMilestone map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterMilestone(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      column: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}column'],
+      )!,
+      row: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}row'],
+      )!,
+      reached: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reached'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterMilestonesTable createAlias(String alias) {
+    return $WaterMilestonesTable(attachedDatabase, alias);
+  }
+}
+
+class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
+  final String key;
+  final int column;
+  final int row;
+  final bool reached;
+  const WaterMilestone({
+    required this.key,
+    required this.column,
+    required this.row,
+    required this.reached,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['column'] = Variable<int>(column);
+    map['row'] = Variable<int>(row);
+    map['reached'] = Variable<bool>(reached);
+    return map;
+  }
+
+  WaterMilestonesCompanion toCompanion(bool nullToAbsent) {
+    return WaterMilestonesCompanion(
+      key: Value(key),
+      column: Value(column),
+      row: Value(row),
+      reached: Value(reached),
+    );
+  }
+
+  factory WaterMilestone.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterMilestone(
+      key: serializer.fromJson<String>(json['key']),
+      column: serializer.fromJson<int>(json['column']),
+      row: serializer.fromJson<int>(json['row']),
+      reached: serializer.fromJson<bool>(json['reached']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'column': serializer.toJson<int>(column),
+      'row': serializer.toJson<int>(row),
+      'reached': serializer.toJson<bool>(reached),
+    };
+  }
+
+  WaterMilestone copyWith({
+    String? key,
+    int? column,
+    int? row,
+    bool? reached,
+  }) => WaterMilestone(
+    key: key ?? this.key,
+    column: column ?? this.column,
+    row: row ?? this.row,
+    reached: reached ?? this.reached,
+  );
+  WaterMilestone copyWithCompanion(WaterMilestonesCompanion data) {
+    return WaterMilestone(
+      key: data.key.present ? data.key.value : this.key,
+      column: data.column.present ? data.column.value : this.column,
+      row: data.row.present ? data.row.value : this.row,
+      reached: data.reached.present ? data.reached.value : this.reached,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterMilestone(')
+          ..write('key: $key, ')
+          ..write('column: $column, ')
+          ..write('row: $row, ')
+          ..write('reached: $reached')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, column, row, reached);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterMilestone &&
+          other.key == this.key &&
+          other.column == this.column &&
+          other.row == this.row &&
+          other.reached == this.reached);
+}
+
+class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
+  final Value<String> key;
+  final Value<int> column;
+  final Value<int> row;
+  final Value<bool> reached;
+  final Value<int> rowid;
+  const WaterMilestonesCompanion({
+    this.key = const Value.absent(),
+    this.column = const Value.absent(),
+    this.row = const Value.absent(),
+    this.reached = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaterMilestonesCompanion.insert({
+    required String key,
+    required int column,
+    required int row,
+    this.reached = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       column = Value(column),
+       row = Value(row);
+  static Insertable<WaterMilestone> custom({
+    Expression<String>? key,
+    Expression<int>? column,
+    Expression<int>? row,
+    Expression<bool>? reached,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (column != null) 'column': column,
+      if (row != null) 'row': row,
+      if (reached != null) 'reached': reached,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaterMilestonesCompanion copyWith({
+    Value<String>? key,
+    Value<int>? column,
+    Value<int>? row,
+    Value<bool>? reached,
+    Value<int>? rowid,
+  }) {
+    return WaterMilestonesCompanion(
+      key: key ?? this.key,
+      column: column ?? this.column,
+      row: row ?? this.row,
+      reached: reached ?? this.reached,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (column.present) {
+      map['column'] = Variable<int>(column.value);
+    }
+    if (row.present) {
+      map['row'] = Variable<int>(row.value);
+    }
+    if (reached.present) {
+      map['reached'] = Variable<bool>(reached.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterMilestonesCompanion(')
+          ..write('key: $key, ')
+          ..write('column: $column, ')
+          ..write('row: $row, ')
+          ..write('reached: $reached, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WaterRewardsTable extends WaterRewards
+    with TableInfo<$WaterRewardsTable, WaterReward> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterRewardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shownMeta = const VerificationMeta('shown');
+  @override
+  late final GeneratedColumn<bool> shown = GeneratedColumn<bool>(
+    'shown',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shown" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, shown];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_rewards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterReward> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('shown')) {
+      context.handle(
+        _shownMeta,
+        shown.isAcceptableOrUnknown(data['shown']!, _shownMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  WaterReward map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterReward(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      shown: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shown'],
+      )!,
+    );
+  }
+
+  @override
+  $WaterRewardsTable createAlias(String alias) {
+    return $WaterRewardsTable(attachedDatabase, alias);
+  }
+}
+
+class WaterReward extends DataClass implements Insertable<WaterReward> {
+  final String key;
+  final bool shown;
+  const WaterReward({required this.key, required this.shown});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['shown'] = Variable<bool>(shown);
+    return map;
+  }
+
+  WaterRewardsCompanion toCompanion(bool nullToAbsent) {
+    return WaterRewardsCompanion(key: Value(key), shown: Value(shown));
+  }
+
+  factory WaterReward.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterReward(
+      key: serializer.fromJson<String>(json['key']),
+      shown: serializer.fromJson<bool>(json['shown']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'shown': serializer.toJson<bool>(shown),
+    };
+  }
+
+  WaterReward copyWith({String? key, bool? shown}) =>
+      WaterReward(key: key ?? this.key, shown: shown ?? this.shown);
+  WaterReward copyWithCompanion(WaterRewardsCompanion data) {
+    return WaterReward(
+      key: data.key.present ? data.key.value : this.key,
+      shown: data.shown.present ? data.shown.value : this.shown,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterReward(')
+          ..write('key: $key, ')
+          ..write('shown: $shown')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, shown);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterReward &&
+          other.key == this.key &&
+          other.shown == this.shown);
+}
+
+class WaterRewardsCompanion extends UpdateCompanion<WaterReward> {
+  final Value<String> key;
+  final Value<bool> shown;
+  final Value<int> rowid;
+  const WaterRewardsCompanion({
+    this.key = const Value.absent(),
+    this.shown = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaterRewardsCompanion.insert({
+    required String key,
+    this.shown = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key);
+  static Insertable<WaterReward> custom({
+    Expression<String>? key,
+    Expression<bool>? shown,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (shown != null) 'shown': shown,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaterRewardsCompanion copyWith({
+    Value<String>? key,
+    Value<bool>? shown,
+    Value<int>? rowid,
+  }) {
+    return WaterRewardsCompanion(
+      key: key ?? this.key,
+      shown: shown ?? this.shown,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (shown.present) {
+      map['shown'] = Variable<bool>(shown.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterRewardsCompanion(')
+          ..write('key: $key, ')
+          ..write('shown: $shown, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$HajnalDatabase extends GeneratedDatabase {
   _$HajnalDatabase(QueryExecutor e) : super(e);
   $HajnalDatabaseManager get managers => $HajnalDatabaseManager(this);
@@ -8223,6 +8935,11 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final $VoiceCleanupTable voiceCleanup = $VoiceCleanupTable(this);
   late final $WaterInventoryTable waterInventory = $WaterInventoryTable(this);
   late final $WaterTilesTable waterTiles = $WaterTilesTable(this);
+  late final $WaterGameTable waterGame = $WaterGameTable(this);
+  late final $WaterMilestonesTable waterMilestones = $WaterMilestonesTable(
+    this,
+  );
+  late final $WaterRewardsTable waterRewards = $WaterRewardsTable(this);
   late final Index oneActivePeriod = Index(
     'one_active_period',
     'CREATE UNIQUE INDEX one_active_period ON recovery_periods ((1)) WHERE closed_at_utc IS NULL',
@@ -8295,6 +9012,9 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     voiceCleanup,
     waterInventory,
     waterTiles,
+    waterGame,
+    waterMilestones,
+    waterRewards,
     oneActivePeriod,
     sponsorTopicList,
     sponsorTopicPeriod,
@@ -15208,6 +15928,457 @@ typedef $$WaterTilesTableProcessedTableManager =
       WaterTile,
       PrefetchHooks Function()
     >;
+typedef $$WaterGameTableCreateCompanionBuilder =
+    WaterGameCompanion Function({Value<int> id, Value<int> revision});
+typedef $$WaterGameTableUpdateCompanionBuilder =
+    WaterGameCompanion Function({Value<int> id, Value<int> revision});
+
+class $$WaterGameTableFilterComposer
+    extends Composer<_$HajnalDatabase, $WaterGameTable> {
+  $$WaterGameTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterGameTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $WaterGameTable> {
+  $$WaterGameTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterGameTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $WaterGameTable> {
+  $$WaterGameTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+}
+
+class $$WaterGameTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $WaterGameTable,
+          WaterGameData,
+          $$WaterGameTableFilterComposer,
+          $$WaterGameTableOrderingComposer,
+          $$WaterGameTableAnnotationComposer,
+          $$WaterGameTableCreateCompanionBuilder,
+          $$WaterGameTableUpdateCompanionBuilder,
+          (
+            WaterGameData,
+            BaseReferences<_$HajnalDatabase, $WaterGameTable, WaterGameData>,
+          ),
+          WaterGameData,
+          PrefetchHooks Function()
+        > {
+  $$WaterGameTableTableManager(_$HajnalDatabase db, $WaterGameTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterGameTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterGameTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterGameTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+              }) => WaterGameCompanion(id: id, revision: revision),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+              }) => WaterGameCompanion.insert(id: id, revision: revision),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterGameTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $WaterGameTable,
+      WaterGameData,
+      $$WaterGameTableFilterComposer,
+      $$WaterGameTableOrderingComposer,
+      $$WaterGameTableAnnotationComposer,
+      $$WaterGameTableCreateCompanionBuilder,
+      $$WaterGameTableUpdateCompanionBuilder,
+      (
+        WaterGameData,
+        BaseReferences<_$HajnalDatabase, $WaterGameTable, WaterGameData>,
+      ),
+      WaterGameData,
+      PrefetchHooks Function()
+    >;
+typedef $$WaterMilestonesTableCreateCompanionBuilder =
+    WaterMilestonesCompanion Function({
+      required String key,
+      required int column,
+      required int row,
+      Value<bool> reached,
+      Value<int> rowid,
+    });
+typedef $$WaterMilestonesTableUpdateCompanionBuilder =
+    WaterMilestonesCompanion Function({
+      Value<String> key,
+      Value<int> column,
+      Value<int> row,
+      Value<bool> reached,
+      Value<int> rowid,
+    });
+
+class $$WaterMilestonesTableFilterComposer
+    extends Composer<_$HajnalDatabase, $WaterMilestonesTable> {
+  $$WaterMilestonesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get column => $composableBuilder(
+    column: $table.column,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get row => $composableBuilder(
+    column: $table.row,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reached => $composableBuilder(
+    column: $table.reached,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterMilestonesTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $WaterMilestonesTable> {
+  $$WaterMilestonesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get column => $composableBuilder(
+    column: $table.column,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get row => $composableBuilder(
+    column: $table.row,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reached => $composableBuilder(
+    column: $table.reached,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterMilestonesTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $WaterMilestonesTable> {
+  $$WaterMilestonesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<int> get column =>
+      $composableBuilder(column: $table.column, builder: (column) => column);
+
+  GeneratedColumn<int> get row =>
+      $composableBuilder(column: $table.row, builder: (column) => column);
+
+  GeneratedColumn<bool> get reached =>
+      $composableBuilder(column: $table.reached, builder: (column) => column);
+}
+
+class $$WaterMilestonesTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $WaterMilestonesTable,
+          WaterMilestone,
+          $$WaterMilestonesTableFilterComposer,
+          $$WaterMilestonesTableOrderingComposer,
+          $$WaterMilestonesTableAnnotationComposer,
+          $$WaterMilestonesTableCreateCompanionBuilder,
+          $$WaterMilestonesTableUpdateCompanionBuilder,
+          (
+            WaterMilestone,
+            BaseReferences<
+              _$HajnalDatabase,
+              $WaterMilestonesTable,
+              WaterMilestone
+            >,
+          ),
+          WaterMilestone,
+          PrefetchHooks Function()
+        > {
+  $$WaterMilestonesTableTableManager(
+    _$HajnalDatabase db,
+    $WaterMilestonesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterMilestonesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterMilestonesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterMilestonesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<int> column = const Value.absent(),
+                Value<int> row = const Value.absent(),
+                Value<bool> reached = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterMilestonesCompanion(
+                key: key,
+                column: column,
+                row: row,
+                reached: reached,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required int column,
+                required int row,
+                Value<bool> reached = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterMilestonesCompanion.insert(
+                key: key,
+                column: column,
+                row: row,
+                reached: reached,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterMilestonesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $WaterMilestonesTable,
+      WaterMilestone,
+      $$WaterMilestonesTableFilterComposer,
+      $$WaterMilestonesTableOrderingComposer,
+      $$WaterMilestonesTableAnnotationComposer,
+      $$WaterMilestonesTableCreateCompanionBuilder,
+      $$WaterMilestonesTableUpdateCompanionBuilder,
+      (
+        WaterMilestone,
+        BaseReferences<_$HajnalDatabase, $WaterMilestonesTable, WaterMilestone>,
+      ),
+      WaterMilestone,
+      PrefetchHooks Function()
+    >;
+typedef $$WaterRewardsTableCreateCompanionBuilder =
+    WaterRewardsCompanion Function({
+      required String key,
+      Value<bool> shown,
+      Value<int> rowid,
+    });
+typedef $$WaterRewardsTableUpdateCompanionBuilder =
+    WaterRewardsCompanion Function({
+      Value<String> key,
+      Value<bool> shown,
+      Value<int> rowid,
+    });
+
+class $$WaterRewardsTableFilterComposer
+    extends Composer<_$HajnalDatabase, $WaterRewardsTable> {
+  $$WaterRewardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shown => $composableBuilder(
+    column: $table.shown,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaterRewardsTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $WaterRewardsTable> {
+  $$WaterRewardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get shown => $composableBuilder(
+    column: $table.shown,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaterRewardsTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $WaterRewardsTable> {
+  $$WaterRewardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<bool> get shown =>
+      $composableBuilder(column: $table.shown, builder: (column) => column);
+}
+
+class $$WaterRewardsTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $WaterRewardsTable,
+          WaterReward,
+          $$WaterRewardsTableFilterComposer,
+          $$WaterRewardsTableOrderingComposer,
+          $$WaterRewardsTableAnnotationComposer,
+          $$WaterRewardsTableCreateCompanionBuilder,
+          $$WaterRewardsTableUpdateCompanionBuilder,
+          (
+            WaterReward,
+            BaseReferences<_$HajnalDatabase, $WaterRewardsTable, WaterReward>,
+          ),
+          WaterReward,
+          PrefetchHooks Function()
+        > {
+  $$WaterRewardsTableTableManager(_$HajnalDatabase db, $WaterRewardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaterRewardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaterRewardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaterRewardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<bool> shown = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterRewardsCompanion(key: key, shown: shown, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                Value<bool> shown = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaterRewardsCompanion.insert(
+                key: key,
+                shown: shown,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaterRewardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $WaterRewardsTable,
+      WaterReward,
+      $$WaterRewardsTableFilterComposer,
+      $$WaterRewardsTableOrderingComposer,
+      $$WaterRewardsTableAnnotationComposer,
+      $$WaterRewardsTableCreateCompanionBuilder,
+      $$WaterRewardsTableUpdateCompanionBuilder,
+      (
+        WaterReward,
+        BaseReferences<_$HajnalDatabase, $WaterRewardsTable, WaterReward>,
+      ),
+      WaterReward,
+      PrefetchHooks Function()
+    >;
 
 class $HajnalDatabaseManager {
   final _$HajnalDatabase _db;
@@ -15258,4 +16429,10 @@ class $HajnalDatabaseManager {
       $$WaterInventoryTableTableManager(_db, _db.waterInventory);
   $$WaterTilesTableTableManager get waterTiles =>
       $$WaterTilesTableTableManager(_db, _db.waterTiles);
+  $$WaterGameTableTableManager get waterGame =>
+      $$WaterGameTableTableManager(_db, _db.waterGame);
+  $$WaterMilestonesTableTableManager get waterMilestones =>
+      $$WaterMilestonesTableTableManager(_db, _db.waterMilestones);
+  $$WaterRewardsTableTableManager get waterRewards =>
+      $$WaterRewardsTableTableManager(_db, _db.waterRewards);
 }

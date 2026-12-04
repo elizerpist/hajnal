@@ -46,6 +46,9 @@ class MutationCalls extends RecursiveAstVisitor<void> {
           'meetingMemories',
           'waterInventory',
           'waterTiles',
+          'waterGame',
+          'waterMilestones',
+          'waterRewards',
         ]) {
           if (expression.endsWith('.$table')) {
             dbTableMethods.add((table, node.methodName.name));
@@ -551,6 +554,11 @@ void main() {
         'waterInventory':
             'lib/features/milestones/data/water_board_repository.dart',
         'waterTiles':
+            'lib/features/milestones/data/water_board_repository.dart',
+        'waterGame': 'lib/features/milestones/data/water_board_repository.dart',
+        'waterMilestones':
+            'lib/features/milestones/data/water_board_repository.dart',
+        'waterRewards':
             'lib/features/milestones/data/water_board_repository.dart',
         'recoveryPeriods':
             'lib/features/recovery/data/recovery_repository.dart',

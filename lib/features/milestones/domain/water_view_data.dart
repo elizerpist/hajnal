@@ -9,11 +9,21 @@ class WaterTile {
 }
 
 class WaterState {
-  WaterState(Map<TileType, int> counts, List<WaterTile> tiles)
-    : counts = Map.unmodifiable(counts),
-      tiles = List.unmodifiable(tiles);
+  WaterState(
+    Map<TileType, int> counts,
+    List<WaterTile> tiles, {
+    this.cinema,
+    this.reached = false,
+    this.rewardEarned = false,
+    this.rewardShown = false,
+    this.revision = 0,
+  }) : counts = Map.unmodifiable(counts),
+       tiles = List.unmodifiable(tiles);
   final Map<TileType, int> counts;
   final List<WaterTile> tiles;
+  final Cell? cinema;
+  final bool reached, rewardEarned, rewardShown;
+  final int revision;
 }
 
 class Cell {

@@ -97,6 +97,7 @@ flutter:
     - assets/artwork/practice/prompts/
     - assets/artwork/reflection/
     - assets/artwork/meetings/
+    - assets/artwork/milestones/rewards/
     - assets/artwork/milestones/sea/
     - assets/artwork/sponsor/
     - assets/fonts/roboto/LICENSE

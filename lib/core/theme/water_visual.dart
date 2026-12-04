@@ -6,6 +6,14 @@ import 'domain/style_roles.dart';
 const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
+  static const rewardBackdrop = Colors.black54;
+  static const rewardIcon = Colors.white;
+  static ButtonStyle cameraButton(HajnalStyle style) => IconButton.styleFrom(
+    foregroundColor: style.color('accent'),
+    side: BorderSide(color: style.color('border')),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    minimumSize: const Size(48, 48),
+  );
   static BorderRadius border(double side) =>
       BorderRadius.circular(math.min(20, side / 10));
   static const background = BoxDecoration(

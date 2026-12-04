@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../domain/path_rules.dart';
+import '../domain/milestone_definition.dart';
 import '../domain/water_board.dart';
 import 'water_board_store.dart';
 
@@ -17,15 +18,47 @@ class WaterController extends ChangeNotifier {
   TileType _selected = TileType.straight;
   Cell? _target;
   int _turns = 0;
+  Cell _origin = const Cell(3, 3);
+  Cell get origin => _origin;
+  bool visible(Cell cell) =>
+      cell.column >= _origin.column &&
+      cell.column < _origin.column + WaterBoard.viewSize &&
+      cell.row >= _origin.row &&
+      cell.row < _origin.row + WaterBoard.viewSize;
+  void move(int dx, int dy) {
+    _origin = Cell(
+      (_origin.column + dx).clamp(0, 7),
+      (_origin.row + dy).clamp(0, 7),
+    );
+    notifyListeners();
+  }
+
+  void showCell(Cell cell) {
+    _origin = Cell(
+      _origin.column.clamp(
+        (cell.column - 6).clamp(0, 7),
+        cell.column.clamp(0, 7),
+      ),
+      _origin.row.clamp((cell.row - 6).clamp(0, 7), cell.row.clamp(0, 7)),
+    );
+    notifyListeners();
+  }
+
   WaterState? get state => _state;
   String? get message => _message;
-  int get boardSize => WaterBoard.size;
+  String get cinemaAsset => gardenCinema.asset;
+  String get rewardAsset => gardenCinema.rewardAsset;
+  int get boardSize => WaterBoard.viewSize;
   Cell get lookout => PathRules.lookout;
   bool get fullyClosed =>
       _state != null &&
       !incompatible &&
       TileType.values.every(
-        (type) => PathRules.targets(_state!.tiles, type).isEmpty,
+        (type) => PathRules.targets(
+          _state!.tiles,
+          type,
+          cinema: _state!.cinema,
+        ).isEmpty,
       );
   TileType get selected => _selected;
   Cell? get target => _target;
@@ -35,11 +68,12 @@ class WaterController extends ChangeNotifier {
       _state != null && !PathRules.compatible(_state!.tiles);
   Map<Cell, List<int>> get targets => _state == null || incompatible
       ? {}
-      : PathRules.targets(_state!.tiles, _selected);
+      : PathRules.targets(_state!.tiles, _selected, cinema: _state!.cinema);
   bool get canRotate => (targets[_target]?.length ?? 0) > 1;
   bool get canPlace =>
       !_saving &&
       _target != null &&
+      visible(_target!) &&
       (_state?.counts[_selected] ?? 0) > 0 &&
       (targets[_target]?.contains(_turns) ?? false);
   bool get closes =>
@@ -47,6 +81,7 @@ class WaterController extends ChangeNotifier {
       PathRules.closes(
         _state!.tiles,
         WaterTile(_target!.column, _target!.row, _selected, _turns),
+        cinema: _state!.cinema,
       );
 
   Future<void> _enqueue(Future<void> Function() operation) {
@@ -125,7 +160,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void selectAt(double x, double y, double side) {
-    final cell = WaterBoard.cellAt(x, y, side);
+    final cell = WaterBoard.cellAt(x, y, side, origin: _origin);
     if (cell != null) select(cell);
   }
 
@@ -141,14 +176,27 @@ class WaterController extends ChangeNotifier {
     final cell = _target!;
     final type = _selected;
     final turns = _turns;
+    final revision = _state!.revision;
+    final wasReached = _state!.reached;
     _saving = true;
     _target = null;
     notifyListeners();
     return _enqueue(() async {
-      final result = await _store.place(cell.column, cell.row, type, turns);
-      _message = result == PlaceResult.placed
-          ? null
-          : 'A kiválasztott útvég megváltozott. Válassz újra.';
+      final result = await _store.place(
+        cell.column,
+        cell.row,
+        type,
+        turns,
+        expectedRevision: revision,
+      );
+      if (result == PlaceResult.placed) {
+        final after = await _store.load();
+        _message = !wasReached && after.reached
+            ? 'Megérkeztél a kertmozihoz.'
+            : null;
+      } else {
+        _message = 'A kiválasztott útvég megváltozott. Válassz újra.';
+      }
     });
   }
 
@@ -162,6 +210,46 @@ class WaterController extends ChangeNotifier {
       _message = success ? null : 'A tábla időközben megváltozott.';
     });
   }
+
+  Future<void> deploy() {
+    if (_saving || _state == null || incompatible) return Future.value();
+    final existing = _state!.cinema;
+    if (existing != null) {
+      showCell(existing);
+      return Future.value();
+    }
+    final revision = _state!.revision;
+    _saving = true;
+    notifyListeners();
+    return _enqueue(() async {
+      final cell = await _store.deploy(_target, expectedRevision: revision);
+      if (cell == null) {
+        _message = 'Ehhez a pályához most nincs elérhető hely a kertmozinak.';
+      } else {
+        _message = 'A kertmozihoz most 3 új lapka kell.';
+        showCell(cell);
+      }
+    });
+  }
+
+  Future<void> reset(int expectedRevision) {
+    if (_saving) return Future.value();
+    _saving = true;
+    notifyListeners();
+    return _enqueue(() async {
+      if (await _store.reset(expectedRevision)) {
+        _origin = const Cell(3, 3);
+        _selected = TileType.straight;
+        _target = null;
+        _turns = 0;
+        _message = null;
+      } else {
+        _message = 'A tábla időközben megváltozott.';
+      }
+    });
+  }
+
+  Future<void> markRewardShown() => _enqueue(() => _store.markRewardShown());
 
   Future<void> close() async {
     _closed = true;

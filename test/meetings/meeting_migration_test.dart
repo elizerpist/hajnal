@@ -40,6 +40,11 @@ void main() {
     old.execute(
       "INSERT INTO voice_cleanup VALUES ('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')",
     );
+    old.execute('DROP TABLE IF EXISTS water_game');
+    old.execute('DROP TABLE IF EXISTS water_milestones');
+    old.execute('DROP TABLE IF EXISTS water_rewards');
+    old.execute('DROP TABLE IF EXISTS water_tiles');
+    old.execute('DROP TABLE IF EXISTS water_inventory');
     old.execute('PRAGMA user_version=10');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));
