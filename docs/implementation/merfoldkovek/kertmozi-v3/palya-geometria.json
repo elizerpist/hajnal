@@ -1,0 +1,379 @@
+{
+  "schema": "hajnal.cinema-design/3",
+  "coordinates": {
+    "grid": "zero-based column,row; north = row - 1; anchor = NW; local asset units = 128 per cell",
+    "polygon": "vertices ordered topLeft, topRight, bottomRight, bottomLeft",
+    "viewportOriginFixture": [
+      4,
+      3
+    ],
+    "world": [
+      14,
+      14
+    ],
+    "viewport": [
+      7,
+      7
+    ]
+  },
+  "camera": {
+    "2D": {
+      "viewportQuad": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "3D": {
+      "viewportQuad": [
+        [
+          0.13,
+          0.19
+        ],
+        [
+          0.87,
+          0.19
+        ],
+        [
+          0.99,
+          0.78
+        ],
+        [
+          0.01,
+          0.78
+        ]
+      ],
+      "exposedRoadSideHeightCells": 0.085,
+      "uprightScale": "length(H(x+epsilon,y)-H(x,y))/epsilon/128 in output units; epsilon in cells; screen, preview and foreground share local anchors as specified"
+    }
+  },
+  "reward": {
+    "key": "rambo_panda",
+    "master": "assets/artwork/milestones/rewards/rambo_panda.png",
+    "masterSize": [
+      1440,
+      3200
+    ],
+    "sourceCropXYWH": [
+      240,
+      845,
+      1056,
+      460
+    ],
+    "thumbnail": "assets/artwork/milestones/rewards/rambo_panda_preview.webp",
+    "thumbnailSize": [
+      528,
+      230
+    ],
+    "lockedMatrixRGB": [
+      0.2126,
+      0.7152,
+      0.0722
+    ],
+    "alpha": "unchanged",
+    "open": "explicit tap only, connected current deployment and earned",
+    "archive": "earned lifetime"
+  },
+  "variants": {
+    "1x1": {
+      "sizeCells": [
+        1,
+        1
+      ],
+      "viewBox": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "ports": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "out": "N",
+          "svgMidpoint": [
+            64,
+            0
+          ]
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "out": "E",
+          "svgMidpoint": [
+            128,
+            64
+          ]
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "out": "S",
+          "svgMidpoint": [
+            64,
+            128
+          ]
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "out": "W",
+          "svgMidpoint": [
+            0,
+            64
+          ]
+        }
+      ],
+      "screenQuadTL_TR_BR_BL": [
+        [
+          29,
+          17.4
+        ],
+        [
+          95.8,
+          20
+        ],
+        [
+          95,
+          48.9
+        ],
+        [
+          28.1,
+          46.5
+        ]
+      ],
+      "screenPin": [
+        64,
+        64
+      ],
+      "foregroundPin": [
+        64,
+        107
+      ],
+      "groundSvg": "assets/artwork/milestones/sea/garden_cinema_1x1_ground.svg",
+      "screenSvg": "assets/artwork/milestones/sea/garden_cinema_1x1_screen.svg",
+      "foregroundSvg": "assets/artwork/milestones/sea/garden_cinema_1x1_foreground.svg"
+    },
+    "2x2": {
+      "sizeCells": [
+        2,
+        2
+      ],
+      "viewBox": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "ports": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "out": "N",
+          "svgMidpoint": [
+            64,
+            0
+          ]
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "out": "E",
+          "svgMidpoint": [
+            256,
+            64
+          ]
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "out": "S",
+          "svgMidpoint": [
+            192,
+            256
+          ]
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "out": "W",
+          "svgMidpoint": [
+            0,
+            192
+          ]
+        }
+      ],
+      "screenQuadTL_TR_BR_BL": [
+        [
+          83,
+          48
+        ],
+        [
+          199,
+          45
+        ],
+        [
+          199,
+          97
+        ],
+        [
+          83,
+          101
+        ]
+      ],
+      "screenPin": [
+        141,
+        123
+      ],
+      "foregroundPin": [
+        132,
+        178
+      ],
+      "groundSvg": "assets/artwork/milestones/sea/garden_cinema_2x2_ground.svg",
+      "screenSvg": "assets/artwork/milestones/sea/garden_cinema_2x2_screen.svg",
+      "foregroundSvg": "assets/artwork/milestones/sea/garden_cinema_2x2_foreground.svg"
+    }
+  },
+  "legacyFlat": "assets/artwork/milestones/sea/garden_cinema.svg",
+  "lookout": {
+    "cell": [
+      4,
+      6
+    ],
+    "ground": "assets/artwork/milestones/sea/lookout_ground.svg",
+    "upright": "assets/artwork/milestones/sea/lookout_structure.svg",
+    "structurePin": [
+      53,
+      85
+    ],
+    "deckSeat": [
+      53,
+      59
+    ],
+    "pandaFoot": [
+      64,
+      112
+    ],
+    "pandaScale": 0.5625
+  },
+  "fixture": {
+    "origin": [
+      4,
+      3
+    ],
+    "start": [
+      4,
+      6
+    ],
+    "initialStraightRoads": [
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        6
+      ]
+    ],
+    "pendingStraightRoad": [
+      7,
+      6
+    ],
+    "atDeployStock": {
+      "straight": 4,
+      "curve": 1,
+      "tee": 1
+    },
+    "beforeStock": {
+      "straight": 2,
+      "curve": 1,
+      "tee": 1
+    },
+    "afterStock": {
+      "straight": 1,
+      "curve": 1,
+      "tee": 1
+    },
+    "small": {
+      "anchor": [
+        8,
+        6
+      ],
+      "exitsAfter": {
+        "N": [
+          8,
+          5
+        ],
+        "E": [
+          9,
+          6
+        ],
+        "S": [
+          8,
+          7
+        ]
+      }
+    },
+    "large": {
+      "anchor": [
+        8,
+        5
+      ],
+      "exitsAfter": {
+        "N": [
+          8,
+          4
+        ],
+        "E": [
+          10,
+          5
+        ],
+        "S": [
+          9,
+          7
+        ]
+      }
+    },
+    "throughLargeEast": [
+      [
+        10,
+        5
+      ],
+      [
+        11,
+        5
+      ]
+    ],
+    "distanceAtDeploy": 3,
+    "distanceBeforeLast": 1
+  }
+}
