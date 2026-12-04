@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>A kilátó pandája</title>
+  <desc>Háttal ülő Hajnal-panda átlátszó vásznon. Talppontja (64,112). A fej, törzs, két hátsó mancs, farok és árnyék külön szerkeszthető.</desc>
+  <defs>
+    <linearGradient id="pn-cream" gradientUnits="userSpaceOnUse" x1="44" y1="25" x2="83" y2="73">
+      <stop offset="0" stop-color="#FFF1DD"/>
+      <stop offset=".50" stop-color="#F9E8D4"/>
+      <stop offset=".82" stop-color="#EAD6CA"/>
+      <stop offset="1" stop-color="#DBC5C1"/>
+    </linearGradient>
+    <linearGradient id="pn-coat" gradientUnits="userSpaceOnUse" x1="40" y1="64" x2="86" y2="107">
+      <stop offset="0" stop-color="#48425D"/>
+      <stop offset=".35" stop-color="#35314E"/>
+      <stop offset=".78" stop-color="#2B2645"/>
+      <stop offset="1" stop-color="#211F39"/>
+    </linearGradient>
+    <linearGradient id="pn-ear" gradientUnits="userSpaceOnUse" x1="49" y1="14" x2="65" y2="42">
+      <stop offset="0" stop-color="#41405A"/>
+      <stop offset=".55" stop-color="#302C49"/>
+      <stop offset="1" stop-color="#23213C"/>
+    </linearGradient>
+    <linearGradient id="pn-paw" x1="0%" y1="0%" x2="84%" y2="100%">
+      <stop offset="0" stop-color="#423B55"/>
+      <stop offset="1" stop-color="#24223C"/>
+    </linearGradient>
+    <linearGradient id="pn-tail-light" x1="0%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0" stop-color="#E8DCD2"/>
+      <stop offset=".65" stop-color="#CABBC3"/>
+      <stop offset="1" stop-color="#AFA1B0"/>
+    </linearGradient>
+  </defs>
+  <g id="pn-shadow" inkscape:groupmode="layer" inkscape:label="Talajárnyék">
+    <ellipse cx="64" cy="111.1" rx="43" ry="5.6" fill="#53465A" opacity=".14"/>
+    <ellipse cx="63.5" cy="110.9" rx="32" ry="3.3" fill="#453C50" opacity=".16"/>
+  </g>
+  <g id="pn-left-foot" inkscape:groupmode="layer" inkscape:label="Bal hátsó mancs">
+    <path d="M37.9 91.7C34.5 86.9 29.7 85.6 25.9 87.6C20.8 90.5 21.3 98.3 24.9 104.8C27.1 108.7 30.6 110.6 35.6 110.8L45.9 109.9Z" fill="url(#pn-paw)"/>
+    <path d="M24.9 94.2Q24.3 90.5 27.1 89.2" fill="none" stroke="#675B70" stroke-width="1.6" stroke-linecap="round" opacity=".72"/>
+    <path d="M24.1 100.1Q26.3 100.5 27.7 103.2" fill="none" stroke="#51495F" stroke-width="1.25" stroke-linecap="round"/>
+  </g>
+  <g id="pn-right-foot" inkscape:groupmode="layer" inkscape:label="Jobb hátsó mancs">
+    <path d="M89.5 92.4C92.8 86.9 97.4 85.5 101.2 87.3C106.9 89.7 107.5 96.4 104.4 103.2C102 108.2 98.2 110.3 92.9 110.7L82.9 109.4Z" fill="url(#pn-paw)"/>
+    <path d="M98.2 89.1Q101.5 88.8 103 91.7" fill="none" stroke="#655A6E" stroke-width="1.55" stroke-linecap="round" opacity=".7"/>
+    <path d="M100.9 101.8Q102.1 99.3 104.2 98.9" fill="none" stroke="#51495F" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+  <g id="pn-head" inkscape:groupmode="layer" inkscape:label="Fej és fülek">
+    <g id="pn-ears" inkscape:label="Fülek">
+      <path d="M31.2 40.1C23.8 37.7 23 29.1 26.6 22.8C30.4 16.3 38.1 13.9 44.6 17.8C50.3 21.3 51.4 27.9 47 34.7Z" fill="url(#pn-ear)"/>
+      <path d="M82.6 29.4C81.5 22.8 85.8 16.4 92.4 15.9C100.3 15.2 106.3 21.3 106.2 28.7C106.1 34.7 101.9 39.3 95.1 40.7Z" fill="url(#pn-ear)"/>
+      <path d="M27.2 26.4Q30.5 17 38.7 17.7M87.2 19.8Q95.1 14.5 101.7 21" fill="none" stroke="#74697B" stroke-width="1.6" opacity=".65" stroke-linecap="round"/>
+    </g>
+    <path d="M31.8 43.1C34.4 30.2 45.1 21.6 57.9 19.9C63.8 19.1 68.3 19.3 72.6 20.1L76.2 19.1L75 21.1C88.1 24.6 97 33.9 98.4 47.8C98.9 52.3 98.4 55.8 97.2 59.2L99 60.2L96.2 62.6C94 70.7 82.4 77.3 68 78.9C52.2 80.4 38.3 75.5 33.2 67.7L30.2 66.3L31.2 64.5C28.5 59.8 29 54.2 30.8 49.1L29.1 50.2Z" fill="url(#pn-cream)"/>
+    <path d="M33.6 43Q38.5 26.2 54 22.2" fill="none" stroke="#FFF8E9" stroke-width="1.75" stroke-linecap="round" opacity=".90"/>
+    <path d="M89.3 32C96.4 41.3 97.7 52.9 92.6 60.9Q86.5 70.9 73.3 73.2C86.9 73 95.5 68.4 96.6 61.2Q100 43.9 89.3 32Z" fill="#CDBABD" opacity=".28"/>
+    <path d="M37 58Q38.2 60.5 40.2 61.6M38.8 57.2Q40.3 59.4 42.2 60" fill="none" stroke="#E3D0C7" stroke-width="1.1" stroke-linecap="round" opacity=".65"/>
+  </g>
+  <g id="pn-body" inkscape:groupmode="layer" inkscape:label="Törzs és vállöv">
+    <path d="M47.7 64C53.3 61.2 59 60.2 63.7 60.2C69.8 59.9 78.2 61.1 83.8 64.6C92.5 70.1 96.9 81.5 96.2 91.5L97.6 90.7L95.8 96.4C95.9 105.4 89.2 110.3 80.2 111.3Q64.4 113.3 48 111.8C38.1 110.9 32.4 106.4 31.7 98.2L29.8 95.9L31 95.4C30.3 83.2 35.6 70.2 47.7 64Z" fill="url(#pn-coat)"/>
+    <path d="M47.7 64.1C60 57.6 75.8 59.5 83.8 64.6Q91.8 69.8 94 78.3C87.5 71.2 80.2 68 73.1 67.1C64.4 66 55.2 66.7 47.8 70.5Q40.7 73.9 35.8 80.2Q38.4 69.9 47.7 64.1Z" fill="#514862" opacity=".64"/>
+    <path d="M41.4 70.9Q47.4 64.9 55.4 63.5M59 62.9L60.9 62.8" fill="none" stroke="#89788A" stroke-width="1.45" stroke-linecap="round" opacity=".74"/>
+    <path d="M38.6 91.6Q36.3 95.4 37.2 100M87.9 92.2Q91.2 97 88.2 103.1" fill="none" stroke="#211E37" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+    <path d="M47.3 107.8Q57.7 110.5 65.2 109.8" fill="none" stroke="#5B4D65" stroke-width="1.25" stroke-linecap="round" opacity=".58"/>
+  </g>
+  <g id="pn-tail" inkscape:groupmode="layer" inkscape:label="Rövid farok">
+    <path d="M65.7 104.2Q67.2 99.1 72.4 98.5Q77.7 97.9 81.3 101.2Q84.4 105.1 80 108.4Q75.2 111.8 69.4 110.6Q65 108.9 65.7 104.2Z" fill="#202037" opacity=".48"/>
+    <path d="M66.3 102.6C68.5 98.4 74.2 97.7 78.1 99.2Q81.3 100.4 81.7 103.1L82.9 103.5L81.3 105.5C78.6 109.1 73.7 110 70.1 108.9Q64.7 107.4 66.3 102.6Z" fill="url(#pn-tail-light)"/>
+    <path d="M68.3 102.2Q71.1 99.8 74.7 100" fill="none" stroke="#F5E9DA" stroke-width="1.2" stroke-linecap="round" opacity=".82"/>
+  </g>
+</svg>
