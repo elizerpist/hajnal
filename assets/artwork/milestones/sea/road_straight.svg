@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>Egyenes homokösvény</title>
+  <desc>Nyugati és keleti csatlakozás. A nyomvonal 24 egység széles, mindkét oldalon középen ér véget.</desc>
+  <g id="straight-path" inkscape:groupmode="layer" inkscape:label="Ösvény és szegély" fill="none" stroke-linecap="butt">
+    <path d="M0 64H128" stroke="#AD9066" stroke-width="24"/>
+    <path d="M0 64H128" stroke="#E4CDA2" stroke-width="21"/>
+    <path d="M0 64H128" stroke="#F9E8BF" stroke-width="18"/>
+  </g>
+  <g id="straight-grain" inkscape:groupmode="layer" inkscape:label="Finom homokszemek" fill="#CDB78C" opacity="0.62">
+    <circle cx="31.5" cy="61.2" r="0.72"/>
+    <circle cx="34.4" cy="60.6" r="0.46"/>
+    <circle cx="96.5" cy="66.8" r="0.72"/>
+    <circle cx="93.6" cy="67.4" r="0.46"/>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>Elágazó homokösvény</title>
+  <desc>Nyugati, keleti és déli kijárat. A három ág egybefüggő felület, a torkolat belső ívei lekerekítettek.</desc>
+  <g id="tee-path" inkscape:groupmode="layer" inkscape:label="Ösvény és szegély">
+    <path d="M0 52H128V76H85Q76 76 76 85V128H52V85Q52 76 43 76H0Z" fill="#AD9066"/>
+    <path d="M0 53.5H128V74.5H85Q74.5 74.5 74.5 85V128H53.5V85Q53.5 74.5 43 74.5H0Z" fill="#E4CDA2"/>
+    <path d="M0 55H128V73H85Q73 73 73 85V128H55V85Q55 73 43 73H0Z" fill="#F9E8BF"/>
+  </g>
+  <g id="tee-grain" inkscape:groupmode="layer" inkscape:label="Finom homokszemek" fill="#CDB78C" opacity="0.62">
+    <circle cx="32.5" cy="61.1" r="0.72"/>
+    <circle cx="35.5" cy="60.6" r="0.46"/>
+    <circle cx="67.4" cy="97.3" r="0.67"/>
+  </g>
+</svg>

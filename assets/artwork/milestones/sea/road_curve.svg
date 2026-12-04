@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>Kanyarodó homokösvény</title>
+  <desc>A nyugati és az északi perem közepét érintő negyedkör. Mindkét végén 16 egység egyenes fut a peremig.</desc>
+  <g id="curve-path" inkscape:groupmode="layer" inkscape:label="Ösvény és szegély" fill="none" stroke-linecap="butt">
+    <path d="M0 64H16A48 48 0 0 0 64 16V0" stroke="#AD9066" stroke-width="24"/>
+    <path d="M0 64H16A48 48 0 0 0 64 16V0" stroke="#E4CDA2" stroke-width="21"/>
+    <path d="M0 64H16A48 48 0 0 0 64 16V0" stroke="#F9E8BF" stroke-width="18"/>
+  </g>
+  <g id="curve-grain" inkscape:groupmode="layer" inkscape:label="Finom homokszemek" fill="#CDB78C" opacity="0.62">
+    <circle cx="31.7" cy="58.6" r="0.72"/>
+    <circle cx="34.5" cy="57.7" r="0.46"/>
+    <circle cx="61.4" cy="36.1" r="0.67"/>
+  </g>
+</svg>
