@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Kertmozi 1×1 · Ligetek, állvány és füzér</title><defs>
+    <linearGradient id="gc-screen" x1="0" y1="0" x2=".22" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#A6A1C9"/><stop offset=".49" stop-color="#F2C2B0"/><stop offset="1" stop-color="#FAE8BD"/>
+    </linearGradient>
+    </defs>
+  <g xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" id="gc-shrubs" inkscape:groupmode="layer" inkscape:label="Parti növények">
+    <path d="M15 52q-7-8-4-15q5 0 8 8q-2-12 5-18q4 6 1 17q5-7 11-7q0 11-13 18Z" fill="#678D7C"/>
+    <path d="M18 53q-7-3-7-8q6 0 11 6q0-9 5-13q3 7-3 15Z" fill="#8BA98A"/>
+    <path d="M98 37q-6-8-2-15q5 3 6 9q0-10 6-14q5 7 0 17q6-7 12-6q1 10-11 17Z" fill="#618575"/>
+    <path d="M103 40q1-8 7-12q1 6-3 10q5-3 10-1q-3 7-9 8Z" fill="#90A981"/>
+    <path d="M20 88q-6-4-9-3q1 6 9 9q-3-5 0-11q4 2 6 10Z" fill="#668B78"/>
+    <path d="M104 92q1-11 6-13q3 4 0 10q5-4 9-3q-2 7-10 10Z" fill="#73967B"/>
+    <g fill="#F2D992"><circle cx="15" cy="51" r="1.6"/><circle cx="19" cy="49" r="1.2"/><circle cx="112" cy="93" r="1.4"/></g>
+  </g>
+  <g xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" id="gc-screen-structure" inkscape:groupmode="layer" inkscape:label="Vetítővászon és állvány">
+    <path d="M20 65q21-8 77-10l13 6q-42 9-81 9Z" fill="#55776C" opacity=".32"/>
+    <path d="M27 21v40l2 3h3V22Zm68-1v40l2 2h3V20Z" fill="#694E50"/>
+    <path d="M28 22v38m68-37v35" fill="none" stroke="#BF9475" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M25 14Q25 12 28 12L96 15Q100 15 100 19L99 51Q99 54 96 54L26 51Q24 51 24 48Z" fill="#3E414A"/>
+    <path d="M27 13.5L97 16.3" stroke="#897679" stroke-width="1.65" stroke-linecap="round"/>
+    <path d="M29 17.4L95.8 20L95 48.9L28.1 46.5Z" fill="url(#gc-screen)"/>
+    <circle cx="72.5" cy="33" r="6" fill="#FFE9B9"/>
+    <path d="M28.5 39.8q9 1 21-4q7-4 15 1q8 6 15 2q8-5 16.7-5l-.2 8.3l-67 1.4Z" fill="#B99AAF"/>
+    <path d="M28.4 42q11-.7 18-3q8-4 15 1.1q7 5 17 1.4q7-3 17.1-2.9l-.2 10.3l-67-2.45Z" fill="#827D9C"/>
+    <path d="M28.25 44.6q13-4 25.8-.5q12.5 3.8 24.7.7q9-2.3 16.3-1.6l-.1 5.7l-66.9-2.4Z" fill="#666C85"/>
+    <path d="M24.9 49.2l73.5 2.8" stroke="#272F37" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <g xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" id="gc-string-lights" inkscape:groupmode="layer" inkscape:label="Lampionfüzérek">
+    <path d="M15.6 33v37M112 26v43" stroke="#786654" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+    <path d="M15.7 34q5.3 9 13.7 12.2m66.8-3.1q9.6-3.3 16-16.2" fill="none" stroke="#5B6560" stroke-width="1.05" stroke-linecap="round"/>
+    <path d="M19.6 39.2v2.7m5.4 1.9v2.8m75.3-4.9v2.8m5.7-7.9v3m4.5-9.2v2.8" stroke="#766B58" stroke-width=".85"/>
+    <g fill="#F8D388"><ellipse cx="19.6" cy="42.7" rx="1.65" ry="2.15"/><ellipse cx="25" cy="47.1" rx="1.55" ry="2"/><ellipse cx="100.3" cy="45.1" rx="1.65" ry="2.1"/><ellipse cx="106" cy="40" rx="1.65" ry="2.1"/><ellipse cx="110.5" cy="34" rx="1.45" ry="1.85"/></g>
+  </g>
+</svg>
