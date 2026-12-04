@@ -1,0 +1,51 @@
+{
+  "coordinates": "zero-based [column, row], north is decreasing row",
+  "worldSize": [14, 14],
+  "viewSize": [7, 7],
+  "lookout": [4, 6],
+  "initialViewOrigin": [3, 3],
+  "distanceInNewRoadTiles": 3,
+  "nullDistance": "occupied or unreachable with at most three new road tiles",
+  "tileFormat": "[column, row, type, clockwiseQuarterTurns]",
+  "boards": [
+    {
+      "name": "lookout_only",
+      "roads": [],
+      "eligibleCellCount": 11,
+      "distancesWithinThree": [
+        {"cell": [5, 6], "distance": 0, "eligible": false},
+        {"cell": [6, 6], "distance": 1, "eligible": false},
+        {"cell": [7, 6], "distance": 2, "eligible": false},
+        {"cell": [8, 6], "distance": 3, "eligible": true},
+        {"cell": [0, 6], "distance": null, "eligible": false},
+        {"cell": [4, 6], "distance": null, "eligible": false}
+      ],
+      "cinema": [8, 6],
+      "detourWitness": [[5, 6, "curve", 0], [5, 5, "curve", 2], [6, 5, "straight", 0], [7, 5, "straight", 0], [8, 5, "straight", 0], [9, 5, "curve", 3], [9, 6, "curve", 0]],
+      "witness": [[5, 6, "straight", 0], [6, 6, "straight", 0], [7, 6, "straight", 0]]
+    },
+    {
+      "name": "two_free_branches_screen_reference",
+      "roads": [[5, 6, "straight", 0], [6, 6, "tee", 0]],
+      "eligibleCellCount": 12,
+      "unconfirmedPreview": [6, 7, "curve", 1],
+      "unspentInventory": {"straight": 1, "curve": 2, "tee": 0},
+      "distancesWithinThree": [
+        {"cell": [7, 6], "distance": 0, "eligible": false},
+        {"cell": [6, 7], "distance": 0, "eligible": false},
+        {"cell": [10, 6], "distance": 3, "eligible": true},
+        {"cell": [6, 10], "distance": 3, "eligible": true},
+        {"cell": [6, 6], "distance": null, "eligible": false}
+      ],
+      "cinema": [10, 6],
+      "viewAfterDeployment": [4, 3],
+      "witness": [[7, 6, "straight", 0], [8, 6, "straight", 0], [9, 6, "straight", 0]],
+      "resetInventoryBeforeAnyFurtherBuild": {"straight": 2, "curve": 2, "tee": 1}
+    },
+    {
+      "name": "closed_loop",
+      "roads": [[5, 6, "tee", 0], [6, 6, "curve", 3], [5, 7, "curve", 1], [6, 7, "curve", 0]],
+      "eligibleCellCount": 0
+    }
+  ]
+}
