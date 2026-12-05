@@ -28,11 +28,10 @@ data_sources: { config { name: "android.input.inputevent" android_input_event_co
 duration_ms: 100000
 write_into_file: true
 CONFIG
-adb push evidence/v6-baseline/perfetto.cfg /data/local/tmp/hajnal-v6-perfetto.cfg
 for scene in empty root one three fifty; do
   adb shell am force-stop hu.elizerpist.hajnal
   adb logcat -c
-  adb shell perfetto --background -c /data/local/tmp/hajnal-v6-perfetto.cfg --txt -o "/data/misc/perfetto-traces/v6-$scene.perfetto-trace" > "evidence/v6-baseline/$scene-perfetto-start.txt"
+  adb shell perfetto --background -c - --txt -o "/data/misc/perfetto-traces/v6-$scene.perfetto-trace" < evidence/v6-baseline/perfetto.cfg > "evidence/v6-baseline/$scene-perfetto-start.txt"
   adb shell screenrecord --time-limit 90 "/sdcard/v6-$scene.mp4" > "evidence/v6-baseline/$scene-screenrecord.txt" 2>&1 &
   record_pid=$!
   set +e
