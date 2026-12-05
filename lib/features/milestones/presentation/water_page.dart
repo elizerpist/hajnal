@@ -1,51 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
+import 'reward_page.dart';
+import 'water_board_view.dart';
+import 'water_tile_view.dart';
 
-const _assets = 'assets/artwork/milestones/sea';
 const _names = {
   TileType.straight: 'Egyenes',
   TileType.curve: 'Kanyar',
   TileType.tee: 'Elágazás',
 };
-const _roads = {
-  TileType.straight: 'road_straight.svg',
-  TileType.curve: 'road_curve.svg',
-  TileType.tee: 'road_tee.svg',
-};
-
-class WaterTileView extends StatelessWidget {
-  const WaterTileView({
-    super.key,
-    required this.type,
-    required this.turns,
-    this.preview = false,
-  });
-  final TileType type;
-  final int turns;
-  final bool preview;
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      Opacity(
-        opacity: WaterVisual.sandOpacity(preview),
-        child: SvgPicture.asset('$_assets/sand_base.svg', fit: BoxFit.fill),
-      ),
-      Opacity(
-        opacity: WaterVisual.roadOpacity(preview),
-        child: RotatedBox(
-          quarterTurns: turns,
-          child: SvgPicture.asset('$_assets/${_roads[type]}', fit: BoxFit.fill),
-        ),
-      ),
-    ],
-  );
-}
 
 class WaterPage extends StatefulWidget {
   const WaterPage({super.key, required this.controller});
@@ -58,35 +25,36 @@ class _WaterPageState extends State<WaterPage> {
   bool _dialogOpen = false;
   bool _rewardOpen = false;
 
-  void _showPendingReward() {
-    if (_rewardOpen) return;
-    _rewardOpen = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      if (widget.controller.state?.rewardEarned != true ||
-          widget.controller.state?.rewardShown == true) {
-        _rewardOpen = false;
-        return;
-      }
-      await _openReward(markShown: true);
-      _rewardOpen = false;
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(
+      const AssetImage(
+        'assets/artwork/milestones/rewards/rambo_panda_preview.webp',
+      ),
+      context,
+    );
   }
 
-  Future<void> _openReward({bool markShown = false}) async {
-    if (widget.controller.state?.rewardEarned != true) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => _RewardPage(
-          asset: widget.controller.rewardAsset,
-          onPresented: markShown
-              ? () {
-                  widget.controller.markRewardShown();
-                }
-              : null,
+  Future<void> _openReward({bool fromCinema = false}) async {
+    if (_rewardOpen ||
+        widget.controller.state?.rewardEarned != true ||
+        (fromCinema && !widget.controller.canOpenCinema)) {
+      return;
+    }
+    _rewardOpen = true;
+    try {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => RewardPage(
+            asset: widget.controller.rewardAsset,
+            onPresented: widget.controller.markRewardShown,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _rewardOpen = false;
+    }
   }
 
   Future<void> _askReset() async {
@@ -192,7 +160,10 @@ class _WaterPageState extends State<WaterPage> {
               onPressed: _askReset,
               icon: const Icon(Icons.restart_alt),
               label: const Text('Reset'),
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
             ),
           ),
         ],
@@ -219,7 +190,6 @@ class _WaterPageState extends State<WaterPage> {
             );
           }
           if (controller.incompatible) _askAboutOldBoard();
-          if (state.rewardEarned && !state.rewardShown) _showPendingReward();
           final targets = controller.targets;
           final target = controller.target;
           final selected = controller.selected;
@@ -227,7 +197,9 @@ class _WaterPageState extends State<WaterPage> {
           final anyPossible = !controller.fullyClosed;
           final hint =
               controller.message ??
-              (controller.closes
+              (controller.previewReachesCinema
+                  ? 'Még 1 lapka kell a kertmozihoz.'
+                  : controller.closes
                   ? 'Ezzel lezárod az utolsó útvéget.'
                   : !anyPossible && !controller.incompatible
                   ? 'A tábla összes útvége lezárult.'
@@ -246,233 +218,54 @@ class _WaterPageState extends State<WaterPage> {
                   : 'Válaszd ki az útvéget.');
           return SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   LayoutBuilder(
                     builder: (context, constraints) {
-                      final side = constraints.maxWidth,
-                          unit = side / controller.boardSize;
-                      final radius = WaterVisual.border(side);
-                      Widget at(Cell c, Widget child) => Positioned(
-                        left: (c.column - controller.origin.column) * unit,
-                        top: (c.row - controller.origin.row) * unit,
-                        width: unit,
-                        height: unit,
-                        child: IgnorePointer(child: child),
+                      final title = Text(
+                        'Víztábla  14 × 14',
+                        style: Theme.of(context).textTheme.titleMedium,
                       );
-                      VoidCallback selectCell(Cell cell) =>
-                          () => controller.select(cell);
-                      return ClipRRect(
-                        borderRadius: radius,
-                        child: GestureDetector(
-                          key: const Key('water-board'),
-                          excludeFromSemantics: true,
-                          behavior: HitTestBehavior.opaque,
-                          onTapUp: (details) {
-                            final p = details.localPosition;
-                            if (radius
-                                .toRRect(Offset.zero & Size.square(side))
-                                .contains(p)) {
-                              controller.selectAt(p.dx, p.dy, side);
-                            }
-                          },
-                          child: SizedBox.square(
-                            dimension: side,
-                            child: Stack(
-                              children: [
-                                const Positioned.fill(
-                                  child: DecoratedBox(
-                                    decoration: WaterVisual.background,
-                                  ),
-                                ),
-                                const Positioned.fill(
-                                  child: CustomPaint(painter: WaterWaves()),
-                                ),
-                                if (controller.visible(controller.lookout))
-                                  at(
-                                    controller.lookout,
-                                    Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        Positioned.fill(
-                                          child: SvgPicture.asset(
-                                            '$_assets/lookout_start.svg',
-                                          ),
-                                        ),
-                                        Positioned(
-                                          left: unit * 17 / 128,
-                                          top: -unit * 4 / 128,
-                                          width: unit * 72 / 128,
-                                          height: unit * 72 / 128,
-                                          child: SvgPicture.asset(
-                                            '$_assets/panda.svg',
-                                          ),
-                                        ),
-                                        Positioned(
-                                          top: unit,
-                                          left: unit * .12,
-                                          child: DecoratedBox(
-                                            decoration:
-                                                WaterVisual.lookoutLabel(style),
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 5,
-                                                  ),
-                                              child: Text(
-                                                'Kilátó',
-                                                style: WaterVisual.lookoutText(
-                                                  style,
-                                                  unit,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                for (final tile in state.tiles)
-                                  if (controller.visible(
-                                    Cell(tile.column, tile.row),
-                                  ))
-                                    at(
-                                      Cell(tile.column, tile.row),
-                                      WaterTileView(
-                                        type: tile.type,
-                                        turns: tile.turns,
-                                      ),
-                                    ),
-                                if (state.cinema != null &&
-                                    controller.visible(state.cinema!))
-                                  at(
-                                    state.cinema!,
-                                    Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        Positioned.fill(
-                                          child: SvgPicture.asset(
-                                            controller.cinemaAsset,
-                                            fit: BoxFit.fill,
-                                          ),
-                                        ),
-                                        Positioned(
-                                          top: unit,
-                                          left: unit * .04,
-                                          child: DecoratedBox(
-                                            decoration:
-                                                WaterVisual.lookoutLabel(style),
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 4,
-                                                  ),
-                                              child: Text(
-                                                'Kertmozi',
-                                                style: WaterVisual.lookoutText(
-                                                  style,
-                                                  unit,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                for (final cell in targets.keys)
-                                  if (cell != target &&
-                                      controller.visible(cell))
-                                    at(
-                                      cell,
-                                      Center(
-                                        child: DecoratedBox(
-                                          decoration: WaterVisual.targetMarker(
-                                            style,
-                                          ),
-                                          child: Icon(
-                                            Icons.add,
-                                            size: unit * .38,
-                                            color: style.color('accent'),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                if (target != null &&
-                                    controller.visible(target))
-                                  at(
-                                    target,
-                                    Stack(
-                                      fit: StackFit.expand,
-                                      children: [
-                                        DecoratedBox(
-                                          decoration: WaterVisual.previewFill(
-                                            style,
-                                          ),
-                                        ),
-                                        WaterTileView(
-                                          type: selected,
-                                          turns: controller.turns,
-                                          preview: true,
-                                        ),
-                                        CustomPaint(
-                                          painter: WaterPreviewBorder(
-                                            style.color('accent'),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                for (
-                                  var row = 0;
-                                  row < controller.boardSize;
-                                  row++
-                                )
-                                  for (
-                                    var col = 0;
-                                    col < controller.boardSize;
-                                    col++
-                                  )
-                                    Positioned(
-                                      left: col * unit,
-                                      top: row * unit,
-                                      width: unit,
-                                      height: unit,
-                                      child: Semantics(
-                                        container: true,
-                                        button: true,
-                                        label:
-                                            '${row + controller.origin.row + 1}. sor, ${col + controller.origin.column + 1}. oszlop, ${Cell(col + controller.origin.column, row + controller.origin.row) == controller.lookout
-                                                ? 'kilátó'
-                                                : state.tiles.any((t) => t.row == row + controller.origin.row && t.column == col + controller.origin.column)
-                                                ? 'foglalt'
-                                                : Cell(col + controller.origin.column, row + controller.origin.row) == state.cinema
-                                                ? 'kertmozi'
-                                                : Cell(col + controller.origin.column, row + controller.origin.row) == target
-                                                ? 'előnézet'
-                                                : targets.containsKey(Cell(col + controller.origin.column, row + controller.origin.row))
-                                                ? (count > 0 ? 'választható útvég' : 'útvég, nincs lapka')
-                                                : 'üres'}',
-                                        onTap: selectCell(
-                                          Cell(
-                                            col + controller.origin.column,
-                                            row + controller.origin.row,
-                                          ),
-                                        ),
-                                        child: const SizedBox.expand(),
-                                      ),
-                                    ),
-                              ],
-                            ),
-                          ),
+                      final camera = OutlinedButton.icon(
+                        onPressed: controller.togglePerspective,
+                        icon: const Icon(Icons.layers_outlined),
+                        label: Text(
+                          'Nézet · ${state.perspective ? '3D' : '2D'}',
                         ),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                      );
+                      if (constraints.maxWidth < 300 ||
+                          MediaQuery.textScalerOf(context).scale(16) > 20) {
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [title, camera],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: title),
+                          camera,
+                        ],
                       );
                     },
                   ),
+                  const SizedBox(height: 2),
+                  WaterBoardView(
+                    controller: controller,
+                    onOpenCinema: () => _openReward(fromCinema: true),
+                  ),
                   const SizedBox(height: 10),
-                  _CameraRow(controller: controller, cinema: state.cinema),
+                  _CameraRow(
+                    controller: controller,
+                    cinema: state.cinema,
+                    cinemaSize: state.cinemaSize,
+                  ),
                   const SizedBox(height: 18),
                   Text(hint, style: style.text(TextRole.helper)),
                   const SizedBox(height: 20),
@@ -589,6 +382,15 @@ class _WaterPageState extends State<WaterPage> {
                     runSpacing: 8,
                     children: [
                       OutlinedButton.icon(
+                        onPressed: state.cinema != null || controller.saving
+                            ? null
+                            : controller.toggleCinemaSize,
+                        icon: const Icon(Icons.grid_view),
+                        label: Text(
+                          'Méret · ${controller.cinemaSize}×${controller.cinemaSize}',
+                        ),
+                      ),
+                      OutlinedButton.icon(
                         onPressed: controller.saving || controller.incompatible
                             ? null
                             : controller.deploy,
@@ -601,7 +403,7 @@ class _WaterPageState extends State<WaterPage> {
                       ),
                       if (state.rewardEarned)
                         OutlinedButton(
-                          onPressed: _openReward,
+                          onPressed: () => _openReward(),
                           child: const Text('Rambópanda'),
                         ),
                     ],
@@ -617,9 +419,14 @@ class _WaterPageState extends State<WaterPage> {
 }
 
 class _CameraRow extends StatelessWidget {
-  const _CameraRow({required this.controller, required this.cinema});
+  const _CameraRow({
+    required this.controller,
+    required this.cinema,
+    required this.cinemaSize,
+  });
   final WaterController controller;
   final Cell? cinema;
+  final int cinemaSize;
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
@@ -639,6 +446,7 @@ class _CameraRow extends StatelessWidget {
         painter: _MapPainter(
           origin,
           cinema,
+          cinemaSize,
           style.color('accent'),
           style.color('surface'),
         ),
@@ -696,9 +504,16 @@ class _CameraRow extends StatelessWidget {
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.origin, this.cinema, this.accent, this.background);
+  _MapPainter(
+    this.origin,
+    this.cinema,
+    this.cinemaSize,
+    this.accent,
+    this.background,
+  );
   final Cell origin;
   final Cell? cinema;
+  final int cinemaSize;
   final Color accent, background;
   @override
   void paint(Canvas canvas, Size size) {
@@ -716,7 +531,18 @@ class _MapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    for (final cell in [const Cell(4, 6), ?cinema]) {
+    if (cinema != null) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+          cinema!.column * unit,
+          cinema!.row * unit,
+          cinemaSize * unit,
+          cinemaSize * unit,
+        ),
+        Paint()..color = accent,
+      );
+    }
+    for (final cell in [const Cell(4, 6)]) {
       canvas.drawCircle(
         Offset((cell.column + .5) * unit, (cell.row + .5) * unit),
         2,
@@ -729,63 +555,7 @@ class _MapPainter extends CustomPainter {
   bool shouldRepaint(_MapPainter old) =>
       old.origin != origin ||
       old.cinema != cinema ||
+      old.cinemaSize != cinemaSize ||
       old.accent != accent ||
       old.background != background;
-}
-
-class _RewardPage extends StatefulWidget {
-  const _RewardPage({required this.asset, this.onPresented});
-  final String asset;
-  final VoidCallback? onPresented;
-  @override
-  State<_RewardPage> createState() => _RewardPageState();
-}
-
-class _RewardPageState extends State<_RewardPage> {
-  bool presented = false;
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final ratio = MediaQuery.devicePixelRatioOf(context);
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            widget.asset,
-            fit: BoxFit.cover,
-            cacheWidth: (size.width * ratio).ceil(),
-            cacheHeight: (size.height * ratio).ceil(),
-            frameBuilder: (context, child, frame, _) {
-              if (frame != null && !presented && widget.onPresented != null) {
-                presented = true;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) widget.onPresented?.call();
-                });
-              }
-              return child;
-            },
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Material(
-                  color: WaterVisual.rewardBackdrop,
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    tooltip: 'Vissza',
-                    color: WaterVisual.rewardIcon,
-                    icon: const Icon(Icons.arrow_back),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

@@ -18,6 +18,7 @@ class WaterController extends ChangeNotifier {
   TileType _selected = TileType.straight;
   Cell? _target;
   int _turns = 0;
+  int _cinemaSize = 1;
   Cell _origin = const Cell(3, 3);
   Cell get origin => _origin;
   bool visible(Cell cell) =>
@@ -44,6 +45,44 @@ class WaterController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void showFootprint(Cell cell, int size) {
+    _origin = Cell(
+      _origin.column.clamp(
+        (cell.column + size - 7).clamp(0, 7),
+        cell.column.clamp(0, 7),
+      ),
+      _origin.row.clamp(
+        (cell.row + size - 7).clamp(0, 7),
+        cell.row.clamp(0, 7),
+      ),
+    );
+    notifyListeners();
+  }
+
+  int get cinemaSize =>
+      _state?.cinema != null ? _state!.cinemaSize : _cinemaSize;
+  bool get canOpenCinema =>
+      _state?.cinema != null &&
+      _state!.reached &&
+      _state!.rewardEarned &&
+      PathRules.arrives(
+        _state!.tiles,
+        _state!.cinema!,
+        cinemaSize: _state!.cinemaSize,
+      );
+  void toggleCinemaSize() {
+    if (_state?.cinema != null || _saving) return;
+    _cinemaSize = _cinemaSize == 1 ? 2 : 1;
+    notifyListeners();
+  }
+
+  Future<void> togglePerspective() {
+    return _enqueue(() async {
+      final current = await _store.load();
+      await _store.setPerspective(!current.perspective);
+    });
+  }
+
   WaterState? get state => _state;
   String? get message => _message;
   String get cinemaAsset => gardenCinema.asset;
@@ -58,6 +97,7 @@ class WaterController extends ChangeNotifier {
           _state!.tiles,
           type,
           cinema: _state!.cinema,
+          cinemaSize: _state!.cinemaSize,
         ).isEmpty,
       );
   TileType get selected => _selected;
@@ -65,10 +105,20 @@ class WaterController extends ChangeNotifier {
   int get turns => _turns;
   bool get saving => _saving;
   bool get incompatible =>
-      _state != null && !PathRules.compatible(_state!.tiles);
+      _state != null &&
+      !PathRules.compatible(
+        _state!.tiles,
+        cinema: _state!.cinema,
+        cinemaSize: _state!.cinemaSize,
+      );
   Map<Cell, List<int>> get targets => _state == null || incompatible
       ? {}
-      : PathRules.targets(_state!.tiles, _selected, cinema: _state!.cinema);
+      : PathRules.targets(
+          _state!.tiles,
+          _selected,
+          cinema: _state!.cinema,
+          cinemaSize: _state!.cinemaSize,
+        );
   bool get canRotate => (targets[_target]?.length ?? 0) > 1;
   bool get canPlace =>
       !_saving &&
@@ -82,6 +132,19 @@ class WaterController extends ChangeNotifier {
         _state!.tiles,
         WaterTile(_target!.column, _target!.row, _selected, _turns),
         cinema: _state!.cinema,
+        cinemaSize: _state!.cinemaSize,
+      );
+  bool get previewReachesCinema =>
+      canPlace &&
+      _state!.cinema != null &&
+      !_state!.reached &&
+      PathRules.arrives(
+        [
+          ..._state!.tiles,
+          WaterTile(_target!.column, _target!.row, _selected, _turns),
+        ],
+        _state!.cinema!,
+        cinemaSize: _state!.cinemaSize,
       );
 
   Future<void> _enqueue(Future<void> Function() operation) {
@@ -124,7 +187,12 @@ class WaterController extends ChangeNotifier {
       await _store.add(chosen);
       _message = null;
       if (first) {
-        final options = PathRules.targets(tiles, chosen);
+        final options = PathRules.targets(
+          tiles,
+          chosen,
+          cinema: _state?.cinema,
+          cinemaSize: _state?.cinemaSize ?? 1,
+        );
         if (chosen == _selected && options.length == 1) {
           _target = options.keys.single;
           _turns = options.values.single.first;
@@ -192,7 +260,7 @@ class WaterController extends ChangeNotifier {
       if (result == PlaceResult.placed) {
         final after = await _store.load();
         _message = !wasReached && after.reached
-            ? 'Megérkeztél a kertmozihoz.'
+            ? 'Megérkeztél. Koppints a mozi vásznára.'
             : null;
       } else {
         _message = 'A kiválasztott útvég megváltozott. Válassz újra.';
@@ -215,19 +283,25 @@ class WaterController extends ChangeNotifier {
     if (_saving || _state == null || incompatible) return Future.value();
     final existing = _state!.cinema;
     if (existing != null) {
-      showCell(existing);
+      showFootprint(existing, _state!.cinemaSize);
       return Future.value();
     }
     final revision = _state!.revision;
+    final size = _cinemaSize;
+    final preview = _target;
     _saving = true;
     notifyListeners();
     return _enqueue(() async {
-      final cell = await _store.deploy(_target, expectedRevision: revision);
+      final cell = await _store.deploy(
+        preview,
+        expectedRevision: revision,
+        size: size,
+      );
       if (cell == null) {
         _message = 'Ehhez a pályához most nincs elérhető hely a kertmozinak.';
       } else {
         _message = 'A kertmozihoz most 3 új lapka kell.';
-        showCell(cell);
+        showFootprint(cell, size);
       }
     });
   }

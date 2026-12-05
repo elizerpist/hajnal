@@ -12,7 +12,9 @@ class WaterBoardRepository implements WaterBoardStore {
   final int Function(int) _choose;
   final HajnalDatabase _db;
   @override
-  Future<WaterState> load() async {
+  Future<WaterState> load() => _db.transaction(_load);
+
+  Future<WaterState> _load() async {
     final inventory = await _db.select(_db.waterInventory).get();
     final tiles = await _db.select(_db.waterTiles).get();
     final milestone = await (_db.select(
@@ -41,6 +43,8 @@ class WaterBoardRepository implements WaterBoardStore {
           ),
       ],
       cinema: milestone == null ? null : Cell(milestone.column, milestone.row),
+      cinemaSize: milestone?.size ?? 1,
+      perspective: game.perspective,
       reached: milestone?.reached ?? false,
       rewardEarned: reward != null,
       rewardShown: reward?.shown ?? false,
@@ -96,19 +100,26 @@ class WaterBoardRepository implements WaterBoardStore {
       _db.waterTiles,
     )..where((t) => t.column.equals(column) & t.row.equals(row))).get();
     if (occupied.isNotEmpty) return PlaceResult.occupied;
-    final stock = await (_db.select(
-      _db.waterInventory,
-    )..where((t) => t.type.equals(type.name))).get();
-    if (stock.isEmpty || stock.single.count == 0) return PlaceResult.empty;
     final current = await load();
     if (expectedRevision != null && current.revision != expectedRevision) {
       return PlaceResult.invalid;
     }
-    if (current.cinema == Cell(column, row)) return PlaceResult.occupied;
+    if (current.cinema != null &&
+        CinemaFootprint(
+          current.cinema!,
+          current.cinemaSize,
+        ).cells.contains(Cell(column, row))) {
+      return PlaceResult.occupied;
+    }
+    final stock = await (_db.select(
+      _db.waterInventory,
+    )..where((t) => t.type.equals(type.name))).get();
+    if (stock.isEmpty || stock.single.count == 0) return PlaceResult.empty;
     final valid = PathRules.targets(
       current.tiles,
       type,
       cinema: current.cinema,
+      cinemaSize: current.cinemaSize,
     )[Cell(column, row)];
     if (valid == null ||
         !valid.any(
@@ -133,7 +144,11 @@ class WaterBoardRepository implements WaterBoardStore {
     final added = WaterTile(column, row, type, turns);
     if (cinema != null &&
         !current.reached &&
-        PathRules.arrives([...current.tiles, added], cinema)) {
+        PathRules.arrives(
+          [...current.tiles, added],
+          cinema,
+          cinemaSize: current.cinemaSize,
+        )) {
       await (_db.update(_db.waterMilestones)
             ..where((t) => t.key.equals(gardenCinema.key)))
           .write(const WaterMilestonesCompanion(reached: Value(true)));
@@ -150,11 +165,17 @@ class WaterBoardRepository implements WaterBoardStore {
 
   @override
   Future<bool> reclaim(List<WaterTile> expected) => _db.transaction(() async {
-    final actual = (await load()).tiles;
+    final state = await load();
+    final actual = state.tiles;
     String key(WaterTile t) => '${t.column},${t.row},${t.type.name},${t.turns}';
     final before = expected.map(key).toList()..sort();
     final now = actual.map(key).toList()..sort();
-    if (before.join('|') != now.join('|') || PathRules.compatible(actual)) {
+    if (before.join('|') != now.join('|') ||
+        PathRules.compatible(
+          actual,
+          cinema: state.cinema,
+          cinemaSize: state.cinemaSize,
+        )) {
       return false;
     }
     for (final type in TileType.values) {
@@ -169,7 +190,7 @@ class WaterBoardRepository implements WaterBoardStore {
   });
 
   @override
-  Future<Cell?> deploy(Cell? preview, {int? expectedRevision}) =>
+  Future<Cell?> deploy(Cell? preview, {int? expectedRevision, int size = 1}) =>
       _db.transaction(() async {
         final state = await load();
         if (state.cinema != null) return state.cinema;
@@ -180,6 +201,7 @@ class WaterBoardRepository implements WaterBoardStore {
           state.tiles,
           preview: preview,
           milestone: gardenCinema,
+          size: size,
         );
         if (options.isEmpty) return null;
         final cell = options[_choose(options.length)];
@@ -190,6 +212,7 @@ class WaterBoardRepository implements WaterBoardStore {
                 key: gardenCinema.key,
                 column: cell.column,
                 row: cell.row,
+                size: Value(size),
               ),
             );
         await _bump();
@@ -214,5 +237,12 @@ class WaterBoardRepository implements WaterBoardStore {
     await (_db.update(_db.waterRewards)
           ..where((t) => t.key.equals(gardenCinema.rewardKey)))
         .write(const WaterRewardsCompanion(shown: Value(true)));
+  }
+
+  @override
+  Future<void> setPerspective(bool perspective) async {
+    await (_db.update(_db.waterGame)..where((t) => t.id.equals(1))).write(
+      WaterGameCompanion(perspective: Value(perspective)),
+    );
   }
 }

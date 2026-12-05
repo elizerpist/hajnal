@@ -14,7 +14,7 @@ capture_android_failure() {
   adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
   adb shell uiautomator dump /sdcard/hajnal-failure.xml >/dev/null 2>&1 || true
   adb exec-out cat /sdcard/hajnal-failure.xml > evidence/android-failure-ui.xml || true
-  for name in picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png; do
+  for name in picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png picker-water-upgrade-v3-1x1-2D-locked.png picker-water-upgrade-v3-1x1-2D-reached.png picker-water-upgrade-v3-1x1-3D-locked.png picker-water-upgrade-v3-1x1-3D-reached.png picker-water-upgrade-v3-2x2-2D-locked.png picker-water-upgrade-v3-2x2-2D-reached.png picker-water-upgrade-v3-2x2-3D-locked.png picker-water-upgrade-v3-2x2-3D-reached.png; do
     if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
       adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
     fi
@@ -23,7 +23,9 @@ capture_android_failure() {
 run_test() {
   local method="$1"
   local log="$2"
-  if ! timeout 6m adb shell am instrument -w \
+  local deadline=6m
+  if [ "$method" = verifyResetAndReward ]; then deadline=12m; fi
+  if ! timeout --kill-after=2s "$deadline" "$adb_binary" shell am instrument -w \
     -e class "hu.elizerpist.hajnal.StarterSmokeTest#$method" \
     hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee "$log" ||
     ! grep -Eq '^OK \(1 test\)' "$log"; then
@@ -223,9 +225,20 @@ adb shell am force-stop hu.elizerpist.hajnal
 run_test verifyCorrectedRelaunch evidence/signed-relaunch.log
 adb shell am force-stop hu.elizerpist.hajnal
 run_test verifyResetAndReward evidence/signed-reset-reward.log
+adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > evidence/v3-frame-profile.txt
+test -s evidence/v3-frame-profile.txt
 for name in picker-water-upgrade-reset picker-water-upgrade-cinema picker-water-upgrade-reward; do
   adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
   python3 scripts/validate_png.py "evidence/$name.png"
+done
+for size in 1 2; do
+  for camera in 2D 3D; do
+    for state in locked reached; do
+      name="picker-water-upgrade-v3-${size}x${size}-${camera}-${state}"
+      adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+      python3 scripts/validate_png.py "evidence/$name.png"
+    done
+  done
 done
 adb shell am force-stop hu.elizerpist.hajnal
 run_test verifyRewardRelaunch evidence/signed-reward-relaunch.log

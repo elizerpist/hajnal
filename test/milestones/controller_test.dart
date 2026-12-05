@@ -5,6 +5,25 @@ import 'water_page_test.dart' show MemoryBoard, FlakyBoard;
 
 void main() {
   test(
+    'camera changes preserve preview and queued taps each toggle once',
+    () async {
+      final store = MemoryBoard();
+      final c = WaterController(store);
+      await c.refresh();
+      await c.add();
+      final before = c.target;
+      await Future.wait([c.togglePerspective(), c.togglePerspective()]);
+      expect(c.state!.perspective, isFalse);
+      expect(c.target, before);
+      await c.togglePerspective();
+      expect(c.state!.perspective, isTrue);
+      expect(c.target, before);
+      expect(c.canPlace, isTrue);
+      await c.close();
+      c.dispose();
+    },
+  );
+  test(
     'double confirmation consumes one tile and stale target refreshes',
     () async {
       final store = MemoryBoard();

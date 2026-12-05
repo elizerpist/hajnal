@@ -98,6 +98,50 @@ class StarterSmokeTest {
             }
         }
     }
+    private fun databaseInt(query: String): Int =
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+            db.rawQuery(query, null).use { cursor ->
+                assertTrue("No result for $query", cursor.moveToFirst())
+                cursor.getInt(0)
+            }
+        }
+
+    private fun awaitDatabase(query: String, expected: Int) {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var actual = databaseInt(query)
+        while (actual != expected && android.os.SystemClock.elapsedRealtime() < deadline) {
+            Thread.sleep(100)
+            actual = databaseInt(query)
+        }
+        assertEquals("Database did not reach expected state for $query", expected, actual)
+    }
+
+    private fun boardVisible() {
+        repeat(4) {
+            device.swipe(device.displayWidth / 2, device.displayHeight / 3,
+                device.displayWidth / 2, device.displayHeight * 4 / 5, 15)
+            device.waitForIdle()
+        }
+    }
+
+    private fun tapVisibleCinema(label: String) {
+        boardVisible()
+        val view = find(label)
+        assertNotNull("Visible cinema screen: $label", view)
+        val bounds = view!!.visibleBounds
+        assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
+        assertTrue("Cinema tap is obscured by system navigation", bounds.centerY() < device.displayHeight - 56)
+        assertTrue(device.click(bounds.centerX(), bounds.centerY()))
+        device.waitForIdle()
+    }
+
+    private fun placeStraight(column: Int, row: Int) {
+        boardVisible()
+        click("${row + 1}. sor, ${column + 1}. oszlop, választható útvég")
+        clickEnabledScrolling("Lerakom a lapkát")
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$column AND \"row\"=$row AND type='straight'", 1)
+    }
+
     private fun menuOnboarding() { click("Menü"); click("Onboarding"); assertNotNull(find("Csak a mai nap.")) }
     private fun clickScrolling(label: String) {
         repeat(5) {
@@ -299,7 +343,10 @@ class StarterSmokeTest {
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
             db.execSQL("UPDATE onboarding_profiles SET motivation=?, modules=? WHERE id=1", arrayOf("Upgrade teszt", 3))
             db.execSQL("INSERT OR REPLACE INTO sponsor_contacts (id,name,phone) VALUES (1,?,?)", arrayOf("Teszt szponzor", "+36123456"))
-            db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (1,3,'straight',0),(4,6,'curve',1)")
+            val version = db.rawQuery("PRAGMA user_version", null).use { c -> c.moveToFirst(); c.getInt(0) }
+            val shift = if (version < 14) 0 else 3
+            db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (?,?, 'straight',0),(?,?, 'curve',1)",
+                arrayOf(1 + shift, 3 + shift, 4 + shift, 6 + shift))
             db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',0),('curve',0)")
         }
         click("Menü"); click("Alkalmazászár"); click("Csak PIN")
@@ -344,7 +391,9 @@ class StarterSmokeTest {
                 assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
             }
         }
-        click("Lerakom a lapkát")
+        clickEnabledScrolling("Lerakom a lapkát")
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=5 AND \"row\"=6", 1)
+        boardVisible()
         assertNotNull(find("7. sor, 6. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-placed")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
@@ -393,54 +442,82 @@ class StarterSmokeTest {
         click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
         click("Mégse"); assertNotNull(find("7. sor, 6. oszlop, foglalt"))
         click("Reset"); click("Pálya visszaállítása")
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT COUNT(*) FROM water_tiles", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(0, c.getInt(0)) }
-            db.rawQuery("SELECT count FROM water_inventory WHERE type='straight'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(2, c.getInt(0)) }
-            db.rawQuery("SELECT count FROM water_inventory WHERE type='curve'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
-        }
-        clickEnabledScrolling("Kertmozi lerakása")
-        val cinemaShown = find("Kertmozi mutatása")
-        device.waitForIdle(); screenshot("picker-water-upgrade-cinema")
-        device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-cinema-ui.xml"))
-        assertNotNull("Cinema was not deployed", cinemaShown)
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT COUNT(*) FROM water_milestones", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
-        }
-        device.pressBack(); assertNotNull(find("Tiszta napok"))
-        // Place the already deployed island on a known three-straight witness for this device test.
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
-            db.execSQL("UPDATE water_milestones SET \"column\"=8, \"row\"=6 WHERE key='garden_cinema'")
-        }
-        click("Mérföldkövek"); click("+1 lapka")
-        for (column in 6..8) {
-            device.swipe(device.displayWidth / 2, device.displayHeight / 3, device.displayWidth / 2, device.displayHeight * 4 / 5, 15)
-            click("7. sor, $column. oszlop, választható útvég")
-            clickEnabledScrolling("Lerakom a lapkát")
-            if (column < 8) assertNotNull(find("7. sor, $column. oszlop, foglalt"))
-        }
-        assertNotNull(find("Vissza"))
-        val rewardDeadline = android.os.SystemClock.elapsedRealtime() + 20000
-        var rewardShown = false
-        while (android.os.SystemClock.elapsedRealtime() < rewardDeadline && !rewardShown) {
-            SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-                db.rawQuery("SELECT shown FROM water_rewards WHERE key='rambo_panda'", null).use { c -> rewardShown = c.moveToFirst() && c.getInt(0) == 1 }
+        // Reset commits asynchronously after closing its confirmation sheet.
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+        awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
+        awaitDatabase("SELECT count FROM water_inventory WHERE type='curve'", 1)
+
+        for (size in 1..2) {
+            for (camera in listOf("2D", "3D")) {
+                if (size == 2) clickEnabledScrolling("Méret · 1×1")
+                if (camera == "3D") {
+                    boardVisible(); click("Nézet · 2D")
+                }
+                clickEnabledScrolling("Kertmozi lerakása")
+                awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='garden_cinema' AND size=$size", 1)
+                assertNotNull("Cinema was not deployed", find("Kertmozi mutatása"))
+                if (size == 1 && camera == "2D") {
+                    boardVisible(); screenshot("picker-water-upgrade-cinema")
+                }
+                device.pressBack(); assertNotNull(find("Tiszta napok"))
+                // The deployed random candidate is moved to the documented D=3 witness.
+                SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                    db.execSQL("UPDATE water_milestones SET \"column\"=8, \"row\"=? WHERE key='garden_cinema'", arrayOf(if (size == 1) 6 else 5))
+                }
+                click("Mérföldkövek")
+                boardVisible(); click("Nézet jobbra")
+                while (databaseInt("SELECT count FROM water_inventory WHERE type='straight'") < 4) {
+                    val old = databaseInt("SELECT count FROM water_inventory WHERE type='straight'")
+                    clickEnabledScrolling("+1 lapka")
+                    awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", old + 1)
+                }
+                placeStraight(5, 6); placeStraight(6, 6)
+                boardVisible(); click("7. sor, 8. oszlop, választható útvég")
+                tapVisibleCinema("Kertmozi, a kép zárolva")
+                assertNotNull("Locked cinema must stay on the board", find("Kertmozi, a kép zárolva"))
+                screenshot("picker-water-upgrade-v3-${size}x${size}-${camera}-locked")
+                val shownBefore = databaseInt("SELECT COALESCE(MAX(shown), 0) FROM water_rewards WHERE key='rambo_panda'")
+                clickEnabledScrolling("Lerakom a lapkát")
+                awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=7 AND \"row\"=6 AND type='straight'", 1)
+                awaitDatabase("SELECT reached FROM water_milestones WHERE key='garden_cinema'", 1)
+                awaitDatabase("SELECT shown FROM water_rewards WHERE key='rambo_panda'", shownBefore)
+                boardVisible()
+                assertNotNull("Reached screen should offer explicit opening", find("Kertmozi, Rambópanda megnyitása"))
+                screenshot("picker-water-upgrade-v3-${size}x${size}-${camera}-reached")
+                tapVisibleCinema("Kertmozi, Rambópanda megnyitása")
+                awaitDatabase("SELECT shown FROM water_rewards WHERE key='rambo_panda'", 1)
+                assertNull("Viewer should replace the board", device.findObject(By.descContains("Kertmozi, Rambópanda megnyitása")))
+                if (size == 1 && camera == "2D") screenshot("picker-water-upgrade-reward")
+                device.pressBack(); assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
+                if (size == 2) click("Nézet jobbra")
+                placeStraight(if (size == 1) 9 else 10, if (size == 1) 6 else 5)
+                if (size == 2 && camera == "3D") {
+                    device.pressBack(); assertNotNull(find("Tiszta napok"))
+                    return
+                }
+                click("Reset"); click("Pálya visszaállítása")
+                awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+                awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+                if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
             }
-            if (!rewardShown) Thread.sleep(200)
         }
-        device.waitForIdle(); screenshot("picker-water-upgrade-reward")
-        assertTrue("Reward image was not presented", rewardShown)
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            db.rawQuery("SELECT reached FROM water_milestones WHERE key='garden_cinema'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
-            db.rawQuery("SELECT shown FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)) }
-        }
-        device.pressBack(); click("Reset"); click("Pálya visszaállítása")
-        clickEnabledScrolling("Rambópanda"); assertNotNull(find("Vissza")); device.pressBack()
-        device.pressBack(); assertNotNull(find("Tiszta napok"))
     }
 
     @Test fun verifyRewardRelaunch() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
-        click("Mérföldkövek"); clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
+        click("Mérföldkövek")
+        assertNotNull("3D camera survives restart", find("Nézet · 3D"))
+        awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='garden_cinema' AND size=2 AND reached=1", 1)
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=10 AND \"row\"=5", 1)
+        val oldStock = databaseInt("SELECT count FROM water_inventory WHERE type='straight'")
+        clickEnabledScrolling("+1 lapka")
+        awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", oldStock + 1)
+        boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
+        placeStraight(11, 5)
+        click("Reset"); click("Pálya visszaállítása")
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
         screenshot("picker-water-upgrade-reward-reopen")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }

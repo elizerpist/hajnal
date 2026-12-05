@@ -306,6 +306,7 @@ class WaterTiles extends Table {
 class WaterGame extends Table {
   IntColumn get id => integer()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
+  BoolColumn get perspective => boolean().withDefault(const Constant(false))();
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -315,6 +316,11 @@ class WaterMilestones extends Table {
   IntColumn get column => integer()();
   IntColumn get row => integer()();
   BoolColumn get reached => boolean().withDefault(const Constant(false))();
+  IntColumn get size => integer()
+      .withDefault(const Constant(1))
+      .customConstraint(
+        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14)',
+      )();
   @override
   Set<Column> get primaryKey => {key};
   @override
@@ -364,7 +370,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -523,7 +529,14 @@ class HajnalDatabase extends _$HajnalDatabase {
             'INSERT INTO water_game (id, revision) VALUES (1, 0)',
           );
           // Commit the version with the coordinate shift so retry cannot shift twice.
-          await customStatement('PRAGMA user_version = 14');
+          await customStatement('PRAGMA user_version = 15');
+        });
+      }
+      if (from == 14) {
+        await transaction(() async {
+          await m.addColumn(waterGame, waterGame.perspective);
+          await m.addColumn(waterMilestones, waterMilestones.size);
+          await customStatement('PRAGMA user_version = 15');
         });
       }
     },

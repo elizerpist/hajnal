@@ -9,9 +9,9 @@ class RecordingController extends WaterController {
   RecordingController(super.store);
   int taps = 0;
   @override
-  void selectAt(double x, double y, double side) {
+  void select(Cell cell) {
     taps++;
-    super.selectAt(x, y, side);
+    super.select(cell);
   }
 }
 

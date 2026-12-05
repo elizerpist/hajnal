@@ -6,6 +6,7 @@ import 'domain/style_roles.dart';
 const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
+  static const shoreSide = Color(0xffc6ad7c);
   static const rewardBackdrop = Colors.black54;
   static const rewardIcon = Colors.white;
   static ButtonStyle cameraButton(HajnalStyle style) => IconButton.styleFrom(

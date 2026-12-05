@@ -93,4 +93,28 @@ void main() {
     expect(values, isNot(contains('PathRules')));
     expect(values, isNot(contains('WaterBoard')));
   });
+  test('cinema projection and persistence have single owners', () {
+    final feature = Directory('lib/features/milestones');
+    final files = feature
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+    expect(
+      files.where(
+        (file) => file.readAsStringSync().contains('class BoardProjection'),
+      ),
+      hasLength(1),
+    );
+    for (final file in files) {
+      final source = file.readAsStringSync();
+      if (file.path.contains('/presentation/')) {
+        expect(source, isNot(contains('waterMilestones')), reason: file.path);
+        expect(source, isNot(contains('PathRules')), reason: file.path);
+      }
+      if (file.path.contains('/domain/')) {
+        expect(source, isNot(contains('package:flutter/')), reason: file.path);
+        expect(source, isNot(contains('package:drift/')), reason: file.path);
+      }
+    }
+  });
 }

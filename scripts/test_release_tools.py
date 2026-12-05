@@ -116,7 +116,7 @@ class EvidenceReleaseTest(unittest.TestCase):
             root = Path(temporary)
             (root / 'evidence').mkdir()
             for name in (*SCREENSHOTS, 'flutter-test.log', 'android-test.log',
-                         'android-night-test.log', 'artwork-test.log', 'signed-upgrade-test.log', 'lock-logo-status.txt', 'lock-settings-status.txt', 'lock-visual-test.log', 'lock-native-test.log', 'lock-launcher-test.log',
+                         'android-night-test.log', 'artwork-test.log', 'signed-upgrade-test.log', 'v3-frame-profile.txt', 'lock-logo-status.txt', 'lock-settings-status.txt', 'lock-visual-test.log', 'lock-native-test.log', 'lock-launcher-test.log',
                          'picker-before-upgrade-theme.txt', 'picker-after-upgrade-theme.txt',
                          'previous-apk-badging.txt', 'new-apk-badging.txt',
                          'previous-merged-manifest.txt', 'new-merged-manifest.txt',
@@ -196,6 +196,7 @@ class AndroidSmokeScriptTest(unittest.TestCase):
 case "$1:$2:$3" in
   shell:pm:path) [ -f "$MOCK_ROOT/$4.installed" ] && echo package:present; exit 0;;
   shell:am:instrument) echo 'OK (1 test)'; exit 0;;
+  shell:dumpsys:gfxinfo) echo 'Total frames rendered: 42'; exit 0;;
   exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
 esac
 case "$1" in

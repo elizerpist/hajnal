@@ -8204,8 +8204,23 @@ class $WaterGameTable extends WaterGame
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _perspectiveMeta = const VerificationMeta(
+    'perspective',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, revision];
+  late final GeneratedColumn<bool> perspective = GeneratedColumn<bool>(
+    'perspective',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("perspective" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, revision, perspective];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8227,6 +8242,15 @@ class $WaterGameTable extends WaterGame
         revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
       );
     }
+    if (data.containsKey('perspective')) {
+      context.handle(
+        _perspectiveMeta,
+        perspective.isAcceptableOrUnknown(
+          data['perspective']!,
+          _perspectiveMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -8244,6 +8268,10 @@ class $WaterGameTable extends WaterGame
         DriftSqlType.int,
         data['${effectivePrefix}revision'],
       )!,
+      perspective: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}perspective'],
+      )!,
     );
   }
 
@@ -8256,17 +8284,27 @@ class $WaterGameTable extends WaterGame
 class WaterGameData extends DataClass implements Insertable<WaterGameData> {
   final int id;
   final int revision;
-  const WaterGameData({required this.id, required this.revision});
+  final bool perspective;
+  const WaterGameData({
+    required this.id,
+    required this.revision,
+    required this.perspective,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['revision'] = Variable<int>(revision);
+    map['perspective'] = Variable<bool>(perspective);
     return map;
   }
 
   WaterGameCompanion toCompanion(bool nullToAbsent) {
-    return WaterGameCompanion(id: Value(id), revision: Value(revision));
+    return WaterGameCompanion(
+      id: Value(id),
+      revision: Value(revision),
+      perspective: Value(perspective),
+    );
   }
 
   factory WaterGameData.fromJson(
@@ -8277,6 +8315,7 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     return WaterGameData(
       id: serializer.fromJson<int>(json['id']),
       revision: serializer.fromJson<int>(json['revision']),
+      perspective: serializer.fromJson<bool>(json['perspective']),
     );
   }
   @override
@@ -8285,15 +8324,23 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'revision': serializer.toJson<int>(revision),
+      'perspective': serializer.toJson<bool>(perspective),
     };
   }
 
-  WaterGameData copyWith({int? id, int? revision}) =>
-      WaterGameData(id: id ?? this.id, revision: revision ?? this.revision);
+  WaterGameData copyWith({int? id, int? revision, bool? perspective}) =>
+      WaterGameData(
+        id: id ?? this.id,
+        revision: revision ?? this.revision,
+        perspective: perspective ?? this.perspective,
+      );
   WaterGameData copyWithCompanion(WaterGameCompanion data) {
     return WaterGameData(
       id: data.id.present ? data.id.value : this.id,
       revision: data.revision.present ? data.revision.value : this.revision,
+      perspective: data.perspective.present
+          ? data.perspective.value
+          : this.perspective,
     );
   }
 
@@ -8301,46 +8348,58 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
   String toString() {
     return (StringBuffer('WaterGameData(')
           ..write('id: $id, ')
-          ..write('revision: $revision')
+          ..write('revision: $revision, ')
+          ..write('perspective: $perspective')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, revision);
+  int get hashCode => Object.hash(id, revision, perspective);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WaterGameData &&
           other.id == this.id &&
-          other.revision == this.revision);
+          other.revision == this.revision &&
+          other.perspective == this.perspective);
 }
 
 class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
   final Value<int> id;
   final Value<int> revision;
+  final Value<bool> perspective;
   const WaterGameCompanion({
     this.id = const Value.absent(),
     this.revision = const Value.absent(),
+    this.perspective = const Value.absent(),
   });
   WaterGameCompanion.insert({
     this.id = const Value.absent(),
     this.revision = const Value.absent(),
+    this.perspective = const Value.absent(),
   });
   static Insertable<WaterGameData> custom({
     Expression<int>? id,
     Expression<int>? revision,
+    Expression<bool>? perspective,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (revision != null) 'revision': revision,
+      if (perspective != null) 'perspective': perspective,
     });
   }
 
-  WaterGameCompanion copyWith({Value<int>? id, Value<int>? revision}) {
+  WaterGameCompanion copyWith({
+    Value<int>? id,
+    Value<int>? revision,
+    Value<bool>? perspective,
+  }) {
     return WaterGameCompanion(
       id: id ?? this.id,
       revision: revision ?? this.revision,
+      perspective: perspective ?? this.perspective,
     );
   }
 
@@ -8353,6 +8412,9 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     if (revision.present) {
       map['revision'] = Variable<int>(revision.value);
     }
+    if (perspective.present) {
+      map['perspective'] = Variable<bool>(perspective.value);
+    }
     return map;
   }
 
@@ -8360,7 +8422,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
   String toString() {
     return (StringBuffer('WaterGameCompanion(')
           ..write('id: $id, ')
-          ..write('revision: $revision')
+          ..write('revision: $revision, ')
+          ..write('perspective: $perspective')
           ..write(')'))
         .toString();
   }
@@ -8414,8 +8477,20 @@ class $WaterMilestonesTable extends WaterMilestones
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
   @override
-  List<GeneratedColumn> get $columns => [key, column, row, reached];
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints:
+        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14)',
+    defaultValue: const CustomExpression('1'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, column, row, reached, size];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8458,6 +8533,12 @@ class $WaterMilestonesTable extends WaterMilestones
         reached.isAcceptableOrUnknown(data['reached']!, _reachedMeta),
       );
     }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    }
     return context;
   }
 
@@ -8487,6 +8568,10 @@ class $WaterMilestonesTable extends WaterMilestones
         DriftSqlType.bool,
         data['${effectivePrefix}reached'],
       )!,
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size'],
+      )!,
     );
   }
 
@@ -8501,11 +8586,13 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
   final int column;
   final int row;
   final bool reached;
+  final int size;
   const WaterMilestone({
     required this.key,
     required this.column,
     required this.row,
     required this.reached,
+    required this.size,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8514,6 +8601,7 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
     map['column'] = Variable<int>(column);
     map['row'] = Variable<int>(row);
     map['reached'] = Variable<bool>(reached);
+    map['size'] = Variable<int>(size);
     return map;
   }
 
@@ -8523,6 +8611,7 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
       column: Value(column),
       row: Value(row),
       reached: Value(reached),
+      size: Value(size),
     );
   }
 
@@ -8536,6 +8625,7 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
       column: serializer.fromJson<int>(json['column']),
       row: serializer.fromJson<int>(json['row']),
       reached: serializer.fromJson<bool>(json['reached']),
+      size: serializer.fromJson<int>(json['size']),
     );
   }
   @override
@@ -8546,6 +8636,7 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
       'column': serializer.toJson<int>(column),
       'row': serializer.toJson<int>(row),
       'reached': serializer.toJson<bool>(reached),
+      'size': serializer.toJson<int>(size),
     };
   }
 
@@ -8554,11 +8645,13 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
     int? column,
     int? row,
     bool? reached,
+    int? size,
   }) => WaterMilestone(
     key: key ?? this.key,
     column: column ?? this.column,
     row: row ?? this.row,
     reached: reached ?? this.reached,
+    size: size ?? this.size,
   );
   WaterMilestone copyWithCompanion(WaterMilestonesCompanion data) {
     return WaterMilestone(
@@ -8566,6 +8659,7 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
       column: data.column.present ? data.column.value : this.column,
       row: data.row.present ? data.row.value : this.row,
       reached: data.reached.present ? data.reached.value : this.reached,
+      size: data.size.present ? data.size.value : this.size,
     );
   }
 
@@ -8575,13 +8669,14 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
           ..write('key: $key, ')
           ..write('column: $column, ')
           ..write('row: $row, ')
-          ..write('reached: $reached')
+          ..write('reached: $reached, ')
+          ..write('size: $size')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(key, column, row, reached);
+  int get hashCode => Object.hash(key, column, row, reached, size);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8589,7 +8684,8 @@ class WaterMilestone extends DataClass implements Insertable<WaterMilestone> {
           other.key == this.key &&
           other.column == this.column &&
           other.row == this.row &&
-          other.reached == this.reached);
+          other.reached == this.reached &&
+          other.size == this.size);
 }
 
 class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
@@ -8597,12 +8693,14 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
   final Value<int> column;
   final Value<int> row;
   final Value<bool> reached;
+  final Value<int> size;
   final Value<int> rowid;
   const WaterMilestonesCompanion({
     this.key = const Value.absent(),
     this.column = const Value.absent(),
     this.row = const Value.absent(),
     this.reached = const Value.absent(),
+    this.size = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WaterMilestonesCompanion.insert({
@@ -8610,6 +8708,7 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
     required int column,
     required int row,
     this.reached = const Value.absent(),
+    this.size = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : key = Value(key),
        column = Value(column),
@@ -8619,6 +8718,7 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
     Expression<int>? column,
     Expression<int>? row,
     Expression<bool>? reached,
+    Expression<int>? size,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8626,6 +8726,7 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
       if (column != null) 'column': column,
       if (row != null) 'row': row,
       if (reached != null) 'reached': reached,
+      if (size != null) 'size': size,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8635,6 +8736,7 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
     Value<int>? column,
     Value<int>? row,
     Value<bool>? reached,
+    Value<int>? size,
     Value<int>? rowid,
   }) {
     return WaterMilestonesCompanion(
@@ -8642,6 +8744,7 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
       column: column ?? this.column,
       row: row ?? this.row,
       reached: reached ?? this.reached,
+      size: size ?? this.size,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8661,6 +8764,9 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
     if (reached.present) {
       map['reached'] = Variable<bool>(reached.value);
     }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8674,6 +8780,7 @@ class WaterMilestonesCompanion extends UpdateCompanion<WaterMilestone> {
           ..write('column: $column, ')
           ..write('row: $row, ')
           ..write('reached: $reached, ')
+          ..write('size: $size, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15929,9 +16036,17 @@ typedef $$WaterTilesTableProcessedTableManager =
       PrefetchHooks Function()
     >;
 typedef $$WaterGameTableCreateCompanionBuilder =
-    WaterGameCompanion Function({Value<int> id, Value<int> revision});
+    WaterGameCompanion Function({
+      Value<int> id,
+      Value<int> revision,
+      Value<bool> perspective,
+    });
 typedef $$WaterGameTableUpdateCompanionBuilder =
-    WaterGameCompanion Function({Value<int> id, Value<int> revision});
+    WaterGameCompanion Function({
+      Value<int> id,
+      Value<int> revision,
+      Value<bool> perspective,
+    });
 
 class $$WaterGameTableFilterComposer
     extends Composer<_$HajnalDatabase, $WaterGameTable> {
@@ -15949,6 +16064,11 @@ class $$WaterGameTableFilterComposer
 
   ColumnFilters<int> get revision => $composableBuilder(
     column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get perspective => $composableBuilder(
+    column: $table.perspective,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -15971,6 +16091,11 @@ class $$WaterGameTableOrderingComposer
     column: $table.revision,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get perspective => $composableBuilder(
+    column: $table.perspective,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WaterGameTableAnnotationComposer
@@ -15987,6 +16112,11 @@ class $$WaterGameTableAnnotationComposer
 
   GeneratedColumn<int> get revision =>
       $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<bool> get perspective => $composableBuilder(
+    column: $table.perspective,
+    builder: (column) => column,
+  );
 }
 
 class $$WaterGameTableTableManager
@@ -16022,12 +16152,22 @@ class $$WaterGameTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> revision = const Value.absent(),
-              }) => WaterGameCompanion(id: id, revision: revision),
+                Value<bool> perspective = const Value.absent(),
+              }) => WaterGameCompanion(
+                id: id,
+                revision: revision,
+                perspective: perspective,
+              ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> revision = const Value.absent(),
-              }) => WaterGameCompanion.insert(id: id, revision: revision),
+                Value<bool> perspective = const Value.absent(),
+              }) => WaterGameCompanion.insert(
+                id: id,
+                revision: revision,
+                perspective: perspective,
+              ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
@@ -16059,6 +16199,7 @@ typedef $$WaterMilestonesTableCreateCompanionBuilder =
       required int column,
       required int row,
       Value<bool> reached,
+      Value<int> size,
       Value<int> rowid,
     });
 typedef $$WaterMilestonesTableUpdateCompanionBuilder =
@@ -16067,6 +16208,7 @@ typedef $$WaterMilestonesTableUpdateCompanionBuilder =
       Value<int> column,
       Value<int> row,
       Value<bool> reached,
+      Value<int> size,
       Value<int> rowid,
     });
 
@@ -16096,6 +16238,11 @@ class $$WaterMilestonesTableFilterComposer
 
   ColumnFilters<bool> get reached => $composableBuilder(
     column: $table.reached,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get size => $composableBuilder(
+    column: $table.size,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16128,6 +16275,11 @@ class $$WaterMilestonesTableOrderingComposer
     column: $table.reached,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WaterMilestonesTableAnnotationComposer
@@ -16150,6 +16302,9 @@ class $$WaterMilestonesTableAnnotationComposer
 
   GeneratedColumn<bool> get reached =>
       $composableBuilder(column: $table.reached, builder: (column) => column);
+
+  GeneratedColumn<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
 }
 
 class $$WaterMilestonesTableTableManager
@@ -16193,12 +16348,14 @@ class $$WaterMilestonesTableTableManager
                 Value<int> column = const Value.absent(),
                 Value<int> row = const Value.absent(),
                 Value<bool> reached = const Value.absent(),
+                Value<int> size = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WaterMilestonesCompanion(
                 key: key,
                 column: column,
                 row: row,
                 reached: reached,
+                size: size,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16207,12 +16364,14 @@ class $$WaterMilestonesTableTableManager
                 required int column,
                 required int row,
                 Value<bool> reached = const Value.absent(),
+                Value<int> size = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WaterMilestonesCompanion.insert(
                 key: key,
                 column: column,
                 row: row,
                 reached: reached,
+                size: size,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

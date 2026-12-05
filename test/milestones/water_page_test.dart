@@ -11,6 +11,8 @@ class MemoryBoard implements WaterBoardStore {
   Cell? cinema;
   bool rewardEarned = false, rewardShown = false;
   int revision = 0;
+  bool perspective = false;
+  int cinemaSize = 1;
   @override
   Future<void> add(TileType type) async {
     counts[type] = counts[type]! + 1;
@@ -21,6 +23,8 @@ class MemoryBoard implements WaterBoardStore {
     Map.of(counts),
     List.of(tiles),
     cinema: cinema,
+    cinemaSize: cinemaSize,
+    perspective: perspective,
     rewardEarned: rewardEarned,
     rewardShown: rewardShown,
     revision: revision,
@@ -47,13 +51,25 @@ class MemoryBoard implements WaterBoardStore {
   }
 
   @override
-  Future<Cell?> deploy(Cell? preview, {int? expectedRevision}) async {
-    final choices = PathRules.cinemaCandidates(tiles, preview: preview);
+  Future<Cell?> deploy(
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+  }) async {
+    cinemaSize = size;
+    final choices = PathRules.cinemaCandidates(
+      tiles,
+      preview: preview,
+      size: size,
+    );
     if (choices.isEmpty) return null;
     return cinema ??= choices.contains(const Cell(10, 6))
         ? const Cell(10, 6)
         : choices.first;
   }
+
+  @override
+  Future<void> setPerspective(bool value) async => perspective = value;
 
   @override
   Future<bool> reset(int expectedRevision) async {

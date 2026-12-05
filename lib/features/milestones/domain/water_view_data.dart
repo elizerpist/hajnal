@@ -13,6 +13,8 @@ class WaterState {
     Map<TileType, int> counts,
     List<WaterTile> tiles, {
     this.cinema,
+    this.cinemaSize = 1,
+    this.perspective = false,
     this.reached = false,
     this.rewardEarned = false,
     this.rewardShown = false,
@@ -22,6 +24,8 @@ class WaterState {
   final Map<TileType, int> counts;
   final List<WaterTile> tiles;
   final Cell? cinema;
+  final int cinemaSize;
+  final bool perspective;
   final bool reached, rewardEarned, rewardShown;
   final int revision;
 }

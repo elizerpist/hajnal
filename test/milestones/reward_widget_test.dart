@@ -37,6 +37,10 @@ void main() {
     expect((await store.load()).rewardEarned, isFalse);
     await controller.confirm();
     await tester.pumpAndSettle();
+    expect(find.byTooltip('Vissza'), findsNothing);
+    expect((await store.load()).rewardShown, isFalse);
+    await tester.tap(find.bySemanticsLabel('Kertmozi, Rambópanda megnyitása'));
+    await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(seconds: 2));
     });
@@ -63,7 +67,7 @@ void main() {
     controller.dispose();
     await db.close();
   });
-  testWidgets('a pending reward is presented on the next entry', (
+  testWidgets('a pending reward waits for an explicit screen tap', (
     tester,
   ) async {
     final db = HajnalDatabase(NativeDatabase.memory());
@@ -79,6 +83,14 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: WaterPage(controller: controller)),
     );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(seconds: 2));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Vissza'), findsNothing);
+    expect((await store.load()).rewardShown, isFalse);
+    await tester.tap(find.bySemanticsLabel('Kertmozi, Rambópanda megnyitása'));
     await tester.pumpAndSettle();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(seconds: 2));

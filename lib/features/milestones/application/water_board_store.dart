@@ -13,7 +13,8 @@ abstract interface class WaterBoardStore {
     int? expectedRevision,
   });
   Future<bool> reclaim(List<WaterTile> expected);
-  Future<Cell?> deploy(Cell? preview, {int? expectedRevision});
+  Future<Cell?> deploy(Cell? preview, {int? expectedRevision, int size = 1});
+  Future<void> setPerspective(bool perspective);
   Future<bool> reset(int expectedRevision);
   Future<void> markRewardShown();
 }

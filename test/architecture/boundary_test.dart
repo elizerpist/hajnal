@@ -309,6 +309,27 @@ void main() {
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
+        'reward_page.dart',
+        'water_board_view.dart',
+        'water_tile_view.dart',
+      },
+      'lib/features/milestones/presentation/board_projection.dart': {
+        'package:flutter/rendering.dart',
+      },
+      'lib/features/milestones/presentation/reward_page.dart': {
+        '../../../core/theme/water_visual.dart',
+      },
+      'lib/features/milestones/presentation/water_tile_view.dart': {
+        '../../../core/theme/water_visual.dart',
+        '../application/water_board_store.dart',
+      },
+      'lib/features/milestones/presentation/water_board_view.dart': {
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/water_visual.dart',
+        '../application/water_board_store.dart',
+        '../application/water_controller.dart',
+        'board_projection.dart',
+        'water_tile_view.dart',
       },
     };
     const practiceImports = <String, Set<String>>{
