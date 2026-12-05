@@ -34,28 +34,10 @@ for scene in empty root one three fifty; do
   adb shell perfetto --background -c - --txt -o "/data/misc/perfetto-traces/v6-$scene.perfetto-trace" < evidence/v6-baseline/perfetto.cfg > "evidence/v6-baseline/$scene-perfetto-start.txt"
   adb shell screenrecord --time-limit 90 "/sdcard/v6-$scene.mp4" > "evidence/v6-baseline/$scene-screenrecord.txt" 2>&1 &
   record_pid=$!
-  # Capture the SurfaceView latency ring repeatedly while the scene runs. A
-  # final snapshot alone can lose earlier presents when the 128 slots wrap.
-  sentinel="evidence/v6-baseline/$scene-latency-running"
-  touch "$sentinel"
-  (
-    while test -e "$sentinel"; do
-      printf '\nSAMPLE host_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%S.%NZ')"
-      adb shell cat /proc/uptime || true
-      adb shell dumpsys SurfaceFlinger --list | tr -d '\r' | grep -F 'SurfaceView[hu.elizerpist.hajnal/' | while IFS= read -r layer; do
-        printf 'LAYER %s\n' "$layer"
-        adb shell "dumpsys SurfaceFlinger --latency '$layer'" || true
-      done || true
-      sleep 0.5
-    done
-  ) > "evidence/v6-baseline/$scene-surfaceflinger-latency.txt" 2>&1 &
-  latency_pid=$!
   set +e
   adb shell am instrument -w -e scene "$scene" -e class 'hu.elizerpist.hajnal.V6BaselineTest#measure' hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee "evidence/v6-baseline/$scene-instrument.txt"
   result=${PIPESTATUS[0]}
   set -e
-  rm -f "$sentinel"
-  wait "$latency_pid" || true
   adb shell killall -2 screenrecord || true
   wait "$record_pid" || true
   adb shell pkill -INT perfetto || true
