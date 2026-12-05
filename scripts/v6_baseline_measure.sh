@@ -32,14 +32,17 @@ if [[ "$setup_status" -ne 0 ]] || ! grep -Eq '^OK \(1 test\)' evidence/v6-baseli
   exit 1
 fi
 cat > evidence/v6-baseline/perfetto.cfg <<'CONFIG'
-buffers: { size_kb: 131072 fill_policy: RING_BUFFER }
+buffers: { size_kb: 262144 fill_policy: RING_BUFFER }
 data_sources: { config { name: "linux.ftrace" ftrace_config { ftrace_events: "sched/sched_switch" atrace_categories: "gfx" atrace_categories: "view" atrace_categories: "input" atrace_categories: "wm" atrace_categories: "am" atrace_apps: "hu.elizerpist.hajnal" } } }
 data_sources: { config { name: "android.surfaceflinger.frametimeline" } }
 data_sources: { config { name: "android.input.inputevent" android_input_event_config { mode: TRACE_MODE_TRACE_ALL } } }
+data_sources: { config { name: "android.surfaceflinger.layers" surfaceflinger_layers_config { mode: MODE_ACTIVE trace_flags: TRACE_FLAG_COMPOSITION trace_flags: TRACE_FLAG_BUFFERS trace_flags: TRACE_FLAG_VIRTUAL_DISPLAYS } } }
+data_sources: { config { name: "android.surfaceflinger.transactions" surfaceflinger_transactions_config { mode: MODE_ACTIVE } } }
 duration_ms: 100000
 write_into_file: true
+flush_period_ms: 1000
 CONFIG
-for scene in empty root one three fifty; do
+for scene in ${V6_SCENES:-empty root one three fifty}; do
   adb shell am force-stop hu.elizerpist.hajnal
   if adb shell pidof hu.elizerpist.hajnal | tr -d '\r' | grep -q '[0-9]'; then
     echo "Application process still alive after force-stop; refusing fixture write" >&2

@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 30
     env:
       V6_SURFACE_LATENCY: '1'
+      V6_SCENES: empty
     steps:
       - uses: actions/checkout@v4
         with:
