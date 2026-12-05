@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
+import '../domain/water_view_data.dart' show StationState;
+import 'forest_catalog.dart';
 import 'reward_page.dart';
 import 'water_board_view.dart';
 import 'water_tile_view.dart';
@@ -12,6 +15,12 @@ const _names = {
   TileType.straight: 'Egyenes',
   TileType.curve: 'Kanyar',
   TileType.tee: 'Elágazás',
+};
+
+const _forestExamples = {
+  TileType.straight: 'straight_meadow',
+  TileType.curve: 'curve_meadow',
+  TileType.tee: 'tee_glade',
 };
 
 class WaterPage extends StatefulWidget {
@@ -24,6 +33,13 @@ class WaterPage extends StatefulWidget {
 class _WaterPageState extends State<WaterPage> {
   bool _dialogOpen = false;
   bool _rewardOpen = false;
+  late final Future<ForestCatalog> _catalog;
+
+  @override
+  void initState() {
+    super.initState();
+    _catalog = ForestCatalog.load();
+  }
 
   @override
   void didChangeDependencies() {
@@ -36,22 +52,39 @@ class _WaterPageState extends State<WaterPage> {
     );
   }
 
-  Future<void> _openReward({bool fromCinema = false}) async {
-    if (_rewardOpen ||
-        widget.controller.state?.rewardEarned != true ||
-        (fromCinema && !widget.controller.canOpenCinema)) {
-      return;
-    }
+  Future<void> _openStation(String key, {bool fromBoard = true}) async {
+    final controller = widget.controller;
+    if (_rewardOpen || (fromBoard && !controller.canOpenStation(key))) return;
     _rewardOpen = true;
     try {
+      final catalog = await _catalog;
+      final card = catalog.stationCards[key] as Map<String, dynamic>?;
+      if (!mounted || card == null) return;
+      if (fromBoard && !controller.canOpenStation(key)) return;
+      final rewardKey = card['rewardKey'] as String?;
+      if (!fromBoard &&
+          (rewardKey == null ||
+              controller.state?.earnedRewards.contains(rewardKey) != true)) {
+        return;
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => RewardPage(
-            asset: widget.controller.rewardAsset,
-            onPresented: widget.controller.markRewardShown,
+            asset: card['fullArt'] as String,
+            title: key == 'holdsteg' ? 'A nagy fogás' : card['label'] as String,
+            isSvg: card['mediaType'] == 'svg',
+            onPresented: rewardKey == null
+                ? null
+                : () => unawaited(controller.markNamedRewardShown(rewardKey)),
           ),
         ),
       );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('A képet most nem sikerült megnyitni.')),
+        );
+      }
     } finally {
       _rewardOpen = false;
     }
@@ -75,7 +108,7 @@ class _WaterPageState extends State<WaterPage> {
               ),
               const SizedBox(height: 16),
               Text(
-                'A ${state.tiles.length} lerakott lapka visszakerül a készletedbe, ${state.cinema == null ? 'kertmozi nincs a pályán' : 'a kertmozi helye felszabadul'}. A már megszerzett képed megmarad.',
+                'A ${state.tiles.length} lerakott lapka visszakerül a készletedbe, az állomások helye felszabadul. A már megszerzett képek megmaradnak.',
               ),
               const SizedBox(height: 24),
               Row(
@@ -255,16 +288,38 @@ class _WaterPageState extends State<WaterPage> {
                       );
                     },
                   ),
+                  Wrap(
+                    spacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text('Lapkák'),
+                      SegmentedButton<bool>(
+                        segments: const [
+                          ButtonSegment(value: false, label: Text('Basic')),
+                          ButtonSegment(value: true, label: Text('Extended')),
+                        ],
+                        selected: {state.extended},
+                        showSelectedIcon: false,
+                        onSelectionChanged: controller.saving
+                            ? null
+                            : (selected) {
+                                if (selected.single != state.extended) {
+                                  controller.toggleTileEngine();
+                                }
+                              },
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 2),
                   WaterBoardView(
                     controller: controller,
-                    onOpenCinema: () => _openReward(fromCinema: true),
+                    onOpenCinema: () => _openStation('garden_cinema'),
+                    onOpenStation: _openStation,
                   ),
                   const SizedBox(height: 10),
                   _CameraRow(
                     controller: controller,
-                    cinema: state.cinema,
-                    cinemaSize: state.cinemaSize,
+                    stations: state.stations.values.toList(),
                   ),
                   const SizedBox(height: 18),
                   Text(hint, style: style.text(TextRole.helper)),
@@ -329,12 +384,37 @@ class _WaterPageState extends State<WaterPage> {
                                 children: [
                                   SizedBox.square(
                                     dimension: 42,
-                                    child: WaterTileView(
-                                      type: type,
-                                      turns: type == selected
-                                          ? controller.turns
-                                          : 0,
-                                    ),
+                                    child: state.extended
+                                        ? FutureBuilder<ForestCatalog>(
+                                            future: _catalog,
+                                            builder: (context, snapshot) {
+                                              final id = type == selected
+                                                  ? controller
+                                                            .previewChoice
+                                                            ?.variantId ??
+                                                        _forestExamples[type]!
+                                                  : _forestExamples[type]!;
+                                              final art =
+                                                  snapshot.data?.artworks[id];
+                                              return art == null
+                                                  ? const SizedBox.shrink()
+                                                  : RotatedBox(
+                                                      quarterTurns:
+                                                          type == selected
+                                                          ? controller.turns
+                                                          : 0,
+                                                      child: Image.asset(
+                                                        art.preview,
+                                                      ),
+                                                    );
+                                            },
+                                          )
+                                        : WaterTileView(
+                                            type: type,
+                                            turns: type == selected
+                                                ? controller.turns
+                                                : 0,
+                                          ),
                                   ),
                                   const SizedBox(height: 8),
                                   FittedBox(
@@ -377,34 +457,35 @@ class _WaterPageState extends State<WaterPage> {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  for (final (key, name) in [
+                    ('garden_cinema', 'Kertmozi'),
+                    ('holdsteg', 'Holdstég'),
+                  ]) ...[
+                    _StationRow(
+                      name: name,
+                      size: controller.stationSize(key),
+                      deployed: state.stations.containsKey(key),
+                      enabled: !controller.saving && !controller.incompatible,
+                      onToggle: () => controller.toggleStationSize(key),
+                      onDeploy: () => controller.deployStation(key),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: state.cinema != null || controller.saving
-                            ? null
-                            : controller.toggleCinemaSize,
-                        icon: const Icon(Icons.grid_view),
-                        label: Text(
-                          'Méret · ${controller.cinemaSize}×${controller.cinemaSize}',
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: controller.saving || controller.incompatible
-                            ? null
-                            : controller.deploy,
-                        icon: const Icon(Icons.movie_outlined),
-                        label: Text(
-                          state.cinema == null
-                              ? 'Kertmozi lerakása'
-                              : 'Kertmozi mutatása',
-                        ),
-                      ),
-                      if (state.rewardEarned)
+                      if (state.earnedRewards.contains('rambo_panda'))
                         OutlinedButton(
-                          onPressed: () => _openReward(),
+                          onPressed: () =>
+                              _openStation('garden_cinema', fromBoard: false),
                           child: const Text('Rambópanda'),
+                        ),
+                      if (state.earnedRewards.contains('holdsteg_nagy_fogas'))
+                        OutlinedButton(
+                          onPressed: () =>
+                              _openStation('holdsteg', fromBoard: false),
+                          child: const Text('A nagy fogás'),
                         ),
                     ],
                   ),
@@ -418,15 +499,94 @@ class _WaterPageState extends State<WaterPage> {
   }
 }
 
-class _CameraRow extends StatelessWidget {
-  const _CameraRow({
-    required this.controller,
-    required this.cinema,
-    required this.cinemaSize,
+class _StationRow extends StatelessWidget {
+  const _StationRow({
+    required this.name,
+    required this.size,
+    required this.deployed,
+    required this.enabled,
+    required this.onToggle,
+    required this.onDeploy,
   });
+  final String name;
+  final int size;
+  final bool deployed, enabled;
+  final VoidCallback onToggle, onDeploy;
+
+  @override
+  Widget build(BuildContext context) {
+    final sizeEnabled = enabled && !deployed;
+    final sizeButton = Semantics(
+      label: '$name méret · $size×$size',
+      button: true,
+      enabled: sizeEnabled,
+      onTap: sizeEnabled ? onToggle : null,
+      excludeSemantics: true,
+      child: OutlinedButton(
+        onPressed: sizeEnabled ? onToggle : null,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+        ),
+        child: FittedBox(child: Text('Méret · $size×$size')),
+      ),
+    );
+    final action = OutlinedButton(
+      onPressed: enabled ? onDeploy : null,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+      ),
+      child: FittedBox(
+        child: Text('$name ${deployed ? 'mutatása' : 'lerakása'}'),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 280 ||
+            MediaQuery.textScalerOf(context).scale(16) > 20) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: Theme.of(context).textTheme.titleMedium),
+              Row(
+                children: [
+                  Expanded(child: sizeButton),
+                  const SizedBox(width: 8),
+                  Expanded(child: action),
+                ],
+              ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            SizedBox(
+              width: 84,
+              child: FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  name,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: sizeButton),
+            const SizedBox(width: 8),
+            Expanded(flex: 2, child: action),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CameraRow extends StatelessWidget {
+  const _CameraRow({required this.controller, required this.stations});
   final WaterController controller;
-  final Cell? cinema;
-  final int cinemaSize;
+  final List<StationState> stations;
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
@@ -445,8 +605,7 @@ class _CameraRow extends StatelessWidget {
       child: CustomPaint(
         painter: _MapPainter(
           origin,
-          cinema,
-          cinemaSize,
+          stations,
           style.color('accent'),
           style.color('surface'),
         ),
@@ -504,16 +663,9 @@ class _CameraRow extends StatelessWidget {
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(
-    this.origin,
-    this.cinema,
-    this.cinemaSize,
-    this.accent,
-    this.background,
-  );
+  _MapPainter(this.origin, this.stations, this.accent, this.background);
   final Cell origin;
-  final Cell? cinema;
-  final int cinemaSize;
+  final List<StationState> stations;
   final Color accent, background;
   @override
   void paint(Canvas canvas, Size size) {
@@ -531,13 +683,13 @@ class _MapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    if (cinema != null) {
+    for (final station in stations) {
       canvas.drawRect(
         Rect.fromLTWH(
-          cinema!.column * unit,
-          cinema!.row * unit,
-          cinemaSize * unit,
-          cinemaSize * unit,
+          station.anchor.column * unit,
+          station.anchor.row * unit,
+          station.size * unit,
+          station.size * unit,
         ),
         Paint()..color = accent,
       );
@@ -554,8 +706,7 @@ class _MapPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MapPainter old) =>
       old.origin != origin ||
-      old.cinema != cinema ||
-      old.cinemaSize != cinemaSize ||
+      old.stations != stations ||
       old.accent != accent ||
       old.background != background;
 }

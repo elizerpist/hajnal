@@ -101,6 +101,15 @@ List<Dependency> dependencies(String source, String from) {
 }
 
 bool allowed(String source, String target) {
+  // Only forest geometry parses the checked-in SVG path data; remove when
+  // the platform provides an equivalent public path parser.
+  final forestPathParser =
+      source == 'lib/features/milestones/presentation/forest_geometry.dart' &&
+      target == 'package:path_parsing/path_parsing.dart';
+  // Only the catalog loader reads its bundled, offline JSON asset.
+  final forestCatalogBundle =
+      source == 'lib/features/milestones/presentation/forest_catalog.dart' &&
+      target == 'package:flutter/services.dart';
   if (target.startsWith('package:record/') ||
       target.startsWith('package:just_audio/') ||
       target.startsWith('package:audio_session/')) {
@@ -185,13 +194,15 @@ bool allowed(String source, String target) {
         !dateSymbolsBootstrap &&
         !emergencyLauncher &&
         !meetingLauncher &&
-        !sponsorLauncher) {
+        !sponsorLauncher &&
+        !forestPathParser) {
       return false;
     }
     if ((presentation || application) &&
         package != 'flutter' &&
         !welcomeRaster &&
         !meetingDateFormat &&
+        !forestPathParser &&
         !(presentation &&
             (package == 'flutter_svg' || package == 'flutter_localizations'))) {
       return false;
@@ -256,7 +267,8 @@ bool allowed(String source, String target) {
           target.startsWith('package:drift/') ||
           target.startsWith('package:sqlite3/') ||
           (target == 'package:flutter/services.dart' &&
-              source != 'lib/app/hajnal_app.dart') ||
+              source != 'lib/app/hajnal_app.dart' &&
+              !forestCatalogBundle) ||
           target.startsWith('lib/core/database/') ||
           target.startsWith('lib/core/platform/') ||
           target.contains('/data/') ||

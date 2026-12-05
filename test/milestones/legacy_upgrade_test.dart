@@ -47,11 +47,11 @@ void main() {
     final db = HajnalDatabase(NativeDatabase.memory());
     final store = WaterBoardRepository(db);
     await db.customStatement(
-      "INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (6,6,'curve',2)",
+      "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed) VALUES (6,6,'curve',2,'curve_meadow',0)",
     );
     final old = (await store.load()).tiles;
     await db.customStatement(
-      "INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (5,6,'tee',1)",
+      "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed) VALUES (5,6,'tee',1,'tee_glade',0)",
     );
     expect(await store.reclaim(old), isFalse);
     final actual = await store.load();

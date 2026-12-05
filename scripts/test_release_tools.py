@@ -11,6 +11,8 @@ import hashlib
 import struct
 import os
 import subprocess
+import fnmatch
+import re
 
 
 class DownloadPageTest(unittest.TestCase):
@@ -87,6 +89,24 @@ class SigningCertificateTest(unittest.TestCase):
 
 
 class VisualReviewTest(unittest.TestCase):
+    def test_v4_review_requires_both_sizes_engines_cameras_and_states(self):
+        expected = {
+            f'picker-water-upgrade-v4-{size}x{size}-{engine}-{camera}-{state}.png'
+            for size in (1, 2)
+            for engine in ('Basic', 'Extended')
+            for camera in ('2D', '3D')
+            for state in ('locked', 'reached')
+        }
+        self.assertTrue(expected.issubset(SCREENSHOTS))
+
+    def test_review_workflow_downloads_every_required_screenshot(self):
+        workflow = (Path(__file__).resolve().parent.parent / '.github/workflows/hajnal-ci.yml').read_text()
+        block = workflow.split('name: Verify the reviewed candidate and its original test run', 1)[1]
+        block = block.split('name: Publish the same tested APK', 1)[0]
+        patterns = re.findall(r"--pattern '([^']+)'", block)
+        missing = [name for name in SCREENSHOTS if not any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns)]
+        self.assertEqual(missing, [], f'publish-reviewed does not download {missing}')
+
     def test_checks_exact_commit_images_and_dimensions(self):
         with TemporaryDirectory() as temporary:
             directory = Path(temporary)
@@ -116,7 +136,7 @@ class EvidenceReleaseTest(unittest.TestCase):
             root = Path(temporary)
             (root / 'evidence').mkdir()
             for name in (*SCREENSHOTS, 'flutter-test.log', 'android-test.log',
-                         'android-night-test.log', 'artwork-test.log', 'signed-upgrade-test.log', 'v3-frame-profile.txt', 'lock-logo-status.txt', 'lock-settings-status.txt', 'lock-visual-test.log', 'lock-native-test.log', 'lock-launcher-test.log',
+                         'android-night-test.log', 'artwork-test.log', 'signed-upgrade-test.log', 'v3-frame-profile.txt', 'v4-forest-test.log', 'v4-camera-test.log', 'v4-fixture-provenance.txt', 'v4-load-fixture-test.log', 'v4-load-fixture.json', 'v4-load-fixture.sha256', 'v4-load-device-profile.txt', 'v4-load-Basic-test.log', 'v4-load-Basic-framestats.txt', 'v4-load-Extended-test.log', 'v4-load-Extended-framestats.txt', 'v4-device-profile.txt', 'v4-frame-profile.txt', 'v4-camera.mp4', 'lock-logo-status.txt', 'lock-settings-status.txt', 'lock-visual-test.log', 'lock-native-test.log', 'lock-launcher-test.log',
                          'picker-before-upgrade-theme.txt', 'picker-after-upgrade-theme.txt',
                          'previous-apk-badging.txt', 'new-apk-badging.txt',
                          'previous-merged-manifest.txt', 'new-merged-manifest.txt',
@@ -183,6 +203,10 @@ class AndroidSmokeScriptTest(unittest.TestCase):
             test_apk = root / 'build/app/outputs/apk/androidTest/debug/test.apk'
             (root / 'scripts').mkdir()
             import shutil
+            fixture = Path(__file__).resolve().parent.parent / 'android/app/src/androidTest/assets/v4_load_fixture.json'
+            fixture_copy = root / 'android/app/src/androidTest/assets/v4_load_fixture.json'
+            fixture_copy.parent.mkdir(parents=True)
+            shutil.copyfile(fixture, fixture_copy)
             shutil.copyfile(Path(__file__).with_name('validate_png.py'), root / 'scripts/validate_png.py')
             test_apk.parent.mkdir(parents=True)
             test_apk.write_bytes(b'test')
@@ -195,7 +219,7 @@ class AndroidSmokeScriptTest(unittest.TestCase):
             adb.write_text('''#!/bin/sh
 case "$1:$2:$3" in
   shell:pm:path) [ -f "$MOCK_ROOT/$4.installed" ] && echo package:present; exit 0;;
-  shell:am:instrument) echo 'OK (1 test)'; exit 0;;
+  shell:am:instrument) echo "$*" >> "$MOCK_ROOT/instrument.log"; echo 'OK (1 test)'; exit 0;;
   shell:dumpsys:gfxinfo) echo 'Total frames rendered: 42'; exit 0;;
   exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
 esac
@@ -212,13 +236,53 @@ exit 0
 ''')
             adb.chmod(0o755)
             flutter = root / 'flutter'
-            flutter.write_text('#!/bin/sh\necho artwork-passed\n')
+            flutter.write_text('#!/bin/sh\necho artwork-passed\necho "V4_D3_PROOF size=1 cinema=(8,5) dock=(9,10) chosen-from-valid-candidates"\necho "V4_D3_PROOF size=2 cinema=(8,5) dock=(9,10) chosen-from-valid-candidates"\n')
             flutter.chmod(0o755)
             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
                        MOCK_ROOT=str(root), RUNNER_TEMP=str(root))
             subprocess.run(['bash', str(script)], cwd=root, env=env,
                            check=True, capture_output=True)
             self.assertTrue((root / 'evidence/signed-upgrade-test.log').is_file())
+            log = (root / 'evidence/signed-upgrade-test.log').read_text()
+            calls = (root / 'instrument.log').read_text()
+            for version in (14, 15):
+                self.assertIn(f'expectedWaterVersion {version}', calls)
+            for commit in ('d50b06a4d368', '4b6f240775ce'):
+                for phase in ('before', 'after', 'relaunch'):
+                    self.assertIn(f'V4 signed upgrade {commit} {phase}', log)
+
+    def test_old_signed_candidates_reject_tampering_and_wrong_signer(self):
+        script = Path(__file__).with_name('v4_upgrade_candidates.sh').resolve()
+        with TemporaryDirectory() as temporary:
+            import shutil
+            root = Path(temporary)
+            (root / 'scripts').mkdir()
+            for name in ('signing_certificate.py', 'hajnal_signer.sha256'):
+                shutil.copyfile(Path(__file__).with_name(name), root / 'scripts' / name)
+            tools = root / 'android/build-tools/1'
+            tools.mkdir(parents=True)
+            cert = (root / 'scripts/hajnal_signer.sha256').read_text().strip()
+            signer = tools / 'apksigner'
+            signer.write_text('#!/bin/sh\nif [ -n "$MOCK_BAD_SIGNER" ]; then printf "Signer #1 certificate SHA-256 digest: %064d\\n" 0; else echo "Signer #1 certificate SHA-256 digest: $MOCK_CERT"; fi\n')
+            signer.chmod(0o755)
+            commands = {
+                'git': '#!/bin/sh\nexit 0\n',
+                'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
+                'sha256sum': '#!/bin/sh\nif [ -n "$MOCK_BAD_HASH" ]; then echo bad; elif echo "$1" | grep -q d50b06a4d368; then echo "4ad9ee79c1f4609d03f3a293e90553ce29b6bc1f4697cd613822b0e68aaa2887  $1"; else echo "d49c37cf20fc195b05a8300847e7b462d25757819531956a7f83bcd5877d82e0  $1"; fi\n',
+            }
+            for name, content in commands.items():
+                command = root / name
+                command.write_text(content)
+                command.chmod(0o755)
+            env = dict(os.environ, PATH=f'{root}:{os.environ["PATH"]}',
+                       ANDROID_HOME=str(root / 'android'), RUNNER_TEMP=str(root),
+                       GITHUB_SHA='a' * 40, MOCK_CERT=cert)
+            self.assertEqual(subprocess.run(['bash', str(script)], cwd=root, env=env,
+                                            capture_output=True).returncode, 0)
+            for name in ('MOCK_BAD_HASH', 'MOCK_BAD_SIGNER'):
+                self.assertNotEqual(subprocess.run(['bash', str(script)], cwd=root,
+                                                   env=dict(env, **{name: '1'}),
+                                                   capture_output=True).returncode, 0)
 
 
 if __name__ == '__main__':

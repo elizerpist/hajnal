@@ -1,5 +1,11 @@
-import 'water_board.dart';
 import 'milestone_definition.dart';
+import 'water_board.dart';
+
+class _Network {
+  _Network(this.roads, this.stations);
+  final Set<Cell> roads;
+  final Set<int> stations;
+}
 
 abstract final class PathRules {
   static const lookout = Cell(4, 6);
@@ -29,10 +35,27 @@ abstract final class PathRules {
     lookout: 2,
     for (final t in tiles) Cell(t.column, t.row): mask(t.type, t.turns),
   };
-  static Set<Cell> _reachable(Map<Cell, int> grid, [CinemaFootprint? cinema]) {
-    final visited = <Cell>{lookout};
+
+  static List<CinemaFootprint> _stations(
+    Iterable<CinemaFootprint> stations,
+    Cell? cinema,
+    int cinemaSize,
+  ) {
+    final result = stations.toList();
+    if (cinema != null &&
+        !result.any((s) => s.anchor == cinema && s.size == cinemaSize)) {
+      result.add(CinemaFootprint(cinema, cinemaSize));
+    }
+    return result;
+  }
+
+  static _Network _reachable(
+    Map<Cell, int> grid, [
+    List<CinemaFootprint> stations = const [],
+  ]) {
+    final roads = <Cell>{lookout};
+    final reached = <int>{};
     final queue = <Cell>[lookout];
-    var cinemaReached = false;
     for (var i = 0; i < queue.length; i++) {
       final current = queue[i];
       for (var side = 0; side < 4; side++) {
@@ -41,42 +64,34 @@ abstract final class PathRules {
         if ((grid[current]! & (1 << side)) != 0 &&
             neighbor != null &&
             (neighbor & (1 << ((side + 2) % 4))) != 0 &&
-            visited.add(next)) {
+            roads.add(next)) {
           queue.add(next);
         }
       }
-      if (!cinemaReached &&
-          current != lookout &&
-          cinema != null &&
-          cinema.gates.any(
-            (gate) =>
-                gate.neighbor == current &&
-                (grid[current]! & (1 << ((gate.side + 2) % 4))) != 0,
-          )) {
-        cinemaReached = true;
-        for (final gate in cinema.gates) {
+      if (current == lookout) continue;
+      for (var index = 0; index < stations.length; index++) {
+        if (reached.contains(index)) continue;
+        final station = stations[index];
+        if (!station.gates.any(
+          (gate) =>
+              gate.neighbor == current &&
+              (grid[current]! & (1 << ((gate.side + 2) % 4))) != 0,
+        )) {
+          continue;
+        }
+        reached.add(index);
+        for (final gate in station.gates) {
           final road = grid[gate.neighbor];
           if (road != null &&
               (road & (1 << ((gate.side + 2) % 4))) != 0 &&
-              visited.add(gate.neighbor)) {
+              roads.add(gate.neighbor)) {
             queue.add(gate.neighbor);
           }
         }
       }
     }
-    return visited;
+    return _Network(roads, reached);
   }
-
-  static bool _arrives(
-    Map<Cell, int> grid,
-    Set<Cell> reachable,
-    CinemaFootprint cinema,
-  ) => cinema.gates.any(
-    (gate) =>
-        gate.neighbor != lookout &&
-        reachable.contains(gate.neighbor) &&
-        ((grid[gate.neighbor] ?? 0) & (1 << ((gate.side + 2) % 4))) != 0,
-  );
 
   static bool _matches(Map<Cell, int> grid, Cell cell, int value) {
     for (var side = 0; side < 4; side++) {
@@ -93,13 +108,9 @@ abstract final class PathRules {
     List<WaterTile> tiles, {
     Cell? cinema,
     int cinemaSize = 1,
+    Iterable<CinemaFootprint> stations = const [],
   }) {
-    final footprint = cinema == null
-        ? null
-        : CinemaFootprint(cinema, cinemaSize);
-    if (footprint != null && footprint.cells.any((c) => !_inside(c))) {
-      return false;
-    }
+    final footprints = _stations(stations, cinema, cinemaSize);
     final seen = <Cell>{lookout};
     for (final t in tiles) {
       final c = Cell(t.column, t.row);
@@ -107,29 +118,24 @@ abstract final class PathRules {
         return false;
       }
     }
-    if (footprint != null && footprint.cells.any(seen.contains)) return false;
+    for (final station in footprints) {
+      for (final c in station.cells) {
+        if (!_inside(c) || !seen.add(c)) return false;
+      }
+    }
     final grid = _grid(tiles);
     if (grid.entries.any((e) => !_matches(grid, e.key, e.value))) return false;
-    return _reachable(grid, footprint).length == grid.length;
+    return _reachable(grid, footprints).roads.length == grid.length;
   }
 
-  static Map<Cell, List<int>> targets(
-    List<WaterTile> tiles,
-    TileType type, {
-    Cell? cinema,
-    int cinemaSize = 1,
-  }) {
-    if (!compatible(tiles, cinema: cinema, cinemaSize: cinemaSize)) return {};
-    final footprint = cinema == null
-        ? null
-        : CinemaFootprint(cinema, cinemaSize);
-    final blocked = footprint?.cells ?? <Cell>{};
-    final grid = _grid(tiles);
-    final reachable = _reachable(grid, footprint);
-    final cinemaReached =
-        footprint != null && _arrives(grid, reachable, footprint);
+  static Set<Cell> _frontier(
+    Map<Cell, int> grid,
+    _Network network,
+    List<CinemaFootprint> stations,
+    Set<Cell> blocked,
+  ) {
     final candidates = <Cell>{};
-    for (final c in reachable) {
+    for (final c in network.roads) {
       for (var side = 0; side < 4; side++) {
         final next = _neighbor(c, side);
         if ((grid[c]! & (1 << side)) != 0 &&
@@ -140,13 +146,56 @@ abstract final class PathRules {
         }
       }
     }
-    if (cinemaReached) {
-      for (final gate in footprint.gates) {
-        if (_inside(gate.neighbor) && !grid.containsKey(gate.neighbor)) {
-          candidates.add(gate.neighbor);
+    for (final index in network.stations) {
+      for (final gate in stations[index].gates) {
+        final next = gate.neighbor;
+        if (_inside(next) &&
+            !grid.containsKey(next) &&
+            !blocked.contains(next)) {
+          candidates.add(next);
         }
       }
     }
+    return candidates;
+  }
+
+  static bool _connected(
+    Map<Cell, int> grid,
+    _Network network,
+    List<CinemaFootprint> stations,
+    Cell cell,
+    int value,
+  ) {
+    for (var side = 0; side < 4; side++) {
+      final other = _neighbor(cell, side);
+      if (network.roads.contains(other) &&
+          (value & (1 << side)) != 0 &&
+          (grid[other]! & (1 << ((side + 2) % 4))) != 0) {
+        return true;
+      }
+    }
+    return network.stations.any(
+      (index) => stations[index].gates.any(
+        (gate) =>
+            gate.neighbor == cell &&
+            (value & (1 << ((gate.side + 2) % 4))) != 0,
+      ),
+    );
+  }
+
+  static Map<Cell, List<int>> targets(
+    List<WaterTile> tiles,
+    TileType type, {
+    Cell? cinema,
+    int cinemaSize = 1,
+    Iterable<CinemaFootprint> stations = const [],
+  }) {
+    final footprints = _stations(stations, cinema, cinemaSize);
+    if (!compatible(tiles, stations: footprints)) return {};
+    final blocked = <Cell>{for (final station in footprints) ...station.cells};
+    final grid = _grid(tiles);
+    final network = _reachable(grid, footprints);
+    final candidates = _frontier(grid, network, footprints, blocked);
     final result = <Cell, List<int>>{};
     for (final c in candidates) {
       final rotations = <int>[];
@@ -154,20 +203,9 @@ abstract final class PathRules {
       for (var turns = 0; turns < 4; turns++) {
         final value = mask(type, turns);
         if (!masks.add(value) || !_matches(grid, c, value)) continue;
-        final connectedRoad = List.generate(4, (side) => side).any((side) {
-          final other = _neighbor(c, side);
-          return reachable.contains(other) &&
-              (value & (1 << side)) != 0 &&
-              (grid[other]! & (1 << ((side + 2) % 4))) != 0;
-        });
-        final connectedCinema =
-            cinemaReached &&
-            footprint.gates.any(
-              (gate) =>
-                  gate.neighbor == c &&
-                  (value & (1 << ((gate.side + 2) % 4))) != 0,
-            );
-        if (connectedRoad || connectedCinema) rotations.add(turns);
+        if (_connected(grid, network, footprints, c, value)) {
+          rotations.add(turns);
+        }
       }
       if (rotations.isNotEmpty) result[c] = rotations;
     }
@@ -177,51 +215,36 @@ abstract final class PathRules {
   static Map<Cell, int> cinemaDistances(
     List<WaterTile> tiles, {
     MilestoneDefinition milestone = gardenCinema,
+    Iterable<CinemaFootprint> stations = const [],
   }) {
-    if (!compatible(tiles)) return {};
+    final footprints = stations.toList();
+    if (!compatible(tiles, stations: footprints)) return {};
     final grid = _grid(tiles);
+    final blocked = <Cell>{for (final station in footprints) ...station.cells};
     final distances = <Cell, int>{};
     final orientations = <int>{
       for (final type in TileType.values)
         for (var turn = 0; turn < 4; turn++) mask(type, turn),
     };
-    void visit(int cost, Cell? last) {
-      final frontier = <Cell>{};
-      final sources = last == null ? _reachable(grid) : <Cell>{last};
-      for (final source in sources) {
-        final sourceMask = grid[source]!;
-        for (var side = 0; side < 4; side++) {
-          final next = _neighbor(source, side);
-          if ((sourceMask & (1 << side)) != 0 &&
-              _inside(next) &&
-              !grid.containsKey(next)) {
-            frontier.add(next);
-          }
-        }
-      }
-      for (final cell in frontier) {
+    void visit(int cost) {
+      final network = _reachable(grid, footprints);
+      for (final cell in _frontier(grid, network, footprints, blocked)) {
         final previous = distances[cell];
         if (previous == null || cost < previous) distances[cell] = cost;
         if (cost == milestone.distance) continue;
         for (final value in orientations) {
-          var valid = true;
-          for (var side = 0; side < 4; side++) {
-            final other = grid[_neighbor(cell, side)];
-            if (other != null &&
-                ((value >> side) & 1) != ((other >> ((side + 2) % 4)) & 1)) {
-              valid = false;
-              break;
-            }
+          if (!_matches(grid, cell, value) ||
+              !_connected(grid, network, footprints, cell, value)) {
+            continue;
           }
-          if (!valid) continue;
           grid[cell] = value;
-          visit(cost + 1, cell);
+          visit(cost + 1);
           grid.remove(cell);
         }
       }
     }
 
-    visit(0, null);
+    visit(0);
     return distances;
   }
 
@@ -230,11 +253,17 @@ abstract final class PathRules {
     Cell? preview,
     int size = 1,
     MilestoneDefinition milestone = gardenCinema,
+    Iterable<CinemaFootprint> stations = const [],
   }) {
-    if (!compatible(tiles)) return [];
+    final existing = stations.toList();
+    if ((size != 1 && size != 2) || !compatible(tiles, stations: existing)) {
+      return [];
+    }
     final grid = _grid(tiles);
-    final occupied = grid.keys.toSet();
-    final initial = _reachable(grid);
+    final occupied = <Cell>{
+      ...grid.keys,
+      for (final station in existing) ...station.cells,
+    };
     final orientations = <int>{
       for (final type in TileType.values)
         for (var turn = 0; turn < 4; turn++) mask(type, turn),
@@ -243,67 +272,91 @@ abstract final class PathRules {
     for (var y = 0; y <= WaterBoard.size - size; y++) {
       for (var x = 0; x <= WaterBoard.size - size; x++) {
         final anchor = Cell(x, y);
-        final cinema = CinemaFootprint(anchor, size);
-        final footprint = cinema.cells;
-        if (footprint.contains(preview) ||
-            footprint.any(occupied.contains) ||
-            footprint.any(
-              (c) => List.generate(
-                4,
-                (side) => _neighbor(c, side),
-              ).any(occupied.contains),
-            )) {
+        final candidate = CinemaFootprint(anchor, size);
+        if (candidate.cells.contains(preview) ||
+            candidate.cells.any(occupied.contains)) {
           continue;
         }
-        final gates = cinema.gates
+        final gates = candidate.gates
             .where((gate) => _inside(gate.neighbor))
             .toList();
         if (gates.isEmpty) continue;
-
-        int? search(int cost, Cell? last) {
-          final frontier = <Cell>{};
-          for (final source in last == null ? initial : <Cell>{last}) {
-            for (var side = 0; side < 4; side++) {
-              final next = _neighbor(source, side);
-              if ((grid[source]! & (1 << side)) != 0 &&
-                  _inside(next) &&
-                  !grid.containsKey(next) &&
-                  !footprint.contains(next)) {
-                frontier.add(next);
-              }
+        final all = [...existing, candidate];
+        final blocked = <Cell>{for (final station in all) ...station.cells};
+        // Optimistic distances permit teleportation through every existing station.
+        // They only prune paths that cannot possibly reach a gate in time.
+        final gatePoints = <Cell>{
+          for (final gate in gates) gate.neighbor,
+          for (final station in existing)
+            for (final gate in station.gates)
+              if (_inside(gate.neighbor)) gate.neighbor,
+        };
+        final lower = <Cell, int>{
+          for (final point in gatePoints)
+            point: gates
+                .map(
+                  (g) =>
+                      (g.neighbor.column - point.column).abs() +
+                      (g.neighbor.row - point.row).abs(),
+                )
+                .reduce((a, b) => a < b ? a : b),
+        };
+        for (var pass = 0; pass <= existing.length; pass++) {
+          for (final station in existing) {
+            final points = station.gates
+                .map((g) => g.neighbor)
+                .where(lower.containsKey)
+                .toList();
+            if (points.isEmpty) continue;
+            final best = points
+                .map((p) => lower[p]!)
+                .reduce((a, b) => a < b ? a : b);
+            for (final p in points) {
+              if (best < lower[p]!) lower[p] = best;
             }
           }
+          for (final p in gatePoints) {
+            for (final q in gatePoints) {
+              final d =
+                  (p.column - q.column).abs() +
+                  (p.row - q.row).abs() +
+                  lower[q]!;
+              if (d < lower[p]!) lower[p] = d;
+            }
+          }
+        }
+        int optimistic(Cell c) => gatePoints
+            .map(
+              (p) =>
+                  (p.column - c.column).abs() +
+                  (p.row - c.row).abs() +
+                  lower[p]!,
+            )
+            .reduce((a, b) => a < b ? a : b);
+        int? search(int cost) {
+          final network = _reachable(grid, all);
+          if (network.stations.contains(all.length - 1)) return cost;
+          if (cost == milestone.distance) return null;
+          final frontier = _frontier(grid, network, all, blocked);
           int? best;
           for (final cell in frontier) {
-            if (!gates.any(
-              (gate) =>
-                  (gate.neighbor.column - cell.column).abs() +
-                      (gate.neighbor.row - cell.row).abs() <=
-                  milestone.distance - cost - 1,
-            )) {
-              continue;
-            }
+            if (optimistic(cell) > milestone.distance - cost - 1) continue;
             for (final value in orientations) {
-              if (!_matches(grid, cell, value)) continue;
-              final newCost = cost + 1;
-              if (gates.any(
-                (gate) =>
-                    gate.neighbor == cell &&
-                    (value & (1 << ((gate.side + 2) % 4))) != 0,
-              )) {
-                return newCost;
+              if (!_matches(grid, cell, value) ||
+                  !_connected(grid, network, all, cell, value)) {
+                continue;
               }
-              if (newCost >= milestone.distance) continue;
               grid[cell] = value;
-              final found = search(newCost, cell);
+              final found = search(cost + 1);
               grid.remove(cell);
               if (found != null && (best == null || found < best)) best = found;
+              if (best == cost + 1) return best;
             }
           }
           return best;
         }
 
-        if (search(0, null) == milestone.distance) result.add(anchor);
+        if (search(0) == milestone.distance) result.add(anchor);
       }
     }
     return result;
@@ -313,10 +366,13 @@ abstract final class PathRules {
     List<WaterTile> tiles,
     Cell cinema, {
     int cinemaSize = 1,
+    Iterable<CinemaFootprint> stations = const [],
   }) {
-    final footprint = CinemaFootprint(cinema, cinemaSize);
-    final grid = _grid(tiles);
-    return _arrives(grid, _reachable(grid, footprint), footprint);
+    final footprints = _stations(stations, cinema, cinemaSize);
+    final index = footprints.indexWhere(
+      (s) => s.anchor == cinema && s.size == cinemaSize,
+    );
+    return _reachable(_grid(tiles), footprints).stations.contains(index);
   }
 
   static bool closes(
@@ -324,11 +380,17 @@ abstract final class PathRules {
     WaterTile preview, {
     Cell? cinema,
     int cinemaSize = 1,
+    Iterable<CinemaFootprint> stations = const [],
   }) {
     final after = [...tiles, preview];
     return TileType.values.every(
-      (type) =>
-          targets(after, type, cinema: cinema, cinemaSize: cinemaSize).isEmpty,
+      (type) => targets(
+        after,
+        type,
+        cinema: cinema,
+        cinemaSize: cinemaSize,
+        stations: stations,
+      ).isEmpty,
     );
   }
 }

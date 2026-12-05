@@ -3,31 +3,78 @@ enum TileType { straight, curve, tee }
 enum PlaceResult { placed, occupied, empty, invalid }
 
 class WaterTile {
-  const WaterTile(this.column, this.row, this.type, this.turns);
+  const WaterTile(
+    this.column,
+    this.row,
+    this.type,
+    this.turns, {
+    this.variantId = '',
+    this.visualSeed = 0,
+    this.artVersion = 1,
+  });
   final int column, row, turns;
   final TileType type;
+  final String variantId;
+  final int visualSeed, artVersion;
+}
+
+class StationState {
+  const StationState(this.key, this.anchor, this.size, this.reached);
+  final String key;
+  final Cell anchor;
+  final int size;
+  final bool reached;
 }
 
 class WaterState {
   WaterState(
     Map<TileType, int> counts,
     List<WaterTile> tiles, {
-    this.cinema,
-    this.cinemaSize = 1,
+    Cell? cinema,
+    int cinemaSize = 1,
     this.perspective = false,
-    this.reached = false,
-    this.rewardEarned = false,
-    this.rewardShown = false,
+    bool reached = false,
+    bool rewardEarned = false,
+    bool rewardShown = false,
+    Map<String, StationState>? stations,
+    Set<String>? earnedRewards,
+    Set<String>? shownRewards,
+    this.extended = false,
+    this.boardSeed = 0,
+    this.placementSerial = 0,
     this.revision = 0,
   }) : counts = Map.unmodifiable(counts),
-       tiles = List.unmodifiable(tiles);
+       tiles = List.unmodifiable(tiles),
+       stations = Map.unmodifiable(
+         stations ??
+             {
+               if (cinema != null)
+                 'garden_cinema': StationState(
+                   'garden_cinema',
+                   cinema,
+                   cinemaSize,
+                   reached,
+                 ),
+             },
+       ),
+       earnedRewards = Set.unmodifiable(
+         earnedRewards ?? {if (rewardEarned) 'rambo_panda'},
+       ),
+       shownRewards = Set.unmodifiable(
+         shownRewards ?? {if (rewardShown) 'rambo_panda'},
+       );
   final Map<TileType, int> counts;
   final List<WaterTile> tiles;
-  final Cell? cinema;
-  final int cinemaSize;
+  final Map<String, StationState> stations;
+  final Set<String> earnedRewards, shownRewards;
+  Cell? get cinema => stations['garden_cinema']?.anchor;
+  int get cinemaSize => stations['garden_cinema']?.size ?? 1;
+  bool get reached => stations['garden_cinema']?.reached ?? false;
+  bool get rewardEarned => earnedRewards.contains('rambo_panda');
+  bool get rewardShown => shownRewards.contains('rambo_panda');
   final bool perspective;
-  final bool reached, rewardEarned, rewardShown;
-  final int revision;
+  final bool extended;
+  final int revision, boardSeed, placementSerial;
 }
 
 class Cell {

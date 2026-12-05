@@ -5,6 +5,7 @@ import 'voice_memos_test.dart' as voice_memos;
 import 'editor_ime_test.dart' as editor_ime;
 import 'lock_visual_test.dart' as lock_visual;
 import 'practice_visual_test.dart' as practice_visual;
+import 'v4_milestones_test.dart' as v4_milestones;
 
 void main() {
   editor_ime.main();
@@ -14,4 +15,5 @@ void main() {
   practice_visual.main();
   lock_visual.main();
   application_reset.main();
+  v4_milestones.main();
 }

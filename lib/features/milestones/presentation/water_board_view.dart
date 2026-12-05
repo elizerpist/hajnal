@@ -8,6 +8,9 @@ import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
 import 'board_projection.dart';
+import 'board_frame.dart';
+import 'forest_terrain.dart';
+import 'station_card.dart';
 import 'water_tile_view.dart';
 
 const _assets = 'assets/artwork/milestones/sea';
@@ -36,42 +39,89 @@ const _gray = ColorFilter.matrix(<double>[
 ]);
 
 /// The same geometry drives ground rendering, markers and hit testing.
-class WaterBoardView extends StatelessWidget {
+class WaterBoardView extends StatefulWidget {
   const WaterBoardView({
     super.key,
     required this.controller,
     required this.onOpenCinema,
+    this.onOpenStation,
   });
   final WaterController controller;
   final VoidCallback onOpenCinema;
+  final ValueChanged<String>? onOpenStation;
+
+  @override
+  State<WaterBoardView> createState() => _WaterBoardViewState();
+}
+
+class _WaterBoardViewState extends State<WaterBoardView> {
+  final ForestGeometryCache _forestCache = ForestGeometryCache();
+  ForestCatalog? _catalog;
+  bool _catalogLoading = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_catalogLoading) {
+      _catalogLoading = true;
+      _loadForest();
+    }
+  }
+
+  Future<void> _loadForest() async {
+    final catalog = await ForestCatalog.load();
+    if (!mounted) return;
+    await prepareForestAssets(context, catalog);
+    if (!mounted) return;
+    setState(() => _catalog = catalog);
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final controller = widget.controller;
+      final onOpenCinema = widget.onOpenCinema;
       final side = constraints.maxWidth;
       final unit = side / 7;
-      final state = controller.state!;
-      final projection = state.perspective
-          ? BoardProjection.perspective()
-          : BoardProjection.flat();
+      final frame = BoardFrame.capture(controller, side);
+      final state = frame.state;
+      if (state.extended && _catalog == null) {
+        return SizedBox.square(
+          key: const Key('water-board-loading'),
+          dimension: side,
+          child: Center(
+            child: Semantics(
+              liveRegion: true,
+              label: 'Pálya betöltése',
+              child: const Icon(Icons.hourglass_empty),
+            ),
+          ),
+        );
+      }
+      final projection = frame.projection;
       final style = HajnalStyle.of(context);
-      final targets = controller.targets;
-      final active =
-          state.cinema != null && state.reached && state.rewardEarned;
+      final targets = frame.targets;
+      final active = controller.canOpenCinema;
       final cinema = state.cinema;
       final size = state.cinemaSize;
-      final origin = controller.origin;
+      final origin = frame.origin;
       final radius = WaterVisual.border(side);
       Offset anchor(Cell c) =>
           Offset((c.column - origin.column) / 7, (c.row - origin.row) / 7);
       Offset point(double x, double y) =>
           projection.project(Offset(x / 7, y / 7)) * side;
       Path polygon(List<Offset> points) => Path()..addPolygon(points, true);
-      List<Offset> cellQuad(Cell c) => projection
-          .cellPolygon(c.column - origin.column, c.row - origin.row)
-          .map((p) => p * side)
-          .toList();
-      Widget at(Cell c, Widget child, {int extent = 1}) => Positioned(
+      final targetByCell = {
+        for (final target in frame.visibleTargets) target.cell: target,
+      };
+      List<Offset> cellQuad(Cell c) =>
+          targetByCell[c]?.polygon ??
+          projection
+              .cellPolygon(c.column - origin.column, c.row - origin.row)
+              .map((p) => p * side)
+              .toList();
+      Widget at(Cell c, Widget child, {int extent = 1, Key? key}) => Positioned(
+        key: key,
         left: (c.column - origin.column) * unit,
         top: (c.row - origin.row) * unit,
         width: unit * extent,
@@ -151,7 +201,132 @@ class WaterBoardView extends StatelessWidget {
       final groundMatrix = Matrix4.diagonal3Values(side, side, 1)
         ..multiply(projection.matrix)
         ..scaleByDouble(1 / side, 1 / side, 1, 1);
-      final activeTargets = targets.keys.where(controller.visible).toList();
+      final activeTargets = frame.visibleTargets;
+      final catalog = _catalog;
+      final dock = state.stations['holdsteg'];
+      final occupied = <Cell>{
+        controller.lookout,
+        for (final tile in state.tiles) Cell(tile.column, tile.row),
+        for (final station in state.stations.values)
+          for (var y = 0; y < station.size; y++)
+            for (var x = 0; x < station.size; x++)
+              Cell(station.anchor.column + x, station.anchor.row + y),
+      };
+      final forestPieces = <ForestPiece>[
+        if (state.extended && catalog != null)
+          for (final tile in state.tiles)
+            if (catalog.artworks.containsKey(tile.variantId))
+              ForestPiece(
+                Cell(tile.column, tile.row),
+                tile.variantId,
+                turns: tile.turns,
+                seed: tile.visualSeed,
+                artVersion: tile.artVersion,
+              ),
+        if (dock != null && catalog != null)
+          ForestPiece(dock.anchor, 'holdsteg_${dock.size}x${dock.size}'),
+        if (state.extended &&
+            catalog != null &&
+            frame.selection != null &&
+            controller.previewChoice != null)
+          ForestPiece(
+            frame.selection!,
+            controller.previewChoice!.variantId,
+            turns: frame.turns,
+            seed: controller.previewChoice!.seed,
+          ),
+      ];
+      final forest = catalog == null
+          ? null
+          : _forestCache.resolve(catalog, forestPieces, occupied: occupied);
+      Offset pinFor(Cell c, Offset pin) => point(
+        c.column - origin.column + pin.dx / 128,
+        c.row - origin.row + pin.dy / 128,
+      );
+      Rect labelBounds(Cell c, int extent) {
+        final p = point(
+          c.column - origin.column + extent / 2,
+          c.row - origin.row + extent.toDouble(),
+        );
+        return Rect.fromLTWH(p.dx - unit * .46, p.dy, unit * .92, 22);
+      }
+
+      String cardAsset(String key) =>
+          ((catalog!.stationCards[key] as Map)['card'] as String);
+      final cardSpecs = <StationCardSpec>[
+        if (catalog != null && intersects(controller.lookout, 1))
+          StationCardSpec(
+            'lookout',
+            pinFor(controller.lookout, const Offset(96, 36)),
+            cardAsset('lookout'),
+            true,
+            'Kilátó képének megnyitása',
+          ),
+        if (catalog != null && cinema != null && intersects(cinema, size))
+          StationCardSpec(
+            'garden_cinema',
+            pinFor(
+              cinema,
+              size == 1 ? const Offset(110, 14) : const Offset(210, 30),
+            ),
+            cardAsset('garden_cinema'),
+            active,
+            active
+                ? 'Kertmozi jutalomkártya, megnyitás'
+                : 'Kertmozi jutalomkártya, zárolva',
+          ),
+        if (catalog != null &&
+            dock != null &&
+            intersects(dock.anchor, dock.size))
+          StationCardSpec(
+            'holdsteg',
+            pinFor(
+              dock.anchor,
+              catalog.artworks['holdsteg_${dock.size}x${dock.size}']!.cardPin!,
+            ),
+            cardAsset('holdsteg'),
+            controller.canOpenStation('holdsteg'),
+            controller.canOpenStation('holdsteg')
+                ? 'Holdstég jutalomkártya, A nagy fogás megnyitása'
+                : 'Holdstég jutalomkártya, zárolva',
+          ),
+      ];
+      final cards = placeStationCards(
+        side: side,
+        radius: radius,
+        roads: [
+          for (final tile in state.tiles)
+            if (controller.visible(Cell(tile.column, tile.row)))
+              polygon(
+                cellQuad(Cell(tile.column, tile.row)),
+              ).getBounds().inflate(2),
+        ],
+        obstacles: [
+          for (final target in activeTargets)
+            polygon(target.polygon).getBounds().inflate(2),
+          if (controller.visible(controller.lookout))
+            polygon(cellQuad(controller.lookout)).getBounds().inflate(2),
+          for (final cell in frame.stationClearance)
+            if (controller.visible(cell))
+              polygon(cellQuad(cell)).getBounds().inflate(2),
+          if (cinema != null && intersects(cinema, size)) screenSemanticsBounds,
+          if (intersects(controller.lookout, 1))
+            labelBounds(controller.lookout, 1),
+          if (cinema != null && intersects(cinema, size))
+            labelBounds(cinema, size),
+          if (dock != null && intersects(dock.anchor, dock.size))
+            labelBounds(dock.anchor, dock.size),
+        ],
+        specs: cardSpecs,
+      );
+      void openStation(String key) {
+        final callback = widget.onOpenStation;
+        if (callback != null) {
+          callback(key);
+        } else if (key == 'garden_cinema') {
+          onOpenCinema();
+        }
+      }
 
       String gateDirection(Cell c) {
         if (cinema == null) return '';
@@ -349,6 +524,30 @@ class WaterBoardView extends StatelessWidget {
           layers,
         ));
       }
+      if (dock != null && artworkIntersects(dock.anchor, dock.size)) {
+        objects.add((
+          point(
+            dock.anchor.column - origin.column + dock.size / 2,
+            dock.anchor.row - origin.row + dock.size.toDouble(),
+          ).dy,
+          'dock',
+          [label(dock.anchor, 'Holdstég', extent: dock.size)],
+        ));
+      }
+      if (forest != null) {
+        for (final prop in forestProjectedProps(
+          forest,
+          origin,
+          projection,
+          side,
+        )) {
+          objects.add((
+            prop.depth,
+            'forest-${prop.mark.worldPin}',
+            [prop.widget()],
+          ));
+        }
+      }
       objects.sort((a, b) {
         final depth = a.$1.compareTo(b.$1);
         return depth == 0 ? a.$2.compareTo(b.$2) : depth;
@@ -359,19 +558,19 @@ class WaterBoardView extends StatelessWidget {
           return;
         }
         // A visible target always owns its own ground polygon, even when a prop overlaps it.
-        for (final c in activeTargets) {
-          if (polygon(cellQuad(c)).contains(p)) {
-            controller.select(c);
+        for (final target in activeTargets) {
+          if (polygon(target.polygon).contains(p)) {
+            controller.select(target.cell);
             return;
           }
         }
-        if (cinema != null &&
-            active &&
-            (photoPath.contains(p) ||
-                (size == 1 &&
-                    (photoBounds.width < 48 || photoBounds.height < 48) &&
-                    enlargedPhoto.contains(p) &&
-                    islandPath.contains(p)))) {
+        for (final card in cards) {
+          if (card.hit.contains(p)) {
+            if (card.spec.active) openStation(card.spec.key);
+            return;
+          }
+        }
+        if (cinema != null && active && screenSemanticsBounds.contains(p)) {
           onOpenCinema();
           return;
         }
@@ -402,6 +601,17 @@ class WaterBoardView extends StatelessWidget {
                 const Positioned.fill(
                   child: DecoratedBox(decoration: WaterVisual.background),
                 ),
+                if (forest != null && (state.extended || dock != null))
+                  Positioned.fill(
+                    child: ForestGround(
+                      key: const Key('forest-ground'),
+                      geometry: forest,
+                      origin: origin,
+                      projection: projection,
+                      perspective: state.perspective,
+                      showBackground: state.extended,
+                    ),
+                  ),
                 if (state.perspective)
                   Positioned.fill(
                     child: IgnorePointer(
@@ -417,9 +627,28 @@ class WaterBoardView extends StatelessWidget {
                               for (var y = 0; y < size; y++)
                                 for (var x = 0; x < size; x++)
                                   Cell(cinema.column + x, cinema.row + y),
+                            if (dock != null)
+                              for (var y = 0; y < dock.size; y++)
+                                for (var x = 0; x < dock.size; x++)
+                                  Cell(
+                                    dock.anchor.column + x,
+                                    dock.anchor.row + y,
+                                  ),
                           },
                           cinema,
                           size,
+                          {
+                            if (state.extended && forest != null)
+                              for (final tile in state.tiles)
+                                Cell(tile.column, tile.row),
+                            if (dock != null && forest != null)
+                              for (var y = 0; y < dock.size; y++)
+                                for (var x = 0; x < dock.size; x++)
+                                  Cell(
+                                    dock.anchor.column + x,
+                                    dock.anchor.row + y,
+                                  ),
+                          },
                         ),
                       ),
                     ),
@@ -432,9 +661,10 @@ class WaterBoardView extends StatelessWidget {
                       child: Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          const Positioned.fill(
-                            child: CustomPaint(painter: WaterWaves()),
-                          ),
+                          if (!state.extended || forest == null)
+                            const Positioned.fill(
+                              child: CustomPaint(painter: WaterWaves()),
+                            ),
                           if (state.perspective &&
                               intersects(controller.lookout, 1))
                             at(
@@ -445,13 +675,18 @@ class WaterBoardView extends StatelessWidget {
                               ),
                             ),
                           for (final tile in state.tiles)
-                            if (intersects(Cell(tile.column, tile.row), 1))
+                            if ((!state.extended || forest == null) &&
+                                intersects(Cell(tile.column, tile.row), 1))
                               at(
                                 Cell(tile.column, tile.row),
                                 WaterTileView(
                                   type: tile.type,
                                   turns: tile.turns,
                                 ),
+                                key: ValueKey((
+                                  'tile',
+                                  Cell(tile.column, tile.row),
+                                )),
                               ),
                           if (cinema != null &&
                               intersects(cinema, size) &&
@@ -464,46 +699,64 @@ class WaterBoardView extends StatelessWidget {
                               ),
                               extent: size,
                             ),
-                          for (final c in activeTargets)
-                            at(
-                              c,
-                              Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  if (c == controller.target) ...[
-                                    DecoratedBox(
-                                      decoration: WaterVisual.previewFill(
-                                        style,
+                          for (final target in activeTargets)
+                            if (target.cell == frame.selection)
+                              at(
+                                target.cell,
+                                Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    if (state.extended && forest != null)
+                                      DecoratedBox(
+                                        decoration:
+                                            WaterVisual.forestPreviewFill(
+                                              style,
+                                            ),
+                                      )
+                                    else ...[
+                                      DecoratedBox(
+                                        decoration: WaterVisual.previewFill(
+                                          style,
+                                        ),
                                       ),
-                                    ),
-                                    WaterTileView(
-                                      type: controller.selected,
-                                      turns: controller.turns,
-                                      preview: true,
-                                    ),
+                                      WaterTileView(
+                                        type: frame.selected,
+                                        turns: frame.turns,
+                                        preview: true,
+                                      ),
+                                    ],
                                   ],
-                                  CustomPaint(
-                                    painter: WaterPreviewBorder(
-                                      style.color('accent'),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
                         ],
                       ),
                     ),
                   ),
                 ),
                 for (final object in objects) ...object.$3,
-                for (final c in activeTargets) ...[
+                for (final card in cards)
+                  StationCardArt(
+                    key: ValueKey(('station-card', card.spec.key)),
+                    card: card,
+                    style: style,
+                  ),
+                for (final target in activeTargets)
+                  Positioned.fill(
+                    key: ValueKey(('target', target.cell)),
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: TargetOutlinePainter(
+                          target.outline,
+                          style.color('accent'),
+                        ),
+                      ),
+                    ),
+                  ),
+                for (final target in activeTargets) ...[
                   Builder(
                     builder: (context) {
-                      final center = point(
-                        c.column - origin.column + .5,
-                        c.row - origin.row + .5,
-                      );
-                      final selected = c == controller.target;
+                      final center = target.center;
+                      final selected = target.cell == frame.selection;
                       return Positioned(
                         left: center.dx - unit * .19,
                         top: center.dy - unit * .19,
@@ -543,16 +796,24 @@ class WaterBoardView extends StatelessWidget {
                             c.column < cinema.column + size &&
                             c.row >= cinema.row &&
                             c.row < cinema.row + size;
+                        final onDock =
+                            dock != null &&
+                            c.column >= dock.anchor.column &&
+                            c.column < dock.anchor.column + dock.size &&
+                            c.row >= dock.anchor.row &&
+                            c.row < dock.anchor.row + dock.size;
                         final description = c == controller.lookout
                             ? 'kilátó'
                             : occupied
                             ? 'foglalt'
                             : onCinema
                             ? 'kertmozi'
-                            : c == controller.target
+                            : onDock
+                            ? 'holdstég'
+                            : c == frame.selection
                             ? 'előnézet'
                             : targets.containsKey(c)
-                            ? ((state.counts[controller.selected] ?? 0) > 0
+                            ? ((state.counts[frame.selected] ?? 0) > 0
                                   ? 'választható útvég'
                                   : 'útvég, nincs lapka')
                             : 'üres';
@@ -569,6 +830,19 @@ class WaterBoardView extends StatelessWidget {
                         );
                       },
                     ),
+                for (final card in cards)
+                  Positioned.fromRect(
+                    key: ValueKey(('station-card-semantics', card.spec.key)),
+                    rect: card.hit,
+                    child: Semantics(
+                      label: card.spec.label,
+                      button: card.spec.active,
+                      onTap: card.spec.active
+                          ? () => openStation(card.spec.key)
+                          : null,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
                 if (cinema != null &&
                     artworkIntersects(cinema, size) &&
                     photoBounds.overlaps(Offset.zero & Size.square(side)))
@@ -601,18 +875,21 @@ class _ShorePainter extends CustomPainter {
     this.cells,
     this.cinema,
     this.cinemaSize,
+    this.skipCells,
   );
   final BoardProjection projection;
   final Cell origin;
   final Set<Cell> cells;
   final Cell? cinema;
   final int cinemaSize;
+  final Set<Cell> skipCells;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = WaterVisual.shoreSide;
     final drop = Offset(0, size.width / 7 * .085);
     if (cinema != null) _paintCinema(canvas, size, paint, drop);
     for (final cell in cells) {
+      if (skipCells.contains(cell)) continue;
       if (cinema != null &&
           cell.column >= cinema!.column &&
           cell.column < cinema!.column + cinemaSize &&
@@ -622,21 +899,50 @@ class _ShorePainter extends CustomPainter {
       }
       final x = cell.column - origin.column, y = cell.row - origin.row;
       if (x < -1 || x > 7 || y < -1 || y > 7) continue;
-      final corners = projection
-          .cellPolygon(x, y)
-          .map((p) => p * size.width)
-          .toList();
-      for (final edge in [
-        (1, 2, Cell(cell.column + 1, cell.row)),
-        (2, 3, Cell(cell.column, cell.row + 1)),
-        (3, 0, Cell(cell.column - 1, cell.row)),
-      ]) {
-        if (cells.contains(edge.$3)) continue;
-        final a = corners[edge.$1], b = corners[edge.$2];
-        canvas.drawPath(
-          Path()..addPolygon([a, b, b + drop, a + drop], true),
-          paint,
-        );
+      // Matches the actual shore path in sand_base.svg and lookout_ground.svg.
+      final outline = Path()
+        ..moveTo(23, 0)
+        ..lineTo(105, 0)
+        ..quadraticBezierTo(124, 0, 128, 20)
+        ..lineTo(128, 103)
+        ..quadraticBezierTo(128, 121, 106, 124)
+        ..lineTo(23, 124)
+        ..quadraticBezierTo(4, 124, 0, 105)
+        ..lineTo(0, 23)
+        ..quadraticBezierTo(0, 3, 23, 0)
+        ..close();
+      Offset project(Offset p) =>
+          projection.project(
+            Offset((x + p.dx / 128) / 7, (y + p.dy / 128) / 7),
+          ) *
+          size.width;
+      bool covered(Offset p) =>
+          (p.dx < 25 && cells.contains(Cell(cell.column - 1, cell.row))) ||
+          (p.dx > 103 && cells.contains(Cell(cell.column + 1, cell.row))) ||
+          (p.dy < 25 && cells.contains(Cell(cell.column, cell.row - 1))) ||
+          (p.dy > 99 && cells.contains(Cell(cell.column, cell.row + 1)));
+      for (final metric in outline.computeMetrics()) {
+        var previous = metric.getTangentForOffset(0)!.position;
+        for (var distance = 4.0; distance <= metric.length + 4; distance += 4) {
+          final next = metric
+              .getTangentForOffset(math.min(distance, metric.length))!
+              .position;
+          final tangent = next - previous;
+          if (tangent.distance > 0) {
+            final middle = (previous + next) / 2;
+            var normal = Offset(-tangent.dy, tangent.dx) / tangent.distance;
+            if (outline.contains(middle + normal)) normal = -normal;
+            final a = project(previous), b = project(next);
+            final outward = project(middle + normal * 3) - project(middle);
+            if (!covered(middle) && outward.dy > 0) {
+              canvas.drawPath(
+                Path()..addPolygon([a, b, b + drop, a + drop], true),
+                paint,
+              );
+            }
+          }
+          previous = next;
+        }
       }
     }
   }

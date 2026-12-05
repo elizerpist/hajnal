@@ -9,6 +9,17 @@ abstract final class WaterVisual {
   static const shoreSide = Color(0xffc6ad7c);
   static const rewardBackdrop = Colors.black54;
   static const rewardIcon = Colors.white;
+  static const targetCorner = Radius.circular(_previewRadius);
+  static const forestDryCorner = Radius.circular(9);
+  static final stationCardBorder = BorderRadius.circular(7);
+  static final stationCardImageBorder = BorderRadius.circular(4);
+  static final rewardTitleDecoration = BoxDecoration(
+    color: rewardBackdrop,
+    borderRadius: BorderRadius.circular(12),
+  );
+  static const rewardTitleText = TextStyle(color: rewardIcon);
+  static Color forestPaletteColor(String value) =>
+      Color(int.parse('ff${value.substring(1)}', radix: 16));
   static ButtonStyle cameraButton(HajnalStyle style) => IconButton.styleFrom(
     foregroundColor: style.color('accent'),
     side: BorderSide(color: style.color('border')),
@@ -40,6 +51,10 @@ abstract final class WaterVisual {
     color: style.color('selected').withValues(alpha: .95),
     borderRadius: BorderRadius.circular(_previewRadius),
   );
+  static BoxDecoration forestPreviewFill(HajnalStyle style) => BoxDecoration(
+    color: style.color('selected').withValues(alpha: .28),
+    borderRadius: BorderRadius.circular(_previewRadius),
+  );
   static double sandOpacity(bool preview) => preview ? .12 : 1;
   static double roadOpacity(bool preview) => preview ? .85 : 1;
   static ButtonStyle tileButton(HajnalStyle style, bool selected) =>
@@ -52,37 +67,6 @@ abstract final class WaterVisual {
           width: selected ? 2 : 1,
         ),
       );
-}
-
-class WaterPreviewBorder extends CustomPainter {
-  WaterPreviewBorder(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(_previewRadius),
-        ),
-      );
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    for (final metric in path.computeMetrics()) {
-      for (double d = 0; d < metric.length; d += 8) {
-        canvas.drawPath(
-          metric.extractPath(d, (d + 5).clamp(0, metric.length)),
-          paint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(WaterPreviewBorder oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class WaterWaves extends CustomPainter {

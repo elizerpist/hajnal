@@ -7,6 +7,41 @@ import 'package:hajnal/features/milestones/data/water_board_repository.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
+
+Future<void> _prepareForest(WidgetTester tester) async {
+  BuildContext? context;
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (value) {
+          context = value;
+          return const SizedBox();
+        },
+      ),
+    ),
+  );
+  await tester.runAsync(() async {
+    final catalog = await ForestCatalog.load();
+    await prepareForestAssets(context!, catalog);
+  });
+}
+
+Future<void> _waitForBoard(WidgetTester tester) async {
+  for (
+    var attempt = 0;
+    attempt < 1500 &&
+        find.byKey(const Key('water-board-loading')).evaluate().isNotEmpty;
+    attempt++
+  ) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  expect(find.byKey(const Key('water-board-loading')), findsNothing);
+  expect(find.byKey(const Key('water-board')), findsOneWidget);
+}
 
 void main() {
   testWidgets('earned reward opens, survives reset and opens again', (
@@ -16,6 +51,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    await _prepareForest(tester);
     final db = HajnalDatabase(NativeDatabase.memory());
     final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
     final store = WaterBoardRepository(db, choose: (_) => index);
@@ -30,6 +66,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
+    await _waitForBoard(tester);
     controller.move(1, 0);
     await tester.pump();
     controller.select(const Cell(7, 6));
@@ -70,6 +107,7 @@ void main() {
   testWidgets('a pending reward waits for an explicit screen tap', (
     tester,
   ) async {
+    await _prepareForest(tester);
     final db = HajnalDatabase(NativeDatabase.memory());
     final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
     final store = WaterBoardRepository(db, choose: (_) => index);
@@ -84,6 +122,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
+    await _waitForBoard(tester);
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(seconds: 2));
     });

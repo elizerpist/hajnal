@@ -7,6 +7,7 @@ import 'package:hajnal/core/database/hajnal_database.dart' hide WaterTile;
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/data/water_board_repository.dart';
 import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
+import 'package:hajnal/features/milestones/domain/forest_choice.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
@@ -48,9 +49,17 @@ void main() {
       expect(roads.length, greaterThan(100));
       expect(PathRules.cinemaCandidates(roads, size: 2), isEmpty);
       for (final t in roads) {
+        final choice = ForestChoice.legacy(t.column, t.row, t.type, t.turns);
         await db.customStatement(
-          'INSERT INTO water_tiles ("column", "row", type, turns) VALUES (?, ?, ?, ?)',
-          [t.column, t.row, t.type.name, t.turns],
+          'INSERT INTO water_tiles ("column", "row", type, turns, variant_id, visual_seed) VALUES (?, ?, ?, ?, ?, ?)',
+          [
+            t.column,
+            t.row,
+            t.type.name,
+            t.turns,
+            choice.variantId,
+            choice.seed,
+          ],
         );
       }
       await store.add(TileType.curve);
@@ -176,6 +185,19 @@ void main() {
             expect(state.counts[TileType.curve], 7);
             expect(state.revision, 42);
             expect(state.perspective, isFalse);
+            expect(state.extended, isFalse);
+            for (final tile in state.tiles) {
+              final expected = ForestChoice.legacy(
+                tile.column,
+                tile.row,
+                tile.type,
+                tile.turns,
+              );
+              expect(
+                (tile.variantId, tile.visualSeed, tile.artVersion),
+                (expected.variantId, expected.seed, 1),
+              );
+            }
             await db.close();
           }
           await dir.delete(recursive: true);

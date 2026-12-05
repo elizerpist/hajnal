@@ -38,7 +38,9 @@ void main() {
     }
     expect(
       files.where(
-        (f) => f.readAsStringSync().contains('implements WaterBoardStore'),
+        (f) => f.readAsStringSync().contains(
+          'implements MultiStationWaterBoardStore',
+        ),
       ),
       hasLength(1),
     );
@@ -115,6 +117,33 @@ void main() {
         expect(source, isNot(contains('package:flutter/')), reason: file.path);
         expect(source, isNot(contains('package:drift/')), reason: file.path);
       }
+    }
+  });
+  test('forest choice and persistent board writes have one owner', () {
+    final feature = Directory('lib/features/milestones');
+    final files = feature
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .toList();
+    expect(
+      files.where(
+        (file) => file.readAsStringSync().contains('class ForestChoice'),
+      ),
+      hasLength(1),
+    );
+    expect(
+      files.where(
+        (file) => file.readAsStringSync().contains(
+          'implements MultiStationWaterBoardStore',
+        ),
+      ),
+      hasLength(1),
+    );
+    for (final file in files.where((file) => file.path.contains('/domain/'))) {
+      final source = file.readAsStringSync();
+      expect(source, isNot(contains('package:flutter/')), reason: file.path);
+      expect(source, isNot(contains('package:drift/')), reason: file.path);
     }
   });
 }

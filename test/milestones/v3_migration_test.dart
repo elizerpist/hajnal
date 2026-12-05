@@ -9,7 +9,7 @@ import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
-  test('offline database snapshot restores the full v15 board', () async {
+  test('offline database snapshot restores the full board', () async {
     final dir = await Directory.systemTemp.createTemp();
     final live = File('${dir.path}/live.db');
     final backup = File('${dir.path}/backup.db');
@@ -45,6 +45,37 @@ void main() {
     expect(restored.rewardShown, isTrue);
     expect(restored.perspective, isTrue);
     expect(restored.revision, original.revision);
+    expect(restored.boardSeed, original.boardSeed);
+    expect(restored.placementSerial, original.placementSerial);
+    expect(restored.extended, original.extended);
+    expect(
+      restored.tiles
+          .map(
+            (t) => (
+              t.column,
+              t.row,
+              t.type,
+              t.turns,
+              t.variantId,
+              t.visualSeed,
+              t.artVersion,
+            ),
+          )
+          .toList(),
+      original.tiles
+          .map(
+            (t) => (
+              t.column,
+              t.row,
+              t.type,
+              t.turns,
+              t.variantId,
+              t.visualSeed,
+              t.artVersion,
+            ),
+          )
+          .toList(),
+    );
     await db.close();
     await dir.delete(recursive: true);
   });
@@ -137,6 +168,10 @@ void main() {
         expect(state.cinema, const Cell(8, 6));
         expect(state.cinemaSize, 1);
         expect(state.tiles.single.column, 5);
+        expect(state.tiles.single.variantId, 'straight_meadow');
+        expect(state.tiles.single.visualSeed, 4063738644);
+        expect(state.tiles.single.artVersion, 1);
+        expect(state.extended, isFalse);
         expect(state.reached, isTrue);
         expect(state.rewardShown, isTrue);
         expect(state.revision, 7);

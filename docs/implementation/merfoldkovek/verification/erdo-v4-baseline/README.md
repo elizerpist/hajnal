@@ -1,0 +1,18 @@
+# Basic 3D – kiinduló vizsgálat a V4 módosítások előtt
+
+A commitolt `erdo-v4/probak.json` `mixedTurns` pályáját a tényleges tárolón át, szabályos lerakásokkal készítettük el; a tartósan 3D-re állított pályát a `WaterPage` és a valódi kameranyilak jelenítették meg. A tesztparancs Ubuntu-prootban: `V4_REPRO=1 flutter test --no-pub --reporter expanded test/milestones/v4_initial_repro_test.dart`. Két futás sikerült. Az első a cache ürítésével indult, a második meleg cache-sel. Az indulást követő `pumpAndSettle` miatt a kamera léptetésekor a korábban látható SVG-k már elő lehettek készítve; ez nem bizonyít teljesen hideg léptetési képkockát.
+
+A nyilak nyomása utáni `pump()` a tesztben az első keretet adja; a JSON a következő két vsync és a nyugalmi képkocka világadatait, vetített célpoligonját és pixelét is tartalmazza. A teljes játékrevízió 5, a maszkok `10,14,3,12,5`; a célhalmaz `(7,6),(7,9)`. A `(7,9)` cél az `(3,2)` nézetből kiesett, a visszalépés első képkockáján `(3,3)` origóban a lila keret és a plusz is látható. A plusz közepének mért RGBA-pixele `[109,82,174,255]`, a kiesett állapotban a megfelelő vetített hely `[168,217,209,255]` háttérpixel.
+
+- **Úttájolási hiba: ebben a widgetes vizsgálatban nem reprodukálódott.** A rögzített maszkok változatlanok, a megfigyelt képeken az utak csatlakoznak. A kulcs nélküli testvér-widgetek újrahasználása vagy a grafikus cache lehetséges, de nem igazolt ok.
+- **Eltűnő lerakási jelölők: ebben a widgetes vizsgálatban nem reprodukálódtak.** A teljes és látható célhalmaz helyes volt, és a keret és a plusz az első visszalépő képen együtt megjelent. A külön réteg, transzformáció és klip lehetséges, de nem igazolt ok.
+
+Az első mérés nem fedte a forgatást nyitott előnézettel, a közvetlenül sikeres lerakás utáni új kaput és a 2D–3D ellenpróbát; ezeket az alábbi bővítés pótolja. Az összes határ és az Android-emulátor/valódi készülék GPU-képkockái nincsenek lefedve. A teszt képkockái Flutter widgettesztből származnak; nem készülékfelvételek. Ezek önmagukban nem zárják ki a felhasználó által megfigyelt hibákat.
+
+## Bővített alapeset
+
+A widgettesztet kibővítve 2/2 próba újra sikerült. A jobb szélső útmezők kikerültek a viewportból; a következő belépés előtt a hideg változat SVG-cache-e közvetlenül kiürült, majd a nyílkoppintást követő első frame is rögzült (`cold-entry-first`). Ezt követően gyors irányváltás, kiválasztott kanyar ghosttal forgatás, mozgás, a tényleges `Lerakom a lapkát` utáni legelső új revíziós kép, majd 2D–3D ellenpróba történt. A (7,9) cél és a későbbi út azonos világkoordinátán követhető; sem útelfordulást, sem hiányzó pluszt/keretet e képeken nem figyeltünk meg. A hideg cache kiürítése az újonnan belépő SVG-ket érinti; a már fennmaradó widgetek korábban dekódolt képe ettől még létezhet.
+
+Külön teszt a tényleges `WaterPage`-en a (8,6)-ra lerakott 1×1-es Kertmozi nyugati kapujához vezető utolsó lapkát a gombbal helyezte el. Az új revízió első frame-jén már mindhárom túloldali cél és keret látható, az elért státusz igaz; a következő kameranyíl utáni első és két további vsync-frame is rögzült (`cinema-*`, 1/1 teszt). Ezeken sem észleltük a két megfigyelt hibát. A tényleges Android renderer és a hozzá tartozó eszközfelvétel továbbra is hiányzik; a felhasználó jelenségeinek oka nem igazolt.
+
+A bővített 2/2 futás JSON-ja minden látható útmező mind a négy szélén is rögzíti a világkoordinátát, az oldal irányát, a maszk szerinti aktív/inaktív státuszt, a vetített képpontot és az RGBA-értéket. Ezek a ténylegesen mért pixelek összehasonlíthatók a stabil, az első visszalépő és a nyugalmi képkocka között.

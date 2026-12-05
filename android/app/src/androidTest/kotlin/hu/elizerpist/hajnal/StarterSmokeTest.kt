@@ -17,6 +17,7 @@ import androidx.test.uiautomator.Until
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.json.JSONObject
 import java.io.File
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -156,7 +157,7 @@ class StarterSmokeTest {
     private fun clickEnabledScrolling(label: String) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
         val safeTop = 80
-        val safeBottom = device.displayHeight
+        val safeBottom = device.displayHeight - 80
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
             val item = device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
             val bounds = item?.visibleBounds
@@ -228,6 +229,15 @@ class StarterSmokeTest {
         device.setOrientationLeft(); device.waitForIdle(); assertNotNull(find("Válaszd ki a kezdőnapot"))
         device.setOrientationNatural(); device.waitForIdle(); assertNotNull(find("Válaszd ki a kezdőnapot"))
         finishOnboarding(false)
+        click("Mérföldkövek")
+        awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='extended'", 1)
+        val firstRevision = databaseInt("SELECT revision FROM water_game WHERE id=1")
+        click("Basic")
+        awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
+        click("Extended")
+        awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='extended'", 1)
+        awaitDatabase("SELECT revision FROM water_game WHERE id=1", firstRevision)
+        device.pressBack(); assertNotNull(find("Tiszta napok"))
         screenshot("dashboard-closed")
         val card = find("Napi összegzés"); assertNotNull(card)
         val bounds = card!!.visibleBounds
@@ -349,9 +359,22 @@ class StarterSmokeTest {
             db.execSQL("UPDATE onboarding_profiles SET motivation=?, modules=? WHERE id=1", arrayOf("Upgrade teszt", 3))
             db.execSQL("INSERT OR REPLACE INTO sponsor_contacts (id,name,phone) VALUES (1,?,?)", arrayOf("Teszt szponzor", "+36123456"))
             val version = db.rawQuery("PRAGMA user_version", null).use { c -> c.moveToFirst(); c.getInt(0) }
+            InstrumentationRegistry.getArguments().getString("expectedWaterVersion")?.let {
+                assertEquals("Unexpected source schema", it.toInt(), version)
+            }
+            File(context.filesDir, "upgrade-water-version.txt").writeText(version.toString())
             val shift = if (version < 14) 0 else 3
-            db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (?,?, 'straight',0),(?,?, 'curve',1)",
-                arrayOf(1 + shift, 3 + shift, 4 + shift, 6 + shift))
+            if (version >= 16) {
+                db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (?,?, 'straight',0,'straight_meadow',0,1),(?,?, 'curve',1,'curve_meadow',0,1)",
+                    arrayOf(1 + shift, 3 + shift, 4 + shift, 6 + shift))
+            } else {
+                db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (?,?, 'straight',0),(?,?, 'curve',1)",
+                    arrayOf(1 + shift, 3 + shift, 4 + shift, 6 + shift))
+            }
+            if (version >= 15) {
+                // An earned but unopened old reward must survive the signed update.
+                db.execSQL("INSERT OR REPLACE INTO water_rewards (key,shown) VALUES ('rambo_panda',0)")
+            }
             db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',0),('curve',0)")
         }
         click("Menü"); click("Alkalmazászár"); click("Csak PIN")
@@ -387,6 +410,13 @@ class StarterSmokeTest {
                 assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
                 assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
             }
+        }
+        val previousWaterVersion = File(context.filesDir, "upgrade-water-version.txt").readText().toInt()
+        if (previousWaterVersion >= 15) {
+            awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
+        }
+        if (previousWaterVersion < 16) {
+            awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
         }
         click("Mérföldkövek"); click("Visszaveszem a lapkákat"); click("+1 lapka"); click("7. sor, 6. oszlop, választható útvég")
         device.waitForIdle(); Thread.sleep(500)
@@ -454,7 +484,7 @@ class StarterSmokeTest {
 
         for (size in 1..2) {
             for (camera in listOf("2D", "3D")) {
-                if (size == 2) clickEnabledScrolling("Méret · 1×1")
+                if (size == 2) clickEnabledScrolling("Kertmozi méret · 1×1")
                 if (camera == "3D") {
                     boardVisible(); click("Nézet · 2D")
                 }
@@ -507,6 +537,184 @@ class StarterSmokeTest {
             }
         }
     }
+
+    private fun setWaterCamera(camera: String) {
+        val current = if (databaseInt("SELECT perspective FROM water_game WHERE id=1") == 1) "3D" else "2D"
+        if (current != camera) { boardVisible(); click("Nézet · $current") }
+        awaitDatabase("SELECT perspective FROM water_game WHERE id=1", if (camera == "3D") 1 else 0)
+    }
+
+    private fun setWaterEngine(engine: String) {
+        boardVisible()
+        clickEnabledScrolling(engine)
+        awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='${engine.lowercase(Locale.ROOT)}'", 1)
+    }
+
+    private fun verifyColorTransition(before: String, after: String, bounds: android.graphics.Rect) {
+        val old = BitmapFactory.decodeFile(File(context.filesDir, "$before.png").path)
+        val next = BitmapFactory.decodeFile(File(context.filesDir, "$after.png").path)
+        assertNotNull("Locked screenshot", old); assertNotNull("Reached screenshot", next)
+        var colored = 0
+        for (y in bounds.top.coerceAtLeast(0) until bounds.bottom.coerceAtMost(old.height)) {
+            for (x in bounds.left.coerceAtLeast(0) until bounds.right.coerceAtMost(old.width)) {
+                val a = old.getPixel(x,y); val b = next.getPixel(x,y)
+                fun spread(c: Int): Int = maxOf(Color.red(c),Color.green(c),Color.blue(c)) - minOf(Color.red(c),Color.green(c),Color.blue(c))
+                if (spread(a) <= 8 && spread(b) >= 25) colored++
+            }
+        }
+        old.recycle(); next.recycle()
+        assertTrue("Only $colored pixels became colored in the Holdstég card ($before -> $after)", colored >= 10)
+    }
+
+    @Test fun verifyForestMilestones() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        click("Mérföldkövek")
+        for (dockSize in 1..2) {
+            // Fixed examples from probak.json are valid D=3 positions; real UI deploys both first.
+            clickEnabledScrolling("Kertmozi méret · 1×1")
+            clickEnabledScrolling("Kertmozi lerakása")
+            awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='garden_cinema' AND size=2", 1)
+            device.pressBack(); assertNotNull(find("Tiszta napok"))
+            SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL("UPDATE water_milestones SET \"column\"=8, \"row\"=5 WHERE key='garden_cinema'")
+            }
+            click("Mérföldkövek")
+            while (databaseInt("SELECT count FROM water_inventory WHERE type='straight'") < 9) {
+                val old = databaseInt("SELECT count FROM water_inventory WHERE type='straight'")
+                clickEnabledScrolling("+1 lapka")
+                awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", old + 1)
+            }
+            placeStraight(5,6); placeStraight(6,6); placeStraight(7,6)
+            awaitDatabase("SELECT reached FROM water_milestones WHERE key='garden_cinema'", 1)
+            tapVisibleCinema("Kertmozi, Rambópanda megnyitása")
+            awaitDatabase("SELECT shown FROM water_rewards WHERE key='rambo_panda'", 1)
+            device.pressBack(); assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
+            if (dockSize == 2) clickEnabledScrolling("Holdstég méret · 1×1")
+            clickEnabledScrolling("Holdstég lerakása")
+            awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='holdsteg' AND size=$dockSize", 1)
+            awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
+            device.pressBack(); assertNotNull(find("Tiszta napok"))
+            SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+                db.execSQL("UPDATE water_milestones SET \"column\"=9, \"row\"=10 WHERE key='holdsteg'")
+            }
+            click("Mérföldkövek")
+            placeStraight(9,7); placeStraight(9,8)
+            boardVisible()
+            repeat(4) { click("Nézet jobbra") }
+            repeat(4) { click("Nézet lefelé") }
+            val lockedBounds = mutableMapOf<String, android.graphics.Rect>()
+            for (engine in listOf("Basic", "Extended")) for (camera in listOf("2D", "3D")) {
+                setWaterEngine(engine); setWaterCamera(camera); boardVisible()
+                val card = find("Holdstég jutalomkártya, zárolva")
+                assertNotNull("Locked dock card", card)
+                val bounds = android.graphics.Rect(card!!.visibleBounds)
+                assertFalse(bounds.isEmpty)
+                val name = "picker-water-upgrade-v4-${dockSize}x${dockSize}-${engine}-${camera}-locked"
+                screenshot(name); lockedBounds["$engine-$camera"] = bounds
+                tapVisibleCinema("Holdstég jutalomkártya, zárolva")
+                assertNotNull("Locked card must not open", find("Holdstég jutalomkártya, zárolva"))
+            }
+            placeStraight(9,9)
+            awaitDatabase("SELECT reached FROM water_milestones WHERE key='holdsteg'", 1)
+            awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='holdsteg_nagy_fogas'", 1)
+            for (engine in listOf("Basic", "Extended")) for (camera in listOf("2D", "3D")) {
+                setWaterEngine(engine); setWaterCamera(camera); boardVisible()
+                val card = find("Holdstég jutalomkártya, A nagy fogás megnyitása")
+                assertNotNull("Reached dock card", card)
+                val bounds = android.graphics.Rect(card!!.visibleBounds)
+                assertEquals("Card geometry must not jump at unlock", lockedBounds["$engine-$camera"], bounds)
+                val old = "picker-water-upgrade-v4-${dockSize}x${dockSize}-${engine}-${camera}-locked"
+                val next = "picker-water-upgrade-v4-${dockSize}x${dockSize}-${engine}-${camera}-reached"
+                screenshot(next); verifyColorTransition(old,next,bounds)
+                tapVisibleCinema("Holdstég jutalomkártya, A nagy fogás megnyitása")
+                awaitDatabase("SELECT shown FROM water_rewards WHERE key='holdsteg_nagy_fogas'", 1)
+                device.pressBack(); assertNotNull(find("Holdstég jutalomkártya, A nagy fogás megnyitása"))
+            }
+            // Leave via the east gate of either dock footprint, using actual board taps.
+            placeStraight(if (dockSize == 1) 10 else 11, 10)
+            clickEnabledScrolling("Reset"); click("Pálya visszaállítása")
+            awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+            awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+            awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
+            clickEnabledScrolling("A nagy fogás"); assertNotNull(find("Vissza")); device.pressBack()
+            clickEnabledScrolling("Rambópanda"); assertNotNull(find("Vissza")); device.pressBack()
+            // Recreate the page to reset the two temporary size selectors and camera origin.
+            device.pressBack(); assertNotNull(find("Tiszta napok")); click("Mérföldkövek")
+        }
+    }
+
+    @Test fun verifyForestCameraFrames() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        // The mixed-turn fixture is valid by the normal graph rules and follows probak.json.
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            assertEquals(0, databaseInt("SELECT COUNT(*) FROM water_tiles"))
+            assertEquals(0, databaseInt("SELECT COUNT(*) FROM water_milestones"))
+            db.beginTransaction()
+            try {
+                db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (5,6,'straight',0,'straight_meadow',0,1),(6,6,'tee',0,'tee_glade',0,1),(6,7,'curve',1,'curve_meadow',0,1),(7,7,'curve',3,'curve_meadow',0,1),(7,8,'straight',1,'straight_meadow',0,1)")
+                db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',2)")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+        click("Mérföldkövek"); setWaterEngine("Basic"); setWaterCamera("3D"); boardVisible()
+        assertNotNull(find("10. sor, 8. oszlop, választható útvég"))
+        for (i in 0 until 8) {
+            println("V4 camera iteration $i at ${android.os.SystemClock.elapsedRealtimeNanos()}")
+            click("Nézet jobbra"); click("Nézet balra"); click("Nézet lefelé"); click("Nézet felfelé")
+        }
+    }
+
+    @Test fun verifyForestLoadFixture() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        val fixture = instrumentation.context.assets.open("v4_load_fixture.json").bufferedReader().use {
+            JSONObject(it.readText())
+        }
+        val tiles = fixture.getJSONArray("tiles")
+        assertEquals("The benchmark uses exactly 50 saved tiles", 50, tiles.length())
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.beginTransaction()
+            try {
+                db.execSQL("DELETE FROM water_tiles")
+                db.execSQL("DELETE FROM water_milestones")
+                for (i in 0 until tiles.length()) {
+                    val t = tiles.getJSONObject(i)
+                    val type = t.getString("type")
+                    val variant = when (type) {
+                        "straight" -> "straight_meadow"
+                        "curve" -> "curve_meadow"
+                        "tee" -> "tee_glade"
+                        else -> throw AssertionError("Unknown benchmark tile: $type")
+                    }
+                    db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (?,?,?,?,?,?,1)",
+                        arrayOf(t.getInt("column"), t.getInt("row"), type, t.getInt("turns"), variant, i))
+                }
+                db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',2)")
+                db.execSQL("UPDATE water_game SET revision=revision+1, placement_serial=placement_serial+50 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 50)
+        click("Mérföldkövek"); boardVisible()
+        repeat(3) { click("Nézet balra") }
+        assertNotNull("The loaded network must be accepted by the board", find("10. sor, 1. oszlop, választható útvég"))
+    }
+
+    private fun profileForestLoad(engine: String) {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 50)
+        click("Mérföldkövek"); setWaterEngine(engine); setWaterCamera("3D"); boardVisible()
+        val before = android.os.SystemClock.elapsedRealtimeNanos()
+        for (i in 0 until 12) {
+            click("Nézet jobbra"); click("Nézet balra"); click("Nézet lefelé"); click("Nézet felfelé")
+        }
+        device.waitForIdle()
+        val elapsed = android.os.SystemClock.elapsedRealtimeNanos() - before
+        println("V4_LOAD engine=$engine tiles=50 moves=48 elapsed_ns=$elapsed")
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 50)
+    }
+
+    @Test fun profileForestBasic() = profileForestLoad("Basic")
+    @Test fun profileForestExtended() = profileForestLoad("Extended")
 
     @Test fun verifyRewardRelaunch() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")

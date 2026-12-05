@@ -37,6 +37,17 @@ void main() {
         const Cell(4, 6),
         const Cell(7, 9),
       });
+      final curve = state.tiles.singleWhere((t) => t.type == TileType.curve);
+      final tee = state.tiles.singleWhere((t) => t.type == TileType.tee);
+      expect(
+        (curve.variantId, curve.visualSeed, curve.artVersion),
+        ('curve_meadow', 2643817260, 1),
+      );
+      expect(
+        (tee.variantId, tee.visualSeed, tee.artVersion),
+        ('tee_glade', 2168310984, 1),
+      );
+      expect(state.extended, isFalse);
       await db.close();
     }
     await dir.delete(recursive: true);

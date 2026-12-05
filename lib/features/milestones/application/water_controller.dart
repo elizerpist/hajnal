@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../domain/forest_choice.dart';
 import '../domain/path_rules.dart';
 import '../domain/milestone_definition.dart';
 import '../domain/water_board.dart';
@@ -19,6 +20,17 @@ class WaterController extends ChangeNotifier {
   Cell? _target;
   int _turns = 0;
   int _cinemaSize = 1;
+  int _dockSize = 1;
+  WaterState? _rulesState;
+  TileType? _rulesType;
+  bool _rulesIncompatible = false;
+  bool? _rulesClosed;
+  Map<Cell, List<int>> _rulesTargets = const {};
+  final Map<String, bool> _rulesArrivals = {};
+  Cell? _previewRulesCell;
+  TileType? _previewRulesType;
+  int? _previewRulesTurns;
+  bool? _previewRulesClose, _previewRulesArrives;
   Cell _origin = const Cell(3, 3);
   Cell get origin => _origin;
   bool visible(Cell cell) =>
@@ -59,20 +71,128 @@ class WaterController extends ChangeNotifier {
     notifyListeners();
   }
 
-  int get cinemaSize =>
-      _state?.cinema != null ? _state!.cinemaSize : _cinemaSize;
-  bool get canOpenCinema =>
-      _state?.cinema != null &&
-      _state!.reached &&
-      _state!.rewardEarned &&
-      PathRules.arrives(
+  List<CinemaFootprint> get _stations => [
+    for (final station in _state?.stations.values ?? <StationState>[])
+      CinemaFootprint(station.anchor, station.size),
+  ];
+  Set<Cell> get stationClearance {
+    final stations = _stations;
+    return {
+      for (final station in stations) ...station.cells,
+      for (final station in stations)
+        for (final gate in station.gates) gate.neighbor,
+    };
+  }
+
+  int get cinemaSize => stationSize(gardenCinema.key);
+  int stationSize(String key) =>
+      _state?.stations[key]?.size ??
+      (key == moonDock.key ? _dockSize : _cinemaSize);
+  bool get canOpenCinema => canOpenStation(gardenCinema.key);
+  bool canOpenStation(String key) {
+    if (key == 'lookout') return true;
+    final station = _state?.stations[key];
+    final reward = key == gardenCinema.key
+        ? gardenCinema.rewardKey
+        : key == moonDock.key
+        ? moonDock.rewardKey
+        : null;
+    if (station == null ||
+        reward == null ||
+        !station.reached ||
+        !_state!.earnedRewards.contains(reward)) {
+      return false;
+    }
+    _ensureRules();
+    return _rulesArrivals.putIfAbsent(
+      key,
+      () => PathRules.arrives(
         _state!.tiles,
-        _state!.cinema!,
-        cinemaSize: _state!.cinemaSize,
+        station.anchor,
+        cinemaSize: station.size,
+        stations: _stations,
+      ),
+    );
+  }
+
+  bool _sameRules(WaterState a, WaterState b) {
+    if (a.tiles.length != b.tiles.length ||
+        a.stations.length != b.stations.length) {
+      return false;
+    }
+    for (var i = 0; i < a.tiles.length; i++) {
+      final x = a.tiles[i], y = b.tiles[i];
+      if (x.column != y.column ||
+          x.row != y.row ||
+          x.type != y.type ||
+          x.turns != y.turns) {
+        return false;
+      }
+    }
+    for (final entry in a.stations.entries) {
+      final other = b.stations[entry.key];
+      if (other == null ||
+          entry.value.anchor != other.anchor ||
+          entry.value.size != other.size) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  void _ensureRules() {
+    final state = _state;
+    if (state == null) {
+      _rulesState = null;
+      _rulesIncompatible = false;
+      _rulesTargets = const {};
+      _rulesClosed = null;
+      _rulesArrivals.clear();
+      return;
+    }
+    final same = _rulesState != null && _sameRules(_rulesState!, state);
+    if (!same) {
+      _rulesIncompatible = !PathRules.compatible(
+        state.tiles,
+        stations: _stations,
       );
-  void toggleCinemaSize() {
-    if (_state?.cinema != null || _saving) return;
-    _cinemaSize = _cinemaSize == 1 ? 2 : 1;
+      _rulesClosed = null;
+      _rulesArrivals.clear();
+      _previewRulesClose = null;
+      _previewRulesArrives = null;
+    }
+    if (!same || _rulesType != _selected) {
+      _rulesTargets = _rulesIncompatible
+          ? const {}
+          : PathRules.targets(state.tiles, _selected, stations: _stations);
+      _rulesType = _selected;
+    }
+    _rulesState = state;
+  }
+
+  void _ensurePreviewRules() {
+    _ensureRules();
+    if (_previewRulesCell != _target ||
+        _previewRulesType != _selected ||
+        _previewRulesTurns != _turns) {
+      _previewRulesCell = _target;
+      _previewRulesType = _selected;
+      _previewRulesTurns = _turns;
+      _previewRulesClose = null;
+      _previewRulesArrives = null;
+    }
+  }
+
+  void toggleCinemaSize() => toggleStationSize(gardenCinema.key);
+  void toggleStationSize(String key) {
+    if (_state?.stations.containsKey(key) == true || _saving) return;
+    if (key == gardenCinema.key) {
+      _cinemaSize = _cinemaSize == 1 ? 2 : 1;
+    } else if (key == moonDock.key) {
+      _dockSize = _dockSize == 1 ? 2 : 1;
+    } else {
+      return;
+    }
     notifyListeners();
   }
 
@@ -83,42 +203,55 @@ class WaterController extends ChangeNotifier {
     });
   }
 
+  Future<void> toggleTileEngine() => _enqueue(() async {
+    final store = _store;
+    if (store is MultiStationWaterBoardStore) {
+      final current = await store.load();
+      await store.setTileEngine(!current.extended);
+    }
+  });
+
   WaterState? get state => _state;
   String? get message => _message;
   String get cinemaAsset => gardenCinema.asset;
   String get rewardAsset => gardenCinema.rewardAsset;
   int get boardSize => WaterBoard.viewSize;
   Cell get lookout => PathRules.lookout;
-  bool get fullyClosed =>
-      _state != null &&
-      !incompatible &&
-      TileType.values.every(
-        (type) => PathRules.targets(
-          _state!.tiles,
-          type,
-          cinema: _state!.cinema,
-          cinemaSize: _state!.cinemaSize,
-        ).isEmpty,
-      );
+  bool get fullyClosed {
+    _ensureRules();
+    if (_state == null || _rulesIncompatible) return false;
+    return _rulesClosed ??= TileType.values.every(
+      (type) =>
+          (type == _selected
+                  ? _rulesTargets
+                  : PathRules.targets(_state!.tiles, type, stations: _stations))
+              .isEmpty,
+    );
+  }
+
   TileType get selected => _selected;
   Cell? get target => _target;
   int get turns => _turns;
-  bool get saving => _saving;
-  bool get incompatible =>
-      _state != null &&
-      !PathRules.compatible(
-        _state!.tiles,
-        cinema: _state!.cinema,
-        cinemaSize: _state!.cinemaSize,
-      );
-  Map<Cell, List<int>> get targets => _state == null || incompatible
-      ? {}
-      : PathRules.targets(
-          _state!.tiles,
+  ForestChoice? get previewChoice => _state == null || _target == null
+      ? null
+      : ForestChoice.placement(
+          _state!.boardSeed,
+          _state!.placementSerial + 1,
+          _target!.column,
+          _target!.row,
           _selected,
-          cinema: _state!.cinema,
-          cinemaSize: _state!.cinemaSize,
         );
+  bool get saving => _saving;
+  bool get incompatible {
+    _ensureRules();
+    return _rulesIncompatible;
+  }
+
+  Map<Cell, List<int>> get targets {
+    _ensureRules();
+    return _rulesTargets;
+  }
+
   bool get canRotate => (targets[_target]?.length ?? 0) > 1;
   bool get canPlace =>
       !_saving &&
@@ -126,26 +259,29 @@ class WaterController extends ChangeNotifier {
       visible(_target!) &&
       (_state?.counts[_selected] ?? 0) > 0 &&
       (targets[_target]?.contains(_turns) ?? false);
-  bool get closes =>
-      canPlace &&
-      PathRules.closes(
-        _state!.tiles,
+  bool get closes {
+    if (!canPlace) return false;
+    _ensurePreviewRules();
+    return _previewRulesClose ??= PathRules.closes(
+      _state!.tiles,
+      WaterTile(_target!.column, _target!.row, _selected, _turns),
+      stations: _stations,
+    );
+  }
+
+  bool get previewReachesCinema {
+    if (!canPlace || _state!.cinema == null || _state!.reached) return false;
+    _ensurePreviewRules();
+    return _previewRulesArrives ??= PathRules.arrives(
+      [
+        ..._state!.tiles,
         WaterTile(_target!.column, _target!.row, _selected, _turns),
-        cinema: _state!.cinema,
-        cinemaSize: _state!.cinemaSize,
-      );
-  bool get previewReachesCinema =>
-      canPlace &&
-      _state!.cinema != null &&
-      !_state!.reached &&
-      PathRules.arrives(
-        [
-          ..._state!.tiles,
-          WaterTile(_target!.column, _target!.row, _selected, _turns),
-        ],
-        _state!.cinema!,
-        cinemaSize: _state!.cinemaSize,
-      );
+      ],
+      _state!.cinema!,
+      cinemaSize: _state!.cinemaSize,
+      stations: _stations,
+    );
+  }
 
   Future<void> _enqueue(Future<void> Function() operation) {
     final next = _pending.then((_) async {
@@ -187,12 +323,7 @@ class WaterController extends ChangeNotifier {
       await _store.add(chosen);
       _message = null;
       if (first) {
-        final options = PathRules.targets(
-          tiles,
-          chosen,
-          cinema: _state?.cinema,
-          cinemaSize: _state?.cinemaSize ?? 1,
-        );
+        final options = PathRules.targets(tiles, chosen, stations: _stations);
         if (chosen == _selected && options.length == 1) {
           _target = options.keys.single;
           _turns = options.values.single.first;
@@ -245,7 +376,9 @@ class WaterController extends ChangeNotifier {
     final type = _selected;
     final turns = _turns;
     final revision = _state!.revision;
-    final wasReached = _state!.reached;
+    final wasReached = _state!.stations.map(
+      (key, value) => MapEntry(key, value.reached),
+    );
     _saving = true;
     _target = null;
     notifyListeners();
@@ -259,8 +392,16 @@ class WaterController extends ChangeNotifier {
       );
       if (result == PlaceResult.placed) {
         final after = await _store.load();
-        _message = !wasReached && after.reached
+        final arrived = after.stations.values
+            .where(
+              (station) => station.reached && wasReached[station.key] != true,
+            )
+            .map((station) => station.key)
+            .toSet();
+        _message = arrived.contains(gardenCinema.key)
             ? 'Megérkeztél. Koppints a mozi vásznára.'
+            : arrived.contains(moonDock.key)
+            ? 'Megérkeztél. Koppints a Holdstég képkártyájára.'
             : null;
       } else {
         _message = 'A kiválasztott útvég megváltozott. Válassz újra.';
@@ -279,28 +420,45 @@ class WaterController extends ChangeNotifier {
     });
   }
 
-  Future<void> deploy() {
+  Future<void> deploy() => deployStation(gardenCinema.key);
+
+  Future<void> deployStation(String key) {
     if (_saving || _state == null || incompatible) return Future.value();
-    final existing = _state!.cinema;
+    if (key != gardenCinema.key && key != moonDock.key) return Future.value();
+    final existing = _state!.stations[key];
     if (existing != null) {
-      showFootprint(existing, _state!.cinemaSize);
+      showFootprint(existing.anchor, existing.size);
       return Future.value();
     }
     final revision = _state!.revision;
-    final size = _cinemaSize;
+    final size = stationSize(key);
     final preview = _target;
+    final previewType = _selected;
+    final previewTurns = _turns;
     _saving = true;
     notifyListeners();
     return _enqueue(() async {
-      final cell = await _store.deploy(
-        preview,
-        expectedRevision: revision,
-        size: size,
-      );
+      final store = _store;
+      final cell = store is MultiStationWaterBoardStore
+          ? await store.deployStation(
+              key,
+              preview,
+              expectedRevision: revision,
+              size: size,
+              previewType: previewType,
+              previewTurns: previewTurns,
+            )
+          : key == gardenCinema.key
+          ? await store.deploy(preview, expectedRevision: revision, size: size)
+          : null;
+      final name = key == gardenCinema.key ? 'kertmozinak' : 'Holdstégnek';
       if (cell == null) {
-        _message = 'Ehhez a pályához most nincs elérhető hely a kertmozinak.';
+        _message =
+            'Ehhez a pályához most nincs elérhető hely a $size×$size méretű $name.';
       } else {
-        _message = 'A kertmozihoz most 3 új lapka kell.';
+        _message = key == gardenCinema.key
+            ? 'A kertmozihoz most 3 új lapka kell.'
+            : 'A Holdstéghez most 3 új lapka kell.';
         showFootprint(cell, size);
       }
     });
@@ -324,6 +482,15 @@ class WaterController extends ChangeNotifier {
   }
 
   Future<void> markRewardShown() => _enqueue(() => _store.markRewardShown());
+
+  Future<void> markNamedRewardShown(String rewardKey) => _enqueue(() async {
+    final store = _store;
+    if (store is MultiStationWaterBoardStore) {
+      await store.markNamedRewardShown(rewardKey);
+    } else if (rewardKey == gardenCinema.rewardKey) {
+      await store.markRewardShown();
+    }
+  });
 
   Future<void> close() async {
     _closed = true;

@@ -19,14 +19,30 @@ capture_android_failure() {
       adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
     fi
   done
+  for size in 1 2; do
+    for engine in Basic Extended; do
+      for camera in 2D 3D; do
+        for state in locked reached; do
+          name="picker-water-upgrade-v4-${size}x${size}-${engine}-${camera}-${state}.png"
+          if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
+            adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
+          fi
+        done
+      done
+    done
+  done
 }
 run_test() {
   local method="$1"
   local log="$2"
+  local expected_version=()
+  if [ "$#" -ge 3 ]; then expected_version=(-e expectedWaterVersion "$3"); fi
   local deadline=6m
   if [ "$method" = verifyResetAndReward ]; then deadline=12m; fi
+  if [ "$method" = verifyForestMilestones ]; then deadline=25m; fi
   if ! timeout --kill-after=2s "$deadline" "$adb_binary" shell am instrument -w \
     -e class "hu.elizerpist.hajnal.StarterSmokeTest#$method" \
+    "${expected_version[@]}" \
     hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee "$log" ||
     ! grep -Eq '^OK \(1 test\)' "$log"; then
     capture_android_failure
@@ -197,6 +213,17 @@ if [ "$visual_result" -ne 0 ] || [ "$missing" = true ]; then
   capture_android_failure
   exit 1
 fi
+# The deterministic UI screenshot fixture relocates each station by SQL after
+# actual deployment. Its exact coordinates must first be selected from the real
+# D=3 candidate set in the on-device integration test; this does not assert
+# that the UI's random selection returned those particular coordinates.
+for size in 1 2; do
+  grep -Fq "V4_D3_PROOF size=$size cinema=(8,5) dock=(9,10) chosen-from-valid-candidates" evidence/artwork-test.log
+done
+{
+  printf '%s\n' 'The native screenshot test relocates already-deployed stations using SQL; the random UI choice is not asserted to select these anchors.'
+  grep -o 'V4_D3_PROOF size=[12] cinema=(8,5) dock=(9,10) chosen-from-valid-candidates' evidence/artwork-test.log
+} > evidence/v4-fixture-provenance.txt
 
 # This emulator contains only test data. Remove the debug-signed package before
 # testing the separately signed, normal profile APK and its upgrade path.
@@ -206,6 +233,21 @@ fi
 if adb shell pm path hu.elizerpist.hajnal.test | grep -q '^package:'; then
   adb uninstall hu.elizerpist.hajnal.test
 fi
+# Exercise the exact signed APK the user tested and the later v15 candidate.
+for fixture in d50b06a4d368:14 4b6f240775ce:15; do
+  short="${fixture%:*}"
+  version="${fixture#*:}"
+  adb install -r "$RUNNER_TEMP/hajnal_S0_HUMAN_${short}.apk"
+  adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
+  run_test prepareUpgrade "evidence/v4-upgrade-$short-before.log" "$version"
+  adb install -r build/app/outputs/flutter-apk/app-profile.apk
+  adb shell am force-stop hu.elizerpist.hajnal
+  run_test verifyUpgradeAndCorrect "evidence/v4-upgrade-$short-after.log"
+  adb shell am force-stop hu.elizerpist.hajnal
+  run_test verifyCorrectedRelaunch "evidence/v4-upgrade-$short-relaunch.log"
+  adb uninstall hu.elizerpist.hajnal.test
+  adb uninstall hu.elizerpist.hajnal
+done
 test -s "$RUNNER_TEMP/hajnal-previous.apk"
 adb install -r "$RUNNER_TEMP/hajnal-previous.apk"
 adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
@@ -245,3 +287,63 @@ run_test verifyRewardRelaunch evidence/signed-reward-relaunch.log
 adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-water-upgrade-reward-reopen.png > evidence/picker-water-upgrade-reward-reopen.png
 python3 scripts/validate_png.py evidence/picker-water-upgrade-reward-reopen.png
 cat evidence/signed-before-upgrade.log evidence/signed-after-upgrade.log evidence/signed-relaunch.log evidence/signed-reset-reward.log evidence/signed-reward-relaunch.log > evidence/signed-upgrade-test.log
+for short in d50b06a4d368 4b6f240775ce; do
+  for phase in before after relaunch; do
+    printf '\nV4 signed upgrade %s %s\n' "$short" "$phase" >> evidence/signed-upgrade-test.log
+    cat "evidence/v4-upgrade-$short-$phase.log" >> evidence/signed-upgrade-test.log
+  done
+done
+
+# V4 uses the same signed application after the previous-release upgrade.
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyForestMilestones evidence/v4-forest-test.log
+for size in 1 2; do
+  for engine in Basic Extended; do
+    for camera in 2D 3D; do
+      for state in locked reached; do
+        name="picker-water-upgrade-v4-${size}x${size}-${engine}-${camera}-${state}"
+        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+        python3 scripts/validate_png.py "evidence/$name.png"
+      done
+    done
+  done
+done
+{
+  printf 'Android version: '; adb shell getprop ro.build.version.release
+  printf 'Android SDK: '; adb shell getprop ro.build.version.sdk
+  printf 'Model: '; adb shell getprop ro.product.model
+  printf 'Hardware: '; adb shell getprop ro.hardware
+  printf 'Graphics: '; adb shell getprop ro.hardware.egl
+  printf 'Vulkan: '; adb shell getprop ro.hardware.vulkan
+  printf 'Emulator: '; adb shell getprop ro.kernel.qemu
+  adb shell dumpsys SurfaceFlinger | grep -m 1 -E 'GLES|RenderEngine|OpenGL' || true
+} > evidence/v4-device-profile.txt
+adb shell rm -f /sdcard/hajnal-v4-camera.mp4
+(timeout --kill-after=2s 120s "$adb_binary" shell screenrecord --time-limit 120 /sdcard/hajnal-v4-camera.mp4) &
+record_pid=$!
+adb shell am force-stop hu.elizerpist.hajnal
+camera_result=0
+run_test verifyForestCameraFrames evidence/v4-camera-test.log || camera_result=$?
+adb shell killall -2 screenrecord || true
+wait "$record_pid" || true
+adb exec-out cat /sdcard/hajnal-v4-camera.mp4 > evidence/v4-camera.mp4
+test -s evidence/v4-camera.mp4
+test "$camera_result" -eq 0
+adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > evidence/v4-frame-profile.txt
+test -s evidence/v4-frame-profile.txt
+cat evidence/v4-forest-test.log evidence/v4-camera-test.log >> evidence/signed-upgrade-test.log
+
+# The recorded five-tile bug sequence above is separate from this load profile.
+# Kotlin and test/milestones/v4_load_fixture_test.dart read this same fixture.
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyForestLoadFixture evidence/v4-load-fixture-test.log
+cp android/app/src/androidTest/assets/v4_load_fixture.json evidence/v4-load-fixture.json
+sha256sum evidence/v4-load-fixture.json > evidence/v4-load-fixture.sha256
+cp evidence/v4-device-profile.txt evidence/v4-load-device-profile.txt
+for engine in Basic Extended; do
+  adb shell am force-stop hu.elizerpist.hajnal
+  adb shell dumpsys gfxinfo hu.elizerpist.hajnal reset > /dev/null
+  run_test "profileForest$engine" "evidence/v4-load-$engine-test.log"
+  adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > "evidence/v4-load-$engine-framestats.txt"
+  grep -q 'Total frames rendered:' "evidence/v4-load-$engine-framestats.txt"
+done

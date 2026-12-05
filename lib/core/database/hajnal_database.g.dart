@@ -7916,8 +7916,50 @@ class $WaterTilesTable extends WaterTiles
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _variantIdMeta = const VerificationMeta(
+    'variantId',
+  );
   @override
-  List<GeneratedColumn> get $columns => [column, row, type, turns];
+  late final GeneratedColumn<String> variantId = GeneratedColumn<String>(
+    'variant_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _visualSeedMeta = const VerificationMeta(
+    'visualSeed',
+  );
+  @override
+  late final GeneratedColumn<int> visualSeed = GeneratedColumn<int>(
+    'visual_seed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _artVersionMeta = const VerificationMeta(
+    'artVersion',
+  );
+  @override
+  late final GeneratedColumn<int> artVersion = GeneratedColumn<int>(
+    'art_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    column,
+    row,
+    type,
+    turns,
+    variantId,
+    visualSeed,
+    artVersion,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -7962,6 +8004,28 @@ class $WaterTilesTable extends WaterTiles
     } else if (isInserting) {
       context.missing(_turnsMeta);
     }
+    if (data.containsKey('variant_id')) {
+      context.handle(
+        _variantIdMeta,
+        variantId.isAcceptableOrUnknown(data['variant_id']!, _variantIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_variantIdMeta);
+    }
+    if (data.containsKey('visual_seed')) {
+      context.handle(
+        _visualSeedMeta,
+        visualSeed.isAcceptableOrUnknown(data['visual_seed']!, _visualSeedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_visualSeedMeta);
+    }
+    if (data.containsKey('art_version')) {
+      context.handle(
+        _artVersionMeta,
+        artVersion.isAcceptableOrUnknown(data['art_version']!, _artVersionMeta),
+      );
+    }
     return context;
   }
 
@@ -7987,6 +8051,18 @@ class $WaterTilesTable extends WaterTiles
         DriftSqlType.int,
         data['${effectivePrefix}turns'],
       )!,
+      variantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variant_id'],
+      )!,
+      visualSeed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}visual_seed'],
+      )!,
+      artVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}art_version'],
+      )!,
     );
   }
 
@@ -8001,11 +8077,17 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
   final int row;
   final String type;
   final int turns;
+  final String variantId;
+  final int visualSeed;
+  final int artVersion;
   const WaterTile({
     required this.column,
     required this.row,
     required this.type,
     required this.turns,
+    required this.variantId,
+    required this.visualSeed,
+    required this.artVersion,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8014,6 +8096,9 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
     map['row'] = Variable<int>(row);
     map['type'] = Variable<String>(type);
     map['turns'] = Variable<int>(turns);
+    map['variant_id'] = Variable<String>(variantId);
+    map['visual_seed'] = Variable<int>(visualSeed);
+    map['art_version'] = Variable<int>(artVersion);
     return map;
   }
 
@@ -8023,6 +8108,9 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
       row: Value(row),
       type: Value(type),
       turns: Value(turns),
+      variantId: Value(variantId),
+      visualSeed: Value(visualSeed),
+      artVersion: Value(artVersion),
     );
   }
 
@@ -8036,6 +8124,9 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
       row: serializer.fromJson<int>(json['row']),
       type: serializer.fromJson<String>(json['type']),
       turns: serializer.fromJson<int>(json['turns']),
+      variantId: serializer.fromJson<String>(json['variantId']),
+      visualSeed: serializer.fromJson<int>(json['visualSeed']),
+      artVersion: serializer.fromJson<int>(json['artVersion']),
     );
   }
   @override
@@ -8046,22 +8137,42 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
       'row': serializer.toJson<int>(row),
       'type': serializer.toJson<String>(type),
       'turns': serializer.toJson<int>(turns),
+      'variantId': serializer.toJson<String>(variantId),
+      'visualSeed': serializer.toJson<int>(visualSeed),
+      'artVersion': serializer.toJson<int>(artVersion),
     };
   }
 
-  WaterTile copyWith({int? column, int? row, String? type, int? turns}) =>
-      WaterTile(
-        column: column ?? this.column,
-        row: row ?? this.row,
-        type: type ?? this.type,
-        turns: turns ?? this.turns,
-      );
+  WaterTile copyWith({
+    int? column,
+    int? row,
+    String? type,
+    int? turns,
+    String? variantId,
+    int? visualSeed,
+    int? artVersion,
+  }) => WaterTile(
+    column: column ?? this.column,
+    row: row ?? this.row,
+    type: type ?? this.type,
+    turns: turns ?? this.turns,
+    variantId: variantId ?? this.variantId,
+    visualSeed: visualSeed ?? this.visualSeed,
+    artVersion: artVersion ?? this.artVersion,
+  );
   WaterTile copyWithCompanion(WaterTilesCompanion data) {
     return WaterTile(
       column: data.column.present ? data.column.value : this.column,
       row: data.row.present ? data.row.value : this.row,
       type: data.type.present ? data.type.value : this.type,
       turns: data.turns.present ? data.turns.value : this.turns,
+      variantId: data.variantId.present ? data.variantId.value : this.variantId,
+      visualSeed: data.visualSeed.present
+          ? data.visualSeed.value
+          : this.visualSeed,
+      artVersion: data.artVersion.present
+          ? data.artVersion.value
+          : this.artVersion,
     );
   }
 
@@ -8071,13 +8182,17 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
           ..write('column: $column, ')
           ..write('row: $row, ')
           ..write('type: $type, ')
-          ..write('turns: $turns')
+          ..write('turns: $turns, ')
+          ..write('variantId: $variantId, ')
+          ..write('visualSeed: $visualSeed, ')
+          ..write('artVersion: $artVersion')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(column, row, type, turns);
+  int get hashCode =>
+      Object.hash(column, row, type, turns, variantId, visualSeed, artVersion);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8085,7 +8200,10 @@ class WaterTile extends DataClass implements Insertable<WaterTile> {
           other.column == this.column &&
           other.row == this.row &&
           other.type == this.type &&
-          other.turns == this.turns);
+          other.turns == this.turns &&
+          other.variantId == this.variantId &&
+          other.visualSeed == this.visualSeed &&
+          other.artVersion == this.artVersion);
 }
 
 class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
@@ -8093,12 +8211,18 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
   final Value<int> row;
   final Value<String> type;
   final Value<int> turns;
+  final Value<String> variantId;
+  final Value<int> visualSeed;
+  final Value<int> artVersion;
   final Value<int> rowid;
   const WaterTilesCompanion({
     this.column = const Value.absent(),
     this.row = const Value.absent(),
     this.type = const Value.absent(),
     this.turns = const Value.absent(),
+    this.variantId = const Value.absent(),
+    this.visualSeed = const Value.absent(),
+    this.artVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WaterTilesCompanion.insert({
@@ -8106,16 +8230,24 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
     required int row,
     required String type,
     required int turns,
+    required String variantId,
+    required int visualSeed,
+    this.artVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : column = Value(column),
        row = Value(row),
        type = Value(type),
-       turns = Value(turns);
+       turns = Value(turns),
+       variantId = Value(variantId),
+       visualSeed = Value(visualSeed);
   static Insertable<WaterTile> custom({
     Expression<int>? column,
     Expression<int>? row,
     Expression<String>? type,
     Expression<int>? turns,
+    Expression<String>? variantId,
+    Expression<int>? visualSeed,
+    Expression<int>? artVersion,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8123,6 +8255,9 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
       if (row != null) 'row': row,
       if (type != null) 'type': type,
       if (turns != null) 'turns': turns,
+      if (variantId != null) 'variant_id': variantId,
+      if (visualSeed != null) 'visual_seed': visualSeed,
+      if (artVersion != null) 'art_version': artVersion,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8132,6 +8267,9 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
     Value<int>? row,
     Value<String>? type,
     Value<int>? turns,
+    Value<String>? variantId,
+    Value<int>? visualSeed,
+    Value<int>? artVersion,
     Value<int>? rowid,
   }) {
     return WaterTilesCompanion(
@@ -8139,6 +8277,9 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
       row: row ?? this.row,
       type: type ?? this.type,
       turns: turns ?? this.turns,
+      variantId: variantId ?? this.variantId,
+      visualSeed: visualSeed ?? this.visualSeed,
+      artVersion: artVersion ?? this.artVersion,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8158,6 +8299,15 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
     if (turns.present) {
       map['turns'] = Variable<int>(turns.value);
     }
+    if (variantId.present) {
+      map['variant_id'] = Variable<String>(variantId.value);
+    }
+    if (visualSeed.present) {
+      map['visual_seed'] = Variable<int>(visualSeed.value);
+    }
+    if (artVersion.present) {
+      map['art_version'] = Variable<int>(artVersion.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8171,6 +8321,9 @@ class WaterTilesCompanion extends UpdateCompanion<WaterTile> {
           ..write('row: $row, ')
           ..write('type: $type, ')
           ..write('turns: $turns, ')
+          ..write('variantId: $variantId, ')
+          ..write('visualSeed: $visualSeed, ')
+          ..write('artVersion: $artVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8219,8 +8372,51 @@ class $WaterGameTable extends WaterGame
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _boardSeedMeta = const VerificationMeta(
+    'boardSeed',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, revision, perspective];
+  late final GeneratedColumn<int> boardSeed = GeneratedColumn<int>(
+    'board_seed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _placementSerialMeta = const VerificationMeta(
+    'placementSerial',
+  );
+  @override
+  late final GeneratedColumn<int> placementSerial = GeneratedColumn<int>(
+    'placement_serial',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _tileEngineMeta = const VerificationMeta(
+    'tileEngine',
+  );
+  @override
+  late final GeneratedColumn<String> tileEngine = GeneratedColumn<String>(
+    'tile_engine',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('extended'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    revision,
+    perspective,
+    boardSeed,
+    placementSerial,
+    tileEngine,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8251,6 +8447,27 @@ class $WaterGameTable extends WaterGame
         ),
       );
     }
+    if (data.containsKey('board_seed')) {
+      context.handle(
+        _boardSeedMeta,
+        boardSeed.isAcceptableOrUnknown(data['board_seed']!, _boardSeedMeta),
+      );
+    }
+    if (data.containsKey('placement_serial')) {
+      context.handle(
+        _placementSerialMeta,
+        placementSerial.isAcceptableOrUnknown(
+          data['placement_serial']!,
+          _placementSerialMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tile_engine')) {
+      context.handle(
+        _tileEngineMeta,
+        tileEngine.isAcceptableOrUnknown(data['tile_engine']!, _tileEngineMeta),
+      );
+    }
     return context;
   }
 
@@ -8272,6 +8489,18 @@ class $WaterGameTable extends WaterGame
         DriftSqlType.bool,
         data['${effectivePrefix}perspective'],
       )!,
+      boardSeed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}board_seed'],
+      )!,
+      placementSerial: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}placement_serial'],
+      )!,
+      tileEngine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tile_engine'],
+      )!,
     );
   }
 
@@ -8285,10 +8514,16 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
   final int id;
   final int revision;
   final bool perspective;
+  final int boardSeed;
+  final int placementSerial;
+  final String tileEngine;
   const WaterGameData({
     required this.id,
     required this.revision,
     required this.perspective,
+    required this.boardSeed,
+    required this.placementSerial,
+    required this.tileEngine,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -8296,6 +8531,9 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     map['id'] = Variable<int>(id);
     map['revision'] = Variable<int>(revision);
     map['perspective'] = Variable<bool>(perspective);
+    map['board_seed'] = Variable<int>(boardSeed);
+    map['placement_serial'] = Variable<int>(placementSerial);
+    map['tile_engine'] = Variable<String>(tileEngine);
     return map;
   }
 
@@ -8304,6 +8542,9 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       id: Value(id),
       revision: Value(revision),
       perspective: Value(perspective),
+      boardSeed: Value(boardSeed),
+      placementSerial: Value(placementSerial),
+      tileEngine: Value(tileEngine),
     );
   }
 
@@ -8316,6 +8557,9 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       id: serializer.fromJson<int>(json['id']),
       revision: serializer.fromJson<int>(json['revision']),
       perspective: serializer.fromJson<bool>(json['perspective']),
+      boardSeed: serializer.fromJson<int>(json['boardSeed']),
+      placementSerial: serializer.fromJson<int>(json['placementSerial']),
+      tileEngine: serializer.fromJson<String>(json['tileEngine']),
     );
   }
   @override
@@ -8325,15 +8569,27 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       'id': serializer.toJson<int>(id),
       'revision': serializer.toJson<int>(revision),
       'perspective': serializer.toJson<bool>(perspective),
+      'boardSeed': serializer.toJson<int>(boardSeed),
+      'placementSerial': serializer.toJson<int>(placementSerial),
+      'tileEngine': serializer.toJson<String>(tileEngine),
     };
   }
 
-  WaterGameData copyWith({int? id, int? revision, bool? perspective}) =>
-      WaterGameData(
-        id: id ?? this.id,
-        revision: revision ?? this.revision,
-        perspective: perspective ?? this.perspective,
-      );
+  WaterGameData copyWith({
+    int? id,
+    int? revision,
+    bool? perspective,
+    int? boardSeed,
+    int? placementSerial,
+    String? tileEngine,
+  }) => WaterGameData(
+    id: id ?? this.id,
+    revision: revision ?? this.revision,
+    perspective: perspective ?? this.perspective,
+    boardSeed: boardSeed ?? this.boardSeed,
+    placementSerial: placementSerial ?? this.placementSerial,
+    tileEngine: tileEngine ?? this.tileEngine,
+  );
   WaterGameData copyWithCompanion(WaterGameCompanion data) {
     return WaterGameData(
       id: data.id.present ? data.id.value : this.id,
@@ -8341,6 +8597,13 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       perspective: data.perspective.present
           ? data.perspective.value
           : this.perspective,
+      boardSeed: data.boardSeed.present ? data.boardSeed.value : this.boardSeed,
+      placementSerial: data.placementSerial.present
+          ? data.placementSerial.value
+          : this.placementSerial,
+      tileEngine: data.tileEngine.present
+          ? data.tileEngine.value
+          : this.tileEngine,
     );
   }
 
@@ -8349,45 +8612,73 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     return (StringBuffer('WaterGameData(')
           ..write('id: $id, ')
           ..write('revision: $revision, ')
-          ..write('perspective: $perspective')
+          ..write('perspective: $perspective, ')
+          ..write('boardSeed: $boardSeed, ')
+          ..write('placementSerial: $placementSerial, ')
+          ..write('tileEngine: $tileEngine')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, revision, perspective);
+  int get hashCode => Object.hash(
+    id,
+    revision,
+    perspective,
+    boardSeed,
+    placementSerial,
+    tileEngine,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WaterGameData &&
           other.id == this.id &&
           other.revision == this.revision &&
-          other.perspective == this.perspective);
+          other.perspective == this.perspective &&
+          other.boardSeed == this.boardSeed &&
+          other.placementSerial == this.placementSerial &&
+          other.tileEngine == this.tileEngine);
 }
 
 class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
   final Value<int> id;
   final Value<int> revision;
   final Value<bool> perspective;
+  final Value<int> boardSeed;
+  final Value<int> placementSerial;
+  final Value<String> tileEngine;
   const WaterGameCompanion({
     this.id = const Value.absent(),
     this.revision = const Value.absent(),
     this.perspective = const Value.absent(),
+    this.boardSeed = const Value.absent(),
+    this.placementSerial = const Value.absent(),
+    this.tileEngine = const Value.absent(),
   });
   WaterGameCompanion.insert({
     this.id = const Value.absent(),
     this.revision = const Value.absent(),
     this.perspective = const Value.absent(),
+    this.boardSeed = const Value.absent(),
+    this.placementSerial = const Value.absent(),
+    this.tileEngine = const Value.absent(),
   });
   static Insertable<WaterGameData> custom({
     Expression<int>? id,
     Expression<int>? revision,
     Expression<bool>? perspective,
+    Expression<int>? boardSeed,
+    Expression<int>? placementSerial,
+    Expression<String>? tileEngine,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (revision != null) 'revision': revision,
       if (perspective != null) 'perspective': perspective,
+      if (boardSeed != null) 'board_seed': boardSeed,
+      if (placementSerial != null) 'placement_serial': placementSerial,
+      if (tileEngine != null) 'tile_engine': tileEngine,
     });
   }
 
@@ -8395,11 +8686,17 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     Value<int>? id,
     Value<int>? revision,
     Value<bool>? perspective,
+    Value<int>? boardSeed,
+    Value<int>? placementSerial,
+    Value<String>? tileEngine,
   }) {
     return WaterGameCompanion(
       id: id ?? this.id,
       revision: revision ?? this.revision,
       perspective: perspective ?? this.perspective,
+      boardSeed: boardSeed ?? this.boardSeed,
+      placementSerial: placementSerial ?? this.placementSerial,
+      tileEngine: tileEngine ?? this.tileEngine,
     );
   }
 
@@ -8415,6 +8712,15 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     if (perspective.present) {
       map['perspective'] = Variable<bool>(perspective.value);
     }
+    if (boardSeed.present) {
+      map['board_seed'] = Variable<int>(boardSeed.value);
+    }
+    if (placementSerial.present) {
+      map['placement_serial'] = Variable<int>(placementSerial.value);
+    }
+    if (tileEngine.present) {
+      map['tile_engine'] = Variable<String>(tileEngine.value);
+    }
     return map;
   }
 
@@ -8423,7 +8729,10 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     return (StringBuffer('WaterGameCompanion(')
           ..write('id: $id, ')
           ..write('revision: $revision, ')
-          ..write('perspective: $perspective')
+          ..write('perspective: $perspective, ')
+          ..write('boardSeed: $boardSeed, ')
+          ..write('placementSerial: $placementSerial, ')
+          ..write('tileEngine: $tileEngine')
           ..write(')'))
         .toString();
   }
@@ -15860,6 +16169,9 @@ typedef $$WaterTilesTableCreateCompanionBuilder =
       required int row,
       required String type,
       required int turns,
+      required String variantId,
+      required int visualSeed,
+      Value<int> artVersion,
       Value<int> rowid,
     });
 typedef $$WaterTilesTableUpdateCompanionBuilder =
@@ -15868,6 +16180,9 @@ typedef $$WaterTilesTableUpdateCompanionBuilder =
       Value<int> row,
       Value<String> type,
       Value<int> turns,
+      Value<String> variantId,
+      Value<int> visualSeed,
+      Value<int> artVersion,
       Value<int> rowid,
     });
 
@@ -15897,6 +16212,21 @@ class $$WaterTilesTableFilterComposer
 
   ColumnFilters<int> get turns => $composableBuilder(
     column: $table.turns,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get visualSeed => $composableBuilder(
+    column: $table.visualSeed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get artVersion => $composableBuilder(
+    column: $table.artVersion,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -15929,6 +16259,21 @@ class $$WaterTilesTableOrderingComposer
     column: $table.turns,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get variantId => $composableBuilder(
+    column: $table.variantId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get visualSeed => $composableBuilder(
+    column: $table.visualSeed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get artVersion => $composableBuilder(
+    column: $table.artVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WaterTilesTableAnnotationComposer
@@ -15951,6 +16296,19 @@ class $$WaterTilesTableAnnotationComposer
 
   GeneratedColumn<int> get turns =>
       $composableBuilder(column: $table.turns, builder: (column) => column);
+
+  GeneratedColumn<String> get variantId =>
+      $composableBuilder(column: $table.variantId, builder: (column) => column);
+
+  GeneratedColumn<int> get visualSeed => $composableBuilder(
+    column: $table.visualSeed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get artVersion => $composableBuilder(
+    column: $table.artVersion,
+    builder: (column) => column,
+  );
 }
 
 class $$WaterTilesTableTableManager
@@ -15988,12 +16346,18 @@ class $$WaterTilesTableTableManager
                 Value<int> row = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<int> turns = const Value.absent(),
+                Value<String> variantId = const Value.absent(),
+                Value<int> visualSeed = const Value.absent(),
+                Value<int> artVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WaterTilesCompanion(
                 column: column,
                 row: row,
                 type: type,
                 turns: turns,
+                variantId: variantId,
+                visualSeed: visualSeed,
+                artVersion: artVersion,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -16002,12 +16366,18 @@ class $$WaterTilesTableTableManager
                 required int row,
                 required String type,
                 required int turns,
+                required String variantId,
+                required int visualSeed,
+                Value<int> artVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WaterTilesCompanion.insert(
                 column: column,
                 row: row,
                 type: type,
                 turns: turns,
+                variantId: variantId,
+                visualSeed: visualSeed,
+                artVersion: artVersion,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -16040,12 +16410,18 @@ typedef $$WaterGameTableCreateCompanionBuilder =
       Value<int> id,
       Value<int> revision,
       Value<bool> perspective,
+      Value<int> boardSeed,
+      Value<int> placementSerial,
+      Value<String> tileEngine,
     });
 typedef $$WaterGameTableUpdateCompanionBuilder =
     WaterGameCompanion Function({
       Value<int> id,
       Value<int> revision,
       Value<bool> perspective,
+      Value<int> boardSeed,
+      Value<int> placementSerial,
+      Value<String> tileEngine,
     });
 
 class $$WaterGameTableFilterComposer
@@ -16069,6 +16445,21 @@ class $$WaterGameTableFilterComposer
 
   ColumnFilters<bool> get perspective => $composableBuilder(
     column: $table.perspective,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get boardSeed => $composableBuilder(
+    column: $table.boardSeed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get placementSerial => $composableBuilder(
+    column: $table.placementSerial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tileEngine => $composableBuilder(
+    column: $table.tileEngine,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -16096,6 +16487,21 @@ class $$WaterGameTableOrderingComposer
     column: $table.perspective,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get boardSeed => $composableBuilder(
+    column: $table.boardSeed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get placementSerial => $composableBuilder(
+    column: $table.placementSerial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tileEngine => $composableBuilder(
+    column: $table.tileEngine,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WaterGameTableAnnotationComposer
@@ -16115,6 +16521,19 @@ class $$WaterGameTableAnnotationComposer
 
   GeneratedColumn<bool> get perspective => $composableBuilder(
     column: $table.perspective,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get boardSeed =>
+      $composableBuilder(column: $table.boardSeed, builder: (column) => column);
+
+  GeneratedColumn<int> get placementSerial => $composableBuilder(
+    column: $table.placementSerial,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tileEngine => $composableBuilder(
+    column: $table.tileEngine,
     builder: (column) => column,
   );
 }
@@ -16153,20 +16572,32 @@ class $$WaterGameTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<bool> perspective = const Value.absent(),
+                Value<int> boardSeed = const Value.absent(),
+                Value<int> placementSerial = const Value.absent(),
+                Value<String> tileEngine = const Value.absent(),
               }) => WaterGameCompanion(
                 id: id,
                 revision: revision,
                 perspective: perspective,
+                boardSeed: boardSeed,
+                placementSerial: placementSerial,
+                tileEngine: tileEngine,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<bool> perspective = const Value.absent(),
+                Value<int> boardSeed = const Value.absent(),
+                Value<int> placementSerial = const Value.absent(),
+                Value<String> tileEngine = const Value.absent(),
               }) => WaterGameCompanion.insert(
                 id: id,
                 revision: revision,
                 perspective: perspective,
+                boardSeed: boardSeed,
+                placementSerial: placementSerial,
+                tileEngine: tileEngine,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

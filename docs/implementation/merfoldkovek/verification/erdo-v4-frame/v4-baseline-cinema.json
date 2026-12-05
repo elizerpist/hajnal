@@ -1,0 +1,322 @@
+[
+  {
+    "frame": "reached-first",
+    "revision": 4,
+    "origin": [
+      3,
+      3
+    ],
+    "reached": true,
+    "selected": "straight",
+    "targets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "visibleTargets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "tiles": [
+      {
+        "worldCell": [
+          5,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          6,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          7,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      }
+    ],
+    "target96center": [
+      343.3302325581396,
+      274.65813953488373
+    ],
+    "pixel": [
+      109,
+      82,
+      174,
+      255
+    ]
+  },
+  {
+    "frame": "moved-first",
+    "revision": 4,
+    "origin": [
+      4,
+      3
+    ],
+    "reached": true,
+    "selected": "straight",
+    "targets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "visibleTargets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "tiles": [
+      {
+        "worldCell": [
+          5,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          6,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          7,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      }
+    ],
+    "target96center": [
+      297.55348837209306,
+      274.65813953488373
+    ],
+    "pixel": [
+      109,
+      82,
+      174,
+      255
+    ]
+  },
+  {
+    "frame": "moved-vsync1",
+    "revision": 4,
+    "origin": [
+      4,
+      3
+    ],
+    "reached": true,
+    "selected": "straight",
+    "targets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "visibleTargets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "tiles": [
+      {
+        "worldCell": [
+          5,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          6,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          7,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      }
+    ],
+    "target96center": [
+      297.55348837209306,
+      274.65813953488373
+    ],
+    "pixel": [
+      109,
+      82,
+      174,
+      255
+    ]
+  },
+  {
+    "frame": "moved-vsync2",
+    "revision": 4,
+    "origin": [
+      4,
+      3
+    ],
+    "reached": true,
+    "selected": "straight",
+    "targets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "visibleTargets": [
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        8,
+        7
+      ]
+    ],
+    "tiles": [
+      {
+        "worldCell": [
+          5,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          6,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      },
+      {
+        "worldCell": [
+          7,
+          6
+        ],
+        "type": "straight",
+        "turns": 0,
+        "mask": 10,
+        "variant": "Basic"
+      }
+    ],
+    "target96center": [
+      297.55348837209306,
+      274.65813953488373
+    ],
+    "pixel": [
+      109,
+      82,
+      174,
+      255
+    ]
+  }
+]

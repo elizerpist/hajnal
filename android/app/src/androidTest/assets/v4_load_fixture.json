@@ -1,0 +1,363 @@
+{
+  "lookout": [
+    4,
+    6
+  ],
+  "tiles": [
+    {
+      "column": 5,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 6,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 7,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 8,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 9,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 10,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 11,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 12,
+      "row": 6,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 13,
+      "row": 6,
+      "type": "curve",
+      "turns": 3,
+      "mask": 12
+    },
+    {
+      "column": 13,
+      "row": 7,
+      "type": "curve",
+      "turns": 0,
+      "mask": 9
+    },
+    {
+      "column": 12,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 11,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 10,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 9,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 8,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 7,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 6,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 5,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 4,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 3,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 2,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 1,
+      "row": 7,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 0,
+      "row": 7,
+      "type": "curve",
+      "turns": 2,
+      "mask": 6
+    },
+    {
+      "column": 0,
+      "row": 8,
+      "type": "curve",
+      "turns": 1,
+      "mask": 3
+    },
+    {
+      "column": 1,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 2,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 3,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 4,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 5,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 6,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 7,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 8,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 9,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 10,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 11,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 12,
+      "row": 8,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 13,
+      "row": 8,
+      "type": "curve",
+      "turns": 3,
+      "mask": 12
+    },
+    {
+      "column": 13,
+      "row": 9,
+      "type": "curve",
+      "turns": 0,
+      "mask": 9
+    },
+    {
+      "column": 12,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 11,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 10,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 9,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 8,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 7,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 6,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 5,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 4,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 3,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 2,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "column": 1,
+      "row": 9,
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    }
+  ],
+  "expectedFreeTarget": [
+    0,
+    9
+  ],
+  "note": "50 tiles in one connected non-overlapping serpentine network; all neighboring edges agree."
+}

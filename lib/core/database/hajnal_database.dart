@@ -1,4 +1,7 @@
+import 'dart:math';
 import 'package:drift/drift.dart';
+import '../../features/milestones/domain/forest_choice.dart';
+import '../../features/milestones/domain/water_view_data.dart';
 
 part 'hajnal_database.g.dart';
 
@@ -292,6 +295,9 @@ class WaterTiles extends Table {
   IntColumn get row => integer()();
   TextColumn get type => text()();
   IntColumn get turns => integer()();
+  TextColumn get variantId => text()();
+  IntColumn get visualSeed => integer()();
+  IntColumn get artVersion => integer().withDefault(const Constant(1))();
   @override
   Set<Column> get primaryKey => {column, row};
   @override
@@ -300,6 +306,9 @@ class WaterTiles extends Table {
     'CHECK ("row" >= 0)',
     "CHECK (type IN ('straight', 'curve', 'tee'))",
     'CHECK (turns BETWEEN 0 AND 3)',
+    'CHECK (visual_seed BETWEEN 0 AND 4294967295)',
+    'CHECK (art_version = 1)',
+    "CHECK ((type = 'straight' AND variant_id IN ('straight_meadow', 'straight_gorge', 'straight_pines')) OR (type = 'curve' AND variant_id IN ('curve_meadow', 'curve_reeds', 'curve_fern')) OR (type = 'tee' AND variant_id IN ('tee_glade', 'tee_spring', 'tee_waypost')))",
   ];
 }
 
@@ -307,8 +316,18 @@ class WaterGame extends Table {
   IntColumn get id => integer()();
   IntColumn get revision => integer().withDefault(const Constant(0))();
   BoolColumn get perspective => boolean().withDefault(const Constant(false))();
+  IntColumn get boardSeed => integer().withDefault(const Constant(0))();
+  IntColumn get placementSerial => integer().withDefault(const Constant(0))();
+  TextColumn get tileEngine => text().withDefault(const Constant('extended'))();
   @override
   Set<Column> get primaryKey => {id};
+  @override
+  List<String> get customConstraints => [
+    'CHECK (id = 1)',
+    'CHECK (board_seed BETWEEN 0 AND 4294967295)',
+    'CHECK (placement_serial >= 0)',
+    "CHECK (tile_engine IN ('basic', 'extended'))",
+  ];
 }
 
 class WaterMilestones extends Table {
@@ -370,7 +389,32 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
+
+  Future<void> _copyLegacyWaterTiles(String table, int offset) async {
+    final tiles = await customSelect(
+      'SELECT "column", "row", type, turns FROM $table',
+    ).get();
+    for (final tile in tiles) {
+      final column = tile.read<int>('column') + offset;
+      final row = tile.read<int>('row') + offset;
+      final type = TileType.values.byName(tile.read<String>('type'));
+      final turns = tile.read<int>('turns');
+      final choice = ForestChoice.legacy(column, row, type, turns);
+      await customStatement(
+        'INSERT INTO water_tiles ("column", "row", type, turns, variant_id, visual_seed, art_version) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [
+          column,
+          row,
+          type.name,
+          turns,
+          choice.variantId,
+          choice.seed,
+          ForestChoice.artVersion,
+        ],
+      );
+    }
+  }
 
   Future<void> _voiceTrigger() => customStatement(
     'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
@@ -382,7 +426,8 @@ class HajnalDatabase extends _$HajnalDatabase {
     onCreate: (m) async {
       await m.createAll();
       await customStatement(
-        'INSERT INTO water_game (id, revision) VALUES (1, 0)',
+        'INSERT INTO water_game (id, revision, board_seed) VALUES (1, 0, ?)',
+        [Random.secure().nextInt(0x100000000)],
       );
       await customStatement(
         'INSERT INTO lock_settings (id, mode) VALUES (1, 0)',
@@ -518,25 +563,39 @@ class HajnalDatabase extends _$HajnalDatabase {
             'ALTER TABLE water_tiles RENAME TO old_water_tiles_v13',
           );
           await m.createTable(waterTiles);
-          await customStatement(
-            'INSERT INTO water_tiles ("column", "row", type, turns) SELECT "column" + 3, "row" + 3, type, turns FROM old_water_tiles_v13',
-          );
+          await _copyLegacyWaterTiles('old_water_tiles_v13', 3);
           await customStatement('DROP TABLE old_water_tiles_v13');
           await m.createTable(waterGame);
           await m.createTable(waterMilestones);
           await m.createTable(waterRewards);
           await customStatement(
-            'INSERT INTO water_game (id, revision) VALUES (1, 0)',
+            "INSERT INTO water_game (id, revision, tile_engine) VALUES (1, 0, 'basic')",
           );
           // Commit the version with the coordinate shift so retry cannot shift twice.
-          await customStatement('PRAGMA user_version = 15');
+          await customStatement('PRAGMA user_version = 16');
         });
       }
-      if (from == 14) {
+      if (from >= 14 && from < 16) {
         await transaction(() async {
-          await m.addColumn(waterGame, waterGame.perspective);
-          await m.addColumn(waterMilestones, waterMilestones.size);
-          await customStatement('PRAGMA user_version = 15');
+          if (from == 14) {
+            await m.addColumn(waterGame, waterGame.perspective);
+            await m.addColumn(waterMilestones, waterMilestones.size);
+          }
+          await customStatement(
+            'ALTER TABLE water_tiles RENAME TO old_water_tiles_v15',
+          );
+          await m.createTable(waterTiles);
+          await _copyLegacyWaterTiles('old_water_tiles_v15', 0);
+          await customStatement('DROP TABLE old_water_tiles_v15');
+          await customStatement(
+            'ALTER TABLE water_game RENAME TO old_water_game_v15',
+          );
+          await m.createTable(waterGame);
+          await customStatement(
+            "INSERT INTO water_game (id, revision, perspective, tile_engine) SELECT id, revision, perspective, 'basic' FROM old_water_game_v15",
+          );
+          await customStatement('DROP TABLE old_water_game_v15');
+          await customStatement('PRAGMA user_version = 16');
         });
       }
     },

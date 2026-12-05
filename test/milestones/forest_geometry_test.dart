@@ -1,0 +1,260 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/features/milestones/domain/water_view_data.dart';
+import 'package:hajnal/features/milestones/domain/path_rules.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
+import 'package:hajnal/features/milestones/presentation/board_projection.dart';
+
+void main() {
+  late ForestCatalog catalog;
+  setUpAll(() {
+    catalog = ForestCatalog.fromJson(
+      jsonDecode(
+            File(
+              'assets/artwork/milestones/forest/catalog.json',
+            ).readAsStringSync(),
+          )
+          as Map<String, dynamic>,
+    );
+  });
+
+  test('catalog contains nine typed variants and both docks', () {
+    expect(catalog.artworks.length, 11);
+    expect(
+      catalog.artworks['straight_gorge']!.ground,
+      endsWith('straight_gorge.svg'),
+    );
+    expect(catalog.artworks['holdsteg_2x2']!.extent, 2);
+    expect(catalog.artworks['holdsteg_1x1']!.cardPin, const Offset(100, 29));
+    expect(catalog.artworks['holdsteg_2x2']!.cardPin, const Offset(198, 48));
+  });
+
+  test('land joins side neighbors once, diagonal alone stays water', () {
+    final first = ForestPiece(const Cell(2, 2), 'straight_meadow');
+    final side = ForestPiece(const Cell(3, 2), 'straight_pines');
+    final diagonal = ForestPiece(const Cell(3, 3), 'curve_meadow');
+    final joined = ForestGeometry(catalog, [first, side]);
+    expect(joined.land.contains(const Offset(384, 2 * 128 + 36)), isTrue);
+    final corner = ForestGeometry(catalog, [first, diagonal]);
+    expect(corner.land.contains(const Offset(384, 384)), isFalse);
+  });
+
+  test('gorge cuts water under bridge and rotates with tile', () {
+    final original = ForestGeometry(catalog, [
+      ForestPiece(const Cell(2, 2), 'straight_gorge'),
+    ]);
+    final rotated = ForestGeometry(catalog, [
+      ForestPiece(const Cell(2, 2), 'straight_gorge', turns: 1),
+    ]);
+    expect(
+      original.land.contains(const Offset(2 * 128 + 64, 2 * 128 + 64)),
+      isFalse,
+    );
+    expect(
+      original.land.contains(const Offset(2 * 128 + 30, 2 * 128 + 64)),
+      isTrue,
+    );
+    expect(
+      rotated.land.contains(const Offset(2 * 128 + 64, 2 * 128 + 30)),
+      isTrue,
+    );
+  });
+
+  test('shore decorations disappear for a world neighbor outside viewport', () {
+    final alone = ForestGeometry(catalog, [
+      ForestPiece(const Cell(4, 4), 'straight_pines'),
+    ]);
+    final occupied = ForestGeometry(
+      catalog,
+      [ForestPiece(const Cell(4, 4), 'straight_pines')],
+      occupied: {const Cell(5, 4)},
+    );
+    expect(
+      occupied.marks.where((mark) => mark.shore).length,
+      lessThan(alone.marks.where((mark) => mark.shore).length),
+    );
+    expect(occupied.marks.where((mark) => !mark.shore).length, 3);
+  });
+  test('open gorge water closes only when the world neighbor arrives', () {
+    final piece = ForestPiece(const Cell(2, 2), 'straight_gorge');
+    final alone = ForestGeometry(catalog, [piece]);
+    final joined = ForestGeometry(
+      catalog,
+      [piece],
+      occupied: {const Cell(2, 1)},
+    );
+    const port = Offset(2 * 128 + 64, 2 * 128 + 6);
+    expect(alone.land.contains(port), isFalse);
+    expect(joined.land.contains(port), isTrue);
+  });
+
+  test('the dock timber gate remains water when an east neighbor arrives', () {
+    final scene = ForestGeometry(
+      catalog,
+      [ForestPiece(const Cell(3, 3), 'holdsteg_1x1')],
+      occupied: {const Cell(4, 3)},
+    );
+    expect(
+      scene.land.contains(const Offset(3 * 128 + 120, 3 * 128 + 64)),
+      isFalse,
+    );
+  });
+
+  test(
+    'upright tree pin follows tile rotation and both camera projections',
+    () {
+      final scene = ForestGeometry(catalog, [
+        ForestPiece(const Cell(4, 4), 'straight_pines', turns: 1),
+      ]);
+      final tree = scene.marks.firstWhere((mark) => !mark.shore);
+      expect(tree.worldPin.dx, closeTo(4 * 128 + 80, .0001));
+      expect(tree.worldPin.dy, closeTo(4 * 128 + 34, .0001));
+      for (final projection in [
+        BoardProjection.flat(),
+        BoardProjection.perspective(),
+      ]) {
+        final props = forestProjectedProps(
+          scene,
+          const Cell(3, 3),
+          projection,
+          350,
+        );
+        final projected = props.firstWhere(
+          (prop) => identical(prop.mark, tree),
+        );
+        final local = Offset((1 + 80 / 128) / 7, (1 + 34 / 128) / 7);
+        final foot = projection.project(local) * 350;
+        final scale = projection.uprightScale(local, 350) * tree.scale;
+        expect(
+          projected.bounds.left + tree.sprite.pin.dx * scale,
+          closeTo(foot.dx, .0001),
+        );
+        expect(
+          projected.bounds.top + tree.sprite.pin.dy * scale,
+          closeTo(foot.dy, .0001),
+        );
+      }
+    },
+  );
+
+  test('world edge variation is deterministic and depends on saved seed', () {
+    List<Offset> sample(int seed) {
+      final scene = ForestGeometry(catalog, [
+        ForestPiece(const Cell(4, 4), 'straight_pines', seed: seed),
+      ]);
+      return [
+        for (final metric in scene.land.computeMetrics())
+          for (var distance = 0.0; distance < metric.length; distance += 20)
+            metric.getTangentForOffset(distance)!.position,
+      ];
+    }
+
+    expect(sample(42), sample(42));
+    expect(sample(42), isNot(sample(43)));
+  });
+  test(
+    'geometry cache ignores camera but includes seed, art and occupancy',
+    () {
+      final cache = ForestGeometryCache();
+      final pieces = [
+        ForestPiece(const Cell(4, 4), 'straight_pines', seed: 42),
+      ];
+      final scene = cache.resolve(
+        catalog,
+        pieces,
+        occupied: {const Cell(3, 4)},
+      );
+      expect(
+        identical(
+          scene,
+          cache.resolve(catalog, pieces, occupied: {const Cell(3, 4)}),
+        ),
+        isTrue,
+      );
+      expect(
+        identical(
+          scene,
+          cache.resolve(catalog, pieces, occupied: {const Cell(3, 5)}),
+        ),
+        isFalse,
+      );
+      expect(
+        identical(
+          scene,
+          cache.resolve(
+            catalog,
+            [ForestPiece(const Cell(4, 4), 'straight_pines', seed: 43)],
+            occupied: {const Cell(3, 4)},
+          ),
+        ),
+        isFalse,
+      );
+    },
+  );
+  test(
+    'all catalog road variants keep the canonical gate mask in all rotations',
+    () {
+      final raw =
+          jsonDecode(
+                File(
+                  'assets/artwork/milestones/forest/catalog.json',
+                ).readAsStringSync(),
+              )
+              as Map;
+      for (final item in raw['tiles'] as List) {
+        final tile = item as Map;
+        final type = TileType.values.byName(tile['type'] as String);
+        var actual = tile['zeroMask'] as int;
+        for (var turn = 0; turn < 4; turn++) {
+          expect(
+            actual,
+            PathRules.mask(type, turn),
+            reason: '${tile['id']} turn $turn',
+          );
+          actual = ((actual << 1) | (actual >> 3)) & 15;
+        }
+      }
+    },
+  );
+  test('large dock decorations use the nearest affected edge cell', () {
+    final piece = ForestPiece(const Cell(4, 4), 'holdsteg_2x2');
+    final alone = ForestGeometry(catalog, [piece]);
+    final lowerEast = ForestGeometry(
+      catalog,
+      [piece],
+      occupied: {const Cell(6, 5)},
+    );
+    bool hasLowerRight(ForestGeometry scene) => scene.marks.any(
+      (mark) =>
+          mark.shore &&
+          (mark.worldPin.dx - (4 * 128 + 207.05)).abs() < .01 &&
+          (mark.worldPin.dy - (4 * 128 + 225.35)).abs() < .01,
+    );
+    expect(hasLowerRight(alone), isTrue);
+    expect(hasLowerRight(lowerEast), isFalse);
+  });
+
+  test(
+    'four dry quadrants fill the corner and the reeds bay remains water',
+    () {
+      ForestGeometry scene(String first, int turns) => ForestGeometry(catalog, [
+        ForestPiece(const Cell(2, 2), first, turns: turns),
+        ForestPiece(const Cell(3, 2), 'straight_meadow'),
+        ForestPiece(const Cell(2, 3), 'straight_meadow'),
+        ForestPiece(const Cell(3, 3), 'straight_meadow'),
+      ]);
+      const corner = Offset(3 * 128, 3 * 128);
+      expect(scene('straight_meadow', 0).land.contains(corner), isTrue);
+      expect(scene('curve_reeds', 0).land.contains(corner), isFalse);
+    },
+  );
+  test('failed cache refresh never serves an older world for a bad key', () {
+    final cache = ForestGeometryCache();
+    cache.resolve(catalog, [ForestPiece(const Cell(4, 4), 'straight_meadow')]);
+    final invalid = [ForestPiece(const Cell(4, 4), 'missing_variant')];
+    expect(() => cache.resolve(catalog, invalid), throwsA(isA<TypeError>()));
+    expect(() => cache.resolve(catalog, invalid), throwsA(isA<TypeError>()));
+  });
+}

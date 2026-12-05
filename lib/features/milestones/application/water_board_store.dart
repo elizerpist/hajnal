@@ -18,3 +18,17 @@ abstract interface class WaterBoardStore {
   Future<bool> reset(int expectedRevision);
   Future<void> markRewardShown();
 }
+
+abstract interface class MultiStationWaterBoardStore
+    implements WaterBoardStore {
+  Future<Cell?> deployStation(
+    String stationKey,
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+    TileType? previewType,
+    int? previewTurns,
+  });
+  Future<void> markNamedRewardShown(String rewardKey);
+  Future<void> setTileEngine(bool extended);
+}

@@ -304,17 +304,48 @@ void main() {
     };
     const milestoneImports = <String, Set<String>>{
       'lib/features/milestones/presentation/water_page.dart': {
+        'dart:async',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/domain/style_roles.dart',
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
+        '../domain/water_view_data.dart',
+        'forest_catalog.dart',
         'reward_page.dart',
         'water_board_view.dart',
         'water_tile_view.dart',
       },
       'lib/features/milestones/presentation/board_projection.dart': {
         'package:flutter/rendering.dart',
+      },
+      'lib/features/milestones/presentation/board_frame.dart': {
+        '../../../core/theme/water_visual.dart',
+        '../application/water_board_store.dart',
+        '../application/water_controller.dart',
+        'board_projection.dart',
+      },
+      'lib/features/milestones/presentation/forest_catalog.dart': {
+        'dart:convert',
+        'package:flutter/services.dart',
+        '../../../core/theme/water_visual.dart',
+      },
+      'lib/features/milestones/presentation/forest_geometry.dart': {
+        'package:path_parsing/path_parsing.dart',
+        '../../../core/theme/water_visual.dart',
+        '../domain/water_view_data.dart',
+        'forest_catalog.dart',
+      },
+      'lib/features/milestones/presentation/forest_terrain.dart': {
+        '../../../core/theme/water_visual.dart',
+        '../domain/water_view_data.dart',
+        'board_projection.dart',
+        'forest_catalog.dart',
+        'forest_geometry.dart',
+      },
+      'lib/features/milestones/presentation/station_card.dart': {
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/water_visual.dart',
       },
       'lib/features/milestones/presentation/reward_page.dart': {
         '../../../core/theme/water_visual.dart',
@@ -329,6 +360,9 @@ void main() {
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
         'board_projection.dart',
+        'board_frame.dart',
+        'forest_terrain.dart',
+        'station_card.dart',
         'water_tile_view.dart',
       },
     };

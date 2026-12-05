@@ -79,10 +79,10 @@ void main() {
         "INSERT INTO daily_reflections (period_id,local_date,body) VALUES (1,'2026-01-02','régi')",
       );
       await db.customStatement(
-        "INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (6,6,'curve',2)",
+        "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed) VALUES (6,6,'curve',2,'curve_meadow',0)",
       );
       await db.customStatement(
-        "INSERT INTO water_tiles (\"column\",\"row\",type,turns) VALUES (0,0,'straight',0), (5,5,'tee',1)",
+        "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed) VALUES (0,0,'straight',0,'straight_meadow',0), (5,5,'tee',1,'tee_glade',0)",
       );
       await store.add(TileType.curve);
       final old = await store.load();

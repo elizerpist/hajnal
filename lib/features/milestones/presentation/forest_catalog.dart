@@ -1,0 +1,141 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import '../../../core/theme/water_visual.dart';
+
+const forestCatalogAsset = 'assets/artwork/milestones/forest/catalog.json';
+
+class ForestSprite {
+  const ForestSprite(this.asset, this.size, this.pin);
+  final String asset;
+  final Size size;
+  final Offset pin;
+}
+
+class ForestDecoration {
+  const ForestDecoration(
+    this.sprite,
+    this.point,
+    this.scale,
+    this.rotation,
+    this.requiresOpen,
+  );
+  final String sprite;
+  final Offset point;
+  final double scale, rotation;
+  final List<String> requiresOpen;
+}
+
+class ForestArtwork {
+  const ForestArtwork({
+    required this.id,
+    required this.ground,
+    required this.preview,
+    required this.extent,
+    required this.land,
+    required this.waterCuts,
+    required this.openWaterCuts,
+    required this.props,
+    required this.shoreSlots,
+    this.cardPin,
+  });
+  final String id, ground, preview, land;
+  final int extent;
+  final Offset? cardPin;
+  final List<String> waterCuts;
+  final Map<String, String> openWaterCuts;
+  final List<ForestDecoration> props, shoreSlots;
+}
+
+/// The supplied catalog is the only runtime source of forest paths and assets.
+class ForestCatalog {
+  ForestCatalog._(
+    this.root,
+    this.artworks,
+    this.sprites,
+    this.palette,
+    this.stationCards,
+  );
+  final String root;
+  final Map<String, ForestArtwork> artworks;
+  final Map<String, ForestSprite> sprites;
+  final Map<String, Color> palette;
+  final Map<String, dynamic> stationCards;
+
+  static Future<ForestCatalog> load() async => ForestCatalog.fromJson(
+    jsonDecode(await rootBundle.loadString(forestCatalogAsset))
+        as Map<String, dynamic>,
+  );
+
+  factory ForestCatalog.fromJson(Map<String, dynamic> json) {
+    final root = json['assetsRoot'] as String;
+    ForestDecoration decoration(dynamic value) {
+      final x = value as Map<String, dynamic>;
+      return ForestDecoration(
+        x['sprite'] as String,
+        Offset((x['x'] as num).toDouble(), (x['y'] as num).toDouble()),
+        (x['scale'] as num).toDouble(),
+        (x['rotation'] as num?)?.toDouble() ?? 0,
+        ((x['requiresOpen'] as List?) ?? const []).cast<String>(),
+      );
+    }
+
+    ForestArtwork artwork(dynamic value) {
+      final x = value as Map<String, dynamic>;
+      return ForestArtwork(
+        id: x['id'] as String,
+        ground: '$root${x['ground']}',
+        preview: '$root${x['preview']}',
+        extent: x['size'] as int? ?? 1,
+        cardPin: x['cardPin'] == null
+            ? null
+            : Offset(
+                (x['cardPin'][0] as num).toDouble(),
+                (x['cardPin'][1] as num).toDouble(),
+              ),
+        land: x['isolatedLand'] as String,
+        waterCuts: (x['waterCuts'] as List).cast<String>(),
+        openWaterCuts: {
+          for (final entry in (x['openWaterCuts'] as List? ?? const []))
+            (entry as Map<String, dynamic>)['side'] as String:
+                entry['path'] as String,
+        },
+        props: (x['props'] as List).map(decoration).toList(),
+        shoreSlots: (x['shoreSlots'] as List).map(decoration).toList(),
+      );
+    }
+
+    final artworks = <String, ForestArtwork>{};
+    for (final item in [
+      ...json['tiles'] as List,
+      ...json['stations'] as List,
+    ]) {
+      final value = artwork(item);
+      artworks[value.id] = value;
+    }
+    final sprites = <String, ForestSprite>{};
+    (json['sprites'] as Map<String, dynamic>).forEach((key, raw) {
+      final item = raw as Map<String, dynamic>;
+      final box = item['viewBox'] as List;
+      final pin = item['pin'] as List;
+      sprites[key] = ForestSprite(
+        '$root${item['file']}',
+        Size((box[2] as num).toDouble(), (box[3] as num).toDouble()),
+        Offset((pin[0] as num).toDouble(), (pin[1] as num).toDouble()),
+      );
+    });
+    return ForestCatalog._(
+      root,
+      Map.unmodifiable(artworks),
+      Map.unmodifiable(sprites),
+      Map.unmodifiable(
+        (json['palette'] as Map<String, dynamic>).map(
+          (key, value) =>
+              MapEntry(key, WaterVisual.forestPaletteColor(value as String)),
+        ),
+      ),
+      Map.unmodifiable(json['stationCards'] as Map<String, dynamic>),
+    );
+  }
+}

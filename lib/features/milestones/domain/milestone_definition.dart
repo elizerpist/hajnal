@@ -56,3 +56,18 @@ class CinemaGate {
     cell.row + const [-1, 0, 1, 0][side],
   );
 }
+
+/// Shared station geometry; legacy cinema names remain valid for old saves.
+typedef StationFootprint = CinemaFootprint;
+typedef StationGate = CinemaGate;
+
+const moonDock = MilestoneDefinition(
+  key: 'holdsteg',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset: 'assets/artwork/milestones/forest/stations/holdsteg_1x1_ground.svg',
+  rewardKey: 'holdsteg_nagy_fogas',
+  rewardAsset: 'assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png',
+);
