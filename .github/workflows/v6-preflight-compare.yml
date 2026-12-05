@@ -31,10 +31,10 @@ jobs:
           apk_sha256="$(jq -er '.apk_sha256 | select(test("^[a-f0-9]{64}$"))' "$input")"
           base_sha="$(jq -er '.base_sha | select(test("^[a-f0-9]{40}$"))' "$input")"
           patch_sha256="$(jq -er '.patch_sha256 | select(test("^[a-f0-9]{64}$"))' "$input")"
-          mkdir -p evidence/v6-baseline
-          cp "$input" evidence/v6-baseline/preflight-input.json
-          gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,headBranch,conclusion,url > evidence/v6-baseline/preflight-run.json
-          jq -e '.conclusion == "success"' evidence/v6-baseline/preflight-run.json
+          mkdir -p evidence/v6-provenance
+          cp "$input" evidence/v6-provenance/preflight-input.json
+          gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,headBranch,conclusion,url > evidence/v6-provenance/preflight-run.json
+          jq -e '.conclusion == "success"' evidence/v6-provenance/preflight-run.json
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/preflight"
           unique_file() {
             mapfile -t matches < <(find "$RUNNER_TEMP/preflight" -type f -name "$1")
@@ -53,20 +53,22 @@ jobs:
           echo "$patch_sha256  $patch_path" | sha256sum -c
           [[ "$(awk '{print $1}' "$patch_digest_path")" = "$patch_sha256" ]]
           [[ "$(tr -d '[:space:]' < "$base_path")" = "$base_sha" ]]
-          [[ "$(tr -d '[:space:]' < "$workflow_path")" = "$(jq -r '.headSha' evidence/v6-baseline/preflight-run.json)" ]]
+          [[ "$(tr -d '[:space:]' < "$workflow_path")" = "$(jq -r '.headSha' evidence/v6-provenance/preflight-run.json)" ]]
           cp "$apk_path" "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
-          cp "$patch_path" "$patch_digest_path" "$base_path" "$workflow_path" evidence/v6-baseline/
+          cp "$patch_path" "$patch_digest_path" "$base_path" "$workflow_path" evidence/v6-provenance/
           echo "V6_CANDIDATE_SHA=preflight-run-${run_id}-base-${base_sha}-patch-sha256-${patch_sha256}" >> "$GITHUB_ENV"
-          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk" > evidence/v6-baseline/preflight-signature.txt
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk" > evidence/v6-provenance/preflight-signature.txt
           gh run download 47575227965 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
           cp "$RUNNER_TEMP/pinned-baseline/hajnal-signed-test.apk" "$RUNNER_TEMP/hajnal-signed-test.apk"
+          cp "$RUNNER_TEMP/pinned-baseline/hajnal-v6-baseline-profile.apk" "$RUNNER_TEMP/hajnal-v6-original-profile.apk"
+          echo '469d0f1b97f5ddb95fcd491651386d5733804d8d3ad1b5efb1cd3e7049bef4f1  '"$RUNNER_TEMP/hajnal-v6-original-profile.apk" | sha256sum -c
           echo 'e3cf34393a7b9297c2c7786b592aaf3030d196f8fa741c1b3c7e12818150ea0e  '"$RUNNER_TEMP/hajnal-signed-test.apk" | sha256sum -c
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Collect identical five-scene unpolled baseline harness trace
+      - name: Collect paired five-scene unpolled traces on the same emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -74,11 +76,14 @@ jobs:
           disk-size: 3072M
           disable-animations: true
           emulator-boot-timeout: 420
-          script: bash scripts/v6_candidate_measure.sh
+          script: bash scripts/v6_paired_measure.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: v6-preflight-native-raw
-          path: evidence/v6-baseline/
+          path: |
+            evidence/v6-provenance/
+            evidence/v6-paired-baseline/
+            evidence/v6-paired-preflight/
           if-no-files-found: warn
           retention-days: 30
