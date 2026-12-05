@@ -46,8 +46,9 @@ void main() {
     await tester.tap(find.text('Pálya visszaállítása'));
     await tester.pump();
     final button = find.widgetWithText(OutlinedButton, 'Kertmozi lerakása');
-    await tester.ensureVisible(button);
-    await tester.pump();
+    await tester.dragFrom(const Offset(8, 714), const Offset(0, -417));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(button).bottom, lessThanOrEqualTo(892));
     expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
     store.afterReset.complete();
     await tester.pumpAndSettle();

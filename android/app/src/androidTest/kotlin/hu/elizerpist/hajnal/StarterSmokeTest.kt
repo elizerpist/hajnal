@@ -156,11 +156,11 @@ class StarterSmokeTest {
     private fun clickEnabledScrolling(label: String) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
         val safeTop = 80
-        val safeBottom = device.displayHeight - 56
+        val safeBottom = device.displayHeight
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
             val item = device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
             val bounds = item?.visibleBounds
-            if (item != null && bounds != null && !bounds.isEmpty && bounds.top >= safeTop && bounds.bottom <= safeBottom) {
+            if (item != null && bounds != null && !bounds.isEmpty && bounds.centerY() >= safeTop && bounds.centerY() < safeBottom) {
                 if (item.isEnabled) {
                     println("Clicking $label at $bounds")
                     if (label == "Kertmozi lerakása") {
@@ -171,12 +171,17 @@ class StarterSmokeTest {
                 }
                 Thread.sleep(200)
             } else {
-                val down = bounds != null && bounds.top < safeTop
+                val down = bounds != null && bounds.centerY() < safeTop
                 val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                 val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
-                device.swipe(device.displayWidth / 2, from, device.displayWidth / 2, to, 20)
+                // Drag in the scroll view's padding, away from board and button hit targets.
+                device.swipe(8, from, 8, to, 20)
                 device.waitForIdle()
             }
+        }
+        if (label == "Kertmozi lerakása") {
+            screenshot("picker-water-upgrade-cinema-before")
+            device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-cinema-before-ui.xml"))
         }
         fail("Button did not become visible and enabled: $label")
     }
