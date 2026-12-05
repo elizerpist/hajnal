@@ -1,0 +1,42 @@
+{
+  "worldSize": 14,
+  "stationSizes": [1, 2, 3],
+  "rootAnchorCountsOnEmptyWorld": [182, 156, 132],
+  "zoom": {
+    "levels": [1, 1.5, 2],
+    "referenceViewportDp": [412, 892],
+    "calibrationSideDp": 380,
+    "baselineWorldWidthInCalibration": 7,
+    "focusWorld": [6.5, 6.5],
+    "fullscreenFocusFraction": [0.5, 0.425]
+  },
+  "forestRoute": {
+    "root": {"key": "lookout", "size": 1, "anchor": [2, 7]},
+    "target": "vampirkastely",
+    "anchorsBySize": [[6, 7], [6, 6], [6, 5]],
+    "placeInOrder": [
+      {"cell": [3, 7], "type": "straight", "mask": 10},
+      {"cell": [4, 7], "type": "straight", "mask": 10},
+      {"cell": [5, 7], "type": "straight", "mask": 10}
+    ],
+    "cutAndRestore": [4, 7],
+    "earnedBefore": [],
+    "earnedAfter": ["vampir_tukor", "vampir_hajnal", "vampir_bastya"],
+    "shownAfterOpeningOnlyArchiveItem2": ["vampir_hajnal"]
+  },
+  "threeByThreeBounds": {
+    "rootAtRightmostEligibleColumn": [10, 11],
+    "rewardPhysicallyInside": [11, 11],
+    "outside": [[12, 11], [11, 12], [-1, 1], [1, -1]]
+  },
+  "input": {
+    "sparseRoadCounts": [0, 1, 3],
+    "populatedRoadCount": 50,
+    "warmTapsPerConfiguration": 60,
+    "rapidAlternatingTaps": 16,
+    "pressToPresentedP95Periods": 2,
+    "releaseToMovedMapP95Periods": 2,
+    "buildAndRasterP95PeriodsEach": 1,
+    "buildAndRasterP99PeriodsEach": 2
+  }
+}
