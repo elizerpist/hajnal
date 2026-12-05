@@ -1,0 +1,112 @@
+name: V6 candidate profile comparison (test only)
+on:
+  push:
+    branches: [codex/v6-baseline-measurement]
+    paths: [scripts/v6-candidate-ref.txt]
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Full commit SHA of candidate production source and assets
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  candidate-measurement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      V6_SURFACE_LATENCY: '0'
+      V6_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate requested full commit
+        run: |
+          if [[ -z "$V6_CANDIDATE_SHA" ]]; then
+            V6_CANDIDATE_SHA="$(cat scripts/v6-candidate-ref.txt)"
+            echo "V6_CANDIDATE_SHA=$V6_CANDIDATE_SHA" >> "$GITHUB_ENV"
+          fi
+          [[ "$V6_CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git cat-file -e "$V6_CANDIDATE_SHA^{commit}"
+      - name: Checkout candidate production source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.V6_CANDIDATE_SHA }}
+          path: candidate
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - name: Prefer the Maven Central Google storage mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/hajnal-v6-maven-mirror.gradle <<'INIT'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                  google()
+                  gradlePluginPortal()
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              }
+          }
+          INIT
+      - name: Build candidate profile APK with production signing
+        working-directory: candidate
+        env:
+          HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
+          HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
+          HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
+          HAJNAL_BUILD_SHA: ${{ env.V6_CANDIDATE_SHA }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$V6_CANDIDATE_SHA"
+          umask 077
+          printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal-profile.jks"
+          export HAJNAL_KEYSTORE_PATH="$RUNNER_TEMP/hajnal-profile.jks"
+          flutter pub get --enforce-lockfile
+          flutter build apk --profile
+          cp build/app/outputs/flutter-apk/app-profile.apk "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+          sha256sum "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+      - name: Retrieve identical baseline test instrumentation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47575227965 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
+          cp "$RUNNER_TEMP/pinned-baseline/hajnal-signed-test.apk" "$RUNNER_TEMP/hajnal-signed-test.apk"
+          echo 'e3cf34393a7b9297c2c7786b592aaf3030d196f8fa741c1b3c7e12818150ea0e  '"$RUNNER_TEMP/hajnal-signed-test.apk" | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-candidate-signed-profile
+          path: ${{ runner.temp }}/hajnal-v6-baseline-profile.apk
+          retention-days: 7
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Collect identical five-scene unpolled baseline harness trace
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disk-size: 3072M
+          disable-animations: true
+          emulator-boot-timeout: 420
+          script: bash scripts/v6_candidate_measure.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-candidate-native-raw
+          path: evidence/v6-baseline/
+          if-no-files-found: warn
+          retention-days: 30
