@@ -36,8 +36,26 @@ jobs:
           gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,headBranch,conclusion,url > evidence/v6-baseline/preflight-run.json
           jq -e '.conclusion == "success"' evidence/v6-baseline/preflight-run.json
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/preflight"
-          echo "$apk_sha256  $RUNNER_TEMP/preflight/$apk_file" | sha256sum -c
-          cp "$RUNNER_TEMP/preflight/$apk_file" "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+          unique_file() {
+            mapfile -t matches < <(find "$RUNNER_TEMP/preflight" -type f -name "$1")
+            if [[ "${#matches[@]}" -ne 1 ]]; then
+              echo "Expected exactly one $1, got ${#matches[@]}" >&2
+              return 1
+            fi
+            printf '%s\n' "${matches[0]}"
+          }
+          apk_path="$(unique_file "$apk_file")"
+          patch_path="$(unique_file v6-working-tree.patch)"
+          patch_digest_path="$(unique_file v6-preflight-patch-sha256.txt)"
+          base_path="$(unique_file v6-preflight-base-commit.txt)"
+          workflow_path="$(unique_file v6-preflight-workflow-commit.txt)"
+          echo "$apk_sha256  $apk_path" | sha256sum -c
+          echo "$patch_sha256  $patch_path" | sha256sum -c
+          [[ "$(awk '{print $1}' "$patch_digest_path")" = "$patch_sha256" ]]
+          [[ "$(tr -d '[:space:]' < "$base_path")" = "$base_sha" ]]
+          [[ "$(tr -d '[:space:]' < "$workflow_path")" = "$(jq -r '.headSha' evidence/v6-baseline/preflight-run.json)" ]]
+          cp "$apk_path" "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+          cp "$patch_path" "$patch_digest_path" "$base_path" "$workflow_path" evidence/v6-baseline/
           echo "V6_CANDIDATE_SHA=preflight-run-${run_id}-base-${base_sha}-patch-sha256-${patch_sha256}" >> "$GITHUB_ENV"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk" > evidence/v6-baseline/preflight-signature.txt
           gh run download 47575227965 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
