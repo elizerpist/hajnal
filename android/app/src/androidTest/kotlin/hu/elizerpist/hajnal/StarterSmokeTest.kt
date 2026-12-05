@@ -157,7 +157,7 @@ class StarterSmokeTest {
     private fun clickEnabledScrolling(label: String) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
         val safeTop = 80
-        val safeBottom = device.displayHeight - 80
+        val safeBottom = device.displayHeight - 48
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
             val item = device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
             val bounds = item?.visibleBounds
@@ -175,8 +175,8 @@ class StarterSmokeTest {
                 val down = bounds != null && bounds.centerY() < safeTop
                 val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                 val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
-                // Drag in the scroll view's padding, away from board and button hit targets.
-                device.swipe(8, from, 8, to, 20)
+                // Stay inside the scroll view and clear of the system edge gesture.
+                device.swipe(24, from, 24, to, 20)
                 device.waitForIdle()
             }
         }
@@ -184,6 +184,8 @@ class StarterSmokeTest {
             screenshot("picker-water-upgrade-cinema-before")
             device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-cinema-before-ui.xml"))
         }
+        screenshot("picker-water-upgrade-button-timeout")
+        device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-button-timeout-ui.xml"))
         fail("Button did not become visible and enabled: $label")
     }
     private fun newCalendar(editing: Boolean) {
@@ -730,6 +732,7 @@ class StarterSmokeTest {
         click("Reset"); click("Pálya visszaállítása")
         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=1", 1)
         clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
         screenshot("picker-water-upgrade-reward-reopen")
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->

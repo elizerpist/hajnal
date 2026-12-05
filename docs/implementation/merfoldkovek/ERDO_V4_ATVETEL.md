@@ -27,9 +27,11 @@ Az alábbi státuszok a **Flutter-alkalmazásban igazolt** működésre vonatkoz
 
 Az E4-01–E4-10 követelmények implementálása és célzott tesztelése folyamatban van. A PARTIAL státusz azt jelenti, hogy a kért teljes, aláírt Android-futás, a képi átvétel vagy valamely teljes regressziós ellenőrzés még nincs dokumentáltan lezárva; nem jelent igazolt készülékes eredményt. A widgetes kiinduló vizsgálat a két 3D-hibát nem tudta reprodukálni, így azok oka továbbra sem bizonyított. A részletes megvalósítási terv és a bizonyítékok: [architektúrakártya](ERDO_V4_EXECUTION.md), [kiinduló mérések](verification/erdo-v4-baseline/README.md), [képkockás mérések](verification/erdo-v4-frame/README.md).
 
-A két méret 2D/3D zárt és elért állapotának tényleges widgetképei az [alkalmazásképek](verification/erdo-v4-app/README.md) alatt találhatók. A 36 célzott architektúra-, pixel-, kártya-, képernyő- és migrációs próba sikeres; az eredeti hibák készülékes okát ez nem bizonyítja. A kiadási futás a d50b-s, a 15-ös sémájú és a legutóbbi nyilvános, aláírt APK-ra való rátelepítést is előírja. Ezek tényleges Android-eredménye a kiadási futás lezárásáig függőben van.
+A két méret 2D/3D zárt és elért állapotának tényleges widgetképei az [alkalmazásképek](verification/erdo-v4-app/README.md) alatt találhatók. A 36 célzott architektúra-, pixel-, kártya-, képernyő- és migrációs próba sikeres; az eredeti hibák készülékes okát ez nem bizonyítja. A kiadási futás a d50b-s, a 15-ös sémájú és a legutóbbi nyilvános, aláírt APK-ra való rátelepítést is előírja. A teljes végleges Android-eredmény a következő kiadási futás lezárásáig függőben van.
 
-A helyi teljes ellenőrzésben a statikus analízis és 540 Flutter-teszt sikeres, a generált Drift-forrás és a 16-os sémakivonat egyezik. A két régi APK-t ellenőrző, kibővített kiadási szkript külön próbája 12/12 sikeres; az Android-futtatás még nem történt meg.
+A helyi teljes ellenőrzésben a statikus analízis és 540 Flutter-teszt sikeres, a generált Drift-forrás és a 16-os sémakivonat egyezik. A két régi APK-t ellenőrző, kibővített kiadási szkript külön próbája 12/12 sikeres.
+
+A `47517378733` számú Android-futásban a d50b-s, a 15-ös sémájú és a legutóbbi nyilvános régi APK-ra telepítés, az adatellenőrzés és az újraindítás sikerült; a korábbi Kertmozi és reset próbája is átment. A futás a reset utáni Rambópanda-archívum gombjának natív görgetésénél meghiúsult. A következő commit pontosabb biztonsági képernyőhatárt, az alkalmazáson belüli görgetést, jutalomrekord-ellenőrzést és időtúllépéskor még a képernyő bezárása előtt mentett diagnosztikát ad. E módosítás tényleges Android-eredménye függőben van.
 
 ## IT–1 · képkockáról képkockára, a felhasználó két hibája
 

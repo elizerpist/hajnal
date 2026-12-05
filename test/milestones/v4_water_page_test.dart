@@ -180,6 +180,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.origin, oldOrigin);
     expect(controller.canOpenStation(moonDock.key), isFalse);
+    final cinemaArchive = find.widgetWithText(OutlinedButton, 'Rambópanda');
+    await tester.ensureVisible(cinemaArchive);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(cinemaArchive).bottom, lessThanOrEqualTo(892));
+    await tester.tap(cinemaArchive);
+    await tester.pumpAndSettle();
+    for (
+      var attempt = 0;
+      attempt < 300 && find.byType(RewardPage).evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(find.byType(RewardPage), findsOneWidget);
+    expect(
+      tester.widget<RewardPage>(find.byType(RewardPage)).asset,
+      endsWith('/rambo_panda.png'),
+    );
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();
