@@ -88,8 +88,12 @@ class StarterSmokeTest {
             }
         }
     }
+    // SQLite may need to recover a journal before a SELECT can read it.
+    private fun inspectionDatabase(): SQLiteDatabase =
+        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
+
     private fun period(): String {
-        val db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY)
+        val db = inspectionDatabase()
         return db.use { sql ->
             sql.rawQuery("SELECT id, start_local_date, created_at_utc FROM recovery_periods WHERE closed_at_utc IS NULL", null).use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -100,7 +104,7 @@ class StarterSmokeTest {
         }
     }
     private fun databaseInt(query: String): Int =
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery(query, null).use { cursor ->
                 assertTrue("No result for $query", cursor.moveToFirst())
                 cursor.getInt(0)
@@ -216,7 +220,7 @@ class StarterSmokeTest {
     private fun assertArtwork() {
         val file = File(context.filesDir, "artwork/artwork-upgrade-fixture.img")
         assertTrue(file.length() > 0)
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT filename, revision FROM artwork_overrides WHERE role = 'dashboard.default'", null).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(file.name, cursor.getString(0))
@@ -272,7 +276,7 @@ class StarterSmokeTest {
         assertNotNull("System contact picker did not open", pickerPackage)
         device.pressBack()
         assertNotNull("App did not return to sponsor details", find("Szponzor adatai"))
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT name, phone FROM sponsor_contacts WHERE id=1", null).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("Teszt szponzor", cursor.getString(0))
@@ -338,7 +342,7 @@ class StarterSmokeTest {
     }
 
     private fun extraState(): String {
-        val db = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY)
+        val db = inspectionDatabase()
         return db.use { sql ->
             listOf(
                 "SELECT motivation, modules, completed FROM onboarding_profiles WHERE id=1",
@@ -407,7 +411,7 @@ class StarterSmokeTest {
         val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
         assertNotNull(find(days.toString())); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT \"column\", \"row\", type, turns FROM water_tiles ORDER BY \"column\"", null).use { cursor ->
                 assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
                 assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
@@ -423,7 +427,7 @@ class StarterSmokeTest {
         click("Mérföldkövek"); click("Visszaveszem a lapkákat"); click("+1 lapka"); click("7. sor, 6. oszlop, választható útvég")
         device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-preview")
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT COUNT(*) FROM water_tiles", null).use { cursor ->
                 assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
             }
@@ -433,7 +437,7 @@ class StarterSmokeTest {
         boardVisible()
         assertNotNull(find("7. sor, 6. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-placed")
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=5 AND \"row\"=6", null).use { cursor ->
                 assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
@@ -453,7 +457,7 @@ class StarterSmokeTest {
         device.pressBack(); assertNotNull(find("Tiszta napok"))
         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=5 AND \"row\"=6", null).use { cursor ->
                 assertTrue("Tile must survive restart", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
@@ -735,7 +739,7 @@ class StarterSmokeTest {
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=1", 1)
         clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
         screenshot("picker-water-upgrade-reward-reopen")
-        SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        inspectionDatabase().use { db ->
             db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }
         }
     }

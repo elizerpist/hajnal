@@ -29,9 +29,11 @@ Az E4-01–E4-10 követelmények implementálása és célzott tesztelése folya
 
 A két méret 2D/3D zárt és elért állapotának tényleges widgetképei az [alkalmazásképek](verification/erdo-v4-app/README.md) alatt találhatók. A 36 célzott architektúra-, pixel-, kártya-, képernyő- és migrációs próba sikeres; az eredeti hibák készülékes okát ez nem bizonyítja. A kiadási futás a d50b-s, a 15-ös sémájú és a legutóbbi nyilvános, aláírt APK-ra való rátelepítést is előírja. A teljes végleges Android-eredmény a következő kiadási futás lezárásáig függőben van.
 
-A helyi teljes ellenőrzésben a statikus analízis és 540 Flutter-teszt sikeres, a generált Drift-forrás és a 16-os sémakivonat egyezik. A két régi APK-t ellenőrző, kibővített kiadási szkript külön próbája 12/12 sikeres.
+A helyi teljes ellenőrzésben a statikus analízis és 540 Flutter-teszt sikeres, a generált Drift-forrás és a 16-os sémakivonat egyezik. A két régi APK-t és az Android-teszt adatbázis-vizsgálatát ellenőrző kibővített kiadási próbák 13/13 sikeresek.
 
-A `47517378733` számú Android-futásban a d50b-s, a 15-ös sémájú és a legutóbbi nyilvános régi APK-ra telepítés, az adatellenőrzés és az újraindítás sikerült; a korábbi Kertmozi és reset próbája is átment. A futás a reset utáni Rambópanda-archívum gombjának natív görgetésénél meghiúsult. A következő commit pontosabb biztonsági képernyőhatárt, az alkalmazáson belüli görgetést, jutalomrekord-ellenőrzést és időtúllépéskor még a képernyő bezárása előtt mentett diagnosztikát ad. E módosítás tényleges Android-eredménye függőben van.
+A `47517378733` számú Android-futásban a d50b-s, a 15-ös sémájú és a legutóbbi nyilvános régi APK-ra telepítés, az adatellenőrzés és az újraindítás sikerült; a korábbi Kertmozi és reset próbája is átment. A futás a reset utáni Rambópanda-archívum gombjának natív görgetésénél meghiúsult. A `cd86a60` commit pontosabb biztonsági képernyőhatárt, az alkalmazáson belüli görgetést, jutalomrekord-ellenőrzést és időtúllépéskor még a képernyő bezárása előtt mentett diagnosztikát adott.
+
+A `47521751041` futásban a d50b-s és a 15-ös sémájú rátelepítés és újraindítás újból sikerült, majd az Android-teszt olvasókapcsolata `SQLITE_READONLY_ROLLBACK` hibával megállt. Megszakított SQLite-tranzakcióval külön sikerült reprodukálni, hogy a csak olvasható kapcsolat nem tudja helyreállítani a naplót; írható tesztkapcsolattal a korábbi adat sértetlenül olvasható. A teszt ellenőrző kapcsolatának javítása és az archív-görgetés teljes Android-újramérése függőben van.
 
 ## IT–1 · képkockáról képkockára, a felhasználó két hibája
 

@@ -13,6 +13,8 @@ import os
 import subprocess
 import fnmatch
 import re
+import sqlite3
+import sys
 
 
 class DownloadPageTest(unittest.TestCase):
@@ -196,6 +198,32 @@ path.write_text(json.dumps(s))
 
 
 class AndroidSmokeScriptTest(unittest.TestCase):
+    def test_inspection_can_recover_an_interrupted_sqlite_journal(self):
+        source = (Path(__file__).resolve().parent.parent /
+                  'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
+        inspection = source.split('private fun inspectionDatabase()', 1)[1].split('private fun period()', 1)[0]
+        self.assertIn('SQLiteDatabase.OPEN_READWRITE', inspection)
+        self.assertNotIn('SQLiteDatabase.OPEN_READONLY', source)
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'board.sqlite'
+            with sqlite3.connect(path) as db:
+                db.execute('CREATE TABLE tiles (value BLOB)')
+                db.executemany('INSERT INTO tiles VALUES (?)', [(b'a' * 3000,) for _ in range(100)])
+            child = '''import os, sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute('PRAGMA journal_mode=DELETE')
+db.execute('PRAGMA cache_size=1')
+db.execute('BEGIN IMMEDIATE')
+db.execute('UPDATE tiles SET value=?', (b'b' * 3000,))
+os._exit(0)
+'''
+            subprocess.run([sys.executable, '-c', child, str(path)], check=True)
+            with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as db:
+                with self.assertRaises(sqlite3.OperationalError):
+                    db.execute('SELECT value FROM tiles').fetchone()
+            with sqlite3.connect(path) as db:
+                self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
+
     def test_debug_test_package_is_removed_before_signed_upgrade_test(self):
         script = Path(__file__).with_name('android_smoke.sh').resolve()
         with TemporaryDirectory() as temporary:
