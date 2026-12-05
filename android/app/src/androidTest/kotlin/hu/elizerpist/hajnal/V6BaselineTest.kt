@@ -79,6 +79,15 @@ class V6BaselineTest {
     private fun screenshotLooksReady(file: File, bounds: List<Rect>, occupied: List<Boolean>): Boolean {
         val image = BitmapFactory.decodeFile(file.path) ?: return false
         try {
+            // These fixed points are open water in all five Basic/2D fixtures
+            // at the explicitly configured 412x892 viewport. Light loading
+            // backgrounds otherwise satisfy the occupied-cell art threshold.
+            if (image.width != 412 || image.height != 892) return false
+            val waterSamples = listOf(32 to 196, 60 to 196, 96 to 196, 32 to 235, 60 to 235, 96 to 235)
+            if (waterSamples.any { (x, y) ->
+                    val pixel = image.getPixel(x, y)
+                    Color.green(pixel) - Color.red(pixel) <= 15 || Color.blue(pixel) <= 170
+                }) return false
             return bounds.zip(occupied).all { (rect, hasArt) ->
                 if (rect.left < 0 || rect.top < 0 || rect.right > image.width || rect.bottom > image.height) return@all false
                 var artPixels = 0
