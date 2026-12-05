@@ -1,0 +1,909 @@
+{
+  "formatVersion": 1,
+  "unitsPerCell": 128,
+  "edgeBits": {
+    "N": 1,
+    "E": 2,
+    "S": 4,
+    "W": 8
+  },
+  "slotPortWidth": 24,
+  "assetsRoot": "assets/artwork/milestones/forest/",
+  "palette": {
+    "meadowLight": "#ced494",
+    "meadow": "#abbc83",
+    "meadowShade": "#849c71",
+    "bankLight": "#c3ae83",
+    "bankShade": "#867b71",
+    "lake": "#86a6b0",
+    "trail": "#f3dfb2"
+  },
+  "sprites": {
+    "spruce": {
+      "file": "props/spruce.svg",
+      "viewBox": [
+        0,
+        0,
+        44,
+        61
+      ],
+      "pin": [
+        22,
+        56
+      ]
+    },
+    "reeds": {
+      "file": "props/reeds.svg",
+      "viewBox": [
+        0,
+        0,
+        36,
+        43
+      ],
+      "pin": [
+        18,
+        39
+      ]
+    },
+    "waypost": {
+      "file": "props/waypost.svg",
+      "viewBox": [
+        0,
+        0,
+        40,
+        50
+      ],
+      "pin": [
+        20,
+        46
+      ]
+    },
+    "rod": {
+      "file": "props/rod.svg",
+      "viewBox": [
+        0,
+        0,
+        51,
+        42
+      ],
+      "pin": [
+        8,
+        38
+      ]
+    },
+    "shelter": {
+      "file": "props/shelter.svg",
+      "viewBox": [
+        0,
+        0,
+        81,
+        63
+      ],
+      "pin": [
+        40,
+        55
+      ]
+    },
+    "shore_granite": {
+      "file": "props/shore_granite.svg",
+      "viewBox": [
+        0,
+        0,
+        34,
+        16
+      ],
+      "pin": [
+        15,
+        7
+      ]
+    },
+    "shore_shingle": {
+      "file": "props/shore_shingle.svg",
+      "viewBox": [
+        0,
+        0,
+        30,
+        14
+      ],
+      "pin": [
+        14,
+        7
+      ]
+    },
+    "shore_slope": {
+      "file": "props/shore_slope.svg",
+      "viewBox": [
+        0,
+        0,
+        38,
+        16
+      ],
+      "pin": [
+        18,
+        6
+      ]
+    }
+  },
+  "tiles": [
+    {
+      "id": "straight_meadow",
+      "label": "Virágos rét",
+      "type": "straight",
+      "zeroMask": 10,
+      "ground": "tiles/straight_meadow.svg",
+      "preview": "previews/straight_meadow.png",
+      "isolatedLand": "M64 14 L76 14 C81 14 81 17 87 18 C93 20 100 15 105 18 C110 22 122 36 123 43 C124 48 128 49 128 52 L128 64 L128 76 C128 81 125 81 124 87 C122 93 113 104 110 109 C106 114 92 109 85 110 C80 111 79 115 76 115 L64 115 L52 115 C47 115 47 112 41 111 C35 109 29 110 24 107 C19 103 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 15 23 18 18 C22 13 36 20 43 19 C48 18 49 14 52 14 L64 14 Z",
+      "waterCuts": [],
+      "props": [],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 105.39,
+          "y": 111.12,
+          "rotation": -42,
+          "scale": 0.77,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 14.52,
+          "y": 98.65,
+          "rotation": 52,
+          "scale": 0.85,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 25.82,
+          "y": 16.38,
+          "rotation": 142,
+          "scale": 0.58,
+          "requiresOpen": [
+            "N",
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straight_gorge",
+      "label": "Függőhíd",
+      "type": "straight",
+      "zeroMask": 10,
+      "ground": "tiles/straight_gorge.svg",
+      "preview": "previews/straight_gorge.png",
+      "isolatedLand": "M64 18 L76 18 C81 18 81 21 87 22 C93 24 100 20 105 23 C110 27 122 36 123 43 C124 48 128 49 128 52 L128 64 L128 76 C128 81 125 81 124 87 C122 93 111 99 108 104 C104 109 92 106 85 107 C80 108 79 112 76 112 L64 112 L52 112 C47 112 47 109 41 108 C35 106 25 114 20 111 C15 107 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 17 27 20 22 C24 17 36 24 43 23 C48 22 49 18 52 18 L64 18 Z",
+      "waterCuts": [
+        "M52 25 C60 20 72 22 79 27 L83 38 79 47 84 57 81 67 85 77 80 89 84 99 Q70 111 53 102 L49 91 53 78 49 68 52 55 48 45 52 36Z"
+      ],
+      "props": [],
+      "openWaterCuts": [
+        {
+          "side": "N",
+          "path": "M52 32 Q60 26 56 16 L53 0 H77 Q76 13 79 25 L77 33Z"
+        },
+        {
+          "side": "S",
+          "path": "M53 98 Q60 105 54 116 L50 128H75 Q73 117 79 110 L80 97Z"
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_slope",
+          "x": 99.24,
+          "y": 106.97,
+          "rotation": -41,
+          "scale": 0.85,
+          "requiresOpen": [
+            "S",
+            "E"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 9.9,
+          "y": 97.19,
+          "rotation": 56,
+          "scale": 0.76,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 105.0,
+          "y": 23.0,
+          "rotation": -132,
+          "scale": 0.8,
+          "requiresOpen": [
+            "N",
+            "E"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straight_pines",
+      "label": "Fenyves út",
+      "type": "straight",
+      "zeroMask": 10,
+      "ground": "tiles/straight_pines.svg",
+      "preview": "previews/straight_pines.png",
+      "isolatedLand": "M64 10 L76 10 C81 10 81 13 87 14 C93 16 97 16 102 19 C107 23 122 36 123 43 C124 48 128 49 128 52 L128 64 L128 76 C128 81 125 81 124 87 C122 93 111 101 108 106 C104 111 92 105 85 106 C80 107 79 111 76 111 L64 111 L52 111 C47 111 47 108 41 107 C35 105 31 114 26 111 C21 107 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 16 30 19 25 C23 20 36 16 43 15 C48 14 49 10 52 10 L64 10 Z",
+      "waterCuts": [],
+      "props": [
+        {
+          "sprite": "spruce",
+          "x": 34,
+          "y": 48,
+          "scale": 0.83
+        },
+        {
+          "sprite": "spruce",
+          "x": 54,
+          "y": 43,
+          "scale": 0.58
+        },
+        {
+          "sprite": "spruce",
+          "x": 94,
+          "y": 99,
+          "scale": 0.52
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_shingle",
+          "x": 110.42,
+          "y": 102.9,
+          "rotation": -50,
+          "scale": 0.65,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 17.42,
+          "y": 102.86,
+          "rotation": 48,
+          "scale": 0.84,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 105.71,
+          "y": 22.1,
+          "rotation": -133,
+          "scale": 0.7,
+          "requiresOpen": [
+            "N",
+            "E"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curve_meadow",
+      "label": "Tisztáskanyar",
+      "type": "curve",
+      "zeroMask": 9,
+      "ground": "tiles/curve_meadow.svg",
+      "preview": "previews/curve_meadow.png",
+      "isolatedLand": "M64 0 L76 0 C81 0 81 3 87 4 C93 6 102 17 107 20 C112 24 105 36 106 43 C107 48 111 49 111 52 L111 64 L111 76 C111 81 108 81 107 87 C105 93 106 98 103 103 C99 108 92 105 85 106 C80 107 79 111 76 111 L64 111 L52 111 C47 111 47 108 41 107 C35 105 27 110 22 107 C17 103 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 14 29 17 24 C21 19 36 6 43 5 C48 4 49 0 52 0 L64 0 Z",
+      "waterCuts": [],
+      "props": [],
+      "shoreSlots": [
+        {
+          "sprite": "shore_slope",
+          "x": 101.37,
+          "y": 104.52,
+          "rotation": -44,
+          "scale": 0.86,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 17.38,
+          "y": 102.86,
+          "rotation": 47,
+          "scale": 0.78,
+          "requiresOpen": [
+            "W",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 108.62,
+          "y": 27.19,
+          "rotation": -127,
+          "scale": 0.63,
+          "requiresOpen": [
+            "E",
+            "N"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curve_reeds",
+      "label": "Nádas tópart",
+      "type": "curve",
+      "zeroMask": 9,
+      "ground": "tiles/curve_reeds.svg",
+      "preview": "previews/curve_reeds.png",
+      "isolatedLand": "M64 0 H76 C76 13 82 16 88 17 C98 18 105 27 103 35 C102 42 98 50 102 55 C105 62 102 65 96 67 C82 68 78 71 74 78 C69 88 61 89 56 96 C51 103 49 107 41 110 Q28 112 22 103 C15 96 18 83 11 79 Q7 76 0 76 V52 Q12 52 16 43 C17 34 19 29 26 26 C36 20 47 23 50 14 Q52 11 52 0Z",
+      "waterCuts": [],
+      "props": [
+        {
+          "sprite": "reeds",
+          "x": 88,
+          "y": 66,
+          "scale": 0.66
+        },
+        {
+          "sprite": "reeds",
+          "x": 67,
+          "y": 90,
+          "scale": 0.63
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 76.32,
+          "y": 74.47,
+          "rotation": -51,
+          "scale": 0.76,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 70.91,
+          "y": 82.77,
+          "rotation": -27,
+          "scale": 0.57,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 20.8,
+          "y": 101.62,
+          "rotation": 46,
+          "scale": 0.8,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 100.96,
+          "y": 24.68,
+          "rotation": -134,
+          "scale": 0.6,
+          "requiresOpen": [
+            "N",
+            "E"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curve_fern",
+      "label": "Páfrányos sziklakanyar",
+      "type": "curve",
+      "zeroMask": 9,
+      "ground": "tiles/curve_fern.svg",
+      "preview": "previews/curve_fern.png",
+      "isolatedLand": "M64 0 L76 0 C81 0 81 3 87 4 C93 6 97 18 102 21 C107 25 109 36 110 43 C111 48 115 49 115 52 L115 64 L115 76 C115 81 112 81 111 87 C109 93 107 99 104 104 C100 109 92 102 85 103 C80 104 79 108 76 108 L64 108 L52 108 C47 108 47 105 41 104 C35 102 32 110 27 107 C22 103 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 17 26 20 21 C24 16 36 6 43 5 C48 4 49 0 52 0 L64 0 Z",
+      "waterCuts": [],
+      "props": [],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 105.08,
+          "y": 102.08,
+          "rotation": -48,
+          "scale": 0.98,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 23.2,
+          "y": 104.08,
+          "rotation": 43,
+          "scale": 0.76,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 104.51,
+          "y": 23.92,
+          "rotation": -132,
+          "scale": 0.72,
+          "requiresOpen": [
+            "E",
+            "N"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tee_glade",
+      "label": "Erdei tisztás",
+      "type": "tee",
+      "zeroMask": 14,
+      "ground": "tiles/tee_glade.svg",
+      "preview": "previews/tee_glade.png",
+      "isolatedLand": "M64 13 L76 13 C81 13 81 16 87 17 C93 19 104 15 109 18 C114 22 122 36 123 43 C124 48 128 49 128 52 L128 64 L128 76 C128 81 125 81 124 87 C122 93 114 101 111 106 C107 111 92 122 85 123 C80 124 79 128 76 128 L64 128 L52 128 C47 128 47 125 41 124 C35 122 24 112 19 109 C14 105 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 20 27 23 22 C27 17 36 19 43 18 C48 17 49 13 52 13 L64 13 Z",
+      "waterCuts": [],
+      "props": [],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 107.72,
+          "y": 109.34,
+          "rotation": -45,
+          "scale": 0.73,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 111.0,
+          "y": 19.94,
+          "rotation": -131,
+          "scale": 0.82,
+          "requiresOpen": [
+            "N",
+            "E"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 13.74,
+          "y": 103.07,
+          "rotation": 50,
+          "scale": 0.7,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tee_spring",
+      "label": "Forráselágazás",
+      "type": "tee",
+      "zeroMask": 14,
+      "ground": "tiles/tee_spring.svg",
+      "preview": "previews/tee_spring.png",
+      "isolatedLand": "M64 13 L76 13 C81 13 81 16 87 17 C93 19 100 19 105 22 C110 26 122 36 123 43 C124 48 128 49 128 52 L128 64 L128 76 C128 81 125 81 124 87 C122 93 112 100 109 105 C105 110 92 122 85 123 C80 124 79 128 76 128 L64 128 L52 128 C47 128 47 125 41 124 C35 122 24 113 19 110 C14 106 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 20 34 23 29 C27 24 36 19 43 18 C48 17 49 13 52 13 L64 13 Z",
+      "waterCuts": [],
+      "props": [],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 26.58,
+          "y": 115.22,
+          "rotation": 34,
+          "scale": 0.91,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 103.07,
+          "y": 111.19,
+          "rotation": -41,
+          "scale": 0.7,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 31.88,
+          "y": 22.0,
+          "rotation": 144,
+          "scale": 0.69,
+          "requiresOpen": [
+            "N",
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tee_waypost",
+      "label": "Útjelzős elágazás",
+      "type": "tee",
+      "zeroMask": 14,
+      "ground": "tiles/tee_waypost.svg",
+      "preview": "previews/tee_waypost.png",
+      "isolatedLand": "M64 12 L76 12 C81 12 81 15 87 16 C93 18 96 20 101 23 C106 27 122 36 123 43 C124 48 128 49 128 52 L128 64 L128 76 C128 81 125 81 124 87 C122 93 111 103 108 108 C104 113 92 122 85 123 C80 124 79 128 76 128 L64 128 L52 128 C47 128 47 125 41 124 C35 122 26 113 21 110 C16 106 6 92 5 85 C4 80 0 79 0 76 L0 64 L0 52 C0 47 3 47 4 41 C6 35 18 25 21 20 C25 15 36 18 43 17 C48 16 49 12 52 12 L64 12 Z",
+      "waterCuts": [],
+      "props": [
+        {
+          "sprite": "waypost",
+          "x": 90,
+          "y": 48,
+          "scale": 0.75
+        },
+        {
+          "sprite": "spruce",
+          "x": 40,
+          "y": 45,
+          "scale": 0.48
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_slope",
+          "x": 106.15,
+          "y": 110.04,
+          "rotation": -43,
+          "scale": 0.86,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 18.92,
+          "y": 108.06,
+          "rotation": 43,
+          "scale": 0.87,
+          "requiresOpen": [
+            "S",
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 104.8,
+          "y": 25.73,
+          "rotation": -130,
+          "scale": 0.68,
+          "requiresOpen": [
+            "N",
+            "E"
+          ]
+        }
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "holdsteg_1x1",
+      "size": 1,
+      "viewBox": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "ground": "stations/holdsteg_1x1_ground.svg",
+      "preview": "previews/holdsteg_1x1.png",
+      "isolatedLand": "M0 51 Q7 51 13 45 C18 41 15 35 21 29 Q27 22 38 23 Q50 21 52 12 L52 0 H76 V12 Q76 21 81 26 C89 35 78 43 81 51 Q85 59 81 69 C77 75 82 82 77 89 Q71 100 76 113 L76 128 H52 V113 Q48 107 42 107 C32 110 25 101 21 96 Q14 88 16 80 Q11 74 0 77 Z",
+      "waterCuts": [],
+      "gates": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "N",
+          "point": [
+            64,
+            0
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "E",
+          "point": [
+            128,
+            64
+          ],
+          "surface": "timber"
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "S",
+          "point": [
+            64,
+            128
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "W",
+          "point": [
+            0,
+            64
+          ],
+          "surface": "earth"
+        }
+      ],
+      "cardPin": [
+        100,
+        29
+      ],
+      "props": [
+        {
+          "sprite": "reeds",
+          "x": 29,
+          "y": 103,
+          "scale": 0.53
+        },
+        {
+          "sprite": "rod",
+          "x": 92,
+          "y": 68,
+          "scale": 0.76
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 79.34,
+          "y": 82.47,
+          "rotation": -43,
+          "scale": 0.66,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 19.39,
+          "y": 94.0,
+          "rotation": 53,
+          "scale": 0.68,
+          "requiresOpen": [
+            "W",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 27.21,
+          "y": 24.41,
+          "rotation": 138,
+          "scale": 0.68,
+          "requiresOpen": [
+            "N",
+            "W"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holdsteg_2x2",
+      "size": 2,
+      "viewBox": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "ground": "stations/holdsteg_2x2_ground.svg",
+      "preview": "previews/holdsteg_2x2.png",
+      "isolatedLand": "M18 26 C25 15 37 18 44 12 Q50 10 52 0 H76 Q76 12 87 15 C100 21 97 31 104 38 Q116 48 110 62 C105 75 115 85 115 95 Q116 107 133 111 C145 117 150 126 148 139 Q143 152 157 160 Q169 166 171 179 C174 188 185 187 193 196 C203 203 201 213 205 219 Q210 229 204 240 L204 256 H180 Q180 243 166 243 C145 247 129 232 115 234 Q96 239 81 235 C64 227 50 235 38 227 Q26 220 23 210 Q18 204 0 204 V180 Q12 180 13 167 C15 151 4 135 12 118 Q22 106 18 93 C11 80 17 64 13 51 Q10 39 18 26 Z",
+      "waterCuts": [],
+      "gates": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "N",
+          "point": [
+            64,
+            0
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "side": "E",
+          "point": [
+            256,
+            64
+          ],
+          "surface": "timber"
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "side": "S",
+          "point": [
+            192,
+            256
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "side": "W",
+          "point": [
+            0,
+            192
+          ],
+          "surface": "earth"
+        }
+      ],
+      "cardPin": [
+        198,
+        48
+      ],
+      "props": [
+        {
+          "sprite": "spruce",
+          "x": 34,
+          "y": 68,
+          "scale": 0.84
+        },
+        {
+          "sprite": "shelter",
+          "x": 76,
+          "y": 161,
+          "scale": 0.95
+        },
+        {
+          "sprite": "reeds",
+          "x": 115,
+          "y": 100,
+          "scale": 0.72
+        },
+        {
+          "sprite": "reeds",
+          "x": 148,
+          "y": 177,
+          "scale": 0.79
+        },
+        {
+          "sprite": "rod",
+          "x": 197,
+          "y": 95,
+          "scale": 0.77
+        },
+        {
+          "sprite": "spruce",
+          "x": 47,
+          "y": 220,
+          "scale": 0.61
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 207.05,
+          "y": 225.35,
+          "rotation": -40,
+          "scale": 1.25,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 35.14,
+          "y": 225.2,
+          "rotation": 41,
+          "scale": 1.15,
+          "requiresOpen": [
+            "W",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 137.17,
+          "y": 113.39,
+          "rotation": -131,
+          "scale": 1.1,
+          "requiresOpen": [
+            "N",
+            "E"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 31.0,
+          "y": 17.12,
+          "rotation": 140,
+          "scale": 0.96,
+          "requiresOpen": [
+            "N",
+            "W"
+          ]
+        }
+      ]
+    }
+  ],
+  "stationCards": {
+    "lookout": {
+      "label": "Kilátó",
+      "card": "assets/artwork/milestones/rewards/kilato_card.png",
+      "fullArt": "assets/artwork/onboarding/welcome.svg",
+      "mediaType": "svg",
+      "rewardKey": null,
+      "role": "start"
+    },
+    "garden_cinema": {
+      "label": "Kertmozi",
+      "card": "assets/artwork/milestones/rewards/rambo_panda_card.png",
+      "fullArt": "assets/artwork/milestones/rewards/rambo_panda.png",
+      "mediaType": "png",
+      "rewardKey": "rambo_panda",
+      "screenArt": "assets/artwork/milestones/rewards/rambo_panda_preview.webp",
+      "role": "reward"
+    },
+    "holdsteg": {
+      "label": "Holdstég",
+      "card": "assets/artwork/milestones/rewards/holdsteg_card.png",
+      "fullArt": "assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png",
+      "mediaType": "png",
+      "rewardKey": "holdsteg_nagy_fogas",
+      "role": "reward"
+    }
+  }
+}

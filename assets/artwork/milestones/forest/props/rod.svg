@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="51" height="42" viewBox="0 0 51 42">
+  <title>rod</title>
+  <desc>Térképi tárgy saját talpponttal.</desc>
+  <path d="M6 38 7 28 9 28 9 39Z" fill="#987246"/>
+  <path d="M5 28 6 25 8 28 11 24 11 27 9 30 7 30Z" fill="#d4ad71"/>
+  <path d="M3 36 Q13 20 24 13 Q34 7 42 13" fill="none" stroke="#554f4b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5 33Q17 15 27 12Q36 8 42 13" fill="none" stroke="#cc9555" stroke-width="0.67" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 13 47 35" fill="none" stroke="#ece7c4" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 35h2" fill="none" stroke="#f9d167" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="9" cy="31" rx="2.4" ry="1.8" fill="#525e59" opacity="1"/>
+  <ellipse cx="9" cy="30.5" rx="1.35" ry="1.1" fill="#c8af7c" opacity="1"/>
+</svg>

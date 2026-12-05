@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="81" height="63" viewBox="0 0 81 63">
+  <title>shelter</title>
+  <desc>Térképi tárgy saját talpponttal.</desc>
+  <ellipse cx="40" cy="57" rx="30" ry="4" fill="#486556" opacity="0.22"/>
+  <path d="M12 38 42 28 72 39 69 44 39 53 12 46Z" fill="#907353"/>
+  <path d="M16 25 19 25 19 49 16 48Z M44 19 47 20 47 43 44 44Z M64 24 67 24 67 47 64 48Z" fill="#816348"/>
+  <path d="M15 27 16.4 27 16.4 48 15 48Z M64 26 65.3 26 65.3 47 64 48Z" fill="#e7c68c"/>
+  <path d="M9 29 32 6 64 11 76 25 48 34Z" fill="#4a6861"/>
+  <path d="M10 26 31 4 63 9 46 28Z" fill="#789785"/>
+  <path d="M31 4 64 8 77 22 74 25 62 13Z" fill="#b7b79a"/>
+  <path d="M46 28 63 9 77 22 66 27 63 17 51 30Z" fill="#587f74"/>
+  <path d="M9 26 46 28 49 32 11 30Z" fill="#d2b88a"/>
+  <path d="M18 22 33 7 M28 23 43 8 M39 25 54 11" fill="none" stroke="#a0ac90" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 44 47 38 57 40 33 47Z" fill="#d2a770"/>
+  <path d="M25 45 27 45 27 51 25 52Z M51 41 54 41 54 47 51 48Z" fill="#826449"/>
+  <path d="M58 25v6" fill="none" stroke="#6b6054" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M55 32 58 29 61 32 60 39 56 39Z" fill="#836b4a"/>
+  <path d="M56 32 60 32 59.5 37 56.5 37Z" fill="#f4ce79"/>
+</svg>

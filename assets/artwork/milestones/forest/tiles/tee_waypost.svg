@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Útjelzős elágazás</title>
+  <desc>Festett felszíni réteg. Az átjárható partot és a talppontos díszeket a forest katalógusa adja.</desc>
+  <g id="forest-floor">
+    <g transform="translate(92 96) rotate(0) scale(0.77)">
+      <ellipse cx="2" cy="2" rx="9" ry="3" fill="#46594f" opacity="0.23"/>
+      <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#716e79"/>
+      <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#c6bdab"/>
+      <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#918c91"/>
+      <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#dbccaa"/>
+      <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#90a377"/>
+    </g>
+    <g transform="translate(83 97) rotate(0) scale(0.72)">
+      <path d="M0 1Q-7-2-9-8-4-7-1-2Q-4-10-2-14 1-9 1-3 4-10 9-11 5-5 3 0Z" fill="#668453"/>
+      <path d="M0 0Q-5-7-5-11-1-8 1-2 2-12 5-15 6-10 3-3L7-7 4 0Z" fill="#a7b86d"/>
+      <path d="M0 0Q0-4-2-8" fill="none" stroke="#c4c779" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(31 90) rotate(0) scale(0.72)">
+      <ellipse cx="0" cy="2" rx="5" ry="1.3" fill="#61735d" opacity="0.25"/>
+      <path d="M-1-1 -1 1 Q0 3 2 1L1-2Z" fill="#eee0ba"/>
+      <path d="M-5-1Q-3-7 0-7 4-6 5-2Q1 1-5-1Z" fill="#bf684f"/>
+      <ellipse cx="-1" cy="-4" rx="1.1" ry="0.7" fill="#f1d8a6" opacity="1"/>
+      <ellipse cx="2" cy="-3" rx="0.65" ry="0.62" fill="#f7ddbe" opacity="1"/>
+    </g>
+    <g transform="translate(38 98) rotate(0) scale(0.63)">
+      <g transform="translate(0 0) rotate(0) scale(0.68)">
+        <path d="M0 1Q-7-2-9-8-4-7-1-2Q-4-10-2-14 1-9 1-3 4-10 9-11 5-5 3 0Z" fill="#668453"/>
+        <path d="M0 0Q-5-7-5-11-1-8 1-2 2-12 5-15 6-10 3-3L7-7 4 0Z" fill="#a7b86d"/>
+        <path d="M0 0Q0-4-2-8" fill="none" stroke="#c4c779" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path d="M0 0 Q-5 -2 -4 -6" fill="none" stroke="#647f4e" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="-2.75" cy="-6" rx="1" ry="0.83" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="-3.61" cy="-4.81" rx="1" ry="0.83" fill="#f3d9b6" opacity="1"/>
+      <ellipse cx="-5.01" cy="-5.27" rx="1" ry="0.83" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="-5.01" cy="-6.73" rx="1" ry="0.83" fill="#f3d9b6" opacity="1"/>
+      <ellipse cx="-3.61" cy="-7.19" rx="1" ry="0.83" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="-4" cy="-6" rx="0.7" ry="0.65" fill="#d7a24f" opacity="1"/>
+      <path d="M0 0 Q1 -7 2 -11" fill="none" stroke="#647f4e" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="3.52" cy="-11" rx="1.22" ry="1.01" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="2.47" cy="-9.55" rx="1.22" ry="1.01" fill="#f3d9b6" opacity="1"/>
+      <ellipse cx="0.77" cy="-10.1" rx="1.22" ry="1.01" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="0.77" cy="-11.9" rx="1.22" ry="1.01" fill="#f3d9b6" opacity="1"/>
+      <ellipse cx="2.47" cy="-12.45" rx="1.22" ry="1.01" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="2" cy="-11" rx="0.85" ry="0.79" fill="#d7a24f" opacity="1"/>
+      <path d="M0 0 Q5 -1 6 -5" fill="none" stroke="#647f4e" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="7.01" cy="-5" rx="0.81" ry="0.67" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="6.31" cy="-4.04" rx="0.81" ry="0.67" fill="#f3d9b6" opacity="1"/>
+      <ellipse cx="5.18" cy="-4.4" rx="0.81" ry="0.67" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="5.18" cy="-5.6" rx="0.81" ry="0.67" fill="#f3d9b6" opacity="1"/>
+      <ellipse cx="6.31" cy="-5.96" rx="0.81" ry="0.67" fill="#fcf0ce" opacity="1"/>
+      <ellipse cx="6" cy="-5" rx="0.57" ry="0.53" fill="#d7a24f" opacity="1"/>
+    </g>
+    <g transform="translate(57 33) rotate(0) scale(0.63)">
+      <path d="M-1 1Q0-4 4-12" fill="none" stroke="#647c4c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-1 -1 Q-6 -1 -6 -5 Q-1 -5 -1 -1Z" fill="#87a16a"/>
+      <path d="M1 -4 Q6 -4 6 -5 Q1 -5 1 -4Z" fill="#87a16a"/>
+      <path d="M2 -6 Q-1 -6 -1 -11 Q2 -11 2 -6Z" fill="#87a16a"/>
+      <path d="M3 -9 Q7 -9 7 -12 Q3 -12 3 -9Z" fill="#87a16a"/>
+    </g>
+  </g>
+  <g id="road">
+    <path d="M0 52H128V76H85Q76 76 76 85V128H52V85Q52 76 43 76H0Z" fill="#b59567"/>
+    <path d="M0 53.5H128V74.5H85Q74.5 74.5 74.5 85V128H53.5V85Q53.5 74.5 43 74.5H0Z" fill="#dfc295"/>
+    <path d="M0 55H128V73H85Q73 73 73 85V128H55V85Q55 73 43 73H0Z" fill="#f3dfb2"/>
+    <ellipse cx="66.93" cy="99.65" rx="0.77" ry="0.5" fill="#eed5a9" opacity="0.88"/>
+    <ellipse cx="94.31" cy="63.15" rx="0.7" ry="0.4" fill="#d4b989" opacity="0.88"/>
+    <ellipse cx="46.73" cy="58.53" rx="0.62" ry="0.27" fill="#ccb282" opacity="0.88"/>
+    <ellipse cx="67.33" cy="109.14" rx="0.66" ry="0.53" fill="#d4b989" opacity="0.88"/>
+    <ellipse cx="107.54" cy="58.73" rx="0.52" ry="0.5" fill="#ccb282" opacity="0.88"/>
+    <ellipse cx="112.39" cy="65.48" rx="0.96" ry="0.3" fill="#eed5a9" opacity="0.88"/>
+    <ellipse cx="62.08" cy="100.28" rx="0.58" ry="0.24" fill="#eed5a9" opacity="0.88"/>
+    <ellipse cx="81.62" cy="59.93" rx="0.82" ry="0.57" fill="#eed5a9" opacity="0.88"/>
+    <ellipse cx="90.5" cy="65.47" rx="0.76" ry="0.39" fill="#ccb282" opacity="0.88"/>
+    <ellipse cx="65.41" cy="104.08" rx="0.53" ry="0.29" fill="#d4b989" opacity="0.88"/>
+    <ellipse cx="38.65" cy="63.35" rx="0.64" ry="0.27" fill="#eed5a9" opacity="0.88"/>
+    <ellipse cx="17.81" cy="60.83" rx="0.96" ry="0.3" fill="#ccb282" opacity="0.88"/>
+  </g>
+</svg>
