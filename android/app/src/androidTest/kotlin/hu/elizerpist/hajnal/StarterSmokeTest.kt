@@ -539,7 +539,7 @@ class StarterSmokeTest {
         tapVisibleCinema("Kertmozi, Rambópanda megnyitása")
         awaitDatabase("SELECT shown FROM water_rewards WHERE key='rambo_panda'", 1)
         device.pressBack()
-        clickEnabledScrolling("Reset"); click("Pálya visszaállítása")
+        click("Reset"); click("Pálya visszaállítása")
         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
         awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 3)
@@ -821,7 +821,7 @@ class StarterSmokeTest {
             }
             // Leave via the east gate of either dock footprint, using actual board taps.
             placeStraight(if (dockSize == 1) 10 else 11, 10)
-            clickEnabledScrolling("Reset"); click("Pálya visszaállítása")
+            click("Reset"); click("Pálya visszaállítása")
             awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
             awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
             awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
