@@ -18,8 +18,19 @@ adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
   adb shell dumpsys thermalservice
   adb shell dumpsys SurfaceFlinger | grep -m 5 -E 'GLES|RenderEngine|OpenGL' || true
 } > evidence/v6-baseline/device.txt
+adb logcat -c
+set +e
 adb shell am instrument -w -e class hu.elizerpist.hajnal.StarterSmokeTest#nativePickerPersistenceAndNavigation hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/v6-baseline/setup.txt
-grep -Eq '^OK \(1 test\)' evidence/v6-baseline/setup.txt
+setup_status=${PIPESTATUS[0]}
+set -e
+if [[ "$setup_status" -ne 0 ]] || ! grep -Eq '^OK \(1 test\)' evidence/v6-baseline/setup.txt; then
+  adb exec-out screencap -p > evidence/v6-baseline/setup-failed-live.png || true
+  adb shell uiautomator dump /sdcard/v6-setup-failed-live.xml || true
+  adb exec-out cat /sdcard/v6-setup-failed-live.xml > evidence/v6-baseline/setup-failed-live.xml || true
+  adb logcat -d > evidence/v6-baseline/setup-failed-logcat.txt || true
+  adb shell pidof hu.elizerpist.hajnal > evidence/v6-baseline/setup-failed-pid.txt || true
+  exit 1
+fi
 cat > evidence/v6-baseline/perfetto.cfg <<'CONFIG'
 buffers: { size_kb: 131072 fill_policy: RING_BUFFER }
 data_sources: { config { name: "linux.ftrace" ftrace_config { ftrace_events: "sched/sched_switch" atrace_categories: "gfx" atrace_categories: "view" atrace_categories: "input" atrace_categories: "wm" atrace_categories: "am" atrace_apps: "hu.elizerpist.hajnal" } } }
@@ -30,6 +41,10 @@ write_into_file: true
 CONFIG
 for scene in empty root one three fifty; do
   adb shell am force-stop hu.elizerpist.hajnal
+  if adb shell pidof hu.elizerpist.hajnal | tr -d '\r' | grep -q '[0-9]'; then
+    echo "Application process still alive after force-stop; refusing fixture write" >&2
+    exit 1
+  fi
   adb logcat -c
   adb shell perfetto --background -c - --txt -o "/data/misc/perfetto-traces/v6-$scene.perfetto-trace" < evidence/v6-baseline/perfetto.cfg > "evidence/v6-baseline/$scene-perfetto-start.txt"
   adb shell screenrecord --time-limit 90 "/sdcard/v6-$scene.mp4" > "evidence/v6-baseline/$scene-screenrecord.txt" 2>&1 &
@@ -50,7 +65,7 @@ for scene in empty root one three fifty; do
       # --latency requires the exact layer name including #id, not the wrapper.
       sed -nE 's/^RequestedLayerState\{(.*#[0-9]+)([[:space:]].*)?\}$/\1/p' "evidence/v6-baseline/$scene-layers-current.txt" | grep -F 'SurfaceView[hu.elizerpist.hajnal/' | while IFS= read -r layer; do
         printf 'LAYER %s\n' "$layer"
-        adb shell "dumpsys SurfaceFlinger --latency '$layer'" || true
+        adb shell "dumpsys SurfaceFlinger --latency '$layer'" </dev/null || true
       done || true
       sleep 0.5
     done
