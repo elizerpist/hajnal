@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ void main() {
     'world identities follow tiles and targets on the first moved frame',
     (tester) async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db);
       await store.setPerspective(true);
       await store.add(TileType.straight);

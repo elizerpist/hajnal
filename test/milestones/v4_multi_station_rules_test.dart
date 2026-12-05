@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
@@ -12,19 +13,33 @@ void main() {
   test('IT-2: a second station is exactly three legal roads away', () {
     for (final size in [1, 2]) {
       const dock = Cell(9, 10);
-      final stations = [cinema];
+      final stations = [historicalRoot, cinema];
       expect(PathRules.compatible(toCinema, stations: stations), isTrue);
       expect(
-        PathRules.cinemaCandidates(toCinema, stations: stations, size: size),
+        PathRules.cinemaCandidates(
+          toCinema,
+          stations: stations,
+          size: size,
+          milestone: moonDock,
+        ),
         contains(dock),
         reason: 'reachable cinema south gate provides exactly three roads',
       );
       final roads = [...toCinema];
-      final both = [cinema, CinemaFootprint(dock, size)];
+      final both = [
+        historicalRoot,
+        cinema,
+        CinemaFootprint(dock, size, key: 'holdsteg'),
+      ];
       for (var y = 7; y <= 9; y++) {
         if (y > 7) {
           expect(
-            PathRules.cinemaCandidates(roads, stations: stations, size: size),
+            PathRules.cinemaCandidates(
+              roads,
+              milestone: moonDock,
+              stations: stations,
+              size: size,
+            ),
             isNot(contains(dock)),
             reason: 'fewer than three new roads remain',
           );
@@ -68,11 +83,15 @@ void main() {
 
   test('a shared road can connect both stations at once', () {
     const nearCinema = CinemaFootprint(Cell(8, 5), 1);
-    const nearDock = CinemaFootprint(Cell(10, 5), 1);
-    final stations = [nearCinema, nearDock];
+    const nearDock = CinemaFootprint(Cell(10, 5), 1, key: 'holdsteg');
+    final stations = [historicalRoot, nearCinema, nearDock];
     final roads = <WaterTile>[
-      for (var x = 5; x <= 8; x++) WaterTile(x, 6, TileType.straight, 0),
-      const WaterTile(9, 6, TileType.curve, 0),
+      const WaterTile(5, 6, TileType.straight, 0),
+      const WaterTile(6, 6, TileType.curve, 3),
+      const WaterTile(6, 7, TileType.curve, 1),
+      for (var x = 7; x <= 8; x++) WaterTile(x, 7, TileType.straight, 0),
+      const WaterTile(9, 7, TileType.curve, 0),
+      const WaterTile(9, 6, TileType.straight, 1),
     ];
     expect(
       PathRules.arrives(roads, nearCinema.anchor, stations: stations),
@@ -102,20 +121,27 @@ void main() {
   });
 
   test('closed station and non-gate adjacency never shortcut the network', () {
-    const closed = CinemaFootprint(Cell(9, 10), 2);
+    const closed = CinemaFootprint(Cell(9, 10), 2, key: 'holdsteg');
     // These roads would be connected only if the unconnected dock were treated
     // as a free shortcut from the reached cinema's south gate.
     final floating = [
       ...toCinema,
       const WaterTile(11, 10, TileType.straight, 0),
     ];
-    expect(PathRules.compatible(floating, stations: [cinema, closed]), isFalse);
+    expect(historicalCompatible(floating, stations: [cinema, closed]), isFalse);
+    expect(
+      PathRules.network(
+        floating,
+        stations: [historicalRoot, cinema, closed],
+      ).reachableRoads,
+      isNot(contains(const Cell(11, 10))),
+    );
     expect(
       PathRules.arrives(
         floating,
         closed.anchor,
         cinemaSize: 2,
-        stations: [cinema, closed],
+        stations: [historicalRoot, cinema, closed],
       ),
       isFalse,
     );
@@ -132,17 +158,18 @@ void main() {
         adjacent,
         nonGate.anchor,
         cinemaSize: 2,
-        stations: [nonGate],
+        stations: [historicalRoot, nonGate],
       ),
       isFalse,
     );
   });
 
   test('candidate placement respects the entire other footprint and ghost', () {
-    final stations = [cinema];
+    final stations = [historicalRoot, cinema];
     final candidates = PathRules.cinemaCandidates(
       toCinema,
       stations: stations,
+      milestone: moonDock,
       size: 2,
     );
     expect(candidates, contains(const Cell(9, 10)));
@@ -151,6 +178,7 @@ void main() {
       PathRules.cinemaCandidates(
         toCinema,
         stations: stations,
+        milestone: moonDock,
         size: 2,
         preview: const Cell(10, 11),
       ),
@@ -159,7 +187,11 @@ void main() {
     expect(
       PathRules.compatible(
         toCinema,
-        stations: [cinema, const CinemaFootprint(Cell(9, 6), 2)],
+        stations: [
+          historicalRoot,
+          cinema,
+          const CinemaFootprint(Cell(9, 6), 2, key: 'holdsteg'),
+        ],
       ),
       isFalse,
     );
@@ -170,19 +202,27 @@ void main() {
     () {
       const closed = CinemaFootprint(Cell(7, 6), 1);
       const destination = Cell(7, 9);
-      final stations = [closed];
+      final stations = [historicalRoot, closed];
       final roads = [const WaterTile(5, 6, TileType.straight, 0)];
       expect(
         PathRules.arrives(roads, closed.anchor, stations: stations),
         isFalse,
       );
       expect(
-        PathRules.cinemaCandidates(roads, stations: stations),
+        PathRules.cinemaCandidates(
+          roads,
+          milestone: moonDock,
+          stations: stations,
+        ),
         contains(destination),
         reason:
             '(6,6) opens the station, then (7,7) and (7,8) reach the target',
       );
-      final both = [closed, const CinemaFootprint(destination, 1)];
+      final both = [
+        historicalRoot,
+        closed,
+        const CinemaFootprint(destination, 1, key: 'holdsteg'),
+      ];
       for (final next in [
         const WaterTile(6, 6, TileType.straight, 0),
         const WaterTile(7, 7, TileType.straight, 1),
@@ -201,33 +241,27 @@ void main() {
     },
   );
 
-  test(
-    'a wrong-facing adjacent road does not disqualify an exact D=3 site',
-    () {
-      final roads = <WaterTile>[
-        const WaterTile(5, 6, TileType.straight, 0),
-        const WaterTile(6, 6, TileType.tee, 0),
-      ];
-      const station = Cell(5, 5);
-      expect(
-        PathRules.cinemaCandidates(roads, preview: const Cell(6, 7)),
-        contains(station),
-      );
-      for (final next in [
-        const WaterTile(7, 6, TileType.curve, 0),
-        const WaterTile(7, 5, TileType.curve, 3),
-        const WaterTile(6, 5, TileType.straight, 0),
-      ]) {
-        expect(
-          PathRules.targets(roads, next.type, cinema: station)[Cell(
-            next.column,
-            next.row,
-          )],
-          contains(next.turns),
-        );
-        roads.add(next);
-      }
-      expect(PathRules.arrives(roads, station), isTrue);
-    },
-  );
+  test('historical wrong-facing adjacency is retained but rejected by V5', () {
+    final roads = <WaterTile>[
+      const WaterTile(5, 6, TileType.straight, 0),
+      const WaterTile(6, 6, TileType.tee, 0),
+      const WaterTile(7, 6, TileType.curve, 0),
+      const WaterTile(7, 5, TileType.curve, 3),
+      const WaterTile(6, 5, TileType.straight, 0),
+    ];
+    const station = CinemaFootprint(Cell(5, 5), 1);
+    expect(historicalCompatible(roads, stations: [station]), isTrue);
+    expect(
+      PathRules.compatible(roads, stations: [historicalRoot, station]),
+      isFalse,
+    );
+    expect(
+      PathRules.cinemaCandidates(
+        roads.take(2).toList(),
+        stations: [historicalRoot],
+        preview: const Cell(6, 7),
+      ),
+      isNot(contains(station.anchor)),
+    );
+  });
 }

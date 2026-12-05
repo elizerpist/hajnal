@@ -23,3 +23,25 @@ for file in evidence/voice-list.png evidence/voice-recording.png evidence/voice-
     gh release upload "$tag" "$file"
   fi
 done
+for state in compact fullscreen-2d fullscreen-3d reward-titleless cards-hidden cards-hidden-relaunch cards-restored cards-shown-relaunch; do
+  for suffix in .png -ui.xml; do
+    file="evidence/picker-water-upgrade-v5-$state$suffix"
+    test -s "$file"
+    if ! printf '%s\n' "$existing" | grep -Fxq "$(basename "$file")"; then
+      test "$draft" = true
+      gh release upload "$tag" "$file"
+    fi
+  done
+done
+for engine in Basic Extended; do
+  for phase in before after; do
+    for suffix in .png -ui.xml; do
+      file="evidence/picker-water-upgrade-v5-load-$engine-$phase$suffix"
+      test -s "$file"
+      if ! printf '%s\n' "$existing" | grep -Fxq "$(basename "$file")"; then
+        test "$draft" = true
+        gh release upload "$tag" "$file"
+      fi
+    done
+  done
+done

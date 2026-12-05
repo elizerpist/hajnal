@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
@@ -14,9 +15,11 @@ void main() {
       'IT-2: cinema and $size×$size dock persist, connect, and reset',
       () async {
         final db = HajnalDatabase(NativeDatabase.memory());
+        await installHistoricalRoot(db);
         var pick = PathRules.cinemaCandidates(
           [],
           size: 2,
+          stations: [historicalRoot],
         ).indexOf(const Cell(8, 5));
         final store = WaterBoardRepository(db, choose: (_) => pick);
         expect(
@@ -36,7 +39,8 @@ void main() {
         pick = PathRules.cinemaCandidates(
           state.tiles,
           size: size,
-          stations: [const CinemaFootprint(Cell(8, 5), 2)],
+          stations: [historicalRoot, const CinemaFootprint(Cell(8, 5), 2)],
+          milestone: moonDock,
         ).indexOf(const Cell(9, 10));
         expect(pick, greaterThanOrEqualTo(0));
         expect(
@@ -84,6 +88,11 @@ void main() {
         pick = 0;
         expect(
           await store.deployStation(moonDock.key, null, size: size),
+          isNull,
+        );
+        await installHistoricalRoot(db);
+        expect(
+          await store.deployStation(moonDock.key, null, size: size),
           isNotNull,
         );
         state = await store.load();
@@ -98,6 +107,7 @@ void main() {
     'concurrent same type deploys once; stale other type is re-evaluated',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db, choose: (_) => 0);
       final before = await store.load();
       final same = await Future.wait([
@@ -141,6 +151,7 @@ void main() {
     'visual identity is fixed on commit and survives preference change',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db);
       var state = await store.load();
       final expected = ForestChoice.placement(
@@ -168,6 +179,7 @@ void main() {
 
   test('all nine seeded appearances are stored by real placements', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final store = WaterBoardRepository(db);
     const variants = {
       TileType.straight: [
@@ -199,7 +211,11 @@ void main() {
           [seed],
         );
         final choice = ForestChoice.placement(seed, serial, 5, 6, entry.key);
-        final turns = PathRules.targets([], entry.key)[const Cell(5, 6)]!.first;
+        final turns = PathRules.targets(
+          [],
+          entry.key,
+          stations: [historicalRoot],
+        )[const Cell(5, 6)]!.first;
         await store.add(entry.key);
         expect(await store.place(5, 6, entry.key, turns), PlaceResult.placed);
         final placed = await store.load();
@@ -207,6 +223,7 @@ void main() {
         expect(placed.tiles.single.visualSeed, choice.seed);
         expect(placed.placementSerial, serial);
         expect(await store.reset(placed.revision), isTrue);
+        await installHistoricalRoot(db);
       }
     }
     await db.close();
@@ -216,6 +233,7 @@ void main() {
     'two controllers deploy on fresh state and keep size choices separate',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db, choose: (_) => 0);
       final first = WaterController(store);
       final second = WaterController(store);
@@ -250,6 +268,7 @@ void main() {
     'engine switch keeps the legal ghost and its committed identity',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db);
       await store.add(TileType.straight);
       final controller = WaterController(store);
@@ -276,7 +295,11 @@ void main() {
     'one confirmed tee awards both stations in the same transaction',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
-      var pick = PathRules.cinemaCandidates([]).indexOf(const Cell(7, 5));
+      await installHistoricalRoot(db);
+      var pick = PathRules.cinemaCandidates(
+        [],
+        stations: [historicalRoot],
+      ).indexOf(const Cell(7, 5));
       expect(pick, greaterThanOrEqualTo(0));
       final store = WaterBoardRepository(db, choose: (_) => pick);
       expect(
@@ -285,7 +308,8 @@ void main() {
       );
       pick = PathRules.cinemaCandidates(
         [],
-        stations: [const CinemaFootprint(Cell(7, 5), 1)],
+        stations: [historicalRoot, const CinemaFootprint(Cell(7, 5), 1)],
+        milestone: moonDock,
       ).indexOf(const Cell(7, 7));
       expect(pick, greaterThanOrEqualTo(0));
       expect(await store.deployStation(moonDock.key, null), const Cell(7, 7));
@@ -308,7 +332,12 @@ void main() {
       expect(state.revision, before.revision);
       expect(state.counts[TileType.tee], 1);
       expect(state.earnedRewards, isEmpty);
-      expect(state.stations.values.every((s) => !s.reached), isTrue);
+      expect(
+        state.stations.values
+            .where((s) => s.key != 'lookout')
+            .every((s) => !s.reached),
+        isTrue,
+      );
       await db.customStatement('DROP TRIGGER reject_dock_reward');
       expect(await store.place(7, 6, TileType.tee, 1), PlaceResult.placed);
       state = await store.load();

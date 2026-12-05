@@ -311,6 +311,9 @@ void main() {
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
         '../domain/water_view_data.dart',
+        'board_camera.dart',
+        'board_frame.dart',
+        'board_projection.dart',
         'forest_catalog.dart',
         'reward_page.dart',
         'water_board_view.dart',
@@ -319,10 +322,16 @@ void main() {
       'lib/features/milestones/presentation/board_projection.dart': {
         'package:flutter/rendering.dart',
       },
+      'lib/features/milestones/presentation/board_camera.dart': {
+        'package:flutter/rendering.dart',
+        '../domain/water_view_data.dart',
+        'board_projection.dart',
+      },
       'lib/features/milestones/presentation/board_frame.dart': {
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
+        'board_camera.dart',
         'board_projection.dart',
       },
       'lib/features/milestones/presentation/forest_catalog.dart': {
@@ -339,6 +348,7 @@ void main() {
       'lib/features/milestones/presentation/forest_terrain.dart': {
         '../../../core/theme/water_visual.dart',
         '../domain/water_view_data.dart',
+        'board_camera.dart',
         'board_projection.dart',
         'forest_catalog.dart',
         'forest_geometry.dart',
@@ -359,6 +369,7 @@ void main() {
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
+        'board_camera.dart',
         'board_projection.dart',
         'board_frame.dart',
         'forest_terrain.dart',

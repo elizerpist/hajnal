@@ -137,6 +137,18 @@ class ForestGeometry {
           cuts = unite(cuts, _parse(entry.value).transform(matrix.storage));
         }
       }
+      final actor = art.actor;
+      if (actor != null) {
+        marks.add(
+          ForestMark(
+            actor.sprite,
+            MatrixUtils.transformPoint(matrix, actor.worldPin),
+            actor.scale,
+            0,
+            false,
+          ),
+        );
+      }
       for (final pair in [(art.props, false), (art.shoreSlots, true)]) {
         for (final mark in pair.$1) {
           if (pair.$2 && !_open(piece, art, mark, cells)) continue;

@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ void main() {
     'placement and inventory remain atomic under concurrent requests',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db);
       await store.add(TileType.straight);
       final result = await Future.wait([
@@ -26,6 +28,7 @@ void main() {
   );
   test('two valid branches cannot consume the same last tile', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final store = WaterBoardRepository(db);
     await store.add(TileType.straight);
     await store.place(5, 6, TileType.straight, 0);
@@ -85,7 +88,15 @@ void main() {
         "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed) VALUES (0,0,'straight',0,'straight_meadow',0), (5,5,'tee',1,'tee_glade',0)",
       );
       await store.add(TileType.curve);
+      // Reopen the persisted historical save through the actual v16→17 migration.
+      await db.close();
+      final legacy = sqlite.sqlite3.open(file.path);
+      legacy.execute('PRAGMA user_version=16');
+      legacy.dispose();
+      db = HajnalDatabase(NativeDatabase(file));
+      store = WaterBoardRepository(db);
       final old = await store.load();
+      expect(old.legacyRecoveryRequired, isTrue);
       await db.customStatement(
         "CREATE TRIGGER reject_delete BEFORE DELETE ON water_tiles BEGIN SELECT RAISE(ABORT, 'rejected'); END",
       );
@@ -111,6 +122,7 @@ void main() {
     'invalid placement and failed inventory write do not consume stock',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db);
       await store.add(TileType.straight);
       expect(

@@ -25,6 +25,7 @@ class StationCardPlacement {
 /// The same rectangles drive placement, hit testing, and accessibility.
 List<StationCardPlacement> placeStationCards({
   required double side,
+  Rect? viewport,
   required BorderRadius radius,
   required List<Rect> obstacles,
   required List<Rect> roads,
@@ -32,7 +33,8 @@ List<StationCardPlacement> placeStationCards({
 }) {
   final result = <StationCardPlacement>[];
   final used = [...obstacles];
-  final clip = radius.toRRect(Offset.zero & Size.square(side));
+  final bounds = viewport ?? Offset.zero & Size.square(side);
+  final clip = radius.toRRect(bounds);
   bool inside(Rect rect) => [
     rect.topLeft,
     rect.topRight,
@@ -52,8 +54,9 @@ List<StationCardPlacement> placeStationCards({
     ].map((offset) => spec.pin + offset).toList();
     final grid =
         <Offset>[
-          for (double y = 24; y <= side - 24; y += 12)
-            for (double x = 24; x <= side - 24; x += 12) Offset(x, y),
+          for (double y = bounds.top + 24; y <= bounds.bottom - 24; y += 12)
+            for (double x = bounds.left + 24; x <= bounds.right - 24; x += 12)
+              Offset(x, y),
         ]..sort(
           (a, b) => (a - spec.pin).distanceSquared.compareTo(
             (b - spec.pin).distanceSquared,
@@ -127,8 +130,6 @@ class StationCardArt extends StatelessWidget {
     child: IgnorePointer(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: style.color('surface'),
-          border: Border.all(color: style.color('accent'), width: 1.5),
           borderRadius: WaterVisual.stationCardBorder,
           boxShadow: [
             BoxShadow(
@@ -138,10 +139,10 @@ class StationCardArt extends StatelessWidget {
             ),
           ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: ClipRRect(
-            borderRadius: WaterVisual.stationCardImageBorder,
+        child: ClipRRect(
+          borderRadius: WaterVisual.stationCardBorder,
+          child: CustomPaint(
+            foregroundPainter: _StationCardFrame(style.color('accent')),
             child: ColorFiltered(
               colorFilter: card.spec.active
                   ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
@@ -158,4 +159,26 @@ class StationCardArt extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _StationCardFrame extends CustomPainter {
+  const _StationCardFrame(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = WaterVisual.stationCardBorder.toRRect(Offset.zero & size);
+    final width = WaterVisual.stationCardFrameWidth;
+    canvas.drawRRect(
+      outer.deflate(width / 2),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StationCardFrame oldDelegate) =>
+      oldDelegate.color != color;
 }

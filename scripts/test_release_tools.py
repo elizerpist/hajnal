@@ -137,7 +137,21 @@ class EvidenceReleaseTest(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'evidence').mkdir()
-            for name in (*SCREENSHOTS, 'flutter-test.log', 'android-test.log',
+            v5_evidence = {
+                f'picker-water-upgrade-v5-{state}{suffix}'
+                for state in ('compact', 'fullscreen-2d', 'fullscreen-3d', 'reward-titleless',
+                              'cards-hidden', 'cards-hidden-relaunch', 'cards-restored',
+                              'cards-shown-relaunch')
+                for suffix in ('.png', '-ui.xml')
+            }
+            v5_evidence.update(
+                f'picker-water-upgrade-v5-load-{engine}-{phase}{suffix}'
+                for engine in ('Basic', 'Extended')
+                for phase in ('before', 'after')
+                for suffix in ('.png', '-ui.xml')
+            )
+            self.assertEqual(len(v5_evidence), 24)
+            for name in (*SCREENSHOTS, *v5_evidence, 'flutter-test.log', 'android-test.log',
                          'android-night-test.log', 'artwork-test.log', 'signed-upgrade-test.log', 'v3-frame-profile.txt', 'v4-forest-test.log', 'v4-camera-test.log', 'v4-fixture-provenance.txt', 'v4-load-fixture-test.log', 'v4-load-fixture.json', 'v4-load-fixture.sha256', 'v4-load-device-profile.txt', 'v4-load-Basic-test.log', 'v4-load-Basic-framestats.txt', 'v4-load-Extended-test.log', 'v4-load-Extended-framestats.txt', 'v4-device-profile.txt', 'v4-frame-profile.txt', 'v4-camera.mp4', 'lock-logo-status.txt', 'lock-settings-status.txt', 'lock-visual-test.log', 'lock-native-test.log', 'lock-launcher-test.log',
                          'picker-before-upgrade-theme.txt', 'picker-after-upgrade-theme.txt',
                          'previous-apk-badging.txt', 'new-apk-badging.txt',
@@ -179,6 +193,9 @@ path.write_text(json.dumps(s))
                 subprocess.run(['bash', str(script)], cwd=root, env=env, check=True, capture_output=True)
             result = json.loads(state.read_text())
             self.assertEqual(result['creates'], 1)
+            for name in v5_evidence:
+                self.assertEqual(result['assets'].count(name), 1,
+                                 f'{name} must be uploaded exactly once across both runs')
             self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
             result['target'] = 'b' * 40
             state.write_text(json.dumps(result))
@@ -241,6 +258,17 @@ os._exit(0)
             profile = root / 'build/app/outputs/flutter-apk/app-profile.apk'
             profile.parent.mkdir(parents=True)
             profile.write_bytes(b'profile')
+            # N1 copies provenance from the preceding signed-candidate CI step.
+            for name in ('signing_certificate.py', 'hajnal_signer.sha256'):
+                shutil.copyfile(Path(__file__).with_name(name), root / 'scripts' / name)
+            trusted = (root / 'scripts/hajnal_signer.sha256').read_text().strip()
+            (root / 'hajnal-signature.txt').write_text(
+                'Signer #1 certificate SHA-256 digest: ' + trusted + '\n')
+            (root / 'candidate').mkdir()
+            candidate = {'commit': 'a' * 40,
+                         'sha256': hashlib.sha256(profile.read_bytes()).hexdigest(),
+                         'signingCertificateSha256': trusted}
+            (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
             (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
             (root / 'hajnal-previous.apk').write_bytes(b'previous')
             adb = root / 'adb'
@@ -249,6 +277,8 @@ case "$1:$2:$3" in
   shell:pm:path) [ -f "$MOCK_ROOT/$4.installed" ] && echo package:present; exit 0;;
   shell:am:instrument) echo "$*" >> "$MOCK_ROOT/instrument.log"; echo 'OK (1 test)'; exit 0;;
   shell:dumpsys:gfxinfo) echo 'Total frames rendered: 42'; exit 0;;
+  shell:dumpsys:package) echo 'Package [hu.elizerpist.hajnal] versionCode=99'; exit 0;;
+  exec-out:cat:*-ui.xml) echo '<hierarchy rotation="0"/>'; exit 0;;
   exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
 esac
 case "$1" in
@@ -273,9 +303,25 @@ exit 0
             self.assertTrue((root / 'evidence/signed-upgrade-test.log').is_file())
             log = (root / 'evidence/signed-upgrade-test.log').read_text()
             calls = (root / 'instrument.log').read_text()
-            for version in (14, 15):
+            for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
+                           'captureV5NativeStatesAndHideCards', 'verifyV5HiddenCardsRelaunch', 'verifyV5ShownCardsRelaunch'):
+                self.assertIn(method, calls)
+            self.assertEqual(candidate, json.loads(
+                (root / 'evidence/v5-native-candidate.json').read_text()))
+            self.assertIn(candidate['sha256'],
+                          (root / 'evidence/v5-native-apk-sha256.txt').read_text())
+            self.assertIn(trusted, (root / 'evidence/v5-native-signature.txt').read_text())
+            self.assertIn('hu.elizerpist.hajnal',
+                          (root / 'evidence/v5-native-package.txt').read_text())
+            for state in ('compact', 'fullscreen-2d', 'fullscreen-3d', 'reward-titleless',
+                          'cards-hidden', 'cards-hidden-relaunch', 'cards-restored',
+                          'cards-shown-relaunch'):
+                name = f'picker-water-upgrade-v5-{state}'
+                self.assertTrue((root / f'evidence/{name}.png').is_file())
+                self.assertIn('<hierarchy', (root / f'evidence/{name}-ui.xml').read_text())
+            for version in (14, 15, 16):
                 self.assertIn(f'expectedWaterVersion {version}', calls)
-            for commit in ('d50b06a4d368', '4b6f240775ce'):
+            for commit in ('d50b06a4d368', '4b6f240775ce', 'b4e34d40c295'):
                 for phase in ('before', 'after', 'relaunch'):
                     self.assertIn(f'V4 signed upgrade {commit} {phase}', log)
 
@@ -293,10 +339,13 @@ exit 0
             signer = tools / 'apksigner'
             signer.write_text('#!/bin/sh\nif [ -n "$MOCK_BAD_SIGNER" ]; then printf "Signer #1 certificate SHA-256 digest: %064d\\n" 0; else echo "Signer #1 certificate SHA-256 digest: $MOCK_CERT"; fi\n')
             signer.chmod(0o755)
+            aapt = tools / 'aapt'
+            aapt.write_text("#!/bin/sh\nif [ -n \"$MOCK_BAD_PACKAGE\" ]; then echo \"package: name='wrong.app' versionCode='1'\"; else echo \"package: name='hu.elizerpist.hajnal' versionCode='1'\"; fi\n")
+            aapt.chmod(0o755)
             commands = {
                 'git': '#!/bin/sh\nexit 0\n',
                 'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
-                'sha256sum': '#!/bin/sh\nif [ -n "$MOCK_BAD_HASH" ]; then echo bad; elif echo "$1" | grep -q d50b06a4d368; then echo "4ad9ee79c1f4609d03f3a293e90553ce29b6bc1f4697cd613822b0e68aaa2887  $1"; else echo "d49c37cf20fc195b05a8300847e7b462d25757819531956a7f83bcd5877d82e0  $1"; fi\n',
+                'sha256sum': '#!/bin/sh\nif [ -n "$MOCK_BAD_HASH" ]; then echo bad; elif echo "$1" | grep -q d50b06a4d368; then echo "4ad9ee79c1f4609d03f3a293e90553ce29b6bc1f4697cd613822b0e68aaa2887  $1"; elif echo "$1" | grep -q b4e34d40c295; then echo "e40093cca0db2c1eaa69f09df4425e8a044adc31ead56e3d020b58a9fbe2f506  $1"; else echo "d49c37cf20fc195b05a8300847e7b462d25757819531956a7f83bcd5877d82e0  $1"; fi\n',
             }
             for name, content in commands.items():
                 command = root / name
@@ -307,7 +356,7 @@ exit 0
                        GITHUB_SHA='a' * 40, MOCK_CERT=cert)
             self.assertEqual(subprocess.run(['bash', str(script)], cwd=root, env=env,
                                             capture_output=True).returncode, 0)
-            for name in ('MOCK_BAD_HASH', 'MOCK_BAD_SIGNER'):
+            for name in ('MOCK_BAD_HASH', 'MOCK_BAD_SIGNER', 'MOCK_BAD_PACKAGE'):
                 self.assertNotEqual(subprocess.run(['bash', str(script)], cwd=root,
                                                    env=dict(env, **{name: '1'}),
                                                    capture_output=True).returncode, 0)

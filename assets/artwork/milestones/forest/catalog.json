@@ -122,6 +122,71 @@
         18,
         6
       ]
+    },
+    "lookout_ridge_west": {
+      "file": "props/lookout_ridge_west.svg",
+      "viewBox": [
+        0,
+        0,
+        86,
+        65
+      ],
+      "pin": [
+        41,
+        58
+      ]
+    },
+    "lookout_ridge_east": {
+      "file": "props/lookout_ridge_east.svg",
+      "viewBox": [
+        0,
+        0,
+        86,
+        65
+      ],
+      "pin": [
+        44,
+        58
+      ]
+    },
+    "fenyszovo_table_loom": {
+      "file": "props/fenyszovo_table_loom.svg",
+      "viewBox": [
+        0,
+        0,
+        75,
+        69
+      ],
+      "pin": [
+        38,
+        61
+      ]
+    },
+    "fenyszovo_floor_loom": {
+      "file": "props/fenyszovo_floor_loom.svg",
+      "viewBox": [
+        0,
+        0,
+        119,
+        95
+      ],
+      "pin": [
+        58,
+        83
+      ]
+    },
+    "fenyszovo_reels": {
+      "file": "props/fenyszovo_reels.svg",
+      "viewBox": [
+        0,
+        0,
+        32,
+        29
+      ],
+      "pin": [
+        15,
+        25
+      ]
     }
   },
   "tiles": [
@@ -877,14 +942,525 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lookout_1x1",
+      "size": 1,
+      "viewBox": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "ground": "stations/lookout_1x1_ground.svg",
+      "preview": "previews/lookout_1x1.png",
+      "isolatedLand": "M128 51L128 77C119 77 113 78 110 86Q103 98 99 104C96 109 88 107 83 112Q76 121 66 117C56 114 54 122 42 117Q34 114 28 111C19 108 19 101 15 96Q4 86 8 77C13 66 4 58 8 49Q13 42 14 35C14 27 24 31 30 23Q36 14 47 17C56 20 61 10 69 14Q80 18 86 17C94 17 102 26 103 34Q106 50 120 51Z",
+      "waterCuts": [],
+      "gates": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "E",
+          "point": [
+            128,
+            64
+          ],
+          "surface": "earth"
+        }
+      ],
+      "cardPin": [
+        100,
+        39
+      ],
+      "props": [
+        {
+          "sprite": "spruce",
+          "x": 31,
+          "y": 56,
+          "scale": 0.48
+        },
+        {
+          "sprite": "spruce",
+          "x": 37,
+          "y": 51,
+          "scale": 0.34
+        },
+        {
+          "sprite": "reeds",
+          "x": 73,
+          "y": 48,
+          "scale": 0.26
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 20,
+          "y": 92,
+          "scale": 0.68,
+          "rotation": 26,
+          "requiresOpen": [
+            "W",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 90,
+          "y": 108,
+          "scale": 0.57,
+          "rotation": -19,
+          "requiresOpen": [
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 48,
+          "y": 22,
+          "scale": 0.55,
+          "rotation": 159,
+          "requiresOpen": [
+            "N"
+          ]
+        }
+      ],
+      "actor": {
+        "asset": "assets/artwork/milestones/sea/panda.svg",
+        "pin": [
+          64,
+          112
+        ],
+        "worldPin": [
+          56,
+          83
+        ],
+        "scale": 0.41
+      }
+    },
+    {
+      "id": "lookout_2x2",
+      "size": 2,
+      "viewBox": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "ground": "stations/lookout_2x2_ground.svg",
+      "preview": "previews/lookout_2x2.png",
+      "isolatedLand": "M256 51L256 77Q244 76 240 90C236 101 245 108 241 123Q235 134 237 147C243 161 236 173 229 178Q225 184 224 196C225 207 215 214 205 219Q198 225 190 227C179 225 175 239 162 236Q151 234 138 241C127 247 113 237 105 239Q89 244 78 236C69 229 59 234 52 224Q44 217 34 214C25 210 30 196 21 188Q11 179 16 165C21 154 12 148 15 133Q21 121 15 112C6 96 16 85 17 74Q16 62 25 55C35 49 29 35 42 29Q56 28 61 21C72 12 79 21 91 17Q100 12 112 18C126 22 134 11 147 16Q161 23 173 16C190 10 195 24 208 23Q224 23 230 36C233 43 244 51 256 51Z",
+      "waterCuts": [],
+      "gates": [
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "side": "E",
+          "point": [
+            256,
+            64
+          ],
+          "surface": "earth"
+        }
+      ],
+      "cardPin": [
+        183,
+        142
+      ],
+      "props": [
+        {
+          "sprite": "lookout_ridge_west",
+          "x": 66,
+          "y": 90,
+          "scale": 1.12
+        },
+        {
+          "sprite": "lookout_ridge_east",
+          "x": 190,
+          "y": 82,
+          "scale": 1.03
+        },
+        {
+          "sprite": "spruce",
+          "x": 44,
+          "y": 121,
+          "scale": 0.68
+        },
+        {
+          "sprite": "spruce",
+          "x": 55,
+          "y": 124,
+          "scale": 0.46
+        },
+        {
+          "sprite": "spruce",
+          "x": 199,
+          "y": 125,
+          "scale": 0.53
+        },
+        {
+          "sprite": "spruce",
+          "x": 209,
+          "y": 122,
+          "scale": 0.35
+        },
+        {
+          "sprite": "reeds",
+          "x": 149,
+          "y": 136,
+          "scale": 0.34
+        },
+        {
+          "sprite": "spruce",
+          "x": 52,
+          "y": 204,
+          "scale": 0.68
+        },
+        {
+          "sprite": "spruce",
+          "x": 63,
+          "y": 207,
+          "scale": 0.5
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 34,
+          "y": 185,
+          "scale": 0.82,
+          "rotation": 35,
+          "requiresOpen": [
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 137,
+          "y": 232,
+          "scale": 0.88,
+          "requiresOpen": [
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 79,
+          "y": 28,
+          "scale": 0.7,
+          "rotation": 151,
+          "requiresOpen": [
+            "N"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 224,
+          "y": 155,
+          "scale": 0.63,
+          "rotation": -78,
+          "requiresOpen": [
+            "E"
+          ]
+        }
+      ],
+      "actor": {
+        "asset": "assets/artwork/milestones/sea/panda.svg",
+        "pin": [
+          64,
+          112
+        ],
+        "worldPin": [
+          120,
+          181
+        ],
+        "scale": 0.54
+      }
+    },
+    {
+      "id": "fenyszovo_1x1",
+      "size": 1,
+      "viewBox": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "ground": "stations/fenyszovo_1x1_ground.svg",
+      "preview": "previews/fenyszovo_1x1.png",
+      "isolatedLand": "M52 0H76C76 13 83 18 91 18Q104 17 107 29C110 38 116 38 118 46Q120 52 128 52V76Q115 76 111 88C109 97 108 104 100 107Q83 109 77 117L76 128H52Q53 116 42 113C32 109 28 114 22 105Q17 98 17 91C16 82 10 77 0 76V52Q14 52 16 40C18 27 29 29 34 21Q37 17 42 16C48 14 52 9 52 0Z",
+      "waterCuts": [],
+      "gates": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "N",
+          "point": [
+            64,
+            0
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "E",
+          "point": [
+            128,
+            64
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "S",
+          "point": [
+            64,
+            128
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "W",
+          "point": [
+            0,
+            64
+          ],
+          "surface": "earth"
+        }
+      ],
+      "cardPin": [
+        92,
+        28
+      ],
+      "props": [
+        {
+          "sprite": "spruce",
+          "x": 27,
+          "y": 51,
+          "scale": 0.37
+        },
+        {
+          "sprite": "fenyszovo_table_loom",
+          "x": 72,
+          "y": 78,
+          "scale": 0.69
+        },
+        {
+          "sprite": "fenyszovo_reels",
+          "x": 91,
+          "y": 90,
+          "scale": 0.5
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 29,
+          "y": 103,
+          "scale": 0.55,
+          "rotation": 22,
+          "requiresOpen": [
+            "W",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 97,
+          "y": 27,
+          "scale": 0.56,
+          "rotation": -161,
+          "requiresOpen": [
+            "E",
+            "N"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fenyszovo_2x2",
+      "size": 2,
+      "viewBox": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "ground": "stations/fenyszovo_2x2_ground.svg",
+      "preview": "previews/fenyszovo_2x2.png",
+      "isolatedLand": "M52 0H76C77 13 88 19 98 18Q109 13 119 18C132 23 140 11 153 15Q165 22 176 18C189 12 198 16 204 23Q209 30 221 28C233 29 231 43 241 47Q249 52 256 52V76Q244 77 239 88C235 99 242 110 237 122Q231 132 236 142C242 155 233 164 233 178Q234 191 225 198C218 207 227 217 214 224Q204 229 204 245L204 256H180C180 243 176 235 165 235Q151 240 141 234C131 228 121 241 110 237Q100 229 88 232C78 238 72 224 59 228Q42 233 33 219C23 208 14 205 0 204V180C14 181 18 169 16 158Q12 145 17 134C20 123 9 114 14 102Q20 90 14 79C11 63 22 56 24 45Q28 30 43 29C52 24 53 13 52 0Z",
+      "waterCuts": [],
+      "gates": [
+        {
+          "cell": [
+            0,
+            0
+          ],
+          "side": "N",
+          "point": [
+            64,
+            0
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            1,
+            0
+          ],
+          "side": "E",
+          "point": [
+            256,
+            64
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            1,
+            1
+          ],
+          "side": "S",
+          "point": [
+            192,
+            256
+          ],
+          "surface": "earth"
+        },
+        {
+          "cell": [
+            0,
+            1
+          ],
+          "side": "W",
+          "point": [
+            0,
+            192
+          ],
+          "surface": "earth"
+        }
+      ],
+      "cardPin": [
+        174,
+        85
+      ],
+      "props": [
+        {
+          "sprite": "spruce",
+          "x": 45,
+          "y": 92,
+          "scale": 0.59
+        },
+        {
+          "sprite": "spruce",
+          "x": 55,
+          "y": 100,
+          "scale": 0.46
+        },
+        {
+          "sprite": "spruce",
+          "x": 193,
+          "y": 54,
+          "scale": 0.43
+        },
+        {
+          "sprite": "spruce",
+          "x": 204,
+          "y": 55,
+          "scale": 0.31
+        },
+        {
+          "sprite": "fenyszovo_floor_loom",
+          "x": 133,
+          "y": 146,
+          "scale": 0.92
+        },
+        {
+          "sprite": "fenyszovo_reels",
+          "x": 174,
+          "y": 156,
+          "scale": 0.72
+        },
+        {
+          "sprite": "reeds",
+          "x": 91,
+          "y": 205,
+          "scale": 0.49
+        },
+        {
+          "sprite": "spruce",
+          "x": 213,
+          "y": 189,
+          "scale": 0.53
+        }
+      ],
+      "shoreSlots": [
+        {
+          "sprite": "shore_granite",
+          "x": 27,
+          "y": 78,
+          "scale": 0.68,
+          "rotation": 91,
+          "requiresOpen": [
+            "W"
+          ]
+        },
+        {
+          "sprite": "shore_slope",
+          "x": 208,
+          "y": 218,
+          "scale": 0.8,
+          "rotation": -28,
+          "requiresOpen": [
+            "E",
+            "S"
+          ]
+        },
+        {
+          "sprite": "shore_shingle",
+          "x": 151,
+          "y": 24,
+          "scale": 0.75,
+          "rotation": 170,
+          "requiresOpen": [
+            "N"
+          ]
+        },
+        {
+          "sprite": "shore_granite",
+          "x": 71,
+          "y": 219,
+          "scale": 0.6,
+          "rotation": 25,
+          "requiresOpen": [
+            "S"
+          ]
+        }
+      ]
     }
   ],
   "stationCards": {
     "lookout": {
       "label": "Kilátó",
-      "card": "assets/artwork/milestones/rewards/kilato_card.png",
-      "fullArt": "assets/artwork/onboarding/welcome.svg",
-      "mediaType": "svg",
+      "card": "assets/artwork/milestones/rewards/kilato_hajnal_card.png",
+      "fullArt": "assets/artwork/milestones/rewards/kilato_hajnal.png",
+      "mediaType": "png",
       "rewardKey": null,
       "role": "start"
     },
@@ -903,6 +1479,14 @@
       "fullArt": "assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png",
       "mediaType": "png",
       "rewardKey": "holdsteg_nagy_fogas",
+      "role": "reward"
+    },
+    "fenyszovo": {
+      "label": "Fényszövő",
+      "card": "assets/artwork/milestones/rewards/fenyszovo_aurora_card.png",
+      "fullArt": "assets/artwork/milestones/rewards/fenyszovo_aurora.png",
+      "mediaType": "png",
+      "rewardKey": "fenyszovo_aurora",
       "role": "reward"
     }
   }

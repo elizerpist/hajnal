@@ -14,10 +14,18 @@ capture_android_failure() {
   adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
   adb shell uiautomator dump /sdcard/hajnal-failure.xml >/dev/null 2>&1 || true
   adb exec-out cat /sdcard/hajnal-failure.xml > evidence/android-failure-ui.xml || true
-  for name in picker-water-upgrade-button-timeout.png picker-water-upgrade-button-timeout-ui.xml picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png picker-water-upgrade-v3-1x1-2D-locked.png picker-water-upgrade-v3-1x1-2D-reached.png picker-water-upgrade-v3-1x1-3D-locked.png picker-water-upgrade-v3-1x1-3D-reached.png picker-water-upgrade-v3-2x2-2D-locked.png picker-water-upgrade-v3-2x2-2D-reached.png picker-water-upgrade-v3-2x2-3D-locked.png picker-water-upgrade-v3-2x2-3D-reached.png; do
+  for name in water-increment.txt water-increment-ui.xml water-increment-before-ui.xml water-increment.png picker-water-upgrade-button-timeout.png picker-water-upgrade-button-timeout-ui.xml picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png picker-water-upgrade-v3-1x1-2D-locked.png picker-water-upgrade-v3-1x1-2D-reached.png picker-water-upgrade-v3-1x1-3D-locked.png picker-water-upgrade-v3-1x1-3D-reached.png picker-water-upgrade-v3-2x2-2D-locked.png picker-water-upgrade-v3-2x2-2D-reached.png picker-water-upgrade-v3-2x2-3D-locked.png picker-water-upgrade-v3-2x2-3D-reached.png; do
     if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
       adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
     fi
+  done
+  for state in compact fullscreen-2d fullscreen-3d reward-titleless cards-hidden cards-hidden-relaunch cards-restored cards-shown-relaunch load-Basic-before load-Basic-after load-Extended-before load-Extended-after; do
+    for suffix in .png -ui.xml; do
+      name="picker-water-upgrade-v5-$state$suffix"
+      if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
+        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
+      fi
+    done
   done
   for size in 1 2; do
     for engine in Basic Extended; do
@@ -233,8 +241,8 @@ fi
 if adb shell pm path hu.elizerpist.hajnal.test | grep -q '^package:'; then
   adb uninstall hu.elizerpist.hajnal.test
 fi
-# Exercise the exact signed APK the user tested and the later v15 candidate.
-for fixture in d50b06a4d368:14 4b6f240775ce:15; do
+# Recovery cases: signed v14/v15 drafts and the failed-HUMAN v16 draft.
+for fixture in d50b06a4d368:14 4b6f240775ce:15 b4e34d40c295:16; do
   short="${fixture%:*}"
   version="${fixture#*:}"
   adb install -r "$RUNNER_TEMP/hajnal_S0_HUMAN_${short}.apk"
@@ -248,6 +256,22 @@ for fixture in d50b06a4d368:14 4b6f240775ce:15; do
   adb uninstall hu.elizerpist.hajnal.test
   adb uninstall hu.elizerpist.hajnal
 done
+# Independent VALID v16 save, from the pinned signed draft candidate.
+# No uninstall/data clear between the source and V5 install; this is a real upgrade.
+adb install -r "$RUNNER_TEMP/hajnal_S0_HUMAN_b4e34d40c295.apk"
+adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
+run_test prepareValidV16Upgrade evidence/v5-valid-v16-before.log 16
+adb install -r build/app/outputs/flutter-apk/app-profile.apk
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyValidV16Upgrade evidence/v5-valid-v16-after.log
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyValidV16RelaunchAndReset evidence/v5-valid-v16-relaunch-reset.log
+for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
+  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+  python3 scripts/validate_png.py "evidence/$name.png"
+done
+adb uninstall hu.elizerpist.hajnal.test
+adb uninstall hu.elizerpist.hajnal
 test -s "$RUNNER_TEMP/hajnal-previous.apk"
 adb install -r "$RUNNER_TEMP/hajnal-previous.apk"
 adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
@@ -282,17 +306,38 @@ for size in 1 2; do
     done
   done
 done
+# N1: normal signed HUMAN candidate, not an integration-test entrypoint.
+# Record the exact tested bytes and installed package identity beside the UI evidence.
+sha256sum build/app/outputs/flutter-apk/app-profile.apk > evidence/v5-native-apk-sha256.txt
+cp candidate/candidate.json evidence/v5-native-candidate.json
+cp "$RUNNER_TEMP/hajnal-signature.txt" evidence/v5-native-signature.txt
+python3 scripts/signing_certificate.py evidence/v5-native-signature.txt scripts/hajnal_signer.sha256
+adb shell dumpsys package hu.elizerpist.hajnal > evidence/v5-native-package.txt
+for method in captureV5NativeStatesAndHideCards verifyV5HiddenCardsRelaunch verifyV5ShownCardsRelaunch; do
+  adb shell am force-stop hu.elizerpist.hajnal
+  run_test "$method" "evidence/v5-native-$method.log"
+done
+for state in compact fullscreen-2d fullscreen-3d reward-titleless cards-hidden cards-hidden-relaunch cards-restored cards-shown-relaunch; do
+  name="picker-water-upgrade-v5-$state"
+  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+  python3 scripts/validate_png.py "evidence/$name.png"
+  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name-ui.xml" > "evidence/$name-ui.xml"
+  test -s "evidence/$name-ui.xml"
+done
 adb shell am force-stop hu.elizerpist.hajnal
 run_test verifyRewardRelaunch evidence/signed-reward-relaunch.log
 adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-water-upgrade-reward-reopen.png > evidence/picker-water-upgrade-reward-reopen.png
 python3 scripts/validate_png.py evidence/picker-water-upgrade-reward-reopen.png
 cat evidence/signed-before-upgrade.log evidence/signed-after-upgrade.log evidence/signed-relaunch.log evidence/signed-reset-reward.log evidence/signed-reward-relaunch.log > evidence/signed-upgrade-test.log
-for short in d50b06a4d368 4b6f240775ce; do
+for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
   for phase in before after relaunch; do
     printf '\nV4 signed upgrade %s %s\n' "$short" "$phase" >> evidence/signed-upgrade-test.log
     cat "evidence/v4-upgrade-$short-$phase.log" >> evidence/signed-upgrade-test.log
   done
 done
+
+cat evidence/v5-valid-v16-before.log evidence/v5-valid-v16-after.log evidence/v5-valid-v16-relaunch-reset.log >> evidence/signed-upgrade-test.log
+cat evidence/v5-native-captureV5NativeStatesAndHideCards.log evidence/v5-native-verifyV5HiddenCardsRelaunch.log evidence/v5-native-verifyV5ShownCardsRelaunch.log >> evidence/signed-upgrade-test.log
 
 # V4 uses the same signed application after the previous-release upgrade.
 adb shell am force-stop hu.elizerpist.hajnal
@@ -346,4 +391,11 @@ for engine in Basic Extended; do
   run_test "profileForest$engine" "evidence/v4-load-$engine-test.log"
   adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > "evidence/v4-load-$engine-framestats.txt"
   grep -q 'Total frames rendered:' "evidence/v4-load-$engine-framestats.txt"
+  for phase in before after; do
+    name="picker-water-upgrade-v5-load-$engine-$phase"
+    adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+    python3 scripts/validate_png.py "evidence/$name.png"
+    adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name-ui.xml" > "evidence/$name-ui.xml"
+    test -s "evidence/$name-ui.xml"
+  done
 done

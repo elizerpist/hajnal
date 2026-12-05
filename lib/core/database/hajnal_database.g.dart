@@ -8396,6 +8396,36 @@ class $WaterGameTable extends WaterGame
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _showStationCardsMeta = const VerificationMeta(
+    'showStationCards',
+  );
+  @override
+  late final GeneratedColumn<bool> showStationCards = GeneratedColumn<bool>(
+    'show_station_cards',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_station_cards" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _legacyRecoveryRequiredMeta =
+      const VerificationMeta('legacyRecoveryRequired');
+  @override
+  late final GeneratedColumn<bool> legacyRecoveryRequired =
+      GeneratedColumn<bool>(
+        'legacy_recovery_required',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("legacy_recovery_required" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _tileEngineMeta = const VerificationMeta(
     'tileEngine',
   );
@@ -8415,6 +8445,8 @@ class $WaterGameTable extends WaterGame
     perspective,
     boardSeed,
     placementSerial,
+    showStationCards,
+    legacyRecoveryRequired,
     tileEngine,
   ];
   @override
@@ -8462,6 +8494,24 @@ class $WaterGameTable extends WaterGame
         ),
       );
     }
+    if (data.containsKey('show_station_cards')) {
+      context.handle(
+        _showStationCardsMeta,
+        showStationCards.isAcceptableOrUnknown(
+          data['show_station_cards']!,
+          _showStationCardsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('legacy_recovery_required')) {
+      context.handle(
+        _legacyRecoveryRequiredMeta,
+        legacyRecoveryRequired.isAcceptableOrUnknown(
+          data['legacy_recovery_required']!,
+          _legacyRecoveryRequiredMeta,
+        ),
+      );
+    }
     if (data.containsKey('tile_engine')) {
       context.handle(
         _tileEngineMeta,
@@ -8497,6 +8547,14 @@ class $WaterGameTable extends WaterGame
         DriftSqlType.int,
         data['${effectivePrefix}placement_serial'],
       )!,
+      showStationCards: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_station_cards'],
+      )!,
+      legacyRecoveryRequired: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}legacy_recovery_required'],
+      )!,
       tileEngine: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}tile_engine'],
@@ -8516,6 +8574,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
   final bool perspective;
   final int boardSeed;
   final int placementSerial;
+  final bool showStationCards;
+  final bool legacyRecoveryRequired;
   final String tileEngine;
   const WaterGameData({
     required this.id,
@@ -8523,6 +8583,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     required this.perspective,
     required this.boardSeed,
     required this.placementSerial,
+    required this.showStationCards,
+    required this.legacyRecoveryRequired,
     required this.tileEngine,
   });
   @override
@@ -8533,6 +8595,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     map['perspective'] = Variable<bool>(perspective);
     map['board_seed'] = Variable<int>(boardSeed);
     map['placement_serial'] = Variable<int>(placementSerial);
+    map['show_station_cards'] = Variable<bool>(showStationCards);
+    map['legacy_recovery_required'] = Variable<bool>(legacyRecoveryRequired);
     map['tile_engine'] = Variable<String>(tileEngine);
     return map;
   }
@@ -8544,6 +8608,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       perspective: Value(perspective),
       boardSeed: Value(boardSeed),
       placementSerial: Value(placementSerial),
+      showStationCards: Value(showStationCards),
+      legacyRecoveryRequired: Value(legacyRecoveryRequired),
       tileEngine: Value(tileEngine),
     );
   }
@@ -8559,6 +8625,10 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       perspective: serializer.fromJson<bool>(json['perspective']),
       boardSeed: serializer.fromJson<int>(json['boardSeed']),
       placementSerial: serializer.fromJson<int>(json['placementSerial']),
+      showStationCards: serializer.fromJson<bool>(json['showStationCards']),
+      legacyRecoveryRequired: serializer.fromJson<bool>(
+        json['legacyRecoveryRequired'],
+      ),
       tileEngine: serializer.fromJson<String>(json['tileEngine']),
     );
   }
@@ -8571,6 +8641,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       'perspective': serializer.toJson<bool>(perspective),
       'boardSeed': serializer.toJson<int>(boardSeed),
       'placementSerial': serializer.toJson<int>(placementSerial),
+      'showStationCards': serializer.toJson<bool>(showStationCards),
+      'legacyRecoveryRequired': serializer.toJson<bool>(legacyRecoveryRequired),
       'tileEngine': serializer.toJson<String>(tileEngine),
     };
   }
@@ -8581,6 +8653,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     bool? perspective,
     int? boardSeed,
     int? placementSerial,
+    bool? showStationCards,
+    bool? legacyRecoveryRequired,
     String? tileEngine,
   }) => WaterGameData(
     id: id ?? this.id,
@@ -8588,6 +8662,9 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     perspective: perspective ?? this.perspective,
     boardSeed: boardSeed ?? this.boardSeed,
     placementSerial: placementSerial ?? this.placementSerial,
+    showStationCards: showStationCards ?? this.showStationCards,
+    legacyRecoveryRequired:
+        legacyRecoveryRequired ?? this.legacyRecoveryRequired,
     tileEngine: tileEngine ?? this.tileEngine,
   );
   WaterGameData copyWithCompanion(WaterGameCompanion data) {
@@ -8601,6 +8678,12 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
       placementSerial: data.placementSerial.present
           ? data.placementSerial.value
           : this.placementSerial,
+      showStationCards: data.showStationCards.present
+          ? data.showStationCards.value
+          : this.showStationCards,
+      legacyRecoveryRequired: data.legacyRecoveryRequired.present
+          ? data.legacyRecoveryRequired.value
+          : this.legacyRecoveryRequired,
       tileEngine: data.tileEngine.present
           ? data.tileEngine.value
           : this.tileEngine,
@@ -8615,6 +8698,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
           ..write('perspective: $perspective, ')
           ..write('boardSeed: $boardSeed, ')
           ..write('placementSerial: $placementSerial, ')
+          ..write('showStationCards: $showStationCards, ')
+          ..write('legacyRecoveryRequired: $legacyRecoveryRequired, ')
           ..write('tileEngine: $tileEngine')
           ..write(')'))
         .toString();
@@ -8627,6 +8712,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
     perspective,
     boardSeed,
     placementSerial,
+    showStationCards,
+    legacyRecoveryRequired,
     tileEngine,
   );
   @override
@@ -8638,6 +8725,8 @@ class WaterGameData extends DataClass implements Insertable<WaterGameData> {
           other.perspective == this.perspective &&
           other.boardSeed == this.boardSeed &&
           other.placementSerial == this.placementSerial &&
+          other.showStationCards == this.showStationCards &&
+          other.legacyRecoveryRequired == this.legacyRecoveryRequired &&
           other.tileEngine == this.tileEngine);
 }
 
@@ -8647,6 +8736,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
   final Value<bool> perspective;
   final Value<int> boardSeed;
   final Value<int> placementSerial;
+  final Value<bool> showStationCards;
+  final Value<bool> legacyRecoveryRequired;
   final Value<String> tileEngine;
   const WaterGameCompanion({
     this.id = const Value.absent(),
@@ -8654,6 +8745,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     this.perspective = const Value.absent(),
     this.boardSeed = const Value.absent(),
     this.placementSerial = const Value.absent(),
+    this.showStationCards = const Value.absent(),
+    this.legacyRecoveryRequired = const Value.absent(),
     this.tileEngine = const Value.absent(),
   });
   WaterGameCompanion.insert({
@@ -8662,6 +8755,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     this.perspective = const Value.absent(),
     this.boardSeed = const Value.absent(),
     this.placementSerial = const Value.absent(),
+    this.showStationCards = const Value.absent(),
+    this.legacyRecoveryRequired = const Value.absent(),
     this.tileEngine = const Value.absent(),
   });
   static Insertable<WaterGameData> custom({
@@ -8670,6 +8765,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     Expression<bool>? perspective,
     Expression<int>? boardSeed,
     Expression<int>? placementSerial,
+    Expression<bool>? showStationCards,
+    Expression<bool>? legacyRecoveryRequired,
     Expression<String>? tileEngine,
   }) {
     return RawValuesInsertable({
@@ -8678,6 +8775,9 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
       if (perspective != null) 'perspective': perspective,
       if (boardSeed != null) 'board_seed': boardSeed,
       if (placementSerial != null) 'placement_serial': placementSerial,
+      if (showStationCards != null) 'show_station_cards': showStationCards,
+      if (legacyRecoveryRequired != null)
+        'legacy_recovery_required': legacyRecoveryRequired,
       if (tileEngine != null) 'tile_engine': tileEngine,
     });
   }
@@ -8688,6 +8788,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     Value<bool>? perspective,
     Value<int>? boardSeed,
     Value<int>? placementSerial,
+    Value<bool>? showStationCards,
+    Value<bool>? legacyRecoveryRequired,
     Value<String>? tileEngine,
   }) {
     return WaterGameCompanion(
@@ -8696,6 +8798,9 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
       perspective: perspective ?? this.perspective,
       boardSeed: boardSeed ?? this.boardSeed,
       placementSerial: placementSerial ?? this.placementSerial,
+      showStationCards: showStationCards ?? this.showStationCards,
+      legacyRecoveryRequired:
+          legacyRecoveryRequired ?? this.legacyRecoveryRequired,
       tileEngine: tileEngine ?? this.tileEngine,
     );
   }
@@ -8718,6 +8823,14 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
     if (placementSerial.present) {
       map['placement_serial'] = Variable<int>(placementSerial.value);
     }
+    if (showStationCards.present) {
+      map['show_station_cards'] = Variable<bool>(showStationCards.value);
+    }
+    if (legacyRecoveryRequired.present) {
+      map['legacy_recovery_required'] = Variable<bool>(
+        legacyRecoveryRequired.value,
+      );
+    }
     if (tileEngine.present) {
       map['tile_engine'] = Variable<String>(tileEngine.value);
     }
@@ -8732,6 +8845,8 @@ class WaterGameCompanion extends UpdateCompanion<WaterGameData> {
           ..write('perspective: $perspective, ')
           ..write('boardSeed: $boardSeed, ')
           ..write('placementSerial: $placementSerial, ')
+          ..write('showStationCards: $showStationCards, ')
+          ..write('legacyRecoveryRequired: $legacyRecoveryRequired, ')
           ..write('tileEngine: $tileEngine')
           ..write(')'))
         .toString();
@@ -16412,6 +16527,8 @@ typedef $$WaterGameTableCreateCompanionBuilder =
       Value<bool> perspective,
       Value<int> boardSeed,
       Value<int> placementSerial,
+      Value<bool> showStationCards,
+      Value<bool> legacyRecoveryRequired,
       Value<String> tileEngine,
     });
 typedef $$WaterGameTableUpdateCompanionBuilder =
@@ -16421,6 +16538,8 @@ typedef $$WaterGameTableUpdateCompanionBuilder =
       Value<bool> perspective,
       Value<int> boardSeed,
       Value<int> placementSerial,
+      Value<bool> showStationCards,
+      Value<bool> legacyRecoveryRequired,
       Value<String> tileEngine,
     });
 
@@ -16455,6 +16574,16 @@ class $$WaterGameTableFilterComposer
 
   ColumnFilters<int> get placementSerial => $composableBuilder(
     column: $table.placementSerial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showStationCards => $composableBuilder(
+    column: $table.showStationCards,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get legacyRecoveryRequired => $composableBuilder(
+    column: $table.legacyRecoveryRequired,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16498,6 +16627,16 @@ class $$WaterGameTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get showStationCards => $composableBuilder(
+    column: $table.showStationCards,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get legacyRecoveryRequired => $composableBuilder(
+    column: $table.legacyRecoveryRequired,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get tileEngine => $composableBuilder(
     column: $table.tileEngine,
     builder: (column) => ColumnOrderings(column),
@@ -16529,6 +16668,16 @@ class $$WaterGameTableAnnotationComposer
 
   GeneratedColumn<int> get placementSerial => $composableBuilder(
     column: $table.placementSerial,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showStationCards => $composableBuilder(
+    column: $table.showStationCards,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get legacyRecoveryRequired => $composableBuilder(
+    column: $table.legacyRecoveryRequired,
     builder: (column) => column,
   );
 
@@ -16574,6 +16723,8 @@ class $$WaterGameTableTableManager
                 Value<bool> perspective = const Value.absent(),
                 Value<int> boardSeed = const Value.absent(),
                 Value<int> placementSerial = const Value.absent(),
+                Value<bool> showStationCards = const Value.absent(),
+                Value<bool> legacyRecoveryRequired = const Value.absent(),
                 Value<String> tileEngine = const Value.absent(),
               }) => WaterGameCompanion(
                 id: id,
@@ -16581,6 +16732,8 @@ class $$WaterGameTableTableManager
                 perspective: perspective,
                 boardSeed: boardSeed,
                 placementSerial: placementSerial,
+                showStationCards: showStationCards,
+                legacyRecoveryRequired: legacyRecoveryRequired,
                 tileEngine: tileEngine,
               ),
           createCompanionCallback:
@@ -16590,6 +16743,8 @@ class $$WaterGameTableTableManager
                 Value<bool> perspective = const Value.absent(),
                 Value<int> boardSeed = const Value.absent(),
                 Value<int> placementSerial = const Value.absent(),
+                Value<bool> showStationCards = const Value.absent(),
+                Value<bool> legacyRecoveryRequired = const Value.absent(),
                 Value<String> tileEngine = const Value.absent(),
               }) => WaterGameCompanion.insert(
                 id: id,
@@ -16597,6 +16752,8 @@ class $$WaterGameTableTableManager
                 perspective: perspective,
                 boardSeed: boardSeed,
                 placementSerial: placementSerial,
+                showStationCards: showStationCards,
+                legacyRecoveryRequired: legacyRecoveryRequired,
                 tileEngine: tileEngine,
               ),
           withReferenceMapper: (p0) => p0

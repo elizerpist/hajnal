@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +54,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await _prepareForest(tester);
     final db = HajnalDatabase(NativeDatabase.memory());
-    final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+    await installHistoricalRoot(db);
+    final index = PathRules.cinemaCandidates(
+      [],
+      stations: [historicalRoot],
+    ).indexOf(const Cell(8, 6));
     final store = WaterBoardRepository(db, choose: (_) => index);
     await store.deploy(null);
     for (final x in [5, 6]) {
@@ -109,7 +114,11 @@ void main() {
   ) async {
     await _prepareForest(tester);
     final db = HajnalDatabase(NativeDatabase.memory());
-    final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+    await installHistoricalRoot(db);
+    final index = PathRules.cinemaCandidates(
+      [],
+      stations: [historicalRoot],
+    ).indexOf(const Cell(8, 6));
     final store = WaterBoardRepository(db, choose: (_) => index);
     await store.deploy(null);
     for (final x in [5, 6, 7]) {

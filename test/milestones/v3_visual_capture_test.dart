@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -35,10 +36,12 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         final db = HajnalDatabase(NativeDatabase.memory());
+        await installHistoricalRoot(db);
         final anchor = size == 1 ? const Cell(8, 6) : const Cell(8, 5);
         final choice = PathRules.cinemaCandidates(
           [],
           size: size,
+          stations: [historicalRoot],
         ).indexOf(anchor);
         expect(choice, greaterThanOrEqualTo(0));
         final store = WaterBoardRepository(db, choose: (_) => choice);

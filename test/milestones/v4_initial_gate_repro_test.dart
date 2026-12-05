@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -33,8 +34,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final cinema = const Cell(8, 6);
-    final choice = PathRules.cinemaCandidates([], size: 1).indexOf(cinema);
+    final choice = PathRules.cinemaCandidates(
+      [],
+      size: 1,
+      stations: [historicalRoot],
+    ).indexOf(cinema);
     expect(choice, greaterThanOrEqualTo(0));
     final store = WaterBoardRepository(db, choose: (_) => choice);
     await store.setPerspective(true);

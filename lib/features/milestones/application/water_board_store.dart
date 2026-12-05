@@ -1,6 +1,13 @@
 import '../domain/water_view_data.dart';
 export '../domain/water_view_data.dart'
-    show Cell, TileType, PlaceResult, WaterTile, WaterState;
+    show
+        Cell,
+        TileType,
+        PlaceResult,
+        WaterTile,
+        WaterState,
+        StationState,
+        PlacedSelection;
 
 abstract interface class WaterBoardStore {
   Future<WaterState> load();
@@ -29,6 +36,11 @@ abstract interface class MultiStationWaterBoardStore
     TileType? previewType,
     int? previewTurns,
   });
-  Future<void> markNamedRewardShown(String rewardKey);
+  Future<void> markNamedRewardShown(String? rewardKey);
+  Future<bool> deletePlaced(
+    PlacedSelection selection, {
+    required int expectedRevision,
+  });
+  Future<void> setStationCardsVisible(bool visible);
   Future<void> setTileEngine(bool extended);
 }

@@ -22,6 +22,7 @@ class _FixtureStore implements WaterBoardStore {
       WaterTile(7, 7, TileType.curve, 3),
       WaterTile(7, 8, TileType.straight, 1),
     ],
+    stations: const {'lookout': StationState('lookout', Cell(4, 6), 1, true)},
     perspective: true,
     revision: 5,
   );

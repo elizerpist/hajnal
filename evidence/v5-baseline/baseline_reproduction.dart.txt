@@ -1,0 +1,249 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/core/theme/domain/style_definitions.dart';
+import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/features/milestones/presentation/reward_page.dart';
+import 'package:hajnal/features/milestones/presentation/station_card.dart';
+
+const _guard = Color(0xffff00ff);
+const _photo = Color(0xff00cc44);
+const _capture = Key('baseline-capture');
+
+class _PhotoBundle extends CachingAssetBundle {
+  _PhotoBundle(this.asset, this.bytes);
+  final String asset;
+  final ByteData bytes;
+  @override
+  Future<ByteData> load(String key) =>
+      key == asset ? Future.value(bytes) : rootBundle.load(key);
+}
+
+Future<ByteData> _solid(int width, int height) async {
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder).drawColor(_photo, BlendMode.src);
+  final image = await recorder.endRecording().toImage(width, height);
+  final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+  image.dispose();
+  return bytes;
+}
+
+Future<Map<String, Object>> _save(
+  WidgetTester tester,
+  String name,
+  double dpr,
+) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_capture),
+  );
+  final image = await boundary.toImage(pixelRatio: dpr);
+  final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+  final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+  final pixels = rgba.buffer.asUint8List();
+  List<int> pixel(int x, int y) =>
+      pixels.sublist((y * image.width + x) * 4, (y * image.width + x) * 4 + 4);
+  final result = <String, Object>{
+    'physicalSize': [image.width, image.height],
+    'dpr': dpr,
+    'edges': {
+      'top': [for (var x = 0; x < image.width; x++) pixel(x, 0)],
+      'bottom': [
+        for (var x = 0; x < image.width; x++) pixel(x, image.height - 1),
+      ],
+      'left': [for (var y = 0; y < image.height; y++) pixel(0, y)],
+      'right': [
+        for (var y = 0; y < image.height; y++) pixel(image.width - 1, y),
+      ],
+    },
+    'cornerDiagonals': name.startsWith('card')
+        ? {
+            'topLeft': [for (var i = 0; i < image.width ~/ 2; i++) pixel(i, i)],
+            'topRight': [
+              for (var i = 0; i < image.width ~/ 2; i++)
+                pixel(image.width - 1 - i, i),
+            ],
+            'bottomLeft': [
+              for (var i = 0; i < image.width ~/ 2; i++)
+                pixel(i, image.height - 1 - i),
+            ],
+            'bottomRight': [
+              for (var i = 0; i < image.width ~/ 2; i++)
+                pixel(image.width - 1 - i, image.height - 1 - i),
+            ],
+          }
+        : {},
+    'centerHorizontal': [
+      for (var x = 0; x < image.width; x++) pixel(x, image.height ~/ 2),
+    ],
+    'centerVertical': [
+      for (var y = 0; y < image.height; y++) pixel(image.width ~/ 2, y),
+    ],
+  };
+  await File(
+    'evidence/v5-baseline/$name.png',
+  ).writeAsBytes(png.buffer.asUint8List());
+  image.dispose();
+  return result;
+}
+
+void main() {
+  testWidgets('unchanged RewardPage and StationCardArt pixel baseline', (
+    tester,
+  ) async {
+    final results = <String, Object>{};
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final entry in [
+      ('rambo_panda', 1440, 3200),
+      ('holdsteg_nagy_fogas', 1080, 2412),
+    ]) {
+      final asset = 'assets/artwork/milestones/rewards/${entry.$1}.png';
+      final bytes = await tester.runAsync(() => _solid(entry.$2, entry.$3));
+      for (final synthetic in [false, true]) {
+        const dpr = 2.625;
+        tester.view.devicePixelRatio = dpr;
+        tester.view.physicalSize = const Size(920, 2048);
+        final name = 'reward-${entry.$1}-${synthetic ? 'solid' : 'real'}';
+        final child = MaterialApp(
+          theme: ThemeData(scaffoldBackgroundColor: _guard),
+          home: RepaintBoundary(
+            key: _capture,
+            child: RewardPage(asset: asset),
+          ),
+        );
+        await tester.pumpWidget(
+          synthetic
+              ? DefaultAssetBundle(
+                  bundle: _PhotoBundle(asset, bytes!),
+                  child: child,
+                )
+              : child,
+        );
+        await tester.runAsync(
+          () => precacheImage(
+            AssetImage(asset),
+            tester.element(find.byType(RewardPage)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final fitted = applyBoxFit(
+          BoxFit.contain,
+          Size(entry.$2.toDouble(), entry.$3.toDouble()),
+          const Size(920, 2048),
+        );
+        final rect = Alignment.center.inscribe(
+          fitted.destination,
+          const Offset(0, 0) & const Size(920, 2048),
+        );
+        final data = (await tester.runAsync(() => _save(tester, name, dpr)))!;
+        data['sourceSize'] = [entry.$2, entry.$3];
+        data['containPaintRectPhysical'] = [
+          rect.left,
+          rect.top,
+          rect.right,
+          rect.bottom,
+        ];
+        results[name] = data;
+        final edges = data['edges']! as Map<String, Object>;
+        final edge =
+            edges[entry.$1 == 'rambo_panda' ? 'bottom' : 'right']! as List;
+        expect(
+          edge.where((p) => p[0] == 255 && p[1] == 0 && p[2] == 255).length,
+          greaterThan(edge.length ~/ 2),
+          reason: 'Baseline must reproduce exposed background',
+        );
+        await tester.pumpWidget(const SizedBox());
+        PaintingBinding.instance.imageCache.clear();
+      }
+    }
+    const asset = 'assets/artwork/milestones/rewards/rambo_panda_card.png';
+    final bytes = await tester.runAsync(() => _solid(96, 96));
+    final style = HajnalStyle(StyleDefinitions.defaults());
+    for (final dpr in [1.0, 2.0, 2.625, 3.0]) {
+      for (final active in [true, false]) {
+        tester.view.devicePixelRatio = dpr;
+        tester.view.physicalSize = Size(64 * dpr, 64 * dpr);
+        final name = 'card-${active ? 'color' : 'gray'}-$dpr';
+        await tester.pumpWidget(
+          DefaultAssetBundle(
+            bundle: _PhotoBundle(asset, bytes!),
+            child: MaterialApp(
+              home: RepaintBoundary(
+                key: _capture,
+                child: ColoredBox(
+                  color: _guard,
+                  child: Stack(
+                    children: [
+                      StationCardArt(
+                        card: StationCardPlacement(
+                          StationCardSpec(
+                            'probe',
+                            Offset.zero,
+                            asset,
+                            active,
+                            'Probe',
+                          ),
+                          const Rect.fromLTWH(16, 16, 32, 32),
+                          const Rect.fromLTWH(8, 8, 48, 48),
+                        ),
+                        style: style,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.runAsync(
+          () => precacheImage(
+            AssetImage(asset),
+            tester.element(find.byType(StationCardArt)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final data = (await tester.runAsync(() => _save(tester, name, dpr)))!;
+        data['outerRectPhysical'] = [16 * dpr, 16 * dpr, 48 * dpr, 48 * dpr];
+        data['imageRectPhysical'] = [18 * dpr, 18 * dpr, 46 * dpr, 46 * dpr];
+        data['surfaceArgb'] = style.color('surface').toARGB32();
+        data['borderArgb'] = style.color('accent').toARGB32();
+        if (dpr >= 2) {
+          final surface = style.color('surface').toARGB32();
+          for (final axis in ['centerHorizontal', 'centerVertical']) {
+            final line = data[axis]! as List<List<int>>;
+            for (final half in [
+              line.take(line.length ~/ 2),
+              line.skip(line.length ~/ 2),
+            ]) {
+              expect(
+                half.any(
+                  (p) =>
+                      ((p[3] << 24) | (p[0] << 16) | (p[1] << 8) | p[2]) ==
+                      surface,
+                ),
+                isTrue,
+                reason: '$name $axis contains a pure surface gap',
+              );
+            }
+          }
+        }
+        results[name] = data;
+        await tester.pumpWidget(const SizedBox());
+        PaintingBinding.instance.imageCache.clear();
+      }
+    }
+    await tester.runAsync(
+      () => File(
+        'evidence/v5-baseline/measurements.json',
+      ).writeAsString(const JsonEncoder.withIndent('  ').convert(results)),
+    );
+  });
+}

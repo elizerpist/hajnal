@@ -1,19 +1,32 @@
+import 'historical_board_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
+import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 
 void main() {
   test('arrival requires a reachable road opening toward the island', () {
     final roads = [const WaterTile(5, 6, TileType.straight, 0)];
-    expect(PathRules.arrives(roads, const Cell(5, 5)), isFalse);
-    expect(PathRules.arrives(roads, const Cell(6, 6)), isTrue);
-    expect(PathRules.arrives(roads, const Cell(6, 5)), isFalse);
     expect(
-      PathRules.arrives([
-        const WaterTile(9, 9, TileType.straight, 0),
-      ], const Cell(10, 9)),
+      PathRules.arrives(roads, const Cell(5, 5), stations: [historicalRoot]),
+      isFalse,
+    );
+    expect(
+      PathRules.arrives(roads, const Cell(6, 6), stations: [historicalRoot]),
+      isTrue,
+    );
+    expect(
+      PathRules.arrives(roads, const Cell(6, 5), stations: [historicalRoot]),
+      isFalse,
+    );
+    expect(
+      PathRules.arrives(
+        [const WaterTile(9, 9, TileType.straight, 0)],
+        const Cell(10, 9),
+        stations: [historicalRoot],
+      ),
       isFalse,
     );
   });
@@ -22,7 +35,7 @@ void main() {
     const dx = [0, 1, 0, -1], dy = [-1, 0, 1, 0];
     void enumerate(List<WaterTile> roads, int cost) {
       final grid = <Cell, int>{
-        PathRules.lookout: 2,
+        historicalRoot.anchor: 2,
         for (final t in roads)
           Cell(t.column, t.row): PathRules.mask(t.type, t.turns),
       };
@@ -44,7 +57,11 @@ void main() {
       }
       if (cost == 3) return;
       for (final type in TileType.values) {
-        for (final target in PathRules.targets(roads, type).entries) {
+        for (final target in PathRules.targets(
+          roads,
+          type,
+          stations: [historicalRoot],
+        ).entries) {
           for (final turn in target.value) {
             enumerate([
               ...roads,
@@ -56,7 +73,7 @@ void main() {
     }
 
     enumerate([], 0);
-    expect(PathRules.cinemaDistances([]), found);
+    expect(PathRules.cinemaDistances([], stations: [historicalRoot]), found);
   });
   test('a dense joined network still starts from every open branch', () {
     final roads = [
@@ -68,12 +85,18 @@ void main() {
       const WaterTile(8, 7, TileType.curve, 3),
       const WaterTile(8, 6, TileType.straight, 0),
     ];
-    expect(PathRules.compatible(roads), isTrue);
-    final distances = PathRules.cinemaDistances(roads);
+    expect(PathRules.compatible(roads, stations: [historicalRoot]), isTrue);
+    final distances = PathRules.cinemaDistances(
+      roads,
+      stations: [historicalRoot],
+    );
     expect(distances[const Cell(9, 6)], 0);
     expect(distances[const Cell(10, 6)], 1);
     expect(distances[const Cell(12, 6)], 3);
-    expect(PathRules.cinemaCandidates(roads), contains(const Cell(12, 6)));
+    expect(
+      PathRules.cinemaCandidates(roads, stations: [historicalRoot]),
+      contains(const Cell(12, 6)),
+    );
   });
   final examples =
       jsonDecode(
@@ -101,8 +124,45 @@ void main() {
       if (cinemaData != null) {
         final cinema = Cell(cinemaData[0] as int, cinemaData[1] as int);
         for (final name in ['witness', 'detourWitness']) {
-          final witness = example[name] as List<dynamic>?;
+          var witness = example[name] as List<dynamic>?;
           if (witness == null) continue;
+          if (name == 'detourWitness') {
+            final historical = [
+              for (final row in witness)
+                WaterTile(
+                  row[0] as int,
+                  row[1] as int,
+                  TileType.values.byName(row[2] as String),
+                  row[3] as int,
+                ),
+            ];
+            expect(
+              historicalCompatible(
+                historical,
+                stations: [CinemaFootprint(cinema, 1)],
+              ),
+              isTrue,
+            );
+            expect(
+              PathRules.compatible(
+                historical,
+                stations: [historicalRoot, CinemaFootprint(cinema, 1)],
+              ),
+              isFalse,
+            );
+            // V5 detour avoids brushing the unopened north gate with a closed side.
+            witness = [
+              [5, 6, 'curve', 0],
+              [5, 5, 'straight', 1],
+              [5, 4, 'curve', 2],
+              [6, 4, 'straight', 0],
+              [7, 4, 'straight', 0],
+              [8, 4, 'straight', 0],
+              [9, 4, 'curve', 3],
+              [9, 5, 'straight', 1],
+              [9, 6, 'curve', 0],
+            ];
+          }
           final placed = [...roads];
           for (final row in witness) {
             final tile = WaterTile(
@@ -112,21 +172,47 @@ void main() {
               row[3] as int,
             );
             expect(
-              PathRules.targets(placed, tile.type, cinema: cinema)[Cell(
-                tile.column,
-                tile.row,
-              )],
+              PathRules.targets(
+                placed,
+                tile.type,
+                cinema: cinema,
+                stations: [historicalRoot],
+              )[Cell(tile.column, tile.row)],
               contains(tile.turns),
               reason: name,
             );
             placed.add(tile);
           }
-          expect(PathRules.arrives(placed, cinema), isTrue, reason: name);
+          expect(
+            PathRules.arrives(placed, cinema, stations: [historicalRoot]),
+            isTrue,
+            reason: name,
+          );
         }
       }
-      final distances = PathRules.cinemaDistances(roads);
-      final candidates = PathRules.cinemaCandidates(roads, preview: preview);
-      expect(candidates, hasLength(example['eligibleCellCount'] as int));
+      final distances = PathRules.cinemaDistances(
+        roads,
+        stations: [historicalRoot],
+      );
+      final candidates = PathRules.cinemaCandidates(
+        roads,
+        preview: preview,
+        stations: [historicalRoot],
+      );
+      if (example['name'] == 'two_free_branches_screen_reference') {
+        expect(
+          example['eligibleCellCount'],
+          13,
+        ); // Unchanged historical reference.
+        expect(candidates, hasLength(12));
+        expect(
+          candidates,
+          isNot(contains(const Cell(5, 5))),
+          reason: 'V5 requires reciprocal ports on every occupied shared edge',
+        );
+      } else {
+        expect(candidates, hasLength(example['eligibleCellCount'] as int));
+      }
       for (final item
           in (example['distancesWithinThree'] as List<dynamic>? ?? [])) {
         final coordinates = item['cell'] as List<dynamic>;

@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import '../../features/milestones/domain/forest_choice.dart';
 import '../../features/milestones/domain/water_view_data.dart';
+import '../../features/milestones/domain/path_rules.dart';
+import '../../features/milestones/domain/milestone_definition.dart';
 
 part 'hajnal_database.g.dart';
 
@@ -318,6 +320,10 @@ class WaterGame extends Table {
   BoolColumn get perspective => boolean().withDefault(const Constant(false))();
   IntColumn get boardSeed => integer().withDefault(const Constant(0))();
   IntColumn get placementSerial => integer().withDefault(const Constant(0))();
+  BoolColumn get showStationCards =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get legacyRecoveryRequired =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get tileEngine => text().withDefault(const Constant('extended'))();
   @override
   Set<Column> get primaryKey => {id};
@@ -389,7 +395,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -434,7 +440,7 @@ class HajnalDatabase extends _$HajnalDatabase {
       );
       await _voiceTrigger();
     },
-    onUpgrade: (m, from, to) async {
+    onUpgrade: (m, from, to) => transaction(() async {
       if (from < 2) {
         await m.createTable(lockSettings);
         await customStatement(
@@ -572,7 +578,6 @@ class HajnalDatabase extends _$HajnalDatabase {
             "INSERT INTO water_game (id, revision, tile_engine) VALUES (1, 0, 'basic')",
           );
           // Commit the version with the coordinate shift so retry cannot shift twice.
-          await customStatement('PRAGMA user_version = 16');
         });
       }
       if (from >= 14 && from < 16) {
@@ -595,10 +600,61 @@ class HajnalDatabase extends _$HajnalDatabase {
             "INSERT INTO water_game (id, revision, perspective, tile_engine) SELECT id, revision, perspective, 'basic' FROM old_water_game_v15",
           );
           await customStatement('DROP TABLE old_water_game_v15');
-          await customStatement('PRAGMA user_version = 16');
         });
       }
-    },
+      if (from < 17) {
+        final columns = (await customSelect(
+          'PRAGMA table_info(water_game)',
+        ).get()).map((row) => row.read<String>('name')).toSet();
+        if (!columns.contains('show_station_cards')) {
+          await m.addColumn(waterGame, waterGame.showStationCards);
+        }
+        if (!columns.contains('legacy_recovery_required')) {
+          await m.addColumn(waterGame, waterGame.legacyRecoveryRequired);
+        }
+        final roads = await select(waterTiles).get();
+        final stations = await select(waterMilestones).get();
+        if (roads.isNotEmpty || stations.isNotEmpty) {
+          final valid =
+              stations.every(
+                (s) =>
+                    stationDefinitions.containsKey(s.key) &&
+                    s.key != 'lookout' &&
+                    (s.size == 1 || s.size == 2),
+              ) &&
+              roads.every(
+                (t) => TileType.values.any((type) => type.name == t.type),
+              ) &&
+              PathRules.legacyUpgradeable(
+                [
+                  for (final t in roads)
+                    (
+                      column: t.column,
+                      row: t.row,
+                      type: TileType.values.byName(t.type),
+                      turns: t.turns,
+                    ),
+                ],
+                stations: [
+                  for (final s in stations)
+                    StationFootprint(Cell(s.column, s.row), s.size, key: s.key),
+                ],
+              );
+          if (valid) {
+            await customStatement(
+              'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, 4, 6, 1, 1)',
+              [lookoutStation.key],
+            );
+          } else {
+            await (update(waterGame)..where((t) => t.id.equals(1))).write(
+              const WaterGameCompanion(legacyRecoveryRequired: Value(true)),
+            );
+          }
+        }
+      }
+      // Version and transformed rows commit together, including old coordinate shifts.
+      await customStatement('PRAGMA user_version = 17');
+    }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );
 }

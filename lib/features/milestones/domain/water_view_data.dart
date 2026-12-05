@@ -43,6 +43,8 @@ class WaterState {
     this.boardSeed = 0,
     this.placementSerial = 0,
     this.revision = 0,
+    this.showStationCards = true,
+    this.legacyRecoveryRequired = false,
   }) : counts = Map.unmodifiable(counts),
        tiles = List.unmodifiable(tiles),
        stations = Map.unmodifiable(
@@ -67,6 +69,8 @@ class WaterState {
   final List<WaterTile> tiles;
   final Map<String, StationState> stations;
   final Set<String> earnedRewards, shownRewards;
+  StationState? get lookout => stations['lookout'];
+  final bool showStationCards, legacyRecoveryRequired;
   Cell? get cinema => stations['garden_cinema']?.anchor;
   int get cinemaSize => stations['garden_cinema']?.size ?? 1;
   bool get reached => stations['garden_cinema']?.reached ?? false;
@@ -86,4 +90,16 @@ class Cell {
       other is Cell && other.column == column && other.row == row;
   @override
   int get hashCode => Object.hash(column, row);
+}
+
+/// A selection is bound to the board revision by the controller command.
+class PlacedSelection {
+  const PlacedSelection.road(WaterTile tile) : road = tile, station = null;
+  const PlacedSelection.station(StationState value)
+    : station = value,
+      road = null;
+  final WaterTile? road;
+  final StationState? station;
+  Cell get cell => station?.anchor ?? Cell(road!.column, road!.row);
+  int get size => station?.size ?? 1;
 }

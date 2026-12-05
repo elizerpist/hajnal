@@ -359,5 +359,23 @@
     0,
     9
   ],
-  "note": "50 tiles in one connected non-overlapping serpentine network; all neighboring edges agree."
+  "note": "Original 50-road connected serpentine retained unchanged; V5 lookout 1x1 and weaver 2x2 share a visible profile focus. Weaver is intentionally disconnected with open gates.",
+  "stations": [
+    {
+      "key": "lookout",
+      "column": 4,
+      "row": 6,
+      "size": 1
+    },
+    {
+      "key": "fenyszovo",
+      "column": 6,
+      "row": 2,
+      "size": 2
+    }
+  ],
+  "profileOrigin": [
+    3,
+    1
+  ]
 }

@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:drift/native.dart';
@@ -14,8 +15,13 @@ void main() {
     final live = File('${dir.path}/live.db');
     final backup = File('${dir.path}/backup.db');
     var db = HajnalDatabase(NativeDatabase(live));
+    await installHistoricalRoot(db);
     final anchor = const Cell(8, 5);
-    final index = PathRules.cinemaCandidates([], size: 2).indexOf(anchor);
+    final index = PathRules.cinemaCandidates(
+      [],
+      size: 2,
+      stations: [historicalRoot],
+    ).indexOf(anchor);
     final store = WaterBoardRepository(db, choose: (_) => index);
     expect(await store.deploy(null, size: 2), anchor);
     await store.setPerspective(true);
@@ -83,9 +89,11 @@ void main() {
     'large cinema opens four gates, persists through road and resets without losing camera or reward',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final index = PathRules.cinemaCandidates(
         [],
         size: 2,
+        stations: [historicalRoot],
       ).indexOf(const Cell(8, 5));
       expect(index, greaterThanOrEqualTo(0));
       final store = WaterBoardRepository(db, choose: (_) => index);
@@ -119,6 +127,7 @@ void main() {
           state.tiles,
           cinema: state.cinema,
           cinemaSize: state.cinemaSize,
+          stations: [historicalRoot],
         ),
         isTrue,
       );

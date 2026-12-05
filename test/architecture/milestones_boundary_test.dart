@@ -146,4 +146,34 @@ void main() {
       expect(source, isNot(contains('package:drift/')), reason: file.path);
     }
   });
+  test('V5 station definitions and shared camera each have one owner', () {
+    final feature = Directory('lib/features/milestones');
+    final files = feature
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .toList();
+    expect(
+      files.where(
+        (file) => file.readAsStringSync().contains('class BoardCamera'),
+      ),
+      hasLength(1),
+    );
+    final registry = File(
+      'lib/features/milestones/domain/milestone_definition.dart',
+    ).readAsStringSync();
+    expect(registry, contains('stationDefinitions'));
+    for (final file in files.where(
+      (file) => file.path.contains('/presentation/'),
+    )) {
+      final source = file.readAsStringSync();
+      expect(source, isNot(contains('package:drift/')), reason: file.path);
+      expect(
+        source,
+        isNot(contains('WaterBoardRepository')),
+        reason: file.path,
+      );
+      expect(source, isNot(contains('customStatement')), reason: file.path);
+    }
+  });
 }

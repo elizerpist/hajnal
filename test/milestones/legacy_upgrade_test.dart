@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,11 +9,12 @@ import 'package:hajnal/features/milestones/domain/water_board.dart';
 
 void main() {
   test(
-    'v13 empty and compatible layouts reopen unchanged, including reflection',
+    'explicit historical root and compatible layout reopen unchanged, including reflection',
     () async {
       final dir = await Directory.systemTemp.createTemp();
       final file = File('${dir.path}/data.db');
       var db = HajnalDatabase(NativeDatabase(file));
+      await installHistoricalRoot(db);
       var store = WaterBoardRepository(db);
       await db.customStatement(
         "INSERT INTO recovery_periods (id,start_local_date,created_at_utc) VALUES (1,'2026-01-01',1)",
@@ -48,6 +50,10 @@ void main() {
     final store = WaterBoardRepository(db);
     await db.customStatement(
       "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed) VALUES (6,6,'curve',2,'curve_meadow',0)",
+    );
+    // This isolated stale-decision test starts from the migration's recovery state.
+    await db.customStatement(
+      'UPDATE water_game SET legacy_recovery_required=1 WHERE id=1',
     );
     final old = (await store.load()).tiles;
     await db.customStatement(

@@ -4,11 +4,18 @@ import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
 import 'board_projection.dart';
+import 'board_camera.dart';
 
 /// One immutable rendering snapshot, derived from one controller state.
 class BoardFrame {
   BoardFrame._({
     required this.state,
+    required this.camera,
+    required this.placedSelection,
+    required this.stationAccess,
+    required this.previewVariantId,
+    required this.previewSeed,
+    required this.visibleCells,
     required this.origin,
     required this.selected,
     required this.selection,
@@ -19,7 +26,11 @@ class BoardFrame {
     required this.stationClearance,
   });
 
-  factory BoardFrame.capture(WaterController controller, double side) {
+  factory BoardFrame.capture(
+    WaterController controller,
+    double side, {
+    BoardCamera? camera,
+  }) {
     final state = controller.state!;
     final origin = controller.origin;
     final selected = controller.selected;
@@ -33,43 +44,140 @@ class BoardFrame {
         (key, value) => MapEntry(key, List<int>.unmodifiable(value)),
       ),
     );
-    final matrix = Matrix4.diagonal3Values(side, side, 1)
-      ..multiply(projection.matrix)
-      ..scaleByDouble(1 / side, 1 / side, 1, 1);
-    final unit = side / 7;
+    camera ??= BoardCamera(
+      viewport: Offset.zero & Size.square(side),
+      calibrationSide: side,
+      worldFocus: Offset(origin.column + 3.5, origin.row + 3.5),
+      viewportFocus: projection.project(const Offset(.5, .5)) * side,
+      projection: projection,
+    );
+    final visibleCells = <Cell>[
+      for (var y = 0; y < 14; y++)
+        for (var x = 0; x < 14; x++)
+          if (!camera.clippedCellPath(Cell(x, y)).getBounds().isEmpty)
+            Cell(x, y),
+    ];
+    final preview = controller.previewChoice;
     final visible = <ProjectedTarget>[];
     for (final cell in targets.keys) {
-      final x = cell.column - origin.column;
-      final y = cell.row - origin.row;
-      if (x < 0 || x >= 7 || y < 0 || y >= 7) continue;
-      final polygon = projection
-          .cellPolygon(x, y)
-          .map((p) => p * side)
-          .toList(growable: false);
-      final center =
-          projection.project(Offset((x + .5) / 7, (y + .5) / 7)) * side;
-      final outline =
-          (Path()..addRRect(
-                RRect.fromRectAndRadius(
-                  Rect.fromLTWH(x * unit, y * unit, unit, unit),
-                  WaterVisual.targetCorner,
-                ),
-              ))
-              .transform(matrix.storage);
-      visible.add(ProjectedTarget(cell, polygon, center, outline));
+      if (!visibleCells.contains(cell)) continue;
+      final worldClip = camera.clippedWorldPolygon(
+        Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
+      );
+      final clippedPath = Path()..addPolygon(worldClip, true);
+      final polygon = worldClip.map(camera.project).toList(growable: false);
+      final worldCenter = Offset(cell.column + .5, cell.row + .5);
+      final center = camera.project(worldCenter);
+      final outline = Path.combine(
+        PathOperation.intersect,
+        Path()..addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
+            WaterVisual.targetCornerInWorld(camera.calibrationSide / 7),
+          ),
+        ),
+        clippedPath,
+      ).transform(camera.matrix.storage);
+      visible.add(
+        ProjectedTarget(
+          cell,
+          polygon,
+          center,
+          outline,
+          markerVisible: clippedPath.contains(worldCenter),
+        ),
+      );
     }
     return BoardFrame._(
       state: state,
+      camera: camera,
+      placedSelection: controller.placedSelection,
+      stationAccess: Map.unmodifiable({
+        for (final key in state.stations.keys)
+          key: controller.canOpenStation(key),
+      }),
+      previewVariantId: preview?.variantId,
+      previewSeed: preview?.seed ?? 0,
+      visibleCells: List.unmodifiable(visibleCells),
       origin: origin,
       selected: selected,
       selection: selection,
       turns: turns,
-      projection: projection,
+      projection: camera.projection,
       targets: targets,
       visibleTargets: List.unmodifiable(visible),
       stationClearance: Set.unmodifiable(controller.stationClearance),
     );
   }
+
+  late final Path _visibleWorldPath = _captureVisibleWorldPath();
+  Path _captureVisibleWorldPath() {
+    var result = Path();
+    for (final cell in visibleCells) {
+      final points = camera.clippedWorldPolygon(
+        Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
+      );
+      if (points.length < 3) continue;
+      result = Path.combine(
+        PathOperation.union,
+        result,
+        Path()..addPolygon(points, true),
+      );
+    }
+    return result;
+  }
+
+  /// Actual viewport footprint in world cells; HUD is painted above this map.
+  Path get visibleWorldPath => Path.from(_visibleWorldPath);
+
+  /// Keep rectangular accessibility targets clear of the HUD, like pointer hits.
+  Rect accessibleBounds(Rect bounds) {
+    var free = <Rect>[bounds.intersect(camera.viewport)];
+    for (final hud in camera.occlusions) {
+      free = [
+        for (final rect in free)
+          if (!rect.overlaps(hud))
+            rect
+          else ...[
+            Rect.fromLTRB(
+              rect.left,
+              rect.top,
+              rect.right,
+              hud.top.clamp(rect.top, rect.bottom),
+            ),
+            Rect.fromLTRB(
+              rect.left,
+              hud.bottom.clamp(rect.top, rect.bottom),
+              rect.right,
+              rect.bottom,
+            ),
+            Rect.fromLTRB(
+              rect.left,
+              hud.top.clamp(rect.top, rect.bottom),
+              hud.left.clamp(rect.left, rect.right),
+              hud.bottom.clamp(rect.top, rect.bottom),
+            ),
+            Rect.fromLTRB(
+              hud.right.clamp(rect.left, rect.right),
+              hud.top.clamp(rect.top, rect.bottom),
+              rect.right,
+              hud.bottom.clamp(rect.top, rect.bottom),
+            ),
+          ],
+      ].where((rect) => !rect.isEmpty).toList();
+    }
+    if (free.isEmpty) return Rect.zero;
+    return free.reduce(
+      (a, b) => a.width * a.height >= b.width * b.height ? a : b,
+    );
+  }
+
+  final BoardCamera camera;
+  final PlacedSelection? placedSelection;
+  final Map<String, bool> stationAccess;
+  final String? previewVariantId;
+  final int previewSeed;
+  final List<Cell> visibleCells;
   final WaterState state;
   final Cell origin;
   final TileType selected;
@@ -82,7 +190,14 @@ class BoardFrame {
 }
 
 class ProjectedTarget {
-  ProjectedTarget(this.cell, this.polygon, this.center, this.outline);
+  ProjectedTarget(
+    this.cell,
+    this.polygon,
+    this.center,
+    this.outline, {
+    this.markerVisible = true,
+  });
+  final bool markerVisible;
   final Cell cell;
   final List<Offset> polygon;
   final Offset center;

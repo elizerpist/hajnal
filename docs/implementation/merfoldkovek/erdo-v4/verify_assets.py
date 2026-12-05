@@ -45,9 +45,10 @@ def preview_path(entry):
     return ROOT / entry["preview"]
 
 
-def verify_scene(entry, size):
+def verify_scene(entry, size, *, original=True):
     assert svg_dims(ROOT / entry["ground"]) == (0, 0, size, size)
-    assert svg_dims(HERE / "vektoros-mintak" / (entry["id"] + ".svg")) == (0, 0, size, size)
+    if original:
+        assert svg_dims(HERE / "vektoros-mintak" / (entry["id"] + ".svg")) == (0, 0, size, size)
     for pin in entry["props"] + entry["shoreSlots"]:
         assert pin["sprite"] in CAT["sprites"]
         assert pin["scale"] > 0
@@ -72,18 +73,26 @@ def verify_tiles():
 
 
 def verify_stations():
-    assert [s["size"] for s in CAT["stations"]] == [1, 2]
+    assert {s["id"] for s in CAT["stations"]} == {
+        f"{name}_{size}x{size}" for name in ("holdsteg", "lookout", "fenyszovo") for size in (1, 2)
+    }
     allowed = {"reeds", "spruce", "rod", "shelter"}
     for e in CAT["stations"]:
         size = e["size"]
         side = 128 * size
-        verify_scene(e, side)
-        assert {p["sprite"] for p in e["props"]} <= allowed
+        dock = e["id"].startswith("holdsteg_")
+        verify_scene(e, side, original=dock)
+        if dock:
+            assert {p["sprite"] for p in e["props"]} <= allowed
         corners = [(0, 0), (size - 1, 0), (size - 1, size - 1), (0, size - 1)]
         points = [(64, 0), (side, 64), (side - 64, side), (0, side - 64)]
+        gates = list(zip(DIRECTIONS, corners, points, strict=True))
+        if e["id"].startswith("lookout_"):
+            gates = [gates[1]]
+        assert len(e["gates"]) == len(gates)
         with Image.open(preview_path(e)) as img:
             px = img.load()
-            for g, label, corner, point in zip(e["gates"], DIRECTIONS, corners, points, strict=True):
+            for g, (label, corner, point) in zip(e["gates"], gates, strict=True):
                 assert g["side"] == label and tuple(g["cell"]) == corner and tuple(g["point"]) == point
                 for offset in (-7, 0, 7):
                     x = point[0] + (offset if label in ("N", "S") else 0)
@@ -95,7 +104,7 @@ def verify_stations():
 
 def verify_cards():
     all_cards = CAT["stationCards"]
-    assert set(all_cards) == {"lookout", "garden_cinema", "holdsteg"}
+    assert set(all_cards) == {"lookout", "garden_cinema", "holdsteg", "fenyszovo"}
     for item in all_cards.values():
         assert (REPO / item["fullArt"]).is_file()
         with Image.open(REPO / item["card"]) as im:
@@ -113,4 +122,4 @@ if __name__ == "__main__":
     verify_tiles()
     verify_stations()
     verify_cards()
-    print("OK: 9 terrain variants, 36 rotations, 2 dock sizes, 8 dock gates, 3 station cards and the fullscreen PNG.")
+    print("OK: 9 terrain variants, 36 rotations, 6 station drawings, 18 gates and 4 station cards.")

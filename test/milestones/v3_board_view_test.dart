@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 
 class _Store implements WaterBoardStore {
@@ -21,6 +22,15 @@ class _Store implements WaterBoardStore {
     cinemaSize: cinemaSize,
     perspective: perspective,
     reached: reached,
+    stations: {
+      'lookout': const StationState('lookout', Cell(4, 6), 1, true),
+      'garden_cinema': StationState(
+        'garden_cinema',
+        cinemaSize == 1 ? const Cell(8, 6) : const Cell(8, 5),
+        cinemaSize,
+        reached,
+      ),
+    },
     rewardEarned: true,
   );
   @override
@@ -50,6 +60,7 @@ class _Store implements WaterBoardStore {
 }
 
 void main() {
+  ForestCatalog? prepared;
   for (final size in [1, 2]) {
     for (final perspective in [false, true]) {
       testWidgets(
@@ -57,6 +68,17 @@ void main() {
         (tester) async {
           final semantics = tester.ensureSemantics();
           var opened = 0;
+          if (prepared == null) {
+            await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+            prepared = await tester.runAsync(() async {
+              final catalog = await ForestCatalog.load();
+              await prepareForestAssets(
+                tester.element(find.byType(SizedBox).first),
+                catalog,
+              );
+              return catalog;
+            });
+          }
           Future<WaterController> show(bool reached) async {
             final controller = WaterController(
               _Store(size, perspective, reached),
@@ -72,6 +94,7 @@ void main() {
                       child: WaterBoardView(
                         controller: controller,
                         onOpenCinema: () => opened++,
+                        preparedCatalog: prepared,
                       ),
                     ),
                   ),

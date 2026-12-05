@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
@@ -22,7 +23,7 @@ int? minimumRoads(List<WaterTile> initial, Cell anchor, int size) {
   bool arrived(Map<Cell, int> grid) {
     for (var side = 0; side < 4; side++) {
       final road = neighbor(gateCells[side], side);
-      if (road != PathRules.lookout &&
+      if (road != historicalRoot.anchor &&
           ((grid[road] ?? 0) & (1 << ((side + 2) % 4))) != 0) {
         return true;
       }
@@ -32,7 +33,7 @@ int? minimumRoads(List<WaterTile> initial, Cell anchor, int size) {
 
   var boards = <Map<Cell, int>>[
     {
-      PathRules.lookout: 2,
+      historicalRoot.anchor: 2,
       for (final t in initial)
         Cell(t.column, t.row): PathRules.mask(t.type, t.turns),
     },
@@ -108,10 +109,23 @@ void main() {
         (large, 2, {const Cell(8, 4), const Cell(10, 5), const Cell(9, 7)}),
       ]) {
         expect(
-          PathRules.arrives(roads.take(2).toList(), anchor, cinemaSize: size),
+          PathRules.arrives(
+            roads.take(2).toList(),
+            anchor,
+            cinemaSize: size,
+            stations: [historicalRoot],
+          ),
           isFalse,
         );
-        expect(PathRules.arrives(roads, anchor, cinemaSize: size), isTrue);
+        expect(
+          PathRules.arrives(
+            roads,
+            anchor,
+            cinemaSize: size,
+            stations: [historicalRoot],
+          ),
+          isTrue,
+        );
         final targets = <Cell>{};
         for (final type in TileType.values) {
           targets.addAll(
@@ -120,6 +134,7 @@ void main() {
               type,
               cinema: anchor,
               cinemaSize: size,
+              stations: [historicalRoot],
             ).keys,
           );
         }
@@ -130,14 +145,27 @@ void main() {
 
   test('road through cinema remains connected and can continue', () {
     final east = [...roads, const WaterTile(10, 5, TileType.straight, 0)];
-    expect(PathRules.compatible(east, cinema: large, cinemaSize: 2), isTrue);
-    expect(PathRules.compatible(east), isFalse);
+    expect(
+      PathRules.compatible(
+        east,
+        cinema: large,
+        cinemaSize: 2,
+        stations: [historicalRoot],
+      ),
+      isTrue,
+    );
+    expect(historicalCompatible(east), isFalse);
+    expect(
+      PathRules.network(east, stations: [historicalRoot]).reachableRoads,
+      isNot(contains(const Cell(10, 5))),
+    );
     expect(
       PathRules.targets(
         east,
         TileType.straight,
         cinema: large,
         cinemaSize: 2,
+        stations: [historicalRoot],
       ).keys,
       contains(const Cell(11, 5)),
     );
@@ -147,6 +175,7 @@ void main() {
         TileType.straight,
         cinema: large,
         cinemaSize: 2,
+        stations: [historicalRoot],
       )[const Cell(10, 5)],
       [0],
     );
@@ -156,6 +185,7 @@ void main() {
         roads.last,
         cinema: large,
         cinemaSize: 2,
+        stations: [historicalRoot],
       ),
       isFalse,
     );
@@ -163,29 +193,58 @@ void main() {
 
   test('wrong direction or a non-gate adjacency does not open cinema', () {
     final wrong = [const WaterTile(5, 6, TileType.curve, 3)];
-    expect(PathRules.arrives(wrong, const Cell(5, 5)), isFalse);
+    expect(
+      PathRules.arrives(wrong, const Cell(5, 5), stations: [historicalRoot]),
+      isFalse,
+    );
     final adjacent = [const WaterTile(5, 6, TileType.straight, 0)];
     expect(
-      PathRules.arrives(adjacent, const Cell(5, 5), cinemaSize: 2),
+      PathRules.arrives(
+        adjacent,
+        const Cell(5, 5),
+        cinemaSize: 2,
+        stations: [historicalRoot],
+      ),
       isFalse,
     );
     expect(
-      PathRules.compatible(adjacent, cinema: const Cell(5, 5), cinemaSize: 2),
+      PathRules.compatible(
+        adjacent,
+        cinema: const Cell(5, 5),
+        cinemaSize: 2,
+        stations: [historicalRoot],
+      ),
       isFalse,
     );
   });
 
   test('deployment uses whole footprint and exact three real roads', () {
-    final largeCandidates = PathRules.cinemaCandidates([], size: 2);
+    final largeCandidates = PathRules.cinemaCandidates(
+      [],
+      size: 2,
+      stations: [historicalRoot],
+    );
     expect(largeCandidates, contains(large));
     expect(largeCandidates, isNot(contains(const Cell(13, 6))));
     expect(
-      PathRules.cinemaCandidates([], size: 2, preview: const Cell(9, 6)),
+      PathRules.cinemaCandidates(
+        [],
+        size: 2,
+        preview: const Cell(9, 6),
+        stations: [historicalRoot],
+      ),
       isNot(contains(large)),
     );
-    expect(PathRules.cinemaCandidates([]), contains(small));
     expect(
-      PathRules.cinemaCandidates(roads.take(2).toList(), size: 2),
+      PathRules.cinemaCandidates([], stations: [historicalRoot]),
+      contains(small),
+    );
+    expect(
+      PathRules.cinemaCandidates(
+        roads.take(2).toList(),
+        size: 2,
+        stations: [historicalRoot],
+      ),
       isNot(contains(large)),
     );
   });
@@ -200,7 +259,11 @@ void main() {
       expect(minimumRoads([], const Cell(9, 6), 1), isNull);
       expect(minimumRoads([], large, 2), 3);
       for (final size in [1, 2]) {
-        final actual = PathRules.cinemaCandidates([], size: size).toSet();
+        final actual = PathRules.cinemaCandidates(
+          [],
+          size: size,
+          stations: [historicalRoot],
+        ).toSet();
         for (var x = 5; x <= 10; x++) {
           for (var y = 3; y <= 8; y++) {
             final anchor = Cell(x, y);
@@ -234,11 +297,13 @@ void main() {
         start,
         const WaterTile(6, 6, TileType.curve, 0),
         const WaterTile(6, 5, TileType.straight, 1),
-        const WaterTile(6, 4, TileType.curve, 2),
-        const WaterTile(7, 4, TileType.straight, 0),
-        const WaterTile(8, 4, TileType.straight, 0),
-        const WaterTile(9, 4, TileType.straight, 0),
-        const WaterTile(10, 4, TileType.curve, 3),
+        const WaterTile(6, 4, TileType.straight, 1),
+        const WaterTile(6, 3, TileType.curve, 2),
+        const WaterTile(7, 3, TileType.straight, 0),
+        const WaterTile(8, 3, TileType.straight, 0),
+        const WaterTile(9, 3, TileType.straight, 0),
+        const WaterTile(10, 3, TileType.curve, 3),
+        const WaterTile(10, 4, TileType.straight, 1),
         const WaterTile(10, 5, TileType.curve, 0),
       ],
       [
@@ -256,17 +321,44 @@ void main() {
         final before = path.take(i).toList();
         final t = path[i];
         expect(
-          PathRules.targets(before, t.type, cinema: large, cinemaSize: 2)[Cell(
-            t.column,
-            t.row,
-          )],
+          PathRules.targets(
+            before,
+            t.type,
+            cinema: large,
+            cinemaSize: 2,
+            stations: [historicalRoot],
+          )[Cell(t.column, t.row)],
           contains(t.turns),
           reason: 'step $i',
         );
-        expect(PathRules.arrives(before, large, cinemaSize: 2), isFalse);
+        expect(
+          PathRules.arrives(
+            before,
+            large,
+            cinemaSize: 2,
+            stations: [historicalRoot],
+          ),
+          isFalse,
+        );
       }
-      expect(PathRules.compatible(path, cinema: large, cinemaSize: 2), isTrue);
-      expect(PathRules.arrives(path, large, cinemaSize: 2), isTrue);
+      expect(
+        PathRules.compatible(
+          path,
+          cinema: large,
+          cinemaSize: 2,
+          stations: [historicalRoot],
+        ),
+        isTrue,
+      );
+      expect(
+        PathRules.arrives(
+          path,
+          large,
+          cinemaSize: 2,
+          stations: [historicalRoot],
+        ),
+        isTrue,
+      );
     }
   });
 }

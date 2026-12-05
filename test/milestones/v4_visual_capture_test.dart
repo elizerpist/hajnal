@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -52,9 +53,11 @@ void main() {
           await prepareForestAssets(assetContext!, catalog);
         });
         final db = HajnalDatabase(NativeDatabase.memory());
+        await installHistoricalRoot(db);
         var pick = PathRules.cinemaCandidates(
           [],
           size: 2,
+          stations: [historicalRoot],
         ).indexOf(const Cell(8, 5));
         expect(pick, greaterThanOrEqualTo(0));
         final store = WaterBoardRepository(db, choose: (_) => pick);
@@ -75,7 +78,8 @@ void main() {
         pick = PathRules.cinemaCandidates(
           beforeDock.tiles,
           size: size,
-          stations: [const CinemaFootprint(Cell(8, 5), 2)],
+          stations: [historicalRoot, const CinemaFootprint(Cell(8, 5), 2)],
+          milestone: moonDock,
         ).indexOf(const Cell(9, 10));
         expect(pick, greaterThanOrEqualTo(0));
         expect(
@@ -165,9 +169,7 @@ void main() {
         await controller.confirm();
         await tester.pumpAndSettle();
         expect(
-          find.bySemanticsLabel(
-            'Holdstég jutalomkártya, A nagy fogás megnyitása',
-          ),
+          find.bySemanticsLabel('Holdstég jutalomkártya, megnyitás'),
           findsOneWidget,
         );
         expect(tester.getRect(card), lockedCardBounds);

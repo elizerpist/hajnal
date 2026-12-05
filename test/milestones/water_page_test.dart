@@ -1,14 +1,47 @@
+import 'historical_board_fixture.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
-class MemoryBoard implements WaterBoardStore {
+class MemoryBoard implements MultiStationWaterBoardStore {
+  @override
+  Future<Cell?> deployStation(
+    String key,
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+    TileType? previewType,
+    int? previewTurns,
+  }) async {
+    if (key == 'lookout') {
+      hasHistoricalRoot = true;
+      revision++;
+      return historicalRoot.anchor;
+    }
+    if (!hasHistoricalRoot) return null;
+    return deploy(preview, expectedRevision: expectedRevision, size: size);
+  }
+
+  @override
+  Future<void> markNamedRewardShown(String? key) => markRewardShown();
+  @override
+  Future<bool> deletePlaced(
+    PlacedSelection selection, {
+    required int expectedRevision,
+  }) async => false;
+  @override
+  Future<void> setStationCardsVisible(bool visible) async {}
+  @override
+  Future<void> setTileEngine(bool extended) async {}
   final counts = {for (final type in TileType.values) type: 0};
   final tiles = <WaterTile>[];
   Cell? cinema;
+  bool hasHistoricalRoot = true;
   bool rewardEarned = false, rewardShown = false;
   int revision = 0;
   bool perspective = false;
@@ -28,6 +61,21 @@ class MemoryBoard implements WaterBoardStore {
     rewardEarned: rewardEarned,
     rewardShown: rewardShown,
     revision: revision,
+    stations: {
+      if (hasHistoricalRoot)
+        'lookout': const StationState('lookout', Cell(4, 6), 1, true),
+      if (cinema != null)
+        'garden_cinema': StationState(
+          'garden_cinema',
+          cinema!,
+          cinemaSize,
+          rewardEarned,
+        ),
+    },
+    legacyRecoveryRequired: !PathRules.legacyCompatible([
+      for (final t in tiles)
+        (column: t.column, row: t.row, type: t.type, turns: t.turns),
+    ]),
   );
   @override
   Future<PlaceResult> place(
@@ -41,7 +89,11 @@ class MemoryBoard implements WaterBoardStore {
       return PlaceResult.occupied;
     }
     if (counts[type] == 0) return PlaceResult.empty;
-    if (!(PathRules.targets(tiles, type)[Cell(column, row)]?.contains(turns) ??
+    if (!(PathRules.targets(
+          tiles,
+          type,
+          stations: [historicalRoot],
+        )[Cell(column, row)]?.contains(turns) ??
         false)) {
       return PlaceResult.invalid;
     }
@@ -61,6 +113,7 @@ class MemoryBoard implements WaterBoardStore {
       tiles,
       preview: preview,
       size: size,
+      stations: [historicalRoot],
     );
     if (choices.isEmpty) return null;
     return cinema ??= choices.contains(const Cell(10, 6))
@@ -78,6 +131,7 @@ class MemoryBoard implements WaterBoardStore {
       counts[tile.type] = counts[tile.type]! + 1;
     }
     tiles.clear();
+    hasHistoricalRoot = false;
     cinema = null;
     revision++;
     return true;
@@ -90,7 +144,7 @@ class MemoryBoard implements WaterBoardStore {
 
   @override
   Future<bool> reclaim(List<WaterTile> expected) async {
-    if (PathRules.compatible(tiles) || expected.length != tiles.length) {
+    if (historicalCompatible(tiles) || expected.length != tiles.length) {
       return false;
     }
     for (final t in tiles) {
@@ -113,6 +167,32 @@ class FlakyBoard extends MemoryBoard {
   }
 }
 
+Future<void> waitForBoard(WidgetTester tester) async {
+  for (
+    var i = 0;
+    i < 400 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+    i++
+  ) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
+    await tester.pump();
+  }
+  expect(find.byKey(const Key('water-board')), findsOneWidget);
+}
+
+Future<void> prepareBoardAssets(WidgetTester tester) async {
+  svg.cache.clear();
+  await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+  await tester.runAsync(() async {
+    final catalog = await ForestCatalog.load();
+    await prepareForestAssets(
+      tester.element(find.byType(SizedBox).first),
+      catalog,
+    );
+  });
+}
+
 void main() {
   testWidgets(
     'preview requires explicit confirmation, both branches remain selectable',
@@ -130,8 +210,10 @@ void main() {
       store.counts[TileType.straight] = 1;
       store.counts[TileType.curve] = 2;
       final c = WaterController(store);
+      await prepareBoardAssets(tester);
       await tester.pumpWidget(MaterialApp(home: WaterPage(controller: c)));
       await tester.pumpAndSettle();
+      await waitForBoard(tester);
       await tester.tap(find.text('Kanyar ×2'));
       await tester.pumpAndSettle();
       expect(c.targets.keys.toSet(), {const Cell(7, 6), const Cell(6, 7)});
@@ -184,8 +266,10 @@ void main() {
     final semantics = tester.ensureSemantics();
     final store = MemoryBoard();
     final c = WaterController(store);
+    await prepareBoardAssets(tester);
     await tester.pumpWidget(MaterialApp(home: WaterPage(controller: c)));
     await tester.pumpAndSettle();
+    await waitForBoard(tester);
     expect(find.bySemanticsLabel('7. sor, 5. oszlop, kilátó'), findsOneWidget);
     await tester.tap(find.text('+1 lapka'));
     await tester.pumpAndSettle();

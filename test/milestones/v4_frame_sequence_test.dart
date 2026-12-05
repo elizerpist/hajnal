@@ -11,6 +11,7 @@ import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/presentation/board_frame.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
 class _FixtureStore implements WaterBoardStore {
@@ -24,6 +25,7 @@ class _FixtureStore implements WaterBoardStore {
       WaterTile(7, 7, TileType.curve, 3),
       WaterTile(7, 8, TileType.straight, 1),
     ],
+    stations: const {'lookout': StationState('lookout', Cell(4, 6), 1, true)},
     perspective: true,
     revision: 5,
   );
@@ -48,6 +50,15 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
+        svg.cache.clear();
+        await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+        await tester.runAsync(() async {
+          final catalog = await ForestCatalog.load();
+          await prepareForestAssets(
+            tester.element(find.byType(SizedBox).first),
+            catalog,
+          );
+        });
         final controller = WaterController(_FixtureStore());
         final key = GlobalKey();
         await tester.pumpWidget(
@@ -60,6 +71,17 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        for (
+          var i = 0;
+          i < 400 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump();
+        }
+        expect(find.byKey(const Key('water-board')), findsOneWidget);
         expect(
           controller.state!.tiles.map((t) => PathRules.mask(t.type, t.turns)),
           [10, 14, 3, 12, 5],

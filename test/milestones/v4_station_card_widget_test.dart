@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
-import 'package:hajnal/features/milestones/domain/water_view_data.dart'
-    show StationState;
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
@@ -75,6 +73,7 @@ WaterState _state(int size, bool perspective, bool extended, bool reached) {
     perspective: perspective,
     extended: extended,
     stations: {
+      'lookout': const StationState('lookout', Cell(4, 6), 1, true),
       'garden_cinema': StationState(
         'garden_cinema',
         size == 1 ? const Cell(8, 6) : const Cell(8, 5),

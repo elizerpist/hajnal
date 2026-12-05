@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -22,6 +23,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.runAsync(ForestCatalog.load);
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db, choose: (_) => 0);
       await store.add(TileType.straight);
       final controller = WaterController(store);
@@ -36,14 +38,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.state!.extended, isFalse);
       expect(controller.target, const Cell(5, 6));
-      final dockSize = find.bySemanticsLabel('Holdstég méret · 1×1');
-      await tester.ensureVisible(dockSize);
-      await tester.tap(dockSize);
+      final dock = find.text('Holdstég lerakása');
+      await tester.ensureVisible(dock);
+      await tester.tap(dock);
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Holdstég méret · 2×2'), findsOneWidget);
-      expect(find.bySemanticsLabel('Kertmozi méret · 1×1'), findsOneWidget);
+      expect(find.text('1×1'), findsOneWidget);
+      expect(find.text('2×2'), findsOneWidget);
+      await tester.ensureVisible(find.text('2×2'));
+      await tester.tap(find.text('2×2'));
+      await tester.pumpAndSettle();
+      expect(controller.state!.stations['holdsteg']?.size, 2);
+      expect(controller.stationSize('garden_cinema'), 1);
       expect(find.text('Kertmozi lerakása'), findsOneWidget);
-      expect(find.text('Holdstég lerakása'), findsOneWidget);
+      expect(find.text('Holdstég mutatása'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await controller.close();
       controller.dispose();
@@ -65,7 +72,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(SvgPicture), findsOneWidget);
-      expect(find.text('Kilátó'), findsOneWidget);
+      expect(find.text('Kilátó'), findsNothing);
       expect(find.byTooltip('Vissza'), findsOneWidget);
       await tester.pumpWidget(
         const MaterialApp(
@@ -76,9 +83,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('A nagy fogás'), findsOneWidget);
+      expect(find.text('A nagy fogás'), findsNothing);
       final picture = tester.widget<Image>(find.byType(Image));
-      expect(picture.fit, BoxFit.contain);
+      expect(picture.fit, BoxFit.cover);
     },
   );
 
@@ -90,6 +97,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final controller = WaterController(WaterBoardRepository(db));
     await tester.pumpWidget(
       MaterialApp(
@@ -103,12 +111,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final size = find.bySemanticsLabel('Holdstég méret · 1×1');
+    final size = find.text('Holdstég lerakása');
     await tester.ensureVisible(size);
     await tester.tap(size);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Holdstég méret · 2×2'), findsOneWidget);
-    final deploy = find.text('Holdstég lerakása');
+    final deploy = find.text('2×2');
+    expect(deploy, findsOneWidget);
     await tester.ensureVisible(deploy);
     expect(tester.getRect(deploy).bottom, lessThanOrEqualTo(740));
     expect(tester.takeException(), isNull);
@@ -127,6 +135,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.runAsync(ForestCatalog.load);
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final store = WaterBoardRepository(db, choose: (_) => 0);
     await db.customStatement(
       "INSERT INTO water_rewards (key, shown) VALUES ('rambo_panda', 1), ('holdsteg_nagy_fogas', 0)",
@@ -169,7 +178,7 @@ void main() {
     }
     expect(find.text('A képet most nem sikerült megnyitni.'), findsNothing);
     expect(find.byType(RewardPage), findsOneWidget);
-    expect(find.text('A nagy fogás'), findsWidgets);
+    expect(find.text('A nagy fogás'), findsNothing);
     expect(find.byTooltip('Vissza'), findsOneWidget);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 2)),

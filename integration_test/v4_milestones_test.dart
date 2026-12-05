@@ -22,12 +22,16 @@ void main() {
         final dir = await base.createTemp('hajnal-v4-integration-');
         final file = File('${dir.path}/board.sqlite');
         var db = HajnalDatabase(NativeDatabase(file));
-        var pick = PathRules.cinemaCandidates(
+        const root = StationFootprint(Cell(4, 6), 1, key: 'lookout');
+        var pick = PathRules.rootCandidates([]).indexOf(root.anchor);
+        var store = WaterBoardRepository(db, choose: (_) => pick);
+        expect(await store.deployStation('lookout', null), root.anchor);
+        pick = PathRules.cinemaCandidates(
           [],
           size: 2,
+          stations: [root],
         ).indexOf(const Cell(8, 5));
         expect(pick, greaterThanOrEqualTo(0));
-        var store = WaterBoardRepository(db, choose: (_) => pick);
         try {
           expect(
             await store.deployStation(gardenCinema.key, null, size: 2),
@@ -45,7 +49,8 @@ void main() {
           pick = PathRules.cinemaCandidates(
             state.tiles,
             size: size,
-            stations: [const CinemaFootprint(Cell(8, 5), 2)],
+            stations: [root, const CinemaFootprint(Cell(8, 5), 2)],
+            milestone: moonDock,
           ).indexOf(const Cell(9, 10));
           expect(pick, greaterThanOrEqualTo(0));
           expect(
@@ -95,7 +100,11 @@ void main() {
                 .toList(),
             visual,
           );
-          expect(state.stations.length, 2);
+          expect(state.stations.keys.toSet(), {
+            'lookout',
+            gardenCinema.key,
+            moonDock.key,
+          });
           expect(state.extended, isTrue);
           expect(state.shownRewards, contains(moonDock.rewardKey));
           final roadCount = state.tiles.length;
@@ -108,6 +117,11 @@ void main() {
             state.earnedRewards,
             containsAll([gardenCinema.rewardKey, moonDock.rewardKey]),
           );
+          expect(
+            await store.deployStation(moonDock.key, null, size: size),
+            isNull,
+          );
+          expect(await store.deployStation('lookout', null), isNotNull);
           expect(
             await store.deployStation(moonDock.key, null, size: size),
             isNotNull,

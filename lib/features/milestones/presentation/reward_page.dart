@@ -36,9 +36,11 @@ class RewardPageState extends State<RewardPage> {
       _animation?.addListener(_schedulePresented);
     }
     _route = route;
+    _schedulePresented();
   }
 
   bool get _isVisible =>
+      TickerMode.valuesOf(context).enabled &&
       (_route?.isCurrent ?? true) &&
       (_animation == null ||
           (_animation!.value > 0 &&
@@ -55,10 +57,33 @@ class RewardPageState extends State<RewardPage> {
     _scheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scheduled = false;
-      if (!mounted || presented || !_isVisible) return;
+      if (!mounted || !_imageReady || presented || !_isVisible) return;
       presented = true;
       widget.onPresented?.call();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant RewardPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.asset != widget.asset || oldWidget.isSvg != widget.isSvg) {
+      _imageReady = false;
+      presented = false;
+    }
+  }
+
+  Widget _error(BuildContext context, Object error, StackTrace? stack) {
+    _imageReady = false;
+    return Semantics(
+      label: 'A kép nem tölthető be',
+      child: Center(child: Icon(Icons.broken_image_outlined)),
+    );
+  }
+
+  Widget _ready(Widget child) {
+    _imageReady = true;
+    _schedulePresented();
+    return child;
   }
 
   @override
@@ -68,66 +93,59 @@ class RewardPageState extends State<RewardPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Stack(
-      fit: StackFit.expand,
-      children: [
-        if (widget.isSvg)
-          SvgPicture.asset(widget.asset, fit: BoxFit.contain)
-        else
-          Image.asset(
-            widget.asset,
-            fit: BoxFit.contain,
-            frameBuilder: (context, child, frame, _) {
-              if (frame != null) {
-                _imageReady = true;
-                _schedulePresented();
-              }
-              return child;
-            },
-          ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Material(
-                    color: WaterVisual.rewardBackdrop,
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      tooltip: 'Vissza',
-                      color: WaterVisual.rewardIcon,
-                      icon: const Icon(Icons.arrow_back),
-                    ),
-                  ),
-                  if (widget.title != null) ...[
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: DecoratedBox(
-                        decoration: WaterVisual.rewardTitleDecoration,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          child: Text(
-                            widget.title!,
-                            style: WaterVisual.rewardTitleText,
-                          ),
-                        ),
+  Widget build(BuildContext context) => AnnotatedRegion(
+    value: WaterVisual.rewardOverlay,
+    child: Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (widget.isSvg)
+            SvgPicture.asset(
+              widget.asset,
+              fit: BoxFit.cover,
+              semanticsLabel: widget.title,
+              errorBuilder: _error,
+              imageBuilder: (_, child) => _ready(child),
+            )
+          else
+            Image.asset(
+              widget.asset,
+              fit: BoxFit.cover,
+              semanticLabel: widget.title,
+              errorBuilder: _error,
+              frameBuilder: (context, child, frame, _) {
+                if (frame != null) {
+                  return _ready(child);
+                }
+                return child;
+              },
+            ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Material(
+                      color: WaterVisual.rewardBackdrop,
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        tooltip: 'Vissza',
+                        color: WaterVisual.rewardIcon,
+                        icon: const Icon(Icons.arrow_back),
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

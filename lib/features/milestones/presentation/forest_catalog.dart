@@ -27,6 +27,13 @@ class ForestDecoration {
   final List<String> requiresOpen;
 }
 
+class ForestActor {
+  const ForestActor(this.sprite, this.worldPin, this.scale);
+  final ForestSprite sprite;
+  final Offset worldPin;
+  final double scale;
+}
+
 class ForestArtwork {
   const ForestArtwork({
     required this.id,
@@ -39,10 +46,12 @@ class ForestArtwork {
     required this.props,
     required this.shoreSlots,
     this.cardPin,
+    this.actor,
   });
   final String id, ground, preview, land;
   final int extent;
   final Offset? cardPin;
+  final ForestActor? actor;
   final List<String> waterCuts;
   final Map<String, String> openWaterCuts;
   final List<ForestDecoration> props, shoreSlots;
@@ -93,6 +102,23 @@ class ForestCatalog {
             : Offset(
                 (x['cardPin'][0] as num).toDouble(),
                 (x['cardPin'][1] as num).toDouble(),
+              ),
+        actor: x['actor'] == null
+            ? null
+            : ForestActor(
+                ForestSprite(
+                  x['actor']['asset'] as String,
+                  const Size(128, 128),
+                  Offset(
+                    (x['actor']['pin'][0] as num).toDouble(),
+                    (x['actor']['pin'][1] as num).toDouble(),
+                  ),
+                ),
+                Offset(
+                  (x['actor']['worldPin'][0] as num).toDouble(),
+                  (x['actor']['worldPin'][1] as num).toDouble(),
+                ),
+                (x['actor']['scale'] as num).toDouble(),
               ),
         land: x['isolatedLand'] as String,
         waterCuts: (x['waterCuts'] as List).cast<String>(),

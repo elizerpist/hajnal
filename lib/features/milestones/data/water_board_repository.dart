@@ -13,15 +13,12 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
   final int Function(int) _choose;
   final HajnalDatabase _db;
 
-  static MilestoneDefinition _definition(String key) => switch (key) {
-    'garden_cinema' => gardenCinema,
-    'holdsteg' => moonDock,
-    _ => throw ArgumentError.value(key, 'stationKey'),
-  };
+  static MilestoneDefinition _definition(String key) =>
+      stationDefinitions[key] ?? (throw ArgumentError.value(key, 'stationKey'));
 
   static List<CinemaFootprint> _footprints(WaterState state) => [
     for (final station in state.stations.values)
-      CinemaFootprint(station.anchor, station.size),
+      CinemaFootprint(station.anchor, station.size, key: station.key),
   ];
 
   @override
@@ -73,6 +70,8 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
       boardSeed: game.boardSeed,
       placementSerial: game.placementSerial,
       revision: game.revision,
+      showStationCards: game.showStationCards,
+      legacyRecoveryRequired: game.legacyRecoveryRequired,
     );
   }
 
@@ -125,6 +124,9 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
       throw ArgumentError('Invalid tile');
     }
     final current = await _load();
+    if (current.lookout == null || current.legacyRecoveryRequired) {
+      return PlaceResult.invalid;
+    }
     final cell = Cell(column, row);
     final footprints = _footprints(current);
     if (current.tiles.any((t) => t.column == column && t.row == row) ||
@@ -172,27 +174,7 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
     await (_db.update(_db.waterInventory)
           ..where((t) => t.type.equals(type.name)))
         .write(WaterInventoryCompanion(count: Value(stock.single.count - 1)));
-    final added = WaterTile(column, row, type, turns);
-    for (final station in current.stations.values) {
-      if (!station.reached &&
-          PathRules.arrives(
-            [...current.tiles, added],
-            station.anchor,
-            cinemaSize: station.size,
-            stations: footprints,
-          )) {
-        await (_db.update(_db.waterMilestones)
-              ..where((t) => t.key.equals(station.key)))
-            .write(const WaterMilestonesCompanion(reached: Value(true)));
-        final definition = _definition(station.key);
-        await _db
-            .into(_db.waterRewards)
-            .insert(
-              WaterRewardsCompanion.insert(key: definition.rewardKey),
-              mode: InsertMode.insertOrIgnore,
-            );
-      }
-    }
+    await _refreshReachability();
     await _bump(placement: true);
     return PlaceResult.placed;
   });
@@ -205,14 +187,17 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
         '${t.column},${t.row},${t.type.name},${t.turns},${t.variantId},${t.visualSeed},${t.artVersion}';
     final before = expected.map(key).toList()..sort();
     final now = actual.map(key).toList()..sort();
-    if (before.join('|') != now.join('|') ||
-        PathRules.compatible(actual, stations: _footprints(state))) {
+    if (before.join('|') != now.join('|') || !state.legacyRecoveryRequired) {
       return false;
     }
     for (final tile in actual) {
       await add(tile.type);
     }
     await _db.delete(_db.waterTiles).go();
+    await _db.delete(_db.waterMilestones).go();
+    await (_db.update(_db.waterGame)..where((t) => t.id.equals(1))).write(
+      const WaterGameCompanion(legacyRecoveryRequired: Value(false)),
+    );
     await _bump();
     return true;
   });
@@ -227,10 +212,16 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
     int? previewTurns,
   }) => _db.transaction(() async {
     final definition = _definition(stationKey);
-    if (size != 1 && size != 2) throw ArgumentError.value(size, 'size');
+    if (!definition.allowedSizes.contains(size)) {
+      throw ArgumentError.value(size, 'size');
+    }
     final state = await _load();
     final existing = state.stations[stationKey];
     if (existing != null) return existing.anchor;
+    if (state.legacyRecoveryRequired ||
+        (definition.role != StationRole.root && state.lookout == null)) {
+      return null;
+    }
     if (expectedRevision != null &&
         state.revision != expectedRevision &&
         (strictRevision || state.stations.isEmpty)) {
@@ -249,13 +240,19 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
         validPreview = null;
       }
     }
-    final options = PathRules.cinemaCandidates(
-      state.tiles,
-      preview: validPreview,
-      milestone: definition,
-      size: size,
-      stations: _footprints(state),
-    );
+    final options = definition.role == StationRole.root
+        ? PathRules.rootCandidates(
+            state.tiles,
+            size: size,
+            stations: _footprints(state),
+          )
+        : PathRules.cinemaCandidates(
+            state.tiles,
+            preview: validPreview,
+            milestone: definition,
+            size: size,
+            stations: _footprints(state),
+          );
     if (options.isEmpty) return null;
     final cell = options[_choose(options.length)];
     await _db
@@ -268,6 +265,7 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
             size: Value(size),
           ),
         );
+    await _refreshReachability();
     await _bump();
     return cell;
   });
@@ -308,16 +306,96 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
     }
     await _db.delete(_db.waterTiles).go();
     await _db.delete(_db.waterMilestones).go();
+    await (_db.update(_db.waterGame)..where((t) => t.id.equals(1))).write(
+      const WaterGameCompanion(legacyRecoveryRequired: Value(false)),
+    );
     await _bump();
     return true;
   });
+
+  Future<void> _refreshReachability() async {
+    final state = await _load();
+    final reached = PathRules.network(
+      state.tiles,
+      stations: _footprints(state),
+    ).reachedStationKeys;
+    for (final station in state.stations.values) {
+      final active = reached.contains(station.key);
+      if (active != station.reached) {
+        await (_db.update(_db.waterMilestones)
+              ..where((t) => t.key.equals(station.key)))
+            .write(WaterMilestonesCompanion(reached: Value(active)));
+      }
+      final reward = _definition(station.key).rewardKey;
+      if (active && reward != null) {
+        await _db
+            .into(_db.waterRewards)
+            .insert(
+              WaterRewardsCompanion.insert(key: reward),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+    }
+  }
+
+  @override
+  Future<bool> deletePlaced(
+    PlacedSelection selection, {
+    required int expectedRevision,
+  }) => _db.transaction(() async {
+    final state = await _load();
+    if (state.revision != expectedRevision) return false;
+    final road = selection.road;
+    final station = selection.station;
+    if (road != null) {
+      final actual = state.tiles
+          .where((t) => t.column == road.column && t.row == road.row)
+          .firstOrNull;
+      if (actual == null ||
+          actual.type != road.type ||
+          actual.turns != road.turns ||
+          actual.variantId != road.variantId ||
+          actual.visualSeed != road.visualSeed ||
+          actual.artVersion != road.artVersion) {
+        return false;
+      }
+      await (_db.delete(_db.waterTiles)..where(
+            (t) => t.column.equals(road.column) & t.row.equals(road.row),
+          ))
+          .go();
+      await add(road.type);
+    } else if (station != null) {
+      final actual = state.stations[station.key];
+      if (actual == null ||
+          actual.anchor != station.anchor ||
+          actual.size != station.size) {
+        return false;
+      }
+      await (_db.delete(
+        _db.waterMilestones,
+      )..where((t) => t.key.equals(station.key))).go();
+    } else {
+      return false;
+    }
+    await _refreshReachability();
+    await _bump();
+    return true;
+  });
+
+  @override
+  Future<void> setStationCardsVisible(bool visible) async {
+    await (_db.update(_db.waterGame)..where((t) => t.id.equals(1))).write(
+      WaterGameCompanion(showStationCards: Value(visible)),
+    );
+  }
 
   @override
   Future<void> markRewardShown() =>
       markNamedRewardShown(gardenCinema.rewardKey);
 
   @override
-  Future<void> markNamedRewardShown(String rewardKey) async {
+  Future<void> markNamedRewardShown(String? rewardKey) async {
+    if (rewardKey == null) return;
     await (_db.update(_db.waterRewards)..where((t) => t.key.equals(rewardKey)))
         .write(const WaterRewardsCompanion(shown: Value(true)));
   }

@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -39,15 +40,19 @@ void main() {
     'full compatible board cannot deploy 2x2 and changes no persisted data',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(
         db,
         choose: (_) => fail('no candidates'),
       );
       await store.load();
       final roads = denseClosedBoard();
-      expect(PathRules.compatible(roads), isTrue);
+      expect(PathRules.compatible(roads, stations: [historicalRoot]), isTrue);
       expect(roads.length, greaterThan(100));
-      expect(PathRules.cinemaCandidates(roads, size: 2), isEmpty);
+      expect(
+        PathRules.cinemaCandidates(roads, size: 2, stations: [historicalRoot]),
+        isEmpty,
+      );
       for (final t in roads) {
         final choice = ForestChoice.legacy(t.column, t.row, t.type, t.turns);
         await db.customStatement(
@@ -89,15 +94,18 @@ void main() {
     'non-anchor collision, preview, and all open branches are protected',
     () {
       const anchor = Cell(8, 5);
-      expect(PathRules.cinemaCandidates([], size: 2), contains(anchor));
+      expect(
+        PathRules.cinemaCandidates([], size: 2, stations: [historicalRoot]),
+        contains(anchor),
+      );
       final roads = [
         for (var x = 5; x <= 8; x++) WaterTile(x, 6, TileType.straight, 0),
       ];
-      expect(PathRules.compatible(roads), isTrue);
+      expect(PathRules.compatible(roads, stations: [historicalRoot]), isTrue);
       expect(CinemaFootprint(anchor, 2).cells, contains(const Cell(8, 6)));
       expect(roads.map((t) => Cell(t.column, t.row)), isNot(contains(anchor)));
       expect(
-        PathRules.cinemaCandidates(roads, size: 2),
+        PathRules.cinemaCandidates(roads, size: 2, stations: [historicalRoot]),
         isNot(contains(anchor)),
       );
 
@@ -105,13 +113,22 @@ void main() {
         const WaterTile(5, 6, TileType.straight, 0),
         const WaterTile(6, 6, TileType.tee, 0),
       ];
-      expect(PathRules.compatible(branched), isTrue);
+      expect(
+        PathRules.compatible(branched, stations: [historicalRoot]),
+        isTrue,
+      );
       final endpoints = <Cell>{};
       for (final type in TileType.values) {
-        endpoints.addAll(PathRules.targets(branched, type).keys);
+        endpoints.addAll(
+          PathRules.targets(branched, type, stations: [historicalRoot]).keys,
+        );
       }
       expect(endpoints.length, greaterThan(1));
-      final withoutPreview = PathRules.cinemaCandidates(branched, size: 2);
+      final withoutPreview = PathRules.cinemaCandidates(
+        branched,
+        size: 2,
+        stations: [historicalRoot],
+      );
       expect(withoutPreview, isNotEmpty);
       for (final candidate in withoutPreview) {
         expect(
@@ -124,6 +141,7 @@ void main() {
         branched,
         size: 2,
         preview: preview,
+        stations: [historicalRoot],
       );
       for (final candidate in withPreview) {
         expect(CinemaFootprint(candidate, 2).cells, isNot(contains(preview)));
@@ -208,7 +226,11 @@ void main() {
 
   test('reset keeps historic reward while a new cinema is locked', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
-    final index = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+    await installHistoricalRoot(db);
+    final index = PathRules.cinemaCandidates(
+      [],
+      stations: [historicalRoot],
+    ).indexOf(const Cell(8, 6));
     expect(index, greaterThanOrEqualTo(0));
     final store = WaterBoardRepository(db, choose: (_) => index);
     expect(await store.deploy(null), const Cell(8, 6));
@@ -220,6 +242,8 @@ void main() {
     final old = await store.load();
     expect(old.rewardEarned && old.rewardShown && old.reached, isTrue);
     expect(await store.reset(old.revision), isTrue);
+    expect(await store.deploy(null), isNull);
+    await installHistoricalRoot(db);
     expect(await store.deploy(null), const Cell(8, 6));
     final state = await store.load();
     expect(state.rewardEarned, isTrue);

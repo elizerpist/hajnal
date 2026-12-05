@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'package:drift/native.dart';
@@ -55,6 +56,7 @@ void main() {
 
   test('deploy and reset preserve inventory and earned rewards', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final store = WaterBoardRepository(db, choose: (_) => 0);
     await store.add(TileType.straight);
     expect(await store.place(5, 6, TileType.straight, 0), PlaceResult.placed);
@@ -76,7 +78,11 @@ void main() {
     'arrival saves reward atomically and reset keeps the earned image',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
-      final chosen = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+      await installHistoricalRoot(db);
+      final chosen = PathRules.cinemaCandidates(
+        [],
+        stations: [historicalRoot],
+      ).indexOf(const Cell(8, 6));
       final store = WaterBoardRepository(db, choose: (_) => chosen);
       expect(await store.deploy(null), const Cell(8, 6));
       for (final x in [5, 6]) {
@@ -106,6 +112,7 @@ void main() {
   );
   test('reset rolls back failed refunds and rejects stale placement', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final store = WaterBoardRepository(db, choose: (_) => 0);
     await store.add(TileType.straight);
     await store.place(5, 6, TileType.straight, 0);
@@ -135,7 +142,11 @@ void main() {
     'failed reward insertion rolls back the connecting road and inventory',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
-      final chosen = PathRules.cinemaCandidates([]).indexOf(const Cell(8, 6));
+      await installHistoricalRoot(db);
+      final chosen = PathRules.cinemaCandidates(
+        [],
+        stations: [historicalRoot],
+      ).indexOf(const Cell(8, 6));
       final store = WaterBoardRepository(db, choose: (_) => chosen);
       await store.deploy(null);
       for (final x in [5, 6]) {
@@ -162,6 +173,7 @@ void main() {
     'concurrent deployment creates one island without spending tiles',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db, choose: (_) => 0);
       await store.add(TileType.curve);
       final results = await Future.wait([
@@ -175,7 +187,9 @@ void main() {
       expect(state.counts[TileType.curve], 1);
       expect(
         (await db
-                .customSelect('SELECT COUNT(*) AS n FROM water_milestones')
+                .customSelect(
+                  "SELECT COUNT(*) AS n FROM water_milestones WHERE key='garden_cinema'",
+                )
                 .getSingle())
             .read<int>('n'),
         1,
@@ -186,9 +200,13 @@ void main() {
   test(
     'every sorted candidate is selectable with an injected choice',
     () async {
-      final candidates = PathRules.cinemaCandidates([]);
+      final candidates = PathRules.cinemaCandidates(
+        [],
+        stations: [historicalRoot],
+      );
       for (var index = 0; index < candidates.length; index++) {
         final db = HajnalDatabase(NativeDatabase.memory());
+        await installHistoricalRoot(db);
         final store = WaterBoardRepository(db, choose: (_) => index);
         expect(await store.deploy(null), candidates[index]);
         await db.close();
@@ -199,19 +217,22 @@ void main() {
     'a deployment from a board before reset cannot land afterwards',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db, choose: (_) => 0);
       final original = await store.load();
       expect(await store.reset(original.revision), isTrue);
-      await expectLater(
-        store.deploy(null, expectedRevision: original.revision),
-        throwsStateError,
+      expect(
+        await store.deploy(null, expectedRevision: original.revision),
+        isNull,
       );
+      expect((await store.load()).stations, isEmpty);
       expect((await store.load()).cinema, isNull);
       await db.close();
     },
   );
   test('reference reset refunds the two roads by type', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
+    await installHistoricalRoot(db);
     final store = WaterBoardRepository(db, choose: (_) => 0);
     await store.add(TileType.straight);
     await store.add(TileType.straight);

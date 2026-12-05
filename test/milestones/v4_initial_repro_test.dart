@@ -1,3 +1,4 @@
+import 'historical_board_fixture.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -45,6 +46,7 @@ void main() {
               as Map;
       final scenario = fixture['mixedTurns'] as Map;
       final db = HajnalDatabase(NativeDatabase.memory());
+      await installHistoricalRoot(db);
       final store = WaterBoardRepository(db);
       await store.setPerspective(true);
       for (final entry in (fixture['stockSetup'] as Map).entries) {

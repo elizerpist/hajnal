@@ -100,7 +100,9 @@ class HajnalStyle extends ThemeExtension<HajnalStyle> {
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(b.radius)),
       ),
-      textStyle: WidgetStatePropertyAll(text(TextRole.button)),
+      textStyle: WidgetStatePropertyAll(
+        text(TextRole.button).copyWith(inherit: false),
+      ),
     );
   }
 

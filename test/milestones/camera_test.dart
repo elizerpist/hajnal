@@ -9,6 +9,12 @@ class RecordingController extends WaterController {
   RecordingController(super.store);
   int taps = 0;
   @override
+  void selectPlaced(Cell cell) {
+    taps++;
+    super.selectPlaced(cell);
+  }
+
+  @override
   void select(Cell cell) {
     taps++;
     super.select(cell);
@@ -59,7 +65,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('offscreen preview stays selected but cannot be confirmed', (
+  testWidgets('V5 pan preserves the selected valid preview and local action', (
     tester,
   ) async {
     final controller = WaterController(MemoryBoard());
@@ -73,7 +79,8 @@ void main() {
     controller.move(4, 0);
     await tester.pump();
     expect(controller.target, const Cell(5, 6));
-    expect(controller.canPlace, isFalse);
+    expect(controller.visible(controller.target!), isFalse);
+    expect(controller.canPlace, isTrue); // V5 local panel survives panning.
     controller.move(-4, 0);
     await tester.pump();
     expect(controller.canPlace, isTrue);
@@ -88,11 +95,23 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final controller = RecordingController(MemoryBoard());
+    final controller = RecordingController(
+      MemoryBoard()..hasHistoricalRoot = false,
+    );
     await tester.pumpWidget(
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
+    for (
+      var i = 0;
+      i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump();
+    }
     final rect = tester.getRect(find.byKey(const Key('water-board')));
     await tester.tapAt(rect.topLeft + const Offset(1, 1));
     await tester.pump();
@@ -110,7 +129,7 @@ void main() {
       await tester.pump();
       expect(controller.origin, step.$2);
     }
-    controller.move(-3, -3);
+    controller.move(-6, -6);
     await tester.pump();
     expect(
       tester
@@ -134,7 +153,7 @@ void main() {
           .onPressed,
       isNull,
     );
-    controller.move(7, 7);
+    controller.move(13, 13);
     await tester.pump();
     expect(
       tester

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'hajnal_theme.dart';
 import 'domain/style_roles.dart';
 
@@ -9,8 +10,21 @@ abstract final class WaterVisual {
   static const shoreSide = Color(0xffc6ad7c);
   static const rewardBackdrop = Colors.black54;
   static const rewardIcon = Colors.white;
+  static const rewardOverlay = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemStatusBarContrastEnforced: false,
+    statusBarIconBrightness: Brightness.light,
+    statusBarBrightness: Brightness.dark,
+    systemNavigationBarIconBrightness: Brightness.light,
+    systemNavigationBarContrastEnforced: false,
+  );
   static const targetCorner = Radius.circular(_previewRadius);
+  static Radius targetCornerInWorld(double unit) =>
+      Radius.circular(targetCorner.x / unit);
   static const forestDryCorner = Radius.circular(9);
+  static const stationCardFrameWidth = 1.5;
   static final stationCardBorder = BorderRadius.circular(7);
   static final stationCardImageBorder = BorderRadius.circular(4);
   static final rewardTitleDecoration = BoxDecoration(
@@ -22,9 +36,17 @@ abstract final class WaterVisual {
       Color(int.parse('ff${value.substring(1)}', radix: 16));
   static ButtonStyle cameraButton(HajnalStyle style) => IconButton.styleFrom(
     foregroundColor: style.color('accent'),
+    backgroundColor: style.color('surface'),
     side: BorderSide(color: style.color('border')),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     minimumSize: const Size(48, 48),
+  );
+  static final miniMapShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(14),
+  );
+  static ShapeBorder panelShape(HajnalStyle style) => RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(14),
+    side: BorderSide(color: style.color('border')),
   );
   static BorderRadius border(double side) =>
       BorderRadius.circular(math.min(20, side / 10));

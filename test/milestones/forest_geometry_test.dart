@@ -20,16 +20,37 @@ void main() {
     );
   });
 
-  test('catalog contains nine typed variants and both docks', () {
-    expect(catalog.artworks.length, 11);
-    expect(
-      catalog.artworks['straight_gorge']!.ground,
-      endsWith('straight_gorge.svg'),
-    );
-    expect(catalog.artworks['holdsteg_2x2']!.extent, 2);
-    expect(catalog.artworks['holdsteg_1x1']!.cardPin, const Offset(100, 29));
-    expect(catalog.artworks['holdsteg_2x2']!.cardPin, const Offset(198, 48));
-  });
+  test(
+    'catalog retains nine typed variants and both docks plus V5 stations',
+    () {
+      expect(catalog.artworks.length, 15);
+      expect(
+        catalog.artworks.keys,
+        containsAll([
+          'lookout_1x1',
+          'lookout_2x2',
+          'fenyszovo_1x1',
+          'fenyszovo_2x2',
+        ]),
+      );
+      expect(
+        catalog.artworks.keys.where(
+          (key) =>
+              key.startsWith('straight_') ||
+              key.startsWith('curve_') ||
+              key.startsWith('tee_'),
+        ),
+        hasLength(9),
+      );
+      expect(
+        catalog.artworks['straight_gorge']!.ground,
+        endsWith('straight_gorge.svg'),
+      );
+      expect(catalog.artworks['holdsteg_2x2']!.extent, 2);
+      expect(catalog.artworks['holdsteg_1x1']!.cardPin, const Offset(100, 29));
+      expect(catalog.artworks['holdsteg_2x2']!.cardPin, const Offset(198, 48));
+    },
+  );
 
   test('land joins side neighbors once, diagonal alone stays water', () {
     final first = ForestPiece(const Cell(2, 2), 'straight_meadow');
