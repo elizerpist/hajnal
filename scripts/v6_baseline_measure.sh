@@ -24,6 +24,7 @@ cat > evidence/v6-baseline/perfetto.cfg <<'CONFIG'
 buffers: { size_kb: 131072 fill_policy: RING_BUFFER }
 data_sources: { config { name: "linux.ftrace" ftrace_config { ftrace_events: "sched/sched_switch" atrace_categories: "gfx" atrace_categories: "view" atrace_categories: "input" atrace_categories: "wm" atrace_categories: "am" atrace_apps: "hu.elizerpist.hajnal" } } }
 data_sources: { config { name: "android.surfaceflinger.frametimeline" } }
+data_sources: { config { name: "android.input.inputevent" android_input_event_config { mode: TRACE_MODE_TRACE_ALL } } }
 duration_ms: 100000
 write_into_file: true
 CONFIG
