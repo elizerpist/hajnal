@@ -19,6 +19,8 @@ jobs:
           grep -qx 0258de7a4beb1be346721f43db6ac675c9d06a76 evidence/v6-preflight-base-commit.txt
           sha256sum .ci/v6-working-tree.patch > evidence/v6-preflight-patch-sha256.txt
           cp .ci/v6-working-tree.patch evidence/v6-working-tree.patch
+          git show 0258de7a4beb1be346721f43db6ac675c9d06a76:.github/workflows/hajnal-ci.yml > .github/workflows/hajnal-ci.yml
+          git reset 0258de7a4beb1be346721f43db6ac675c9d06a76 -- .github/workflows/hajnal-ci.yml
           git apply --check --index .ci/v6-working-tree.patch
           git apply --index .ci/v6-working-tree.patch
       - uses: actions/setup-java@v4

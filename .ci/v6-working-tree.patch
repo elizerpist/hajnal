@@ -1,3 +1,25 @@
+diff --git a/.github/workflows/hajnal-ci.yml b/.github/workflows/hajnal-ci.yml
+index 95d70ab..4ae8e8c 100644
+--- a/.github/workflows/hajnal-ci.yml
++++ b/.github/workflows/hajnal-ci.yml
+@@ -89,7 +89,7 @@ jobs:
+     if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
+     needs: [verify, build-human]
+     runs-on: ubuntu-24.04
+-    timeout-minutes: 90
++    timeout-minutes: 120
+     permissions:
+       contents: write
+     steps:
+@@ -157,7 +157,7 @@ jobs:
+           rm -f "$RUNNER_TEMP/hajnal.jks"
+       - name: Get previous published HUMAN APK for upgrade test
+         run: bash scripts/previous_human.sh
+-      - name: Get pinned signed v14/v15/v16 draft migration fixtures
++      - name: Get pinned signed v14/v15/v16/v17 draft migration fixtures
+         env:
+           GH_TOKEN: ${{ github.token }}
+         run: bash scripts/v4_upgrade_candidates.sh
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 index 1b0b23a..a6f798d 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
@@ -1624,10 +1646,10 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..66667b3 100644
+index 9b51dec..dd4d31f 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-@@ -32,3 +32,20 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,22 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1647,6 +1669,8 @@ index 9b51dec..66667b3 100644
 +- A V6 havas terep három méretének 2D/3D widgettesztje és a képernyőszéli kép-/kártyakivágás célzott csomagja 8/8, a három fullscreen-sínelőnézet külön próbája 1/1 sikeres. A Flutter-tesztképeken a natív betűk és ikonok nem ellenőrizhetők; a tényleges Android-képernyő továbbra is szükséges.
 +- A teljes CI első körét a statikus analízis hat figyelmeztetésnél megállította; a sikeres teljes CI még nem igazolt. A független felülvizsgálat által feltárt architektúraimportok javítása után a két határteszt 13/13 sikeres.
 +- A valódi SVG-widgetépítést figyelő célzott próbában egy kameralépés 11 helyett 0 SVG-újraépüléssel járt 2D/3D-ben; zoomnál is 0, új terepadatnál viszont újraépül. Az első pályaképhez csak az aktuális pálya rajzainak és kellékeinek előkészítését várja; a vezérlők a tényleges első táblakép után aktiválódnak. Ezek célzott widgettesztek, nem helyettesítik a natív késésmérést vagy az első képkocka teljes eszközpróbáját.
++- A `47581633162` online előfutás a tesztág ideiglenes workflow-cseréje és a kiadási workflow-t ellenőrző teszt ütközése miatt elbukott, aláírt APK nem készült. A runnernek a teljes alkalmazás-patch előtt vissza kell állítania az alap workflow-t, hogy ugyanazt a kiadási forrást is ellenőrizze; a javított előfutást külön kell igazolni.
++- A széles Flutter-kör két architektúrahatárt, valamint négy, korábban a tényleges aszinkron táblakészültség előtt futó tesztet jelzett hibásnak. A függőségi és stílushatár célzott javított próbái, az első két widgetpróba, valamint a két első képkockás próba javítása sikeres; az utóbbinál a tényleges oda-vissza mozgás és a rögtön utána vett képpontok is ellenőrzöttek. A teljes kör újrafuttatása szükséges.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A táblázat alkalmazásra vonatkozó NOT DONE sorai csak a megfelelő tényleges próbák után változtathatók.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -7439,32 +7463,64 @@ index 0000000..6ab7f31
 +  });
 +}
 diff --git a/test/milestones/camera_test.dart b/test/milestones/camera_test.dart
-index 20d5e60..e2b3c9c 100644
+index 20d5e60..bad2e37 100644
 --- a/test/milestones/camera_test.dart
 +++ b/test/milestones/camera_test.dart
-@@ -34,6 +34,17 @@ void main() {
+@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:hajnal/features/milestones/application/water_controller.dart';
+ import 'package:hajnal/features/milestones/domain/water_board.dart';
+ import 'package:hajnal/features/milestones/presentation/water_page.dart';
++import 'support/board_test_helpers.dart';
+ import 'water_page_test.dart' show MemoryBoard;
+ 
+ class RecordingController extends WaterController {
+@@ -34,6 +35,7 @@ void main() {
        MaterialApp(home: WaterPage(controller: controller)),
      );
      await tester.pumpAndSettle();
-+    for (
-+      var i = 0;
-+      i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
-+      i++
-+    ) {
-+      await tester.runAsync(
-+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-+      );
-+      await tester.pump();
-+    }
-+    expect(find.byKey(const Key('water-board')), findsOneWidget);
++    await waitForWaterBoard(tester);
      for (var y = 0; y <= 7; y++) {
        for (var x = 0; x <= 7; x++) {
          controller.move(
+@@ -102,16 +104,7 @@ void main() {
+       MaterialApp(home: WaterPage(controller: controller)),
+     );
+     await tester.pumpAndSettle();
+-    for (
+-      var i = 0;
+-      i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+-      i++
+-    ) {
+-      await tester.runAsync(
+-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+-      );
+-      await tester.pump();
+-    }
++    await waitForWaterBoard(tester);
+     final rect = tester.getRect(find.byKey(const Key('water-board')));
+     await tester.tapAt(rect.topLeft + const Offset(1, 1));
+     await tester.pump();
 diff --git a/test/milestones/closing_test.dart b/test/milestones/closing_test.dart
-index dc1b26e..8930e93 100644
+index dc1b26e..98f6ccf 100644
 --- a/test/milestones/closing_test.dart
 +++ b/test/milestones/closing_test.dart
-@@ -36,7 +36,7 @@ void main() {
+@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:hajnal/features/milestones/application/water_controller.dart';
+ import 'package:hajnal/features/milestones/domain/water_board.dart';
+ import 'package:hajnal/features/milestones/presentation/water_page.dart';
++import 'support/board_test_helpers.dart';
+ import 'water_page_test.dart' show MemoryBoard;
+ 
+ void main() {
+@@ -26,6 +27,7 @@ void main() {
+       MaterialApp(home: WaterPage(controller: controller)),
+     );
+     await tester.pumpAndSettle();
++    await waitForWaterBoard(tester);
+     await tester.tap(find.text('Kanyar ×1'));
+     await tester.pumpAndSettle();
+     final rect = tester.getRect(find.byKey(const Key('water-board')));
+@@ -36,7 +38,7 @@ void main() {
        ),
      );
      await tester.pumpAndSettle();
@@ -7486,6 +7542,55 @@ index b947244..f1ef096 100644
        expect(
          catalog.artworks.keys,
          containsAll([
+diff --git a/test/milestones/navigation_test.dart b/test/milestones/navigation_test.dart
+index 13f5483..10850e4 100644
+--- a/test/milestones/navigation_test.dart
++++ b/test/milestones/navigation_test.dart
+@@ -10,6 +10,7 @@ import 'package:hajnal/features/recovery/application/recovery_store.dart';
+ import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
+ import '../dashboard/dashboard_layout_test.dart' show Store, Picker;
+ import '../reflection/reflection_widget_test.dart' show MemoryReflection;
++import 'support/board_test_helpers.dart';
+ import 'water_page_test.dart' show MemoryBoard;
+ 
+ void main() {
+@@ -79,7 +80,7 @@ void main() {
+       expect(find.byKey(const Key('daily-reflection-entry')), findsOneWidget);
+       await tester.tap(entry);
+       await tester.pumpAndSettle();
+-      expect(find.byKey(const Key('water-board')), findsOneWidget);
++      await waitForWaterBoard(tester);
+       await tester.tap(find.byType(BackButton));
+       await tester.pumpAndSettle();
+       await tester.tap(find.byKey(const Key('daily-reflection-entry')));
+diff --git a/test/milestones/support/board_test_helpers.dart b/test/milestones/support/board_test_helpers.dart
+new file mode 100644
+index 0000000..48b256e
+--- /dev/null
++++ b/test/milestones/support/board_test_helpers.dart
+@@ -0,0 +1,22 @@
++import 'package:flutter/widgets.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++/// Pumps real asynchronous asset preparation until the board is rendered.
++Future<void> waitForWaterBoard(WidgetTester tester) async {
++  final board = find.byKey(const Key('water-board'));
++  final stopwatch = Stopwatch()..start();
++  while (board.evaluate().isEmpty &&
++      stopwatch.elapsed < const Duration(seconds: 15)) {
++    await tester.runAsync(
++      () => Future<void>.delayed(const Duration(milliseconds: 25)),
++    );
++    await tester.pump();
++  }
++  expect(
++    board,
++    findsOneWidget,
++    reason: 'the water board did not finish loading',
++  );
++  // Readiness is reported in a post-frame callback; let controls receive it.
++  await tester.pumpAndSettle();
++}
 diff --git a/test/milestones/v3_visual_capture_test.dart b/test/milestones/v3_visual_capture_test.dart
 index 0bae5de..e4bd185 100644
 --- a/test/milestones/v3_visual_capture_test.dart
@@ -7508,6 +7613,68 @@ index 0bae5de..e4bd185 100644
          );
          expect(
            find.bySemanticsLabel('Kertmozi, Rambópanda megnyitása'),
+diff --git a/test/milestones/v4_frame_contract_test.dart b/test/milestones/v4_frame_contract_test.dart
+index 9b990ee..3ac88de 100644
+--- a/test/milestones/v4_frame_contract_test.dart
++++ b/test/milestones/v4_frame_contract_test.dart
+@@ -1,4 +1,5 @@
+ import 'historical_board_fixture.dart';
++import 'support/board_test_helpers.dart';
+ import 'package:drift/native.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter_test/flutter_test.dart';
+@@ -30,7 +31,10 @@ void main() {
+               child: SizedBox(
+                 width: 350,
+                 child: AnimatedBuilder(
+-                  animation: controller,
++                  animation: Listenable.merge([
++                    controller,
++                    controller.cameraChanges,
++                  ]),
+                   builder: (context, child) => WaterBoardView(
+                     controller: controller,
+                     onOpenCinema: () {},
+@@ -41,7 +45,7 @@ void main() {
+           ),
+         ),
+       );
+-      await tester.pump();
++      await waitForWaterBoard(tester);
+       expect(find.byKey(const ValueKey(('tile', Cell(5, 6)))), findsOneWidget);
+       expect(
+         find.byKey(const ValueKey(('target', Cell(6, 6)))),
+diff --git a/test/milestones/v4_frame_pixel_test.dart b/test/milestones/v4_frame_pixel_test.dart
+index 7a1fd78..4e77936 100644
+--- a/test/milestones/v4_frame_pixel_test.dart
++++ b/test/milestones/v4_frame_pixel_test.dart
+@@ -11,6 +11,8 @@ import 'package:hajnal/features/milestones/domain/path_rules.dart';
+ import 'package:hajnal/features/milestones/presentation/board_frame.dart';
+ import 'package:hajnal/features/milestones/presentation/water_page.dart';
+ 
++import 'support/board_test_helpers.dart';
++
+ class _FixtureStore implements WaterBoardStore {
+   @override
+   Future<WaterState> load() async => WaterState(
+@@ -58,14 +60,17 @@ void main() {
+       ),
+     );
+     await tester.pumpAndSettle();
++    await waitForWaterBoard(tester);
+     final target = const Cell(7, 9);
+     expect(controller.targets.keys, contains(target));
+     expect(
+       controller.state!.tiles.map((t) => PathRules.mask(t.type, t.turns)),
+       [10, 14, 3, 12, 5],
+     );
++    expect(controller.origin, const Cell(3, 3));
+     await tester.tap(find.byTooltip('Nézet felfelé'));
+     await tester.pump();
++    expect(controller.origin, const Cell(3, 2));
+     expect(controller.visible(target), isFalse);
+     await tester.tap(find.byTooltip('Nézet lefelé'));
+     await tester.pump();
 diff --git a/test/milestones/v4_migration_test.dart b/test/milestones/v4_migration_test.dart
 index fad086c..e71c722 100644
 --- a/test/milestones/v4_migration_test.dart
@@ -7857,10 +8024,10 @@ index 0000000..d0c6338
 +}
 diff --git a/test/milestones/v6_board_metrics_test.dart b/test/milestones/v6_board_metrics_test.dart
 new file mode 100644
-index 0000000..f36298e
+index 0000000..c2b65c7
 --- /dev/null
 +++ b/test/milestones/v6_board_metrics_test.dart
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,66 @@
 +import 'package:flutter/material.dart';
 +import 'package:flutter_test/flutter_test.dart';
 +import 'package:hajnal/features/milestones/application/water_board_store.dart';
@@ -7870,6 +8037,7 @@ index 0000000..f36298e
 +import 'package:hajnal/features/milestones/presentation/station_card.dart';
 +import 'package:hajnal/features/milestones/presentation/water_page.dart';
 +
++import 'support/board_test_helpers.dart';
 +import 'water_page_test.dart' show MemoryBoard;
 +
 +class _EmptyStore implements WaterBoardStore {
@@ -7909,17 +8077,7 @@ index 0000000..f36298e
 +    await tester.pumpWidget(
 +      MaterialApp(home: WaterPage(controller: controller)),
 +    );
-+    for (
-+      var i = 0;
-+      i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
-+      i++
-+    ) {
-+      await tester.runAsync(
-+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-+      );
-+      await tester.pump();
-+    }
-+    expect(find.byKey(const Key('water-board')), findsOneWidget);
++    await waitForWaterBoard(tester);
 +    await tester.pumpAndSettle();
 +    BoardMetrics.enabled = true;
 +    BoardMetrics.reset();
