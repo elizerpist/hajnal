@@ -10,6 +10,7 @@ adb shell perfetto --query --long > "$out/perfetto-query.txt" 2>&1 || true
 adb shell cmd device_config list surfaceflinger > "$out/surfaceflinger-flags.txt" 2>&1 || true
 adb shell getprop ro.build.fingerprint > "$out/build-fingerprint.txt"
 adb shell setprop debug.tracing_video_allowed true > "$out/video-enable.txt" 2>&1 || true
+adb shell perfetto --query --long > "$out/perfetto-query-after-enable.txt" 2>&1 || true
 cat > "$out/probe.cfg" <<'CONFIG'
 buffers: { size_kb: 131072 fill_policy: RING_BUFFER }
 data_sources: { config { name: "linux.ftrace" ftrace_config { ftrace_events: "sched/sched_switch" atrace_categories: "gfx" atrace_categories: "input" atrace_categories: "view" atrace_apps: "hu.elizerpist.hajnal" } } }
@@ -29,6 +30,7 @@ adb shell input swipe 350 350 100 350 300
 adb shell input keyevent KEYCODE_APP_SWITCH
 adb shell input keyevent KEYCODE_HOME
 wait "$record_pid" || true
+adb shell perfetto --query --long > "$out/perfetto-query-after-trace.txt" 2>&1 || true
 adb exec-out cat /data/misc/perfetto-traces/v6-video-probe.pftrace > "$out/probe.pftrace" || true
 if [[ ! -s "$out/probe.pftrace" ]]; then
   echo 'NO_TRACE: inspect trace-start and producer query' | tee "$out/status.txt"
