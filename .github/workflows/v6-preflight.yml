@@ -1,0 +1,84 @@
+name: V6 signed Android preflight (test only)
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply reviewed working-tree snapshot
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/v6-preflight-workflow-commit.txt
+          git rev-parse HEAD^ > evidence/v6-preflight-base-commit.txt
+          sha256sum .ci/v6-working-tree.patch > evidence/v6-preflight-patch-sha256.txt
+          cp .ci/v6-working-tree.patch evidence/v6-working-tree.patch
+          git apply --check --index .ci/v6-working-tree.patch
+          git apply --index .ci/v6-working-tree.patch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Run complete CI against the preflight snapshot
+        run: bash scripts/ci_verify.sh
+      - run: flutter build apk --debug
+      - run: cd android && ./gradlew :app:assembleDebugAndroidTest --stacktrace
+      - name: Build signed main.dart profile and sign the instrumentation APK
+        env:
+          HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
+          HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
+          HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
+        run: |
+          test -n "$HAJNAL_KEYSTORE_BASE64" && test -n "$HAJNAL_KEYSTORE_PASSWORD" && test -n "$HAJNAL_KEY_ALIAS"
+          umask 077
+          printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
+          export HAJNAL_KEYSTORE_PATH="$RUNNER_TEMP/hajnal.jks"
+          flutter build apk --profile --target lib/main.dart --build-number "$GITHUB_RUN_NUMBER" --dart-define=HAJNAL_VOICE_DIAGNOSTICS=true --dart-define=HAJNAL_HISTORY_SCROLL_FIXTURE=true --dart-define="HAJNAL_BUILD_SHA=$GITHUB_SHA"
+          date -u '+%Y-%m-%dT%H:%M:%SZ' > "$RUNNER_TEMP/hajnal-build-time"
+          tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$tools_dir/apksigner" verify --verbose --print-certs build/app/outputs/flutter-apk/app-profile.apk > "$RUNNER_TEMP/hajnal-signature.txt"
+          python3 scripts/signing_certificate.py "$RUNNER_TEMP/hajnal-signature.txt" scripts/hajnal_signer.sha256
+          test_apk="$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
+          test -n "$test_apk"
+          "$tools_dir/apksigner" sign --ks "$HAJNAL_KEYSTORE_PATH" --ks-key-alias "$HAJNAL_KEY_ALIAS" --ks-pass env:HAJNAL_KEYSTORE_PASSWORD --key-pass env:HAJNAL_KEYSTORE_PASSWORD --out "$RUNNER_TEMP/hajnal-signed-test.apk" "$test_apk"
+          sha256sum build/app/outputs/flutter-apk/app-profile.apk > evidence/v6-preflight-apk-sha256.txt
+      - name: Get published and signed migration fixtures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/previous_human.sh
+          bash scripts/v4_upgrade_candidates.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run Android smoke and migration tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disk-size: 3072M
+          disable-animations: true
+          emulator-boot-timeout: 420
+          script: bash scripts/android_smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-signed-preflight-evidence
+          path: |
+            evidence/
+            build/app/outputs/flutter-apk/app-profile.apk
+          if-no-files-found: warn
+          retention-days: 7
