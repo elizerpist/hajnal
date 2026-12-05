@@ -20,7 +20,7 @@ A játékban összesen 38 időalapú és 12 lépésmunkához kapcsolódó sziget
 - A napi reflexió gyakorlatmezőjének kitöltéséért egy útlapka jár a közös készletbe. Lerakáskor a játékos választ az aktív mérföldkőpálya és a lépéspálya között.
 - Minden szigethez tartozik egy előírt távolság. A sziget a tényleges megjelenésekor kap végleges helyet az adott térkép akkori, Kikötőből elérhető úthálózatához képest. Ha a távolság három, a legrövidebb megépíthető út pontosan három további lapkát igényel. A játékos bármelyik ágról építhet, kerülőt is választhat.
 - A sziget a megjelenésétől látható. Az ajándékkép akkor nyílik meg, amikor elkészül hozzá az út. A következő sziget elhelyezése már az addigra kialakult hálózathoz igazodik.
-- A játék tervezett alapja egy közös Dart-motor. Minden térkép saját témát kaphat. Az első pálya tengeri, homokos útlapkákkal.
+- A játék tervezett alapja egy közös Dart-motor. Minden térkép saját témát kaphat. A 2026. december 5-i pontosítás szerint az első pálya hegyi tavas–erdős, a Kilátó tájával. A második pálya tengerparti. A homokos alaprajz az első pálya választható Basic megjelenése. Az erdei Extended motor és a Holdstég részleteit a [V4 fejlesztési terv](implementation/merfoldkovek/HAJNAL_ERDO_V4_IMPLEMENTACIOS_PROMPT.md) rögzíti.
 
 A további témák, a szigetenkénti távolságok, a lépésmunka lezárásának részletei és a pályák teljesítése után járó napi jutalom nyitott kérdések. Korábbi ötlet az útlapkák forgatása és alakváltása a bejárt szigetek elérhetőségének megőrzésével, valamint megérkezéskor három rejtett ajándék közül egy kép kiválasztása. Képi irány az SVG-térkép és a saját humorú, szürreális vagy filmes hangulatú fotórealisztikus ajándékkép.
 

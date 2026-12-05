@@ -1,0 +1,41 @@
+{
+  "coordinateOrder": ["column", "row"],
+  "indexBase": 0,
+  "worldSize": 14,
+  "windowSize": 7,
+  "lookout": [4, 6],
+  "stockSetup": {"straight": 12, "curve": 8, "tee": 5},
+  "mixedTurns": {
+    "placementsInOrder": [
+      [5, 6, "straight", 0], [6, 6, "tee", 0],
+      [6, 7, "curve", 1], [7, 7, "curve", 3], [7, 8, "straight", 1]
+    ],
+    "masksInOrder": [10, 14, 3, 12, 5],
+    "selected": "straight",
+    "targets": [[7, 6], [7, 9]],
+    "origins": [[3, 3], [4, 3], [3, 3], [3, 2], [3, 3], [2, 3], [3, 3]],
+    "enteredTarget": [7, 9],
+    "note": "The last stored tile exits south. At origin [3,2], row 9 is outside. At [3,3] the same legal target must draw immediately."
+  },
+  "cinemaThenDock": {
+    "initialCinema": {"anchor": [8, 5], "size": 2, "shortestNewRoads": 3},
+    "connectCinema": [[5, 6, "straight", 0], [6, 6, "straight", 0], [7, 6, "straight", 0]],
+    "dockAfterCinema": {"anchor": [9, 10], "testSizes": [1, 2], "shortestNewRoads": 3},
+    "connectDock": [[9, 7, "straight", 1], [9, 8, "straight", 1], [9, 9, "straight", 1]],
+    "dockFreeGateNeighborsBySize": {
+      "1": [[10, 10], [9, 11], [8, 10]],
+      "2": [[11, 10], [10, 12], [8, 11]]
+    },
+    "continueFromLargeDock": [11, 10, "straight", 0],
+    "nextFreeTarget": [12, 10],
+    "viewDockFrom": [7, 7]
+  },
+  "artDirection": {
+    "stationLabel": "Holdstég",
+    "rewardKey": "holdsteg_nagy_fogas",
+    "runtimeSource": "assets/artwork/milestones/forest/catalog.json",
+    "rewardSize": [1080, 2412],
+    "squareCropSourceRectangle": [0, 755, 1080, 1080],
+    "dockCardSize": [512, 512]
+  }
+}
