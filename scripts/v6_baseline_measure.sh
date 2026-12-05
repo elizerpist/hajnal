@@ -36,9 +36,11 @@ for scene in empty root one three fifty; do
   record_pid=$!
   # Capture the SurfaceView latency ring repeatedly while the scene runs. A
   # final snapshot alone can lose earlier presents when the 128 slots wrap.
+  latency_pid=''
   sentinel="evidence/v6-baseline/$scene-latency-running"
-  touch "$sentinel"
-  (
+  if [[ ${V6_SURFACE_LATENCY:-0} == 1 ]]; then
+    touch "$sentinel"
+    (
     while test -e "$sentinel"; do
       printf '\nSAMPLE host_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%S.%NZ')"
       adb shell cat /proc/uptime || true
@@ -52,14 +54,24 @@ for scene in empty root one three fifty; do
       done || true
       sleep 0.5
     done
-  ) > "evidence/v6-baseline/$scene-surfaceflinger-latency.txt" 2>&1 &
-  latency_pid=$!
+    ) > "evidence/v6-baseline/$scene-surfaceflinger-latency.txt" 2>&1 &
+    latency_pid=$!
+  fi
   set +e
   adb shell am instrument -w -e scene "$scene" -e class 'hu.elizerpist.hajnal.V6BaselineTest#measure' hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee "evidence/v6-baseline/$scene-instrument.txt"
   result=${PIPESTATUS[0]}
   set -e
-  rm -f "$sentinel"
-  wait "$latency_pid" || true
+  if ! grep -Eq '^OK \(1 test\)' "evidence/v6-baseline/$scene-instrument.txt"; then
+    # Preserve the live screen as well as the last attempted ready screenshot
+    # if readiness fails, while the app process is still open.
+    adb exec-out screencap -p > "evidence/v6-baseline/$scene-failed-live.png" || true
+    adb shell uiautomator dump "/sdcard/v6-$scene-failed-live.xml" || true
+    adb exec-out cat "/sdcard/v6-$scene-failed-live.xml" > "evidence/v6-baseline/$scene-failed-live.xml" || true
+  fi
+  if [[ -n "$latency_pid" ]]; then
+    rm -f "$sentinel"
+    wait "$latency_pid" || true
+  fi
   adb shell killall -2 screenrecord || true
   wait "$record_pid" || true
   adb shell pkill -INT perfetto || true

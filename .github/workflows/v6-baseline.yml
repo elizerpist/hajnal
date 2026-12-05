@@ -8,7 +8,9 @@ permissions:
 jobs:
   baseline:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      V6_SURFACE_LATENCY: '0'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,45 +19,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.41.4
-          channel: stable
-          cache: true
-      - run: flutter pub get --enforce-lockfile
-      - name: Compile test instrumentation
-        run: |
-          flutter build apk --debug
-          cd android && ./gradlew :app:assembleDebugAndroidTest --stacktrace
-      - name: Retrieve and verify exact signed baseline profile APK
+      - name: Retrieve and verify exact archived signed binaries
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git diff --exit-code 0258de7a4beb1be346721f43db6ac675c9d06a76 -- lib assets pubspec.yaml pubspec.lock android/app/src/main android/app/build.gradle.kts
-          gh run download 47572254298 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
+          git diff --exit-code be5b6cd549c476abe4e9d73b564350656e2f6dc0 -- android/app/src/androidTest
+          gh run download 47575227965 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
           cp "$RUNNER_TEMP/pinned-baseline/hajnal-v6-baseline-profile.apk" "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+          cp "$RUNNER_TEMP/pinned-baseline/hajnal-signed-test.apk" "$RUNNER_TEMP/hajnal-signed-test.apk"
           echo '469d0f1b97f5ddb95fcd491651386d5733804d8d3ad1b5efb1cd3e7049bef4f1  '"$RUNNER_TEMP/hajnal-v6-baseline-profile.apk" | sha256sum -c
-      - name: Sign test APK
-        env:
-          HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
-          HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
-          HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
-        run: |
-          umask 077
-          printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
-          test_apk="$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
-          tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$tools_dir/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
-          "$tools_dir/apksigner" sign --ks "$RUNNER_TEMP/hajnal.jks" --ks-key-alias "$HAJNAL_KEY_ALIAS" --ks-pass env:HAJNAL_KEYSTORE_PASSWORD --key-pass env:HAJNAL_KEYSTORE_PASSWORD --out "$RUNNER_TEMP/hajnal-signed-test.apk" "$test_apk"
-          rm -f "$RUNNER_TEMP/hajnal.jks"
-      - name: Preserve reusable signed baseline binaries
-        uses: actions/upload-artifact@v4
-        with:
-          name: v6-baseline-signed-binaries
-          path: |
-            ${{ runner.temp }}/hajnal-v6-baseline-profile.apk
-            ${{ runner.temp }}/hajnal-signed-test.apk
-          retention-days: 7
+          echo 'e3cf34393a7b9297c2c7786b592aaf3030d196f8fa741c1b3c7e12818150ea0e  '"$RUNNER_TEMP/hajnal-signed-test.apk" | sha256sum -c
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
