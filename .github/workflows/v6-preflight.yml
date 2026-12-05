@@ -15,7 +15,8 @@ jobs:
         run: |
           mkdir -p evidence
           git rev-parse HEAD > evidence/v6-preflight-workflow-commit.txt
-          git rev-parse HEAD^ > evidence/v6-preflight-base-commit.txt
+          git merge-base HEAD 0258de7a4beb1be346721f43db6ac675c9d06a76 > evidence/v6-preflight-base-commit.txt
+          grep -qx 0258de7a4beb1be346721f43db6ac675c9d06a76 evidence/v6-preflight-base-commit.txt
           sha256sum .ci/v6-working-tree.patch > evidence/v6-preflight-patch-sha256.txt
           cp .ci/v6-working-tree.patch evidence/v6-working-tree.patch
           git apply --check --index .ci/v6-working-tree.patch
