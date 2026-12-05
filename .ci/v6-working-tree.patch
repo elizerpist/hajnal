@@ -7688,6 +7688,84 @@ index fad086c..e71c722 100644
          );
          await db.close();
        }
+diff --git a/test/milestones/v4_water_page_test.dart b/test/milestones/v4_water_page_test.dart
+index fabd708..521dd24 100644
+--- a/test/milestones/v4_water_page_test.dart
++++ b/test/milestones/v4_water_page_test.dart
+@@ -1,4 +1,5 @@
+ import 'historical_board_fixture.dart';
++import 'support/board_test_helpers.dart';
+ import 'package:drift/native.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter_svg/flutter_svg.dart';
+@@ -31,9 +32,16 @@ void main() {
+         MaterialApp(home: WaterPage(controller: controller)),
+       );
+       await tester.pumpAndSettle();
++      await waitForWaterBoard(tester);
+       controller.select(const Cell(5, 6));
+       await tester.pump();
+       expect(controller.target, const Cell(5, 6));
++      expect(
++        tester
++            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
++            .onSelectionChanged,
++        isNotNull,
++      );
+       await tester.tap(find.text('Basic'));
+       await tester.pumpAndSettle();
+       expect(controller.state!.extended, isFalse);
+diff --git a/test/milestones/v5_adaptive_test.dart b/test/milestones/v5_adaptive_test.dart
+index a91498e..25507f8 100644
+--- a/test/milestones/v5_adaptive_test.dart
++++ b/test/milestones/v5_adaptive_test.dart
+@@ -1,13 +1,17 @@
+ import 'package:drift/native.dart';
+ import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:hajnal/core/database/hajnal_database.dart';
+ import 'package:hajnal/core/theme/hajnal_theme.dart';
+ import 'package:hajnal/features/milestones/application/water_controller.dart';
+ import 'package:hajnal/features/milestones/data/water_board_repository.dart';
+ import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
+ import 'package:hajnal/features/milestones/presentation/water_page.dart';
+ 
++import 'support/board_test_helpers.dart';
++
+ void main() {
+   for (final (size, padding, scale) in [
+     (const Size(280, 568), const EdgeInsets.only(top: 24), 1.0),
+@@ -17,6 +21,7 @@ void main() {
+     testWidgets(
+       'fullscreen controls remain accessible at $size, scale $scale',
+       (tester) async {
++        rootBundle.evict(forestCatalogAsset);
+         tester.view.physicalSize = size;
+         tester.view.devicePixelRatio = 1;
+         addTearDown(tester.view.resetPhysicalSize);
+@@ -37,6 +42,11 @@ void main() {
+           ),
+         );
+         await tester.pumpAndSettle();
++        await tester.ensureVisible(
++          find.byType(WaterBoardView, skipOffstage: false),
++        );
++        await tester.pumpAndSettle();
++        await waitForWaterBoard(tester);
+         expect(tester.takeException(), isNull, reason: 'compact');
+         final compact = tester.widget<WaterBoardView>(
+           find.byType(WaterBoardView),
+@@ -45,6 +55,8 @@ void main() {
+         await tester.ensureVisible(find.byTooltip('Teljes képernyős térkép'));
+         await tester.tap(find.byTooltip('Teljes képernyős térkép'));
+         await tester.pumpAndSettle();
++        await waitForWaterBoard(tester);
++        expect(find.byTooltip('Kompakt térkép'), findsOneWidget);
+         expect(tester.takeException(), isNull, reason: 'fullscreen');
+         final full = tester.widget<WaterBoardView>(find.byType(WaterBoardView));
+         expect(full.frame!.camera.calibrationSide, compactCellSize);
 diff --git a/test/milestones/v5_domain_repository_test.dart b/test/milestones/v5_domain_repository_test.dart
 index e81d08d..277a485 100644
 --- a/test/milestones/v5_domain_repository_test.dart
@@ -7732,10 +7810,42 @@ index a3efa43..0465dda 100644
        await db.close();
      });
 diff --git a/test/milestones/v5_page_flow_test.dart b/test/milestones/v5_page_flow_test.dart
-index b98e949..36b9405 100644
+index b98e949..06789ed 100644
 --- a/test/milestones/v5_page_flow_test.dart
 +++ b/test/milestones/v5_page_flow_test.dart
-@@ -206,7 +206,7 @@ void main() {
+@@ -17,6 +17,8 @@ import 'package:hajnal/features/milestones/presentation/reward_page.dart';
+ import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+ import 'package:hajnal/features/milestones/presentation/water_page.dart';
+ 
++import 'support/board_test_helpers.dart';
++
+ class _FourStationStore implements MultiStationWaterBoardStore {
+   final shown = <String>{};
+ 
+@@ -104,19 +106,11 @@ void main() {
+       ),
+     );
+     await tester.pumpAndSettle();
++    await waitForWaterBoard(tester);
+     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
+     await tester.pumpAndSettle();
+-    for (
+-      var i = 0;
+-      i < 400 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+-      i++
+-    ) {
+-      await tester.runAsync(
+-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+-      );
+-      await tester.pump();
+-    }
+-    expect(find.byKey(const Key('water-board')), findsOneWidget);
++    await waitForWaterBoard(tester);
++    expect(find.byTooltip('Kompakt térkép'), findsOneWidget);
+     for (final entry in [
+       ('lookout', 0, 'kilato_hajnal'),
+       ('garden_cinema', 4, 'rambo_panda'),
+@@ -206,7 +200,7 @@ void main() {
      }
      expect(controller.state!.stations, isEmpty);
      await capturePage(tester, key, 'empty-compact');
@@ -9807,20 +9917,24 @@ index 0000000..9ccebac
 +}
 diff --git a/test/milestones/v6_snow_rail_test.dart b/test/milestones/v6_snow_rail_test.dart
 new file mode 100644
-index 0000000..7e102e2
+index 0000000..1cf5b2f
 --- /dev/null
 +++ b/test/milestones/v6_snow_rail_test.dart
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,113 @@
 +import 'dart:io';
 +import 'dart:ui' as ui;
 +
 +import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
 +import 'package:flutter/rendering.dart';
 +import 'package:flutter_test/flutter_test.dart';
 +import 'package:hajnal/core/theme/hajnal_theme.dart';
 +import 'package:hajnal/features/milestones/application/water_board_store.dart';
 +import 'package:hajnal/features/milestones/application/water_controller.dart';
 +import 'package:hajnal/features/milestones/presentation/water_page.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++
++import 'support/board_test_helpers.dart';
 +
 +class _RailBoard implements WaterBoardStore {
 +  int weaverSize = 1;
@@ -9849,6 +9963,7 @@ index 0000000..7e102e2
 +  testWidgets('fullscreen rail reflects the placed weaver size', (
 +    tester,
 +  ) async {
++    rootBundle.evict(forestCatalogAsset);
 +    tester.view.physicalSize = const Size(412, 892);
 +    tester.view.devicePixelRatio = 1;
 +    addTearDown(tester.view.resetPhysicalSize);
@@ -9865,21 +9980,28 @@ index 0000000..7e102e2
 +        ),
 +      ),
 +    );
-+    await tester.pumpAndSettle();
++    await waitForWaterBoard(tester);
 +    await tester.tap(find.byTooltip('Teljes képernyős térkép'));
-+    await tester.runAsync(
-+      () => Future<void>.delayed(const Duration(seconds: 1)),
-+    );
-+    await tester.pumpAndSettle();
++    await tester.pump();
++    await waitForWaterBoard(tester);
 +    for (final size in [1, 2, 3]) {
 +      store.weaverSize = size;
 +      await controller.refresh();
-+      await tester.pumpAndSettle();
++      await tester.pump();
++      await waitForWaterBoard(tester);
 +      final rail = find.byWidgetPredicate(
 +        (widget) => widget is IconButton && widget.tooltip == 'Fényszövő',
 +      );
 +      expect(rail, findsOneWidget);
 +      final images = find.descendant(of: rail, matching: find.byType(Image));
++      final stopwatch = Stopwatch()..start();
++      while (images.evaluate().isEmpty &&
++          stopwatch.elapsed < const Duration(seconds: 15)) {
++        await tester.runAsync(
++          () => Future<void>.delayed(const Duration(milliseconds: 25)),
++        );
++        await tester.pump();
++      }
 +      expect(images, findsOneWidget);
 +      final image = tester.widget<Image>(images).image;
 +      expect(image, isA<AssetImage>());
@@ -10259,17 +10381,21 @@ index 0000000..ed37199
 +}
 diff --git a/test/milestones/v6_station_controls_test.dart b/test/milestones/v6_station_controls_test.dart
 new file mode 100644
-index 0000000..92760dc
+index 0000000..98abc51
 --- /dev/null
 +++ b/test/milestones/v6_station_controls_test.dart
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,240 @@
 +import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
 +import 'package:flutter_test/flutter_test.dart';
 +import 'package:hajnal/core/theme/hajnal_theme.dart';
 +import 'package:hajnal/features/milestones/application/water_board_store.dart';
 +import 'package:hajnal/features/milestones/application/water_controller.dart';
 +import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 +import 'package:hajnal/features/milestones/presentation/water_page.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++
++import 'support/board_test_helpers.dart';
 +
 +const _stationNames = <String, String>{
 +  'lookout': 'Kilátó',
@@ -10326,12 +10452,14 @@ index 0000000..92760dc
 +      );
 +
 +Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
++  await waitForWaterBoard(tester);
 +  expect(finder, findsOneWidget);
 +  await tester.ensureVisible(finder);
 +  await tester.pumpAndSettle();
 +  expect(finder.hitTestable(), findsOneWidget);
 +  await tester.tap(finder);
 +  await tester.pumpAndSettle();
++  await waitForWaterBoard(tester);
 +}
 +
 +void main() {
@@ -10342,6 +10470,7 @@ index 0000000..92760dc
 +    testWidgets(
 +      'station controls in both shells at $screen, text scale $scale',
 +      (tester) async {
++        rootBundle.evict(forestCatalogAsset);
 +        tester.view.physicalSize = screen;
 +        tester.view.devicePixelRatio = 1;
 +        addTearDown(tester.view.resetPhysicalSize);
@@ -10360,7 +10489,7 @@ index 0000000..92760dc
 +            home: WaterPage(controller: controller),
 +          ),
 +        );
-+        await tester.pumpAndSettle();
++        await waitForWaterBoard(tester);
 +        expect(controller.state!.stations, isEmpty);
 +
 +        for (final fullscreen in [false, true]) {
@@ -10446,6 +10575,7 @@ index 0000000..92760dc
 +    testWidgets(
 +      'existing lookout focuses its entrance at 2x in fullscreen=$fullscreen',
 +      (tester) async {
++        rootBundle.evict(forestCatalogAsset);
 +        tester.view.physicalSize = const Size(412, 892);
 +        tester.view.devicePixelRatio = 1;
 +        addTearDown(tester.view.resetPhysicalSize);
@@ -10464,7 +10594,7 @@ index 0000000..92760dc
 +            home: WaterPage(controller: controller),
 +          ),
 +        );
-+        await tester.pumpAndSettle();
++        await waitForWaterBoard(tester);
 +        if (fullscreen) {
 +          await _tapVisible(tester, find.byTooltip('Teljes képernyős térkép'));
 +        }
@@ -10674,3 +10804,41 @@ index 0000000..ab721e4
 +    controller.dispose();
 +  });
 +}
+diff --git a/test/milestones/water_small_screen_test.dart b/test/milestones/water_small_screen_test.dart
+index 6eaff72..353d531 100644
+--- a/test/milestones/water_small_screen_test.dart
++++ b/test/milestones/water_small_screen_test.dart
+@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:hajnal/core/theme/hajnal_theme.dart';
+ import 'package:hajnal/features/milestones/application/water_controller.dart';
+ import 'package:hajnal/features/milestones/presentation/water_page.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'support/board_test_helpers.dart';
+ import 'water_page_test.dart' show MemoryBoard;
+ 
+ void main() {
+@@ -28,6 +30,11 @@ void main() {
+       ),
+     );
+     await tester.pumpAndSettle();
++    await tester.ensureVisible(
++      find.byType(WaterBoardView, skipOffstage: false),
++    );
++    await tester.pumpAndSettle();
++    await waitForWaterBoard(tester);
+     await tester.drag(
+       find.byKey(const Key('water-board')),
+       const Offset(0, -180),
+diff --git a/test/voice/voice_schema_test.dart b/test/voice/voice_schema_test.dart
+index 5425cdb..fc32fa0 100644
+--- a/test/voice/voice_schema_test.dart
++++ b/test/voice/voice_schema_test.dart
+@@ -39,7 +39,7 @@ void main() {
+       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
+         'user_version',
+       ),
+-      17,
++      18,
+     );
+     final tables = await db
+         .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
