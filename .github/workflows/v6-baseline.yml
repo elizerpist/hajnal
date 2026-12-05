@@ -1,7 +1,5 @@
 name: V6 baseline evidence (test only)
-on:
-  push:
-    branches: [codex/v6-baseline-measurement]
+on: workflow_dispatch
 permissions:
   contents: read
   actions: read
