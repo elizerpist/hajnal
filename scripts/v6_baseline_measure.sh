@@ -42,7 +42,11 @@ for scene in empty root one three fifty; do
     while test -e "$sentinel"; do
       printf '\nSAMPLE host_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%S.%NZ')"
       adb shell cat /proc/uptime || true
-      adb shell dumpsys SurfaceFlinger --list | tr -d '\r' | grep -F 'SurfaceView[hu.elizerpist.hajnal/' | while IFS= read -r layer; do
+      adb shell dumpsys SurfaceFlinger --list | tr -d '\r' > "evidence/v6-baseline/$scene-layers-current.txt"
+      grep -F 'hu.elizerpist.hajnal/' "evidence/v6-baseline/$scene-layers-current.txt" | sed 's/^/LIST /' || true
+      # Android 15 wraps debug names in RequestedLayerState{... parentId=...}.
+      # --latency requires the exact layer name including #id, not the wrapper.
+      sed -nE 's/^RequestedLayerState\{(.*#[0-9]+)([[:space:]].*)?\}$/\1/p' "evidence/v6-baseline/$scene-layers-current.txt" | grep -F 'SurfaceView[hu.elizerpist.hajnal/' | while IFS= read -r layer; do
         printf 'LAYER %s\n' "$layer"
         adb shell "dumpsys SurfaceFlinger --latency '$layer'" || true
       done || true
