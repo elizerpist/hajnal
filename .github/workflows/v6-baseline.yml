@@ -45,6 +45,14 @@ jobs:
           "$tools_dir/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
           "$tools_dir/apksigner" sign --ks "$RUNNER_TEMP/hajnal.jks" --ks-key-alias "$HAJNAL_KEY_ALIAS" --ks-pass env:HAJNAL_KEYSTORE_PASSWORD --key-pass env:HAJNAL_KEYSTORE_PASSWORD --out "$RUNNER_TEMP/hajnal-signed-test.apk" "$test_apk"
           rm -f "$RUNNER_TEMP/hajnal.jks"
+      - name: Preserve reusable signed baseline binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: v6-baseline-signed-binaries
+          path: |
+            ${{ runner.temp }}/hajnal-v6-baseline-profile.apk
+            ${{ runner.temp }}/hajnal-signed-test.apk
+          retention-days: 7
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
