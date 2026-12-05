@@ -1,0 +1,63 @@
+name: V6 baseline evidence (test only)
+on:
+  push:
+    branches: [codex/v6-baseline-measurement]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Compile test instrumentation (application under test comes from signed draft)
+        run: |
+          flutter build apk --debug
+          cd android && ./gradlew :app:assembleDebugAndroidTest --stacktrace
+      - name: Fetch signed baseline and sign test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
+          HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
+          HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
+        run: |
+          gh release download hajnal-s0-23f7636b0619 --pattern 'hajnal_S0_HUMAN_23f7636b0619.apk' --dir "$RUNNER_TEMP"
+          sha256sum "$RUNNER_TEMP/hajnal_S0_HUMAN_23f7636b0619.apk"
+          umask 077
+          printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
+          test_apk="$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
+          tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$tools_dir/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/hajnal_S0_HUMAN_23f7636b0619.apk"
+          "$tools_dir/apksigner" sign --ks "$RUNNER_TEMP/hajnal.jks" --ks-key-alias "$HAJNAL_KEY_ALIAS" --ks-pass env:HAJNAL_KEYSTORE_PASSWORD --key-pass env:HAJNAL_KEYSTORE_PASSWORD --out "$RUNNER_TEMP/hajnal-signed-test.apk" "$test_apk"
+          rm -f "$RUNNER_TEMP/hajnal.jks"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Collect native traces
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          disk-size: 3072M
+          disable-animations: true
+          emulator-boot-timeout: 420
+          script: bash scripts/v6_baseline_measure.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-baseline-native-raw
+          path: evidence/v6-baseline/
+          if-no-files-found: warn
+          retention-days: 30

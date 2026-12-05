@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p evidence/v6-baseline
+adb shell wm size 412x892
+adb shell wm density 160
+adb install -r "$RUNNER_TEMP/hajnal_S0_HUMAN_23f7636b0619.apk"
+adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
+{
+  date -u '+%Y-%m-%dT%H:%M:%SZ'
+  sha256sum "$RUNNER_TEMP/hajnal_S0_HUMAN_23f7636b0619.apk"
+  adb shell getprop ro.product.model
+  adb shell getprop ro.build.version.release
+  adb shell getprop ro.hardware.egl
+  adb shell getprop ro.hardware.vulkan
+  adb shell dumpsys display
+  adb shell dumpsys thermalservice
+  adb shell dumpsys SurfaceFlinger | grep -m 5 -E 'GLES|RenderEngine|OpenGL' || true
+} > evidence/v6-baseline/device.txt
+adb shell am instrument -w -e class hu.elizerpist.hajnal.StarterSmokeTest#nativePickerPersistenceAndNavigation hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/v6-baseline/setup.txt
+grep -Eq '^OK \(1 test\)' evidence/v6-baseline/setup.txt
+cat > evidence/v6-baseline/perfetto.cfg <<'CONFIG'
+buffers: { size_kb: 131072 fill_policy: RING_BUFFER }
+data_sources: { config { name: "linux.ftrace" ftrace_config { ftrace_events: "sched/sched_switch" atrace_categories: "gfx" atrace_categories: "view" atrace_categories: "input" atrace_categories: "wm" atrace_categories: "am" atrace_apps: "hu.elizerpist.hajnal" } } }
+data_sources: { config { name: "android.surfaceflinger.frametimeline" } }
+duration_ms: 100000
+write_into_file: true
+CONFIG
+adb push evidence/v6-baseline/perfetto.cfg /data/local/tmp/hajnal-v6-perfetto.cfg
+for scene in empty root one three fifty; do
+  adb shell am force-stop hu.elizerpist.hajnal
+  adb logcat -c
+  adb shell perfetto --background -c /data/local/tmp/hajnal-v6-perfetto.cfg --txt -o "/data/misc/perfetto-traces/v6-$scene.perfetto-trace" > "evidence/v6-baseline/$scene-perfetto-start.txt"
+  adb shell screenrecord --time-limit 90 "/sdcard/v6-$scene.mp4" > "evidence/v6-baseline/$scene-screenrecord.txt" 2>&1 &
+  record_pid=$!
+  set +e
+  adb shell am instrument -w -e scene "$scene" -e class 'hu.elizerpist.hajnal.V6BaselineTest#measure' hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee "evidence/v6-baseline/$scene-instrument.txt"
+  result=${PIPESTATUS[0]}
+  set -e
+  adb shell killall -2 screenrecord || true
+  wait "$record_pid" || true
+  adb shell pkill -INT perfetto || true
+  sleep 2
+  adb logcat -d -s 'V6Baseline:I' 'flutter:I' > "evidence/v6-baseline/$scene-logcat.txt"
+  adb exec-out cat "/sdcard/v6-$scene.mp4" > "evidence/v6-baseline/$scene.mp4" || true
+  adb exec-out cat "/data/misc/perfetto-traces/v6-$scene.perfetto-trace" > "evidence/v6-baseline/$scene.perfetto-trace" || true
+  for suffix in before.png before.xml after.png after.xml; do
+    adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/v6-$scene-$suffix" > "evidence/v6-baseline/$scene-$suffix" || true
+  done
+  test "$result" -eq 0
+  grep -Eq '^OK \(1 test\)' "evidence/v6-baseline/$scene-instrument.txt"
+done
