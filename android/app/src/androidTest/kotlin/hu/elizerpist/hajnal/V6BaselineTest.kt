@@ -2,6 +2,9 @@ package hu.elizerpist.hajnal
 
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Rect
 import android.os.SystemClock
 import android.os.Trace
 import android.util.Log
@@ -31,6 +34,63 @@ class V6BaselineTest {
             Thread.sleep(100)
         }
         throw AssertionError("Missing $label")
+    }
+
+    // Semantics may be ahead of the image presented by the emulator. Require
+    // both the expected semantic cells and their visible pixels, twice, before
+    // sending any measurement input.
+    private fun ready(scene: String): Pair<Rect, Rect> {
+        val directory = context.getExternalFilesDir(null)!!
+        val screenshot = File(directory, "v6-$scene-before.png")
+        val deadline = SystemClock.uptimeMillis() + 45000
+        var previous: Pair<Rect, Rect>? = null
+        var stable = 0
+        while (SystemClock.uptimeMillis() < deadline) {
+            val left = device.findObject(By.descContains("Nézet balra"))?.visibleBounds
+            val right = device.findObject(By.descContains("Nézet jobbra"))?.visibleBounds
+            val cells = mutableListOf<Pair<String, Boolean>>()
+            if (scene == "empty") cells.add("7. sor, 5. oszlop, üres" to false)
+            else cells.add("7. sor, 5. oszlop, kilátó" to true)
+            if (scene in listOf("one", "three", "fifty")) cells.add("7. sor, 6. oszlop, foglalt" to true)
+            if (scene in listOf("three", "fifty")) cells.add("7. sor, 8. oszlop, foglalt" to true)
+            if (scene == "fifty") cells.add("4. sor, 7. oszlop, fényszövő" to true)
+            val bounds = cells.map { (label, _) -> device.findObject(By.descContains(label))?.visibleBounds }
+            val valid = left != null && right != null && left.width() > 0 && right.width() > 0 &&
+                bounds.all { it != null && it.width() >= 30 && it.height() >= 30 } &&
+                device.takeScreenshot(screenshot) && screenshotLooksReady(screenshot, bounds.filterNotNull(), cells.map { it.second })
+            if (valid) {
+                val current = Pair(Rect(left!!), Rect(right!!))
+                stable = if (current == previous) stable + 1 else 1
+                previous = current
+                if (stable >= 2) {
+                    device.dumpWindowHierarchy(File(directory, "v6-$scene-before.xml"))
+                    Log.i("V6Baseline", "READY scene=$scene cells=${cells.map { it.first }} left=$left right=$right stable=$stable")
+                    return current
+                }
+            } else {
+                stable = 0
+                previous = null
+            }
+            Thread.sleep(250)
+        }
+        throw AssertionError("Scene $scene never had stable arrows, expected semantic cells and matching rendered pixels")
+    }
+
+    private fun screenshotLooksReady(file: File, bounds: List<Rect>, occupied: List<Boolean>): Boolean {
+        val image = BitmapFactory.decodeFile(file.path) ?: return false
+        try {
+            return bounds.zip(occupied).all { (rect, hasArt) ->
+                if (rect.left < 0 || rect.top < 0 || rect.right > image.width || rect.bottom > image.height) return@all false
+                var artPixels = 0
+                var waterPixels = 0
+                for (y in rect.top until rect.bottom step 2) for (x in rect.left until rect.right step 2) {
+                    val pixel = image.getPixel(x, y)
+                    if (Color.red(pixel) >= Color.green(pixel) - 2) artPixels++
+                    if (Color.green(pixel) - Color.red(pixel) > 15 && Color.blue(pixel) > 170) waterPixels++
+                }
+                if (hasArt) artPixels >= 40 else waterPixels >= 300
+            }
+        } finally { image.recycle() }
     }
 
     @Test fun measure() {
@@ -79,11 +139,7 @@ class V6BaselineTest {
             device.swipe(device.displayWidth / 2, device.displayHeight / 3, device.displayWidth / 2, device.displayHeight * 4 / 5, 15)
             device.waitForIdle()
         }
-        val left = find("Nézet balra").visibleBounds
-        val right = find("Nézet jobbra").visibleBounds
-        assertTrue("left/right must be visible", left.width() > 0 && right.width() > 0)
-        device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "v6-$scene-before.xml"))
-        device.takeScreenshot(File(context.getExternalFilesDir(null), "v6-$scene-before.png"))
+        val (left, right) = ready(scene)
         Log.i("V6Baseline", "SCENE scene=$scene left=$left right=$right clock=elapsedRealtimeNanos")
         repeat(61) { index ->
             val bounds = if (index % 2 == 0) right else left

@@ -4,6 +4,7 @@ on:
     branches: [codex/v6-baseline-measurement]
 permissions:
   contents: read
+  actions: read
 jobs:
   baseline:
     runs-on: ubuntu-24.04
@@ -26,20 +27,22 @@ jobs:
         run: |
           flutter build apk --debug
           cd android && ./gradlew :app:assembleDebugAndroidTest --stacktrace
-      - name: Build signed baseline profile APK and sign test APK
+      - name: Retrieve and verify exact signed baseline profile APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code 0258de7a4beb1be346721f43db6ac675c9d06a76 -- lib assets pubspec.yaml pubspec.lock android/app/src/main android/app/build.gradle.kts
+          gh run download 47572254298 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
+          cp "$RUNNER_TEMP/pinned-baseline/hajnal-v6-baseline-profile.apk" "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
+          echo '469d0f1b97f5ddb95fcd491651386d5733804d8d3ad1b5efb1cd3e7049bef4f1  '"$RUNNER_TEMP/hajnal-v6-baseline-profile.apk" | sha256sum -c
+      - name: Sign test APK
         env:
           HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
           HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
           HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
         run: |
-          git diff --exit-code 0258de7a4beb1be346721f43db6ac675c9d06a76 -- lib assets pubspec.yaml pubspec.lock android/app/src/main android/app/build.gradle.kts
           umask 077
           printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
-          export HAJNAL_KEYSTORE_PATH="$RUNNER_TEMP/hajnal.jks"
-          export HAJNAL_BUILD_SHA=0258de7a4beb1be346721f43db6ac675c9d06a76
-          flutter build apk --profile --target lib/main.dart --build-number "$GITHUB_RUN_NUMBER" --dart-define=HAJNAL_VOICE_DIAGNOSTICS=true --dart-define=HAJNAL_HISTORY_SCROLL_FIXTURE=true --dart-define="HAJNAL_BUILD_SHA=$HAJNAL_BUILD_SHA"
-          cp build/app/outputs/flutter-apk/app-profile.apk "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
-          sha256sum "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
           test_apk="$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
           tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$tools_dir/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
