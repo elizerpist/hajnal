@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="86" height="65" viewBox="0 0 86 65">
+<title>Hegygerinc és erdőszegély</title>
+<defs>
+<linearGradient id="ridge-base" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0" stop-color="#b4c1b6" stop-opacity="1"/>
+<stop offset="0.35" stop-color="#93a79e" stop-opacity="1"/>
+<stop offset="0.7" stop-color="#6f867e" stop-opacity="1"/>
+<stop offset="1" stop-color="#506c60" stop-opacity="1"/>
+</linearGradient>
+<linearGradient id="sunlit" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0" stop-color="#f3dfb3" stop-opacity="1"/>
+<stop offset="0.5" stop-color="#c7c3a4" stop-opacity="1"/>
+<stop offset="1" stop-color="#96a087" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<ellipse cx="42" cy="57" rx="38" ry="5.2" fill="#536647" opacity="0.17"/>
+<path d="M2 57Q10 51 15 42L24 35 33 17 38 14 42 5 46 8 51 15 54 15 62 29 66 29 69 37 78 46 84 54Q73 60 59 59L43 62 21 58 9 60Z" fill="url(#ridge-base)" opacity="1" />
+<path d="M2 57L17 43 23 43 32 30 39 15 42 5 44 14 41 22 42 31 34 39 33 44 20 48 13 54Z" fill="url(#sunlit)" opacity="1" />
+<path d="M42 5L46 8 51 15 55 16 62 29 57 25 54 22 53 24 48 19 47 21 44 14 40 22 37 24 38 19 34 22 38 14Z" fill="#e4dfc8" opacity="1" />
+<path d="M42 30L48 25 52 33 59 36 61 43 76 51 64 49 55 43 48 40Z" fill="#738c83" opacity="1" />
+<path d="M39 33L36 42 23 50 18 52M49 24L52 30 58 34M63 40L68 44 70 48M42 37L43 42 39 46" fill="none" stroke="#d2ceb0" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M1 57Q9 51 17 52L22 51 38 52 49 49 61 48 70 50 83 54Q78 59 68 60L51 62 36 59 20 62 8 59Z" fill="#849b79" opacity="1" />
+<g transform="translate(13 57) scale(0.48)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+<g transform="translate(26 58) scale(0.65)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+<g transform="translate(20 59) scale(0.36)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+<g transform="translate(57 55) scale(0.56)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+<g transform="translate(70 55) scale(0.64)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+<g transform="translate(63 58) scale(0.38)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+<g transform="translate(76 56) scale(0.35)">
+<path d="M0 0L-1 -13H1L1 0Z" fill="#735d46" opacity="1" />
+<path d="M0 -21 Q-1 -15 -5 -12L-3 -12Q-5 -7 -8 -5 Q-3 -4 0 -7L0 -3 8 -5Q4 -8 3 -12L5 -12Z" fill="#4a7062" opacity="1" />
+<path d="M0 -21Q0 -13 1 -11L0 -7 -5 -6 -2 -10 -4 -10Z" fill="#80a082" opacity="1" />
+</g>
+</svg>
