@@ -56,7 +56,8 @@ CONFIG
     done
   fi
 } > evidence/v6-baseline/matrix.txt
-while read -r scene shell perspective engine cards; do
+completed=0
+while read -r scene shell perspective engine cards <&3; do
   label="$scene-$shell-$perspective-$engine-$cards"
   adb shell am force-stop hu.elizerpist.hajnal
   if adb shell pidof hu.elizerpist.hajnal | tr -d '\r' | grep -q '[0-9]'; then
@@ -88,4 +89,11 @@ while read -r scene shell perspective engine cards; do
   done
   test "$result" -eq 0
   grep -Eq '^OK \(1 test\)' "evidence/v6-baseline/$label-instrument.txt"
-done < evidence/v6-baseline/matrix.txt
+  completed=$((completed + 1))
+done 3< evidence/v6-baseline/matrix.txt
+expected=$(wc -l < evidence/v6-baseline/matrix.txt)
+if [[ "$completed" -ne "$expected" ]]; then
+  echo "Only $completed of $expected planned scenarios completed" >&2
+  exit 1
+fi
+printf 'Completed %s of %s planned scenarios\n' "$completed" "$expected"
