@@ -1646,10 +1646,10 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..dd4d31f 100644
+index 9b51dec..117e41d 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-@@ -32,3 +32,22 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,25 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1671,6 +1671,9 @@ index 9b51dec..dd4d31f 100644
 +- A valódi SVG-widgetépítést figyelő célzott próbában egy kameralépés 11 helyett 0 SVG-újraépüléssel járt 2D/3D-ben; zoomnál is 0, új terepadatnál viszont újraépül. Az első pályaképhez csak az aktuális pálya rajzainak és kellékeinek előkészítését várja; a vezérlők a tényleges első táblakép után aktiválódnak. Ezek célzott widgettesztek, nem helyettesítik a natív késésmérést vagy az első képkocka teljes eszközpróbáját.
 +- A `47581633162` online előfutás a tesztág ideiglenes workflow-cseréje és a kiadási workflow-t ellenőrző teszt ütközése miatt elbukott, aláírt APK nem készült. A runnernek a teljes alkalmazás-patch előtt vissza kell állítania az alap workflow-t, hogy ugyanazt a kiadási forrást is ellenőrizze; a javított előfutást külön kell igazolni.
 +- A széles Flutter-kör két architektúrahatárt, valamint négy, korábban a tényleges aszinkron táblakészültség előtt futó tesztet jelzett hibásnak. A függőségi és stílushatár célzott javított próbái, az első két widgetpróba, valamint a két első képkockás próba javítása sikeres; az utóbbinál a tényleges oda-vissza mozgás és a rögtön utána vett képpontok is ellenőrzöttek. A teljes kör újrafuttatása szükséges.
++- A `47583082932` külön tesztágon az alkalmazás munkafájának `d8bce91f1c57a78a6ccf9fcb994e986d002e48a43e02e10d4af8f426b24d2138` SHA-256 lenyomatú patchét ellenőrző teljes CI-szkript sikeres. Ez az előfutás nem kiadási commit; az aláírt natív rátelepítés és a HUMAN kiadás külön igazolandó.
++- A kibővített kártyaperem-próba a tényleges `StationCardArt` négy élének és négy lekerekített sarkának belső fizikai pixelsávját méri színesen és szürkén, 1×/2,625×/3× DPR-en. A szándékos egypixeles rés negatív kontrollja minden szakaszon kimutatható; a teljes `v6_snow_visual_test.dart` 9/9 sikeres. A natív képernyőképes átvétel továbbra is szükséges.
++- PERF-01: az API 35 és API 36 GitHub-emulátorokon a `47583382439` és `47583620976` diagnosztikai futásban a Perfetto nem regisztrálta a dokumentált videó–képkocka-kapcsolathoz szükséges adatforrásokat. Az emulátor screenshotfolyamának becsült host-időbélyege és sorszáma sem fizikai present-azonosító. Az időeloszlás és a fizikai megjelenés ezért továbbra sem igazolt; a diagnosztikai futások zöld státusza nem tekinthető teljesítménymérésnek.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A táblázat alkalmazásra vonatkozó NOT DONE sorai csak a megfelelő tényleges próbák után változtathatók.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -10036,10 +10039,10 @@ index 0000000..1cf5b2f
 +}
 diff --git a/test/milestones/v6_snow_visual_test.dart b/test/milestones/v6_snow_visual_test.dart
 new file mode 100644
-index 0000000..ed37199
+index 0000000..8f90871
 --- /dev/null
 +++ b/test/milestones/v6_snow_visual_test.dart
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,513 @@
 +import 'dart:io';
 +import 'dart:ui' as ui;
 +
@@ -10131,6 +10134,80 @@ index 0000000..ed37199
 +
 +List<int> _pixel(Uint8List rgba, int width, int x, int y) =>
 +    rgba.sublist((y * width + x) * 4, (y * width + x) * 4 + 4);
++
++// Physical pixels fully inside the picture side of the frame, within 1.5 px
++// of its ideal inner RRect. Group every edge and rounded corner separately.
++Map<String, List<(int, int)>> _innerBand(double dpr, int width, int height) {
++  final outer = Rect.fromLTWH(16 * dpr, 16 * dpr, 32 * dpr, 32 * dpr);
++  final inner = RRect.fromRectAndRadius(
++    outer,
++    Radius.circular(7 * dpr),
++  ).deflate(1.5 * dpr);
++  final deeper = inner.deflate(1.5);
++  final result = <String, List<(int, int)>>{
++    for (final section in [
++      'top',
++      'right',
++      'bottom',
++      'left',
++      'top-left',
++      'top-right',
++      'bottom-left',
++      'bottom-right',
++    ])
++      section: [],
++  };
++  for (var y = 0; y < height; y++) {
++    for (var x = 0; x < width; x++) {
++      final center = Offset(x + .5, y + .5);
++      if (deeper.contains(center) ||
++          !inner.contains(Offset(x.toDouble(), y.toDouble())) ||
++          !inner.contains(Offset(x + 1.0, y.toDouble())) ||
++          !inner.contains(Offset(x.toDouble(), y + 1.0)) ||
++          !inner.contains(Offset(x + 1.0, y + 1.0))) {
++        continue;
++      }
++      final vertical = center.dy < outer.top + 7 * dpr
++          ? 'top'
++          : center.dy > outer.bottom - 7 * dpr
++          ? 'bottom'
++          : '';
++      final horizontal = center.dx < outer.left + 7 * dpr
++          ? 'left'
++          : center.dx > outer.right - 7 * dpr
++          ? 'right'
++          : '';
++      final section = vertical.isNotEmpty && horizontal.isNotEmpty
++          ? '$vertical-$horizontal'
++          : vertical.isNotEmpty
++          ? vertical
++          : horizontal;
++      if (!result.containsKey(section)) {
++        throw StateError('Unexpected inner band pixel ($x,$y)');
++      }
++      result[section]!.add((x, y));
++    }
++  }
++  return result;
++}
++
++/// A one-physical-pixel surface gap immediately inside the actual frame.
++Future<ByteData> _photoWithGap(double dpr, Color surface) async {
++  final recorder = ui.PictureRecorder();
++  final canvas = Canvas(recorder)..drawColor(surface, BlendMode.src);
++  final inset = (1.5 + 1 / dpr) * 3;
++  canvas.drawRRect(
++    RRect.fromRectAndRadius(
++      Rect.fromLTRB(inset, inset, 96 - inset, 96 - inset),
++      Radius.circular((7 - 1.5 - 1 / dpr) * 3),
++    ),
++    Paint()..color = _solid,
++  );
++  final image = await recorder.endRecording().toImage(96, 96);
++  final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
++  image.dispose();
++  return bytes;
++}
 +
 +void main() {
 +  for (final size in [1, 2, 3]) {
@@ -10370,6 +10447,106 @@ index 0000000..ed37199
 +            expect(_pixel(rgba, image.width, i, middle), expected);
 +            expect(_pixel(rgba, image.width, middle, i), expected);
 +          }
++        }
++        for (final entry in _innerBand(
++          dpr,
++          image.width,
++          image.height,
++        ).entries) {
++          expect(
++            entry.value,
++            isNotEmpty,
++            reason: 'measure ${entry.key} at $dpr DPR',
++          );
++          for (final (x, y) in entry.value) {
++            expect(
++              _pixel(rgba, image.width, x, y),
++              expected,
++              reason:
++                  '$dpr DPR ${active ? 'color' : 'gray'} ${entry.key} pixel ($x,$y)',
++            );
++          }
++        }
++        expect(tester.takeException(), isNull);
++        image.dispose();
++        await tester.pumpWidget(const SizedBox());
++        PaintingBinding.instance.imageCache.clear();
++      }
++    }
++  });
++
++  testWidgets('one physical pixel gap is detected on every edge and corner', (
++    tester,
++  ) async {
++    final style = HajnalStyle(StyleDefinitions.defaults());
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    for (final dpr in [1.0, 2.625, 3.0]) {
++      for (final active in [false, true]) {
++        final bytes = (await tester.runAsync(
++          () => _photoWithGap(dpr, style.color('surface')),
++        ))!;
++        tester.view.devicePixelRatio = dpr;
++        tester.view.physicalSize = Size(64 * dpr, 64 * dpr);
++        await tester.pumpWidget(
++          DefaultAssetBundle(
++            bundle: _SolidBundle(bytes),
++            child: MaterialApp(
++              home: RepaintBoundary(
++                key: _boundary,
++                child: ColoredBox(
++                  color: _guard,
++                  child: Stack(
++                    children: [
++                      StationCardArt(
++                        card: StationCardPlacement(
++                          StationCardSpec(
++                            'fenyszovo',
++                            Offset.zero,
++                            _card,
++                            active,
++                            'Fényszövő',
++                          ),
++                          const Rect.fromLTWH(16, 16, 32, 32),
++                          const Rect.fromLTWH(8, 8, 48, 48),
++                        ),
++                        style: style,
++                      ),
++                    ],
++                  ),
++                ),
++              ),
++            ),
++          ),
++        );
++        await tester.runAsync(
++          () => precacheImage(
++            const AssetImage(_card),
++            tester.element(find.byType(StationCardArt)),
++          ),
++        );
++        await tester.pumpAndSettle();
++        final (image, rgba) = (await tester.runAsync(
++          () => _capture(tester, 'kartya-negative-$active-$dpr', dpr: dpr),
++        ))!;
++        final expected = active ? [0, 204, 68, 255] : [151, 151, 151, 255];
++        for (final entry in _innerBand(
++          dpr,
++          image.width,
++          image.height,
++        ).entries) {
++          final defects = entry.value.where((point) {
++            final pixel = _pixel(rgba, image.width, point.$1, point.$2);
++            return !List.generate(
++              4,
++              (i) => pixel[i] == expected[i],
++            ).every((match) => match);
++          });
++          expect(
++            defects,
++            isNotEmpty,
++            reason: 'negative control detects ${entry.key} at $dpr DPR',
++          );
 +        }
 +        expect(tester.takeException(), isNull);
 +        image.dispose();
