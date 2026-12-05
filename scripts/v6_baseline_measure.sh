@@ -3,11 +3,13 @@ set -euo pipefail
 mkdir -p evidence/v6-baseline
 adb shell wm size 412x892
 adb shell wm density 160
-adb install -r "$RUNNER_TEMP/hajnal_S0_HUMAN_23f7636b0619.apk"
+adb install -r "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
 adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
 {
   date -u '+%Y-%m-%dT%H:%M:%SZ'
-  sha256sum "$RUNNER_TEMP/hajnal_S0_HUMAN_23f7636b0619.apk"
+  printf '%s\n' 'Production code and assets: 0258de7a4beb1be346721f43db6ac675c9d06a76'
+  printf 'Test harness commit: '; git rev-parse HEAD
+  sha256sum "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
   adb shell getprop ro.product.model
   adb shell getprop ro.build.version.release
   adb shell getprop ro.hardware.egl
