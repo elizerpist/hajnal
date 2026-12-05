@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="108" viewBox="0 0 144 108">
+  <title>Magas hegyi szövőszék · a láncfonalakból sarki fény ível</title>
+  <defs>
+    <linearGradient id="weave" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#437e7b" stop-opacity="1"/>
+      <stop offset="0.42" stop-color="#71b3a5" stop-opacity="1"/>
+      <stop offset="0.71" stop-color="#6797a3" stop-opacity="1"/>
+      <stop offset="1" stop-color="#4e677f" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#a5d7b4" stop-opacity="0.12"/>
+      <stop offset="0.25" stop-color="#72bfa6" stop-opacity="0.59"/>
+      <stop offset="0.58" stop-color="#278773" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#8bd3af" stop-opacity="0.82"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="67" cy="100" rx="57" ry="6" fill="#567369" opacity="0.25"/>
+  <path d="M55 64C65 40 122 42 124 17Q109 38 87 30Q96 39 73 43Q57 48 55 64Z" fill="url(#ribbon)"/>
+  <path d="M61 63C75 30 126 36 118 3Q115 22 89 22Q104 28 82 32Q64 39 61 63Z" fill="url(#ribbon)"/>
+  <path d="M68 64Q94 29 111 38Q132 38 137 20Q136 47 108 49Q88 46 68 64Z" fill="url(#ribbon)"/>
+  <path d="M53 70Q61 48 96 39Q118 32 120 19" fill="none" stroke="#81d4b1" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M55 70Q63 47 98 38Q118 32 121 18" fill="none" stroke="#61aa9b" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M57 70Q65 46 100 37Q118 32 122 17" fill="none" stroke="#bfdfb1" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M59 70Q67 45 102 36Q118 32 123 16" fill="none" stroke="#81d4b1" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M61 70Q69 44 104 35Q118 32 124 15" fill="none" stroke="#61aa9b" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M63 70Q71 43 106 34Q118 32 125 14" fill="none" stroke="#bfdfb1" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M65 70Q73 42 108 33Q118 32 126 13" fill="none" stroke="#81d4b1" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M67 70Q75 41 110 32Q118 32 127 12" fill="none" stroke="#61aa9b" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round" opacity="0.83"/>
+  <path d="M24 89L32 44L94 40L101 90L94 91L88 49L36 51L30 91Z" fill="#715f55" stroke="#5c5b51" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31 89l59 -4 -1 -30 -54 4Z" fill="url(#weave)"/>
+  <path d="M34 58l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M36.55 57.84l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M39.1 57.68l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M41.65 57.52l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M44.2 57.36l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M46.75 57.2l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M49.3 57.04l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M51.85 56.88l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M54.4 56.72l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M56.95 56.56l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M59.5 56.4l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M62.05 56.24l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M64.6 56.08l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M67.15 55.92l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M69.7 55.76l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M72.25 55.6l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M74.8 55.44l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M77.35 55.28l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M79.9 55.12l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M82.45 54.96l-2 26" fill="none" stroke="#68b5ad" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M85 54.8l-2 26" fill="none" stroke="#8eb7ac" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M87.55 54.64l-2 26" fill="none" stroke="#c2dcc1" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.91"/>
+  <path d="M32 74.0l57 -5" fill="none" stroke="#c3cea3" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 76.1l57 -5" fill="none" stroke="#618d88" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 78.2l57 -5" fill="none" stroke="#c3cea3" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 80.3l57 -5" fill="none" stroke="#618d88" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 82.4l57 -5" fill="none" stroke="#c3cea3" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 84.5l57 -5" fill="none" stroke="#618d88" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 92l71 -6M29 47l65 -5M32 63l59 -5" fill="none" stroke="#b2966d" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 99l10-17m61-3 12 16M39 98l15-3 9-9m-3 11 14-3 6-10" fill="none" stroke="#806e58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 45l16 -1 4 -2 18 -.5" fill="none" stroke="#e1ece0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M85 41l9 -.3 2 2" fill="none" stroke="#d9e7da" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

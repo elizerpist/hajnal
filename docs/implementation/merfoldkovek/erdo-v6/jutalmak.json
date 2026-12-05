@@ -1,0 +1,79 @@
+{
+  "stationKey": "vampirkastely",
+  "grant": "all_on_first_connection",
+  "coverKey": "vampir_tukor",
+  "rewards": [
+    {
+      "key": "vampir_tukor",
+      "label": "A gróf tükre",
+      "source": "art-source/milestones/vampirkastely/vampir_tukor.png",
+      "sourceSHA256": "e49aa7fced9e02433f28a7a1bd115421ed92a09089eef91249479b595de29d45",
+      "sourceSize": [
+        841,
+        1870
+      ],
+      "fullArt": "assets/artwork/milestones/rewards/vampir_tukor.png",
+      "fullSHA256": "d6606665b02cbbbbe9f1f899afab309e243be3e6532c69b1dfa1bfbc2e1a608f",
+      "size": [
+        1080,
+        2412
+      ],
+      "card": "assets/artwork/milestones/rewards/vampir_tukor_card.png",
+      "cardSHA256": "6884ba0d2dbb597169f8836e7f55e4873f08a297191fa55ffd34578037a4f821",
+      "crop": [
+        0,
+        465,
+        1080,
+        1080
+      ]
+    },
+    {
+      "key": "vampir_hajnal",
+      "label": "Befőzött hajnal",
+      "source": "art-source/milestones/vampirkastely/vampir_hajnal.png",
+      "sourceSHA256": "55ed97ba40b61203055cd116e14f2da65cf3f7f1202888c403b27e0c8b8d5cf8",
+      "sourceSize": [
+        841,
+        1870
+      ],
+      "fullArt": "assets/artwork/milestones/rewards/vampir_hajnal.png",
+      "fullSHA256": "5f9760a3329d19a7ab50e25876684545849a9f93693f42a4af6d3a8c11603f67",
+      "size": [
+        1080,
+        2412
+      ],
+      "card": "assets/artwork/milestones/rewards/vampir_hajnal_card.png",
+      "cardSHA256": "e6fd018a9bf580ea89a7fc32976792d3b80dda1af406dfbff719b0a3d92a40c6",
+      "crop": [
+        0,
+        685,
+        1080,
+        1080
+      ]
+    },
+    {
+      "key": "vampir_bastya",
+      "label": "Bástyalépés",
+      "source": "art-source/milestones/vampirkastely/vampir_bastya.png",
+      "sourceSHA256": "e033e0f58b88316f1d5dbb4e6e7630d4519ce2a87a6d56abe44ed4c1c75bf0af",
+      "sourceSize": [
+        841,
+        1870
+      ],
+      "fullArt": "assets/artwork/milestones/rewards/vampir_bastya.png",
+      "fullSHA256": "c78f0ac6c8b6b552811c254792978eb6d7f73a6bc88ff1776247a70895d437a9",
+      "size": [
+        1080,
+        2412
+      ],
+      "card": "assets/artwork/milestones/rewards/vampir_bastya_card.png",
+      "cardSHA256": "4d7ad409354b6a18b6b0e35c250a195f16d7c47a9f01bf7bcdc2235f2829e0c3",
+      "crop": [
+        0,
+        330,
+        1080,
+        1080
+      ]
+    }
+  ]
+}
