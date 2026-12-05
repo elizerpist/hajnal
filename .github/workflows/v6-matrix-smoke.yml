@@ -8,7 +8,7 @@ permissions:
 jobs:
   matrix-smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     env:
       V6_MATRIX_SMOKE: '1'
     steps:
@@ -19,18 +19,55 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Retrieve and verify exact archived signed binaries
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - name: Prefer the Maven Central Google storage mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/hajnal-v6-maven-mirror.gradle <<'INIT'
+          gradle.beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+                  google()
+                  gradlePluginPortal()
+              }
+              settings.dependencyResolutionManagement.repositories {
+                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
+              }
+          }
+          INIT
+      - run: flutter pub get --enforce-lockfile
+      - name: Compile and sign measurement-only instrumentation
+        env:
+          HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
+          HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
+          HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
+        run: |
+          git diff --exit-code 0258de7a4beb1be346721f43db6ac675c9d06a76 -- lib assets pubspec.yaml pubspec.lock android/app/src/main android/app/build.gradle.kts
+          flutter build apk --debug
+          cd android && ./gradlew :app:assembleDebugAndroidTest --stacktrace && cd ..
+          umask 077
+          printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
+          test_apk="$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
+          tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$tools_dir/apksigner" sign --ks "$RUNNER_TEMP/hajnal.jks" --ks-key-alias "$HAJNAL_KEY_ALIAS" --ks-pass env:HAJNAL_KEYSTORE_PASSWORD --key-pass env:HAJNAL_KEYSTORE_PASSWORD --out "$RUNNER_TEMP/hajnal-signed-test.apk" "$test_apk"
+          rm -f "$RUNNER_TEMP/hajnal.jks"
+          sha256sum "$RUNNER_TEMP/hajnal-signed-test.apk"
+      - name: Retrieve exact archived profile APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --exit-code 0258de7a4beb1be346721f43db6ac675c9d06a76 -- lib assets pubspec.yaml pubspec.lock android/app/src/main android/app/build.gradle.kts
-          git diff --exit-code e94c4b842f91f9d9b10ba2aab22f8ceba6ace078 -- android/app/src/androidTest
           gh run download 47575227965 --repo "$GITHUB_REPOSITORY" --name v6-baseline-signed-binaries --dir "$RUNNER_TEMP/pinned-baseline"
-          gh run download 47578159861 --repo "$GITHUB_REPOSITORY" --name v6-matrix-signed-test --dir "$RUNNER_TEMP/pinned-matrix"
           cp "$RUNNER_TEMP/pinned-baseline/hajnal-v6-baseline-profile.apk" "$RUNNER_TEMP/hajnal-v6-baseline-profile.apk"
-          cp "$RUNNER_TEMP/pinned-matrix/hajnal-signed-test.apk" "$RUNNER_TEMP/hajnal-signed-test.apk"
           echo '469d0f1b97f5ddb95fcd491651386d5733804d8d3ad1b5efb1cd3e7049bef4f1  '"$RUNNER_TEMP/hajnal-v6-baseline-profile.apk" | sha256sum -c
-          echo '63588c1fcf1d565353eab242a2c87976f233139033f86b9094dce960f5d63979  '"$RUNNER_TEMP/hajnal-signed-test.apk" | sha256sum -c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-matrix-signed-test
+          path: ${{ runner.temp }}/hajnal-signed-test.apk
+          retention-days: 7
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules

@@ -23,6 +23,14 @@ set +e
 adb shell am instrument -w -e class hu.elizerpist.hajnal.StarterSmokeTest#nativePickerPersistenceAndNavigation hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner | tee evidence/v6-baseline/setup.txt
 setup_status=${PIPESTATUS[0]}
 set -e
+for stage in before-basic before-extended after-extended database-timeout; do
+  for suffix in png xml db.txt; do
+    remote="/sdcard/Android/data/hu.elizerpist.hajnal/files/v6-setup-$stage.$suffix"
+    if adb shell test -f "$remote"; then
+      adb exec-out cat "$remote" > "evidence/v6-baseline/setup-$stage.$suffix"
+    fi
+  done
+done
 if [[ "$setup_status" -ne 0 ]] || ! grep -Eq '^OK \(1 test\)' evidence/v6-baseline/setup.txt; then
   adb exec-out screencap -p > evidence/v6-baseline/setup-failed-live.png || true
   adb shell uiautomator dump /sdcard/v6-setup-failed-live.xml || true

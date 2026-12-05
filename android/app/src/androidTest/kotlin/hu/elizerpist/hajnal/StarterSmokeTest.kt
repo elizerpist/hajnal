@@ -111,6 +111,25 @@ class StarterSmokeTest {
             }
         }
 
+    // Measurement-only diagnostics: retain UI and real DB values before the
+    // instrumentation runner terminates the target process on a failed setup.
+    private fun captureSetupState(label: String) {
+        val directory = context.getExternalFilesDir(null) ?: return
+        try { device.takeScreenshot(File(directory, "v6-setup-$label.png")) } catch (_: Exception) {}
+        try { device.dumpWindowHierarchy(File(directory, "v6-setup-$label.xml")) } catch (_: Exception) {}
+        try {
+            inspectionDatabase().use { db ->
+                db.rawQuery("SELECT id, tile_engine, revision FROM water_game", null).use { rows ->
+                    val state = StringBuilder()
+                    while (rows.moveToNext()) state.append("id=${rows.getString(0)} engine=${rows.getString(1)} revision=${rows.getString(2)}\n")
+                    File(directory, "v6-setup-$label.db.txt").writeText(state.toString())
+                }
+            }
+        } catch (e: Exception) {
+            File(directory, "v6-setup-$label.db.txt").writeText("database inspection failed: $e\n")
+        }
+    }
+
     private fun awaitDatabase(query: String, expected: Int) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
         var actual = databaseInt(query)
@@ -118,6 +137,7 @@ class StarterSmokeTest {
             Thread.sleep(100)
             actual = databaseInt(query)
         }
+        if (actual != expected) captureSetupState("database-timeout")
         assertEquals("Database did not reach expected state for $query", expected, actual)
     }
 
@@ -322,9 +342,12 @@ class StarterSmokeTest {
         click("Mérföldkövek")
         awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='extended'", 1)
         val firstRevision = databaseInt("SELECT revision FROM water_game WHERE id=1")
+        captureSetupState("before-basic")
         click("Basic")
         awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
+        captureSetupState("before-extended")
         click("Extended")
+        captureSetupState("after-extended")
         awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='extended'", 1)
         awaitDatabase("SELECT revision FROM water_game WHERE id=1", firstRevision)
         device.pressBack(); assertNotNull(find("Tiszta napok"))
