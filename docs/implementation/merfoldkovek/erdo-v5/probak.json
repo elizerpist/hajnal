@@ -1,0 +1,246 @@
+{
+  "referenceCommit": "cd86a609550ac5ceda84248b06824201413d8023",
+  "world": [
+    14,
+    14
+  ],
+  "camera": {
+    "screen": [
+      412,
+      892
+    ],
+    "compactOrigin": [
+      3,
+      3
+    ],
+    "compactRect": [
+      16,
+      148,
+      380,
+      380
+    ],
+    "fullscreenRect": [
+      0,
+      0,
+      412,
+      892
+    ],
+    "focusWorld": [
+      6.5,
+      6.5
+    ],
+    "fullFocusScreen": [
+      206,
+      379.1
+    ],
+    "compactVisibleFull": [
+      7,
+      7
+    ],
+    "fullscreenVisibleFull": [
+      7,
+      14
+    ],
+    "perspectiveQuad": [
+      [
+        0.13,
+        0.19
+      ],
+      [
+        0.87,
+        0.19
+      ],
+      [
+        0.99,
+        0.78
+      ],
+      [
+        0.01,
+        0.78
+      ]
+    ],
+    "layoutCases": [
+      [
+        320,
+        568,
+        2
+      ],
+      [
+        360,
+        800,
+        3
+      ],
+      [
+        412,
+        892,
+        2.625
+      ],
+      [
+        430,
+        932,
+        3
+      ],
+      [
+        800,
+        360,
+        2
+      ],
+      [
+        768,
+        1024,
+        2
+      ]
+    ]
+  },
+  "rewards": {
+    "kilato_hajnal": {
+      "size": [
+        1080,
+        2412
+      ],
+      "crop": [
+        0,
+        866,
+        1080,
+        1080
+      ]
+    },
+    "fenyszovo_aurora": {
+      "size": [
+        1080,
+        2412
+      ],
+      "crop": [
+        0,
+        682,
+        1080,
+        1080
+      ]
+    }
+  },
+  "edgeSamples": [
+    {
+      "screenshot": "Screenshot_20261205-133839.png",
+      "reward": "rambo_panda",
+      "side": "horizontal",
+      "viewport": [
+        920,
+        2048
+      ],
+      "nativeSize": [
+        1440,
+        3200
+      ],
+      "sha256": "b3ad8ad70d32380786bcaa0ecef894bb43c04e800bd15f5ad0595925db8a8364",
+      "lightFractions": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "screenshot": "Screenshot_20261205-133831.webp",
+      "reward": "holdsteg_nagy_fogas",
+      "side": "vertical",
+      "viewport": [
+        920,
+        2048
+      ],
+      "nativeSize": [
+        1080,
+        2412
+      ],
+      "sha256": "8ba03799b55a39f2de751ebfb90e8bb2d561823f39bffb34baf5e4c8a0b6c500",
+      "lightFractions": [
+        0.9985,
+        0.9263
+      ]
+    }
+  ],
+  "network": {
+    "legacyRoot": [
+      4,
+      6
+    ],
+    "line": [
+      [
+        5,
+        6,
+        10
+      ],
+      [
+        6,
+        6,
+        10
+      ],
+      [
+        7,
+        6,
+        10
+      ]
+    ],
+    "station": {
+      "id": "fenyszovo",
+      "anchor": [
+        8,
+        5
+      ],
+      "size": 2
+    },
+    "stationFarGateRoad": [
+      10,
+      5,
+      10
+    ],
+    "delete": [
+      6,
+      6
+    ],
+    "survivingDisconnected": [
+      [
+        7,
+        6
+      ],
+      [
+        10,
+        5
+      ]
+    ],
+    "thirdTileReach": 3,
+    "validStartCounts": [
+      182,
+      156
+    ]
+  },
+  "screens": {
+    "root": [
+      3,
+      3,
+      2
+    ],
+    "cinema": [
+      7,
+      5,
+      1
+    ],
+    "dock": [
+      4,
+      8,
+      1
+    ],
+    "weaver": [
+      7,
+      11,
+      2
+    ],
+    "missingRoad": [
+      7,
+      10
+    ],
+    "deleteExample": [
+      5,
+      9
+    ],
+    "selectedType": "straight",
+    "turns": 1
+  }
+}
