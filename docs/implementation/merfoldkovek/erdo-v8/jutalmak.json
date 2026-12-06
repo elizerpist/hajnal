@@ -1,0 +1,99 @@
+{
+  "grant": "all_on_first_connection",
+  "coverKey": "kocka_zaroko",
+  "rewards": [
+    {
+      "stationKey": "kockavolgy",
+      "key": "kocka_zaroko",
+      "label": "A híd záróköve",
+      "source": "art-source/milestones/kockavolgy/kocka_zaroko.png",
+      "sourceSize": [
+        941,
+        1672
+      ],
+      "sourceSHA256": "cffd7a857bf34376f0a4e074446a6e16ca7b82a6ac194efb2cf5a863d6c01d8f",
+      "sourceCrop": [
+        96,
+        0,
+        749,
+        1672
+      ],
+      "fullArt": "assets/artwork/milestones/rewards/kocka_zaroko.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "c89887efeb7610784aa65756cfd3a800ccc3680178b59b3feeeee3d4eb5bc374",
+      "card": "assets/artwork/milestones/rewards/kocka_zaroko_card.png",
+      "cardSHA256": "e89d14672a178b0945a4ee4122776129bfb5d5b3a48badfdb30cb807e0a3e638",
+      "crop": [
+        0,
+        555,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "kockavolgy",
+      "key": "kocka_geoda",
+      "label": "Lámpás a mélyben",
+      "source": "art-source/milestones/kockavolgy/kocka_geoda.png",
+      "sourceSize": [
+        916,
+        1717
+      ],
+      "sourceSHA256": "888334be3812c6915aa491db97592dd7d141bba95576b4ec5c477f3c0ea0e9ca",
+      "sourceCrop": [
+        84,
+        0,
+        769,
+        1717
+      ],
+      "fullArt": "assets/artwork/milestones/rewards/kocka_geoda.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "f60e3e4aaeaf3157007a9fedad07c6fa74659752a4c6ad26d917b6664c79aa08",
+      "card": "assets/artwork/milestones/rewards/kocka_geoda_card.png",
+      "cardSHA256": "64b2237c66e1e12c83bbcbd7d3fbd7313abf16855a1379040b3c531acac17fdb",
+      "crop": [
+        0,
+        740,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "kockavolgy",
+      "key": "kocka_atjaro",
+      "label": "Az ibolyakapu",
+      "source": "art-source/milestones/kockavolgy/kocka_atjaro.png",
+      "sourceSize": [
+        817,
+        1925
+      ],
+      "sourceSHA256": "b8498ea87750d50b1c57f423fc4dc1fcd19016777beb674c5b63ab55c96583ca",
+      "sourceCrop": [
+        0,
+        44,
+        817,
+        1825
+      ],
+      "fullArt": "assets/artwork/milestones/rewards/kocka_atjaro.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "52993ada55b6a26f30db2552dca73dd0836399d273a810d140f4279878dc5562",
+      "card": "assets/artwork/milestones/rewards/kocka_atjaro_card.png",
+      "cardSHA256": "79a7beef41104f2cc8eef279bf5385c19126d21eeef6e9bf02c006c73fc2b68a",
+      "crop": [
+        0,
+        830,
+        1080,
+        1080
+      ]
+    }
+  ]
+}
