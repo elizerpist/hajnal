@@ -811,27 +811,30 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         return Stack(
           children: [
             Positioned.fill(
-              child: BoardDiagnosticProbe(
-                session: _diagnostics,
-                kind: 'world_boundary',
-                details: () => _worldPaintDetails(
-                  frame,
-                  frameCameraRevision,
-                  'fullscreen',
-                ),
-                child: WaterBoardView(
-                  controller: controller,
-                  onOpenCinema: () => _openStation('garden_cinema'),
-                  onOpenStation: (station, media) =>
-                      _openStation(station, mediaKey: media),
-                  onTargetSelected: () => setState(() => _panel = 'road'),
-                  preparedCatalog: _preparedCatalog,
-                  loadCatalog: _loadCatalog,
-                  invalidateCatalog: _invalidateCatalog,
-                  onCatalogReady: _acceptCatalog,
-                  fullscreen: true,
-                  calibrationSide: compactSide,
-                  frame: frame,
+              child: RepaintBoundary(
+                key: const ValueKey('water-world-repaint-boundary'),
+                child: BoardDiagnosticProbe(
+                  session: _diagnostics,
+                  kind: 'world_boundary',
+                  details: () => _worldPaintDetails(
+                    frame,
+                    frameCameraRevision,
+                    'fullscreen',
+                  ),
+                  child: WaterBoardView(
+                    controller: controller,
+                    onOpenCinema: () => _openStation('garden_cinema'),
+                    onOpenStation: (station, media) =>
+                        _openStation(station, mediaKey: media),
+                    onTargetSelected: () => setState(() => _panel = 'road'),
+                    preparedCatalog: _preparedCatalog,
+                    loadCatalog: _loadCatalog,
+                    invalidateCatalog: _invalidateCatalog,
+                    onCatalogReady: _acceptCatalog,
+                    fullscreen: true,
+                    calibrationSide: compactSide,
+                    frame: frame,
+                  ),
                 ),
               ),
             ),
@@ -1251,32 +1254,42 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                         child: SizedBox(
                                           key: _compactBoardKey,
                                           width: compactSide,
-                                          child: BoardDiagnosticProbe(
-                                            session: _diagnostics,
-                                            kind: 'world_boundary',
-                                            details: () => _worldPaintDetails(
-                                              frame,
-                                              frameCameraRevision,
-                                              'compact',
+                                          child: RepaintBoundary(
+                                            key: const ValueKey(
+                                              'water-world-repaint-boundary',
                                             ),
-                                            child: WaterBoardView(
-                                              controller: controller,
-                                              onOpenCinema: () =>
-                                                  _openStation('garden_cinema'),
-                                              onOpenStation: (station, media) =>
-                                                  _openStation(
-                                                    station,
-                                                    mediaKey: media,
-                                                  ),
-                                              onTargetSelected: () => setState(
-                                                () => _panel = 'road',
+                                            child: BoardDiagnosticProbe(
+                                              session: _diagnostics,
+                                              kind: 'world_boundary',
+                                              details: () => _worldPaintDetails(
+                                                frame,
+                                                frameCameraRevision,
+                                                'compact',
                                               ),
-                                              preparedCatalog: _preparedCatalog,
-                                              loadCatalog: _loadCatalog,
-                                              invalidateCatalog:
-                                                  _invalidateCatalog,
-                                              onCatalogReady: _acceptCatalog,
-                                              frame: frame,
+                                              child: WaterBoardView(
+                                                controller: controller,
+                                                onOpenCinema: () =>
+                                                    _openStation(
+                                                      'garden_cinema',
+                                                    ),
+                                                onOpenStation:
+                                                    (station, media) =>
+                                                        _openStation(
+                                                          station,
+                                                          mediaKey: media,
+                                                        ),
+                                                onTargetSelected: () =>
+                                                    setState(
+                                                      () => _panel = 'road',
+                                                    ),
+                                                preparedCatalog:
+                                                    _preparedCatalog,
+                                                loadCatalog: _loadCatalog,
+                                                invalidateCatalog:
+                                                    _invalidateCatalog,
+                                                onCatalogReady: _acceptCatalog,
+                                                frame: frame,
+                                              ),
                                             ),
                                           ),
                                         ),
