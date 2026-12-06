@@ -1,4 +1,6 @@
-import 'dart:ui' show SemanticsAction;
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +29,7 @@ WaterState _state(
   bool perspective, {
   bool cards = true,
   Set<String>? rewards,
+  MilestoneDefinition station = vampireCastle,
 }) => WaterState(
   {for (final type in TileType.values) type: 5},
   [
@@ -43,14 +46,9 @@ WaterState _state(
   perspective: perspective,
   stations: {
     'lookout': const StationState('lookout', Cell(2, 7), 1, true),
-    'vampirkastely': StationState(
-      'vampirkastely',
-      const Cell(6, 7),
-      size,
-      true,
-    ),
+    station.key: StationState(station.key, const Cell(6, 7), size, true),
   },
-  earnedRewards: rewards ?? vampireCastle.rewardKeys.toSet(),
+  earnedRewards: rewards ?? station.rewardKeys.toSet(),
   showStationCards: cards,
 );
 
@@ -224,5 +222,93 @@ void main() {
         },
       );
     }
+  }
+  for (final size in [1, 2, 3]) {
+    testWidgets(
+      'Kockavölgy $size exposes three distinct connected cards and hides them',
+      (tester) async {
+        final catalog = await tester.runAsync(ForestCatalog.load);
+        final store = _Store(_state(size, false, station: cubeValley));
+        final controller = WaterController(store);
+        await controller.refresh();
+        final opened = <String?>[];
+        final captureKey = GlobalKey();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: RepaintBoundary(
+                  key: captureKey,
+                  child: SizedBox.square(
+                    dimension: 350,
+                    child: AnimatedBuilder(
+                      animation: controller,
+                      builder: (_, _) => WaterBoardView(
+                        controller: controller,
+                        preparedCatalog: catalog,
+                        onOpenCinema: () {},
+                        onOpenStation: (_, media) => opened.add(media),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await waitForWaterBoard(tester);
+        await tester.runAsync(() async {
+          final ctx = tester.element(find.byType(WaterBoardView));
+          await prepareForestAssets(
+            ctx,
+            catalog!,
+            artworkIds: ['kockavolgy_${size}x$size', 'lookout_1x1'],
+          );
+          for (final media in cubeValley.media) {
+            await prepareForestImage(
+              ctx,
+              ResizeImage.resizeIfNeeded(96, 96, AssetImage(media.cardAsset)),
+            );
+          }
+        });
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          final image =
+              await (captureKey.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary)
+                  .toImage();
+          final bytes = (await image.toByteData(
+            format: ui.ImageByteFormat.png,
+          ))!.buffer.asUint8List();
+          await File(
+            'evidence/v8-kockavolgy-${size}x$size.png',
+          ).writeAsBytes(bytes);
+          image.dispose();
+        });
+        for (final media in cubeValley.media) {
+          final finder = find.byKey(
+            ValueKey(('station-card-semantics', ('kockavolgy', media.key))),
+          );
+          expect(finder, findsOneWidget);
+          await tester.tapAt(tester.getCenter(finder));
+          await tester.pump();
+          expect(opened.last, media.key);
+        }
+        store.state = _state(size, false, station: cubeValley, cards: false);
+        await controller.refresh();
+        await tester.pump();
+        for (final media in cubeValley.media) {
+          expect(
+            find.byKey(
+              ValueKey(('station-card-semantics', ('kockavolgy', media.key))),
+            ),
+            findsNothing,
+          );
+        }
+        await tester.pumpWidget(const SizedBox());
+        await controller.close();
+        controller.dispose();
+      },
+    );
   }
 }

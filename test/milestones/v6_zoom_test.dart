@@ -161,7 +161,7 @@ void main() {
     expect(pitch(), closeTo(380 / 7, .01));
     expect(find.byTooltip('Kicsinyítés'), findsOneWidget);
     expect(find.byTooltip('Nagyítás'), findsOneWidget);
-    expect(zoomAction('Kicsinyítés'), isNull);
+    expect(zoomAction('Kicsinyítés'), isNotNull);
     expect(zoomAction('Nagyítás'), isNotNull);
     await tester.tap(find.byTooltip('Nagyítás'));
     await tester.pumpAndSettle();
@@ -182,6 +182,13 @@ void main() {
     await tester.tap(find.byTooltip('Kicsinyítés'));
     await tester.pumpAndSettle();
     expect(pitch(), closeTo(380 / 7, .01));
+    expect(zoomAction('Kicsinyítés'), isNotNull);
+    await tester.tap(find.byTooltip('Kicsinyítés'));
+    await tester.pumpAndSettle();
+    expect(pitch(), closeTo(380 / 7 * .75, .01));
+    await tester.tap(find.byTooltip('Kicsinyítés'));
+    await tester.pumpAndSettle();
+    expect(pitch(), closeTo(380 / 7 * .5, .01));
     expect(zoomAction('Kicsinyítés'), isNull);
     await tester.pumpWidget(const SizedBox());
     controller.dispose();

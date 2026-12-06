@@ -9,6 +9,7 @@ import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
 import 'board_projection.dart';
+import 'board_metrics.dart';
 import 'board_camera.dart';
 import 'board_frame.dart';
 import 'forest_terrain.dart';
@@ -168,6 +169,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       if (!identical(_catalog, catalog)) setState(() => _catalog = catalog);
       while (true) {
         requested = _scene(catalog);
+        final trace = widget.controller.diagnostics;
+        final assetStart = trace?.recording == true ? trace!.now : null;
+        final preparationsBefore = BoardMetrics.imagePreparations;
+        final captureToken = trace?.captureId;
         try {
           await Future.wait([
             prepareForestAssets(
@@ -190,6 +195,21 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           rethrow;
         }
         if (!mounted) return;
+        if (assetStart != null) {
+          trace!.event(
+            'assets',
+            'ready',
+            captureToken: captureToken,
+            data: {
+              'duration_us': trace.now - assetStart,
+              'imagePreparations':
+                  BoardMetrics.imagePreparations - preparationsBefore,
+              'artworks': requested.artworks.length,
+              'cards': requested.cards.length,
+              'cinema': requested.cinema.length,
+            },
+          );
+        }
         if (_sameScene(requested, _scene(catalog))) {
           break;
         }
@@ -446,11 +466,26 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               seed: frame.previewSeed,
             ),
         ];
+        final trace = controller.diagnostics;
+        final before = BoardMetrics.worldBuilds;
+        final started = trace?.recording == true ? trace!.now : null;
         _forestGeometry = _forestCache.resolve(
           catalog,
           forestPieces,
           occupied: occupied,
         );
+        if (started != null) {
+          trace!.event(
+            'forest',
+            'geometry_cache',
+            data: {
+              'duration_us': trace.now - started,
+              'result': BoardMetrics.worldBuilds > before ? 'miss' : 'hit',
+              'worldBuilds': BoardMetrics.worldBuilds - before,
+              'frameAssociation': 'unknown',
+            },
+          );
+        }
         _forestInput = forestInput;
       }
       final forest = catalog == null || !assetsReady ? null : _forestGeometry;
@@ -496,6 +531,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                   mediaKey: media.key,
                 ),
       ];
+      final cardTrace = controller.diagnostics;
+      final cardStart = cardTrace?.recording == true ? cardTrace!.now : null;
+      final fallbackBefore = BoardMetrics.cardFallbacks;
       final cards = placeStationCards(
         side: side,
         viewport: camera.viewport,
@@ -523,6 +561,18 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         ],
         specs: cardSpecs,
       );
+      if (cardStart != null) {
+        cardTrace!.event(
+          'board',
+          'card_layout',
+          data: {
+            'duration_us': cardTrace.now - cardStart,
+            'cards': cards.length,
+            'cardFallbacks': BoardMetrics.cardFallbacks - fallbackBefore,
+            'frameAssociation': 'unknown',
+          },
+        );
+      }
       void openStation(StationCardSpec card) {
         final callback = widget.onOpenStation;
         if (callback != null) {
@@ -637,10 +687,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               decoration: WaterVisual.lookoutLabel(style),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  style: WaterVisual.lookoutText(style, screenUnit),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    style: WaterVisual.lookoutText(style, screenUnit),
+                  ),
                 ),
               ),
             ),
@@ -712,13 +765,25 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         ));
       }
       if (forest != null) {
-        for (final prop in forestProjectedProps(
+        final projectedProps = forestProjectedProps(
           forest,
           origin,
           projection,
           side,
           camera: camera,
-        )) {
+        );
+        if (controller.diagnostics?.recording == true) {
+          controller.diagnostics!.event(
+            'forest',
+            'visible_props',
+            data: {
+              'count': projectedProps.length,
+              'worldRevision': state.revision,
+              'cameraRevision': controller.cameraChanges.value,
+            },
+          );
+        }
+        for (final prop in projectedProps) {
           objects.add((
             prop.depth,
             'forest-${prop.mark.worldPin}',

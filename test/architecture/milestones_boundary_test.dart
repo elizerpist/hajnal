@@ -176,4 +176,24 @@ void main() {
       expect(source, isNot(contains('customStatement')), reason: file.path);
     }
   });
+  test('V8 diagnostics has one session owner and no persistence imports', () {
+    final directory = Directory('lib/features/milestones');
+    final files = directory
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .toList();
+    expect(
+      files.where(
+        (f) => f.readAsStringSync().contains('class BoardDiagnostics'),
+      ),
+      hasLength(1),
+    );
+    final session = File(
+      'lib/features/milestones/application/board_diagnostics.dart',
+    ).readAsStringSync();
+    expect(session, isNot(contains('package:drift/')));
+    expect(session, isNot(contains('WaterBoardRepository')));
+    expect(session, isNot(contains('BuildContext')));
+  });
 }

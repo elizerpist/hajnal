@@ -10,6 +10,7 @@ import 'package:hajnal/features/milestones/domain/water_board.dart';
 const _newStations = {
   'leghajokikoto': ['leghajo_kikotes', 'leghajo_gephaz', 'leghajo_felhotenger'],
   'viharkertesz': ['vihar_bura', 'vihar_ultetes', 'vihar_szuret'],
+  'kockavolgy': ['kocka_zaroko', 'kocka_geoda', 'kocka_atjaro'],
 };
 
 void main() {

@@ -36,6 +36,7 @@ void main() {
       'vampirkastely',
       'leghajokikoto',
       'viharkertesz',
+      'kockavolgy',
     });
     for (final definition in stationDefinitions.values) {
       expect(
@@ -106,6 +107,7 @@ void main() {
     'vampirkastely',
     'leghajokikoto',
     'viharkertesz',
+    'kockavolgy',
   ]) {
     for (final size in [1, 2, 3]) {
       test('repository deploys $key in size $size', () async {

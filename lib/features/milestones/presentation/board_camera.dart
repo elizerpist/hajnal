@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 
 import '../domain/water_view_data.dart';
@@ -9,13 +10,25 @@ class BoardCamera {
   BoardCamera({
     required this.viewport,
     required this.calibrationSide,
-    required this.worldFocus,
+    required Offset worldFocus,
     required this.viewportFocus,
     required this.projection,
     this.zoom = 1,
     this.worldBounds = const Rect.fromLTWH(0, 0, 14, 14),
     List<Rect> occlusions = const [],
-  }) : occlusions = List.unmodifiable(occlusions) {
+    bool constrainZoomOut = true,
+  }) : worldFocus = constrainZoomOut && zoom < 1
+           ? _limitedFocus(
+               viewport,
+               calibrationSide,
+               worldFocus,
+               viewportFocus,
+               projection,
+               zoom,
+               worldBounds,
+             )
+           : worldFocus,
+       occlusions = List.unmodifiable(occlusions) {
     if (!zoom.isFinite ||
         zoom <= 0 ||
         !calibrationSide.isFinite ||
@@ -42,11 +55,91 @@ class BoardCamera {
           ..scaleByDouble(scaledSide, scaledSide, 1, 1)
           ..multiply(projection.matrix)
           ..scaleByDouble(1 / 7, 1 / 7, 1, 1)
-          ..translateByDouble(3.5 - worldFocus.dx, 3.5 - worldFocus.dy, 0, 1);
+          ..translateByDouble(
+            3.5 - this.worldFocus.dx,
+            3.5 - this.worldFocus.dy,
+            0,
+            1,
+          );
     _inverse = Matrix4.inverted(_matrix);
     // The focus identifies the finite branch containing the playable plane.
     _inverseSign = _denominator(_inverse, viewportFocus).sign;
   }
+
+  /// Effective focus may be constrained per viewport; the controller retains
+  /// the requested focus so zooming back in restores it.
+  static Offset _limitedFocus(
+    Rect viewport,
+    double side,
+    Offset requested,
+    Offset viewportFocus,
+    BoardProjection projection,
+    double zoom,
+    Rect world,
+  ) {
+    if (!zoom.isFinite ||
+        zoom <= 0 ||
+        !side.isFinite ||
+        side <= 0 ||
+        viewport.isEmpty) {
+      return requested;
+    }
+    final probe = BoardCamera(
+      viewport: viewport,
+      calibrationSide: side,
+      worldFocus: Offset.zero,
+      viewportFocus: viewportFocus,
+      projection: projection,
+      zoom: zoom,
+      worldBounds: const Rect.fromLTRB(-100000, -100000, 100000, 100000),
+      constrainZoomOut: false,
+    );
+    final visible = probe.clippedWorldPolygon(probe.worldBounds);
+    if (visible.length < 3) return requested;
+    final xs = visible.map((p) => p.dx), ys = visible.map((p) => p.dy);
+    double axis(
+      double focus,
+      double low,
+      double high,
+      double start,
+      double end,
+    ) {
+      if (high - low >= end - start) {
+        final lower = end - high, upper = start - low;
+        return ((start + end) / 2).clamp(lower, upper);
+      }
+      return focus.clamp(start - low, end - high);
+    }
+
+    return Offset(
+      axis(
+        requested.dx,
+        xs.reduce(math.min),
+        xs.reduce(math.max),
+        world.left,
+        world.right,
+      ),
+      axis(
+        requested.dy,
+        ys.reduce(math.min),
+        ys.reduce(math.max),
+        world.top,
+        world.bottom,
+      ),
+    );
+  }
+
+  Offset effectiveFocusFor(Offset requested) => zoom < 1
+      ? _limitedFocus(
+          viewport,
+          calibrationSide,
+          requested,
+          viewportFocus,
+          projection,
+          zoom,
+          worldBounds,
+        )
+      : requested;
 
   final Rect viewport, worldBounds;
   final double calibrationSide, zoom;

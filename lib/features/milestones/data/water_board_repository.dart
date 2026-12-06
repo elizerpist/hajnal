@@ -1,3 +1,4 @@
+import '../application/board_diagnostics.dart';
 import 'dart:math';
 import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart' hide WaterTile;
@@ -114,70 +115,83 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
     TileType type,
     int turns, {
     int? expectedRevision,
-  }) => _db.transaction(() async {
-    if (column < 0 ||
-        column >= WaterBoard.size ||
-        row < 0 ||
-        row >= WaterBoard.size ||
-        turns < 0 ||
-        turns > 3) {
-      throw ArgumentError('Invalid tile');
-    }
-    final current = await _load();
-    if (current.lookout == null || current.legacyRecoveryRequired) {
-      return PlaceResult.invalid;
-    }
-    final cell = Cell(column, row);
-    final footprints = _footprints(current);
-    if (current.tiles.any((t) => t.column == column && t.row == row) ||
-        footprints.any((station) => station.cells.contains(cell))) {
-      return PlaceResult.occupied;
-    }
-    if (expectedRevision != null && current.revision != expectedRevision) {
-      return PlaceResult.invalid;
-    }
-    final stock = await (_db.select(
-      _db.waterInventory,
-    )..where((t) => t.type.equals(type.name))).get();
-    if (stock.isEmpty || stock.single.count == 0) return PlaceResult.empty;
-    final valid = PathRules.targets(
-      current.tiles,
-      type,
-      stations: footprints,
-    )[cell];
-    if (valid == null ||
-        !valid.any(
-          (t) => PathRules.mask(type, t) == PathRules.mask(type, turns),
-        )) {
-      return PlaceResult.invalid;
-    }
-    final choice = ForestChoice.placement(
-      current.boardSeed,
-      current.placementSerial + 1,
-      column,
-      row,
-      type,
-    );
-    await _db
-        .into(_db.waterTiles)
-        .insert(
-          WaterTilesCompanion.insert(
-            column: column,
-            row: row,
-            type: type.name,
-            turns: turns,
-            variantId: choice.variantId,
-            visualSeed: choice.seed,
-            artVersion: const Value(ForestChoice.artVersion),
-          ),
+  }) async {
+    final trace = BoardDiagnostics.current;
+    final op = BoardDiagnostics.currentOperation;
+    trace?.event('db', 'transaction_begin', op: op);
+    try {
+      return await _db.transaction(() async {
+        if (column < 0 ||
+            column >= WaterBoard.size ||
+            row < 0 ||
+            row >= WaterBoard.size ||
+            turns < 0 ||
+            turns > 3) {
+          throw ArgumentError('Invalid tile');
+        }
+        final current = await _load();
+        if (current.lookout == null || current.legacyRecoveryRequired) {
+          return PlaceResult.invalid;
+        }
+        final cell = Cell(column, row);
+        final footprints = _footprints(current);
+        if (current.tiles.any((t) => t.column == column && t.row == row) ||
+            footprints.any((station) => station.cells.contains(cell))) {
+          return PlaceResult.occupied;
+        }
+        if (expectedRevision != null && current.revision != expectedRevision) {
+          return PlaceResult.invalid;
+        }
+        final stock = await (_db.select(
+          _db.waterInventory,
+        )..where((t) => t.type.equals(type.name))).get();
+        if (stock.isEmpty || stock.single.count == 0) return PlaceResult.empty;
+        final valid = PathRules.targets(
+          current.tiles,
+          type,
+          stations: footprints,
+        )[cell];
+        if (valid == null ||
+            !valid.any(
+              (t) => PathRules.mask(type, t) == PathRules.mask(type, turns),
+            )) {
+          return PlaceResult.invalid;
+        }
+        final choice = ForestChoice.placement(
+          current.boardSeed,
+          current.placementSerial + 1,
+          column,
+          row,
+          type,
         );
-    await (_db.update(_db.waterInventory)
-          ..where((t) => t.type.equals(type.name)))
-        .write(WaterInventoryCompanion(count: Value(stock.single.count - 1)));
-    await _refreshReachability();
-    await _bump(placement: true);
-    return PlaceResult.placed;
-  });
+        await _db
+            .into(_db.waterTiles)
+            .insert(
+              WaterTilesCompanion.insert(
+                column: column,
+                row: row,
+                type: type.name,
+                turns: turns,
+                variantId: choice.variantId,
+                visualSeed: choice.seed,
+                artVersion: const Value(ForestChoice.artVersion),
+              ),
+            );
+        await (_db.update(
+          _db.waterInventory,
+        )..where((t) => t.type.equals(type.name))).write(
+          WaterInventoryCompanion(count: Value(stock.single.count - 1)),
+        );
+        trace?.event('db', 'reachability_begin', op: op);
+        await _refreshReachability();
+        trace?.event('db', 'reachability_end', op: op);
+        await _bump(placement: true);
+        return PlaceResult.placed;
+      });
+    } finally {
+      trace?.event('db', 'transaction_end', op: op);
+    }
+  }
 
   @override
   Future<bool> reclaim(List<WaterTile> expected) => _db.transaction(() async {

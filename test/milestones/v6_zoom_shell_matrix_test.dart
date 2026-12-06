@@ -109,23 +109,37 @@ void main() {
             );
           }
           expect(controller.state!.perspective, perspective);
-          for (final zoom in [1.0, 1.5, 2.0]) {
+          for (final zoom in [1.0, 1.5, 2.0, .75, .5]) {
             while (controller.zoom > zoom) {
+              final before = controller.zoom;
               await _tap(tester, find.byTooltip('Kicsinyítés'));
+              expect(
+                controller.zoom,
+                lessThan(before),
+                reason: 'zoom control must remain reachable',
+              );
             }
             while (controller.zoom < zoom) {
+              final before = controller.zoom;
               await _tap(tester, find.byTooltip('Nagyítás'));
+              expect(
+                controller.zoom,
+                greaterThan(before),
+                reason: 'zoom control must remain reachable',
+              );
             }
             final state =
                 'extended=$extended 3D=$perspective zoom=$zoom screen=$screen';
             final origin = controller.origin;
             final compact = _camera(tester);
             expect(compact.zoom, zoom, reason: state);
-            expect(
-              compact.worldFocus,
-              Offset(origin.column + 3.5, origin.row + 3.5),
-              reason: state,
-            );
+            if (zoom >= 1) {
+              expect(
+                compact.worldFocus,
+                Offset(origin.column + 3.5, origin.row + 3.5),
+                reason: state,
+              );
+            }
             _verifyInverse(compact, '$state compact');
             await _tap(tester, find.byTooltip('Teljes képernyős térkép'));
             final full = _camera(tester);
@@ -133,7 +147,7 @@ void main() {
             expect(controller.zoom, zoom, reason: state);
             expect(controller.state!.extended, extended, reason: state);
             expect(controller.state!.perspective, perspective, reason: state);
-            _verifyCommonCamera(compact, full, state);
+            if (zoom >= 1) _verifyCommonCamera(compact, full, state);
             _verifyInverse(full, '$state full');
             if (zoom == 2) {
               for (var i = 0; i < 2; i++) {
@@ -174,7 +188,9 @@ void main() {
             await _tap(tester, find.byTooltip('Kompakt térkép'));
             expect(controller.origin, origin, reason: state);
             expect(controller.zoom, zoom, reason: state);
-            _verifyCommonCamera(compact, _camera(tester), '$state returned');
+            if (zoom >= 1) {
+              _verifyCommonCamera(compact, _camera(tester), '$state returned');
+            }
           }
         }
       }

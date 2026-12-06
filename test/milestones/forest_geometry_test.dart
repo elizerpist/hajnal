@@ -21,7 +21,7 @@ void main() {
   });
 
   test('catalog retains typed variants and all station artwork', () {
-    expect(catalog.artworks.length, 28);
+    expect(catalog.artworks.length, 31);
     expect(
       catalog.artworks.keys,
       containsAll([
@@ -35,6 +35,9 @@ void main() {
         'viharkertesz_1x1',
         'viharkertesz_2x2',
         'viharkertesz_3x3',
+        'kockavolgy_1x1',
+        'kockavolgy_2x2',
+        'kockavolgy_3x3',
       ]),
     );
     expect(

@@ -5,12 +5,25 @@ import '../domain/path_rules.dart';
 import '../domain/milestone_definition.dart';
 import '../domain/water_board.dart';
 import 'water_board_store.dart';
+import 'board_diagnostics.dart';
 
 class WaterController extends ChangeNotifier {
   WaterController(this._store) {
     unawaited(_enqueue(() async {}));
   }
   final WaterBoardStore _store;
+  BoardDiagnostics? diagnostics;
+  Map<String, Object?> diagnosticState() => {
+    'origin': [_origin.column, _origin.row],
+    'zoom': zoom,
+    'cameraRevision': _cameraChanges.value,
+    'worldRevision': _state?.revision,
+    'perspective': _state?.perspective,
+    'extended': _state?.extended,
+    'cardsEnabled': _state?.showStationCards,
+    'roads': _state?.tiles.length,
+    'stations': _state?.stations.length,
+  };
   Future<void> _pending = Future.value();
   bool _closed = false;
   bool _saving = false;
@@ -35,22 +48,42 @@ class WaterController extends ChangeNotifier {
   Cell _origin = const Cell(3, 3);
   final ValueNotifier<int> _cameraChanges = ValueNotifier(0);
   ValueListenable<int> get cameraChanges => _cameraChanges;
-  void _cameraChanged() => _cameraChanges.value++;
-  int _zoomIndex = 0;
-  static const zoomLevels = [1.0, 1.5, 2.0];
+  void _cameraChanged({int? diagnosticOp}) {
+    final trace = diagnosticOp == null ? null : diagnostics;
+    trace?.event('camera', 'notifier_begin', op: diagnosticOp);
+    _cameraChanges.value++;
+    trace?.event('camera', 'notifier_end', op: diagnosticOp);
+  }
+
+  int _zoomIndex = 2;
+  static const zoomLevels = [0.5, 0.75, 1.0, 1.5, 2.0];
   double get zoom => zoomLevels[_zoomIndex];
   bool get canZoomIn => _zoomIndex < zoomLevels.length - 1;
   bool get canZoomOut => _zoomIndex > 0;
   void zoomIn() {
-    if (!canZoomIn) return;
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('zoom');
+    if (!canZoomIn) {
+      trace?.event('camera', 'rejected', op: op);
+      return;
+    }
+    trace?.event('camera', 'before', op: op, data: diagnosticState());
     _zoomIndex++;
-    _cameraChanged();
+    _cameraChanged(diagnosticOp: op);
+    trace?.event('camera', 'applied', op: op, data: diagnosticState());
   }
 
   void zoomOut() {
-    if (!canZoomOut) return;
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('zoom');
+    if (!canZoomOut) {
+      trace?.event('camera', 'rejected', op: op);
+      return;
+    }
+    trace?.event('camera', 'before', op: op, data: diagnosticState());
     _zoomIndex--;
-    _cameraChanged();
+    _cameraChanged(diagnosticOp: op);
+    trace?.event('camera', 'applied', op: op, data: diagnosticState());
   }
 
   Cell get origin => _origin;
@@ -86,7 +119,10 @@ class WaterController extends ChangeNotifier {
     }
   }
 
+  bool Function(Cell origin, Cell cell)? cameraVisibilityResolver;
   bool visible(Cell cell) {
+    final resolver = cameraVisibilityResolver;
+    if (zoom < 1 && resolver != null) return resolver(_origin, cell);
     final half = WaterBoard.viewSize / (2 * zoom);
     final centerX = _origin.column + 3.5;
     final centerY = _origin.row + 3.5;
@@ -96,7 +132,10 @@ class WaterController extends ChangeNotifier {
         cell.row < centerY + half;
   }
 
+  Cell? Function(Cell origin, int dx, int dy)? cameraMoveResolver;
   bool canMove(int dx, int dy) {
+    final resolver = cameraMoveResolver;
+    if (zoom < 1 && resolver != null) return resolver(_origin, dx, dy) != null;
     const minimum = -3;
     const maximum = 10;
     return (_origin.column + dx).clamp(minimum, maximum) != _origin.column ||
@@ -104,15 +143,39 @@ class WaterController extends ChangeNotifier {
   }
 
   void move(int dx, int dy) {
-    if (!canMove(dx, dy)) return;
-    _origin = Cell(
-      (_origin.column + dx).clamp(-3, 10),
-      (_origin.row + dy).clamp(-3, 10),
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('pan');
+    if (!canMove(dx, dy)) {
+      trace?.event('camera', 'rejected', op: op);
+      return;
+    }
+    trace?.event(
+      'camera',
+      'before',
+      op: op,
+      data: {...diagnosticState(), 'dx': dx, 'dy': dy},
     );
-    _cameraChanged();
+    _origin = zoom < 1 && cameraMoveResolver != null
+        ? cameraMoveResolver!(_origin, dx, dy)!
+        : Cell(
+            (_origin.column + dx).clamp(-3, 10),
+            (_origin.row + dy).clamp(-3, 10),
+          );
+    _cameraChanged(diagnosticOp: op);
+    trace?.event('camera', 'applied', op: op, data: diagnosticState());
   }
 
   void showCell(Cell cell) {
+    if (zoom < 1 && cameraVisibilityResolver != null) {
+      if (!visible(cell)) {
+        _origin = Cell(
+          (cell.column - 3).clamp(-3, 10),
+          (cell.row - 3).clamp(-3, 10),
+        );
+        _cameraChanged();
+      }
+      return;
+    }
     final half = WaterBoard.viewSize / (2 * zoom);
     _origin = Cell(
       _origin.column.clamp(
@@ -406,15 +469,36 @@ class WaterController extends ChangeNotifier {
   Future<void> _enqueue(
     Future<void> Function() operation, {
     void Function()? afterLoad,
+    int? diagnosticOp,
   }) {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    if (diagnosticOp != null) trace?.event('queue', 'queued', op: diagnosticOp);
     final next = _pending.then((_) async {
+      if (diagnosticOp != null) {
+        trace?.event('queue', 'execution_begin', op: diagnosticOp);
+      }
       try {
-        await operation();
+        if (diagnosticOp != null && trace != null) {
+          await trace.trace(diagnosticOp, operation);
+        } else {
+          await operation();
+        }
       } catch (_) {
         _message = 'Nem sikerült menteni. Próbáld újra.';
       }
       try {
+        if (diagnosticOp != null) {
+          trace?.event('store', 'load_begin', op: diagnosticOp);
+        }
         _state = await _store.load();
+        if (diagnosticOp != null) {
+          trace?.event(
+            'store',
+            'load_end',
+            op: diagnosticOp,
+            data: diagnosticState(),
+          );
+        }
         if (_selectionRevision != null &&
             _state!.revision != _selectionRevision) {
           _placedSelection = null;
@@ -430,7 +514,15 @@ class WaterController extends ChangeNotifier {
         _message = 'Nem sikerült betölteni a táblát. Próbáld újra.';
       }
       _saving = false;
-      if (!_closed) notifyListeners();
+      if (!_closed) {
+        if (diagnosticOp != null) {
+          trace?.event('controller', 'notify_begin', op: diagnosticOp);
+        }
+        notifyListeners();
+        if (diagnosticOp != null) {
+          trace?.event('controller', 'notify_end', op: diagnosticOp);
+        }
+      }
     });
     _pending = next;
     return next;
@@ -513,8 +605,24 @@ class WaterController extends ChangeNotifier {
   }
 
   Future<void> confirm() {
-    if (!canPlace) return Future.value();
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('place');
+    if (!canPlace) {
+      trace?.event('controller', 'rejected', op: op);
+      return Future.value();
+    }
     final cell = _target!;
+    trace?.event(
+      'controller',
+      'confirm',
+      op: op,
+      data: {
+        ...diagnosticState(),
+        'cell': [cell.column, cell.row],
+        'type': _selected.name,
+        'stock': _state?.counts[_selected],
+      },
+    );
     final type = _selected;
     final turns = _turns;
     final revision = _state!.revision;
@@ -529,10 +637,16 @@ class WaterController extends ChangeNotifier {
         turns,
         expectedRevision: revision,
       );
+      trace?.event(
+        'store',
+        'place_result',
+        op: op,
+        data: {'result': result.name},
+      );
       _message = result == PlaceResult.placed
           ? null
           : 'A kiválasztott útvég megváltozott. Válassz újra.';
-    });
+    }, diagnosticOp: op);
   }
 
   Future<void> reclaim() {

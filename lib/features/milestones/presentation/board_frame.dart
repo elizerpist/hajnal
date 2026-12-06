@@ -33,6 +33,9 @@ class BoardFrame {
     double side, {
     BoardCamera? camera,
   }) {
+    final trace = controller.diagnostics;
+    final started = trace?.recording == true ? trace!.now : null;
+    final clipsBefore = BoardMetrics.polygonClips;
     if (BoardMetrics.enabled) BoardMetrics.snapshots++;
     final state = controller.state!;
     final origin = controller.origin;
@@ -112,6 +115,35 @@ class BoardFrame {
           outline,
           markerVisible: clippedPath.contains(worldCenter),
         ),
+      );
+    }
+    if (started != null) {
+      trace!.event(
+        'board',
+        'frame_capture',
+        data: {
+          'duration_us': trace.now - started,
+          'worldRevision': state.revision,
+          'cameraRevision': controller.cameraChanges.value,
+          'visibleCells': visibleCells.length,
+          'visibleTargets': visible.length,
+          'totalTargets': targets.length,
+          'totalRoads': state.tiles.length,
+          'visibleRoads': state.tiles
+              .where((t) => visibleCells.contains(Cell(t.column, t.row)))
+              .length,
+          'stationCount': state.stations.length,
+          'snapshots': 1,
+          'polygonClips': BoardMetrics.polygonClips - clipsBefore,
+          'counters': {
+            'snapshots': BoardMetrics.snapshots,
+            'polygonClips': BoardMetrics.polygonClips,
+            'cardFallbacks': BoardMetrics.cardFallbacks,
+            'worldBuilds': BoardMetrics.worldBuilds,
+            'imagePreparations': BoardMetrics.imagePreparations,
+          },
+          'frameAssociation': 'unknown',
+        },
       );
     }
     return BoardFrame._(

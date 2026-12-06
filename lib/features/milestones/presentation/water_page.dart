@@ -1,10 +1,18 @@
 import 'dart:async';
+import 'dart:io' show Platform;
+import 'dart:ui' show FrameTiming, FramePhase;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
+import '../application/board_diagnostics.dart';
+import 'board_diagnostic_console.dart';
+import 'board_diagnostic_probe.dart';
+import 'board_metrics.dart';
 import 'board_camera.dart';
 import 'board_focus.dart';
 import 'board_frame.dart';
@@ -33,7 +41,183 @@ class WaterPage extends StatefulWidget {
   State<WaterPage> createState() => _WaterPageState();
 }
 
-class _WaterPageState extends State<WaterPage> {
+class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
+  final BoardDiagnostics _diagnostics = BoardDiagnostics();
+  final GlobalKey _compactBodyKey = GlobalKey();
+  final GlobalKey _compactZoomKey = GlobalKey();
+  final GlobalKey _compactBoardKey = GlobalKey();
+  double? _terminalTop;
+  Rect? _terminalOnBoard;
+  bool _hudScheduled = false;
+  bool _oldMetrics = false;
+  bool _timingAttached = false;
+
+  Map<String, Object?> _worldPaintDetails(
+    BoardFrame frame,
+    int cameraRevision,
+    String shell,
+  ) {
+    final target = _diagnostics.lastPlacedTarget;
+    final cell = target == null ? null : Cell(target[0], target[1]);
+    return {
+      'worldRevision': frame.state.revision,
+      'cameraRevision': cameraRevision,
+      'shell': shell,
+      'contentAssociation': 'boundary_revision',
+      'target': target,
+      if (cell != null)
+        'targetVisible':
+            frame.visibleCells.contains(cell) &&
+            frame.state.tiles.any(
+              (tile) => tile.column == cell.column && tile.row == cell.row,
+            ),
+    };
+  }
+
+  void _updateHud() {
+    if (_hudScheduled || _fullscreen) return;
+    _hudScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _hudScheduled = false;
+      if (!mounted || _fullscreen) return;
+      final body =
+          _compactBodyKey.currentContext?.findRenderObject() as RenderBox?;
+      final zoom =
+          _compactZoomKey.currentContext?.findRenderObject() as RenderBox?;
+      final board =
+          _compactBoardKey.currentContext?.findRenderObject() as RenderBox?;
+      if (body == null ||
+          zoom == null ||
+          board == null ||
+          !body.hasSize ||
+          !zoom.hasSize ||
+          !board.hasSize) {
+        return;
+      }
+      final zoomTop = body.globalToLocal(zoom.localToGlobal(Offset.zero)).dy;
+      final bottom =
+          body.size.height - 48 - MediaQuery.paddingOf(context).bottom - 8;
+      final visible = zoomTop >= 56 && zoomTop + 48 <= body.size.height;
+      final top = (visible ? zoomTop - 56 : bottom).clamp(
+        0.0,
+        bottom.clamp(0.0, body.size.height),
+      );
+      final global = body.localToGlobal(Offset(8, top));
+      final local = board.globalToLocal(global);
+      final occlusion = Rect.fromLTWH(local.dx, local.dy, 48, 48);
+      if (_terminalTop != top || _terminalOnBoard != occlusion) {
+        setState(() {
+          _terminalTop = top;
+          _terminalOnBoard = occlusion;
+        });
+      }
+    });
+  }
+
+  void _timings(List<FrameTiming> timings) {
+    if (!_diagnostics.recording) return;
+    for (final timing in timings) {
+      _diagnostics.event(
+        'frame',
+        'timing_unpaired',
+        data: {
+          'frameNumber': timing.frameNumber,
+          'clock': 'engine_unaligned',
+          'vsync_us': timing.timestampInMicroseconds(FramePhase.vsyncStart),
+          'buildStart_us': timing.timestampInMicroseconds(
+            FramePhase.buildStart,
+          ),
+          'buildFinish_us': timing.timestampInMicroseconds(
+            FramePhase.buildFinish,
+          ),
+          'rasterStart_us': timing.timestampInMicroseconds(
+            FramePhase.rasterStart,
+          ),
+          'rasterFinish_us': timing.timestampInMicroseconds(
+            FramePhase.rasterFinish,
+          ),
+          'build_us': timing.buildDuration.inMicroseconds,
+          'raster_us': timing.rasterDuration.inMicroseconds,
+          'operation': 'unknown',
+        },
+      );
+    }
+  }
+
+  void _startCapture() {
+    if (_diagnostics.recording) return;
+    final size = MediaQuery.sizeOf(context);
+    _diagnostics.start({
+      'appSha': const String.fromEnvironment(
+        'HAJNAL_BUILD_SHA',
+        defaultValue: 'unknown',
+      ),
+      'buildMode': kProfileMode
+          ? 'profile'
+          : kReleaseMode
+          ? 'release'
+          : 'debug',
+      'platform': defaultTargetPlatform.name,
+      'model': 'unknown',
+      'osVersion': Platform.operatingSystemVersion,
+      'refreshRate': 'unknown',
+      'screenDp': [size.width, size.height],
+      'shell': _fullscreen ? 'fullscreen' : 'compact',
+      'mapState': widget.controller.diagnosticState(),
+    });
+    _oldMetrics = BoardMetrics.enabled;
+    BoardMetrics.enabled = true;
+    SchedulerBinding.instance.addTimingsCallback(_timings);
+    _timingAttached = true;
+  }
+
+  void _stopCapture() {
+    if (!_diagnostics.recording) return;
+    _diagnostics.stop();
+    if (_timingAttached) {
+      SchedulerBinding.instance.removeTimingsCallback(_timings);
+    }
+    _timingAttached = false;
+    BoardMetrics.enabled = _oldMetrics;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _diagnostics.event('lifecycle', state.name);
+  }
+
+  void _openDiagnostics() => showDialog<void>(
+    context: context,
+    builder: (_) => BoardDiagnosticConsole(
+      session: _diagnostics,
+      start: _startCapture,
+      stop: _stopCapture,
+    ),
+  );
+
+  Widget _terminalButton() => ListenableBuilder(
+    listenable: _diagnostics,
+    builder: (context, _) => Material(
+      borderRadius: BorderRadius.circular(12),
+      color: Theme.of(context).colorScheme.surface,
+      child: Stack(
+        children: [
+          IconButton(
+            tooltip: 'Diagnosztikai terminál',
+            onPressed: _openDiagnostics,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: const Icon(Icons.terminal),
+          ),
+          if (_diagnostics.recording)
+            const Positioned(
+              right: 6,
+              top: 6,
+              child: CircleAvatar(radius: 4, backgroundColor: Colors.red),
+            ),
+        ],
+      ),
+    ),
+  );
   bool _dialogOpen = false;
   bool _rewardOpen = false;
   bool _fullscreen = false;
@@ -87,6 +271,8 @@ class _WaterPageState extends State<WaterPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.controller.diagnostics = _diagnostics;
     widget.controller.addListener(_syncPanel);
   }
 
@@ -104,7 +290,11 @@ class _WaterPageState extends State<WaterPage> {
   void didUpdateWidget(covariant WaterPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.diagnostics = null;
+      widget.controller.diagnostics = _diagnostics;
       oldWidget.controller.stationFocusResolver = null;
+      oldWidget.controller.cameraMoveResolver = null;
+      oldWidget.controller.cameraVisibilityResolver = null;
       oldWidget.controller.removeListener(_syncPanel);
       widget.controller.addListener(_syncPanel);
     }
@@ -112,12 +302,47 @@ class _WaterPageState extends State<WaterPage> {
 
   @override
   void dispose() {
+    _stopCapture();
+    WidgetsBinding.instance.removeObserver(this);
+    widget.controller.diagnostics = null;
+    _diagnostics.dispose();
     widget.controller.stationFocusResolver = null;
+    widget.controller.cameraMoveResolver = null;
+    widget.controller.cameraVisibilityResolver = null;
     widget.controller.removeListener(_syncPanel);
     super.dispose();
   }
 
   void _useCamera(BoardFrame frame) {
+    final camera = frame.camera;
+    widget.controller.cameraVisibilityResolver = (origin, cell) {
+      final focused = BoardCamera(
+        viewport: camera.viewport,
+        calibrationSide: camera.calibrationSide,
+        worldFocus: Offset(origin.column + 3.5, origin.row + 3.5),
+        viewportFocus: camera.viewportFocus,
+        projection: camera.projection,
+        zoom: widget.controller.zoom,
+        worldBounds: camera.worldBounds,
+      );
+      return !focused.clippedCellPath(cell).getBounds().isEmpty;
+    };
+    widget.controller.cameraMoveResolver = (origin, dx, dy) {
+      final current = camera.effectiveFocusFor(
+        Offset(origin.column + 3.5, origin.row + 3.5),
+      );
+      final desired = current + Offset(dx.toDouble(), dy.toDouble());
+      final effective = camera.effectiveFocusFor(desired);
+      if ((effective - current).distance < .000001) return null;
+      final next = Cell(
+        (desired.dx - 3.5).round().clamp(-3, 10),
+        (desired.dy - 3.5).round().clamp(-3, 10),
+      );
+      final actual = camera.effectiveFocusFor(
+        Offset(next.column + 3.5, next.row + 3.5),
+      );
+      return (actual - current).distance < .000001 ? null : next;
+    };
     widget.controller.stationFocusResolver = (station, origin) =>
         focusBoardOnStation(
           camera: frame.camera,
@@ -469,14 +694,6 @@ class _WaterPageState extends State<WaterPage> {
               204.0,
               (width - inset.left - inset.right - 74).clamp(204.0, width),
             );
-        final panelTop =
-            (inset.top + 66 + (panelIndex < 0 ? 0 : panelIndex * 54)).clamp(
-              inset.top + 66,
-              (height - inset.bottom - panelHeight).clamp(
-                inset.top + 66,
-                height,
-              ),
-            );
         final hasActions =
             _panel == 'road' || controller.placedSelection != null;
         final actionLabels = controller.placedSelection != null
@@ -515,6 +732,16 @@ class _WaterPageState extends State<WaterPage> {
             ? clearActionsBottom
             : baseCameraBottom;
         final zoomBottom = cameraBottom + 152;
+        final panelMinTop = inset.top + 66;
+        final panelLeft = width - inset.right - 66 - panelWidth;
+        final aboveHud = height - inset.bottom - zoomBottom - 112 - panelHeight;
+        final panelMaxTop =
+            panelLeft < inset.left + 152 && aboveHud >= panelMinTop
+            ? aboveHud
+            : (height - inset.bottom - panelHeight).clamp(panelMinTop, height);
+        final panelTop = (panelMinTop + (panelIndex < 0 ? 0 : panelIndex * 54))
+            .clamp(panelMinTop, panelMaxTop);
+        final frameCameraRevision = controller.cameraChanges.value;
         final frame = BoardFrame.capture(
           controller,
           compactSide,
@@ -548,6 +775,12 @@ class _WaterPageState extends State<WaterPage> {
                 inset.left + 8,
                 height - inset.bottom - zoomBottom - 48,
                 104,
+                48,
+              ),
+              Rect.fromLTWH(
+                inset.left + 8,
+                height - inset.bottom - zoomBottom - 104,
+                48,
                 48,
               ),
               Rect.fromLTWH(
@@ -609,19 +842,28 @@ class _WaterPageState extends State<WaterPage> {
         return Stack(
           children: [
             Positioned.fill(
-              child: WaterBoardView(
-                controller: controller,
-                onOpenCinema: () => _openStation('garden_cinema'),
-                onOpenStation: (station, media) =>
-                    _openStation(station, mediaKey: media),
-                onTargetSelected: () => setState(() => _panel = 'road'),
-                preparedCatalog: _preparedCatalog,
-                loadCatalog: _loadCatalog,
-                invalidateCatalog: _invalidateCatalog,
-                onCatalogReady: _acceptCatalog,
-                fullscreen: true,
-                calibrationSide: compactSide,
-                frame: frame,
+              child: BoardDiagnosticProbe(
+                session: _diagnostics,
+                kind: 'world_boundary',
+                details: () => _worldPaintDetails(
+                  frame,
+                  frameCameraRevision,
+                  'fullscreen',
+                ),
+                child: WaterBoardView(
+                  controller: controller,
+                  onOpenCinema: () => _openStation('garden_cinema'),
+                  onOpenStation: (station, media) =>
+                      _openStation(station, mediaKey: media),
+                  onTargetSelected: () => setState(() => _panel = 'road'),
+                  preparedCatalog: _preparedCatalog,
+                  loadCatalog: _loadCatalog,
+                  invalidateCatalog: _invalidateCatalog,
+                  onCatalogReady: _acceptCatalog,
+                  fullscreen: true,
+                  calibrationSide: compactSide,
+                  frame: frame,
+                ),
               ),
             ),
             Positioned(
@@ -751,6 +993,11 @@ class _WaterPageState extends State<WaterPage> {
               ),
             Positioned(
               left: inset.left + 8,
+              bottom: inset.bottom + zoomBottom + 56,
+              child: _terminalButton(),
+            ),
+            Positioned(
+              left: inset.left + 8,
               bottom: inset.bottom + zoomBottom,
               child: _ZoomControls(controller: controller),
             ),
@@ -784,10 +1031,14 @@ class _WaterPageState extends State<WaterPage> {
                         'Forgatás',
                         controller.canRotate ? controller.rotate : null,
                       ),
-                      actionButton(
-                        'Lerakás',
-                        controller.canPlace ? controller.confirm : null,
-                        primary: true,
+                      _TracedControl(
+                        controller: controller,
+                        action: 'place',
+                        child: actionButton(
+                          'Lerakás',
+                          controller.canPlace ? controller.confirm : null,
+                          primary: true,
+                        ),
                       ),
                     ),
                   stockControls,
@@ -804,6 +1055,9 @@ class _WaterPageState extends State<WaterPage> {
   Widget build(BuildContext context) {
     final controller = widget.controller;
     final style = HajnalStyle.of(context);
+    _diagnostics.environment = {
+      'shell': _fullscreen ? 'fullscreen' : 'compact',
+    };
     return PopScope<Object?>(
       canPop:
           !_fullscreen && _panel == null && controller.placedSelection == null,
@@ -871,353 +1125,490 @@ class _WaterPageState extends State<WaterPage> {
               );
             }
             final selected = controller.selected;
-            return SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  16 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final title = Text(
-                          'Víztábla  14 × 14',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        );
-                        final camera = OutlinedButton.icon(
-                          onPressed: controller.togglePerspective,
-                          icon: const Icon(Icons.layers_outlined),
-                          label: Text(
-                            'Nézet · ${state.perspective ? '3D' : '2D'}',
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(48, 48),
-                          ),
-                        );
-                        final viewActions = Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton.outlined(
-                              tooltip: state.showStationCards
-                                  ? 'Képkártyák elrejtése'
-                                  : 'Képkártyák mutatása',
-                              onPressed: controller.toggleStationCards,
-                              icon: Icon(
-                                state.showStationCards
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                            ),
-                            IconButton.outlined(
-                              tooltip: 'Teljes képernyős térkép',
-                              onPressed: () {
-                                setState(() => _fullscreen = true);
-                              },
-                              icon: const Icon(Icons.fullscreen),
-                            ),
-                          ],
-                        );
-                        if (constraints.maxWidth < 300 ||
-                            MediaQuery.textScalerOf(context).scale(16) > 20) {
-                          return Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [title, camera, viewActions],
-                          );
-                        }
-                        return Row(
-                          children: [
-                            Expanded(child: title),
-                            camera,
-                            viewActions,
-                          ],
-                        );
-                      },
-                    ),
-                    Wrap(
-                      spacing: 12,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        const Text('Lapkák'),
-                        SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment(value: false, label: Text('Basic')),
-                            ButtonSegment(value: true, label: Text('Extended')),
-                          ],
-                          selected: {state.extended},
-                          showSelectedIcon: false,
-                          onSelectionChanged: controller.saving
-                              ? null
-                              : (selected) {
-                                  if (selected.single != state.extended) {
-                                    controller.toggleTileEngine();
-                                  }
-                                },
+            _updateHud();
+            return Stack(
+              key: _compactBodyKey,
+              children: [
+                Positioned.fill(
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (_) {
+                      _updateHud();
+                      return false;
+                    },
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          0,
+                          16,
+                          72 + MediaQuery.viewPaddingOf(context).bottom,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    ListenableBuilder(
-                      listenable: controller.cameraChanges,
-                      builder: (context, _) => LayoutBuilder(
-                        builder: (context, constraints) {
-                          final compactSide = constraints.maxWidth.clamp(
-                            1.0,
-                            MediaQuery.sizeOf(context).height - 32,
-                          );
-                          final frame = BoardFrame.capture(
-                            controller,
-                            compactSide,
-                          );
-                          _useCamera(frame);
-                          return Column(
-                            children: [
-                              Center(
-                                child: SizedBox(
-                                  width: compactSide,
-                                  child: WaterBoardView(
-                                    controller: controller,
-                                    onOpenCinema: () =>
-                                        _openStation('garden_cinema'),
-                                    onOpenStation: (station, media) =>
-                                        _openStation(station, mediaKey: media),
-                                    onTargetSelected: () =>
-                                        setState(() => _panel = 'road'),
-                                    preparedCatalog: _preparedCatalog,
-                                    loadCatalog: _loadCatalog,
-                                    invalidateCatalog: _invalidateCatalog,
-                                    onCatalogReady: _acceptCatalog,
-                                    frame: frame,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: _ZoomControls(controller: controller),
-                              ),
-                              const SizedBox(height: 8),
-                              _CameraRow(
-                                controller: controller,
-                                stations: state.stations.values.toList(),
-                                frame: frame,
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                    if (controller.message != null) ...[
-                      const SizedBox(height: 8),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(controller.message!),
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 7,
-                          child: FittedBox(
-                            alignment: Alignment.centerLeft,
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              children: [
-                                Text(
-                                  'Készlet',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final title = Text(
+                                  'Víztábla  14 × 14',
                                   style: Theme.of(
                                     context,
-                                  ).textTheme.headlineSmall,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '${state.counts.values.fold(0, (a, b) => a + b)} lapka',
+                                  ).textTheme.titleMedium,
+                                );
+                                final camera = OutlinedButton.icon(
+                                  onPressed: controller.togglePerspective,
+                                  icon: const Icon(Icons.layers_outlined),
+                                  label: Text(
+                                    'Nézet · ${state.perspective ? '3D' : '2D'}',
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(48, 48),
+                                  ),
+                                );
+                                final viewActions = Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton.outlined(
+                                      tooltip: state.showStationCards
+                                          ? 'Képkártyák elrejtése'
+                                          : 'Képkártyák mutatása',
+                                      onPressed: controller.toggleStationCards,
+                                      icon: Icon(
+                                        state.showStationCards
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                      ),
+                                    ),
+                                    IconButton.outlined(
+                                      tooltip: 'Teljes képernyős térkép',
+                                      onPressed: () {
+                                        setState(() => _fullscreen = true);
+                                      },
+                                      icon: const Icon(Icons.fullscreen),
+                                    ),
+                                  ],
+                                );
+                                if (constraints.maxWidth < 300 ||
+                                    MediaQuery.textScalerOf(context).scale(16) >
+                                        20) {
+                                  return Wrap(
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [title, camera, viewActions],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    Expanded(child: title),
+                                    camera,
+                                    viewActions,
+                                  ],
+                                );
+                              },
+                            ),
+                            Wrap(
+                              spacing: 12,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Text('Lapkák'),
+                                SegmentedButton<bool>(
+                                  segments: const [
+                                    ButtonSegment(
+                                      value: false,
+                                      label: Text('Basic'),
+                                    ),
+                                    ButtonSegment(
+                                      value: true,
+                                      label: Text('Extended'),
+                                    ),
+                                  ],
+                                  selected: {state.extended},
+                                  showSelectedIcon: false,
+                                  onSelectionChanged: controller.saving
+                                      ? null
+                                      : (selected) {
+                                          if (selected.single !=
+                                              state.extended) {
+                                            controller.toggleTileEngine();
+                                          }
+                                        },
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          flex: 3,
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
+                            const SizedBox(height: 2),
+                            ListenableBuilder(
+                              listenable: controller.cameraChanges,
+                              builder: (context, _) => LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final compactSide = constraints.maxWidth
+                                      .clamp(
+                                        1.0,
+                                        MediaQuery.sizeOf(context).height - 32,
+                                      );
+                                  final frameCameraRevision =
+                                      controller.cameraChanges.value;
+                                  final projection = state.perspective
+                                      ? BoardProjection.perspective()
+                                      : BoardProjection.flat();
+                                  final frame = BoardFrame.capture(
+                                    controller,
+                                    compactSide,
+                                    camera: BoardCamera(
+                                      viewport:
+                                          Offset.zero &
+                                          Size.square(compactSide),
+                                      calibrationSide: compactSide,
+                                      worldFocus: Offset(
+                                        controller.origin.column + 3.5,
+                                        controller.origin.row + 3.5,
+                                      ),
+                                      viewportFocus:
+                                          projection.project(
+                                            const Offset(.5, .5),
+                                          ) *
+                                          compactSide,
+                                      projection: projection,
+                                      zoom: controller.zoom,
+                                      occlusions: _terminalOnBoard == null
+                                          ? const []
+                                          : [_terminalOnBoard!],
+                                    ),
+                                  );
+                                  _useCamera(frame);
+                                  return Column(
+                                    children: [
+                                      Center(
+                                        child: SizedBox(
+                                          key: _compactBoardKey,
+                                          width: compactSide,
+                                          child: BoardDiagnosticProbe(
+                                            session: _diagnostics,
+                                            kind: 'world_boundary',
+                                            details: () => _worldPaintDetails(
+                                              frame,
+                                              frameCameraRevision,
+                                              'compact',
+                                            ),
+                                            child: WaterBoardView(
+                                              controller: controller,
+                                              onOpenCinema: () =>
+                                                  _openStation('garden_cinema'),
+                                              onOpenStation: (station, media) =>
+                                                  _openStation(
+                                                    station,
+                                                    mediaKey: media,
+                                                  ),
+                                              onTargetSelected: () => setState(
+                                                () => _panel = 'road',
+                                              ),
+                                              preparedCatalog: _preparedCatalog,
+                                              loadCatalog: _loadCatalog,
+                                              invalidateCatalog:
+                                                  _invalidateCatalog,
+                                              onCatalogReady: _acceptCatalog,
+                                              frame: frame,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Align(
+                                        key: _compactZoomKey,
+                                        alignment: Alignment.centerLeft,
+                                        child: _ZoomControls(
+                                          controller: controller,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      _CameraRow(
+                                        controller: controller,
+                                        stations: state.stations.values
+                                            .toList(),
+                                        frame: frame,
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                             ),
-                            onPressed:
-                                controller.saving || controller.incompatible
-                                ? null
-                                : () => controller.add(),
-                            child: const FittedBox(child: Text('+1 lapka')),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        for (final type in TileType.values)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
+                            if (controller.message != null) ...[
+                              const SizedBox(height: 8),
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(controller.message!),
                               ),
-                              child: OutlinedButton(
-                                onPressed:
-                                    controller.saving || controller.incompatible
-                                    ? null
-                                    : () => controller.selectType(type),
-                                style: WaterVisual.tileButton(
-                                  style,
-                                  type == selected,
-                                ),
-                                child: Column(
-                                  children: [
-                                    SizedBox.square(
-                                      dimension: 42,
-                                      child: state.extended
-                                          ? FutureBuilder<ForestCatalog>(
-                                              future: _loadCatalog(),
-                                              builder: (context, snapshot) {
-                                                final id = type == selected
-                                                    ? controller
-                                                              .previewChoice
-                                                              ?.variantId ??
-                                                          _forestExamples[type]!
-                                                    : _forestExamples[type]!;
-                                                final art =
-                                                    snapshot.data?.artworks[id];
-                                                return art == null
-                                                    ? const SizedBox.shrink()
-                                                    : RotatedBox(
-                                                        quarterTurns:
-                                                            type == selected
-                                                            ? controller.turns
-                                                            : 0,
-                                                        child: Image.asset(
-                                                          art.preview,
-                                                        ),
-                                                      );
-                                              },
-                                            )
-                                          : WaterTileView(
-                                              type: type,
-                                              turns: type == selected
-                                                  ? controller.turns
-                                                  : 0,
-                                            ),
+                            ],
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 7,
+                                  child: FittedBox(
+                                    alignment: Alignment.centerLeft,
+                                    fit: BoxFit.scaleDown,
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          'Készlet',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.headlineSmall,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          '${state.counts.values.fold(0, (a, b) => a + b)} lapka',
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 8),
-                                    FittedBox(
-                                      child: Text(
-                                        '${_names[type]} ×${state.counts[type] ?? 0}',
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 3,
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(0, 48),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
                                       ),
                                     ),
-                                  ],
+                                    onPressed:
+                                        controller.saving ||
+                                            controller.incompatible
+                                        ? null
+                                        : () => controller.add(),
+                                    child: const FittedBox(
+                                      child: Text('+1 lapka'),
+                                    ),
+                                  ),
                                 ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                for (final type in TileType.values)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 3,
+                                      ),
+                                      child: OutlinedButton(
+                                        onPressed:
+                                            controller.saving ||
+                                                controller.incompatible
+                                            ? null
+                                            : () => controller.selectType(type),
+                                        style: WaterVisual.tileButton(
+                                          style,
+                                          type == selected,
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            SizedBox.square(
+                                              dimension: 42,
+                                              child: state.extended
+                                                  ? FutureBuilder<
+                                                      ForestCatalog
+                                                    >(
+                                                      future: _loadCatalog(),
+                                                      builder: (context, snapshot) {
+                                                        final id =
+                                                            type == selected
+                                                            ? controller
+                                                                      .previewChoice
+                                                                      ?.variantId ??
+                                                                  _forestExamples[type]!
+                                                            : _forestExamples[type]!;
+                                                        final art = snapshot
+                                                            .data
+                                                            ?.artworks[id];
+                                                        return art == null
+                                                            ? const SizedBox.shrink()
+                                                            : RotatedBox(
+                                                                quarterTurns:
+                                                                    type ==
+                                                                        selected
+                                                                    ? controller
+                                                                          .turns
+                                                                    : 0,
+                                                                child:
+                                                                    Image.asset(
+                                                                      art.preview,
+                                                                    ),
+                                                              );
+                                                      },
+                                                    )
+                                                  : WaterTileView(
+                                                      type: type,
+                                                      turns: type == selected
+                                                          ? controller.turns
+                                                          : 0,
+                                                    ),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            FittedBox(
+                                              child: Text(
+                                                '${_names[type]} ×${state.counts[type] ?? 0}',
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            Row(
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: OutlinedButton.icon(
+                                    onPressed: controller.canRotate
+                                        ? controller.rotate
+                                        : null,
+                                    icon: const Icon(Icons.rotate_left),
+                                    label: const FittedBox(
+                                      child: Text('Forgatás'),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  flex: 3,
+                                  child: _TracedControl(
+                                    controller: controller,
+                                    action: 'place',
+                                    child: FilledButton(
+                                      onPressed: controller.canPlace
+                                          ? controller.confirm
+                                          : null,
+                                      child: const FittedBox(
+                                        child: Text('Lerakom a lapkát'),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            if (controller.placedSelection != null)
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: controller.closeSelection,
+                                      child: const Text('Bezárás'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: FilledButton(
+                                      onPressed: controller.deleteSelection,
+                                      child: const Text('Törlés'),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: OutlinedButton.icon(
-                            onPressed: controller.canRotate
-                                ? controller.rotate
-                                : null,
-                            icon: const Icon(Icons.rotate_left),
-                            label: const FittedBox(child: Text('Forgatás')),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          flex: 3,
-                          child: FilledButton(
-                            onPressed: controller.canPlace
-                                ? controller.confirm
-                                : null,
-                            child: const FittedBox(
-                              child: Text('Lerakom a lapkát'),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    if (controller.placedSelection != null)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: controller.closeSelection,
-                              child: const Text('Bezárás'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: controller.deleteSelection,
-                              child: const Text('Törlés'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    for (final MapEntry(key: key, value: name)
-                        in controller.stationNames.entries) ...[
-                      OutlinedButton(
-                        onPressed:
-                            !controller.saving &&
-                                !controller.incompatible &&
-                                (key == 'lookout' || state.lookout != null)
-                            ? () => _chooseStation(key)
-                            : null,
-                        child: Text(
-                          '$name ${state.stations.containsKey(key) ? 'mutatása' : 'lerakása'}',
-                        ),
-                      ),
-                      if (_panel == key) _sizeButtons(key),
-                      const SizedBox(height: 8),
-                    ],
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final station in controller.stationNames.keys)
-                          for (final media in controller.stationMedia(station))
-                            if (media.key != null &&
-                                state.earnedRewards.contains(media.key))
+                            for (final MapEntry(key: key, value: name)
+                                in controller.stationNames.entries) ...[
                               OutlinedButton(
-                                onPressed: () => _openStation(
-                                  station,
-                                  fromBoard: false,
-                                  mediaKey: media.key,
+                                onPressed:
+                                    !controller.saving &&
+                                        !controller.incompatible &&
+                                        (key == 'lookout' ||
+                                            state.lookout != null)
+                                    ? () => _chooseStation(key)
+                                    : null,
+                                child: Text(
+                                  '$name ${state.stations.containsKey(key) ? 'mutatása' : 'lerakása'}',
                                 ),
-                                child: Text(media.label),
                               ),
-                      ],
+                              if (_panel == key) _sizeButtons(key),
+                              const SizedBox(height: 8),
+                            ],
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final station
+                                    in controller.stationNames.keys)
+                                  for (final media in controller.stationMedia(
+                                    station,
+                                  ))
+                                    if (media.key != null &&
+                                        state.earnedRewards.contains(media.key))
+                                      OutlinedButton(
+                                        onPressed: () => _openStation(
+                                          station,
+                                          fromBoard: false,
+                                          mediaKey: media.key,
+                                        ),
+                                        child: Text(media.label),
+                                      ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                Positioned(
+                  left: 8,
+                  top: _terminalTop ?? 8,
+                  child: _terminalButton(),
+                ),
+              ],
             );
           },
         ),
       ),
     );
   }
+}
+
+class _TracedControl extends StatelessWidget {
+  const _TracedControl({
+    required this.controller,
+    required this.action,
+    required this.child,
+  });
+  final WaterController controller;
+  final String action;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (event) {
+      final trace = controller.diagnostics;
+      if (trace?.recording == true) {
+        trace!.pointerDown(
+          action,
+          event.pointer,
+          event.timeStamp,
+          controller.diagnosticState(),
+        );
+      }
+    },
+    onPointerUp: (event) =>
+        controller.diagnostics?.pointerUp(event.pointer, event.timeStamp),
+    onPointerCancel: (event) => controller.diagnostics?.pointerUp(
+      event.pointer,
+      event.timeStamp,
+      cancelled: true,
+    ),
+    child: controller.diagnostics == null
+        ? child
+        : BoardDiagnosticProbe(
+            session: controller.diagnostics!,
+            kind: 'hud_boundary',
+            operation: () => controller.diagnostics?.pendingPointerFor(action),
+            details: () => {'action': action, 'pressedState': 'unknown'},
+            child: child,
+          ),
+  );
 }
 
 class _ZoomControls extends StatelessWidget {
@@ -1231,18 +1622,26 @@ class _ZoomControls extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton.outlined(
-          tooltip: 'Kicsinyítés',
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          onPressed: controller.canZoomOut ? controller.zoomOut : null,
-          icon: const Icon(Icons.remove),
+        _TracedControl(
+          controller: controller,
+          action: 'zoom',
+          child: IconButton.outlined(
+            tooltip: 'Kicsinyítés',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: controller.canZoomOut ? controller.zoomOut : null,
+            icon: const Icon(Icons.remove),
+          ),
         ),
         const SizedBox(width: 8),
-        IconButton.outlined(
-          tooltip: 'Nagyítás',
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          onPressed: controller.canZoomIn ? controller.zoomIn : null,
-          icon: const Icon(Icons.add),
+        _TracedControl(
+          controller: controller,
+          action: 'zoom',
+          child: IconButton.outlined(
+            tooltip: 'Nagyítás',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: controller.canZoomIn ? controller.zoomIn : null,
+            icon: const Icon(Icons.add),
+          ),
         ),
       ],
     ),
@@ -1262,14 +1661,19 @@ class _FullCamera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
-    Widget arrow(IconData value, String label, int dx, int dy) => IconButton(
-      tooltip: label,
-      onPressed: controller.canMove(dx, dy)
-          ? () => controller.move(dx, dy)
-          : null,
-      icon: Icon(value),
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-    );
+    Widget arrow(IconData value, String label, int dx, int dy) =>
+        _TracedControl(
+          controller: controller,
+          action: 'pan',
+          child: IconButton(
+            tooltip: label,
+            onPressed: controller.canMove(dx, dy)
+                ? () => controller.move(dx, dy)
+                : null,
+            icon: Icon(value),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          ),
+        );
     return Material(
       shape: WaterVisual.panelShape(style),
       child: SizedBox.square(
@@ -1332,12 +1736,16 @@ class _CameraRow extends StatelessWidget {
     final style = HajnalStyle.of(context);
     final origin = controller.origin;
     Widget arrow(IconData icon, String label, int dx, int dy, bool enabled) =>
-        IconButton.outlined(
-          style: WaterVisual.cameraButton(style),
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          tooltip: label,
-          onPressed: enabled ? () => controller.move(dx, dy) : null,
-          icon: Icon(icon),
+        _TracedControl(
+          controller: controller,
+          action: 'pan',
+          child: IconButton.outlined(
+            style: WaterVisual.cameraButton(style),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            tooltip: label,
+            onPressed: enabled ? () => controller.move(dx, dy) : null,
+            icon: Icon(icon),
+          ),
         );
     final map = SizedBox(
       width: 44,

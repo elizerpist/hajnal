@@ -18,6 +18,7 @@ const _stationNames = <String, String>{
   'vampirkastely': 'Vámpírkastély',
   'leghajokikoto': 'Léghajókikötő',
   'viharkertesz': 'Viharkertész',
+  'kockavolgy': 'Kockavölgy',
 };
 
 class _RecordingBoard implements MultiStationWaterBoardStore {
@@ -71,7 +72,14 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   expect(finder, findsOneWidget);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
-  expect(finder.hitTestable(), findsOneWidget);
+  if (finder.hitTestable().evaluate().isEmpty) {
+    final terminal = find.byTooltip('Diagnosztikai terminál');
+    final targetRect = tester.getRect(finder);
+    final terminalRect = terminal.evaluate().isEmpty
+        ? null
+        : tester.getRect(terminal);
+    fail('Blocked control $finder, target=$targetRect, terminal=$terminalRect');
+  }
   await tester.tap(finder);
   await tester.pumpAndSettle();
   await waitForWaterBoard(tester);

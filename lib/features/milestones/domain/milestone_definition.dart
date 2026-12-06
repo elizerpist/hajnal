@@ -228,6 +228,35 @@ const stormGardener = MilestoneDefinition(
     ),
   ],
 );
+const cubeValley = MilestoneDefinition(
+  key: 'kockavolgy',
+  label: 'Kockavölgy',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset: 'assets/artwork/milestones/forest/stations/kockavolgy_1x1_ground.svg',
+  media: [
+    MilestoneMedia(
+      key: 'kocka_zaroko',
+      label: 'A híd záróköve',
+      asset: 'assets/artwork/milestones/rewards/kocka_zaroko.png',
+      cardAsset: 'assets/artwork/milestones/rewards/kocka_zaroko_card.png',
+    ),
+    MilestoneMedia(
+      key: 'kocka_geoda',
+      label: 'Lámpás a mélyben',
+      asset: 'assets/artwork/milestones/rewards/kocka_geoda.png',
+      cardAsset: 'assets/artwork/milestones/rewards/kocka_geoda_card.png',
+    ),
+    MilestoneMedia(
+      key: 'kocka_atjaro',
+      label: 'Az ibolyakapu',
+      asset: 'assets/artwork/milestones/rewards/kocka_atjaro.png',
+      cardAsset: 'assets/artwork/milestones/rewards/kocka_atjaro_card.png',
+    ),
+  ],
+);
 const stationDefinitions = <String, MilestoneDefinition>{
   'lookout': lookoutStation,
   'garden_cinema': gardenCinema,
@@ -236,4 +265,5 @@ const stationDefinitions = <String, MilestoneDefinition>{
   'vampirkastely': vampireCastle,
   'leghajokikoto': airshipHarbor,
   'viharkertesz': stormGardener,
+  'kockavolgy': cubeValley,
 };
