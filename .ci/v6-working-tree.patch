@@ -20,6 +20,47 @@ index 95d70ab..4ae8e8c 100644
          env:
            GH_TOKEN: ${{ github.token }}
          run: bash scripts/v4_upgrade_candidates.sh
+diff --git a/android/app/src/androidTest/java/hu/elizerpist/hajnal/CameraViewportVerifier.java b/android/app/src/androidTest/java/hu/elizerpist/hajnal/CameraViewportVerifier.java
+new file mode 100644
+index 0000000..38f1f3e
+--- /dev/null
++++ b/android/app/src/androidTest/java/hu/elizerpist/hajnal/CameraViewportVerifier.java
+@@ -0,0 +1,35 @@
++package hu.elizerpist.hajnal;
++
++import java.util.regex.Matcher;
++import java.util.regex.Pattern;
++
++/** Validates the compact camera's visible-world accessibility label. */
++public final class CameraViewportVerifier {
++    private static final Pattern LABEL = Pattern.compile(
++            "^(\\d+)–(\\d+)\\. oszlop\\s+(\\d+)–(\\d+)\\. sor$");
++    private CameraViewportVerifier() {}
++
++    public static int[] parse(String label) {
++        if (label == null) return null;
++        Matcher match = LABEL.matcher(label);
++        if (!match.matches()) return null;
++        int[] values = new int[4];
++        for (int i = 0; i < values.length; i++) {
++            values[i] = Integer.parseInt(match.group(i + 1));
++            if (values[i] < 1 || values[i] > 14) return null;
++        }
++        return values[0] <= values[1] && values[2] <= values[3] ? values : null;
++    }
++
++    public static boolean movedOne(int[] before, int[] after, int dx, int dy) {
++        if (before == null || after == null || before.length != 4 || after.length != 4 ||
++                Math.abs(dx) + Math.abs(dy) != 1) return false;
++        int axis = dx != 0 ? 0 : 2;
++        int direction = dx != 0 ? dx : dy;
++        int other = axis == 0 ? 2 : 0;
++        if (before[other] != after[other] || before[other + 1] != after[other + 1]) return false;
++        int first = (after[axis] - before[axis]) * direction;
++        int last = (after[axis + 1] - before[axis + 1]) * direction;
++        return first >= 0 && first <= 1 && last >= 0 && last <= 1 && first + last > 0;
++    }
++}
 diff --git a/android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java b/android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java
 new file mode 100644
 index 0000000..2a11b86
@@ -76,8 +117,49 @@ index 0000000..2a11b86
 +
 +    private InspectionReadRetry() {}
 +}
+diff --git a/android/app/src/androidTest/java/hu/elizerpist/hajnal/RewardPhotoVerifier.java b/android/app/src/androidTest/java/hu/elizerpist/hajnal/RewardPhotoVerifier.java
+new file mode 100644
+index 0000000..560050c
+--- /dev/null
++++ b/android/app/src/androidTest/java/hu/elizerpist/hajnal/RewardPhotoVerifier.java
+@@ -0,0 +1,35 @@
++package hu.elizerpist.hajnal;
++
++/** Checks visible screenshot pixels against the expected cover-fitted photo. */
++public final class RewardPhotoVerifier {
++    private RewardPhotoVerifier() {}
++
++    public static boolean matches(int[] screen, int screenWidth, int screenHeight,
++            int left, int top, int right, int bottom,
++            int[] photo, int photoWidth, int photoHeight) {
++        if (screenWidth <= 0 || screenHeight <= 0 || photoWidth <= 0 || photoHeight <= 0 ||
++                screen.length != screenWidth * screenHeight || photo.length != photoWidth * photoHeight ||
++                left < 0 || top < 0 || right > screenWidth || bottom > screenHeight ||
++                right <= left || bottom <= top) return false;
++        int width = right - left, height = bottom - top;
++        double scale = Math.max((double) width / photoWidth, (double) height / photoHeight);
++        double dx = (width - photoWidth * scale) / 2;
++        double dy = (height - photoHeight * scale) / 2;
++        int matching = 0;
++        for (int gy = 1; gy <= 4; gy++) {
++            for (int gx = 1; gx <= 4; gx++) {
++                int x = (int) (width * gx / 5.0), y = (int) (height * gy / 5.0);
++                int sourceX = (int) ((x - dx) / scale), sourceY = (int) ((y - dy) / scale);
++                if (sourceX < 0 || sourceX >= photoWidth || sourceY < 0 || sourceY >= photoHeight) return false;
++                int actual = screen[(top + y) * screenWidth + left + x];
++                int expected = photo[sourceY * photoWidth + sourceX];
++                boolean close = true;
++                for (int shift : new int[]{0, 8, 16}) {
++                    if (Math.abs(((actual >> shift) & 255) - ((expected >> shift) & 255)) > 32) close = false;
++                }
++                if (close) matching++;
++            }
++        }
++        return matching >= 12;
++    }
++}
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-index 1b0b23a..09c0bef 100644
+index 1b0b23a..2071f95 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 +++ b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 @@ -4,6 +4,7 @@ import android.app.Activity
@@ -112,7 +194,50 @@ index 1b0b23a..09c0bef 100644
      private fun launch() {
          val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
          intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-@@ -88,23 +98,29 @@ class StarterSmokeTest {
+@@ -55,6 +65,42 @@ class StarterSmokeTest {
+         assertTrue(device.takeScreenshot(file))
+         if (name.contains("upgrade")) file.copyTo(File(context.getExternalFilesDir(null), "$name.png"), overwrite = true)
+     }
++    private fun awaitDecodedRewardPhoto() {
++        val source = context.assets.open("flutter_assets/assets/artwork/milestones/rewards/rambo_panda.png").use {
++            BitmapFactory.decodeStream(it)
++        } ?: throw AssertionError("Expected reward photo asset cannot be decoded")
++        val reference = IntArray(source.width * source.height)
++        source.getPixels(reference, 0, source.width, 0, 0, source.width, source.height)
++        val file = File(context.filesDir, "picker-water-upgrade-reward-reopen.png")
++        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
++        var matched = false
++        try {
++            while (android.os.SystemClock.elapsedRealtime() < deadline) {
++                val image = device.findObject(By.clazz("android.widget.ImageView").desc("Rambópanda"))
++                val bounds = image?.visibleBounds
++                if (bounds != null && bounds.width() >= device.displayWidth * 8 / 10 &&
++                    bounds.height() >= device.displayHeight * 8 / 10 &&
++                    !device.hasObject(By.desc("Reset")) && !device.hasObject(By.text("Reset")) &&
++                    !device.hasObject(By.desc("A kép nem tölthető be")) && device.takeScreenshot(file)) {
++                    val screen = BitmapFactory.decodeFile(file.path)
++                    if (screen != null) {
++                        try {
++                            val pixels = IntArray(screen.width * screen.height)
++                            screen.getPixels(pixels, 0, screen.width, 0, 0, screen.width, screen.height)
++                            matched = RewardPhotoVerifier.matches(pixels, screen.width, screen.height,
++                                bounds.left, bounds.top, bounds.right, bounds.bottom,
++                                reference, source.width, source.height)
++                        } finally { screen.recycle() }
++                    }
++                    if (matched) break
++                }
++                Thread.sleep(100)
++            }
++            assertTrue("Reward viewer must show the decoded Rambópanda photo", matched)
++            file.copyTo(File(context.getExternalFilesDir(null), file.name), overwrite = true)
++            device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-reward-reopen-ui.xml"))
++        } finally { source.recycle() }
++    }
+     private fun screenshotWelcomeWhenRendered() {
+         val file = File(context.filesDir, "onboarding.png")
+         val deadline = android.os.SystemClock.elapsedRealtime() + 15000
+@@ -88,23 +134,29 @@ class StarterSmokeTest {
              }
          }
      }
@@ -154,7 +279,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery(query, null).use { cursor ->
                  assertTrue("No result for $query", cursor.moveToFirst())
                  cursor.getInt(0)
-@@ -141,12 +157,16 @@ class StarterSmokeTest {
+@@ -141,12 +193,16 @@ class StarterSmokeTest {
      }
  
      private fun deployWaterStation(name: String, key: String, size: Int) {
@@ -173,7 +298,7 @@ index 1b0b23a..09c0bef 100644
          db.rawQuery("SELECT \"column\"+size, \"row\" FROM water_milestones WHERE key='lookout'", null).use { c ->
              assertTrue("An explicitly deployed root is required", c.moveToFirst())
              Pair(c.getInt(0), c.getInt(1))
-@@ -174,7 +194,7 @@ class StarterSmokeTest {
+@@ -174,7 +230,7 @@ class StarterSmokeTest {
      private fun deployHistoricalRoot() {
          deployWaterStation("Kilátó", "lookout", 1)
          device.pressBack(); assertNotNull(find("Tiszta napok"))
@@ -182,10 +307,31 @@ index 1b0b23a..09c0bef 100644
              db.beginTransaction()
              try {
                  db.execSQL("UPDATE water_milestones SET \"column\"=4, \"row\"=6 WHERE key='lookout'")
-@@ -206,9 +226,128 @@ class StarterSmokeTest {
+@@ -206,9 +262,149 @@ class StarterSmokeTest {
          }
      }
  
++    private fun visibleViewport(): IntArray? {
++        val pattern = java.util.regex.Pattern.compile("^\\d+–\\d+\\. oszlop\\s+\\d+–\\d+\\. sor$")
++        val node = device.findObject(By.desc(pattern)) ?: return null
++        if (node.visibleBounds.isEmpty) return null
++        return CameraViewportVerifier.parse(node.contentDescription)
++    }
++
++    private fun assertViewportStep(label: String, before: IntArray, dx: Int, dy: Int): IntArray {
++        click(label)
++        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
++        var after = visibleViewport()
++        while (!CameraViewportVerifier.movedOne(before, after, dx, dy) &&
++            android.os.SystemClock.elapsedRealtime() < deadline) {
++            Thread.sleep(100)
++            after = visibleViewport()
++        }
++        assertTrue("$label must move the visible viewport one cell: ${before.contentToString()} -> ${after?.contentToString()}",
++            CameraViewportVerifier.movedOne(before, after, dx, dy))
++        return after!!
++    }
++
 +    private fun captureLiveUi(name: String) {
 +        try {
 +            val directory = requireNotNull(context.getExternalFilesDir(null))
@@ -311,7 +457,7 @@ index 1b0b23a..09c0bef 100644
          assertNotNull("Visible cinema screen: $label", view)
          val bounds = view!!.visibleBounds
          assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
-@@ -235,15 +374,91 @@ class StarterSmokeTest {
+@@ -235,15 +431,91 @@ class StarterSmokeTest {
          }
          click(label)
      }
@@ -407,7 +553,7 @@ index 1b0b23a..09c0bef 100644
                  if (item.isEnabled) {
                      println("Clicking $label at $bounds")
                      if (label == "Kertmozi lerakása") {
-@@ -256,11 +471,14 @@ class StarterSmokeTest {
+@@ -256,11 +528,14 @@ class StarterSmokeTest {
                          File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                          device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                      }
@@ -424,7 +570,7 @@ index 1b0b23a..09c0bef 100644
                  val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                  val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
                  // Stay inside the scroll view and clear of the system edge gesture.
-@@ -304,7 +522,7 @@ class StarterSmokeTest {
+@@ -304,7 +579,7 @@ class StarterSmokeTest {
      private fun assertArtwork() {
          val file = File(context.filesDir, "artwork/artwork-upgrade-fixture.img")
          assertTrue(file.length() > 0)
@@ -433,7 +579,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery("SELECT filename, revision FROM artwork_overrides WHERE role = 'dashboard.default'", null).use { cursor ->
                  assertTrue(cursor.moveToFirst())
                  assertEquals(file.name, cursor.getString(0))
-@@ -360,7 +578,7 @@ class StarterSmokeTest {
+@@ -360,7 +635,7 @@ class StarterSmokeTest {
          assertNotNull("System contact picker did not open", pickerPackage)
          device.pressBack()
          assertNotNull("App did not return to sponsor details", find("Szponzor adatai"))
@@ -442,7 +588,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery("SELECT name, phone FROM sponsor_contacts WHERE id=1", null).use { cursor ->
                  assertTrue(cursor.moveToFirst())
                  assertEquals("Teszt szponzor", cursor.getString(0))
-@@ -425,18 +643,15 @@ class StarterSmokeTest {
+@@ -425,18 +700,15 @@ class StarterSmokeTest {
          screenshot("lock-launcher")
      }
  
@@ -470,7 +616,7 @@ index 1b0b23a..09c0bef 100644
              }
          }
      }
-@@ -477,7 +692,7 @@ class StarterSmokeTest {
+@@ -477,7 +749,7 @@ class StarterSmokeTest {
      @Test fun prepareValidV16Upgrade() {
          prepareUpgrade()
          awaitDatabase("PRAGMA user_version", 16)
@@ -479,7 +625,7 @@ index 1b0b23a..09c0bef 100644
              db.beginTransaction()
              try {
                  db.execSQL("DELETE FROM water_tiles")
-@@ -491,7 +706,7 @@ class StarterSmokeTest {
+@@ -491,7 +763,7 @@ class StarterSmokeTest {
          File(context.filesDir, "valid-v16-water-before.txt").writeText(v16WaterSnapshot())
      }
  
@@ -488,7 +634,7 @@ index 1b0b23a..09c0bef 100644
          listOf(
              "SELECT id,revision,perspective,tile_engine,board_seed,placement_serial FROM water_game ORDER BY id",
              "SELECT \"column\",\"row\",type,turns,variant_id,visual_seed,art_version FROM water_tiles ORDER BY \"column\",\"row\"",
-@@ -517,11 +732,211 @@ class StarterSmokeTest {
+@@ -517,11 +789,211 @@ class StarterSmokeTest {
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
      }
  
@@ -701,7 +847,7 @@ index 1b0b23a..09c0bef 100644
          assertValidV16Rows()
          assertEquals("Every original v16 water value must survive the signed update/relaunch", File(context.filesDir, "valid-v16-water-before.txt").readText(), v16WaterSnapshot())
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
-@@ -531,15 +946,16 @@ class StarterSmokeTest {
+@@ -531,15 +1003,16 @@ class StarterSmokeTest {
          assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
          screenshot("v5-valid-v16-upgrade")
          device.pressBack()
@@ -720,7 +866,7 @@ index 1b0b23a..09c0bef 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 3)
-@@ -574,7 +990,7 @@ class StarterSmokeTest {
+@@ -574,7 +1047,7 @@ class StarterSmokeTest {
          val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
          assertNotNull(find(days.toString())); assertArtwork()
          assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
@@ -729,7 +875,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery("SELECT \"column\", \"row\", type, turns FROM water_tiles ORDER BY \"column\"", null).use { cursor ->
                  assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
                  assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
-@@ -587,10 +1003,10 @@ class StarterSmokeTest {
+@@ -587,10 +1060,10 @@ class StarterSmokeTest {
          if (previousWaterVersion < 16) {
              awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
          }
@@ -743,7 +889,7 @@ index 1b0b23a..09c0bef 100644
          deployWaterStation("Kilátó", "lookout", 1)
          val (exitColumn, exitRow) = rootExit()
          File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
-@@ -598,17 +1014,17 @@ class StarterSmokeTest {
+@@ -598,17 +1071,17 @@ class StarterSmokeTest {
          click("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, választható útvég")
          device.waitForIdle(); Thread.sleep(500)
          screenshot("picker-water-upgrade-preview")
@@ -764,7 +910,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                  assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
                  assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
-@@ -629,7 +1045,7 @@ class StarterSmokeTest {
+@@ -629,7 +1102,7 @@ class StarterSmokeTest {
          device.pressBack(); assertNotNull(find("Tiszta napok"))
          assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
          assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
@@ -773,7 +919,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                  assertTrue("Tile must survive restart", cursor.moveToFirst())
                  assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
-@@ -655,7 +1071,7 @@ class StarterSmokeTest {
+@@ -655,7 +1128,7 @@ class StarterSmokeTest {
          click("Mérföldkövek"); focusWaterCell(exitColumn, exitRow); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
          click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
          click("Mégse"); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
@@ -782,7 +928,7 @@ index 1b0b23a..09c0bef 100644
          // Reset commits asynchronously after closing its confirmation sheet.
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
-@@ -694,6 +1110,18 @@ class StarterSmokeTest {
+@@ -694,6 +1167,18 @@ class StarterSmokeTest {
                  assertNotNull("Locked cinema must stay on the board", find("Kertmozi, a kép zárolva"))
                  screenshot("picker-water-upgrade-v3-${size}x${size}-${camera}-locked")
                  val shownBefore = databaseInt("SELECT COALESCE(MAX(shown), 0) FROM water_rewards WHERE key='rambo_panda'")
@@ -801,7 +947,7 @@ index 1b0b23a..09c0bef 100644
                  clickEnabledScrolling("Lerakom a lapkát")
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=7 AND \"row\"=6 AND type='straight'", 1)
                  awaitDatabase("SELECT reached FROM water_milestones WHERE key='garden_cinema'", 1)
-@@ -712,7 +1140,7 @@ class StarterSmokeTest {
+@@ -712,7 +1197,7 @@ class StarterSmokeTest {
                      returnFromWaterToDashboard()
                      return
                  }
@@ -810,7 +956,7 @@ index 1b0b23a..09c0bef 100644
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
                  awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
                  if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
-@@ -821,7 +1249,7 @@ class StarterSmokeTest {
+@@ -821,7 +1306,7 @@ class StarterSmokeTest {
              }
              // Leave via the east gate of either dock footprint, using actual board taps.
              placeStraight(if (dockSize == 1) 10 else 11, 10)
@@ -819,7 +965,25 @@ index 1b0b23a..09c0bef 100644
              awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
-@@ -944,7 +1372,7 @@ class StarterSmokeTest {
+@@ -849,9 +1334,16 @@ class StarterSmokeTest {
+         }
+         click("Mérföldkövek"); setWaterEngine("Basic"); setWaterCamera("3D"); boardVisible()
+         assertNotNull(find("10. sor, 8. oszlop, választható útvég"))
++        val initialViewport = visibleViewport()
++        assertNotNull("Visible camera range must be available", initialViewport)
+         for (i in 0 until 8) {
+             println("V4 camera iteration $i at ${android.os.SystemClock.elapsedRealtimeNanos()}")
+-            click("Nézet jobbra"); click("Nézet balra"); click("Nézet lefelé"); click("Nézet felfelé")
++            val right = assertViewportStep("Nézet jobbra", initialViewport!!, 1, 0)
++            val restoredX = assertViewportStep("Nézet balra", right, -1, 0)
++            assertArrayEquals("Camera must return after the horizontal pair", initialViewport, restoredX)
++            val down = assertViewportStep("Nézet lefelé", restoredX, 0, 1)
++            val restoredY = assertViewportStep("Nézet felfelé", down, 0, -1)
++            assertArrayEquals("Camera must return after the vertical pair", initialViewport, restoredY)
+         }
+     }
+ 
+@@ -944,7 +1436,7 @@ class StarterSmokeTest {
      }
  
      private fun focusV5Dock() {
@@ -828,7 +992,7 @@ index 1b0b23a..09c0bef 100644
              db.rawQuery("SELECT \"column\", \"row\" FROM water_milestones WHERE key='holdsteg'", null).use { c ->
                  assertTrue("The eye fixture must retain its deployed dock", c.moveToFirst())
                  Pair(c.getInt(0), c.getInt(1))
-@@ -1025,13 +1453,13 @@ class StarterSmokeTest {
+@@ -1025,13 +1517,13 @@ class StarterSmokeTest {
          addStraightExactlyOnce()
          boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
          placeStraight(11, 5)
@@ -837,9 +1001,11 @@ index 1b0b23a..09c0bef 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=1", 1)
-         clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
-         screenshot("picker-water-upgrade-reward-reopen")
+-        clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
+-        screenshot("picker-water-upgrade-reward-reopen")
 -        inspectionDatabase().use { db ->
++        clickEnabledScrolling("Rambópanda"); device.waitForIdle()
++        awaitDecodedRewardPhoto()
 +        inspectDatabase { db ->
              db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }
          }
@@ -2148,7 +2314,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..3acac8a 100644
+index 9b51dec..2f9101e 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -2185,7 +2351,7 @@ index 9b51dec..3acac8a 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,55 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,57 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -2240,6 +2406,8 @@ index 9b51dec..3acac8a 100644
 +- A `47599012430` teljes online CI a `96bb6636dbb246bde81617c8d85c5610bd85c38b18b8468a0104efc20f3ceac8` patchen a képkodek-próbával együtt 789/789 Flutter-tesztet és tiszta elemzést adott. A `47596862385` natív kör az 1×1 kastélyciklus után a 2×2 telepítésnél hiányzó adatbázissorral leállt; a korábbi SQLite-nyitási kivétel nem ismétlődött. A hiba pontos oka a meglévő képből és naplóból nem állapítható meg.
 +- A `47596862385` aláírt V17 draft → V18 profile natív migrációján a before/onboarding/finish/after instrumentáció külön-külön sikeres; az egyezésvizsgálat a pályaállapotot, útvariánsokat és seedeket, állomásokat, készleteket, revisiont és reward/shown mezőket is összevetette. A [migráció előtti](../../../evidence/v6-native-v17/before.txt) és [utáni](../../../evidence/v6-native-v17/after.txt) snapshotok bájtra azonosak, közös SHA-256: `b8c154a3604d46768e600f3dff8eb26cdf75827d806a83771cf5a58f8993828a`. A külön publikált korábbi APK-ra történő rátelepítés ezen futáson a későbbi 2×2-es megállás miatt nem jutott sorra.
 +- A `47599845671` Android-előfutásban mindhárom kastélyméret hét lépéses instrumentációja sikeres; a [2×2](../../../evidence/v6-native/castle-2x2-gallery-second.png) és a [3×3](../../../evidence/v6-native/castle-3x3-gallery-second.png) második fullscreen galériaoldal képeit közvetlenül ellenőriztem. A publikált előző APK-ra frissítés későbbi mozitesztjénél a zárolt vászon érintése kiválasztotta az állomást és megszüntette az út-előnézetet; a teszt ezt követően az előnézet ismételt kijelölése nélkül próbált lerakni, ezért megállt.
++- A natív régi jutalom-visszanyitás ellenőrzése a képnéző UI-ját, a tábla eltűnését és a beépített fotónak megfelelő screenshot-mintapontokat is megköveteli; a kameraframe-próba minden lépés köztes viewportját és visszatérését ellenőrzi. Az új segédpróbák negatív kontrolljai és az AndroidSmokeScriptTest 12/12 sikeres; tényleges Android-eredményük még nincs.
++- A `47603336042` online teljes CI sikerült, a debug APK fordítása azonban Maven Central HTTP 429 miatt megállt; a natív kör nem indult.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -8290,7 +8458,7 @@ index f0c5e2d..2675519 100644
    const _FullCamera({
      required this.controller,
 diff --git a/scripts/android_smoke.sh b/scripts/android_smoke.sh
-index 5e1d70e..337b0d4 100644
+index 5e1d70e..e8ec2c0 100644
 --- a/scripts/android_smoke.sh
 +++ b/scripts/android_smoke.sh
 @@ -11,9 +11,50 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
@@ -8410,7 +8578,16 @@ index 5e1d70e..337b0d4 100644
  test -s "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
-@@ -337,6 +424,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
+@@ -328,6 +415,8 @@ adb shell am force-stop hu.elizerpist.hajnal
+ run_test verifyRewardRelaunch evidence/signed-reward-relaunch.log
+ adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-water-upgrade-reward-reopen.png > evidence/picker-water-upgrade-reward-reopen.png
+ python3 scripts/validate_png.py evidence/picker-water-upgrade-reward-reopen.png
++adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-water-upgrade-reward-reopen-ui.xml > evidence/picker-water-upgrade-reward-reopen-ui.xml
++test -s evidence/picker-water-upgrade-reward-reopen-ui.xml
+ cat evidence/signed-before-upgrade.log evidence/signed-after-upgrade.log evidence/signed-relaunch.log evidence/signed-reset-reward.log evidence/signed-reward-relaunch.log > evidence/signed-upgrade-test.log
+ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
+   for phase in before after relaunch; do
+@@ -337,6 +426,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
  done
  
  cat evidence/v5-valid-v16-before.log evidence/v5-valid-v16-after.log evidence/v5-valid-v16-relaunch-reset.log >> evidence/signed-upgrade-test.log
@@ -8457,7 +8634,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..0f1a983 100644
+index 5752eb2..d30329e 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -8485,10 +8662,39 @@ index 5752eb2..0f1a983 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,12 +222,162 @@ path.write_text(json.dumps(s))
+@@ -215,12 +222,191 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
++    def test_reward_relaunch_requires_decoded_matching_photo(self):
++        root = Path(__file__).resolve().parent.parent
++        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
++        relaunch = source.split('@Test fun verifyRewardRelaunch()', 1)[1].split('\n    }', 1)[0]
++        self.assertIn('awaitDecodedRewardPhoto(', relaunch)
++        self.assertIn("key='rambo_panda' AND shown=1", relaunch)
++        verifier = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/RewardPhotoVerifier.java'
++        harness = root / 'scripts/tests/RewardPhotoVerifierHarness.java'
++        with TemporaryDirectory() as temporary:
++            subprocess.run(['javac', '-d', temporary, str(verifier), str(harness)],
++                           check=True, capture_output=True)
++            subprocess.run(['java', '-cp', temporary, 'hu.elizerpist.hajnal.RewardPhotoVerifierHarness'],
++                           check=True, capture_output=True)
++
++    def test_native_camera_checks_each_intermediate_viewport(self):
++        root = Path(__file__).resolve().parent.parent
++        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
++        camera = source.split('@Test fun verifyForestCameraFrames()', 1)[1].split('@Test fun ', 1)[0]
++        for label in ('Nézet jobbra', 'Nézet balra', 'Nézet lefelé', 'Nézet felfelé'):
++            self.assertIn(f'assertViewportStep("{label}"', camera)
++        self.assertIn('assertArrayEquals', camera)
++        verifier = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/CameraViewportVerifier.java'
++        harness = root / 'scripts/tests/CameraViewportVerifierHarness.java'
++        with TemporaryDirectory() as temporary:
++            subprocess.run(['javac', '-d', temporary, str(verifier), str(harness)],
++                           check=True, capture_output=True)
++            subprocess.run(['java', '-cp', temporary, 'hu.elizerpist.hajnal.CameraViewportVerifierHarness'],
++                           check=True, capture_output=True)
++
 +    def test_sqlite_inspection_retry_policy_on_jvm(self):
 +        root = Path(__file__).resolve().parent.parent
 +        helper = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java'
@@ -8651,7 +8857,7 @@ index 5752eb2..0f1a983 100644
          with TemporaryDirectory() as temporary:
              path = Path(temporary) / 'board.sqlite'
              with sqlite3.connect(path) as db:
-@@ -240,6 +397,8 @@ os._exit(0)
+@@ -240,6 +426,8 @@ os._exit(0)
                      db.execute('SELECT value FROM tiles').fetchone()
              with sqlite3.connect(path) as db:
                  self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
@@ -8660,7 +8866,7 @@ index 5752eb2..0f1a983 100644
  
      def test_debug_test_package_is_removed_before_signed_upgrade_test(self):
          script = Path(__file__).with_name('android_smoke.sh').resolve()
-@@ -271,14 +430,17 @@ os._exit(0)
+@@ -271,14 +459,17 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -8678,7 +8884,7 @@ index 5752eb2..0f1a983 100644
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +466,37 @@ exit 0
+@@ -304,8 +495,37 @@ exit 0
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -8717,7 +8923,7 @@ index 5752eb2..0f1a983 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +536,7 @@ exit 0
+@@ -345,7 +565,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
@@ -8726,6 +8932,35 @@ index 5752eb2..0f1a983 100644
              }
              for name, content in commands.items():
                  command = root / name
+diff --git a/scripts/tests/CameraViewportVerifierHarness.java b/scripts/tests/CameraViewportVerifierHarness.java
+new file mode 100644
+index 0000000..4746632
+--- /dev/null
++++ b/scripts/tests/CameraViewportVerifierHarness.java
+@@ -0,0 +1,23 @@
++package hu.elizerpist.hajnal;
++
++import java.util.Arrays;
++
++public final class CameraViewportVerifierHarness {
++    private static void check(boolean value, String message) {
++        if (!value) throw new AssertionError(message);
++    }
++    public static void main(String[] args) {
++        int[] start = CameraViewportVerifier.parse("2–12. oszlop\n1–12. sor");
++        int[] right = CameraViewportVerifier.parse("3–13. oszlop\n1–12. sor");
++        int[] down = CameraViewportVerifier.parse("2–12. oszlop\n1–13. sor");
++        check(Arrays.equals(start, new int[]{2, 12, 1, 12}), "viewport label parses");
++        check(CameraViewportVerifier.movedOne(start, right, 1, 0), "right changes columns by one");
++        check(CameraViewportVerifier.movedOne(start, down, 0, 1), "clipped edge still changes the other bound");
++        check(CameraViewportVerifier.movedOne(right, start, -1, 0), "left returns one step");
++        check(!CameraViewportVerifier.movedOne(start, start, 1, 0), "no-op must fail");
++        check(!CameraViewportVerifier.movedOne(start, down, 1, 0), "wrong axis must fail");
++        check(!CameraViewportVerifier.movedOne(start, new int[]{4, 14, 1, 12}, 1, 0), "double move must fail");
++        check(CameraViewportVerifier.parse("2. sor, 12. oszlop, üres") == null, "cell label is not a viewport");
++        check(CameraViewportVerifier.parse("0–15. oszlop\n1–12. sor") == null, "out of range is invalid");
++    }
++}
 diff --git a/scripts/tests/InspectionReadRetryHarness.java b/scripts/tests/InspectionReadRetryHarness.java
 new file mode 100644
 index 0000000..e950d74
@@ -8794,6 +9029,67 @@ index 0000000..e950d74
 +            check(actual.getSuppressed().length == 1, "interruption is recorded");
 +            Thread.interrupted();
 +        }
++    }
++}
+diff --git a/scripts/tests/RewardPhotoVerifierHarness.java b/scripts/tests/RewardPhotoVerifierHarness.java
+new file mode 100644
+index 0000000..9826468
+--- /dev/null
++++ b/scripts/tests/RewardPhotoVerifierHarness.java
+@@ -0,0 +1,55 @@
++package hu.elizerpist.hajnal;
++
++import java.awt.image.BufferedImage;
++import java.io.File;
++import javax.imageio.ImageIO;
++
++public final class RewardPhotoVerifierHarness {
++    private static void check(boolean value, String message) {
++        if (!value) throw new AssertionError(message);
++    }
++
++    public static void main(String[] args) throws Exception {
++        int width = 100, height = 200;
++        int[] photo = new int[width * height];
++        int[] different = new int[photo.length];
++        for (int y = 0; y < height; y++) {
++            for (int x = 0; x < width; x++) {
++                photo[y * width + x] = 0xff000000 | ((x * 2) << 16) | (y << 8) | ((x + y) & 255);
++                different[y * width + x] = 0xff000000;
++            }
++        }
++        check(RewardPhotoVerifier.matches(photo, width, height, 0, 0, width, height,
++                photo, width, height), "matching decoded image must pass");
++        check(!RewardPhotoVerifier.matches(different, width, height, 0, 0, width, height,
++                photo, width, height), "blank/error frame must fail");
++        check(!RewardPhotoVerifier.matches(photo, width, height, -1, 0, width, height,
++                photo, width, height), "clipped view must fail");
++        int[] damaged = photo.clone();
++        for (int x = 20; x <= 80; x += 20) {
++            for (int y = 40; y <= 160; y += 40) damaged[y * width + x] = 0xff000000;
++        }
++        check(!RewardPhotoVerifier.matches(damaged, width, height, 0, 0, width, height,
++                photo, width, height), "wrong image pixels must fail");
++        BufferedImage panda = ImageIO.read(new File("assets/artwork/milestones/rewards/rambo_panda.png"));
++        BufferedImage other = ImageIO.read(new File("assets/artwork/milestones/rewards/vampir_hajnal.png"));
++        int[] reference = panda.getRGB(0, 0, panda.getWidth(), panda.getHeight(), null, 0, panda.getWidth());
++        int[] correctFrame = cover(panda, 412, 892);
++        int[] wrongFrame = cover(other, 412, 892);
++        check(RewardPhotoVerifier.matches(correctFrame, 412, 892, 0, 0, 412, 892,
++                reference, panda.getWidth(), panda.getHeight()), "actual panda asset must match its cover frame");
++        check(!RewardPhotoVerifier.matches(wrongFrame, 412, 892, 0, 0, 412, 892,
++                reference, panda.getWidth(), panda.getHeight()), "different actual reward must fail");
++    }
++
++    private static int[] cover(BufferedImage image, int width, int height) {
++        double scale = Math.max((double) width / image.getWidth(), (double) height / image.getHeight());
++        double dx = (width - image.getWidth() * scale) / 2;
++        double dy = (height - image.getHeight() * scale) / 2;
++        int[] result = new int[width * height];
++        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
++            result[y * width + x] = image.getRGB((int) ((x - dx) / scale), (int) ((y - dy) / scale));
++        }
++        return result;
 +    }
 +}
 diff --git a/scripts/v4_upgrade_candidates.sh b/scripts/v4_upgrade_candidates.sh
