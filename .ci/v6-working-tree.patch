@@ -2098,7 +2098,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..0b115c0 100644
+index 9b51dec..b5a0fb0 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -2135,7 +2135,7 @@ index 9b51dec..0b115c0 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,49 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,50 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -2184,6 +2184,7 @@ index 9b51dec..0b115c0 100644
 +- A `47595211708` teljes online CI a `7bb2df25bbc1a10476466e1ef69adb63e6a01fe86b5eeb07e70c75cce6d7f7d4` patchen 780/780 Flutter-tesztet, tiszta analízist és sémadump-ellenőrzést adott; a natív és HUMAN ellenőrzés továbbra is külön követelmény.
 +- A `47594094829` natív előfutáson a régi pálya visszavétele után a két út eltűnése, a készletek visszatöltése és a recovery jelző törlése igazolt. A következő állomáslerakás közben a teszt külön SQLite-kapcsolatának megnyitása `SQLITE_IOERR_DELETE_NOENT` hibával megszakadt; az állomáslerakás tényleges végeredménye ekkor nem állapítható meg.
 +- A `v6_compact_cinema_review_test.dart` valódi WaterPage/controller/repository/Drift mellett 320×740 dp kompakt 3D és 2× zoom esetén a rejtett kártyájú, feloldott 3×3 mozivászonról megnyitott fotót és a megőrzött kamerájú visszaútat igazolja; a teljes natív mátrixot nem helyettesíti.
++- A 3×3 Holdstég keleti fapallója és vízpartja a tervvel egyező kapunál, szomszédos úttal együtt 2D/3D és három zoom képpontpróbáján, valamint pozitív és negatív geometriai kontrollon 7/7 sikeres. Ez két mintapontot vizsgáló Flutter-próba, nem a teljes palló natív képernyőképes ellenőrzése.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -12765,6 +12766,192 @@ index 0000000..dc71e8a
 +      );
 +    },
 +  );
++}
+diff --git a/test/milestones/v6_moon_dock_east_gate_test.dart b/test/milestones/v6_moon_dock_east_gate_test.dart
+new file mode 100644
+index 0000000..efcf187
+--- /dev/null
++++ b/test/milestones/v6_moon_dock_east_gate_test.dart
+@@ -0,0 +1,180 @@
++import 'dart:convert';
++import 'dart:io';
++import 'dart:ui' as ui;
++
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
++import 'package:hajnal/features/milestones/presentation/board_camera.dart';
++import 'package:hajnal/features/milestones/presentation/board_frame.dart';
++import 'package:hajnal/features/milestones/presentation/board_projection.dart';
++import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++
++Map<String, dynamic> _json(String path) =>
++    jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
++Map<String, dynamic> _station(Map<String, dynamic> data) =>
++    (data['stations'] as List).cast<Map<String, dynamic>>().singleWhere(
++      (s) => s['id'] == 'holdsteg_3x3',
++    );
++
++class _DockBoard implements WaterBoardStore {
++  _DockBoard(this.perspective);
++  final bool perspective;
++  @override
++  Future<WaterState> load() async => WaterState(
++    {},
++    const [WaterTile(7, 4, TileType.straight, 0, variantId: 'straight_meadow')],
++    extended: true,
++    perspective: perspective,
++    showStationCards: false,
++    stations: const {
++      'holdsteg': StationState('holdsteg', Cell(4, 4), 3, false),
++    },
++  );
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++void main() {
++  test('3×3 east gate is timber and retains water on joining the east road', () {
++    final runtime = _json('assets/artwork/milestones/forest/catalog.json');
++    final source = _json(
++      'docs/implementation/merfoldkovek/erdo-v6/allomasok.json',
++    );
++    Map<String, dynamic> east(Map<String, dynamic> data) =>
++        (_station(data)['gates'] as List)
++            .cast<Map<String, dynamic>>()
++            .singleWhere((g) => g['side'] == 'E');
++    expect(east(runtime), {
++      'cell': [2, 0],
++      'side': 'E',
++      'point': [384, 64],
++      'surface': 'timber',
++    });
++    expect(east(runtime), east(source));
++    final footprint = StationFootprint(const Cell(4, 4), 3, key: 'holdsteg');
++    final gate = footprint.gates.singleWhere((g) => g.side == 1);
++    expect(gate.cell, const Cell(6, 4));
++    expect(gate.neighbor, const Cell(7, 4));
++    final pieces = [
++      ForestPiece(const Cell(4, 4), 'holdsteg_3x3'),
++      ForestPiece(const Cell(7, 4), 'straight_meadow'),
++    ];
++    final scene = ForestGeometry(ForestCatalog.fromJson(runtime), pieces);
++    const underPlank = Offset(4 * 128 + 376, 4 * 128 + 64);
++    expect(scene.land.contains(underPlank), isFalse);
++    // Negative control: the same artwork under a non-dock id receives the generic
++    // land connector and covers the point that must remain water.
++    final copy = Map<String, dynamic>.from(_station(runtime));
++    copy['id'] = 'ordinary_3x3';
++    (runtime['stations'] as List).add(copy);
++    final ordinary = ForestGeometry(ForestCatalog.fromJson(runtime), [
++      ForestPiece(const Cell(4, 4), 'ordinary_3x3'),
++      pieces.last,
++    ]);
++    expect(
++      ordinary.land.contains(underPlank),
++      isTrue,
++      reason: 'control proves this point catches incorrect shore joining',
++    );
++  });
++
++  for (final perspective in [false, true]) {
++    for (final zoom in [1.0, 1.5, 2.0]) {
++      testWidgets(
++        'joined east plank and adjacent water render in ${perspective ? '3D' : '2D'} at $zoom×',
++        (tester) async {
++          await tester.pumpWidget(const MaterialApp(home: SizedBox()));
++          final catalog = (await tester.runAsync(() async {
++            final loaded = await ForestCatalog.load();
++            await prepareForestAssets(
++              tester.element(find.byType(SizedBox)),
++              loaded,
++              artworkIds: ['holdsteg_3x3', 'straight_meadow'],
++            );
++            return loaded;
++          }))!;
++          final projection = perspective
++              ? BoardProjection.perspective()
++              : BoardProjection.flat();
++          final camera = BoardCamera(
++            viewport: const Rect.fromLTWH(0, 0, 350, 350),
++            calibrationSide: 350,
++            zoom: zoom,
++            worldFocus: const Offset(6.7, 4.5),
++            viewportFocus: projection.project(const Offset(.5, .5)) * 350,
++            projection: projection,
++          );
++          final controller = WaterController(_DockBoard(perspective));
++          await controller.refresh();
++          final key = GlobalKey();
++          await tester.pumpWidget(
++            MaterialApp(
++              home: Center(
++                child: RepaintBoundary(
++                  key: key,
++                  child: SizedBox.square(
++                    dimension: 350,
++                    child: WaterBoardView(
++                      controller: controller,
++                      onOpenCinema: () {},
++                      preparedCatalog: catalog,
++                      frame: BoardFrame.capture(
++                        controller,
++                        350,
++                        camera: camera,
++                      ),
++                    ),
++                  ),
++                ),
++              ),
++            ),
++          );
++          await tester.pumpAndSettle();
++          final raw = (await tester.runAsync(() async {
++            final render =
++                key.currentContext!.findRenderObject()!
++                    as RenderRepaintBoundary;
++            final image = await render.toImage();
++            final result = (await image.toByteData(
++              format: ui.ImageByteFormat.rawRgba,
++            ))!.buffer.asUint8List();
++            image.dispose();
++            return result;
++          }))!;
++          List<int> pixel(Offset local) {
++            final p = camera.project(const Offset(4, 4) + local / 128);
++            expect(camera.viewport.contains(p), isTrue);
++            final i = (p.dy.floor() * 350 + p.dx.floor()) * 4;
++            return raw.sublist(i, i + 4);
++          }
++
++          final wood = pixel(const Offset(370, 64));
++          final water = pixel(const Offset(370, 82));
++          expect(
++            wood[0],
++            greaterThan(wood[2] + 15),
++            reason: 'wood pixel $wood',
++          );
++          expect(
++            water[1],
++            greaterThan(water[0] + 5),
++            reason: 'water pixel $water',
++          );
++          expect(
++            water[2],
++            greaterThan(water[0] + 5),
++            reason: 'water pixel $water',
++          );
++          await tester.pumpWidget(const SizedBox());
++          await controller.close();
++          controller.dispose();
++        },
++      );
++    }
++  }
 +}
 diff --git a/test/milestones/v6_navigation_inset_test.dart b/test/milestones/v6_navigation_inset_test.dart
 new file mode 100644
