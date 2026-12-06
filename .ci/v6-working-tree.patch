@@ -77,7 +77,7 @@ index 0000000..2a11b86
 +    private InspectionReadRetry() {}
 +}
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-index 1b0b23a..71a534c 100644
+index 1b0b23a..09c0bef 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 +++ b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 @@ -4,6 +4,7 @@ import android.app.Activity
@@ -160,11 +160,11 @@ index 1b0b23a..71a534c 100644
      private fun deployWaterStation(name: String, key: String, size: Int) {
 +        val directory = requireNotNull(context.getExternalFilesDir(null))
 +        for (suffix in listOf(".txt", "-before.png", "-before-ui.xml", "-after.png", "-after-ui.xml")) {
-+            File(directory, "water-station-size-$size$suffix").delete()
++            File(directory, "water-station-$key-size-$size$suffix").delete()
 +        }
          clickEnabledScrolling("$name lerakása", exact = true)
 -        click("${size}×${size}")
-+        clickEnabledScrolling("${size}×${size}", exact = true, stationSizeEvidence = size)
++        clickEnabledScrolling("${size}×${size}", exact = true, stationSizeEvidence = "$key-size-$size")
          awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='$key' AND size=$size", 1)
      }
  
@@ -362,11 +362,11 @@ index 1b0b23a..71a534c 100644
 +            snapshot("after")
 +        }
 +    }
-+    private fun captureStationSizeTap(label: String, size: Int, bounds: android.graphics.Rect, safeTop: Int, safeBottom: Int) {
-+        val evidence = File(requireNotNull(context.getExternalFilesDir(null)), "water-station-size-$size.txt")
++    private fun captureStationSizeTap(label: String, stationSizeEvidence: String, bounds: android.graphics.Rect, safeTop: Int, safeBottom: Int) {
++        val evidence = File(requireNotNull(context.getExternalFilesDir(null)), "water-station-$stationSizeEvidence.txt")
 +        val x = bounds.centerX(); val y = bounds.centerY()
 +        evidence.writeText("label=$label bounds=$bounds safeTop=$safeTop safeBottom=$safeBottom tap=($x,$y)\n")
-+        captureLiveUi("water-station-size-$size-before")
++        captureLiveUi("water-station-$stationSizeEvidence-before")
 +        try {
 +            val live = device.findObject(By.text(label)) ?: device.findObject(By.desc(label))
 +            assertNotNull("Station size button disappeared before tap: $label", live)
@@ -377,11 +377,11 @@ index 1b0b23a..71a534c 100644
 +            assertTrue("Station size tap injection failed", result)
 +            device.waitForIdle()
 +        } finally {
-+            captureLiveUi("water-station-size-$size-after")
++            captureLiveUi("water-station-$stationSizeEvidence-after")
 +        }
 +    }
 +
-+    private fun clickEnabledScrolling(label: String, exact: Boolean = false, placementEvidence: Boolean = false, stationSizeEvidence: Int? = null) {
++    private fun clickEnabledScrolling(label: String, exact: Boolean = false, placementEvidence: Boolean = false, stationSizeEvidence: String? = null) {
          val deadline = android.os.SystemClock.elapsedRealtime() + 20000
 -        val safeTop = 80
 -        val safeBottom = device.displayHeight - 48
@@ -782,7 +782,26 @@ index 1b0b23a..71a534c 100644
          // Reset commits asynchronously after closing its confirmation sheet.
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
-@@ -712,7 +1128,7 @@ class StarterSmokeTest {
+@@ -694,6 +1110,18 @@ class StarterSmokeTest {
+                 assertNotNull("Locked cinema must stay on the board", find("Kertmozi, a kép zárolva"))
+                 screenshot("picker-water-upgrade-v3-${size}x${size}-${camera}-locked")
+                 val shownBefore = databaseInt("SELECT COALESCE(MAX(shown), 0) FROM water_rewards WHERE key='rambo_panda'")
++                // Tapping a locked station selects it and clears the old road preview.
++                // Scroll only to inspect the controls; do not tap a selection action.
++                repeat(4) {
++                    if (device.hasObject(By.desc("Törlés")) || device.hasObject(By.text("Törlés"))) return@repeat
++                    device.swipe(24, device.displayHeight * 4 / 5, 24, device.displayHeight / 3, 20)
++                    device.waitForIdle()
++                }
++                assertNotNull("Locked cinema must be selected", find("Törlés"))
++                val placement = find("Lerakom a lapkát")
++                assertNotNull("Placement control must be visible", placement)
++                assertFalse("Selecting locked cinema clears the road preview", placement!!.isEnabled)
++                boardVisible(); click("7. sor, 8. oszlop, választható útvég")
+                 clickEnabledScrolling("Lerakom a lapkát")
+                 awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=7 AND \"row\"=6 AND type='straight'", 1)
+                 awaitDatabase("SELECT reached FROM water_milestones WHERE key='garden_cinema'", 1)
+@@ -712,7 +1140,7 @@ class StarterSmokeTest {
                      returnFromWaterToDashboard()
                      return
                  }
@@ -791,7 +810,7 @@ index 1b0b23a..71a534c 100644
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
                  awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
                  if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
-@@ -821,7 +1237,7 @@ class StarterSmokeTest {
+@@ -821,7 +1249,7 @@ class StarterSmokeTest {
              }
              // Leave via the east gate of either dock footprint, using actual board taps.
              placeStraight(if (dockSize == 1) 10 else 11, 10)
@@ -800,7 +819,7 @@ index 1b0b23a..71a534c 100644
              awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
-@@ -944,7 +1360,7 @@ class StarterSmokeTest {
+@@ -944,7 +1372,7 @@ class StarterSmokeTest {
      }
  
      private fun focusV5Dock() {
@@ -809,7 +828,7 @@ index 1b0b23a..71a534c 100644
              db.rawQuery("SELECT \"column\", \"row\" FROM water_milestones WHERE key='holdsteg'", null).use { c ->
                  assertTrue("The eye fixture must retain its deployed dock", c.moveToFirst())
                  Pair(c.getInt(0), c.getInt(1))
-@@ -1025,13 +1441,13 @@ class StarterSmokeTest {
+@@ -1025,13 +1453,13 @@ class StarterSmokeTest {
          addStraightExactlyOnce()
          boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
          placeStraight(11, 5)
@@ -2129,7 +2148,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..568e505 100644
+index 9b51dec..3acac8a 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -2166,7 +2185,7 @@ index 9b51dec..568e505 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,53 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,55 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -2211,7 +2230,7 @@ index 9b51dec..568e505 100644
 +- A véglegesített fullscreen HUD- és kameraváltozáson az érintett kamera-, három képernyőméretes zoom-, 5×3 állomásvezérlő-, HUD-takarási, adaptív, assethiba-/retry-, V5 oldal- és architektúraregresszió 46/46 sikeres; a célzott statikus elemzés hibamentes.
 +- Az 1×/1,5×/2× fullscreen zoom mindkét 2D/3D állapotában valós WaterPage/controller/repository/Drift mellett az út kijelölése, lerakása, törlése és visszahelyezése, az állomásgombos fókusz, 1×1-es Kertmozi-lerakás és a mozifotóból azonos origóval/zoommal/nézettel visszatérés 6/6 sikeres. A próba 412×892 dp és 1×1-es mozi; nem a teljes kompakt, méret- és natív mátrix.
 +- A `47594534971` teljes online CI a `7cf11f68559c618954a2f5fabba34df24e27c0bd30cc2248b4f2ca9d5ff176b1` patchen 774/774 Flutter-tesztet, tiszta analízist és v18 sémadump-ellenőrzést adott. A később bővített 6 esetű zoomteszt ezen még nem szerepelt; a natív próba ettől külön fut.
-+- A `47588987185` 1×1-es kastély natív `verifyV6CastleSizesRewardsAndCamera` próbája 127,525 s / OK; az artifactban a második galériaoldal teljes képernyős natív képe és `2. kép a 3-ból` UI-fája ténylegesen megtalálható és ellenőrzött. Az 1×1-es elérés előtti/utáni külön screenshot nincs ugyanebben az artifactban.
++- A `47588987185` 1×1-es kastély natív `verifyV6CastleSizesRewardsAndCamera` próbája 127,525 s / OK; a második galériaoldal [teljes képernyős natív képe](../../../evidence/v6-native/castle-1x1-gallery-second.png) és [`2. kép a 3-ból` UI-fája](../../../evidence/v6-native/castle-1x1-gallery-second-ui.xml) ténylegesen ellenőrzött. Az 1×1-es elérés előtti/utáni külön screenshot nincs ugyanebben az artifactban.
 +- A `47595211708` teljes online CI a `7bb2df25bbc1a10476466e1ef69adb63e6a01fe86b5eeb07e70c75cce6d7f7d4` patchen 780/780 Flutter-tesztet, tiszta analízist és sémadump-ellenőrzést adott; a natív és HUMAN ellenőrzés továbbra is külön követelmény.
 +- A `47594094829` natív előfutáson a régi pálya visszavétele után a két út eltűnése, a készletek visszatöltése és a recovery jelző törlése igazolt. A következő állomáslerakás közben a teszt külön SQLite-kapcsolatának megnyitása `SQLITE_IOERR_DELETE_NOENT` hibával megszakadt; az állomáslerakás tényleges végeredménye ekkor nem állapítható meg.
 +- A `v6_compact_cinema_review_test.dart` valódi WaterPage/controller/repository/Drift mellett 320×740 dp kompakt 3D és 2× zoom esetén a rejtett kártyájú, feloldott 3×3 mozivászonról megnyitott fotót és a megőrzött kamerájú visszaútat igazolja; a teljes natív mátrixot nem helyettesíti.
@@ -2219,6 +2238,8 @@ index 9b51dec..568e505 100644
 +- A valós repository/Drift mellett elért 1×1-es Kertmozi élő Rambópanda-thumbnailjénél 60 fullscreen Extended/3D UI-kamerakoppintás és négy zoomváltás után a Flutter képkodek-belépő 0 új hívást mért; a cache-ből törölt és újratöltött fotó pozitív kontrollként új hívást okozott. A próba egy meleg widgetjelenetet mér, nem a teljes natív mátrixot vagy SVG-dekódolást.
 +- A `47598093281` teljes online CI az `1b3930d166aa1204295f4c47fdbbfeb997246715bb35bdf12b88e93fec2d9291` patchen 788/788 Flutter-tesztet és tiszta elemzést adott; a később hozzáadott külön képkodek-próba ezen még nem szerepelt.
 +- A `47599012430` teljes online CI a `96bb6636dbb246bde81617c8d85c5610bd85c38b18b8468a0104efc20f3ceac8` patchen a képkodek-próbával együtt 789/789 Flutter-tesztet és tiszta elemzést adott. A `47596862385` natív kör az 1×1 kastélyciklus után a 2×2 telepítésnél hiányzó adatbázissorral leállt; a korábbi SQLite-nyitási kivétel nem ismétlődött. A hiba pontos oka a meglévő képből és naplóból nem állapítható meg.
++- A `47596862385` aláírt V17 draft → V18 profile natív migrációján a before/onboarding/finish/after instrumentáció külön-külön sikeres; az egyezésvizsgálat a pályaállapotot, útvariánsokat és seedeket, állomásokat, készleteket, revisiont és reward/shown mezőket is összevetette. A [migráció előtti](../../../evidence/v6-native-v17/before.txt) és [utáni](../../../evidence/v6-native-v17/after.txt) snapshotok bájtra azonosak, közös SHA-256: `b8c154a3604d46768e600f3dff8eb26cdf75827d806a83771cf5a58f8993828a`. A külön publikált korábbi APK-ra történő rátelepítés ezen futáson a későbbi 2×2-es megállás miatt nem jutott sorra.
++- A `47599845671` Android-előfutásban mindhárom kastélyméret hét lépéses instrumentációja sikeres; a [2×2](../../../evidence/v6-native/castle-2x2-gallery-second.png) és a [3×3](../../../evidence/v6-native/castle-3x3-gallery-second.png) második fullscreen galériaoldal képeit közvetlenül ellenőriztem. A publikált előző APK-ra frissítés későbbi mozitesztjénél a zárolt vászon érintése kiválasztotta az állomást és megszüntette az út-előnézetet; a teszt ezt követően az előnézet ismételt kijelölése nélkül próbált lerakni, ezért megállt.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -8269,10 +8290,10 @@ index f0c5e2d..2675519 100644
    const _FullCamera({
      required this.controller,
 diff --git a/scripts/android_smoke.sh b/scripts/android_smoke.sh
-index 5e1d70e..76a5232 100644
+index 5e1d70e..337b0d4 100644
 --- a/scripts/android_smoke.sh
 +++ b/scripts/android_smoke.sh
-@@ -11,9 +11,48 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
+@@ -11,9 +11,50 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
  adb install -r -t "$test_apk"
  capture_android_failure() {
    adb exec-out screencap -p > evidence/android-failure.png || true
@@ -8303,12 +8324,14 @@ index 5e1d70e..76a5232 100644
 +      adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
 +    fi
 +  done
-+  for size in 1 2 3; do
-+    for suffix in .txt -before.png -before-ui.xml -after.png -after-ui.xml; do
-+      name="water-station-size-${size}${suffix}"
-+      if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
-+        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
-+      fi
++  for key in lookout garden_cinema holdsteg fenyszovo vampirkastely; do
++    for size in 1 2 3; do
++      for suffix in .txt -before.png -before-ui.xml -after.png -after-ui.xml; do
++        name="water-station-${key}-size-${size}${suffix}"
++        if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
++          adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
++        fi
++      done
 +    done
 +  done
 +  for state in castle-1x1-gallery-second castle-2x2-gallery-second castle-3x3-gallery-second castle-fullscreen-zoom castle-after-reset; do
@@ -8322,7 +8345,7 @@ index 5e1d70e..76a5232 100644
    for name in water-increment.txt water-increment-ui.xml water-increment-before-ui.xml water-increment.png picker-water-upgrade-button-timeout.png picker-water-upgrade-button-timeout-ui.xml picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png picker-water-upgrade-v3-1x1-2D-locked.png picker-water-upgrade-v3-1x1-2D-reached.png picker-water-upgrade-v3-1x1-3D-locked.png picker-water-upgrade-v3-1x1-3D-reached.png picker-water-upgrade-v3-2x2-2D-locked.png picker-water-upgrade-v3-2x2-2D-reached.png picker-water-upgrade-v3-2x2-3D-locked.png picker-water-upgrade-v3-2x2-3D-reached.png; do
      if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
-@@ -44,10 +83,12 @@ run_test() {
+@@ -44,10 +85,12 @@ run_test() {
    local method="$1"
    local log="$2"
    local expected_version=()
@@ -8336,7 +8359,7 @@ index 5e1d70e..76a5232 100644
    if ! timeout --kill-after=2s "$deadline" "$adb_binary" shell am instrument -w \
      -e class "hu.elizerpist.hajnal.StarterSmokeTest#$method" \
      "${expected_version[@]}" \
-@@ -272,6 +313,50 @@ for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
+@@ -272,6 +315,50 @@ for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
  done
  adb uninstall hu.elizerpist.hajnal.test
  adb uninstall hu.elizerpist.hajnal
@@ -8367,7 +8390,7 @@ index 5e1d70e..76a5232 100644
 +    run_test "$method" "evidence/v6-castle-${size}-${method}.log" "" "$size"
 +    if [ "$method" = deployV6Castle ]; then
 +      for suffix in .txt -before.png -before-ui.xml -after.png -after-ui.xml; do
-+        name="water-station-size-${size}${suffix}"
++        name="water-station-vampirkastely-size-${size}${suffix}"
 +        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name"
 +        test -s "evidence/$name"
 +        case "$suffix" in *.png) python3 scripts/validate_png.py "evidence/$name";; esac
@@ -8387,7 +8410,7 @@ index 5e1d70e..76a5232 100644
  test -s "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
-@@ -337,6 +422,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
+@@ -337,6 +424,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
  done
  
  cat evidence/v5-valid-v16-before.log evidence/v5-valid-v16-after.log evidence/v5-valid-v16-relaunch-reset.log >> evidence/signed-upgrade-test.log
@@ -8434,7 +8457,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..0661c9c 100644
+index 5752eb2..0f1a983 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -8462,7 +8485,7 @@ index 5752eb2..0661c9c 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,12 +222,149 @@ path.write_text(json.dumps(s))
+@@ -215,12 +222,162 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
@@ -8523,11 +8546,11 @@ index 5752eb2..0661c9c 100644
 +        root = Path(__file__).resolve().parent.parent
 +        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
 +        deploy = source.split('private fun deployWaterStation(', 1)[1].split('private fun ', 1)[0]
-+        self.assertIn('clickEnabledScrolling("${size}×${size}", exact = true, stationSizeEvidence = size)', deploy)
++        self.assertIn('clickEnabledScrolling("${size}×${size}", exact = true, stationSizeEvidence = "$key-size-$size")', deploy)
 +        self.assertIn('awaitDatabase(', deploy)
 +        helper = source.split('private fun captureStationSizeTap(', 1)[1].split('private fun ', 1)[0]
-+        self.assertIn('captureLiveUi("water-station-size-$size-before")', helper)
-+        self.assertIn('captureLiveUi("water-station-size-$size-after")', helper)
++        self.assertIn('captureLiveUi("water-station-$stationSizeEvidence-before")', helper)
++        self.assertIn('captureLiveUi("water-station-$stationSizeEvidence-after")', helper)
 +        self.assertIn('bounds=', helper)
 +        self.assertIn('safeTop=', helper)
 +        self.assertIn('safeBottom=', helper)
@@ -8537,13 +8560,13 @@ index 5752eb2..0661c9c 100644
 +        self.assertIn('captureStationSizeTap(', scrolling)
 +        script = (root / 'scripts/android_smoke.sh').read_text()
 +        failure = script.split('capture_android_failure() {', 1)[1].split('\n}', 1)[0]
-+        self.assertIn('water-station-size-', failure)
++        self.assertIn('water-station-', failure)
 +        with TemporaryDirectory() as temporary:
 +            target = Path(temporary)
 +            (target / 'evidence').mkdir()
 +            fake = '''adb() {
 +              case "$*" in
-+                'shell test -s '*water-station-size-2*) return 0;;
++                'shell test -s '*water-station-vampirkastely-size-2*) return 0;;
 +                'shell test -s '*) return 1;;
 +                'exec-out cat '*) printf 'from-device:%s' "$3";;
 +                *) return 0;;
@@ -8553,8 +8576,21 @@ index 5752eb2..0661c9c 100644
 +            subprocess.run(['bash', '-c', fake + '\ncapture_android_failure() {' + failure + '\n}\ncapture_android_failure'],
 +                           cwd=target, check=True, capture_output=True)
 +            for suffix in ('.txt', '-before.png', '-before-ui.xml', '-after.png', '-after-ui.xml'):
-+                name = f'water-station-size-2{suffix}'
++                name = f'water-station-vampirkastely-size-2{suffix}'
 +                self.assertIn(name, (target / 'evidence' / name).read_text())
++
++    def test_locked_cinema_selection_requires_fresh_road_preview(self):
++        root = Path(__file__).resolve().parent.parent
++        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
++        test = source.split('@Test fun verifyResetAndReward()', 1)[1].split('@Test fun ', 1)[0]
++        locked = test.split('tapVisibleCinema("Kertmozi, a kép zárolva")', 1)[1]
++        self.assertIn('find("Törlés")', locked)
++        self.assertIn('assertFalse("Selecting locked cinema clears the road preview"', locked)
++        self.assertIn('click("7. sor, 8. oszlop, választható útvég")', locked)
++        self.assertLess(locked.index('assertFalse("Selecting locked cinema clears the road preview"'),
++                        locked.index('click("7. sor, 8. oszlop, választható útvég")'))
++        self.assertLess(locked.index('click("7. sor, 8. oszlop, választható útvég")'),
++                        locked.index('clickEnabledScrolling("Lerakom a lapkát")'))
 +
 +    def test_failed_upgrade_placement_preserves_single_tap_evidence(self):
 +        root = Path(__file__).resolve().parent.parent
@@ -8615,7 +8651,7 @@ index 5752eb2..0661c9c 100644
          with TemporaryDirectory() as temporary:
              path = Path(temporary) / 'board.sqlite'
              with sqlite3.connect(path) as db:
-@@ -240,6 +384,8 @@ os._exit(0)
+@@ -240,6 +397,8 @@ os._exit(0)
                      db.execute('SELECT value FROM tiles').fetchone()
              with sqlite3.connect(path) as db:
                  self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
@@ -8624,7 +8660,7 @@ index 5752eb2..0661c9c 100644
  
      def test_debug_test_package_is_removed_before_signed_upgrade_test(self):
          script = Path(__file__).with_name('android_smoke.sh').resolve()
-@@ -271,14 +417,17 @@ os._exit(0)
+@@ -271,14 +430,17 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -8642,7 +8678,7 @@ index 5752eb2..0661c9c 100644
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +453,37 @@ exit 0
+@@ -304,8 +466,37 @@ exit 0
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -8671,7 +8707,7 @@ index 5752eb2..0661c9c 100644
 +                    self.assertTrue(any(f'StarterSmokeTest#{method} ' in command and
 +                                        f'castleSize {size}' in command for command in commands))
 +                for suffix in ('.txt', '-before.png', '-before-ui.xml', '-after.png', '-after-ui.xml'):
-+                    self.assertTrue((root / f'evidence/water-station-size-{size}{suffix}').is_file())
++                    self.assertTrue((root / f'evidence/water-station-vampirkastely-size-{size}{suffix}').is_file())
 +            self.assertEqual((root / 'evidence/v6-valid-v17-water-before.txt').read_text(),
 +                             (root / 'evidence/v6-valid-v17-water-after.txt').read_text())
 +            for state in ('castle-1x1-gallery-second', 'castle-2x2-gallery-second',
@@ -8681,7 +8717,7 @@ index 5752eb2..0661c9c 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +523,7 @@ exit 0
+@@ -345,7 +536,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
