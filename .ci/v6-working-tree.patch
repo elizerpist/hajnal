@@ -20,11 +20,75 @@ index 95d70ab..4ae8e8c 100644
          env:
            GH_TOKEN: ${{ github.token }}
          run: bash scripts/v4_upgrade_candidates.sh
+diff --git a/android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java b/android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java
+new file mode 100644
+index 0000000..2a11b86
+--- /dev/null
++++ b/android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java
+@@ -0,0 +1,50 @@
++package hu.elizerpist.hajnal;
++
++import java.util.regex.Pattern;
++
++/** Bounded retries for observational reads, never for fixture writes. */
++public final class InspectionReadRetry {
++    private static final Pattern TRANSIENT_JOURNAL = Pattern.compile(
++        "\\b(?:SQLITE_IOERR_DELETE_NOENT|SQLITE_READONLY_ROLLBACK|SQLITE_BUSY|SQLITE_LOCKED)\\b");
++    private static final long RETRY_MILLIS = 100;
++
++    public interface Read<T> { T run(); }
++    public interface Retryable { boolean test(RuntimeException error); }
++    public interface Clock { long now(); }
++    public interface Sleeper { void sleep(long millis) throws InterruptedException; }
++
++    public static boolean isTransientJournal(String message) {
++        return message != null && TRANSIENT_JOURNAL.matcher(message).find();
++    }
++
++    public static <T> T run(Read<T> read, Retryable retryable, long timeoutMillis) {
++        return run(read, retryable, timeoutMillis, System::nanoTime, Thread::sleep);
++    }
++
++    static <T> T run(Read<T> read, Retryable retryable, long timeoutMillis,
++                     Clock clock, Sleeper sleeper) {
++        final long deadline = clock.now() + timeoutMillis * 1_000_000L;
++        int attempts = 0;
++        while (true) {
++            try {
++                return read.run();
++            } catch (RuntimeException error) {
++                attempts++;
++                if (!retryable.test(error)) throw error;
++                long remaining = deadline - clock.now();
++                System.err.println("SQLite inspection journal conflict, attempt " + attempts + ": " + error);
++                if (remaining <= 0) throw error;
++                long delay = Math.min(RETRY_MILLIS, Math.max(1, (remaining + 999_999L) / 1_000_000L));
++                try {
++                    sleeper.sleep(delay);
++                } catch (InterruptedException interrupted) {
++                    Thread.currentThread().interrupt();
++                    error.addSuppressed(interrupted);
++                    throw error;
++                }
++            }
++        }
++    }
++
++    private InspectionReadRetry() {}
++}
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-index 1b0b23a..1489e88 100644
+index 1b0b23a..71dcd0d 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 +++ b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-@@ -15,7 +15,10 @@ import androidx.test.uiautomator.By
+@@ -4,6 +4,7 @@ import android.app.Activity
+ import android.content.Intent
+ import android.content.res.Configuration
+ import android.database.sqlite.SQLiteDatabase
++import android.database.sqlite.SQLiteException
+ import android.graphics.BitmapFactory
+ import android.graphics.Color
+ import android.util.TypedValue
+@@ -15,7 +16,10 @@ import androidx.test.uiautomator.By
  import androidx.test.uiautomator.UiDevice
  import androidx.test.uiautomator.Until
  import org.junit.Assert.*
@@ -35,7 +99,7 @@ index 1b0b23a..1489e88 100644
  import org.junit.runner.RunWith
  import org.json.JSONObject
  import java.io.File
-@@ -31,6 +34,12 @@ class StarterSmokeTest {
+@@ -31,6 +35,12 @@ class StarterSmokeTest {
      private val context = instrumentation.targetContext
      private val state = File(context.filesDir, "upgrade-before.txt")
      private val dbFile get() = File(context.filesDir, "hajnal.sqlite")
@@ -48,7 +112,67 @@ index 1b0b23a..1489e88 100644
      private fun launch() {
          val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
          intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-@@ -206,9 +215,128 @@ class StarterSmokeTest {
+@@ -88,23 +98,29 @@ class StarterSmokeTest {
+             }
+         }
+     }
+-    // SQLite may need to recover a journal before a SELECT can read it.
+-    private fun inspectionDatabase(): SQLiteDatabase =
++    // Fixture mutations have their own explicit read/write connection.
++    private fun fixtureDatabase(): SQLiteDatabase =
+         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
+ 
+-    private fun period(): String {
+-        val db = inspectionDatabase()
+-        return db.use { sql ->
+-            sql.rawQuery("SELECT id, start_local_date, created_at_utc FROM recovery_periods WHERE closed_at_utc IS NULL", null).use { cursor ->
+-                assertTrue(cursor.moveToFirst())
+-                val result = "${cursor.getLong(0)}|${cursor.getString(1)}|${cursor.getLong(2)}"
+-                assertFalse(cursor.moveToNext())
+-                result
+-            }
++    // Never let an observational connection change journal mode. Retry the
++    // entire read only for identified journal, busy, or locked conflicts.
++    private fun <T> inspectDatabase(read: (SQLiteDatabase) -> T): T =
++        InspectionReadRetry.run(
++            { SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use(read) },
++            { error -> error is SQLiteException && InspectionReadRetry.isTransientJournal(error.message) },
++            5000
++        )
++
++    private fun period(): String = inspectDatabase { sql ->
++        sql.rawQuery("SELECT id, start_local_date, created_at_utc FROM recovery_periods WHERE closed_at_utc IS NULL", null).use { cursor ->
++            assertTrue(cursor.moveToFirst())
++            val result = "${cursor.getLong(0)}|${cursor.getString(1)}|${cursor.getLong(2)}"
++            assertFalse(cursor.moveToNext())
++            result
+         }
+     }
+     private fun databaseInt(query: String): Int =
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery(query, null).use { cursor ->
+                 assertTrue("No result for $query", cursor.moveToFirst())
+                 cursor.getInt(0)
+@@ -146,7 +162,7 @@ class StarterSmokeTest {
+         awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='$key' AND size=$size", 1)
+     }
+ 
+-    private fun rootExit(): Pair<Int, Int> = inspectionDatabase().use { db ->
++    private fun rootExit(): Pair<Int, Int> = inspectDatabase { db ->
+         db.rawQuery("SELECT \"column\"+size, \"row\" FROM water_milestones WHERE key='lookout'", null).use { c ->
+             assertTrue("An explicitly deployed root is required", c.moveToFirst())
+             Pair(c.getInt(0), c.getInt(1))
+@@ -174,7 +190,7 @@ class StarterSmokeTest {
+     private fun deployHistoricalRoot() {
+         deployWaterStation("Kilátó", "lookout", 1)
+         device.pressBack(); assertNotNull(find("Tiszta napok"))
+-        inspectionDatabase().use { db ->
++        fixtureDatabase().use { db ->
+             db.beginTransaction()
+             try {
+                 db.execSQL("UPDATE water_milestones SET \"column\"=4, \"row\"=6 WHERE key='lookout'")
+@@ -206,9 +222,128 @@ class StarterSmokeTest {
          }
      }
  
@@ -177,7 +301,7 @@ index 1b0b23a..1489e88 100644
          assertNotNull("Visible cinema screen: $label", view)
          val bounds = view!!.visibleBounds
          assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
-@@ -235,15 +363,72 @@ class StarterSmokeTest {
+@@ -235,15 +370,72 @@ class StarterSmokeTest {
          }
          click(label)
      }
@@ -188,7 +312,7 @@ index 1b0b23a..1489e88 100644
 +        fun snapshot(stage: String) {
 +            captureLiveUi("picker-water-upgrade-placement-$stage")
 +            try {
-+                inspectionDatabase().use { db ->
++                inspectDatabase { db ->
 +                    for (query in listOf(
 +                        "SELECT revision FROM water_game WHERE id=1",
 +                        "SELECT * FROM water_tiles ORDER BY \"row\", \"column\"",
@@ -254,7 +378,7 @@ index 1b0b23a..1489e88 100644
                  if (item.isEnabled) {
                      println("Clicking $label at $bounds")
                      if (label == "Kertmozi lerakása") {
-@@ -256,11 +441,12 @@ class StarterSmokeTest {
+@@ -256,11 +448,12 @@ class StarterSmokeTest {
                          File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                          device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                      }
@@ -269,11 +393,75 @@ index 1b0b23a..1489e88 100644
                  val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                  val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
                  // Stay inside the scroll view and clear of the system edge gesture.
-@@ -517,11 +703,208 @@ class StarterSmokeTest {
+@@ -304,7 +497,7 @@ class StarterSmokeTest {
+     private fun assertArtwork() {
+         val file = File(context.filesDir, "artwork/artwork-upgrade-fixture.img")
+         assertTrue(file.length() > 0)
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT filename, revision FROM artwork_overrides WHERE role = 'dashboard.default'", null).use { cursor ->
+                 assertTrue(cursor.moveToFirst())
+                 assertEquals(file.name, cursor.getString(0))
+@@ -360,7 +553,7 @@ class StarterSmokeTest {
+         assertNotNull("System contact picker did not open", pickerPackage)
+         device.pressBack()
+         assertNotNull("App did not return to sponsor details", find("Szponzor adatai"))
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT name, phone FROM sponsor_contacts WHERE id=1", null).use { cursor ->
+                 assertTrue(cursor.moveToFirst())
+                 assertEquals("Teszt szponzor", cursor.getString(0))
+@@ -425,18 +618,15 @@ class StarterSmokeTest {
+         screenshot("lock-launcher")
+     }
+ 
+-    private fun extraState(): String {
+-        val db = inspectionDatabase()
+-        return db.use { sql ->
+-            listOf(
+-                "SELECT motivation, modules, completed FROM onboarding_profiles WHERE id=1",
+-                "SELECT name, phone FROM sponsor_contacts WHERE id=1",
+-                "SELECT mode, credential_slot FROM lock_settings WHERE id=1"
+-            ).joinToString("|") { query ->
+-                sql.rawQuery(query, null).use { cursor ->
+-                    assertTrue(cursor.moveToFirst())
+-                    (0 until cursor.columnCount).joinToString(":") { cursor.getString(it) ?: "" }
+-                }
++    private fun extraState(): String = inspectDatabase { sql ->
++        listOf(
++            "SELECT motivation, modules, completed FROM onboarding_profiles WHERE id=1",
++            "SELECT name, phone FROM sponsor_contacts WHERE id=1",
++            "SELECT mode, credential_slot FROM lock_settings WHERE id=1"
++        ).joinToString("|") { query ->
++            sql.rawQuery(query, null).use { cursor ->
++                assertTrue(cursor.moveToFirst())
++                (0 until cursor.columnCount).joinToString(":") { cursor.getString(it) ?: "" }
+             }
+         }
+     }
+@@ -477,7 +667,7 @@ class StarterSmokeTest {
+     @Test fun prepareValidV16Upgrade() {
+         prepareUpgrade()
+         awaitDatabase("PRAGMA user_version", 16)
+-        inspectionDatabase().use { db ->
++        fixtureDatabase().use { db ->
+             db.beginTransaction()
+             try {
+                 db.execSQL("DELETE FROM water_tiles")
+@@ -491,7 +681,7 @@ class StarterSmokeTest {
+         File(context.filesDir, "valid-v16-water-before.txt").writeText(v16WaterSnapshot())
+     }
+ 
+-    private fun v16WaterSnapshot(): String = inspectionDatabase().use { db ->
++    private fun v16WaterSnapshot(): String = inspectDatabase { db ->
+         listOf(
+             "SELECT id,revision,perspective,tile_engine,board_seed,placement_serial FROM water_game ORDER BY id",
+             "SELECT \"column\",\"row\",type,turns,variant_id,visual_seed,art_version FROM water_tiles ORDER BY \"column\",\"row\"",
+@@ -517,11 +707,211 @@ class StarterSmokeTest {
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
      }
  
-+    private fun v17WaterSnapshot(): String = inspectionDatabase().use { db ->
++    private fun v17WaterSnapshot(): String = inspectDatabase { db ->
 +        listOf(
 +            "SELECT id,revision,perspective,tile_engine,board_seed,placement_serial,show_station_cards,legacy_recovery_required FROM water_game ORDER BY id",
 +            "SELECT \"column\",\"row\",type,turns,variant_id,visual_seed,art_version FROM water_tiles ORDER BY \"column\",\"row\"",
@@ -298,8 +486,11 @@ index 1b0b23a..1489e88 100644
 +
 +    // Called only after shell force-stops the target; no Activity or app DB connection.
 +    @Test fun prepareValidV17Upgrade() {
-+        awaitDatabase("PRAGMA user_version", 17)
-+        inspectionDatabase().use { db ->
++        fixtureDatabase().use { db ->
++            db.rawQuery("PRAGMA user_version", null).use { cursor ->
++                assertTrue(cursor.moveToFirst())
++                assertEquals(17, cursor.getInt(0))
++            }
 +            db.beginTransaction()
 +            try {
 +                db.execSQL("UPDATE onboarding_profiles SET motivation=?, modules=? WHERE id=1", arrayOf("Upgrade teszt", 3))
@@ -367,11 +558,11 @@ index 1b0b23a..1489e88 100644
 +
 +    // Each DB-only step is preceded by shell force-stop, never by in-process force-stop.
 +    @Test fun clearV6CastleRewards() {
-+        inspectionDatabase().use { db -> db.execSQL("DELETE FROM water_rewards WHERE key IN ($v6CastleKeys)") }
++        fixtureDatabase().use { db -> db.execSQL("DELETE FROM water_rewards WHERE key IN ($v6CastleKeys)") }
 +    }
 +    @Test fun deployV6Lookout() { openV6Water(); deployWaterStation("Kilátó", "lookout", 1) }
 +    @Test fun relocateV6Lookout() {
-+        inspectionDatabase().use { db ->
++        fixtureDatabase().use { db ->
 +            db.beginTransaction()
 +            try {
 +                db.execSQL("UPDATE water_milestones SET \"column\"=2, \"row\"=7 WHERE key='lookout'")
@@ -384,7 +575,7 @@ index 1b0b23a..1489e88 100644
 +    @Test fun deployV6Castle() { openV6Water(); deployWaterStation("Vámpírkastély", "vampirkastely", v6CastleSize()) }
 +    @Test fun relocateV6Castle() {
 +        val size = v6CastleSize()
-+        inspectionDatabase().use { db ->
++        fixtureDatabase().use { db ->
 +            db.beginTransaction()
 +            try {
 +                db.execSQL("UPDATE water_milestones SET \"column\"=6, \"row\"=? WHERE key='vampirkastely'", arrayOf(8 - size))
@@ -479,7 +670,7 @@ index 1b0b23a..1489e88 100644
          assertValidV16Rows()
          assertEquals("Every original v16 water value must survive the signed update/relaunch", File(context.filesDir, "valid-v16-water-before.txt").readText(), v16WaterSnapshot())
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
-@@ -531,15 +914,16 @@ class StarterSmokeTest {
+@@ -531,15 +921,16 @@ class StarterSmokeTest {
          assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
          screenshot("v5-valid-v16-upgrade")
          device.pressBack()
@@ -498,7 +689,16 @@ index 1b0b23a..1489e88 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 3)
-@@ -587,10 +971,10 @@ class StarterSmokeTest {
+@@ -574,7 +965,7 @@ class StarterSmokeTest {
+         val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
+         assertNotNull(find(days.toString())); assertArtwork()
+         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT \"column\", \"row\", type, turns FROM water_tiles ORDER BY \"column\"", null).use { cursor ->
+                 assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
+                 assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
+@@ -587,10 +978,10 @@ class StarterSmokeTest {
          if (previousWaterVersion < 16) {
              awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
          }
@@ -512,7 +712,13 @@ index 1b0b23a..1489e88 100644
          deployWaterStation("Kilátó", "lookout", 1)
          val (exitColumn, exitRow) = rootExit()
          File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
-@@ -603,7 +987,7 @@ class StarterSmokeTest {
+@@ -598,17 +989,17 @@ class StarterSmokeTest {
+         click("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, választható útvég")
+         device.waitForIdle(); Thread.sleep(500)
+         screenshot("picker-water-upgrade-preview")
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT COUNT(*) FROM water_tiles", null).use { cursor ->
                  assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
              }
          }
@@ -521,7 +727,22 @@ index 1b0b23a..1489e88 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", 1)
          boardVisible()
          assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
-@@ -655,7 +1039,7 @@ class StarterSmokeTest {
+         screenshot("picker-water-upgrade-placed")
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
+                 assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
+                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
+@@ -629,7 +1020,7 @@ class StarterSmokeTest {
+         device.pressBack(); assertNotNull(find("Tiszta napok"))
+         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
+         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
+                 assertTrue("Tile must survive restart", cursor.moveToFirst())
+                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
+@@ -655,7 +1046,7 @@ class StarterSmokeTest {
          click("Mérföldkövek"); focusWaterCell(exitColumn, exitRow); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
          click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
          click("Mégse"); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
@@ -530,7 +751,7 @@ index 1b0b23a..1489e88 100644
          // Reset commits asynchronously after closing its confirmation sheet.
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
-@@ -712,7 +1096,7 @@ class StarterSmokeTest {
+@@ -712,7 +1103,7 @@ class StarterSmokeTest {
                      returnFromWaterToDashboard()
                      return
                  }
@@ -539,7 +760,7 @@ index 1b0b23a..1489e88 100644
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
                  awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
                  if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
-@@ -821,7 +1205,7 @@ class StarterSmokeTest {
+@@ -821,7 +1212,7 @@ class StarterSmokeTest {
              }
              // Leave via the east gate of either dock footprint, using actual board taps.
              placeStraight(if (dockSize == 1) 10 else 11, 10)
@@ -548,7 +769,16 @@ index 1b0b23a..1489e88 100644
              awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
-@@ -1025,7 +1409,7 @@ class StarterSmokeTest {
+@@ -944,7 +1335,7 @@ class StarterSmokeTest {
+     }
+ 
+     private fun focusV5Dock() {
+-        val anchor = inspectionDatabase().use { db ->
++        val anchor = inspectDatabase { db ->
+             db.rawQuery("SELECT \"column\", \"row\" FROM water_milestones WHERE key='holdsteg'", null).use { c ->
+                 assertTrue("The eye fixture must retain its deployed dock", c.moveToFirst())
+                 Pair(c.getInt(0), c.getInt(1))
+@@ -1025,13 +1416,13 @@ class StarterSmokeTest {
          addStraightExactlyOnce()
          boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
          placeStraight(11, 5)
@@ -557,6 +787,13 @@ index 1b0b23a..1489e88 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=1", 1)
+         clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
+         screenshot("picker-water-upgrade-reward-reopen")
+-        inspectionDatabase().use { db ->
++        inspectDatabase { db ->
+             db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }
+         }
+     }
 diff --git a/assets/artwork/milestones/forest/catalog.json b/assets/artwork/milestones/forest/catalog.json
 index 949f3c6..ce233c1 100644
 --- a/assets/artwork/milestones/forest/catalog.json
@@ -1861,7 +2098,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..1574a56 100644
+index 9b51dec..0b115c0 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -1898,7 +2135,7 @@ index 9b51dec..1574a56 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,44 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,49 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1942,6 +2179,11 @@ index 9b51dec..1574a56 100644
 +- A `47591915655` teljes CI, Kotlin- és APK-fordítás után az első v14 recovery műveletnél látható mentési hibával állt meg; a konkrét kivétel nem került naplóba. A célzott SQLite-triggeres próba a visszagörgetést, a felhasználói hibát és az eredeti kivétel/stack naplózását, majd a sikeres refundot igazolta. A natív mérés az egyébként eleve igaz milestone=0 helyett az újratöltött készletre és valódi 2→0 útszámra vár; a javítás natív újrafutást igényel.
 +- A véglegesített fullscreen HUD- és kameraváltozáson az érintett kamera-, három képernyőméretes zoom-, 5×3 állomásvezérlő-, HUD-takarási, adaptív, assethiba-/retry-, V5 oldal- és architektúraregresszió 46/46 sikeres; a célzott statikus elemzés hibamentes.
 +- Az 1×/1,5×/2× fullscreen zoom mindkét 2D/3D állapotában valós WaterPage/controller/repository/Drift mellett az út kijelölése, lerakása, törlése és visszahelyezése, az állomásgombos fókusz, 1×1-es Kertmozi-lerakás és a mozifotóból azonos origóval/zoommal/nézettel visszatérés 6/6 sikeres. A próba 412×892 dp és 1×1-es mozi; nem a teljes kompakt, méret- és natív mátrix.
++- A `47594534971` teljes online CI a `7cf11f68559c618954a2f5fabba34df24e27c0bd30cc2248b4f2ca9d5ff176b1` patchen 774/774 Flutter-tesztet, tiszta analízist és v18 sémadump-ellenőrzést adott. A később bővített 6 esetű zoomteszt ezen még nem szerepelt; a natív próba ettől külön fut.
++- A `47588987185` 1×1-es kastély natív `verifyV6CastleSizesRewardsAndCamera` próbája 127,525 s / OK; az artifactban a második galériaoldal teljes képernyős natív képe és `2. kép a 3-ból` UI-fája ténylegesen megtalálható és ellenőrzött. Az 1×1-es elérés előtti/utáni külön screenshot nincs ugyanebben az artifactban.
++- A `47595211708` teljes online CI a `7bb2df25bbc1a10476466e1ef69adb63e6a01fe86b5eeb07e70c75cce6d7f7d4` patchen 780/780 Flutter-tesztet, tiszta analízist és sémadump-ellenőrzést adott; a natív és HUMAN ellenőrzés továbbra is külön követelmény.
++- A `47594094829` natív előfutáson a régi pálya visszavétele után a két út eltűnése, a készletek visszatöltése és a recovery jelző törlése igazolt. A következő állomáslerakás közben a teszt külön SQLite-kapcsolatának megnyitása `SQLITE_IOERR_DELETE_NOENT` hibával megszakadt; az állomáslerakás tényleges végeredménye ekkor nem állapítható meg.
++- A `v6_compact_cinema_review_test.dart` valódi WaterPage/controller/repository/Drift mellett 320×740 dp kompakt 3D és 2× zoom esetén a rejtett kártyájú, feloldott 3×3 mozivászonról megnyitott fotót és a megőrzött kamerájú visszaútat igazolja; a teljes natív mátrixot nem helyettesíti.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -7992,13 +8234,15 @@ index f0c5e2d..2675519 100644
    const _FullCamera({
      required this.controller,
 diff --git a/scripts/android_smoke.sh b/scripts/android_smoke.sh
-index 5e1d70e..916a5ce 100644
+index 5e1d70e..6e5fbfe 100644
 --- a/scripts/android_smoke.sh
 +++ b/scripts/android_smoke.sh
-@@ -12,8 +12,39 @@ adb install -r -t "$test_apk"
+@@ -11,9 +11,40 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
+ adb install -r -t "$test_apk"
  capture_android_failure() {
    adb exec-out screencap -p > evidence/android-failure.png || true
-   adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
+-  adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
++  adb logcat -d -s 'flutter:*' 'System.err:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
 +  adb logcat -d -s 'flutter:*' > evidence/water-recovery-logcat.txt || true
    adb shell uiautomator dump /sdcard/hajnal-failure.xml >/dev/null 2>&1 || true
    adb exec-out cat /sdcard/hajnal-failure.xml > evidence/android-failure-ui.xml || true
@@ -8139,7 +8383,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..9b665db 100644
+index 5752eb2..16bb7ef 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -8167,10 +8411,20 @@ index 5752eb2..9b665db 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,6 +222,91 @@ path.write_text(json.dumps(s))
+@@ -215,12 +222,112 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
++    def test_sqlite_inspection_retry_policy_on_jvm(self):
++        root = Path(__file__).resolve().parent.parent
++        helper = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/InspectionReadRetry.java'
++        harness = root / 'scripts/tests/InspectionReadRetryHarness.java'
++        with TemporaryDirectory() as temporary:
++            subprocess.run(['javac', '-d', temporary, str(helper), str(harness)],
++                           check=True, capture_output=True)
++            subprocess.run(['java', '-cp', temporary, 'hu.elizerpist.hajnal.InspectionReadRetryHarness'],
++                           check=True, capture_output=True)
++
 +    def test_legacy_recovery_waits_for_refund_before_database_checks(self):
 +        root = Path(__file__).resolve().parent.parent
 +        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
@@ -8259,7 +8513,30 @@ index 5752eb2..9b665db 100644
      def test_inspection_can_recover_an_interrupted_sqlite_journal(self):
          source = (Path(__file__).resolve().parent.parent /
                    'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
-@@ -271,14 +363,17 @@ os._exit(0)
+-        inspection = source.split('private fun inspectionDatabase()', 1)[1].split('private fun period()', 1)[0]
+-        self.assertIn('SQLiteDatabase.OPEN_READWRITE', inspection)
+-        self.assertNotIn('SQLiteDatabase.OPEN_READONLY', source)
++        fixture = source.split('private fun fixtureDatabase()', 1)[1].split('private fun <T> inspectDatabase', 1)[0]
++        inspection = source.split('private fun <T> inspectDatabase', 1)[1].split('private fun period()', 1)[0]
++        self.assertIn('SQLiteDatabase.OPEN_READWRITE', fixture)
++        self.assertIn('SQLiteDatabase.OPEN_READONLY', inspection)
++        self.assertIn('error is SQLiteException', inspection)
++        self.assertIn('InspectionReadRetry.isTransientJournal(error.message)', inspection)
++        self.assertNotIn('inspectionDatabase()', source)
++        self.assertNotRegex(source, r'inspectDatabase\s*\{\s*db\s*->\s*(?:db\.beginTransaction|db\.execSQL)')
+         with TemporaryDirectory() as temporary:
+             path = Path(temporary) / 'board.sqlite'
+             with sqlite3.connect(path) as db:
+@@ -240,6 +347,8 @@ os._exit(0)
+                     db.execute('SELECT value FROM tiles').fetchone()
+             with sqlite3.connect(path) as db:
+                 self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
++            with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as db:
++                self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
+ 
+     def test_debug_test_package_is_removed_before_signed_upgrade_test(self):
+         script = Path(__file__).with_name('android_smoke.sh').resolve()
+@@ -271,14 +380,17 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -8277,7 +8554,7 @@ index 5752eb2..9b665db 100644
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +399,35 @@ exit 0
+@@ -304,8 +416,35 @@ exit 0
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -8314,7 +8591,7 @@ index 5752eb2..9b665db 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +467,7 @@ exit 0
+@@ -345,7 +484,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
@@ -8323,6 +8600,76 @@ index 5752eb2..9b665db 100644
              }
              for name, content in commands.items():
                  command = root / name
+diff --git a/scripts/tests/InspectionReadRetryHarness.java b/scripts/tests/InspectionReadRetryHarness.java
+new file mode 100644
+index 0000000..e950d74
+--- /dev/null
++++ b/scripts/tests/InspectionReadRetryHarness.java
+@@ -0,0 +1,64 @@
++package hu.elizerpist.hajnal;
++
++public final class InspectionReadRetryHarness {
++    private static final class FakeClock implements InspectionReadRetry.Clock, InspectionReadRetry.Sleeper {
++        long nanos;
++        public long now() { return nanos; }
++        public void sleep(long millis) { nanos += millis * 1_000_000L; }
++    }
++
++    private static void check(boolean value, String message) {
++        if (!value) throw new AssertionError(message);
++    }
++
++    public static void main(String[] args) {
++        check(InspectionReadRetry.isTransientJournal("code 5898 SQLITE_IOERR_DELETE_NOENT"), "delete conflict");
++        check(InspectionReadRetry.isTransientJournal("code 776 SQLITE_READONLY_ROLLBACK"), "hot journal");
++        check(InspectionReadRetry.isTransientJournal("code 5 SQLITE_BUSY"), "temporarily busy");
++        check(InspectionReadRetry.isTransientJournal("code 6 SQLITE_LOCKED"), "temporarily locked");
++        check(!InspectionReadRetry.isTransientJournal("SQLITE_CORRUPT"), "corruption must not retry");
++        check(!InspectionReadRetry.isTransientJournal("SQLITE_IOERR_DELETE_NOENT_OTHER"), "exact code token required");
++        check(!InspectionReadRetry.isTransientJournal("SQLITE_BUSY_SNAPSHOT"), "unverified extended code must not retry");
++        check(!InspectionReadRetry.isTransientJournal(null), "missing code is not transient");
++
++        FakeClock clock = new FakeClock();
++        int[] calls = {0};
++        int value = InspectionReadRetry.run(() -> {
++            if (calls[0]++ == 0) throw new IllegalStateException("SQLITE_IOERR_DELETE_NOENT");
++            return 42;
++        }, e -> InspectionReadRetry.isTransientJournal(e.getMessage()), 500, clock, clock);
++        check(value == 42 && calls[0] == 2, "temporary conflict retries the entire read");
++
++        RuntimeException corrupt = new IllegalStateException("SQLITE_CORRUPT");
++        calls[0] = 0;
++        try {
++            InspectionReadRetry.run(() -> { calls[0]++; throw corrupt; },
++                e -> InspectionReadRetry.isTransientJournal(e.getMessage()), 500, clock, clock);
++            throw new AssertionError("corruption must propagate");
++        } catch (RuntimeException actual) {
++            check(actual == corrupt && calls[0] == 1, "unrelated error is unchanged and immediate");
++        }
++
++        RuntimeException persistent = new IllegalStateException("SQLITE_READONLY_ROLLBACK");
++        calls[0] = 0;
++        try {
++            InspectionReadRetry.run(() -> { calls[0]++; throw persistent; },
++                e -> InspectionReadRetry.isTransientJournal(e.getMessage()), 250, clock, clock);
++            throw new AssertionError("persistent conflict must propagate");
++        } catch (RuntimeException actual) {
++            check(actual == persistent && calls[0] == 4, "bounded deadline retains original exception");
++        }
++
++        RuntimeException interruptedError = new IllegalStateException("SQLITE_IOERR_DELETE_NOENT");
++        try {
++            InspectionReadRetry.run(() -> { throw interruptedError; },
++                e -> InspectionReadRetry.isTransientJournal(e.getMessage()), 500, clock,
++                millis -> { throw new InterruptedException("cancelled"); });
++            throw new AssertionError("interruption must propagate");
++        } catch (RuntimeException actual) {
++            check(actual == interruptedError && Thread.currentThread().isInterrupted(), "interrupt and original error are retained");
++            check(actual.getSuppressed().length == 1, "interruption is recorded");
++            Thread.interrupted();
++        }
++    }
++}
 diff --git a/scripts/v4_upgrade_candidates.sh b/scripts/v4_upgrade_candidates.sh
 index c04da15..2b21014 100644
 --- a/scripts/v4_upgrade_candidates.sh
@@ -10357,6 +10704,114 @@ index 0000000..697c710
 +      await db.close();
 +    },
 +  );
++}
+diff --git a/test/milestones/v6_compact_cinema_review_test.dart b/test/milestones/v6_compact_cinema_review_test.dart
+new file mode 100644
+index 0000000..bb7435f
+--- /dev/null
++++ b/test/milestones/v6_compact_cinema_review_test.dart
+@@ -0,0 +1,102 @@
++import 'package:drift/native.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/database/hajnal_database.dart' hide WaterTile;
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/data/water_board_repository.dart';
++import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
++import 'package:hajnal/features/milestones/domain/water_view_data.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/reward_page.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++Future<void> _tap(WidgetTester tester, Finder finder) async {
++  expect(finder, findsOneWidget);
++  await tester.ensureVisible(finder);
++  await tester.pumpAndSettle();
++  expect(finder.hitTestable(), findsOneWidget);
++  await tester.tap(finder);
++  await tester.pumpAndSettle();
++}
++
++void main() {
++  testWidgets('compact 3D 2x cinema screen opens and preserves camera', (
++    tester,
++  ) async {
++    ForestCatalog.invalidate();
++    tester.view.physicalSize = const Size(320, 740);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    final db = HajnalDatabase(NativeDatabase.memory());
++    final repo = WaterBoardRepository(db);
++    await repo.load();
++    await db.customStatement(
++      'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, ?, ?, ?, ?)',
++      ['lookout', 2, 8, 1, 1],
++    );
++    await db.customStatement(
++      'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, ?, ?, ?, ?)',
++      ['garden_cinema', 6, 6, 3, 0],
++    );
++    for (var i = 0; i < 3; i++) {
++      await repo.add(TileType.straight);
++    }
++    for (final x in [3, 4, 5]) {
++      expect(await repo.place(x, 8, TileType.straight, 0), PlaceResult.placed);
++    }
++    await repo.setPerspective(true);
++    await repo.setStationCardsVisible(false);
++    final controller = WaterController(repo);
++    await tester.pumpWidget(
++      MaterialApp(home: WaterPage(controller: controller)),
++    );
++    await waitForWaterBoard(tester);
++    expect(controller.canOpenCinema, isTrue);
++    await _tap(tester, find.byTooltip('Nagyítás'));
++    await _tap(tester, find.byTooltip('Nagyítás'));
++    expect(controller.zoom, 2);
++    await _tap(
++      tester,
++      find.widgetWithText(OutlinedButton, 'Kertmozi mutatása'),
++    );
++    final board = find.byType(WaterBoardView);
++    await tester.ensureVisible(board);
++    await tester.pumpAndSettle();
++    expect(
++      find.byKey(const ValueKey(('station-card', 'garden_cinema'))),
++      findsNothing,
++    );
++    final camera = tester.widget<WaterBoardView>(board).frame!.camera;
++    final catalog = await tester.runAsync(ForestCatalog.load);
++    final surface = catalog!.artworks['garden_cinema_3x3']!.screenSurface!;
++    final sprite = catalog.sprites[surface.sprite]!;
++    final worldPin = const Offset(6, 6) + surface.worldPin / 128;
++    final point =
++        camera.project(worldPin) +
++        (const Offset(90, 56) - sprite.pin) *
++            surface.scale *
++            camera.uprightScale(worldPin);
++    expect(camera.viewport.contains(point), isTrue);
++    expect(camera.occlusions.any((r) => r.contains(point)), isFalse);
++    final origin = controller.origin;
++    await tester.tapAt(tester.getTopLeft(board) + point);
++    await tester.pumpAndSettle();
++    expect(find.byType(RewardPage), findsOneWidget);
++    expect(
++      tester.widget<RewardPage>(find.byType(RewardPage)).asset,
++      gardenCinema.media.single.asset,
++    );
++    await _tap(tester, find.byTooltip('Vissza'));
++    expect(controller.origin, origin);
++    expect(controller.zoom, 2);
++    expect(controller.state!.perspective, isTrue);
++    await tester.pumpWidget(const SizedBox());
++    await controller.close();
++    controller.dispose();
++    await db.close();
++  });
 +}
 diff --git a/test/milestones/v6_domain_repository_test.dart b/test/milestones/v6_domain_repository_test.dart
 new file mode 100644
