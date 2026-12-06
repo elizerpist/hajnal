@@ -550,6 +550,7 @@ class StarterSmokeTest {
 
     private fun clickEnabledScrolling(label: String, exact: Boolean = false, placementEvidence: Boolean = false, stationSizeEvidence: String? = null, placementPrefix: String? = null) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var missingSwipes = 0
         val density = context.resources.displayMetrics.density
         val safeTop = kotlin.math.ceil(80 * density).toInt()
         val minimumTouch = kotlin.math.ceil(48 * density).toInt()
@@ -587,7 +588,8 @@ class StarterSmokeTest {
                 }
                 Thread.sleep(200)
             } else {
-                val down = bounds != null && bounds.top <= safeTop
+                // A missing item can be above the viewport after a previous action.
+                val down = if (bounds == null) (missingSwipes++ / 2) % 2 == 1 else bounds.top <= safeTop
                 val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                 val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
                 // Stay inside the scroll view and clear of the system edge gesture.
