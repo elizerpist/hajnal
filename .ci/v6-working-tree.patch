@@ -1718,10 +1718,10 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..6910b7b 100644
+index 9b51dec..3dcfa29 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-@@ -32,3 +32,28 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,30 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1748,6 +1748,8 @@ index 9b51dec..6910b7b 100644
 +- A `47584603623` újabb teljes CI 732/732 Flutter-tesztet és a statikus analízist sikeresen futtatta a `df441267e4e44181f99c33a8a53d3331959d3060b9f6ba3a7fdcc5847f888eda` patchen. A később talált Basic mozikártya- és nagybetűs HUD-hiba javítására ez nem érvényes végső bizonyíték.
 +- A `47583082932` natív előfutás a V16-os `b4e34d40c295` mentés recovery utáni útlerakási próbáján hibázott: a várt lapka nem került az adatbázisba. A V17-es, három kastélyméretes és publikált korábbi APK-s próbák emiatt még nem futottak le. Az új, egyszeri koppintásos diagnózis újabb natív futást igényel.
 +- A kizárólag Kertmozit tartalmazó régi Basic pályán az 1×1-es és 2×2-es kártya hiányát reprodukáltuk és javítottuk. A nagybetűs fullscreen kezelősor korábbi kilógását és hibás kamera-takarását is javítottuk; a kapcsolódó widgetcsomag 12/12, a V5-ös pályaregresszió 11/11 sikeres. Natív képernyős átvételük még szükséges.
++- A két nagyított felirat tényleges festett magassága 17-ről 34 dp-re nő 2× szövegbeállításon; az akciók a szöveghez igazodó mérettel és egyező kameratakarás mellett jelennek meg. A végleges szövegmérés-cache-es HUD/adaptív célzott kör 12/12, köztük 640×240 fekvő és a 320/360 dp-es 2D/3D állapotok; natív képernyős átvételük még szükséges.
++- A `47585453917` ugyanazon 60 Hz-es emulátoron rögzítette az eredeti és a nem végleges, natív próbán elbukott előfutás öt-öt pályáját. Mind a 20 kezdő/záró képen a pálya látható, sorozatonként 61 DOWN/UP injektálással. Az összes elfogadott érintés és a pixel–present azonosság nincs bizonyítva, ezért ebből válaszkésés-percentilis nem jelenthető ki.
 +- PERF-01: az API 35 és API 36 GitHub-emulátorokon a `47583382439` és `47583620976` diagnosztikai futásban a Perfetto nem regisztrálta a dokumentált videó–képkocka-kapcsolathoz szükséges adatforrásokat. Az emulátor screenshotfolyamának becsült host-időbélyege és sorszáma sem fizikai present-azonosító. Az időeloszlás és a fizikai megjelenés ezért továbbra sem igazolt; a diagnosztikai futások zöld státusza nem tekinthető teljesítménymérésnek.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A táblázat alkalmazásra vonatkozó NOT DONE sorai csak a megfelelő tényleges próbák után változtathatók.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
@@ -6568,7 +6570,7 @@ index b9df48c..ce66816 100644
 +      !setEquals(skipCells, old.skipCells);
  }
 diff --git a/lib/features/milestones/presentation/water_page.dart b/lib/features/milestones/presentation/water_page.dart
-index f0c5e2d..12e79c9 100644
+index f0c5e2d..559e084 100644
 --- a/lib/features/milestones/presentation/water_page.dart
 +++ b/lib/features/milestones/presentation/water_page.dart
 @@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
@@ -6583,7 +6585,7 @@ index f0c5e2d..12e79c9 100644
  import 'board_frame.dart';
  import 'board_projection.dart';
  import 'forest_catalog.dart';
-@@ -37,10 +37,15 @@ class _WaterPageState extends State<WaterPage> {
+@@ -37,9 +37,42 @@ class _WaterPageState extends State<WaterPage> {
    bool _dialogOpen = false;
    bool _rewardOpen = false;
    bool _fullscreen = false;
@@ -6591,15 +6593,42 @@ index f0c5e2d..12e79c9 100644
    String? _panel;
    late final Future<ForestCatalog> _catalog;
    ForestCatalog? _preparedCatalog;
- 
++  Object? _actionTextMetricsKey;
++  Size? _actionTextMetrics;
++
++  Size _measureActionText(
++    BuildContext context,
++    List<String> labels,
++    TextStyle style,
++    double maxWidth,
++  ) {
++    final direction = Directionality.of(context);
++    final scaler = MediaQuery.textScalerOf(context);
++    final key = (labels[0], labels[1], style, direction, scaler, maxWidth);
++    if (_actionTextMetricsKey == key) return _actionTextMetrics!;
++    var measuredWidth = 0.0;
++    var measuredHeight = 0.0;
++    for (final label in labels) {
++      final painter = TextPainter(
++        text: TextSpan(text: label, style: style),
++        textDirection: direction,
++        textScaler: scaler,
++      )..layout(maxWidth: maxWidth - 12);
++      if (painter.width > measuredWidth) measuredWidth = painter.width;
++      if (painter.height > measuredHeight) measuredHeight = painter.height;
++      painter.dispose();
++    }
++    _actionTextMetricsKey = key;
++    return _actionTextMetrics = Size(measuredWidth, measuredHeight);
++  }
++
 +  void _setBoardReady(bool ready) {
 +    if (mounted && _boardReady != ready) setState(() => _boardReady = ready);
 +  }
-+
+ 
    @override
    void initState() {
-     super.initState();
-@@ -62,6 +67,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -62,6 +95,7 @@ class _WaterPageState extends State<WaterPage> {
    void didUpdateWidget(covariant WaterPage oldWidget) {
      super.didUpdateWidget(oldWidget);
      if (oldWidget.controller != widget.controller) {
@@ -6607,7 +6636,7 @@ index f0c5e2d..12e79c9 100644
        oldWidget.controller.removeListener(_syncPanel);
        widget.controller.addListener(_syncPanel);
      }
-@@ -69,31 +75,44 @@ class _WaterPageState extends State<WaterPage> {
+@@ -69,31 +103,44 @@ class _WaterPageState extends State<WaterPage> {
  
    @override
    void dispose() {
@@ -6658,7 +6687,7 @@ index f0c5e2d..12e79c9 100644
        if (!fromBoard &&
            (rewardKey == null ||
                controller.state?.earnedRewards.contains(rewardKey) != true)) {
-@@ -101,14 +120,27 @@ class _WaterPageState extends State<WaterPage> {
+@@ -101,14 +148,27 @@ class _WaterPageState extends State<WaterPage> {
        }
        await Navigator.of(context).push(
          MaterialPageRoute<void>(
@@ -6694,7 +6723,7 @@ index f0c5e2d..12e79c9 100644
          ),
        );
      } catch (_) {
-@@ -234,39 +266,26 @@ class _WaterPageState extends State<WaterPage> {
+@@ -234,39 +294,26 @@ class _WaterPageState extends State<WaterPage> {
      setState(() => _panel = _panel == key ? null : key);
    }
  
@@ -6752,7 +6781,52 @@ index f0c5e2d..12e79c9 100644
            ),
          ),
      ],
-@@ -317,6 +336,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -308,6 +355,44 @@ class _WaterPageState extends State<WaterPage> {
+                 height,
+               ),
+             );
++        final hasActions =
++            _panel == 'road' || controller.placedSelection != null;
++        final actionLabels = controller.placedSelection != null
++            ? const ['Bezárás', 'Törlés']
++            : const ['Forgatás', 'Lerakás'];
++        final actionStyle = Theme.of(context).textTheme.labelLarge!;
++        final maxActionWidth = (width - inset.left - inset.right - 16).clamp(
++          96.0,
++          width,
++        );
++        final actionTextSize = hasActions
++            ? _measureActionText(
++                context,
++                actionLabels,
++                actionStyle,
++                maxActionWidth,
++              )
++            : Size.zero;
++        final actionWidth = (actionTextSize.width + 12).ceilToDouble().clamp(
++          96.0,
++          maxActionWidth,
++        );
++        final actionHeight = (actionTextSize.height + 12).ceilToDouble().clamp(
++          48.0,
++          height,
++        );
++        final verticalActions = actionWidth > 96 || actionHeight > 48;
++        final actionBlockWidth = verticalActions ? actionWidth : 196.0;
++        final actionBlockHeight = verticalActions ? actionHeight * 2 : 48.0;
++        final baseCameraBottom = width < 360 ? 64.0 : 8.0;
++        final clearActionsBottom = 56 + actionBlockHeight + 8;
++        final cameraBottom =
++            hasActions &&
++                verticalActions &&
++                clearActionsBottom > baseCameraBottom
++            ? clearActionsBottom
++            : baseCameraBottom;
++        final zoomBottom = cameraBottom + 152;
+         final frame = BoardFrame.capture(
+           controller,
+           compactSide,
+@@ -317,6 +402,7 @@ class _WaterPageState extends State<WaterPage> {
              worldFocus: Offset(origin.column + 3.5, origin.row + 3.5),
              viewportFocus: Offset(width / 2, height * .425),
              projection: projection,
@@ -6760,32 +6834,42 @@ index f0c5e2d..12e79c9 100644
              occlusions: [
                Rect.fromLTWH(
                  inset.left + 8,
-@@ -336,6 +356,12 @@ class _WaterPageState extends State<WaterPage> {
+@@ -332,22 +418,28 @@ class _WaterPageState extends State<WaterPage> {
+               ),
+               Rect.fromLTWH(
+                 inset.left + 8,
+-                height - inset.bottom - (width < 360 ? 208 : 152),
++                height - inset.bottom - cameraBottom - 144,
                  144,
                  144,
                ),
 +              Rect.fromLTWH(
 +                inset.left + 8,
-+                height - inset.bottom - (width < 360 ? 264 : 208),
++                height - inset.bottom - zoomBottom - 48,
 +                104,
 +                48,
 +              ),
                Rect.fromLTWH(
                  width - inset.right - 200,
                  height - inset.bottom - 56,
-@@ -344,9 +370,9 @@ class _WaterPageState extends State<WaterPage> {
+                 192,
+                 48,
                ),
-               if (_panel == 'road' || controller.placedSelection != null)
+-              if (_panel == 'road' || controller.placedSelection != null)
++              if (hasActions)
                  Rect.fromLTWH(
 -                  width - inset.right - 250,
-+                  width - inset.right - 204,
-                   height - inset.bottom - 104,
+-                  height - inset.bottom - 104,
 -                  242,
-+                  196,
-                   48,
+-                  48,
++                  width - inset.right - 8 - actionBlockWidth,
++                  height - inset.bottom - 56 - actionBlockHeight,
++                  actionBlockWidth,
++                  actionBlockHeight,
                  ),
                if (_panel != null && _panel != 'road')
-@@ -359,6 +385,7 @@ class _WaterPageState extends State<WaterPage> {
+                 Rect.fromLTWH(
+@@ -359,6 +451,7 @@ class _WaterPageState extends State<WaterPage> {
              ],
            ),
          );
@@ -6793,7 +6877,7 @@ index f0c5e2d..12e79c9 100644
          Widget icon(IconData value, String label, VoidCallback? action) =>
              IconButton(
                tooltip: label,
-@@ -367,13 +394,30 @@ class _WaterPageState extends State<WaterPage> {
+@@ -367,13 +460,38 @@ class _WaterPageState extends State<WaterPage> {
                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                icon: Icon(value),
              );
@@ -6802,24 +6886,32 @@ index f0c5e2d..12e79c9 100644
 +          VoidCallback? action, {
 +          bool primary = false,
 +        }) => SizedBox(
-+          width: 96,
-+          height: 48,
++          width: verticalActions ? actionWidth : 96,
++          height: actionHeight,
 +          child: primary
 +              ? FilledButton(
 +                  onPressed: action,
 +                  style: FilledButton.styleFrom(
 +                    padding: const EdgeInsets.symmetric(horizontal: 6),
++                    textStyle: actionStyle,
 +                  ),
-+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
++                  child: Text(label),
 +                )
 +              : OutlinedButton(
 +                  onPressed: action,
 +                  style: OutlinedButton.styleFrom(
 +                    padding: const EdgeInsets.symmetric(horizontal: 6),
++                    textStyle: actionStyle,
 +                  ),
-+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
++                  child: Text(label),
 +                ),
 +        );
++        Widget actionPair(Widget first, Widget second) => verticalActions
++            ? Column(mainAxisSize: MainAxisSize.min, children: [first, second])
++            : Row(
++                mainAxisSize: MainAxisSize.min,
++                children: [first, const SizedBox(width: 4), second],
++              );
          final stationNames = controller.stationNames;
 -        final stationIcons = <String, String>{
 -          'lookout': 'lookout_1x1',
@@ -6830,7 +6922,7 @@ index f0c5e2d..12e79c9 100644
          return Stack(
            children: [
              Positioned.fill(
-@@ -384,6 +428,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -384,6 +502,7 @@ class _WaterPageState extends State<WaterPage> {
                  onTargetSelected: () => setState(() => _panel = 'road'),
                  preparedCatalog: _preparedCatalog,
                  onCatalogReady: (catalog) => _preparedCatalog = catalog,
@@ -6838,7 +6930,7 @@ index f0c5e2d..12e79c9 100644
                  fullscreen: true,
                  calibrationSide: compactSide,
                  frame: frame,
-@@ -413,7 +458,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -413,7 +532,7 @@ class _WaterPageState extends State<WaterPage> {
                            state.showStationCards
                                ? 'Képkártyák elrejtése'
                                : 'Képkártyák mutatása',
@@ -6847,7 +6939,7 @@ index f0c5e2d..12e79c9 100644
                          ),
                          const Spacer(),
                          icon(
-@@ -428,7 +473,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -428,7 +547,7 @@ class _WaterPageState extends State<WaterPage> {
                            state.extended
                                ? 'Extended, váltás Basic módra'
                                : 'Basic, váltás Extended módra',
@@ -6856,7 +6948,7 @@ index f0c5e2d..12e79c9 100644
                          ),
                          icon(
                            state.perspective
-@@ -437,7 +482,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -437,7 +556,7 @@ class _WaterPageState extends State<WaterPage> {
                            state.perspective
                                ? '3D, váltás 2D-re'
                                : '2D, váltás 3D-re',
@@ -6865,7 +6957,7 @@ index f0c5e2d..12e79c9 100644
                          ),
                          icon(
                            Icons.fullscreen_exit,
-@@ -471,7 +516,8 @@ class _WaterPageState extends State<WaterPage> {
+@@ -471,7 +590,8 @@ class _WaterPageState extends State<WaterPage> {
                              minHeight: 48,
                            ),
                            onPressed:
@@ -6875,7 +6967,7 @@ index f0c5e2d..12e79c9 100644
                                    controller.incompatible ||
                                    (entry.key != 'lookout' &&
                                        state.lookout == null)
-@@ -492,9 +538,10 @@ class _WaterPageState extends State<WaterPage> {
+@@ -492,9 +612,10 @@ class _WaterPageState extends State<WaterPage> {
                            icon: FutureBuilder<ForestCatalog>(
                              future: _catalog,
                              builder: (context, snapshot) {
@@ -6887,7 +6979,7 @@ index f0c5e2d..12e79c9 100644
                                return art != null
                                    ? Image.asset(art.preview)
                                    : entry.key == 'garden_cinema'
-@@ -537,12 +584,6 @@ class _WaterPageState extends State<WaterPage> {
+@@ -537,12 +658,6 @@ class _WaterPageState extends State<WaterPage> {
                    ),
                  ),
                ),
@@ -6900,74 +6992,83 @@ index f0c5e2d..12e79c9 100644
              if (controller.message != null)
                Positioned(
                  left: inset.left + 72,
-@@ -563,11 +604,20 @@ class _WaterPageState extends State<WaterPage> {
-                   ),
-                 ),
+@@ -565,9 +680,18 @@ class _WaterPageState extends State<WaterPage> {
                ),
-+            Positioned(
-+              left: inset.left + 8,
-+              bottom: inset.bottom + (width < 360 ? 216 : 160),
+             Positioned(
+               left: inset.left + 8,
+-              bottom: inset.bottom + (width < 360 ? 64 : 8),
++              bottom: inset.bottom + zoomBottom,
 +              child: _ZoomControls(
 +                controller: controller,
 +                enabled: _boardReady,
 +              ),
 +            ),
-             Positioned(
-               left: inset.left + 8,
-               bottom: inset.bottom + (width < 360 ? 64 : 8),
++            Positioned(
++              left: inset.left + 8,
++              bottom: inset.bottom + cameraBottom,
                child: _FullCamera(
                  controller: controller,
 +                enabled: _boardReady,
                  stations: state.stations.values.toList(),
                  frame: frame,
                ),
-@@ -582,14 +632,12 @@ class _WaterPageState extends State<WaterPage> {
-                     Row(
-                       mainAxisSize: MainAxisSize.min,
-                       children: [
+@@ -579,38 +703,25 @@ class _WaterPageState extends State<WaterPage> {
+                 crossAxisAlignment: CrossAxisAlignment.end,
+                 children: [
+                   if (controller.placedSelection != null)
+-                    Row(
+-                      mainAxisSize: MainAxisSize.min,
+-                      children: [
 -                        OutlinedButton(
 -                          onPressed: controller.closeSelection,
 -                          child: const Text('Bezárás'),
 -                        ),
-+                        actionButton('Bezárás', controller.closeSelection),
-                         const SizedBox(width: 4),
+-                        const SizedBox(width: 4),
 -                        FilledButton(
 -                          onPressed: controller.deleteSelection,
 -                          child: const Text('Törlés'),
-+                        actionButton(
-+                          'Törlés',
-+                          controller.deleteSelection,
-+                          primary: true,
-                         ),
-                       ],
+-                        ),
+-                      ],
++                    actionPair(
++                      actionButton('Bezárás', controller.closeSelection),
++                      actionButton(
++                        'Törlés',
++                        controller.deleteSelection,
++                        primary: true,
++                      ),
                      )
-@@ -597,18 +645,15 @@ class _WaterPageState extends State<WaterPage> {
-                     Row(
-                       mainAxisSize: MainAxisSize.min,
-                       children: [
+                   else if (_panel == 'road')
+-                    Row(
+-                      mainAxisSize: MainAxisSize.min,
+-                      children: [
 -                        OutlinedButton(
 -                          onPressed: controller.canRotate
 -                              ? controller.rotate
 -                              : null,
 -                          child: const Text('Forgatás'),
-+                        actionButton(
-+                          'Forgatás',
-+                          controller.canRotate ? controller.rotate : null,
-                         ),
-                         const SizedBox(width: 4),
+-                        ),
+-                        const SizedBox(width: 4),
 -                        FilledButton(
 -                          onPressed: controller.canPlace
 -                              ? controller.confirm
 -                              : null,
 -                          child: const Text('Lerakás'),
-+                        actionButton(
-+                          'Lerakás',
-+                          controller.canPlace ? controller.confirm : null,
-+                          primary: true,
-                         ),
-                       ],
+-                        ),
+-                      ],
++                    actionPair(
++                      actionButton(
++                        'Forgatás',
++                        controller.canRotate ? controller.rotate : null,
++                      ),
++                      actionButton(
++                        'Lerakás',
++                        controller.canPlace ? controller.confirm : null,
++                        primary: true,
++                      ),
                      ),
-@@ -626,7 +671,7 @@ class _WaterPageState extends State<WaterPage> {
+                   Row(
+                     mainAxisSize: MainAxisSize.min,
+@@ -626,7 +737,7 @@ class _WaterPageState extends State<WaterPage> {
                              minWidth: 48,
                              minHeight: 48,
                            ),
@@ -6976,7 +7077,7 @@ index f0c5e2d..12e79c9 100644
                                ? null
                                : () {
                                    controller.selectType(type);
-@@ -659,7 +704,11 @@ class _WaterPageState extends State<WaterPage> {
+@@ -659,7 +770,11 @@ class _WaterPageState extends State<WaterPage> {
                              ],
                            ),
                          ),
@@ -6989,7 +7090,7 @@ index f0c5e2d..12e79c9 100644
                      ],
                    ),
                  ],
-@@ -725,35 +774,13 @@ class _WaterPageState extends State<WaterPage> {
+@@ -725,35 +840,13 @@ class _WaterPageState extends State<WaterPage> {
                );
              }
              if (controller.incompatible) _askAboutOldBoard();
@@ -7031,7 +7132,7 @@ index f0c5e2d..12e79c9 100644
              return SingleChildScrollView(
                child: Padding(
                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-@@ -767,7 +794,9 @@ class _WaterPageState extends State<WaterPage> {
+@@ -767,7 +860,9 @@ class _WaterPageState extends State<WaterPage> {
                            style: Theme.of(context).textTheme.titleMedium,
                          );
                          final camera = OutlinedButton.icon(
@@ -7042,7 +7143,7 @@ index f0c5e2d..12e79c9 100644
                            icon: const Icon(Icons.layers_outlined),
                            label: Text(
                              'Nézet · ${state.perspective ? '3D' : '2D'}',
-@@ -783,7 +812,9 @@ class _WaterPageState extends State<WaterPage> {
+@@ -783,7 +878,9 @@ class _WaterPageState extends State<WaterPage> {
                                tooltip: state.showStationCards
                                    ? 'Képkártyák elrejtése'
                                    : 'Képkártyák mutatása',
@@ -7053,7 +7154,7 @@ index f0c5e2d..12e79c9 100644
                                icon: Icon(
                                  state.showStationCards
                                      ? Icons.visibility_outlined
-@@ -792,9 +823,11 @@ class _WaterPageState extends State<WaterPage> {
+@@ -792,9 +889,11 @@ class _WaterPageState extends State<WaterPage> {
                              ),
                              IconButton.outlined(
                                tooltip: 'Teljes képernyős térkép',
@@ -7068,7 +7169,7 @@ index f0c5e2d..12e79c9 100644
                                icon: const Icon(Icons.fullscreen),
                              ),
                            ],
-@@ -829,7 +862,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -829,7 +928,7 @@ class _WaterPageState extends State<WaterPage> {
                            ],
                            selected: {state.extended},
                            showSelectedIcon: false,
@@ -7077,7 +7178,7 @@ index f0c5e2d..12e79c9 100644
                                ? null
                                : (selected) {
                                    if (selected.single != state.extended) {
-@@ -840,47 +873,66 @@ class _WaterPageState extends State<WaterPage> {
+@@ -840,47 +939,66 @@ class _WaterPageState extends State<WaterPage> {
                        ],
                      ),
                      const SizedBox(height: 2),
@@ -7181,7 +7282,7 @@ index f0c5e2d..12e79c9 100644
                      const SizedBox(height: 20),
                      Row(
                        children: [
-@@ -1075,6 +1127,17 @@ class _WaterPageState extends State<WaterPage> {
+@@ -1075,6 +1193,17 @@ class _WaterPageState extends State<WaterPage> {
                                  _openStation('fenyszovo', fromBoard: false),
                              child: const Text('Fényszövő'),
                            ),
@@ -7199,7 +7300,7 @@ index f0c5e2d..12e79c9 100644
                        ],
                      ),
                    ],
-@@ -1088,13 +1151,47 @@ class _WaterPageState extends State<WaterPage> {
+@@ -1088,13 +1217,47 @@ class _WaterPageState extends State<WaterPage> {
    }
  }
  
@@ -7247,7 +7348,7 @@ index f0c5e2d..12e79c9 100644
    final List<StationState> stations;
    final BoardFrame frame;
  
-@@ -1103,7 +1200,7 @@ class _FullCamera extends StatelessWidget {
+@@ -1103,7 +1266,7 @@ class _FullCamera extends StatelessWidget {
      final style = HajnalStyle.of(context);
      Widget arrow(IconData value, String label, int dx, int dy) => IconButton(
        tooltip: label,
@@ -7256,7 +7357,7 @@ index f0c5e2d..12e79c9 100644
            ? () => controller.move(dx, dy)
            : null,
        icon: Icon(value),
-@@ -1160,10 +1257,12 @@ class _FullCamera extends StatelessWidget {
+@@ -1160,10 +1323,12 @@ class _FullCamera extends StatelessWidget {
  class _CameraRow extends StatelessWidget {
    const _CameraRow({
      required this.controller,
@@ -7269,7 +7370,7 @@ index f0c5e2d..12e79c9 100644
    final List<StationState> stations;
    final BoardFrame frame;
    @override
-@@ -1175,7 +1274,9 @@ class _CameraRow extends StatelessWidget {
+@@ -1175,7 +1340,9 @@ class _CameraRow extends StatelessWidget {
            style: WaterVisual.cameraButton(style),
            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
            tooltip: label,
@@ -8150,11 +8251,12 @@ index b98e949..06789ed 100644
      await tester.tap(lookout);
 diff --git a/test/milestones/v6_actual_hud_occlusion_test.dart b/test/milestones/v6_actual_hud_occlusion_test.dart
 new file mode 100644
-index 0000000..8d8dc9b
+index 0000000..581d5e3
 --- /dev/null
 +++ b/test/milestones/v6_actual_hud_occlusion_test.dart
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,186 @@
 +import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
 +import 'package:flutter/services.dart';
 +import 'package:flutter_test/flutter_test.dart';
 +import 'package:hajnal/core/theme/hajnal_theme.dart';
@@ -8183,107 +8285,159 @@ index 0000000..8d8dc9b
 +void main() {
 +  for (final screen in [const Size(320, 740), const Size(360, 800)]) {
 +    for (final perspective in [false, true]) {
-+      testWidgets(
-+        'actual fullscreen action buttons are occluded at $screen text scale 2 3D=$perspective',
-+        (tester) async {
-+          rootBundle.evict(forestCatalogAsset);
-+          tester.view.physicalSize = screen;
-+          tester.view.devicePixelRatio = 1;
-+          addTearDown(tester.view.resetPhysicalSize);
-+          addTearDown(tester.view.resetDevicePixelRatio);
-+          final controller = WaterController(_RootBoard(perspective));
-+          await tester.pumpWidget(
-+            MaterialApp(
-+              theme: hajnalTheme(),
-+              builder: (context, child) => MediaQuery(
-+                data: MediaQuery.of(
-+                  context,
-+                ).copyWith(textScaler: const TextScaler.linear(2)),
-+                child: child!,
++      for (final scale in [1.0, 2.0]) {
++        testWidgets(
++          'actual fullscreen action buttons are occluded at $screen text scale $scale 3D=$perspective',
++          (tester) async {
++            rootBundle.evict(forestCatalogAsset);
++            tester.view.physicalSize = screen;
++            tester.view.devicePixelRatio = 1;
++            addTearDown(tester.view.resetPhysicalSize);
++            addTearDown(tester.view.resetDevicePixelRatio);
++            final controller = WaterController(_RootBoard(perspective));
++            await tester.pumpWidget(
++              MaterialApp(
++                theme: hajnalTheme(),
++                builder: (context, child) => MediaQuery(
++                  data: MediaQuery.of(
++                    context,
++                  ).copyWith(textScaler: TextScaler.linear(scale)),
++                  child: child!,
++                ),
++                home: WaterPage(controller: controller),
 +              ),
-+              home: WaterPage(controller: controller),
-+            ),
-+          );
-+          await waitForWaterBoard(tester);
-+          await tester.tap(find.byTooltip('Teljes képernyős térkép'));
-+          await tester.pump();
-+          await waitForWaterBoard(tester);
-+          await tester.tap(find.byTooltip('Nagyítás'));
-+          await tester.pump();
-+          await tester.tap(find.byTooltip('Nagyítás'));
-+          await tester.pump();
-+          controller.selectPlaced(const Cell(4, 6));
-+          await tester.pumpAndSettle();
-+          final boardFinder = find.byType(WaterBoardView);
-+          final camera = tester
-+              .widget<WaterBoardView>(boardFinder)
-+              .frame!
-+              .camera;
-+          final boardTopLeft = tester.getTopLeft(boardFinder);
-+          void checkButtons(List<String> labels) {
-+            final currentCamera = tester
++            );
++            await waitForWaterBoard(tester);
++            await tester.tap(find.byTooltip('Teljes képernyős térkép'));
++            await tester.pump();
++            await waitForWaterBoard(tester);
++            await tester.tap(find.byTooltip('Nagyítás'));
++            await tester.pump();
++            await tester.tap(find.byTooltip('Nagyítás'));
++            await tester.pump();
++            controller.selectPlaced(const Cell(4, 6));
++            await tester.pumpAndSettle();
++            final boardFinder = find.byType(WaterBoardView);
++            final camera = tester
 +                .widget<WaterBoardView>(boardFinder)
 +                .frame!
 +                .camera;
-+            for (final (index, label) in labels.indexed) {
-+              final button = find.widgetWithText(
-+                index == 0 ? OutlinedButton : FilledButton,
-+                label,
++            final boardTopLeft = tester.getTopLeft(boardFinder);
++            void checkButtons(List<String> labels) {
++              final currentCamera = tester
++                  .widget<WaterBoardView>(boardFinder)
++                  .frame!
++                  .camera;
++              final buttonRects = <Rect>[];
++              for (final (index, label) in labels.indexed) {
++                final button = find.widgetWithText(
++                  index == 0 ? OutlinedButton : FilledButton,
++                  label,
++                );
++                expect(button, findsOneWidget);
++                final globalRect = tester.getRect(button);
++                final rect = globalRect.shift(-boardTopLeft);
++                buttonRects.add(rect);
++                final rich = find.descendant(
++                  of: find.text(label),
++                  matching: find.byType(RichText),
++                );
++                final paragraph = tester.renderObject<RenderParagraph>(rich);
++                final boxes = paragraph.getBoxesForSelection(
++                  TextSelection(baseOffset: 0, extentOffset: label.length),
++                );
++                expect(boxes, isNotEmpty);
++                for (final box in boxes) {
++                  final visible = MatrixUtils.transformRect(
++                    paragraph.getTransformTo(null),
++                    box.toRect(),
++                  );
++                  expect(
++                    globalRect.inflate(.1).contains(visible.topLeft),
++                    isTrue,
++                    reason: '$label text starts inside button',
++                  );
++                  expect(
++                    globalRect.inflate(.1).contains(visible.bottomRight),
++                    isTrue,
++                    reason: '$label text ends inside button',
++                  );
++                }
++                expect(rect.width, greaterThanOrEqualTo(48));
++                expect(rect.height, greaterThanOrEqualTo(48));
++                expect(rect.left, greaterThanOrEqualTo(0));
++                expect(rect.right, lessThanOrEqualTo(screen.width));
++                for (final arrow in [
++                  'Nézet balra',
++                  'Nézet jobbra',
++                  'Nézet felfelé',
++                  'Nézet lefelé',
++                  'Kicsinyítés',
++                  'Nagyítás',
++                ]) {
++                  expect(
++                    tester
++                        .getRect(button)
++                        .overlaps(tester.getRect(find.byTooltip(arrow))),
++                    isFalse,
++                    reason: '$label must not cover $arrow',
++                  );
++                }
++                final exposed = <Offset>[];
++                for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
++                  for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
++                    final point = Offset(x + .5, y + .5);
++                    if (!currentCamera.occlusions.any(
++                          (hud) => hud.contains(point),
++                        ) &&
++                        currentCamera.tryUnproject(point) != null) {
++                      exposed.add(point);
++                    }
++                  }
++                }
++                expect(
++                  exposed,
++                  isEmpty,
++                  reason:
++                      '$label actual rect=$rect, hud=${currentCamera.occlusions}, first exposed=${exposed.isEmpty ? null : exposed.first}, count=${exposed.length}',
++                );
++              }
++              final block = buttonRects.first.expandToInclude(buttonRects.last);
++              expect(
++                currentCamera.occlusions,
++                contains(block),
++                reason: 'action HUD matches the rendered block',
 +              );
-+              expect(button, findsOneWidget);
-+              final rect = tester.getRect(button).shift(-boardTopLeft);
-+              expect(rect.width, greaterThanOrEqualTo(48));
-+              expect(rect.height, greaterThanOrEqualTo(48));
-+              expect(rect.left, greaterThanOrEqualTo(0));
-+              expect(rect.right, lessThanOrEqualTo(screen.width));
 +              for (final arrow in [
 +                'Nézet balra',
 +                'Nézet jobbra',
 +                'Nézet felfelé',
 +                'Nézet lefelé',
++                'Kicsinyítés',
 +              ]) {
 +                expect(
-+                  tester
-+                      .getRect(button)
-+                      .overlaps(tester.getRect(find.byTooltip(arrow))),
-+                  isFalse,
-+                  reason: '$label must not cover $arrow',
++                  find.byTooltip(arrow).hitTestable(),
++                  findsOneWidget,
++                  reason: '$arrow remains reachable',
 +                );
 +              }
-+              final exposed = <Offset>[];
-+              for (var y = rect.top.ceil(); y < rect.bottom.floor(); y++) {
-+                for (var x = rect.left.ceil(); x < rect.right.floor(); x++) {
-+                  final point = Offset(x + .5, y + .5);
-+                  if (!currentCamera.occlusions.any(
-+                        (hud) => hud.contains(point),
-+                      ) &&
-+                      currentCamera.tryUnproject(point) != null) {
-+                    exposed.add(point);
-+                  }
-+                }
-+              }
-+              expect(
-+                exposed,
-+                isEmpty,
-+                reason:
-+                    '$label actual rect=$rect, hud=${currentCamera.occlusions}, first exposed=${exposed.isEmpty ? null : exposed.first}, count=${exposed.length}',
-+              );
 +            }
-+          }
 +
-+          checkButtons(['Bezárás', 'Törlés']);
-+          controller.closeSelection();
-+          await tester.pump();
-+          final target = boardTopLeft + camera.project(const Offset(5.5, 6.5));
-+          await tester.tapAt(target);
-+          await tester.pumpAndSettle();
-+          expect(controller.target, const Cell(5, 6));
-+          checkButtons(['Forgatás', 'Lerakás']);
-+          await tester.pumpWidget(const SizedBox());
-+          await controller.close();
-+          controller.dispose();
-+        },
-+      );
++            checkButtons(['Bezárás', 'Törlés']);
++            controller.closeSelection();
++            await tester.pump();
++            final target =
++                boardTopLeft + camera.project(const Offset(5.5, 6.5));
++            await tester.tapAt(target);
++            await tester.pumpAndSettle();
++            expect(controller.target, const Cell(5, 6));
++            checkButtons(['Forgatás', 'Lerakás']);
++            await tester.pumpWidget(const SizedBox());
++            await controller.close();
++            controller.dispose();
++          },
++        );
++      }
 +    }
 +  }
 +}
@@ -9927,6 +10081,111 @@ index 0000000..57fb635
 +    );
 +  }
 +}
+diff --git a/test/milestones/v6_hud_text_scale_test.dart b/test/milestones/v6_hud_text_scale_test.dart
+new file mode 100644
+index 0000000..a94100a
+--- /dev/null
++++ b/test/milestones/v6_hud_text_scale_test.dart
+@@ -0,0 +1,99 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/theme/hajnal_theme.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++class _RootBoard implements WaterBoardStore {
++  @override
++  Future<WaterState> load() async => WaterState(
++    {TileType.straight: 1},
++    [],
++    stations: const {'lookout': StationState('lookout', Cell(4, 6), 1, true)},
++  );
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++double _paintedTextHeight(WidgetTester tester, String label) {
++  final rich = find.descendant(
++    of: find.text(label),
++    matching: find.byType(RichText),
++  );
++  final paragraph = tester.renderObject<RenderParagraph>(rich);
++  final boxes = paragraph.getBoxesForSelection(
++    TextSelection(baseOffset: 0, extentOffset: label.length),
++  );
++  expect(boxes, isNotEmpty);
++  return MatrixUtils.transformRect(
++    paragraph.getTransformTo(null),
++    boxes.first.toRect(),
++  ).height;
++}
++
++void main() {
++  testWidgets('fullscreen action labels retain large user text', (
++    tester,
++  ) async {
++    final measured = <double, Map<String, double>>{};
++    for (final scale in [1.0, 2.0]) {
++      rootBundle.evict(forestCatalogAsset);
++      tester.view.physicalSize = const Size(360, 800);
++      tester.view.devicePixelRatio = 1;
++      addTearDown(tester.view.resetPhysicalSize);
++      addTearDown(tester.view.resetDevicePixelRatio);
++      final controller = WaterController(_RootBoard());
++      await tester.pumpWidget(
++        MaterialApp(
++          theme: hajnalTheme(),
++          builder: (context, child) => MediaQuery(
++            data: MediaQuery.of(
++              context,
++            ).copyWith(textScaler: TextScaler.linear(scale)),
++            child: child!,
++          ),
++          home: WaterPage(controller: controller),
++        ),
++      );
++      await waitForWaterBoard(tester);
++      await tester.tap(find.byTooltip('Teljes képernyős térkép'));
++      await tester.pump();
++      await waitForWaterBoard(tester);
++      controller.selectPlaced(const Cell(4, 6));
++      await tester.pump();
++      final closeHeight = _paintedTextHeight(tester, 'Bezárás');
++      controller.closeSelection();
++      await tester.pump();
++      final board = find.byType(WaterBoardView);
++      final frame = tester.widget<WaterBoardView>(board).frame!;
++      await tester.tapAt(
++        tester.getTopLeft(board) + frame.camera.project(const Offset(5.5, 6.5)),
++      );
++      await tester.pump();
++      final rotateHeight = _paintedTextHeight(tester, 'Forgatás');
++      measured[scale] = {'Bezárás': closeHeight, 'Forgatás': rotateHeight};
++      await tester.pumpWidget(const SizedBox());
++      await controller.close();
++      controller.dispose();
++    }
++    for (final label in ['Bezárás', 'Forgatás']) {
++      final small = measured[1.0]![label]!;
++      final large = measured[2.0]![label]!;
++      debugPrint(
++        '$label physical text height: normal=$small, scale2=$large, ratio=${large / small}',
++      );
++      expect(
++        large / small,
++        greaterThanOrEqualTo(1.7),
++        reason: 'large user text must remain substantially enlarged',
++      );
++    }
++  });
++}
 diff --git a/test/milestones/v6_legacy_cinema_card_test.dart b/test/milestones/v6_legacy_cinema_card_test.dart
 new file mode 100644
 index 0000000..d08fbec
@@ -10448,6 +10707,144 @@ index 0000000..9ccebac
 +    await tester.tap(find.byTooltip('Vissza'));
 +    await tester.pumpAndSettle();
 +    expect(find.text('home'), findsOneWidget);
++  });
++}
+diff --git a/test/milestones/v6_scene_asset_readiness_test.dart b/test/milestones/v6_scene_asset_readiness_test.dart
+new file mode 100644
+index 0000000..3d8663c
+--- /dev/null
++++ b/test/milestones/v6_scene_asset_readiness_test.dart
+@@ -0,0 +1,132 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/theme/hajnal_theme.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++const _card = 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
++
++class _GrowingBoard implements WaterBoardStore {
++  bool weaver = false;
++  bool perspective = false;
++  @override
++  Future<WaterState> load() async => WaterState(
++    {TileType.straight: 1},
++    [],
++    perspective: perspective,
++    stations: {
++      'lookout': const StationState('lookout', Cell(4, 6), 1, true),
++      if (weaver)
++        'fenyszovo': const StationState('fenyszovo', Cell(6, 6), 1, false),
++    },
++  );
++  @override
++  Future<void> setPerspective(bool value) async => perspective = value;
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++void main() {
++  testWidgets('a cold new thumbnail does not disturb the first 3D gate frame', (
++    tester,
++  ) async {
++    rootBundle.evict(forestCatalogAsset);
++    tester.view.physicalSize = const Size(412, 892);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    final store = _GrowingBoard();
++    final controller = WaterController(store);
++    await tester.pumpWidget(
++      MaterialApp(
++        theme: hajnalTheme(),
++        home: WaterPage(controller: controller),
++      ),
++    );
++    await waitForWaterBoard(tester);
++    final bytes = await rootBundle.load(_card);
++    PaintingBinding.instance.imageCache.clear();
++    final pending = Completer<ByteData?>();
++    final messenger = tester.binding.defaultBinaryMessenger;
++    messenger.setMockMessageHandler('flutter/assets', (message) async {
++      final path = utf8.decode(message!.buffer.asUint8List());
++      if (path == _card) return pending.future;
++      final file = File(path);
++      if (!await file.exists()) return null;
++      return ByteData.sublistView(await file.readAsBytes());
++    });
++    addTearDown(() {
++      if (!pending.isCompleted) pending.complete(bytes);
++      messenger.setMockMessageHandler('flutter/assets', null);
++    });
++    store.weaver = true;
++    await controller.refresh();
++    await tester.pump();
++    final card = find.byKey(const ValueKey(('station-card', 'fenyszovo')));
++    expect(card, findsOneWidget);
++    final image = find.descendant(of: card, matching: find.byType(Image));
++    final stream = tester
++        .widget<Image>(image)
++        .image
++        .resolve(createLocalImageConfiguration(tester.element(image)));
++    var decoded = false;
++    final listener = ImageStreamListener((info, sync) {
++      decoded = sync;
++      info.dispose();
++    });
++    stream.addListener(listener);
++    stream.removeListener(listener);
++    expect(
++      decoded,
++      isFalse,
++      reason: 'exercise the 3D frame while the new image is actually pending',
++    );
++    await controller.togglePerspective();
++    await tester.pump();
++    expect(controller.state!.perspective, isTrue);
++    final board = find.byType(WaterBoardView);
++    final frame = tester.widget<WaterBoardView>(board).frame!;
++    expect(
++      frame.visibleTargets.map((target) => target.cell),
++      contains(const Cell(5, 6)),
++    );
++    expect(find.byKey(const ValueKey(('target', Cell(5, 6)))), findsOneWidget);
++    final center = frame.camera.project(const Offset(5.5, 6.5));
++    expect(frame.camera.cellAt(center), const Cell(5, 6));
++    await tester.tapAt(tester.getTopLeft(board) + center);
++    await tester.pump();
++    expect(controller.target, const Cell(5, 6));
++    expect(
++      controller.turns,
++      0,
++      reason: 'straight road keeps the horizontal gate rotation',
++    );
++    controller.move(1, 0);
++    await tester.pump();
++    expect(
++      tester.widget<WaterBoardView>(board).frame!.origin,
++      controller.origin,
++    );
++    pending.complete(bytes);
++    await tester.runAsync(
++      () => precacheImage(
++        tester.widget<Image>(image).image,
++        tester.element(image),
++      ),
++    );
++    await tester.pumpAndSettle();
++    await tester.pumpWidget(const SizedBox());
++    await controller.close();
++    controller.dispose();
 +  });
 +}
 diff --git a/test/milestones/v6_snow_rail_test.dart b/test/milestones/v6_snow_rail_test.dart
