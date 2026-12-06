@@ -75,6 +75,8 @@ def land_mask(outline, side):
 
 def moon(catalog):
     st = next(s for s in catalog["stations"] if s["id"] == "holdsteg_3x3")
+    approved = read_json(HERE.parent / "erdo-v6" / "allomasok.json")
+    assert st == next(s for s in approved["stations"] if s["id"] == st["id"])
     ground = svg(FOREST / st["ground"], (384, 384))
     out = ground.find(".//" + SVG + "clipPath/" + SVG + "path").get("d")
     assert out == st["isolatedLand"] and not st["waterCuts"]
