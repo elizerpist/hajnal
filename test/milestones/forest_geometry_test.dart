@@ -20,43 +20,40 @@ void main() {
     );
   });
 
-  test(
-    'catalog retains typed variants and all station artwork',
-    () {
-      expect(catalog.artworks.length, 28);
-      expect(
-        catalog.artworks.keys,
-        containsAll([
-          'lookout_1x1',
-          'lookout_2x2',
-          'fenyszovo_1x1',
-          'fenyszovo_2x2',
-          'leghajokikoto_1x1',
-          'leghajokikoto_2x2',
-          'leghajokikoto_3x3',
-          'viharkertesz_1x1',
-          'viharkertesz_2x2',
-          'viharkertesz_3x3',
-        ]),
-      );
-      expect(
-        catalog.artworks.keys.where(
-          (key) =>
-              key.startsWith('straight_') ||
-              key.startsWith('curve_') ||
-              key.startsWith('tee_'),
-        ),
-        hasLength(9),
-      );
-      expect(
-        catalog.artworks['straight_gorge']!.ground,
-        endsWith('straight_gorge.svg'),
-      );
-      expect(catalog.artworks['holdsteg_2x2']!.extent, 2);
-      expect(catalog.artworks['holdsteg_1x1']!.cardPin, const Offset(100, 29));
-      expect(catalog.artworks['holdsteg_2x2']!.cardPin, const Offset(198, 48));
-    },
-  );
+  test('catalog retains typed variants and all station artwork', () {
+    expect(catalog.artworks.length, 28);
+    expect(
+      catalog.artworks.keys,
+      containsAll([
+        'lookout_1x1',
+        'lookout_2x2',
+        'fenyszovo_1x1',
+        'fenyszovo_2x2',
+        'leghajokikoto_1x1',
+        'leghajokikoto_2x2',
+        'leghajokikoto_3x3',
+        'viharkertesz_1x1',
+        'viharkertesz_2x2',
+        'viharkertesz_3x3',
+      ]),
+    );
+    expect(
+      catalog.artworks.keys.where(
+        (key) =>
+            key.startsWith('straight_') ||
+            key.startsWith('curve_') ||
+            key.startsWith('tee_'),
+      ),
+      hasLength(9),
+    );
+    expect(
+      catalog.artworks['straight_gorge']!.ground,
+      endsWith('straight_gorge.svg'),
+    );
+    expect(catalog.artworks['holdsteg_2x2']!.extent, 2);
+    expect(catalog.artworks['holdsteg_1x1']!.cardPin, const Offset(100, 29));
+    expect(catalog.artworks['holdsteg_2x2']!.cardPin, const Offset(198, 48));
+  });
 
   test('land joins side neighbors once, diagonal alone stays water', () {
     final first = ForestPiece(const Cell(2, 2), 'straight_meadow');
