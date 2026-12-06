@@ -159,7 +159,7 @@ index 0000000..560050c
 +    }
 +}
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-index 1b0b23a..2b561be 100644
+index 1b0b23a..eb138d5 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 +++ b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 @@ -4,6 +4,7 @@ import android.app.Activity
@@ -181,7 +181,7 @@ index 1b0b23a..2b561be 100644
  import org.junit.runner.RunWith
  import org.json.JSONObject
  import java.io.File
-@@ -31,6 +35,12 @@ class StarterSmokeTest {
+@@ -31,6 +35,53 @@ class StarterSmokeTest {
      private val context = instrumentation.targetContext
      private val state = File(context.filesDir, "upgrade-before.txt")
      private val dbFile get() = File(context.filesDir, "hajnal.sqlite")
@@ -191,10 +191,51 @@ index 1b0b23a..2b561be 100644
 +            captureLiveUi("picker-water-upgrade-native-failure")
 +        }
 +    }
++    // Instrumentation ends the target process: sample its real gfxinfo while
++    // this same app process is still alive and interacting with the board.
++    private fun gfxInfo(action: String): String {
++        val fd = instrumentation.uiAutomation.executeShellCommand(
++            "dumpsys gfxinfo ${context.packageName} $action")
++        return android.os.ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().use { it.readText() }
++    }
++    private fun hasTargetFrameStats(output: String, pid: Int): Boolean =
++        output.contains("** Graphics info for pid $pid [${context.packageName}] **")
++    private fun assertTargetActivityResumed() {
++        var resumed = false
++        instrumentation.runOnMainSync {
++            resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
++                .any { it.packageName == context.packageName }
++        }
++        assertTrue("Target Activity must remain resumed during frame profiling", resumed)
++    }
++    private fun beginLiveFrameStats(): Int {
++        assertEquals("hu.elizerpist.hajnal", context.packageName)
++        assertTargetActivityResumed()
++        val pid = android.os.Process.myPid()
++        assertTrue("gfxinfo must resolve the currently instrumented target process",
++            hasTargetFrameStats(gfxInfo("framestats"), pid))
++        val reset = gfxInfo("reset")
++        assertFalse("gfxinfo reset must not target a missing process", reset.contains("No process found"))
++        assertEquals(pid, android.os.Process.myPid())
++        return pid
++    }
++    private fun finishLiveFrameStats(name: String, pid: Int) {
++        assertTargetActivityResumed()
++        val result = gfxInfo("framestats")
++        File(context.getExternalFilesDir(null), name).writeText(
++            "HAJNAL_TARGET package=${context.packageName} pid=$pid\n$result")
++        assertEquals("The profiled process must remain the same", pid, android.os.Process.myPid())
++        assertTrue("Missing target process in gfxinfo", hasTargetFrameStats(result, pid))
++        val total = Regex("""Total frames rendered:\s*(\d+)""").find(result)?.groupValues?.get(1)?.toLongOrNull()
++        assertTrue("The profile must contain rendered frames", total != null && total > 0)
++        assertTrue("The profile must contain frame timing data", result.contains("---PROFILEDATA---"))
++        assertTrue("The profile must contain at least one frame timing row",
++            Regex("""(?m)^\d+,\d+(?:,\d+)*,?\s*$""").containsMatchIn(result))
++    }
      private fun launch() {
          val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
          intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-@@ -55,6 +65,42 @@ class StarterSmokeTest {
+@@ -55,6 +106,42 @@ class StarterSmokeTest {
          assertTrue(device.takeScreenshot(file))
          if (name.contains("upgrade")) file.copyTo(File(context.getExternalFilesDir(null), "$name.png"), overwrite = true)
      }
@@ -237,7 +278,7 @@ index 1b0b23a..2b561be 100644
      private fun screenshotWelcomeWhenRendered() {
          val file = File(context.filesDir, "onboarding.png")
          val deadline = android.os.SystemClock.elapsedRealtime() + 15000
-@@ -88,23 +134,29 @@ class StarterSmokeTest {
+@@ -88,23 +175,29 @@ class StarterSmokeTest {
              }
          }
      }
@@ -279,7 +320,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery(query, null).use { cursor ->
                  assertTrue("No result for $query", cursor.moveToFirst())
                  cursor.getInt(0)
-@@ -141,12 +193,16 @@ class StarterSmokeTest {
+@@ -141,12 +234,16 @@ class StarterSmokeTest {
      }
  
      private fun deployWaterStation(name: String, key: String, size: Int) {
@@ -298,7 +339,7 @@ index 1b0b23a..2b561be 100644
          db.rawQuery("SELECT \"column\"+size, \"row\" FROM water_milestones WHERE key='lookout'", null).use { c ->
              assertTrue("An explicitly deployed root is required", c.moveToFirst())
              Pair(c.getInt(0), c.getInt(1))
-@@ -174,7 +230,7 @@ class StarterSmokeTest {
+@@ -174,7 +271,7 @@ class StarterSmokeTest {
      private fun deployHistoricalRoot() {
          deployWaterStation("Kilátó", "lookout", 1)
          device.pressBack(); assertNotNull(find("Tiszta napok"))
@@ -307,7 +348,7 @@ index 1b0b23a..2b561be 100644
              db.beginTransaction()
              try {
                  db.execSQL("UPDATE water_milestones SET \"column\"=4, \"row\"=6 WHERE key='lookout'")
-@@ -206,9 +262,149 @@ class StarterSmokeTest {
+@@ -206,9 +303,149 @@ class StarterSmokeTest {
          }
      }
  
@@ -457,7 +498,7 @@ index 1b0b23a..2b561be 100644
          assertNotNull("Visible cinema screen: $label", view)
          val bounds = view!!.visibleBounds
          assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
-@@ -218,9 +414,17 @@ class StarterSmokeTest {
+@@ -218,9 +455,17 @@ class StarterSmokeTest {
      }
  
      private fun placeStraight(column: Int, row: Int) {
@@ -476,7 +517,7 @@ index 1b0b23a..2b561be 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$column AND \"row\"=$row AND type='straight'", 1)
      }
  
-@@ -235,15 +439,92 @@ class StarterSmokeTest {
+@@ -235,15 +480,92 @@ class StarterSmokeTest {
          }
          click(label)
      }
@@ -573,7 +614,7 @@ index 1b0b23a..2b561be 100644
                  if (item.isEnabled) {
                      println("Clicking $label at $bounds")
                      if (label == "Kertmozi lerakása") {
-@@ -256,11 +537,14 @@ class StarterSmokeTest {
+@@ -256,11 +578,14 @@ class StarterSmokeTest {
                          File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                          device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                      }
@@ -590,7 +631,7 @@ index 1b0b23a..2b561be 100644
                  val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                  val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
                  // Stay inside the scroll view and clear of the system edge gesture.
-@@ -304,7 +588,7 @@ class StarterSmokeTest {
+@@ -304,7 +629,7 @@ class StarterSmokeTest {
      private fun assertArtwork() {
          val file = File(context.filesDir, "artwork/artwork-upgrade-fixture.img")
          assertTrue(file.length() > 0)
@@ -599,7 +640,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery("SELECT filename, revision FROM artwork_overrides WHERE role = 'dashboard.default'", null).use { cursor ->
                  assertTrue(cursor.moveToFirst())
                  assertEquals(file.name, cursor.getString(0))
-@@ -360,7 +644,7 @@ class StarterSmokeTest {
+@@ -360,7 +685,7 @@ class StarterSmokeTest {
          assertNotNull("System contact picker did not open", pickerPackage)
          device.pressBack()
          assertNotNull("App did not return to sponsor details", find("Szponzor adatai"))
@@ -608,7 +649,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery("SELECT name, phone FROM sponsor_contacts WHERE id=1", null).use { cursor ->
                  assertTrue(cursor.moveToFirst())
                  assertEquals("Teszt szponzor", cursor.getString(0))
-@@ -425,18 +709,15 @@ class StarterSmokeTest {
+@@ -425,18 +750,15 @@ class StarterSmokeTest {
          screenshot("lock-launcher")
      }
  
@@ -636,7 +677,7 @@ index 1b0b23a..2b561be 100644
              }
          }
      }
-@@ -477,7 +758,7 @@ class StarterSmokeTest {
+@@ -477,7 +799,7 @@ class StarterSmokeTest {
      @Test fun prepareValidV16Upgrade() {
          prepareUpgrade()
          awaitDatabase("PRAGMA user_version", 16)
@@ -645,7 +686,7 @@ index 1b0b23a..2b561be 100644
              db.beginTransaction()
              try {
                  db.execSQL("DELETE FROM water_tiles")
-@@ -491,7 +772,7 @@ class StarterSmokeTest {
+@@ -491,7 +813,7 @@ class StarterSmokeTest {
          File(context.filesDir, "valid-v16-water-before.txt").writeText(v16WaterSnapshot())
      }
  
@@ -654,7 +695,7 @@ index 1b0b23a..2b561be 100644
          listOf(
              "SELECT id,revision,perspective,tile_engine,board_seed,placement_serial FROM water_game ORDER BY id",
              "SELECT \"column\",\"row\",type,turns,variant_id,visual_seed,art_version FROM water_tiles ORDER BY \"column\",\"row\"",
-@@ -517,11 +798,211 @@ class StarterSmokeTest {
+@@ -517,11 +839,211 @@ class StarterSmokeTest {
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
      }
  
@@ -867,7 +908,7 @@ index 1b0b23a..2b561be 100644
          assertValidV16Rows()
          assertEquals("Every original v16 water value must survive the signed update/relaunch", File(context.filesDir, "valid-v16-water-before.txt").readText(), v16WaterSnapshot())
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
-@@ -531,15 +1012,16 @@ class StarterSmokeTest {
+@@ -531,15 +1053,16 @@ class StarterSmokeTest {
          assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
          screenshot("v5-valid-v16-upgrade")
          device.pressBack()
@@ -886,7 +927,7 @@ index 1b0b23a..2b561be 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 3)
-@@ -574,7 +1056,7 @@ class StarterSmokeTest {
+@@ -574,7 +1097,7 @@ class StarterSmokeTest {
          val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
          assertNotNull(find(days.toString())); assertArtwork()
          assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
@@ -895,7 +936,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery("SELECT \"column\", \"row\", type, turns FROM water_tiles ORDER BY \"column\"", null).use { cursor ->
                  assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
                  assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
-@@ -587,10 +1069,10 @@ class StarterSmokeTest {
+@@ -587,10 +1110,10 @@ class StarterSmokeTest {
          if (previousWaterVersion < 16) {
              awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
          }
@@ -909,7 +950,7 @@ index 1b0b23a..2b561be 100644
          deployWaterStation("Kilátó", "lookout", 1)
          val (exitColumn, exitRow) = rootExit()
          File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
-@@ -598,17 +1080,17 @@ class StarterSmokeTest {
+@@ -598,17 +1121,17 @@ class StarterSmokeTest {
          click("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, választható útvég")
          device.waitForIdle(); Thread.sleep(500)
          screenshot("picker-water-upgrade-preview")
@@ -930,7 +971,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                  assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
                  assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
-@@ -629,7 +1111,7 @@ class StarterSmokeTest {
+@@ -629,7 +1152,7 @@ class StarterSmokeTest {
          device.pressBack(); assertNotNull(find("Tiszta napok"))
          assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
          assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
@@ -939,7 +980,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                  assertTrue("Tile must survive restart", cursor.moveToFirst())
                  assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
-@@ -655,7 +1137,7 @@ class StarterSmokeTest {
+@@ -655,12 +1178,13 @@ class StarterSmokeTest {
          click("Mérföldkövek"); focusWaterCell(exitColumn, exitRow); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
          click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
          click("Mégse"); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
@@ -948,7 +989,13 @@ index 1b0b23a..2b561be 100644
          // Reset commits asynchronously after closing its confirmation sheet.
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
-@@ -694,6 +1176,18 @@ class StarterSmokeTest {
+         awaitDatabase("SELECT count FROM water_inventory WHERE type='curve'", 1)
+ 
++        val frameStatsPid = beginLiveFrameStats()
+         for (size in 1..2) {
+             for (camera in listOf("2D", "3D")) {
+                 deployHistoricalRoot()
+@@ -694,6 +1218,18 @@ class StarterSmokeTest {
                  assertNotNull("Locked cinema must stay on the board", find("Kertmozi, a kép zárolva"))
                  screenshot("picker-water-upgrade-v3-${size}x${size}-${camera}-locked")
                  val shownBefore = databaseInt("SELECT COALESCE(MAX(shown), 0) FROM water_rewards WHERE key='rambo_panda'")
@@ -967,7 +1014,11 @@ index 1b0b23a..2b561be 100644
                  clickEnabledScrolling("Lerakom a lapkát")
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=7 AND \"row\"=6 AND type='straight'", 1)
                  awaitDatabase("SELECT reached FROM water_milestones WHERE key='garden_cinema'", 1)
-@@ -712,7 +1206,7 @@ class StarterSmokeTest {
+@@ -709,10 +1245,11 @@ class StarterSmokeTest {
+                 if (size == 2) click("Nézet jobbra")
+                 placeStraight(if (size == 1) 9 else 10, if (size == 1) 6 else 5)
+                 if (size == 2 && camera == "3D") {
++                    finishLiveFrameStats("v3-frame-profile.txt", frameStatsPid)
                      returnFromWaterToDashboard()
                      return
                  }
@@ -976,7 +1027,7 @@ index 1b0b23a..2b561be 100644
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
                  awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
                  if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
-@@ -821,7 +1315,7 @@ class StarterSmokeTest {
+@@ -821,7 +1358,7 @@ class StarterSmokeTest {
              }
              // Leave via the east gate of either dock footprint, using actual board taps.
              placeStraight(if (dockSize == 1) 10 else 11, 10)
@@ -985,10 +1036,11 @@ index 1b0b23a..2b561be 100644
              awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
-@@ -849,9 +1343,16 @@ class StarterSmokeTest {
+@@ -849,10 +1386,19 @@ class StarterSmokeTest {
          }
          click("Mérföldkövek"); setWaterEngine("Basic"); setWaterCamera("3D"); boardVisible()
          assertNotNull(find("10. sor, 8. oszlop, választható útvég"))
++        val frameStatsPid = beginLiveFrameStats()
 +        val initialViewport = visibleViewport()
 +        assertNotNull("Visible camera range must be available", initialViewport)
          for (i in 0 until 8) {
@@ -1001,9 +1053,27 @@ index 1b0b23a..2b561be 100644
 +            val restoredY = assertViewportStep("Nézet felfelé", down, 0, -1)
 +            assertArrayEquals("Camera must return after the vertical pair", initialViewport, restoredY)
          }
++        finishLiveFrameStats("v4-frame-profile.txt", frameStatsPid)
      }
  
-@@ -944,7 +1445,7 @@ class StarterSmokeTest {
+     @Test fun verifyForestLoadFixture() {
+@@ -911,6 +1457,7 @@ class StarterSmokeTest {
+         assertNotNull("V5 root must be visible during the profile", find("7. sor, 5. oszlop, kilátó"))
+         assertNotNull("V5 weaver card must be visible during the profile", find("Fényszövő jutalomkártya, zárolva"))
+         captureV5State("picker-water-upgrade-v5-load-$engine-before")
++        val frameStatsPid = beginLiveFrameStats()
+         val before = android.os.SystemClock.elapsedRealtimeNanos()
+         for (i in 0 until 12) {
+             click("Nézet jobbra"); click("Nézet balra"); click("Nézet lefelé"); click("Nézet felfelé")
+@@ -923,6 +1470,7 @@ class StarterSmokeTest {
+         assertNotNull(find("Fényszövő jutalomkártya, zárolva"))
+         captureV5State("picker-water-upgrade-v5-load-$engine-after")
+         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 50)
++        finishLiveFrameStats("v4-load-$engine-framestats.txt", frameStatsPid)
+     }
+ 
+     @Test fun profileForestBasic() = profileForestLoad("Basic")
+@@ -944,7 +1492,7 @@ class StarterSmokeTest {
      }
  
      private fun focusV5Dock() {
@@ -1012,7 +1082,7 @@ index 1b0b23a..2b561be 100644
              db.rawQuery("SELECT \"column\", \"row\" FROM water_milestones WHERE key='holdsteg'", null).use { c ->
                  assertTrue("The eye fixture must retain its deployed dock", c.moveToFirst())
                  Pair(c.getInt(0), c.getInt(1))
-@@ -1025,13 +1526,13 @@ class StarterSmokeTest {
+@@ -1025,13 +1573,13 @@ class StarterSmokeTest {
          addStraightExactlyOnce()
          boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
          placeStraight(11, 5)
@@ -2334,7 +2404,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..ebdf035 100644
+index 9b51dec..9b34bf2 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -2371,7 +2441,7 @@ index 9b51dec..ebdf035 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,60 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,64 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -2431,6 +2501,10 @@ index 9b51dec..ebdf035 100644
 +- A legfrissebb tesztszigorítást is tartalmazó `47605311560` teljes online CI a `86a909980027c4d510181d98c8621f64ebd31220137fe08dc9ac95eb45d7258f` patchen 789/789 Flutter-tesztet és tiszta elemzést adott; az Android-migrációs kör külön folyamatban van.
 +- A `47604258635` natív előfutás három külön kastélyméret-ellenőrzése és a publikált előző APK-ra frissítés utáni reset-/moziteszt sikeres: [1×1](../../../evidence/v6-native/castle-1x1-test.log), [2×2](../../../evidence/v6-native/castle-2x2-test.log), [3×3](../../../evidence/v6-native/castle-3x3-test.log), [publikált APK utáni reset és jutalom](../../../evidence/v6-native/published-upgrade-reset-reward.log). A teljes kör a későbbi preflight manifesthiánynál leállt, ezért a további lépések nem igazoltak.
 +- A `47607613139` előfutáson az aláírt preflight-manifest létrejött, a natív kör a publikált APK-s moziteszt második egyenes útjánál hiányzó adatbázissorral megállt. A hibaképen a lerakógomb aktív volt; az eredeti érintés és az alkalmazáson belüli művelet hiánya nem különíthető el. A célmezőnkénti egyetlen tap és a DB/revision előtti-utáni evidence segédtesztje 13/13 sikeres; Androidon újrafuttatandó.
++- A `47610953286` előfutáson 789/789 Flutter-teszt, statikus elemzés, build és aláírás sikeres. A natív migráció, mindhárom kastélyméret, a régi aláírt verzióra frissítés, a jutalom képének tényleges újranyitása és az egyes kameralépések ellenőrzése továbbjutott. A Basic terhelési instrumentáció is sikeres, de az utána gyűjtött frame-statisztika már nem talált futó folyamatot; emiatt a shell leállt, az Extended terhelés és az azt követő próbák nem futottak le. A mérés gyűjtési helye javítást és új natív körön igazolást igényel.
++- A `47610953286` natív [fullscreen kastélyképe](../../../evidence/v6-native/castle-fullscreen-zoom.png) és a [reset utáni jutalomarchívum](../../../evidence/v6-native/castle-after-reset.png) közvetlen szemrevételezésén a kastély és mindhárom vámpíros jutalom látható; ez emulátoros bizonyíték, és nem azonos a válaszkésés mérésével.
++- Független felülvizsgálat 12 állomás/méret kombinációnál kimutatta, hogy a jelöltkeresés kihagyhat pontosan három új úttal elérhető helyet, ha egy levált régi útlánc visszakötése szükséges. A javítás regressziója külön ellenőrzi a több levált úton és állomáson át vezető útvonalakat is; a végső teljes CI és natív próba még szükséges.
++- A frame-statisztika gyűjtése a teszt alatt élő célfolyamathoz került, PID-, képkockaszám- és részletesadat-ellenőrzéssel. Az AndroidSmokeScriptTest 15/15, a végleges shell-mock és negatív kontrollok 3/3 sikeresek; az új gyűjtést natív Androidon még ellenőrizni kell, és a kapott HWUI-adat nem input–pixel–present késés.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -5580,10 +5654,10 @@ index 6b5868b..ddfeec2 100644
 +  'vampirkastely': vampireCastle,
  };
 diff --git a/lib/features/milestones/domain/path_rules.dart b/lib/features/milestones/domain/path_rules.dart
-index aa70aa0..6e13780 100644
+index aa70aa0..5f77666 100644
 --- a/lib/features/milestones/domain/path_rules.dart
 +++ b/lib/features/milestones/domain/path_rules.dart
-@@ -383,7 +383,7 @@ abstract final class PathRules {
+@@ -383,12 +383,48 @@ abstract final class PathRules {
      Iterable<CinemaFootprint> stations = const [],
    }) {
      final existing = stations.toList();
@@ -5592,6 +5666,90 @@ index aa70aa0..6e13780 100644
          !existing.any((s) => s.key == lookoutStation.key) ||
          !compatible(tiles, stations: existing)) {
        return [];
+     }
+     final grid = _grid(tiles, existing);
++    final connectedRoads = _reachable(grid, existing).roads;
++    final detachedRoads = [
++      for (final tile in tiles)
++        if (!connectedRoads.contains(Cell(tile.column, tile.row)))
++          Cell(tile.column, tile.row),
++    ];
++    final oldGates = <Cell>{
++      for (final station in existing)
++        for (final gate in station.gates)
++          if (_inside(gate.neighbor)) gate.neighbor,
++    };
++    int distance(Cell a, Cell b) =>
++        (a.column - b.column).abs() + (a.row - b.row).abs();
++    int toDetached(Cell c) => detachedRoads
++        .map((road) => (distance(c, road) - 1).clamp(0, WaterBoard.size * 2))
++        .reduce((a, b) => a < b ? a : b);
++    // Relax all old station gates into one free hub. This includes adjacent
++    // stations, even if they connect directly without any road between them.
++    final gateToDetached = detachedRoads.isEmpty || oldGates.isEmpty
++        ? null
++        : oldGates.map(toDetached).reduce((a, b) => a < b ? a : b);
++    final detachedBounds = <Cell, int>{
++      if (detachedRoads.isNotEmpty)
++        for (var y = 0; y < WaterBoard.size; y++)
++          for (var x = 0; x < WaterBoard.size; x++)
++            Cell(x, y): [
++              toDetached(Cell(x, y)),
++              if (gateToDetached != null)
++                for (final gate in oldGates)
++                  (distance(Cell(x, y), gate) - 1).clamp(
++                        0,
++                        WaterBoard.size * 2,
++                      ) +
++                      gateToDetached,
++            ].reduce((a, b) => a < b ? a : b),
++    };
+     final occupied = <Cell>{
+       ...grid.keys,
+       for (final station in existing) ...station.cells,
+@@ -457,14 +493,35 @@ abstract final class PathRules {
+             }
+           }
+         }
+-        int optimistic(Cell c) => gatePoints
+-            .map(
+-              (p) =>
+-                  (p.column - c.column).abs() +
+-                  (p.row - c.row).abs() +
+-                  lower[p]!,
+-            )
++        int directBound(Cell c) => gatePoints
++            .map((p) => distance(p, c) + lower[p]!)
+             .reduce((a, b) => a < b ? a : b);
++        // After the first detached road, relax all old roads and station gates
++        // into one free hub. The final step may itself be an occupied cell.
++        final shortcutToTarget = detachedRoads.isEmpty
++            ? 0
++            : [
++                    for (final tile in tiles) Cell(tile.column, tile.row),
++                    ...oldGates,
++                  ]
++                  .expand(
++                    (point) => gates.map(
++                      (gate) => (distance(point, gate.neighbor) - 1).clamp(
++                        0,
++                        WaterBoard.size * 2,
++                      ),
++                    ),
++                  )
++                  .reduce((a, b) => a < b ? a : b);
++        int optimistic(Cell c) {
++          var best = directBound(c);
++          final detached = detachedBounds[c];
++          if (detached != null && detached + shortcutToTarget < best) {
++            best = detached + shortcutToTarget;
++          }
++          return best;
++        }
++
+         int? search(int cost) {
+           final network = _reachable(grid, all);
+           if (network.stations.contains(all.length - 1)) return cost;
 diff --git a/lib/features/milestones/domain/water_view_data.dart b/lib/features/milestones/domain/water_view_data.dart
 index cdf7cca..67648ce 100644
 --- a/lib/features/milestones/domain/water_view_data.dart
@@ -8481,10 +8639,10 @@ index f0c5e2d..2675519 100644
    const _FullCamera({
      required this.controller,
 diff --git a/scripts/android_smoke.sh b/scripts/android_smoke.sh
-index 5e1d70e..dfb018c 100644
+index 5e1d70e..5966c47 100644
 --- a/scripts/android_smoke.sh
 +++ b/scripts/android_smoke.sh
-@@ -11,9 +11,57 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
+@@ -11,9 +11,62 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
  adb install -r -t "$test_apk"
  capture_android_failure() {
    adb exec-out screencap -p > evidence/android-failure.png || true
@@ -8517,6 +8675,11 @@ index 5e1d70e..dfb018c 100644
 +      fi
 +    done
 +  done
++  for name in v3-frame-profile.txt v4-frame-profile.txt v4-load-Basic-framestats.txt v4-load-Extended-framestats.txt; do
++    if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
++      adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/failed-$name" || true
++    fi
++  done
 +  for name in v6-valid-v17-water-before.txt v6-valid-v17-water-after.txt; do
 +    if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
 +      adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
@@ -8543,7 +8706,22 @@ index 5e1d70e..dfb018c 100644
    for name in water-increment.txt water-increment-ui.xml water-increment-before-ui.xml water-increment.png picker-water-upgrade-button-timeout.png picker-water-upgrade-button-timeout-ui.xml picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png picker-water-upgrade-v3-1x1-2D-locked.png picker-water-upgrade-v3-1x1-2D-reached.png picker-water-upgrade-v3-1x1-3D-locked.png picker-water-upgrade-v3-1x1-3D-reached.png picker-water-upgrade-v3-2x2-2D-locked.png picker-water-upgrade-v3-2x2-2D-reached.png picker-water-upgrade-v3-2x2-3D-locked.png picker-water-upgrade-v3-2x2-3D-reached.png; do
      if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
-@@ -44,10 +92,12 @@ run_test() {
+@@ -40,14 +93,27 @@ capture_android_failure() {
+     done
+   done
+ }
++# Read only the sample written by the same live instrumented target process.
++pullLiveFrameStats() {
++  local name="$1" path="evidence/$1" pid
++  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "$path"
++  pid="$(sed -n 's/^HAJNAL_TARGET package=hu[.]elizerpist[.]hajnal pid=\([0-9][0-9]*\)$/\1/p' "$path")"
++  [[ "$pid" =~ ^[1-9][0-9]*$ ]]
++  grep -Fxq "** Graphics info for pid $pid [hu.elizerpist.hajnal] **" "$path"
++  grep -Eq '^Total frames rendered: [1-9][0-9]*[[:space:]]*$' "$path"
++  grep -Fq -- '---PROFILEDATA---' "$path"
++  grep -Eq '^[0-9]+,[0-9]+(,[0-9]+)*,?[[:space:]]*$' "$path"
++}
+ run_test() {
    local method="$1"
    local log="$2"
    local expected_version=()
@@ -8557,7 +8735,7 @@ index 5e1d70e..dfb018c 100644
    if ! timeout --kill-after=2s "$deadline" "$adb_binary" shell am instrument -w \
      -e class "hu.elizerpist.hajnal.StarterSmokeTest#$method" \
      "${expected_version[@]}" \
-@@ -272,6 +322,50 @@ for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
+@@ -272,6 +338,50 @@ for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
  done
  adb uninstall hu.elizerpist.hajnal.test
  adb uninstall hu.elizerpist.hajnal
@@ -8608,7 +8786,26 @@ index 5e1d70e..dfb018c 100644
  test -s "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
-@@ -328,6 +422,8 @@ adb shell am force-stop hu.elizerpist.hajnal
+@@ -290,9 +400,8 @@ adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-after-up
+ adb shell am force-stop hu.elizerpist.hajnal
+ run_test verifyCorrectedRelaunch evidence/signed-relaunch.log
+ adb shell am force-stop hu.elizerpist.hajnal
++adb shell rm -f /sdcard/Android/data/hu.elizerpist.hajnal/files/v3-frame-profile.txt
+ run_test verifyResetAndReward evidence/signed-reset-reward.log
+-adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > evidence/v3-frame-profile.txt
+-test -s evidence/v3-frame-profile.txt
+ for name in picker-water-upgrade-reset picker-water-upgrade-cinema picker-water-upgrade-reward; do
+   adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+   python3 scripts/validate_png.py "evidence/$name.png"
+@@ -306,6 +415,7 @@ for size in 1 2; do
+     done
+   done
+ done
++pullLiveFrameStats v3-frame-profile.txt
+ # N1: normal signed HUMAN candidate, not an integration-test entrypoint.
+ # Record the exact tested bytes and installed package identity beside the UI evidence.
+ sha256sum build/app/outputs/flutter-apk/app-profile.apk > evidence/v5-native-apk-sha256.txt
+@@ -328,6 +438,8 @@ adb shell am force-stop hu.elizerpist.hajnal
  run_test verifyRewardRelaunch evidence/signed-reward-relaunch.log
  adb exec-out cat /sdcard/Android/data/hu.elizerpist.hajnal/files/picker-water-upgrade-reward-reopen.png > evidence/picker-water-upgrade-reward-reopen.png
  python3 scripts/validate_png.py evidence/picker-water-upgrade-reward-reopen.png
@@ -8617,7 +8814,7 @@ index 5e1d70e..dfb018c 100644
  cat evidence/signed-before-upgrade.log evidence/signed-after-upgrade.log evidence/signed-relaunch.log evidence/signed-reset-reward.log evidence/signed-reward-relaunch.log > evidence/signed-upgrade-test.log
  for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
    for phase in before after relaunch; do
-@@ -337,6 +433,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
+@@ -337,6 +449,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
  done
  
  cat evidence/v5-valid-v16-before.log evidence/v5-valid-v16-after.log evidence/v5-valid-v16-relaunch-reset.log >> evidence/signed-upgrade-test.log
@@ -8625,6 +8822,47 @@ index 5e1d70e..dfb018c 100644
  cat evidence/v5-native-captureV5NativeStatesAndHideCards.log evidence/v5-native-verifyV5HiddenCardsRelaunch.log evidence/v5-native-verifyV5ShownCardsRelaunch.log >> evidence/signed-upgrade-test.log
  
  # V4 uses the same signed application after the previous-release upgrade.
+@@ -368,14 +481,14 @@ adb shell rm -f /sdcard/hajnal-v4-camera.mp4
+ record_pid=$!
+ adb shell am force-stop hu.elizerpist.hajnal
+ camera_result=0
++adb shell rm -f /sdcard/Android/data/hu.elizerpist.hajnal/files/v4-frame-profile.txt
+ run_test verifyForestCameraFrames evidence/v4-camera-test.log || camera_result=$?
+ adb shell killall -2 screenrecord || true
+ wait "$record_pid" || true
+ adb exec-out cat /sdcard/hajnal-v4-camera.mp4 > evidence/v4-camera.mp4
+ test -s evidence/v4-camera.mp4
+ test "$camera_result" -eq 0
+-adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > evidence/v4-frame-profile.txt
+-test -s evidence/v4-frame-profile.txt
++pullLiveFrameStats v4-frame-profile.txt
+ cat evidence/v4-forest-test.log evidence/v4-camera-test.log >> evidence/signed-upgrade-test.log
+ 
+ # The recorded five-tile bug sequence above is separate from this load profile.
+@@ -387,15 +500,19 @@ sha256sum evidence/v4-load-fixture.json > evidence/v4-load-fixture.sha256
+ cp evidence/v4-device-profile.txt evidence/v4-load-device-profile.txt
+ for engine in Basic Extended; do
+   adb shell am force-stop hu.elizerpist.hajnal
+-  adb shell dumpsys gfxinfo hu.elizerpist.hajnal reset > /dev/null
++  adb shell rm -f "/sdcard/Android/data/hu.elizerpist.hajnal/files/v4-load-$engine-framestats.txt"
+   run_test "profileForest$engine" "evidence/v4-load-$engine-test.log"
+-  adb shell dumpsys gfxinfo hu.elizerpist.hajnal framestats > "evidence/v4-load-$engine-framestats.txt"
+-  grep -q 'Total frames rendered:' "evidence/v4-load-$engine-framestats.txt"
++  # Fetch both states before validating either, so a failed assertion keeps
++  # the other already-captured screenshot and UI tree for diagnosis.
+   for phase in before after; do
+     name="picker-water-upgrade-v5-load-$engine-$phase"
+     adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
+-    python3 scripts/validate_png.py "evidence/$name.png"
+     adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name-ui.xml" > "evidence/$name-ui.xml"
++  done
++  for phase in before after; do
++    name="picker-water-upgrade-v5-load-$engine-$phase"
++    python3 scripts/validate_png.py "evidence/$name.png"
+     test -s "evidence/$name-ui.xml"
+   done
++  pullLiveFrameStats "v4-load-$engine-framestats.txt"
+ done
 diff --git a/scripts/ci_verify.sh b/scripts/ci_verify.sh
 index fe06cad..b51466a 100644
 --- a/scripts/ci_verify.sh
@@ -8664,7 +8902,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..0837d94 100644
+index 5752eb2..12584f3 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -8692,10 +8930,48 @@ index 5752eb2..0837d94 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,12 +222,234 @@ path.write_text(json.dumps(s))
+@@ -215,12 +222,272 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
++    def test_framestats_are_collected_during_the_profile_and_validated(self):
++        root = Path(__file__).resolve().parent.parent
++        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
++        for start, end in (('private fun profileForestLoad(', '@Test fun profileForestBasic'),
++                           ('@Test fun verifyForestCameraFrames()', '@Test fun verifyForestLoadFixture'),
++                           ('@Test fun verifyResetAndReward()', '@Test fun ')):
++            block = source.split(start, 1)[1].split(end, 1)[0]
++            self.assertIn('beginLiveFrameStats()', block)
++            self.assertIn('finishLiveFrameStats(', block)
++        script = (root / 'scripts/android_smoke.sh').read_text()
++        self.assertNotIn('adb shell dumpsys gfxinfo', script)
++        self.assertIn('pullLiveFrameStats "v4-load-$engine-framestats.txt"', script)
++        self.assertIn('pullLiveFrameStats v4-frame-profile.txt', script)
++        self.assertIn('pullLiveFrameStats v3-frame-profile.txt', script)
++
++    def test_framestats_reject_missing_wrong_process_or_zero_frames(self):
++        script = Path(__file__).with_name('android_smoke.sh').read_text()
++        self.assertIn('pullLiveFrameStats() {', script)
++        function = script.split('pullLiveFrameStats() {', 1)[1].split('\n}', 1)[0]
++        good = ('HAJNAL_TARGET package=hu.elizerpist.hajnal pid=123\n'
++                '** Graphics info for pid 123 [hu.elizerpist.hajnal] **\n'
++                'Total frames rendered: 42\n---PROFILEDATA---\nFlags,IntendedVsync\n0,123\n')
++        samples = ((good, True), ('No process found for: hu.elizerpist.hajnal\n', False),
++                   (good.replace('pid 123 [', 'pid 456 ['), False),
++                   (good.replace('rendered: 42', 'rendered: 0'), False),
++                   (good.replace('---PROFILEDATA---', 'missing'), False),
++                   (good.replace('0,123\n', ''), False))
++        with TemporaryDirectory() as temporary:
++            root = Path(temporary)
++            (root / 'evidence').mkdir()
++            for index, (sample, valid) in enumerate(samples):
++                env = dict(os.environ, MOCK_FRAMESTATS=sample)
++                shell = ('set -euo pipefail\nadb() { printf "%s" "$MOCK_FRAMESTATS"; }\n'
++                         'pullLiveFrameStats() {' + function + '\n}\n'
++                         'pullLiveFrameStats frame.txt\n')
++                result = subprocess.run(['bash', '-c', shell], cwd=root, env=env, capture_output=True)
++                self.assertEqual(valid, result.returncode == 0, f'sample {index}: {result.stderr!r}')
++
 +    def test_reward_relaunch_requires_decoded_matching_photo(self):
 +        root = Path(__file__).resolve().parent.parent
 +        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
@@ -8930,7 +9206,7 @@ index 5752eb2..0837d94 100644
          with TemporaryDirectory() as temporary:
              path = Path(temporary) / 'board.sqlite'
              with sqlite3.connect(path) as db:
-@@ -240,6 +469,8 @@ os._exit(0)
+@@ -240,6 +507,8 @@ os._exit(0)
                      db.execute('SELECT value FROM tiles').fetchone()
              with sqlite3.connect(path) as db:
                  self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
@@ -8939,7 +9215,7 @@ index 5752eb2..0837d94 100644
  
      def test_debug_test_package_is_removed_before_signed_upgrade_test(self):
          script = Path(__file__).with_name('android_smoke.sh').resolve()
-@@ -271,14 +502,17 @@ os._exit(0)
+@@ -271,14 +540,18 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -8952,12 +9228,22 @@ index 5752eb2..0837d94 100644
    shell:am:instrument) echo "$*" >> "$MOCK_ROOT/instrument.log"; echo 'OK (1 test)'; exit 0;;
    shell:dumpsys:gfxinfo) echo 'Total frames rendered: 42'; exit 0;;
    shell:dumpsys:package) echo 'Package [hu.elizerpist.hajnal] versionCode=99'; exit 0;;
++  exec-out:cat:*frame-profile.txt|exec-out:cat:*framestats.txt) printf 'HAJNAL_TARGET package=hu.elizerpist.hajnal pid=123\n** Graphics info for pid 123 [hu.elizerpist.hajnal] **\nTotal frames rendered: 42\n---PROFILEDATA---\nFlags,IntendedVsync\n0,123\n'; exit 0;;
    exec-out:cat:*-ui.xml) echo '<hierarchy rotation="0"/>'; exit 0;;
 +  exec-out:cat:*v6-valid-v17-water-*.txt) echo 'stable v17 board snapshot'; exit 0;;
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +538,37 @@ exit 0
+@@ -298,14 +571,44 @@ exit 0
+             flutter.chmod(0o755)
+             env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}",
+                        MOCK_ROOT=str(root), RUNNER_TEMP=str(root))
+-            subprocess.run(['bash', str(script)], cwd=root, env=env,
+-                           check=True, capture_output=True)
++            run = subprocess.run(['bash', str(script)], cwd=root, env=env,
++                                 capture_output=True, text=True)
++            self.assertEqual(0, run.returncode, run.stderr + run.stdout[-4000:])
+             self.assertTrue((root / 'evidence/signed-upgrade-test.log').is_file())
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -8996,7 +9282,7 @@ index 5752eb2..0837d94 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +608,7 @@ exit 0
+@@ -345,7 +648,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
@@ -11487,6 +11773,256 @@ index 0000000..bb7435f
 +    await controller.close();
 +    controller.dispose();
 +    await db.close();
++  });
++}
+diff --git a/test/milestones/v6_disconnected_candidate_test.dart b/test/milestones/v6_disconnected_candidate_test.dart
+new file mode 100644
+index 0000000..2a917b7
+--- /dev/null
++++ b/test/milestones/v6_disconnected_candidate_test.dart
+@@ -0,0 +1,244 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
++import 'package:hajnal/features/milestones/domain/path_rules.dart';
++import 'package:hajnal/features/milestones/domain/water_board.dart';
++
++const _root = StationFootprint(Cell(2, 7), 1, key: 'lookout');
++
++bool _reachesWithin(
++  List<WaterTile> roads,
++  List<StationFootprint> stations,
++  String target,
++  int remaining,
++) {
++  if (PathRules.network(
++    roads,
++    stations: stations,
++  ).reachedStationKeys.contains(target)) {
++    return true;
++  }
++  if (remaining == 0) return false;
++  for (final type in TileType.values) {
++    for (final entry in PathRules.targets(
++      roads,
++      type,
++      stations: stations,
++    ).entries) {
++      for (final turns in entry.value) {
++        if (_reachesWithin(
++          [...roads, WaterTile(entry.key.column, entry.key.row, type, turns)],
++          stations,
++          target,
++          remaining - 1,
++        )) {
++          return true;
++        }
++      }
++    }
++  }
++  return false;
++}
++
++void main() {
++  for (final station in [gardenCinema, moonDock, auroraWeaver, vampireCastle]) {
++    for (final size in [1, 2, 3]) {
++      test(
++        '${station.key} ${size}x$size may reconnect an old road for exactly three tiles',
++        () {
++          final roads = [
++            const WaterTile(3, 7, TileType.straight, 0),
++            for (var x = 5; x <= 8; x++) WaterTile(x, 7, TileType.straight, 0),
++          ];
++          final anchor = Cell(11, 8 - size);
++          final stations = [
++            _root,
++            StationFootprint(anchor, size, key: station.key),
++          ];
++          expect(PathRules.geometryValid(roads, stations: stations), isTrue);
++          expect(
++            _reachesWithin(roads, stations, station.key, 2),
++            isFalse,
++            reason: 'the destination must require at least three new roads',
++          );
++          for (final x in [4, 9, 10]) {
++            expect(
++              PathRules.targets(
++                roads,
++                TileType.straight,
++                stations: stations,
++              )[Cell(x, 7)],
++              contains(0),
++            );
++            roads.add(WaterTile(x, 7, TileType.straight, 0));
++          }
++          expect(
++            PathRules.network(roads, stations: stations).reachedStationKeys,
++            contains(station.key),
++          );
++          final beforeReconnect = [
++            const WaterTile(3, 7, TileType.straight, 0),
++            for (var x = 5; x <= 8; x++) WaterTile(x, 7, TileType.straight, 0),
++          ];
++          expect(
++            PathRules.cinemaCandidates(
++              beforeReconnect,
++              stations: [_root],
++              milestone: station,
++              size: size,
++            ),
++            contains(anchor),
++          );
++        },
++      );
++    }
++  }
++
++  test(
++    'two detached branches remain eligible and D=2/D=4 destinations do not',
++    () {
++      final roads = [
++        const WaterTile(3, 7, TileType.tee, 0),
++        for (var x = 5; x <= 8; x++) WaterTile(x, 7, TileType.straight, 0),
++        for (var y = 9; y <= 10; y++) WaterTile(3, y, TileType.straight, 1),
++      ];
++      expect(PathRules.geometryValid(roads, stations: [_root]), isTrue);
++      final candidates = PathRules.cinemaCandidates(roads, stations: [_root]);
++      expect(candidates, contains(const Cell(11, 7)));
++      expect(candidates, contains(const Cell(3, 13)));
++      expect(
++        candidates,
++        isNot(contains(const Cell(10, 7))),
++        reason: 'only two roads needed',
++      );
++      expect(
++        candidates,
++        isNot(contains(const Cell(12, 7))),
++        reason: 'four roads needed',
++      );
++      expect(
++        PathRules.cinemaCandidates(
++          roads,
++          stations: [_root],
++          preview: const Cell(11, 7),
++        ),
++        isNot(contains(const Cell(11, 7))),
++      );
++    },
++  );
++
++  test('reconnecting an old station also reaches its detached road branch', () {
++    final oldStations = [
++      _root,
++      const StationFootprint(Cell(7, 7), 1, key: 'garden_cinema'),
++    ];
++    final destination = const StationFootprint(Cell(10, 7), 1, key: 'holdsteg');
++    final stations = [...oldStations, destination];
++    final roads = [
++      const WaterTile(3, 7, TileType.straight, 0),
++      const WaterTile(8, 7, TileType.straight, 0),
++      const WaterTile(9, 7, TileType.straight, 0),
++    ];
++    expect(PathRules.geometryValid(roads, stations: stations), isTrue);
++    expect(_reachesWithin(roads, stations, 'holdsteg', 2), isFalse);
++    expect(
++      PathRules.cinemaCandidates(
++        roads,
++        stations: oldStations,
++        milestone: moonDock,
++      ),
++      contains(destination.anchor),
++    );
++    for (final x in [4, 5, 6]) {
++      expect(
++        PathRules.targets(roads, TileType.straight, stations: stations)[Cell(
++          x,
++          7,
++        )],
++        contains(0),
++      );
++      roads.add(WaterTile(x, 7, TileType.straight, 0));
++    }
++    expect(
++      PathRules.network(roads, stations: stations).reachedStationKeys,
++      containsAll(['garden_cinema', 'holdsteg']),
++    );
++  });
++
++  test('alternating detached roads and old stations are free to reconnect', () {
++    final oldStations = [
++      const StationFootprint(Cell(0, 7), 1, key: 'lookout'),
++      const StationFootprint(Cell(4, 7), 1, key: 'garden_cinema'),
++      const StationFootprint(Cell(7, 7), 1, key: 'holdsteg'),
++    ];
++    final destination = const StationFootprint(
++      Cell(10, 7),
++      1,
++      key: 'fenyszovo',
++    );
++    final stations = [...oldStations, destination];
++    final roads = [
++      for (final x in [1, 3, 6, 8]) WaterTile(x, 7, TileType.straight, 0),
++    ];
++    expect(PathRules.geometryValid(roads, stations: stations), isTrue);
++    expect(_reachesWithin(roads, stations, 'fenyszovo', 2), isFalse);
++    expect(
++      PathRules.cinemaCandidates(
++        roads,
++        stations: oldStations,
++        milestone: auroraWeaver,
++      ),
++      contains(destination.anchor),
++    );
++    for (final x in [2, 5, 9]) {
++      expect(
++        PathRules.targets(roads, TileType.straight, stations: stations)[Cell(
++          x,
++          7,
++        )],
++        contains(0),
++      );
++      roads.add(WaterTile(x, 7, TileType.straight, 0));
++    }
++    expect(
++      PathRules.network(roads, stations: stations).reachedStationKeys,
++      containsAll(['garden_cinema', 'holdsteg', 'fenyszovo']),
++    );
++  });
++
++  test('adjacent old stations also reconnect without extra road cost', () {
++    final oldStations = [
++      const StationFootprint(Cell(0, 7), 1, key: 'lookout'),
++      const StationFootprint(Cell(4, 7), 1, key: 'garden_cinema'),
++      const StationFootprint(Cell(5, 7), 1, key: 'holdsteg'),
++    ];
++    final destination = const StationFootprint(Cell(9, 7), 1, key: 'fenyszovo');
++    final stations = [...oldStations, destination];
++    final roads = [
++      for (final x in [1, 3, 6]) WaterTile(x, 7, TileType.straight, 0),
++    ];
++    expect(PathRules.geometryValid(roads, stations: stations), isTrue);
++    expect(_reachesWithin(roads, stations, 'fenyszovo', 2), isFalse);
++    expect(
++      PathRules.cinemaCandidates(
++        roads,
++        stations: oldStations,
++        milestone: auroraWeaver,
++      ),
++      contains(destination.anchor),
++    );
++    for (final x in [2, 7, 8]) {
++      expect(
++        PathRules.targets(roads, TileType.straight, stations: stations)[Cell(
++          x,
++          7,
++        )],
++        contains(0),
++      );
++      roads.add(WaterTile(x, 7, TileType.straight, 0));
++    }
++    expect(
++      PathRules.network(roads, stations: stations).reachedStationKeys,
++      containsAll(['garden_cinema', 'holdsteg', 'fenyszovo']),
++    );
 +  });
 +}
 diff --git a/test/milestones/v6_domain_repository_test.dart b/test/milestones/v6_domain_repository_test.dart
