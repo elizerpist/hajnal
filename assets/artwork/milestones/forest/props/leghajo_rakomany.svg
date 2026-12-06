@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="29" viewBox="0 0 36 29">
+  <title>Vámraktári ládák</title>
+  <path d="M1 12 10 9 18 12 18 20 9 24 1 20Z" fill="#b99768" stroke="#806d51" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M1 12l8 3l9 -3m-9 3v9m-6 -11l4 7m5 -6l5 4" fill="none" stroke="#e0c190" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 15 24 12 32 15 32 23 23 27 15 23Z" fill="#b99768" stroke="#806d51" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M15 15l8 3l9 -3m-9 3v9m-6 -11l4 7m5 -6l5 4" fill="none" stroke="#e0c190" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 5 18 2 26 5 26 13 17 17 9 13Z" fill="#b99768" stroke="#806d51" stroke-width="0.9" stroke-linejoin="round"/>
+  <path d="M9 5l8 3l9 -3m-9 3v9m-6 -11l4 7m5 -6l5 4" fill="none" stroke="#e0c190" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

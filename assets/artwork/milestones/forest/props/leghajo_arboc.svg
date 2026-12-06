@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="42" height="88" viewBox="0 0 42 88">
+  <title>Lámpás kikötőárbóc</title>
+  <g transform="translate(0 0)">
+    <ellipse cx="21" cy="83" rx="18" ry="3" fill="#899876"/>
+    <path d="M8 80 17 76 31 79 23 84Z" fill="#896d50" stroke="#705e49" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M12 78L19 17H23L29 78L24 79L21 48L17 78Z" fill="#af8059" stroke="#766448" stroke-width="1.2"/>
+    <path d="M16 66l8 -13l-6 -9l5 -12M14 75l12 -12" fill="none" stroke="#e0ba76" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 18V10M15 20h13M10 28h20" fill="none" stroke="#736653" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19 11L19 4Q22 -1 25 4L24 11Z" fill="#ffd68a" stroke="#8e6e47" stroke-width="1.1"/>
+    <path d="M21 13V1M22 4q8 -5 16 1l-6 2l6 1q-7 3 -16 -1" fill="none" stroke="#a36a4c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

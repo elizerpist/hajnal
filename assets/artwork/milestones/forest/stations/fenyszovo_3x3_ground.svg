@@ -376,19 +376,6 @@
       <path d="M225.16 299.57C225.52 300.7 225.74 302.87 224.31 303.78C222.88 304.69 217.66 305.32 215.13 305.93C212.6 306.55 209.19 307.95 206.62 308.07C204.04 308.19 199.49 307.27 197.08 306.77C194.68 306.27 191.73 305.29 189.77 304.54C187.81 303.8 184.09 302.56 183.36 301.58C182.64 300.6 184.04 298.78 184.69 297.69C185.34 296.6 186.43 295 187.92 293.95C189.41 292.9 192.49 290.6 195.12 290.33C197.75 290.06 203.09 291.84 206.32 292.04C209.54 292.25 215.47 291.2 217.67 291.75C219.87 292.3 220.66 294.78 221.73 295.9C222.8 297.01 224.79 298.44 225.16 299.57Z" fill="#dde8de"/>
       <path d="M218.54 298.03C218.84 298.79 219.01 300.27 217.87 300.88C216.74 301.5 212.59 301.93 210.58 302.34C208.58 302.76 205.87 303.72 203.83 303.8C201.78 303.88 198.17 303.25 196.26 302.91C194.35 302.57 192.01 301.91 190.46 301.4C188.9 300.9 185.94 300.06 185.37 299.39C184.79 298.73 185.91 297.5 186.42 296.76C186.94 296.02 187.8 294.93 188.99 294.22C190.17 293.5 192.61 291.95 194.7 291.76C196.79 291.58 201.03 292.79 203.59 292.93C206.15 293.06 210.85 292.36 212.6 292.73C214.35 293.1 214.98 294.78 215.83 295.54C216.68 296.3 218.25 297.27 218.54 298.03Z" fill="#f1f2de" opacity="0.95"/>
     </g>
-    <g id="walkable-paths">
-      <path d="M64 -14V17C64 80.64 91.68 155.88 180 225" fill="none" stroke="#a49872" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M64 -14V17C64 80.64 91.68 155.88 180 225" fill="none" stroke="#d5c293" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M64 -14V17C64 80.64 91.68 155.88 180 225" fill="none" stroke="#f3dfb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M398 64H353Q319 64 305 105Q288 155 258 184Q220 207 180 225" fill="none" stroke="#a49872" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M398 64H353Q319 64 305 105Q288 155 258 184Q220 207 180 225" fill="none" stroke="#d5c293" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M398 64H353Q319 64 305 105Q288 155 258 184Q220 207 180 225" fill="none" stroke="#f3dfb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M320 398V345.6C320 268.8 226.08 301.8 180 225" fill="none" stroke="#a49872" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M320 398V345.6C320 268.8 226.08 301.8 180 225" fill="none" stroke="#d5c293" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M320 398V345.6C320 268.8 226.08 301.8 180 225" fill="none" stroke="#f3dfb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-14 320H42.24C142.08 320 95.52 297.96 180 225" fill="none" stroke="#a49872" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-14 320H42.24C142.08 320 95.52 297.96 180 225" fill="none" stroke="#d5c293" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M-14 320H42.24C142.08 320 95.52 297.96 180 225" fill="none" stroke="#f3dfb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-    </g>
+    <g id="walkable-paths"><path d="M64 -14V17C64 80.64 91.68 155.88 180 225 M398 64H353Q319 64 305 105Q288 155 258 184Q220 207 180 225 M320 398V345.6C320 268.8 226.08 301.8 180 225 M-14 320H42.24C142.08 320 95.52 297.96 180 225" fill="none" stroke="#a49872" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 -14V17C64 80.64 91.68 155.88 180 225 M398 64H353Q319 64 305 105Q288 155 258 184Q220 207 180 225 M320 398V345.6C320 268.8 226.08 301.8 180 225 M-14 320H42.24C142.08 320 95.52 297.96 180 225" fill="none" stroke="#d5c293" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 -14V17C64 80.64 91.68 155.88 180 225 M398 64H353Q319 64 305 105Q288 155 258 184Q220 207 180 225 M320 398V345.6C320 268.8 226.08 301.8 180 225 M-14 320H42.24C142.08 320 95.52 297.96 180 225" fill="none" stroke="#f3dfb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>
   </g>
 </svg>

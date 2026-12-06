@@ -1,0 +1,179 @@
+{
+  "grant": "all_on_first_connection",
+  "rewards": [
+    {
+      "stationKey": "leghajokikoto",
+      "key": "leghajo_kikotes",
+      "label": "Kikötés a fenyők fölött",
+      "source": "art-source/milestones/leghajokikoto/leghajo_kikotes.png",
+      "sourceSize": [
+        841,
+        1870
+      ],
+      "sourceSHA256": "407cda72c6094e42c3224b90e1d2e6037e7d56782790d334d4d38d2ce3c743ee",
+      "fullArt": "assets/artwork/milestones/rewards/leghajo_kikotes.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "61ff52e56d939f76d85391af89ea8f2f1dc104f6b87638a03156db2e7ef49f76",
+      "card": "assets/artwork/milestones/rewards/leghajo_kikotes_card.png",
+      "cardSHA256": "934cf0cc5e0795dc115afcd35551403a4ffc80e2dcea42225041690b7c94df11",
+      "crop": [
+        0,
+        695,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "leghajokikoto",
+      "key": "leghajo_gephaz",
+      "label": "A gépház iránytűje",
+      "source": "art-source/milestones/leghajokikoto/leghajo_gephaz.png",
+      "sourceSize": [
+        839,
+        1875
+      ],
+      "sourceSHA256": "ca6273061a1afc2edb436c49aec6b470651f977e5834e8403cc6054d21ab3750",
+      "fullArt": "assets/artwork/milestones/rewards/leghajo_gephaz.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "e3edcdd114bec9c89bbe68507a96c7b99cc0e91514818d6c1dcae5db2553b5c5",
+      "card": "assets/artwork/milestones/rewards/leghajo_gephaz_card.png",
+      "cardSHA256": "f991e003b80c6941b5e6aed6a44363795c58435222758c70fa3756846c7986f5",
+      "crop": [
+        0,
+        670,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "leghajokikoto",
+      "key": "leghajo_felhotenger",
+      "label": "Árnyék a felhőtengeren",
+      "source": "art-source/milestones/leghajokikoto/leghajo_felhotenger.png",
+      "sourceSize": [
+        841,
+        1870
+      ],
+      "sourceSHA256": "a791f87f529f67546a950ca4a4efea1b242346086c314dde70ecee58c87f7d06",
+      "fullArt": "assets/artwork/milestones/rewards/leghajo_felhotenger.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "94a0b0c5539f6d7ef1a1976c6c23ad56db4f0d4371b87aae28933d59527c0ff5",
+      "card": "assets/artwork/milestones/rewards/leghajo_felhotenger_card.png",
+      "cardSHA256": "577d0607fcbfefa66b7661fbe602d5ce57eaf40407bb6cb379cb572bfb107849",
+      "crop": [
+        0,
+        660,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "viharkertesz",
+      "key": "vihar_bura",
+      "label": "Zivatar a búra alatt",
+      "source": "art-source/milestones/viharkertesz/vihar_bura.png",
+      "sourceSize": [
+        839,
+        1875
+      ],
+      "sourceSHA256": "f12877d1ec598398b98539f3d97082748afbc71cda8fecf33213c9e594783286",
+      "fullArt": "assets/artwork/milestones/rewards/vihar_bura.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "303c5eb8cd368a7129a246e2f92d622e14d874dd1d5b3429d56c549ef6ce5518",
+      "card": "assets/artwork/milestones/rewards/vihar_bura_card.png",
+      "cardSHA256": "718b60119f20cf864f39dae0496d44b07cb61475e133f96b81a584009e4181da",
+      "crop": [
+        0,
+        740,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "viharkertesz",
+      "key": "vihar_ultetes",
+      "label": "A villámpalánta",
+      "source": "art-source/milestones/viharkertesz/vihar_ultetes.png",
+      "sourceSize": [
+        839,
+        1874
+      ],
+      "sourceSHA256": "ad1d69e2107671ae44ea877b671da1338d9fad9b3ca8aa36dae1c91748fdbb5c",
+      "fullArt": "assets/artwork/milestones/rewards/vihar_ultetes.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "5cd070c541620893ac38eb91c598c010a275e7a1778578d08cdd7f174474ac52",
+      "card": "assets/artwork/milestones/rewards/vihar_ultetes_card.png",
+      "cardSHA256": "fdda1cf93a027b6a354178458aec00686e136923ea48129572bd074625642603",
+      "crop": [
+        0,
+        685,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "viharkertesz",
+      "key": "vihar_szuret",
+      "label": "Felhőszüret",
+      "source": "art-source/milestones/viharkertesz/vihar_szuret.png",
+      "sourceSize": [
+        887,
+        1774
+      ],
+      "sourceSHA256": "7bb0dd9054c23ef68facf4168fa1f09f8d9d7c40a484aa9670f6aefc90e9d385",
+      "fullArt": "assets/artwork/milestones/rewards/vihar_szuret.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "3cf759cd2af571943a24e697b66ee2cabcdc8395a9eafe7b93ac014622f03f8b",
+      "card": "assets/artwork/milestones/rewards/vihar_szuret_card.png",
+      "cardSHA256": "6bdc43376a6029734a3a51f28c2a37a467ddbdf2109d9b0503eeed14f5b240a7",
+      "crop": [
+        0,
+        790,
+        1080,
+        1080
+      ]
+    },
+    {
+      "stationKey": "lookout",
+      "key": "kilato_hajnal",
+      "fullArt": "assets/artwork/milestones/rewards/kilato_hajnal.png",
+      "size": [
+        1080,
+        2412
+      ],
+      "fullSHA256": "c1d43eb6b15f1c0aae62857a10321af2fefa30e8c8d90d1758f034448be8aa64",
+      "card": "assets/artwork/milestones/rewards/kilato_hajnal_card.png",
+      "crop": [
+        0,
+        866,
+        1080,
+        1080
+      ],
+      "cardSHA256": "cb0b8922b7cafd052b636a6e0f3098ebde279cbceeb1594f7824484712631839",
+      "editedBounds": [
+        330,
+        1326,
+        791,
+        1836
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="109" height="80" viewBox="0 0 109 80">
+  <title>A kikötő nyitott hajócsarnoka</title>
+  <ellipse cx="54" cy="71" rx="48" ry="7" fill="#879575"/>
+  <path d="M8 48 61 35 98 47 97 65 50 78 10 65Z" fill="#ab8b69" stroke="#796f57" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M8 48 51 56 51 77 9 64Z" fill="#ac936e"/>
+  <path d="M51 56 98 45 97 65 51 78Z" fill="#8d795f"/>
+  <path d="M6 48Q10 20 34 14L74 5Q94 11 101 44L51 58Z" fill="#81978a" stroke="#6e7667" stroke-width="1.8"/>
+  <path d="M15 50Q18 25 33 17" fill="none" stroke="#acc0ac" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 47.58Q29 22.47 44 14.8" fill="none" stroke="#acc0ac" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 45.16Q40 19.94 55 12.6" fill="none" stroke="#acc0ac" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 42.74Q51 17.41 66 10.4" fill="none" stroke="#acc0ac" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M59 40.32Q62 14.88 77 8.2" fill="none" stroke="#acc0ac" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M70 37.9Q73 12.35 88 6" fill="none" stroke="#acc0ac" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 74V57Q60 39 78 46Q85 49 87 66Z" fill="#615e53" stroke="#c4a474" stroke-width="1.7"/>
+  <path d="M57 71v-14" fill="none" stroke="#839080" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 69.25v-14" fill="none" stroke="#839080" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M71 67.5v-14" fill="none" stroke="#839080" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M78 65.75v-14" fill="none" stroke="#839080" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 56l22 4m-21 0l19 4m17 -9l41 -10" fill="none" stroke="#dcc19a" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

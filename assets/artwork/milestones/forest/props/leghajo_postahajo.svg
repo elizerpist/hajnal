@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="88" viewBox="0 0 138 88">
+  <title>Erdei postahajó vászonballonnal</title>
+  <defs>
+    <linearGradient id="gas" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#f8e6bc"/>
+      <stop offset="0.34" stop-color="#e2c99a"/>
+      <stop offset="0.7" stop-color="#baa57e"/>
+      <stop offset="1" stop-color="#897d68"/>
+    </linearGradient>
+    <linearGradient id="cabin" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#baa177"/>
+      <stop offset="0.5" stop-color="#936d4d"/>
+      <stop offset="1" stop-color="#654e43"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#f2d896"/>
+      <stop offset="0.55" stop-color="#c5985e"/>
+      <stop offset="1" stop-color="#936a46"/>
+    </linearGradient>
+    <clipPath id="envelope">
+      <path d="M15 37C23 15 51 9 80 13C98 15 112 22 119 35Q115 48 94 54C64 63 33 55 15 37Z" fill="#fff"/>
+    </clipPath>
+  </defs>
+  <path d="M34 22Q20 4 10 3L13 22L26 30Z" fill="#ac7959" stroke="#706954" stroke-width="1"/>
+  <path d="M22 43L5 56Q13 59 32 50Z" fill="#ac7959" stroke="#706954" stroke-width="1"/>
+  <path d="M21 34L2 26L4 36L24 42Z" fill="#a5684f" stroke="#706954" stroke-width="1"/>
+  <path d="M11 7l13 17M6 30l15 7" fill="none" stroke="#dfc59a" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 37C23 15 51 9 80 13C98 15 112 22 119 35Q115 48 94 54C64 63 33 55 15 37Z" fill="url(#gas)" stroke="#7d745f" stroke-width="1.6"/>
+  <g clip-path="url(#envelope)">
+    <path d="M0 39Q68 57 131 25L130 36Q75 64 0 46Z" fill="#a5684f" opacity=".86"/>
+    <path d="M5 32Q66 48 128 23" fill="none" stroke="#f7e3bd" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5 40Q65 57 128 30" fill="none" stroke="#f6dc9c" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 4Q14.4 26 20 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 4Q15.4 26 21 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M33 4Q23.91 26 33 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M34 4Q24.91 26 34 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 4Q37.73 26 49 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M50 4Q38.73 26 50 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M66 4Q54.65 26 66 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M67 4Q55.65 26 67 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M84 4Q74.71 26 84 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M85 4Q75.71 26 85 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M101 4Q95.15 26 101 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M102 4Q96.15 26 102 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M113 4Q110.68 26 113 60" fill="none" stroke="#938168" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M114 4Q111.68 26 114 59" fill="none" stroke="#f5e1b4" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 25Q59 7 96 16Q63 13 32 27Z" fill="#fff2d6" opacity=".73"/>
+  </g>
+  <ellipse cx="117" cy="33" rx="2.1" ry="3.8" fill="url(#brass)" stroke="#867354" stroke-width="0.6"/>
+  <path d="M34 51L48 72" fill="none" stroke="#756652" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 56L52 71" fill="none" stroke="#756652" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 56L66 72" fill="none" stroke="#756652" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M97 53L80 68" fill="none" stroke="#756652" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M105 49L84 68" fill="none" stroke="#756652" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 67Q66 71 89 63" fill="none" stroke="#826e4e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 70Q63 73 86 66L82 76Q62 84 47 77Z" fill="url(#cabin)" stroke="#665f4e" stroke-width="1.35"/>
+  <path d="M45 68L45 63Q60 64 79 59L82 65L74 69Z" fill="#94b0a7" stroke="#726d58" stroke-width="1"/>
+  <ellipse cx="51" cy="75" rx="1.8" ry="1.55" fill="#6e8682" stroke="#e1bf80" stroke-width="0.7"/>
+  <ellipse cx="59" cy="76" rx="1.8" ry="1.55" fill="#6e8682" stroke="#e1bf80" stroke-width="0.7"/>
+  <ellipse cx="68" cy="75" rx="1.8" ry="1.55" fill="#6e8682" stroke="#e1bf80" stroke-width="0.7"/>
+  <ellipse cx="77" cy="73" rx="1.8" ry="1.55" fill="#6e8682" stroke="#e1bf80" stroke-width="0.7"/>
+  <path d="M38 72L29 73M29 70v7" fill="none" stroke="#716c56" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="29" cy="69" rx="1.4" ry="4" fill="#b89361"/>
+  <ellipse cx="29" cy="77" rx="1.25" ry="3.5" fill="#b89361"/>
+  <path d="M81 76Q96 80 109 71" fill="none" stroke="#8d7658" stroke-width="0.8"/>
+</svg>
