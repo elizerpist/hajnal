@@ -483,7 +483,7 @@ class StarterSmokeTest {
         }
         click(label)
     }
-    private fun capturePlacementTap(safeTop: Int, safeBottom: Int, evidencePrefix: String = "picker-water-upgrade-placement") {
+    private fun capturePlacementTap(safeTop: Int, safeBottom: Int, evidencePrefix: String = "picker-water-upgrade-placement", label: String = "Lerakom a lapkát") {
         val directory = requireNotNull(context.getExternalFilesDir(null))
         val evidence = File(directory, "$evidencePrefix.txt")
         fun snapshot(stage: String) {
@@ -511,9 +511,8 @@ class StarterSmokeTest {
         evidence.writeText("")
         snapshot("before")
         try {
-            val label = "Lerakom a lapkát"
             val live = device.findObject(By.text(label)) ?: device.findObject(By.desc(label))
-            assertNotNull("Placement button disappeared before the single tap", live)
+            assertNotNull("$label disappeared before the single tap", live)
             val bounds = live!!.visibleBounds
             assertTrue("Placement button must be enabled and visible", live.isEnabled && !bounds.isEmpty)
             val x = bounds.centerX()
@@ -581,7 +580,7 @@ class StarterSmokeTest {
                         File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                         device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                     }
-                    if (placementEvidence || placementPrefix != null) capturePlacementTap(safeTop, safeBottom, placementPrefix ?: "picker-water-upgrade-placement")
+                    if (placementEvidence || placementPrefix != null) capturePlacementTap(safeTop, safeBottom, placementPrefix ?: "picker-water-upgrade-placement", label)
                     else if (stationSizeEvidence != null) captureStationSizeTap(label, stationSizeEvidence, bounds, safeTop, safeBottom)
                     else live.click()
                     device.waitForIdle(); return
@@ -1024,7 +1023,7 @@ class StarterSmokeTest {
 
         // Disconnect through the map; the archive stays earned while its card locks.
         boardVisible(); click("8. sor, 5. oszlop, foglalt")
-        clickEnabledScrolling("Törlés", exact = true)
+        clickEnabledScrolling("Törlés", exact = true, placementPrefix = "water-placement-c4-r7-delete")
         awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=4 AND \"row\"=7", 0)
         awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 3)

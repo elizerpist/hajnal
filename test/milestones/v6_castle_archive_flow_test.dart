@@ -14,6 +14,7 @@ import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/reward_page.dart';
 import 'package:hajnal/features/milestones/presentation/station_card.dart';
+import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
 import 'support/board_test_helpers.dart';
@@ -153,10 +154,28 @@ void main() {
         await tester.tap(find.byTooltip('Vissza'));
         await tester.pumpAndSettle();
       }
-      controller.selectPlaced(const Cell(4, 7));
-      await controller.deleteSelection();
+      final board = find.byType(WaterBoardView);
+      await tester.ensureVisible(board);
       await tester.pumpAndSettle();
+      final camera = tester.widget<WaterBoardView>(board).frame!.camera;
+      final point = camera.project(const Offset(4.5, 7.5));
+      await tester.tapAt(tester.getTopLeft(board) + point);
+      await tester.pumpAndSettle();
+      expect(controller.placedSelection?.cell, const Cell(4, 7));
+      final delete = find.widgetWithText(FilledButton, 'Törlés');
+      await tester.ensureVisible(delete);
+      await tester.pumpAndSettle();
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+      expect(
+        (await repo.load()).tiles.any(
+          (tile) => tile.column == 4 && tile.row == 7,
+        ),
+        isFalse,
+      );
       expect(cardArt().card.spec.active, isFalse);
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
       final disconnectedPixels = await _cardColors(tester, boundary, card);
       expect(disconnectedPixels.$1, greaterThan(200));
       expect(disconnectedPixels.$2, 0);
