@@ -1,0 +1,122 @@
+{
+  "notation": "Belső, nullától induló [oszlop,sor]. É=1, K=2, D=4, Ny=8.",
+  "board": 14,
+  "root": {
+    "key": "lookout",
+    "at": [
+      2,
+      7
+    ],
+    "size": 1
+  },
+  "roads": [
+    {
+      "at": [
+        3,
+        7
+      ],
+      "type": "straight",
+      "turns": 0,
+      "mask": 10
+    },
+    {
+      "at": [
+        4,
+        7
+      ],
+      "type": "curve",
+      "turns": 3,
+      "mask": 12
+    }
+  ],
+  "station": {
+    "key": "vampirkastely",
+    "at": [
+      2,
+      9
+    ],
+    "size": 3
+  },
+  "inventory": {
+    "straight": 13,
+    "curve": 11,
+    "tee": 8
+  },
+  "selected": "straight",
+  "onlyFreeFrontier": [
+    4,
+    8
+  ],
+  "allowedMasks": [
+    3,
+    9,
+    11
+  ],
+  "shortestConnection": 3,
+  "oneConnection": [
+    {
+      "at": [
+        4,
+        8
+      ],
+      "mask": 9
+    },
+    {
+      "at": [
+        3,
+        8
+      ],
+      "mask": 10
+    },
+    {
+      "at": [
+        2,
+        8
+      ],
+      "mask": 6
+    }
+  ],
+  "cards": {
+    "vampirkastely": [
+      "vampir_tukor",
+      "vampir_hajnal",
+      "vampir_bastya"
+    ],
+    "leghajokikoto": [
+      "leghajo_kikotes",
+      "leghajo_gephaz",
+      "leghajo_felhotenger"
+    ],
+    "viharkertesz": [
+      "vihar_bura",
+      "vihar_ultetes",
+      "vihar_szuret"
+    ]
+  },
+  "joint": {
+    "station": "fenyszovo_3x3",
+    "at": [
+      180,
+      225
+    ],
+    "insideTrail": [
+      [
+        186,
+        216
+      ],
+      [
+        190,
+        230
+      ],
+      [
+        187,
+        233
+      ]
+    ],
+    "color": [
+      243,
+      223,
+      178
+    ]
+  }
+}
