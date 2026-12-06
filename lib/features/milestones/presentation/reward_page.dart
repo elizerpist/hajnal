@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -68,24 +67,15 @@ class RewardPageState extends State<RewardPage> {
           bundle: bundle,
         ).obtainKey(configuration);
         final data = await key.bundle.load(key.name);
-        final bytes = data.buffer.asUint8List(
-          data.offsetInBytes,
-          data.lengthInBytes,
-        );
-        final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-        try {
-          final descriptor = await ui.ImageDescriptor.encoded(buffer);
-          try {
-            return Size(
-              descriptor.width.toDouble(),
-              descriptor.height.toDouble(),
-            );
-          } finally {
-            descriptor.dispose();
-          }
-        } finally {
-          buffer.dispose();
+        if (data.lengthInBytes < 24 ||
+            data.getUint32(0) != 0x89504e47 ||
+            data.getUint32(4) != 0x0d0a1a0a ||
+            data.getUint32(12) != 0x49484452) {
+          return null;
         }
+        final width = data.getUint32(16), height = data.getUint32(20);
+        if (width == 0 || height == 0) return null;
+        return Size(width.toDouble(), height.toDouble());
       } catch (_) {
         return null;
       }

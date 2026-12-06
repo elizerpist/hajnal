@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/retained_picture.dart';
 import '../../../core/theme/water_visual.dart';
 
 import '../domain/water_view_data.dart';
@@ -106,7 +106,7 @@ class _ForestGroundState extends State<ForestGround> {
   double? _worldUnit;
   Widget? _worldLayer;
   final Map<ForestBlock, Widget> _blockLayers = {};
-  final Map<ForestBlock, ui.Picture> _blockPictures = {};
+  final Map<ForestBlock, RetainedPicture> _blockPictures = {};
 
   @override
   void dispose() {
@@ -116,28 +116,27 @@ class _ForestGroundState extends State<ForestGround> {
     super.dispose();
   }
 
-  Map<ForestBlock, ui.Picture> _pictures(ForestGeometry geometry) {
+  Map<ForestBlock, RetainedPicture> _pictures(ForestGeometry geometry) {
     final keep = {...geometry.blocks, ...geometry.stableBlocks};
     for (final block in _blockPictures.keys.toList()) {
       if (!keep.contains(block)) _blockPictures.remove(block)!.dispose();
     }
     for (final block in geometry.blocks) {
       _blockPictures.putIfAbsent(block, () {
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder);
-        final palette = block.geometry.catalog.palette;
-        canvas.drawPath(
-          block.geometry.land,
-          Paint()..color = palette['meadow']!,
-        );
-        canvas.drawPath(
-          block.geometry.land,
-          Paint()
-            ..color = palette['bankLight']!
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.5,
-        );
-        return recorder.endRecording();
+        return RetainedPicture.record((canvas) {
+          final palette = block.geometry.catalog.palette;
+          canvas.drawPath(
+            block.geometry.land,
+            Paint()..color = palette['meadow']!,
+          );
+          canvas.drawPath(
+            block.geometry.land,
+            Paint()
+              ..color = palette['bankLight']!
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.5,
+          );
+        });
       });
     }
     return _blockPictures;
@@ -370,7 +369,7 @@ class _ForestPainter extends CustomPainter {
   );
   final BoardCamera camera;
   final ForestGeometry geometry;
-  final Map<ForestBlock, ui.Picture> pictures;
+  final Map<ForestBlock, RetainedPicture> pictures;
   final Cell origin;
   final BoardProjection projection;
   final bool perspective;
@@ -435,7 +434,7 @@ class _ForestPainter extends CustomPainter {
       canvas.save();
       if (bounds != null) canvas.clipRect(bounds, doAntiAlias: false);
       if (block != null) {
-        canvas.drawPicture(pictures[block]!);
+        pictures[block]!.draw(canvas);
       } else {
         canvas.drawPath(part.land, fill);
         canvas.drawPath(part.land, stroke);

@@ -18,6 +18,7 @@ import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
 import 'support/board_test_helpers.dart';
+import 'support/reward_test_helpers.dart';
 
 class _FourStationStore implements MultiStationWaterBoardStore {
   final shown = <String>{};
@@ -132,6 +133,7 @@ void main() {
         tester.widget<RewardPage>(find.byType(RewardPage)).asset,
         'assets/artwork/milestones/rewards/${entry.$3}.png',
       );
+      await waitForRewardImage(tester);
       await tester.tap(find.byTooltip('Vissza'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Kompakt térkép'), findsOneWidget);

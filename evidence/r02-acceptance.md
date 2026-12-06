@@ -31,3 +31,5 @@ A Drift az egyetlen tartós igazságforrás; írása a meglévő `WaterBoardStor
 - Összevont célzott csomag: 103 sikeres próba; a feltárt három ok javítása után az érintett 32 próba újrafuttatva sikeres.
 - A kör lefedte a tranzakciót, revízióütközést, geometriát és blokkhatárt, kamerát, migrációt, jutaloméletciklust, képpontos Kertmozit, 2D/3D kártyákat, az R01 határt és a diagnosztikai gyűrűt.
 - A teljes CI, aláírás, natív rátelepítési kapu, publikáció és fizikai telefonos visszajelzés még nem történt meg ezen a helyi ellenőrzésen. A sebességmérés és telefonos átvétel a tulajdonos feladata.
+
+A `c26de594effa9ec25fc4871f5665bf6de511dde3` első CI-futása hét hibán megállt: elavult bázison második állomás lerakása, a viewporthoz igazított képszolgáltató betöltésének és ellenőrzésének régi próbái, valamint két tiltott közvetlen grafikai import. A javítás után a teljes statikus elemzés és a releváns kétvezérlős, képpontos, jutalomarchívumos, képéletciklusos és függőségi próbák átmentek; a konkrét importellenőrzés külön is sikeres. A javító commit teljes CI-je és kiadási folyamata még függőben van.

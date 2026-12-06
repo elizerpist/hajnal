@@ -18,6 +18,7 @@ import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
 import 'support/board_test_helpers.dart';
+import 'support/reward_test_helpers.dart';
 
 Future<void> _waitForShown(
   WidgetTester tester,
@@ -202,6 +203,7 @@ void main() {
           tester.widget<RewardPage>(find.byType(RewardPage)).asset,
           media.asset,
         );
+        await waitForRewardImage(tester);
         final photos = tester.widgetList<Image>(
           find.descendant(
             of: find.byType(RewardPage),
@@ -209,11 +211,13 @@ void main() {
           ),
         );
         expect(
-          photos.any(
-            (image) =>
-                image.image is AssetImage &&
-                (image.image as AssetImage).assetName == media.asset,
-          ),
+          photos.any((image) {
+            final provider = image.image;
+            final asset = provider is ResizeImage
+                ? provider.imageProvider
+                : provider;
+            return asset is AssetImage && asset.assetName == media.asset;
+          }),
           isTrue,
         );
         seen.add(media.key!);

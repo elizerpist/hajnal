@@ -853,15 +853,25 @@ class WaterController extends ChangeNotifier {
     final store = _store;
     final base = _state!;
     if (store is RevisionedBoardMutationStore) {
+      final revisioned = store as RevisionedBoardMutationStore;
+      Future<BoardCommit> deployOn(WaterState state) =>
+          revisioned.deployRevisioned(
+            key,
+            preview,
+            base: state,
+            size: size,
+            previewType: previewType,
+            previewTurns: previewTurns,
+          );
       return _commitBoardMutation(
-        () => (store as RevisionedBoardMutationStore).deployRevisioned(
-          key,
-          preview,
-          base: base,
-          size: size,
-          previewType: previewType,
-          previewTurns: previewTurns,
-        ),
+        () async {
+          final result = await deployOn(base);
+          if (result.applied || result.state != null) return result;
+          final fresh = await _loadAuthoritative();
+          if (fresh.revision == base.revision) return result;
+          _state = fresh;
+          return deployOn(fresh);
+        },
         rejectedMessage:
             'Ehhez a pályához most nincs elérhető hely a ${stationDefinitions[key]!.label} számára $size×$size méretben.',
         onCommit: (result) {

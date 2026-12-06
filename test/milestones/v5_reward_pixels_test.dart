@@ -11,6 +11,8 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/milestones/presentation/reward_page.dart';
 import 'package:hajnal/features/milestones/presentation/station_card.dart';
 
+import 'support/reward_test_helpers.dart';
+
 const _guard = Color(0xffff00ff);
 const _photo = Color(0xff00cc44);
 const _capture = Key('baseline-capture');
@@ -148,13 +150,7 @@ void main() {
                     )
                   : child,
             );
-            await tester.runAsync(
-              () => precacheImage(
-                AssetImage(asset),
-                tester.element(find.byType(RewardPage)),
-              ),
-            );
-            await tester.pumpAndSettle();
+            await waitForRewardImage(tester);
             expect(tester.takeException(), isNull);
             final fitted = applyBoxFit(
               BoxFit.cover,

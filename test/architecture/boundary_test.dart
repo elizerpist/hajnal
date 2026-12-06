@@ -373,6 +373,8 @@ void main() {
         'forest_catalog.dart',
       },
       'lib/features/milestones/presentation/forest_terrain.dart': {
+        // Retained-picture adapter owns engine handles; remove when Flutter exposes them here.
+        '../../../core/retained_picture.dart',
         '../../../core/theme/water_visual.dart',
         '../domain/water_view_data.dart',
         'board_camera.dart',
@@ -382,6 +384,8 @@ void main() {
         'forest_geometry.dart',
       },
       'lib/features/milestones/presentation/station_card.dart': {
+        // Flutter value equality is used only for the retained layout inputs.
+        'package:flutter/foundation.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
         'board_metrics.dart',

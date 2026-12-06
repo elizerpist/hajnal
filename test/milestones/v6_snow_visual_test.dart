@@ -17,6 +17,8 @@ import 'package:hajnal/features/milestones/presentation/reward_page.dart';
 import 'package:hajnal/features/milestones/presentation/station_card.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 
+import 'support/reward_test_helpers.dart';
+
 const _photo = 'assets/artwork/milestones/rewards/fenyszovo_aurora.png';
 const _card = 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
 const _guard = Color(0xffff00ff);
@@ -294,13 +296,7 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(
-      () => precacheImage(
-        const AssetImage(_photo),
-        tester.element(find.byType(RewardPage)),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await waitForRewardImage(tester);
     expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.cover);
     final (image, rgba) = (await tester.runAsync(
       () => _capture(tester, 'jutalom-fullscreen'),
