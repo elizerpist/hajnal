@@ -323,10 +323,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       final screenUnit = unit * camera.zoom;
       final frame =
           widget.frame ?? BoardFrame.capture(controller, side, camera: camera);
-      const needsCatalog = true;
+      final needsCatalog =
+          state.extended ||
+          state.stations.isNotEmpty ||
+          state.tiles.isNotEmpty ||
+          frame.previewVariantId != null;
       final preparedCatalog = _catalog ?? widget.preparedCatalog;
       final catalog = preparedCatalog;
-      if (catalog != null) {
+      if (catalog != null && needsCatalog) {
         final scene = _scene(catalog);
         if (catalog.preparedScene == null && widget.preparedCatalog != null) {
           catalog.preparedScene = scene;
@@ -352,7 +356,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           _loadForest();
         }
       }
-      final assetsReady = _assetsReady;
+      final assetsReady = !needsCatalog || _assetsReady;
       final projection = frame.projection;
       final style = HajnalStyle.of(context);
       final targets = frame.targets;
@@ -904,6 +908,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         }
         if (cinema != null &&
             active &&
+            !photoBounds.isEmpty &&
             (screenSurface == null
                 ? screenSemanticsBounds.contains(p)
                 : photoPath.contains(p))) {
@@ -920,7 +925,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           key: Key(assetsReady ? 'water-board' : 'water-board-pending'),
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
-          onTapUp: assetsReady ? (details) => tap(details.localPosition) : null,
+          onTapUp: (details) => tap(details.localPosition),
           child: SizedBox(
             width: viewportSize.width,
             height: viewportSize.height,
@@ -943,7 +948,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                       ),
                     ),
                   ),
-                if (_forestError)
+                if (_forestError && needsCatalog)
                   Positioned(
                     left: 8,
                     right: 8,
@@ -1171,8 +1176,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                     },
                   ),
                 ],
-                for (final c
-                    in assetsReady ? frame.visibleCells : const <Cell>[])
+                for (final c in frame.visibleCells)
                   Builder(
                     builder: (context) {
                       final occupied = state.roadOwners.containsKey(c);
@@ -1251,6 +1255,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                     ),
                   ),
                 if (cinema != null &&
+                    !photoBounds.isEmpty &&
                     photoBounds.overlaps(camera.viewport) &&
                     !frame.accessibleBounds(screenSemanticsBounds).isEmpty)
                   Positioned.fromRect(
