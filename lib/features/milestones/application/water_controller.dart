@@ -25,10 +25,8 @@ class WaterController extends ChangeNotifier {
   PlacedSelection? _placedSelection;
   int? _selectionRevision;
   WaterState? _rulesState;
-  TileType? _rulesType;
   bool _rulesIncompatible = false;
-  bool? _rulesClosed;
-  Map<Cell, List<int>> _rulesTargets = const {};
+  Map<Cell, Map<TileType, List<int>>> _rulesTargets = const {};
   final Map<String, bool> _rulesArrivals = {};
   Cell? _previewRulesCell;
   TileType? _previewRulesType;
@@ -133,6 +131,23 @@ class WaterController extends ChangeNotifier {
     final resolver = stationFocusResolver;
     if (resolver != null) {
       final station = StationFootprint(cell, size, key: key);
+      int distance(Cell end) {
+        final dx = end.column < cell.column
+            ? cell.column - end.column
+            : (end.column - (cell.column + size - 1)).clamp(0, WaterBoard.size);
+        final dy = end.row < cell.row
+            ? cell.row - end.row
+            : (end.row - (cell.row + size - 1)).clamp(0, WaterBoard.size);
+        return dx + dy;
+      }
+
+      final nearby = geometricTargets.keys
+          .where((end) => distance(end) <= 3)
+          .toList();
+      if (nearby.isNotEmpty) {
+        final closest = nearby.map(distance).reduce((a, b) => a < b ? a : b);
+        nearby.removeWhere((end) => distance(end) != closest);
+      }
       _origin = resolver(
         StationFocusData(
           station.anchor,
@@ -140,6 +155,7 @@ class WaterController extends ChangeNotifier {
           _usableFocusGates(
             station,
           ).map((gate) => StationGateView(gate.cell, gate.neighbor, gate.side)),
+          nearbyEndpoints: nearby,
         ),
         _origin,
       );
@@ -226,23 +242,21 @@ class WaterController extends ChangeNotifier {
       _rulesState = null;
       _rulesIncompatible = false;
       _rulesTargets = const {};
-      _rulesClosed = null;
       _rulesArrivals.clear();
       return;
     }
-    final same = _rulesState != null && _sameRules(_rulesState!, state);
+    final same =
+        _rulesState != null &&
+        _rulesState!.legacyRecoveryRequired == state.legacyRecoveryRequired &&
+        _sameRules(_rulesState!, state);
     if (!same) {
       _rulesIncompatible = state.legacyRecoveryRequired;
-      _rulesClosed = null;
       _rulesArrivals.clear();
       _previewRulesClose = null;
       _previewRulesArrives = null;
-    }
-    if (!same || _rulesType != _selected) {
       _rulesTargets = _rulesIncompatible
           ? const {}
-          : PathRules.targets(state.tiles, _selected, stations: _stations);
-      _rulesType = _selected;
+          : PathRules.allTargets(state.tiles, stations: _stations);
     }
     _rulesState = state;
   }
@@ -307,19 +321,14 @@ class WaterController extends ChangeNotifier {
   bool get fullyClosed {
     _ensureRules();
     if (_state == null || _rulesIncompatible) return false;
-    return _rulesClosed ??= TileType.values.every(
-      (type) =>
-          (type == _selected
-                  ? _rulesTargets
-                  : PathRules.targets(_state!.tiles, type, stations: _stations))
-              .isEmpty,
-    );
+    return _rulesTargets.isEmpty;
   }
 
   TileType get selected => _selected;
   Cell? get target => _target;
   int get turns => _turns;
-  ForestChoice? get previewChoice => _state == null || _target == null
+  ForestChoice? get previewChoice =>
+      _state == null || _target == null || !canPlace
       ? null
       : ForestChoice.placement(
           _state!.boardSeed,
@@ -336,7 +345,32 @@ class WaterController extends ChangeNotifier {
 
   Map<Cell, List<int>> get targets {
     _ensureRules();
-    return _rulesTargets;
+    return {
+      for (final entry in _rulesTargets.entries)
+        if (entry.value.containsKey(_selected))
+          entry.key: entry.value[_selected]!,
+    };
+  }
+
+  /// Every legal endpoint, independent of the selected type and inventory.
+  Map<Cell, List<int>> get geometricTargets {
+    _ensureRules();
+    return {
+      for (final entry in _rulesTargets.entries)
+        entry.key: entry.value[_selected] ?? const [],
+    };
+  }
+
+  bool targetHasStock(Cell cell) {
+    return availableTypesAt(cell).isNotEmpty;
+  }
+
+  Set<TileType> availableTypesAt(Cell cell) {
+    _ensureRules();
+    return {
+      for (final type in _rulesTargets[cell]?.keys ?? const <TileType>[])
+        if ((_state?.counts[type] ?? 0) > 0) type,
+    };
   }
 
   bool get canRotate => (targets[_target]?.length ?? 0) > 1;
@@ -369,7 +403,10 @@ class WaterController extends ChangeNotifier {
     );
   }
 
-  Future<void> _enqueue(Future<void> Function() operation) {
+  Future<void> _enqueue(
+    Future<void> Function() operation, {
+    void Function()? afterLoad,
+  }) {
     final next = _pending.then((_) async {
       try {
         await operation();
@@ -383,11 +420,10 @@ class WaterController extends ChangeNotifier {
           _placedSelection = null;
           _selectionRevision = null;
         }
-        if (_target != null &&
-            ((_state!.counts[_selected] ?? 0) == 0 ||
-                !(targets[_target]?.contains(_turns) ?? false))) {
+        if (_target != null && !geometricTargets.containsKey(_target)) {
           _target = null;
         }
+        afterLoad?.call();
       } catch (_) {
         _state = null;
         _target = null;
@@ -429,7 +465,6 @@ class WaterController extends ChangeNotifier {
     _selected = type;
     final available = targets[_target];
     if (available == null || (_state?.counts[type] ?? 0) == 0) {
-      _target = null;
       _turns = 0;
     } else {
       _turns = available.first;
@@ -445,13 +480,19 @@ class WaterController extends ChangeNotifier {
   }
 
   void select(Cell cell) {
-    final options = targets[cell];
-    if (options == null || _saving || (_state?.counts[_selected] ?? 0) == 0) {
-      return;
+    _ensureRules();
+    final types = _rulesTargets[cell];
+    if (types == null || _saving) return;
+    final available = availableTypesAt(cell);
+    if (available.isEmpty) return;
+    final oldType = _selected;
+    if (!available.contains(_selected) && available.length == 1) {
+      _selected = available.single;
     }
-    if (_target != cell) {
+    final options = types[_selected];
+    if (_target != cell || oldType != _selected) {
       _target = cell;
-      _turns = options.first;
+      _turns = options?.first ?? 0;
     }
     _placedSelection = null;
     _selectionRevision = null;
@@ -526,37 +567,46 @@ class WaterController extends ChangeNotifier {
     final preview = _target;
     final previewType = _selected;
     final previewTurns = _turns;
+    Cell? deployed;
     _saving = true;
     notifyListeners();
-    return _enqueue(() async {
-      final store = _store;
-      final cell = store is MultiStationWaterBoardStore
-          ? await store.deployStation(
-              key,
-              preview,
-              expectedRevision: revision,
-              size: size,
-              previewType: previewType,
-              previewTurns: previewTurns,
-            )
-          : key == gardenCinema.key
-          ? await store.deploy(preview, expectedRevision: revision, size: size)
-          : null;
-      final name = switch (key) {
-        'garden_cinema' => 'Kertmozinak',
-        'holdsteg' => 'Holdstégnek',
-        'fenyszovo' => 'Fényszövőnek',
-        'vampirkastely' => 'Vámpírkastélynak',
-        _ => 'Kilátónak',
-      };
-      if (cell == null) {
-        _message =
-            'Ehhez a pályához most nincs elérhető hely a $size×$size méretű $name.';
-      } else {
-        _message = null;
-        showFootprint(cell, size, key: key);
-      }
-    });
+    return _enqueue(
+      () async {
+        final store = _store;
+        final cell = store is MultiStationWaterBoardStore
+            ? await store.deployStation(
+                key,
+                preview,
+                expectedRevision: revision,
+                size: size,
+                previewType: previewType,
+                previewTurns: previewTurns,
+              )
+            : key == gardenCinema.key
+            ? await store.deploy(
+                preview,
+                expectedRevision: revision,
+                size: size,
+              )
+            : null;
+        final name = stationDefinitions[key]!.label;
+        if (cell == null) {
+          _message =
+              'Ehhez a pályához most nincs elérhető hely a $name számára $size×$size méretben.';
+        } else {
+          _message = null;
+          deployed = cell;
+        }
+      },
+      afterLoad: () {
+        final station = _state?.stations[key];
+        if (deployed != null &&
+            station?.anchor == deployed &&
+            station?.size == size) {
+          showFootprint(deployed!, size, key: key);
+        }
+      },
+    );
   }
 
   Future<void> reset(int expectedRevision) {

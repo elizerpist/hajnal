@@ -89,4 +89,34 @@ void main() {
     );
     expect(crowded, hasLength(1));
   });
+  test('three cards of a station form a separated ordered group', () {
+    final cards = placeStationCards(
+      side: 350,
+      radius: BorderRadius.circular(20),
+      obstacles: const [Rect.fromLTWH(250, 0, 100, 150)],
+      roads: const [],
+      specs: const [
+        StationCardSpec('castle', Offset(220, 100), 'first', true, 'first'),
+        StationCardSpec('castle', Offset(220, 100), 'second', true, 'second'),
+        StationCardSpec('castle', Offset(220, 100), 'third', true, 'third'),
+      ],
+    );
+    expect(cards.map((card) => card.spec.asset), ['first', 'second', 'third']);
+    for (final card in cards) {
+      expect(card.hit.size, const Size(48, 48));
+      for (final other in cards.where((other) => other != card)) {
+        expect(card.hit.overlaps(other.hit), isFalse);
+      }
+    }
+    final ys = cards.map((card) => card.visual.center.dy).toSet();
+    expect(ys.length, lessThanOrEqualTo(2));
+    expect(
+      cards.last.visual.center.dx - cards.first.visual.center.dx,
+      lessThanOrEqualTo(96),
+    );
+    expect(
+      cards.first.visual.center.dx - cards.last.visual.center.dx,
+      lessThanOrEqualTo(96),
+    );
+  });
 }

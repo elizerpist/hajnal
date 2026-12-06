@@ -63,7 +63,7 @@ class WaterBoardView extends StatefulWidget {
   final List<Rect> occlusions;
   final WaterController controller;
   final VoidCallback onOpenCinema;
-  final ValueChanged<String>? onOpenStation;
+  final void Function(String stationKey, String? mediaKey)? onOpenStation;
   final VoidCallback? onTargetSelected;
   final ForestCatalog? preparedCatalog;
   final Future<ForestCatalog> Function()? loadCatalog;
@@ -134,7 +134,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     if (!state.showStationCards) return {};
     return {
       for (final station in state.stations.values)
-        widget.controller.stationMedia(station.key).first.cardAsset,
+        for (final media in widget.controller.stationMedia(station.key))
+          media.cardAsset,
     };
   }
 
@@ -470,25 +471,30 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         );
       }
 
+      bool mediaOpen(String station, String? media) =>
+          (frame.stationAccess[station] ?? false) &&
+          (media == null || state.earnedRewards.contains(media));
       final cardSpecs = <StationCardSpec>[
         if (state.showStationCards && catalog != null && assetsReady)
           for (final station in state.stations.values)
             if (intersects(station.anchor, station.size))
-              StationCardSpec(
-                station.key,
-                pinFor(
-                  station.anchor,
-                  catalog
-                          .artworks['${station.key}_${station.size}x${station.size}']
-                          ?.cardPin ??
-                      (station.size == 1
-                          ? const Offset(110, 14)
-                          : const Offset(210, 30)),
+              for (final media in controller.stationMedia(station.key))
+                StationCardSpec(
+                  station.key,
+                  pinFor(
+                    station.anchor,
+                    catalog
+                            .artworks['${station.key}_${station.size}x${station.size}']
+                            ?.cardPin ??
+                        (station.size == 1
+                            ? const Offset(110, 14)
+                            : const Offset(210, 30)),
+                  ),
+                  media.cardAsset,
+                  mediaOpen(station.key, media.key),
+                  '${controller.stationNames[station.key]}${controller.stationMedia(station.key).length > 1 ? ', ${media.label}' : ''} jutalomkártya, ${mediaOpen(station.key, media.key) ? 'megnyitás' : 'zárolva'}',
+                  mediaKey: media.key,
                 ),
-                controller.stationMedia(station.key).first.cardAsset,
-                (frame.stationAccess[station.key] ?? false),
-                '${controller.stationNames[station.key]} jutalomkártya, ${(frame.stationAccess[station.key] ?? false) ? 'megnyitás' : 'zárolva'}',
-              ),
       ];
       final cards = placeStationCards(
         side: side,
@@ -517,14 +523,19 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         ],
         specs: cardSpecs,
       );
-      void openStation(String key) {
+      void openStation(StationCardSpec card) {
         final callback = widget.onOpenStation;
         if (callback != null) {
-          callback(key);
-        } else if (key == 'garden_cinema') {
+          callback(card.key, card.mediaKey);
+        } else if (card.key == 'garden_cinema') {
           onOpenCinema();
         }
       }
+
+      bool firstCard(StationCardPlacement card) => identical(
+        cards.firstWhere((other) => other.spec.key == card.spec.key),
+        card,
+      );
 
       String gateDirection(Cell c) {
         if (cinema == null) return '';
@@ -753,7 +764,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         }
         for (final card in cards) {
           if (card.hit.contains(p)) {
-            if (card.spec.active) openStation(card.spec.key);
+            if (card.spec.active) openStation(card.spec);
             return;
           }
         }
@@ -910,7 +921,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                               extent: size,
                             ),
                           for (final target in activeTargets)
-                            if (target.cell == frame.selection)
+                            if (target.cell == frame.selection &&
+                                controller.canPlace)
                               at(
                                 target.cell,
                                 Stack(
@@ -987,7 +999,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
 
                 for (final card in cards)
                   StationCardArt(
-                    key: ValueKey(('station-card', card.spec.key)),
+                    key: firstCard(card)
+                        ? ValueKey(('station-card', card.spec.key))
+                        : ValueKey(('station-card', card.spec.identity)),
                     card: card,
                     style: style,
                   ),
@@ -1050,10 +1064,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                           ? 'foglalt'
                           : onCinema
                           ? 'kertmozi'
-                          : c == frame.selection
+                          : c == frame.selection && controller.canPlace
                           ? 'előnézet'
                           : targets.containsKey(c)
-                          ? ((state.counts[frame.selected] ?? 0) > 0
+                          ? (controller.targetHasStock(c)
                                 ? 'választható útvég'
                                 : 'útvég, nincs lapka')
                           : 'üres';
@@ -1066,16 +1080,23 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                         child: Semantics(
                           container: true,
                           button: true,
+                          enabled:
+                              !targets.containsKey(c) ||
+                              controller.targetHasStock(c),
                           label:
                               '${c.row + 1}. sor, ${c.column + 1}. oszlop, $description${gateDirection(c)}',
-                          onTap: () {
-                            if (targets.containsKey(c)) {
-                              controller.select(c);
-                              widget.onTargetSelected?.call();
-                            } else {
-                              controller.selectPlaced(c);
-                            }
-                          },
+                          onTap:
+                              targets.containsKey(c) &&
+                                  !controller.targetHasStock(c)
+                              ? null
+                              : () {
+                                  if (targets.containsKey(c)) {
+                                    controller.select(c);
+                                    widget.onTargetSelected?.call();
+                                  } else {
+                                    controller.selectPlaced(c);
+                                  }
+                                },
                           child: const SizedBox.expand(),
                         ),
                       );
@@ -1083,15 +1104,23 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                   ),
                 for (final card in cards)
                   Positioned.fromRect(
-                    key: ValueKey(('station-card-semantics', card.spec.key)),
+                    key: ValueKey((
+                      'station-card-semantics',
+                      card.spec.identity,
+                    )),
                     rect: card.hit,
-                    child: Semantics(
-                      label: card.spec.label,
-                      button: card.spec.active,
-                      onTap: card.spec.active
-                          ? () => openStation(card.spec.key)
+                    child: KeyedSubtree(
+                      key: firstCard(card)
+                          ? ValueKey(('station-card-semantics', card.spec.key))
                           : null,
-                      child: const SizedBox.expand(),
+                      child: Semantics(
+                        label: card.spec.label,
+                        button: card.spec.active,
+                        onTap: card.spec.active
+                            ? () => openStation(card.spec)
+                            : null,
+                        child: const SizedBox.expand(),
+                      ),
                     ),
                   ),
                 if (cinema != null &&

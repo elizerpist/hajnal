@@ -43,7 +43,7 @@ class BoardFrame {
         ? BoardProjection.perspective()
         : BoardProjection.flat();
     final targets = Map<Cell, List<int>>.unmodifiable(
-      controller.targets.map(
+      controller.geometricTargets.map(
         (key, value) => MapEntry(key, List<int>.unmodifiable(value)),
       ),
     );

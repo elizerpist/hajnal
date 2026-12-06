@@ -16,6 +16,8 @@ const _stationNames = <String, String>{
   'holdsteg': 'Holdstég',
   'fenyszovo': 'Fényszövő',
   'vampirkastely': 'Vámpírkastély',
+  'leghajokikoto': 'Léghajókikötő',
+  'viharkertesz': 'Viharkertész',
 };
 
 class _RecordingBoard implements MultiStationWaterBoardStore {

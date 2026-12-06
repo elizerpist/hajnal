@@ -48,6 +48,8 @@ done
 for file in \
   evidence/v6-valid-v17-water-before.txt \
   evidence/v6-valid-v17-water-after.txt \
+  evidence/v7-valid-v18-water-before.txt \
+  evidence/v7-valid-v18-water-after.txt \
   evidence/picker-water-upgrade-v6-valid-v17.png; do
   test -s "$file"
   if ! printf '%s\n' "$existing" | grep -Fxq "$(basename "$file")"; then
@@ -55,9 +57,19 @@ for file in \
     gh release upload "$tag" "$file"
   fi
 done
-for state in castle-1x1-gallery-second castle-2x2-gallery-second castle-3x3-gallery-second castle-fullscreen-zoom castle-after-reset; do
+for state in castle-1x1-photo-second castle-2x2-photo-second castle-3x3-photo-second castle-fullscreen-zoom castle-after-reset; do
   for suffix in .png -ui.xml; do
     file="evidence/picker-water-upgrade-v6-$state$suffix"
+    test -s "$file"
+    if ! printf '%s\n' "$existing" | grep -Fxq "$(basename "$file")"; then
+      test "$draft" = true
+      gh release upload "$tag" "$file"
+    fi
+  done
+done
+for state in frontier leghajokikoto viharkertesz castle-cards castle-tukor castle-hajnal castle-bastya lookout-photo weaver-picker weaver-2d weaver-3d; do
+  for suffix in .png -ui.xml; do
+    file="evidence/picker-water-upgrade-v7-$state$suffix"
     test -s "$file"
     if ! printf '%s\n' "$existing" | grep -Fxq "$(basename "$file")"; then
       test "$draft" = true

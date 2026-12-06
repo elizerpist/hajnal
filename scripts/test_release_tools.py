@@ -153,12 +153,19 @@ class EvidenceReleaseTest(unittest.TestCase):
             self.assertEqual(len(v5_evidence), 24)
             v6_evidence = {
                 f'picker-water-upgrade-v6-{state}{suffix}'
-                for state in ('castle-1x1-gallery-second', 'castle-2x2-gallery-second',
-                              'castle-3x3-gallery-second', 'castle-fullscreen-zoom', 'castle-after-reset')
+                for state in ('castle-1x1-photo-second', 'castle-2x2-photo-second',
+                              'castle-3x3-photo-second', 'castle-fullscreen-zoom', 'castle-after-reset')
                 for suffix in ('.png', '-ui.xml')
             } | {'v6-valid-v17-water-before.txt', 'v6-valid-v17-water-after.txt',
                  'picker-water-upgrade-v6-valid-v17.png'}
-            for name in (*SCREENSHOTS, *v5_evidence, *v6_evidence, 'flutter-test.log', 'android-test.log',
+            v7_evidence = {
+                f'picker-water-upgrade-v7-{state}{suffix}'
+                for state in ('frontier', 'leghajokikoto', 'viharkertesz', 'castle-cards',
+                              'castle-tukor', 'castle-hajnal', 'castle-bastya', 'lookout-photo',
+                              'weaver-picker', 'weaver-2d', 'weaver-3d')
+                for suffix in ('.png', '-ui.xml')
+            } | {'v7-valid-v18-water-before.txt', 'v7-valid-v18-water-after.txt'}
+            for name in (*SCREENSHOTS, *v5_evidence, *v6_evidence, *v7_evidence, 'flutter-test.log', 'android-test.log',
                          'android-night-test.log', 'artwork-test.log', 'signed-upgrade-test.log', 'v3-frame-profile.txt', 'v4-forest-test.log', 'v4-camera-test.log', 'v4-fixture-provenance.txt', 'v4-load-fixture-test.log', 'v4-load-fixture.json', 'v4-load-fixture.sha256', 'v4-load-device-profile.txt', 'v4-load-Basic-test.log', 'v4-load-Basic-framestats.txt', 'v4-load-Extended-test.log', 'v4-load-Extended-framestats.txt', 'v4-device-profile.txt', 'v4-frame-profile.txt', 'v4-camera.mp4', 'lock-logo-status.txt', 'lock-settings-status.txt', 'lock-visual-test.log', 'lock-native-test.log', 'lock-launcher-test.log',
                          'picker-before-upgrade-theme.txt', 'picker-after-upgrade-theme.txt',
                          'previous-apk-badging.txt', 'new-apk-badging.txt',
@@ -267,9 +274,11 @@ class AndroidSmokeScriptTest(unittest.TestCase):
         self.assertIn('awaitDecodedRewardPhoto(', relaunch)
         self.assertIn("key='rambo_panda' AND shown=1", relaunch)
         readiness = source.split('private fun awaitDecodedRewardPhoto()', 1)[1].split('private fun ', 1)[0]
-        self.assertIn('By.clazz("android.widget.ImageView").desc("Rambópanda")', readiness)
-        self.assertIn('RewardPhotoVerifier.matches(', readiness)
-        self.assertIn('assertTrue("Reward viewer must show the decoded Rambópanda photo", matched)', readiness)
+        self.assertIn('awaitDecodedPhoto("Rambópanda", "rambo_panda.png"', readiness)
+        generic = source.split('private fun awaitDecodedPhoto(', 1)[1].split('private fun ', 1)[0]
+        self.assertIn('By.clazz("android.widget.ImageView").desc(label)', generic)
+        self.assertIn('RewardPhotoVerifier.matches(', generic)
+        self.assertIn('assertTrue("Reward viewer must show the decoded $label photo", matched)', generic)
         verifier = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/RewardPhotoVerifier.java'
         harness = root / 'scripts/tests/RewardPhotoVerifierHarness.java'
         with TemporaryDirectory() as temporary:
@@ -579,7 +588,9 @@ exit 0
             calls = (root / 'instrument.log').read_text()
             for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
                            'captureV5NativeStatesAndHideCards', 'verifyV5HiddenCardsRelaunch', 'verifyV5ShownCardsRelaunch',
-                           'prepareValidV17Upgrade', 'verifyValidV17Upgrade', 'verifyV6CastleSizesRewardsAndCamera'):
+                           'prepareValidV17Upgrade', 'verifyValidV17Upgrade', 'verifyV6CastleSizesRewardsAndCamera',
+                           'prepareV7Frontier', 'deployV7FrontierCastle', 'relocateV7FrontierCastle',
+                           'verifyV7FrontierTap', 'verifyV7Stations', 'prepareValidV18Upgrade', 'verifyValidV18Upgrade'):
                 self.assertIn(method, calls)
             for method in ('prepareV17Onboarding', 'finishV17UpgradePreparation',
                            'prepareV6CastleSize', 'clearV6CastleRewards', 'deployV6Lookout',
@@ -605,8 +616,15 @@ exit 0
                     self.assertTrue((root / f'evidence/water-station-vampirkastely-size-{size}{suffix}').is_file())
             self.assertEqual((root / 'evidence/v6-valid-v17-water-before.txt').read_text(),
                              (root / 'evidence/v6-valid-v17-water-after.txt').read_text())
-            for state in ('castle-1x1-gallery-second', 'castle-2x2-gallery-second',
-                          'castle-3x3-gallery-second', 'castle-fullscreen-zoom', 'castle-after-reset'):
+            self.assertEqual((root / 'evidence/v7-valid-v18-water-before.txt').read_bytes(),
+                             (root / 'evidence/v7-valid-v18-water-after.txt').read_bytes())
+            for state in ('frontier', 'leghajokikoto', 'viharkertesz', 'castle-cards',
+                          'castle-tukor', 'castle-hajnal', 'castle-bastya', 'lookout-photo',
+                          'weaver-picker', 'weaver-2d', 'weaver-3d'):
+                self.assertTrue((root / f'evidence/picker-water-upgrade-v7-{state}.png').is_file())
+                self.assertIn('<hierarchy', (root / f'evidence/picker-water-upgrade-v7-{state}-ui.xml').read_text())
+            for state in ('castle-1x1-photo-second', 'castle-2x2-photo-second',
+                          'castle-3x3-photo-second', 'castle-fullscreen-zoom', 'castle-after-reset'):
                 self.assertTrue((root / f'evidence/picker-water-upgrade-v6-{state}.png').is_file())
                 self.assertIn('<hierarchy', (root / f'evidence/picker-water-upgrade-v6-{state}-ui.xml').read_text())
             self.assertEqual(candidate, json.loads(
@@ -648,7 +666,7 @@ exit 0
             commands = {
                 'git': '#!/bin/sh\nexit 0\n',
                 'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
-                'sha256sum': '#!/bin/sh\nif [ -n "$MOCK_BAD_HASH" ]; then echo bad; elif echo "$1" | grep -q d50b06a4d368; then echo "4ad9ee79c1f4609d03f3a293e90553ce29b6bc1f4697cd613822b0e68aaa2887  $1"; elif echo "$1" | grep -q b4e34d40c295; then echo "e40093cca0db2c1eaa69f09df4425e8a044adc31ead56e3d020b58a9fbe2f506  $1"; elif echo "$1" | grep -q 23f7636b0619; then echo "11994a7c07f3fbce55ddc60da5e5b0b98189fbd56184e7b94b0b72c117e81e7d  $1"; else echo "d49c37cf20fc195b05a8300847e7b462d25757819531956a7f83bcd5877d82e0  $1"; fi\n',
+                'sha256sum': '#!/bin/sh\nif [ -n "$MOCK_BAD_HASH" ]; then echo bad; elif echo "$1" | grep -q d50b06a4d368; then echo "4ad9ee79c1f4609d03f3a293e90553ce29b6bc1f4697cd613822b0e68aaa2887  $1"; elif echo "$1" | grep -q b4e34d40c295; then echo "e40093cca0db2c1eaa69f09df4425e8a044adc31ead56e3d020b58a9fbe2f506  $1"; elif echo "$1" | grep -q 23f7636b0619; then echo "11994a7c07f3fbce55ddc60da5e5b0b98189fbd56184e7b94b0b72c117e81e7d  $1"; elif echo "$1" | grep -q eccb54df2c4c; then echo "25099ace752befa85c1bd39e1622afe67a7fac3790e299309b0cdc36520ecbb1  $1"; else echo "d49c37cf20fc195b05a8300847e7b462d25757819531956a7f83bcd5877d82e0  $1"; fi\n',
             }
             for name, content in commands.items():
                 command = root / name

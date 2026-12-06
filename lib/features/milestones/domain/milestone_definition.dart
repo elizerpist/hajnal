@@ -95,7 +95,7 @@ const moonDock = MilestoneDefinition(
   media: [
     MilestoneMedia(
       key: 'holdsteg_nagy_fogas',
-      label: 'Nagy fogás',
+      label: 'A nagy fogás',
       asset: 'assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png',
       cardAsset: 'assets/artwork/milestones/rewards/holdsteg_card.png',
     ),
@@ -167,10 +167,73 @@ const vampireCastle = MilestoneDefinition(
     ),
   ],
 );
+const airshipHarbor = MilestoneDefinition(
+  key: 'leghajokikoto',
+  label: 'Léghajókikötő',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset:
+      'assets/artwork/milestones/forest/stations/leghajokikoto_1x1_ground.svg',
+  media: [
+    MilestoneMedia(
+      key: 'leghajo_kikotes',
+      label: 'Kikötés a fenyők fölött',
+      asset: 'assets/artwork/milestones/rewards/leghajo_kikotes.png',
+      cardAsset: 'assets/artwork/milestones/rewards/leghajo_kikotes_card.png',
+    ),
+    MilestoneMedia(
+      key: 'leghajo_gephaz',
+      label: 'A gépház iránytűje',
+      asset: 'assets/artwork/milestones/rewards/leghajo_gephaz.png',
+      cardAsset: 'assets/artwork/milestones/rewards/leghajo_gephaz_card.png',
+    ),
+    MilestoneMedia(
+      key: 'leghajo_felhotenger',
+      label: 'Árnyék a felhőtengeren',
+      asset: 'assets/artwork/milestones/rewards/leghajo_felhotenger.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/leghajo_felhotenger_card.png',
+    ),
+  ],
+);
+const stormGardener = MilestoneDefinition(
+  key: 'viharkertesz',
+  label: 'Viharkertész',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset:
+      'assets/artwork/milestones/forest/stations/viharkertesz_1x1_ground.svg',
+  media: [
+    MilestoneMedia(
+      key: 'vihar_bura',
+      label: 'Zivatar a búra alatt',
+      asset: 'assets/artwork/milestones/rewards/vihar_bura.png',
+      cardAsset: 'assets/artwork/milestones/rewards/vihar_bura_card.png',
+    ),
+    MilestoneMedia(
+      key: 'vihar_ultetes',
+      label: 'A villámpalánta',
+      asset: 'assets/artwork/milestones/rewards/vihar_ultetes.png',
+      cardAsset: 'assets/artwork/milestones/rewards/vihar_ultetes_card.png',
+    ),
+    MilestoneMedia(
+      key: 'vihar_szuret',
+      label: 'Felhőszüret',
+      asset: 'assets/artwork/milestones/rewards/vihar_szuret.png',
+      cardAsset: 'assets/artwork/milestones/rewards/vihar_szuret_card.png',
+    ),
+  ],
+);
 const stationDefinitions = <String, MilestoneDefinition>{
   'lookout': lookoutStation,
   'garden_cinema': gardenCinema,
   'holdsteg': moonDock,
   'fenyszovo': auroraWeaver,
   'vampirkastely': vampireCastle,
+  'leghajokikoto': airshipHarbor,
+  'viharkertesz': stormGardener,
 };

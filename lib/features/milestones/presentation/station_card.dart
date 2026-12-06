@@ -10,11 +10,14 @@ class StationCardSpec {
     this.pin,
     this.asset,
     this.active,
-    this.label,
-  );
+    this.label, {
+    this.mediaKey,
+  });
   final String key, asset, label;
   final Offset pin;
   final bool active;
+  final String? mediaKey;
+  (String, String?) get identity => (key, mediaKey);
 }
 
 class StationCardPlacement {
@@ -42,17 +45,30 @@ List<StationCardPlacement> placeStationCards({
     rect.bottomLeft,
     rect.bottomRight,
   ].every(clip.contains);
+  final groups = <String, List<StationCardSpec>>{};
   for (final spec in specs) {
+    groups.putIfAbsent(spec.key, () => []).add(spec);
+  }
+  for (final group in groups.values) {
+    final pin = group.first.pin;
+    final count = group.length;
+    final layouts = <List<Offset>>[
+      [for (var i = 0; i < count; i++) Offset((i - (count - 1) / 2) * 48, 0)],
+      if (count == 3) const [Offset(-24, -24), Offset(24, -24), Offset(0, 24)],
+      if (count == 3) const [Offset(0, -24), Offset(-24, 24), Offset(24, 24)],
+      if (count > 1 && count != 3)
+        [for (var i = 0; i < count; i++) Offset(0, (i - (count - 1) / 2) * 48)],
+    ];
     final nearby = <Offset>[
-      const Offset(0, -27),
-      const Offset(27, -27),
-      const Offset(-27, -27),
-      const Offset(27, 0),
-      const Offset(-27, 0),
-      const Offset(0, 27),
-      const Offset(27, 27),
-      const Offset(-27, 27),
-    ].map((offset) => spec.pin + offset).toList();
+      pin + const Offset(0, -27),
+      pin + const Offset(27, -27),
+      pin + const Offset(-27, -27),
+      pin + const Offset(27, 0),
+      pin + const Offset(-27, 0),
+      pin + const Offset(0, 27),
+      pin + const Offset(27, 27),
+      pin + const Offset(-27, 27),
+    ];
     List<Offset>? grid;
     List<Offset> fallback() {
       if (grid != null) return grid!;
@@ -62,14 +78,10 @@ List<StationCardPlacement> placeStationCards({
             for (double y = bounds.top + 24; y <= bounds.bottom - 24; y += 12)
               for (double x = bounds.left + 24; x <= bounds.right - 24; x += 12)
                 Offset(x, y),
-          ]..sort((a, b) {
-            final distance = (a - spec.pin).distanceSquared.compareTo(
-              (b - spec.pin).distanceSquared,
-            );
-            if (distance != 0) return distance;
-            final row = a.dy.compareTo(b.dy);
-            return row != 0 ? row : a.dx.compareTo(b.dx);
-          });
+          ]..sort(
+            (a, b) =>
+                (a - pin).distanceSquared.compareTo((b - pin).distanceSquared),
+          );
     }
 
     Iterable<Offset> candidates() sync* {
@@ -77,25 +89,35 @@ List<StationCardPlacement> placeStationCards({
       yield* fallback();
     }
 
-    StationCardPlacement? selected;
+    List<StationCardPlacement>? selected;
     for (final avoidRoads in [true, false]) {
-      for (final extent in [48.0, 32.0]) {
-        for (final center in candidates()) {
-          final hit = Rect.fromCenter(
-            center: center,
-            width: extent,
-            height: extent,
-          );
-          if (!inside(hit) ||
-              used.any(hit.overlaps) ||
-              (avoidRoads && roads.any(hit.overlaps))) {
+      for (final center in candidates()) {
+        for (final layout in layouts) {
+          final placements = [
+            for (var i = 0; i < count; i++)
+              StationCardPlacement(
+                group[i],
+                Rect.fromCenter(
+                  center: center + layout[i],
+                  width: 32,
+                  height: 32,
+                ),
+                Rect.fromCenter(
+                  center: center + layout[i],
+                  width: 48,
+                  height: 48,
+                ),
+              ),
+          ];
+          if (placements.any(
+            (card) =>
+                !inside(card.hit) ||
+                used.any(card.hit.overlaps) ||
+                (avoidRoads && roads.any(card.hit.overlaps)),
+          )) {
             continue;
           }
-          selected = StationCardPlacement(
-            spec,
-            Rect.fromCenter(center: center, width: 32, height: 32),
-            hit,
-          );
+          selected = placements;
           break;
         }
         if (selected != null) break;
@@ -103,8 +125,8 @@ List<StationCardPlacement> placeStationCards({
       if (selected != null) break;
     }
     if (selected != null) {
-      result.add(selected);
-      used.add(selected.hit);
+      result.addAll(selected);
+      used.addAll(selected.map((card) => card.hit));
     }
   }
   return result;
@@ -140,7 +162,7 @@ class StationCardArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Positioned.fromRect(
-    key: ValueKey(('station-card-art', card.spec.key)),
+    key: ValueKey(('station-card-art', card.spec.identity)),
     rect: card.visual,
     child: IgnorePointer(
       child: DecoratedBox(

@@ -129,44 +129,34 @@ class _WaterPageState extends State<WaterPage> {
   Future<void> _openStation(
     String key, {
     bool fromBoard = true,
-    int initialIndex = 0,
+    String? mediaKey,
   }) async {
     final controller = widget.controller;
     if (_rewardOpen || (fromBoard && !controller.canOpenStation(key))) return;
     _rewardOpen = true;
     try {
       final media = controller.stationMedia(key);
-      if (!mounted || initialIndex < 0 || initialIndex >= media.length) return;
+      final selected =
+          media.where((item) => item.key == mediaKey).firstOrNull ??
+          (mediaKey == null ? media.firstOrNull : null);
+      if (!mounted || selected == null) return;
       if (fromBoard && !controller.canOpenStation(key)) return;
-      final rewardKey = media[initialIndex].key;
-      if (!fromBoard &&
-          (rewardKey == null ||
+      final rewardKey = selected.key;
+      if ((!fromBoard && rewardKey == null) ||
+          (rewardKey != null &&
               controller.state?.earnedRewards.contains(rewardKey) != true)) {
         return;
       }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => media.length > 1
-              ? RewardPage.gallery(
-                  media: media,
-                  initialIndex: initialIndex,
-                  onPagePresented: (index) {
-                    final key = media[index].key;
-                    if (key != null) {
-                      unawaited(controller.markNamedRewardShown(key));
-                    }
-                  },
-                )
-              : RewardPage(
-                  asset: media.single.asset,
-                  title: media.single.label,
-                  isSvg: media.single.asset.endsWith('.svg'),
-                  onPresented: rewardKey == null
-                      ? null
-                      : () => unawaited(
-                          controller.markNamedRewardShown(rewardKey),
-                        ),
-                ),
+          builder: (_) => RewardPage(
+            asset: selected.asset,
+            title: selected.label,
+            isSvg: selected.asset.endsWith('.svg'),
+            onPresented: rewardKey == null
+                ? null
+                : () => unawaited(controller.markNamedRewardShown(rewardKey)),
+          ),
         ),
       );
     } catch (_) {
@@ -301,7 +291,7 @@ class _WaterPageState extends State<WaterPage> {
           width: 56,
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 48),
+              minimumSize: const Size(0, 72),
               padding: const EdgeInsets.symmetric(horizontal: 4),
             ),
             onPressed: () async {
@@ -311,7 +301,25 @@ class _WaterPageState extends State<WaterPage> {
                 setState(() => _panel = null);
               }
             },
-            child: FittedBox(child: Text('$size×$size')),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox.square(
+                  dimension: 32,
+                  child: FutureBuilder<ForestCatalog>(
+                    future: _loadCatalog(),
+                    builder: (context, snapshot) {
+                      final art =
+                          snapshot.data?.artworks['${key}_${size}x$size'];
+                      return art == null
+                          ? const SizedBox.shrink()
+                          : Image.asset(art.preview);
+                    },
+                  ),
+                ),
+                FittedBox(child: Text('$size×$size')),
+              ],
+            ),
           ),
         ),
     ],
@@ -393,7 +401,9 @@ class _WaterPageState extends State<WaterPage> {
                 ? null
                 : () {
                     controller.selectType(type);
-                    setState(() => _panel = null);
+                    setState(
+                      () => _panel = controller.target == null ? null : 'road',
+                    );
                   },
             icon: Stack(
               clipBehavior: Clip.none,
@@ -452,8 +462,8 @@ class _WaterPageState extends State<WaterPage> {
         final panelIndex = controller.stationNames.keys.toList().indexOf(
           _panel ?? '',
         );
-        final panelHeight = (MediaQuery.textScalerOf(context).scale(24) + 72)
-            .clamp(100.0, height - inset.top - inset.bottom);
+        final panelHeight = (MediaQuery.textScalerOf(context).scale(24) + 104)
+            .clamp(132.0, height - inset.top - inset.bottom);
         final panelWidth = (MediaQuery.textScalerOf(context).scale(108) + 16)
             .clamp(
               204.0,
@@ -602,7 +612,8 @@ class _WaterPageState extends State<WaterPage> {
               child: WaterBoardView(
                 controller: controller,
                 onOpenCinema: () => _openStation('garden_cinema'),
-                onOpenStation: _openStation,
+                onOpenStation: (station, media) =>
+                    _openStation(station, mediaKey: media),
                 onTargetSelected: () => setState(() => _panel = 'road'),
                 preparedCatalog: _preparedCatalog,
                 loadCatalog: _loadCatalog,
@@ -973,7 +984,8 @@ class _WaterPageState extends State<WaterPage> {
                                     controller: controller,
                                     onOpenCinema: () =>
                                         _openStation('garden_cinema'),
-                                    onOpenStation: _openStation,
+                                    onOpenStation: (station, media) =>
+                                        _openStation(station, mediaKey: media),
                                     onTargetSelected: () =>
                                         setState(() => _panel = 'road'),
                                     preparedCatalog: _preparedCatalog,
@@ -1183,35 +1195,18 @@ class _WaterPageState extends State<WaterPage> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        if (state.earnedRewards.contains('rambo_panda'))
-                          OutlinedButton(
-                            onPressed: () =>
-                                _openStation('garden_cinema', fromBoard: false),
-                            child: const Text('Rambópanda'),
-                          ),
-                        if (state.earnedRewards.contains('holdsteg_nagy_fogas'))
-                          OutlinedButton(
-                            onPressed: () =>
-                                _openStation('holdsteg', fromBoard: false),
-                            child: const Text('A nagy fogás'),
-                          ),
-                        if (state.earnedRewards.contains('fenyszovo_aurora'))
-                          OutlinedButton(
-                            onPressed: () =>
-                                _openStation('fenyszovo', fromBoard: false),
-                            child: const Text('Fényszövő'),
-                          ),
-                        for (final (index, media)
-                            in controller.stationMedia('vampirkastely').indexed)
-                          if (state.earnedRewards.contains(media.key))
-                            OutlinedButton(
-                              onPressed: () => _openStation(
-                                'vampirkastely',
-                                fromBoard: false,
-                                initialIndex: index,
+                        for (final station in controller.stationNames.keys)
+                          for (final media in controller.stationMedia(station))
+                            if (media.key != null &&
+                                state.earnedRewards.contains(media.key))
+                              OutlinedButton(
+                                onPressed: () => _openStation(
+                                  station,
+                                  fromBoard: false,
+                                  mediaKey: media.key,
+                                ),
+                                child: Text(media.label),
                               ),
-                              child: Text(media.label),
-                            ),
                       ],
                     ),
                   ],

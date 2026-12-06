@@ -21,9 +21,9 @@ void main() {
   });
 
   test(
-    'catalog retains nine typed variants and both docks plus V5 stations',
+    'catalog retains typed variants and all station artwork',
     () {
-      expect(catalog.artworks.length, 22);
+      expect(catalog.artworks.length, 28);
       expect(
         catalog.artworks.keys,
         containsAll([
@@ -31,6 +31,12 @@ void main() {
           'lookout_2x2',
           'fenyszovo_1x1',
           'fenyszovo_2x2',
+          'leghajokikoto_1x1',
+          'leghajokikoto_2x2',
+          'leghajokikoto_3x3',
+          'viharkertesz_1x1',
+          'viharkertesz_2x2',
+          'viharkertesz_3x3',
         ]),
       );
       expect(

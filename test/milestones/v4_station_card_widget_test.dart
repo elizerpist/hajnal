@@ -126,7 +126,7 @@ void main() {
                         builder: (context, _) => WaterBoardView(
                           controller: controller,
                           onOpenCinema: () => opened.add('screen'),
-                          onOpenStation: opened.add,
+                          onOpenStation: (station, _) => opened.add(station),
                         ),
                       ),
                     ),
@@ -163,6 +163,24 @@ void main() {
               await tester.pump();
               expect(opened.last, station);
             }
+            final screen = find.bySemanticsLabel(
+              'Kertmozi, Rambópanda megnyitása',
+            );
+            expect(screen, findsOneWidget);
+            final screenRect = tester.getRect(screen);
+            for (final station in ['lookout', 'garden_cinema', 'holdsteg']) {
+              expect(
+                tester
+                    .getRect(
+                      find.byKey(ValueKey(('station-card-semantics', station))),
+                    )
+                    .overlaps(screenRect),
+                isFalse,
+              );
+            }
+            await tester.tapAt(screenRect.center);
+            await tester.pump();
+            expect(opened.last, 'screen');
             final board = tester.getRect(find.byKey(const Key('water-board')));
             final proj = perspective
                 ? BoardProjection.perspective()

@@ -165,6 +165,7 @@ void main() {
     );
     tester.widget<WaterBoardView>(find.byType(WaterBoardView)).onOpenStation!(
       'holdsteg',
+      'holdsteg_nagy_fogas',
     );
     await tester.pumpAndSettle();
     expect(find.byType(RewardPage), findsNothing);

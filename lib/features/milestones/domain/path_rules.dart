@@ -317,24 +317,47 @@ abstract final class PathRules {
     int cinemaSize = 1,
     Iterable<CinemaFootprint> stations = const [],
   }) {
+    final all = allTargets(
+      tiles,
+      cinema: cinema,
+      cinemaSize: cinemaSize,
+      stations: stations,
+    );
+    return {
+      for (final entry in all.entries)
+        if (entry.value.containsKey(type)) entry.key: entry.value[type]!,
+    };
+  }
+
+  /// Legal rotations for every tile type, computed from one reachable network.
+  static Map<Cell, Map<TileType, List<int>>> allTargets(
+    List<WaterTile> tiles, {
+    Cell? cinema,
+    int cinemaSize = 1,
+    Iterable<CinemaFootprint> stations = const [],
+  }) {
     final footprints = _stations(stations, cinema, cinemaSize);
     if (!compatible(tiles, stations: footprints)) return {};
     final blocked = <Cell>{for (final station in footprints) ...station.cells};
     final grid = _grid(tiles, footprints);
     final network = _reachable(grid, footprints);
     final candidates = _frontier(grid, network, footprints, blocked);
-    final result = <Cell, List<int>>{};
+    final result = <Cell, Map<TileType, List<int>>>{};
     for (final c in candidates) {
-      final rotations = <int>[];
-      final masks = <int>{};
-      for (var turns = 0; turns < 4; turns++) {
-        final value = mask(type, turns);
-        if (!masks.add(value) || !_matches(grid, c, value)) continue;
-        if (_connected(grid, network, footprints, c, value)) {
-          rotations.add(turns);
+      final types = <TileType, List<int>>{};
+      for (final type in TileType.values) {
+        final rotations = <int>[];
+        final masks = <int>{};
+        for (var turns = 0; turns < 4; turns++) {
+          final value = mask(type, turns);
+          if (!masks.add(value) || !_matches(grid, c, value)) continue;
+          if (_connected(grid, network, footprints, c, value)) {
+            rotations.add(turns);
+          }
         }
+        if (rotations.isNotEmpty) types[type] = rotations;
       }
-      if (rotations.isNotEmpty) result[c] = rotations;
+      if (types.isNotEmpty) result[c] = types;
     }
     return result;
   }
@@ -579,15 +602,12 @@ abstract final class PathRules {
     Iterable<CinemaFootprint> stations = const [],
   }) {
     final after = [...tiles, preview];
-    return TileType.values.every(
-      (type) => targets(
-        after,
-        type,
-        cinema: cinema,
-        cinemaSize: cinemaSize,
-        stations: stations,
-      ).isEmpty,
-    );
+    return allTargets(
+      after,
+      cinema: cinema,
+      cinemaSize: cinemaSize,
+      stations: stations,
+    ).isEmpty;
   }
 }
 

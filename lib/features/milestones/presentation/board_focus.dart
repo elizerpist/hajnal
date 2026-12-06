@@ -34,7 +34,11 @@ Cell focusBoardOnStation({
         worldBounds: camera.worldBounds,
         occlusions: camera.occlusions,
       );
-      final score = _score(candidate, station, gates);
+      final endpointVisible = station.nearbyEndpoints.any(
+        (cell) => _visible(candidate, Offset(cell.column + .5, cell.row + .5)),
+      );
+      final score =
+          _score(candidate, station, gates) + (endpointVisible ? 4 : 0);
       final distance = (x - origin.column).abs() + (y - origin.row).abs();
       if (score > bestScore ||
           (score == bestScore && distance < bestDistance)) {

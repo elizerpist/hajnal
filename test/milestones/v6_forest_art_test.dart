@@ -33,9 +33,15 @@ class _Store implements WaterBoardStore {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final spec = _read(_source);
-  final expectedStations = (spec['stations'] as List)
-      .cast<Map<String, dynamic>>();
-  final expectedSprites = (spec['sprites'] as Map<String, dynamic>);
+  final v7 = _read('docs/implementation/merfoldkovek/erdo-v7/allomasok.json');
+  final expectedStations = [
+    ...spec['stations'] as List,
+    ...v7['stations'] as List,
+  ].cast<Map<String, dynamic>>();
+  final expectedSprites = {
+    ...spec['sprites'] as Map<String, dynamic>,
+    ...v7['sprites'] as Map<String, dynamic>,
+  };
 
   for (final expected in expectedStations) {
     final id = expected['id'] as String;
@@ -133,7 +139,7 @@ void main() {
   for (final perspective in [false, true]) {
     for (final extended in [false, true]) {
       testWidgets(
-        'all seven new station drawings use the real ${perspective ? '3D' : '2D'} ${extended ? 'Extended' : 'Basic'} terrain',
+        'all approved station drawings use the real ${perspective ? '3D' : '2D'} ${extended ? 'Extended' : 'Basic'} terrain',
         (tester) async {
           final catalog = ForestCatalog.fromJson(_read(_catalog));
           for (final expected in expectedStations) {

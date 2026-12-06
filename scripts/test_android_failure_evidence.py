@@ -17,6 +17,7 @@ class AndroidFailureEvidenceTest(unittest.TestCase):
             adb.write_text('''#!/bin/sh
 case "$1:$2:$3" in
   shell:am:instrument) echo 'FAILURES!!!'; exit 0;;
+  shell:test:-s) exit 1;;
   logcat:*) printf 'diagnostic log';;
 esac
 exit 0

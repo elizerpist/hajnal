@@ -107,17 +107,20 @@ class StarterSmokeTest {
         if (name.contains("upgrade")) file.copyTo(File(context.getExternalFilesDir(null), "$name.png"), overwrite = true)
     }
     private fun awaitDecodedRewardPhoto() {
-        val source = context.assets.open("flutter_assets/assets/artwork/milestones/rewards/rambo_panda.png").use {
+        awaitDecodedPhoto("Rambópanda", "rambo_panda.png", "picker-water-upgrade-reward-reopen")
+    }
+    private fun awaitDecodedPhoto(label: String, asset: String, evidence: String) {
+        val source = context.assets.open("flutter_assets/assets/artwork/milestones/rewards/$asset").use {
             BitmapFactory.decodeStream(it)
         } ?: throw AssertionError("Expected reward photo asset cannot be decoded")
         val reference = IntArray(source.width * source.height)
         source.getPixels(reference, 0, source.width, 0, 0, source.width, source.height)
-        val file = File(context.filesDir, "picker-water-upgrade-reward-reopen.png")
+        val file = File(context.filesDir, "$evidence.png")
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
         var matched = false
         try {
             while (android.os.SystemClock.elapsedRealtime() < deadline) {
-                val image = device.findObject(By.clazz("android.widget.ImageView").desc("Rambópanda"))
+                val image = device.findObject(By.clazz("android.widget.ImageView").desc(label))
                 val bounds = image?.visibleBounds
                 if (bounds != null && bounds.width() >= device.displayWidth * 8 / 10 &&
                     bounds.height() >= device.displayHeight * 8 / 10 &&
@@ -137,9 +140,9 @@ class StarterSmokeTest {
                 }
                 Thread.sleep(100)
             }
-            assertTrue("Reward viewer must show the decoded Rambópanda photo", matched)
+            assertTrue("Reward viewer must show the decoded $label photo", matched)
             file.copyTo(File(context.getExternalFilesDir(null), file.name), overwrite = true)
-            device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-reward-reopen-ui.xml"))
+            device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "$evidence-ui.xml"))
         } finally { source.recycle() }
     }
     private fun screenshotWelcomeWhenRendered() {
@@ -912,6 +915,47 @@ class StarterSmokeTest {
         screenshot("picker-water-upgrade-v6-valid-v17")
     }
 
+    @Test fun prepareValidV18Upgrade() {
+        fixtureDatabase().use { db ->
+            db.rawQuery("PRAGMA user_version", null).use { cursor ->
+                assertTrue(cursor.moveToFirst()); assertEquals(18, cursor.getInt(0))
+            }
+            db.beginTransaction()
+            try {
+                db.execSQL("UPDATE onboarding_profiles SET motivation=?, modules=? WHERE id=1", arrayOf("Upgrade teszt", 3))
+                db.execSQL("INSERT OR REPLACE INTO sponsor_contacts (id,name,phone) VALUES (1,?,?)", arrayOf("Teszt szponzor", "+36123456"))
+                db.execSQL("DELETE FROM water_tiles")
+                db.execSQL("DELETE FROM water_milestones")
+                db.execSQL("DELETE FROM water_rewards")
+                db.execSQL("INSERT INTO water_milestones (key,\"column\",\"row\",size,reached) VALUES ('lookout',2,7,1,1),('vampirkastely',6,7,1,1)")
+                db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (3,7,'straight',0,'straight_meadow',71,1),(4,7,'straight',0,'straight_meadow',72,1),(5,7,'straight',0,'straight_meadow',73,1)")
+                db.execSQL("INSERT INTO water_rewards (key,shown) VALUES ('rambo_panda',1),('vampir_tukor',0),('vampir_hajnal',1),('vampir_bastya',0)")
+                db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',5),('curve',2),('tee',1)")
+                db.execSQL("UPDATE water_game SET revision=19,perspective=0,tile_engine='extended',board_seed=314159,placement_serial=73,show_station_cards=1,legacy_recovery_required=0 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+        installArtworkFixture()
+        val snapshot = v17WaterSnapshot()
+        File(context.filesDir, "v7-valid-v18-water-before.txt").writeText(snapshot)
+        File(context.getExternalFilesDir(null), "v7-valid-v18-water-before.txt").writeText(snapshot)
+    }
+
+    @Test fun verifyValidV18Upgrade() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        assertEquals(state.readText(), period()); assertArtwork()
+        assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
+        awaitDatabase("PRAGMA user_version", 18)
+        val snapshot = v17WaterSnapshot()
+        File(context.getExternalFilesDir(null), "v7-valid-v18-water-after.txt").writeText(snapshot)
+        assertEquals("V18 board, inventory and individually shown rewards survive signed upgrade", File(context.filesDir, "v7-valid-v18-water-before.txt").readText(), snapshot)
+        click("Mérföldkövek")
+        boardVisible()
+        assertEquals("Opening the migrated board preserves its original state", snapshot, v17WaterSnapshot())
+        clickEnabledScrolling("A gróf tükre", exact = true)
+        assertNotNull("An old earned photo opens after upgrade", find("Vissza"))
+    }
+
     private val v6CastleKeys = "'vampir_tukor','vampir_hajnal','vampir_bastya'"
     private fun v6CastleSize(): Int =
         (InstrumentationRegistry.getArguments().getString("castleSize") ?: error("Missing castleSize")).toInt().also {
@@ -985,14 +1029,17 @@ class StarterSmokeTest {
         awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 3)
         focusWaterCell(6, 7); boardVisible()
-        assertNotNull("Disconnected castle card is locked", find("Vámpírkastély jutalomkártya, zárolva"))
+        val castlePhotos = listOf("A gróf tükre", "Befőzött hajnal", "Bástyalépés")
+        for (photo in castlePhotos) {
+            assertNotNull("Disconnected castle photo must be locked: $photo", find("Vámpírkastély, $photo jutalomkártya, zárolva"))
+        }
 
         // Direct archive opening starts on the requested second photograph.
         clickEnabledScrolling("Befőzött hajnal", exact = true)
         awaitDatabase("SELECT shown FROM water_rewards WHERE key='vampir_hajnal'", 1)
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 1)
-        assertNull("Gallery does not display a title", device.findObject(By.text("Befőzött hajnal")))
-        captureV5State("picker-water-upgrade-v6-castle-${size}x${size}-gallery-second")
+        assertNull("The photo does not display a title", device.findObject(By.text("Befőzött hajnal")))
+        captureV5State("picker-water-upgrade-v6-castle-${size}x${size}-photo-second")
         device.pressBack()
         focusWaterCell(4, 7); placeStraight(4, 7)
         awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 1)
@@ -1007,13 +1054,18 @@ class StarterSmokeTest {
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 3)
 
         focusWaterCell(6, 7); boardVisible()
-        tapVisibleCinema("Vámpírkastély jutalomkártya, megnyitás")
-        assertNotNull("Reached castle card opens its gallery", find("Vissza"))
-        device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2,
-            device.displayWidth / 5, device.displayHeight / 2, 20)
-        device.waitForIdle()
-        assertNotNull("Gallery stays open after page swipe", find("Vissza"))
-        device.pressBack()
+        if (size == 3) captureV5State("picker-water-upgrade-v7-castle-cards")
+        for ((photo, photoKey) in castlePhotos.zip(listOf("tukor", "hajnal", "bastya"))) {
+            tapVisibleCinema("Vámpírkastély, $photo jutalomkártya, megnyitás")
+            assertNotNull("Reached castle card opens $photo", find("Vissza"))
+            assertNotNull("The selected photo must be displayed", find(photo))
+            if (size == 3) awaitDecodedPhoto(photo, "vampir_$photoKey.png", "picker-water-upgrade-v7-castle-$photoKey")
+            device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2,
+                device.displayWidth / 5, device.displayHeight / 2, 20)
+            device.waitForIdle()
+            assertNotNull("A sideways swipe must not change the selected photo", find(photo))
+            device.pressBack()
+        }
         if (size == 3) {
             boardVisible()
             click("Nagyítás"); click("Nagyítás")
@@ -1037,6 +1089,89 @@ class StarterSmokeTest {
             device.pressBack()
         }
         captureV5State("picker-water-upgrade-v6-castle-after-reset")
+    }
+
+    // Fixture writes happen only after the shell has stopped the app process.
+    @Test fun prepareV7Frontier() {
+        fixtureDatabase().use { db ->
+            db.beginTransaction()
+            try {
+                db.execSQL("DELETE FROM water_tiles")
+                db.execSQL("DELETE FROM water_milestones")
+                db.execSQL("INSERT INTO water_milestones (key,\"column\",\"row\",size,reached) VALUES ('lookout',2,7,1,1)")
+                db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (3,7,'straight',0,'straight_meadow',71,1),(4,7,'curve',3,'curve_meadow',72,1)")
+                db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',13),('curve',11),('tee',8)")
+                db.execSQL("UPDATE water_game SET revision=revision+1,perspective=0,show_station_cards=1 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+    }
+
+    @Test fun deployV7FrontierCastle() {
+        openV6Water()
+        deployWaterStation("Vámpírkastély", "vampirkastely", 3)
+    }
+
+    @Test fun relocateV7FrontierCastle() {
+        fixtureDatabase().use { db ->
+            db.beginTransaction()
+            try {
+                db.execSQL("UPDATE water_milestones SET \"column\"=2,\"row\"=9 WHERE key='vampirkastely'")
+                assertEquals(1, db.compileStatement("SELECT changes()").use { it.simpleQueryForLong().toInt() })
+                db.execSQL("UPDATE water_game SET revision=revision+1 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+    }
+
+    @Test fun verifyV7FrontierTap() {
+        openV6Water()
+        focusWaterCell(2, 9)
+        click("10. sor, 3. oszlop, vámpírkastély")
+        clickEnabledScrolling("Bezárás", exact = true)
+        focusWaterCell(4, 8)
+        captureLiveUi("picker-water-upgrade-v7-frontier")
+        tapVisibleCinema("9. sor, 5. oszlop, választható útvég")
+        clickEnabledScrolling("Kanyar ×11", exact = true)
+        clickEnabledScrolling("Forgatás", exact = true)
+        clickEnabledScrolling("Lerakom a lapkát", exact = true)
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=4 AND \"row\"=8 AND type='curve'", 1)
+        awaitDatabase("SELECT count FROM water_inventory WHERE type='curve'", 10)
+    }
+
+    @Test fun verifyV7Stations() {
+        openV6Water()
+        for ((name, key) in listOf("Léghajókikötő" to "leghajokikoto", "Viharkertész" to "viharkertesz")) {
+            for (size in 1..3) {
+                resetWaterBoard()
+                deployWaterStation("Kilátó", "lookout", 1)
+                if (key == "leghajokikoto" && size == 1) {
+                    boardVisible()
+                    tapVisibleCinema("Kilátó jutalomkártya, megnyitás")
+                    awaitDecodedPhoto("Kilátó", "kilato_hajnal.png", "picker-water-upgrade-v7-lookout-photo")
+                    device.pressBack()
+                }
+                deployWaterStation(name, key, size)
+                if (size == 3) {
+                    boardVisible()
+                    captureLiveUi("picker-water-upgrade-v7-$key")
+                }
+            }
+        }
+        resetWaterBoard()
+        deployWaterStation("Kilátó", "lookout", 1)
+        deployWaterStation("Fényszövő", "fenyszovo", 3)
+        val directory = requireNotNull(context.getExternalFilesDir(null))
+        for (suffix in listOf(".png", "-ui.xml")) {
+            File(directory, "water-station-fenyszovo-size-3-before$suffix")
+                .copyTo(File(directory, "picker-water-upgrade-v7-weaver-picker$suffix"), overwrite = true)
+        }
+        boardVisible()
+        captureV5State("picker-water-upgrade-v7-weaver-2d")
+        click("Nézet · 2D")
+        awaitDatabase("SELECT perspective FROM water_game WHERE id=1", 1)
+        assertNotNull(find("Nézet · 3D"))
+        captureV5State("picker-water-upgrade-v7-weaver-3d")
     }
 
     @Test fun verifyValidV16Upgrade() {

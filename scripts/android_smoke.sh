@@ -44,7 +44,7 @@ capture_android_failure() {
       adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/failed-$name" || true
     fi
   done
-  for name in v6-valid-v17-water-before.txt v6-valid-v17-water-after.txt; do
+  for name in v6-valid-v17-water-before.txt v6-valid-v17-water-after.txt v7-valid-v18-water-before.txt v7-valid-v18-water-after.txt; do
     if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
       adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
     fi
@@ -59,7 +59,7 @@ capture_android_failure() {
       done
     done
   done
-  for state in castle-1x1-gallery-second castle-2x2-gallery-second castle-3x3-gallery-second castle-fullscreen-zoom castle-after-reset; do
+  for state in castle-1x1-photo-second castle-2x2-photo-second castle-3x3-photo-second castle-fullscreen-zoom castle-after-reset; do
     for suffix in .png -ui.xml; do
       name="picker-water-upgrade-v6-$state$suffix"
       if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
@@ -114,6 +114,7 @@ run_test() {
   if [ "$method" = verifyResetAndReward ]; then deadline=12m; fi
   if [ "$method" = verifyForestMilestones ]; then deadline=25m; fi
   if [ "$method" = verifyV6CastleSizesRewardsAndCamera ]; then deadline=25m; fi
+  if [ "$method" = verifyV7Stations ]; then deadline=25m; fi
   if ! timeout --kill-after=2s "$deadline" "$adb_binary" shell am instrument -w \
     -e class "hu.elizerpist.hajnal.StarterSmokeTest#$method" \
     "${expected_version[@]}" \
@@ -373,13 +374,43 @@ for size in 1 2 3; do
     fi
   done
 done
-for state in castle-1x1-gallery-second castle-2x2-gallery-second castle-3x3-gallery-second castle-fullscreen-zoom castle-after-reset; do
+for method in prepareV7Frontier deployV7FrontierCastle relocateV7FrontierCastle verifyV7FrontierTap verifyV7Stations; do
+  adb shell am force-stop hu.elizerpist.hajnal
+  run_test "$method" "evidence/v7-$method.log"
+done
+for state in frontier leghajokikoto viharkertesz castle-cards castle-tukor castle-hajnal castle-bastya lookout-photo weaver-picker weaver-2d weaver-3d; do
+  name="picker-water-upgrade-v7-$state"
+  for suffix in .png -ui.xml; do
+    adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name$suffix" > "evidence/$name$suffix"
+    test -s "evidence/$name$suffix"
+    case "$suffix" in *.png) python3 scripts/validate_png.py "evidence/$name$suffix";; esac
+  done
+done
+for state in castle-1x1-photo-second castle-2x2-photo-second castle-3x3-photo-second castle-fullscreen-zoom castle-after-reset; do
   name="picker-water-upgrade-v6-$state"
   adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name.png" > "evidence/$name.png"
   python3 scripts/validate_png.py "evidence/$name.png"
   adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name-ui.xml" > "evidence/$name-ui.xml"
   test -s "evidence/$name-ui.xml"
 done
+adb uninstall hu.elizerpist.hajnal.test
+adb uninstall hu.elizerpist.hajnal
+# Upgrade the exact signed V18 build previously delivered to the phone.
+adb install -r "$RUNNER_TEMP/hajnal_S0_HUMAN_eccb54df2c4c.apk"
+adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
+run_test prepareV17Onboarding evidence/v7-valid-v18-onboarding.log 18
+adb shell am force-stop hu.elizerpist.hajnal
+run_test prepareValidV18Upgrade evidence/v7-valid-v18-before.log 18
+run_test finishV17UpgradePreparation evidence/v7-valid-v18-finish.log 18
+adb install -r build/app/outputs/flutter-apk/app-profile.apk
+adb shell am force-stop hu.elizerpist.hajnal
+run_test verifyValidV18Upgrade evidence/v7-valid-v18-after.log
+for phase in before after; do
+  name="v7-valid-v18-water-$phase.txt"
+  adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name"
+  test -s "evidence/$name"
+done
+cmp evidence/v7-valid-v18-water-before.txt evidence/v7-valid-v18-water-after.txt
 adb uninstall hu.elizerpist.hajnal.test
 adb uninstall hu.elizerpist.hajnal
 test -s "$RUNNER_TEMP/hajnal-previous.apk"
@@ -449,7 +480,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
 done
 
 cat evidence/v5-valid-v16-before.log evidence/v5-valid-v16-after.log evidence/v5-valid-v16-relaunch-reset.log >> evidence/signed-upgrade-test.log
-cat evidence/v6-valid-v17-onboarding.log evidence/v6-valid-v17-before.log evidence/v6-valid-v17-finish.log evidence/v6-valid-v17-after.log evidence/v6-castle-[123]-*.log >> evidence/signed-upgrade-test.log
+cat evidence/v6-valid-v17-onboarding.log evidence/v6-valid-v17-before.log evidence/v6-valid-v17-finish.log evidence/v6-valid-v17-after.log evidence/v6-castle-[123]-*.log evidence/v7-*.log >> evidence/signed-upgrade-test.log
 cat evidence/v5-native-captureV5NativeStatesAndHideCards.log evidence/v5-native-verifyV5HiddenCardsRelaunch.log evidence/v5-native-verifyV5ShownCardsRelaunch.log >> evidence/signed-upgrade-test.log
 
 # V4 uses the same signed application after the previous-release upgrade.

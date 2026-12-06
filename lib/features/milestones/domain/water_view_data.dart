@@ -18,11 +18,17 @@ class StationGateView {
 }
 
 class StationFocusData {
-  StationFocusData(this.anchor, this.size, Iterable<StationGateView> gates)
-    : gates = List.unmodifiable(gates);
+  StationFocusData(
+    this.anchor,
+    this.size,
+    Iterable<StationGateView> gates, {
+    Iterable<Cell> nearbyEndpoints = const [],
+  }) : gates = List.unmodifiable(gates),
+       nearbyEndpoints = List.unmodifiable(nearbyEndpoints);
   final Cell anchor;
   final int size;
   final List<StationGateView> gates;
+  final List<Cell> nearbyEndpoints;
 }
 
 enum TileType { straight, curve, tee }

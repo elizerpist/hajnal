@@ -56,4 +56,17 @@ void main() {
       expect(source, isNot(contains('customStatement')), reason: file.path);
     }
   });
+
+  test(
+    'station photos use the single-photo route and central access state',
+    () {
+      final page = File(
+        'lib/features/milestones/presentation/water_page.dart',
+      ).readAsStringSync();
+      expect(page, isNot(contains('RewardPage.gallery(')));
+      expect(page, contains('controller.stationMedia('));
+      expect(page, contains('controller.canOpenStation('));
+      expect(page, contains('earnedRewards'));
+    },
+  );
 }

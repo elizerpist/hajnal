@@ -128,6 +128,31 @@ void main() {
         (await repo.load()).earnedRewards,
         vampireCastle.rewardKeys.toSet(),
       );
+      final seen = <String>{};
+      for (final media in vampireCastle.media) {
+        final target = find.byKey(
+          ValueKey(('station-card-semantics', ('vampirkastely', media.key))),
+        );
+        expect(target, findsOneWidget);
+        await tester.tapAt(tester.getCenter(target));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<RewardPage>(find.byType(RewardPage)).asset,
+          media.asset,
+        );
+        expect(find.byType(PageView), findsNothing);
+        await tester.drag(find.byType(RewardPage), const Offset(-200, 0));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<RewardPage>(find.byType(RewardPage)).asset,
+          media.asset,
+        );
+        seen.add(media.key!);
+        await _waitForShown(tester, repo, seen);
+        expect((await repo.load()).shownRewards, seen);
+        await tester.tap(find.byTooltip('Vissza'));
+        await tester.pumpAndSettle();
+      }
       controller.selectPlaced(const Cell(4, 7));
       await controller.deleteSelection();
       await tester.pumpAndSettle();
@@ -147,7 +172,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(RewardPage), findsNothing);
 
-      final seen = <String>{};
       for (final media in vampireCastle.media) {
         final entry = find.widgetWithText(OutlinedButton, media.label);
         await tester.ensureVisible(entry);
@@ -202,4 +226,59 @@ void main() {
       await db.close();
     },
   );
+
+  for (final station in [airshipHarbor, stormGardener]) {
+    testWidgets('${station.label} opens each separate map photo', (
+      tester,
+    ) async {
+      rootBundle.evict(forestCatalogAsset);
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final db = HajnalDatabase(NativeDatabase.memory());
+      final repo = WaterBoardRepository(db);
+      await repo.load();
+      await db.customStatement(
+        'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, 2, 7, 1, 1), (?, 6, 7, 1, 1)',
+        ['lookout', station.key],
+      );
+      await db.customStatement(
+        "INSERT INTO water_tiles (\"column\", \"row\", type, turns, variant_id, visual_seed, art_version) VALUES (3, 7, 'straight', 0, 'straight_meadow', 71, 1), (4, 7, 'straight', 0, 'straight_meadow', 72, 1), (5, 7, 'straight', 0, 'straight_meadow', 73, 1)",
+      );
+      for (final media in station.media) {
+        await db.customStatement(
+          'INSERT INTO water_rewards (key, shown) VALUES (?, 0)',
+          [media.key],
+        );
+      }
+      final controller = WaterController(repo);
+      await tester.pumpWidget(
+        MaterialApp(home: WaterPage(controller: controller)),
+      );
+      await waitForWaterBoard(tester);
+      final seen = <String>{};
+      for (final media in station.media) {
+        final target = find.byKey(
+          ValueKey(('station-card-semantics', (station.key, media.key))),
+        );
+        expect(target, findsOneWidget);
+        await tester.tapAt(tester.getCenter(target));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<RewardPage>(find.byType(RewardPage)).asset,
+          media.asset,
+        );
+        expect(find.byType(PageView), findsNothing);
+        seen.add(media.key!);
+        await _waitForShown(tester, repo, seen);
+        await tester.tap(find.byTooltip('Vissza'));
+        await tester.pumpAndSettle();
+      }
+      await tester.pumpWidget(const SizedBox());
+      await controller.close();
+      controller.dispose();
+      await db.close();
+    });
+  }
 }
