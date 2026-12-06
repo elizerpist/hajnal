@@ -1,0 +1,38 @@
+name: V6 paired Flutter frame duration analysis (test only)
+on:
+  push:
+    branches: [codex/v6-baseline-measurement]
+    paths: [scripts/v6_frame_durations.py, scripts/v6_frame_duration_manifest.json, .github/workflows/v6-frame-duration-analysis.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch paired raw trace artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 47585453917 --repo "$GITHUB_REPOSITORY" --name v6-preflight-native-raw --dir "$RUNNER_TEMP/paired"
+      - name: Fetch pinned Perfetto trace processor
+        run: |
+          curl -fsSL https://commondatastorage.googleapis.com/perfetto-luci-artifacts/v59.1/linux-amd64/trace_processor_shell -o "$RUNNER_TEMP/trace_processor_shell"
+          echo '2434129a3af4dc9e2034a476f7b76447b490975213e301769310d3bd0d5d6458  '"$RUNNER_TEMP/trace_processor_shell" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/trace_processor_shell"
+      - name: Compute bounded Flutter timeline phase durations
+        run: |
+          mkdir -p evidence/v6-frame-duration-analysis
+          "$RUNNER_TEMP/trace_processor_shell" --version > evidence/v6-frame-duration-analysis/trace-processor-version.txt
+          cp scripts/v6_frame_duration_manifest.json evidence/v6-frame-duration-analysis/manifest.json
+          sha256sum scripts/v6_frame_durations.py > evidence/v6-frame-duration-analysis/analysis-script-sha256.txt
+          python3 scripts/v6_frame_durations.py --root "$RUNNER_TEMP/paired" --processor "$RUNNER_TEMP/trace_processor_shell" --manifest scripts/v6_frame_duration_manifest.json --out evidence/v6-frame-duration-analysis/durations.json
+          cat evidence/v6-frame-duration-analysis/durations.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v6-frame-duration-analysis
+          path: evidence/v6-frame-duration-analysis/
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,36 @@
+{
+  "source": {
+    "github_run": 47585453917,
+    "artifact": "v6-preflight-native-raw",
+    "baseline_profile_sha256": "469d0f1b97f5ddb95fcd491651386d5733804d8d3ad1b5efb1cd3e7049bef4f1",
+    "preflight_profile_sha256": "741ca3df8282a47d485e43d259e827899fca3550461174d913eb36f2037cd4e8",
+    "preflight_run": 47583082932,
+    "preflight_patch_sha256": "d8bce91f1c57a78a6ccf9fcb994e986d002e48a43e02e10d4af8f426b24d2138",
+    "base_commit": "0258de7a4beb1be346721f43db6ac675c9d06a76",
+    "warning": "Preflight native migration failed; this is not the final release."
+  },
+  "files": {
+    "v6-paired-baseline/device.txt": "c164e9fc8a89c7d67f114d42abf10d2088cff76d3a5fd79eb3608f43c478b06a",
+    "v6-paired-baseline/empty.perfetto-trace": "74e63e0c90b4f647e85d94c393502207f40089455faeba9318621d8570537dd4",
+    "v6-paired-baseline/empty-logcat.txt": "b404d407c6e3d7031848e028e8e79cdf08ad422e29d31919d543b5387b1efb66",
+    "v6-paired-baseline/root.perfetto-trace": "c7dc6f6dc3004163a3cf58284d189eaf36899250938512a60e352d5e38a0859f",
+    "v6-paired-baseline/root-logcat.txt": "ea0f786258af21e61fe8756df7a38592552f18c616d9dcac870897a72cda5ac8",
+    "v6-paired-baseline/one.perfetto-trace": "a8f87f044693d4ce6a31cff60aad9352510419c5542d67bc687d208a4cdaa701",
+    "v6-paired-baseline/one-logcat.txt": "9756b099f9859e929e3eb373694b0c981cd7ec7855d1b7c267f4b119496855be",
+    "v6-paired-baseline/three.perfetto-trace": "4d4f11a30bc934c3f526beb0ca538fa9550648bafde632ff9b351e655d525302",
+    "v6-paired-baseline/three-logcat.txt": "6c0a6bd505180b168a525e0d715ed842a7e7566782e4b391d891b754484435b9",
+    "v6-paired-baseline/fifty.perfetto-trace": "50d02e5ac611fb5d5ca96c385ab6f28ce0625a8906d2893290c093be0e61d728",
+    "v6-paired-baseline/fifty-logcat.txt": "175a4a56dfbfd02ad0ef30a9f125823c5abc002fdae7836752778fb17198b9c0",
+    "v6-paired-preflight/device.txt": "1e77fb101771229ef678ef0133d1e24c706a0b0cb30b3d01de75fed0edff0a84",
+    "v6-paired-preflight/empty.perfetto-trace": "040fafb322d2583d1a034464e5ce241c41e13860bf7626583cb010c33e749e7f",
+    "v6-paired-preflight/empty-logcat.txt": "8530f3b83ae58550b401b166331b7ce0abcb68ad957f82e4f8cc7edd96283da6",
+    "v6-paired-preflight/root.perfetto-trace": "7a32573e385eb9c38605366a61a3c70f7e382c436cccd4838a61ea5b7f6300c9",
+    "v6-paired-preflight/root-logcat.txt": "06a209c33e7b5fe839e5d69049a2e45432f318822192a7185368705ae58d1cbb",
+    "v6-paired-preflight/one.perfetto-trace": "d778a62f5b6da005413f1aa0de07877987552945de7dfac00b0f5438014df44a",
+    "v6-paired-preflight/one-logcat.txt": "c27af9c5d237209a91bc5ed8747263fac3c4cfbee1a9356179b98fa7fdcd903f",
+    "v6-paired-preflight/three.perfetto-trace": "6dd45ea37de0774575a68266907ae967aeb2a438e356367b64cbe790f9df4741",
+    "v6-paired-preflight/three-logcat.txt": "7d4ab9ed6c89026363bc568bae4c24cb00c03c2aeef5ecf7bbeb30e2f972013c",
+    "v6-paired-preflight/fifty.perfetto-trace": "6013134a1961a59c4f873ba8a8acea694f572b315c04de17a30afc5132eed9dc",
+    "v6-paired-preflight/fifty-logcat.txt": "7e764214664db6a66337b6fbfed4fdbcdb0e7f9448d95d4e8a4479e679c13fe5"
+  }
+}
