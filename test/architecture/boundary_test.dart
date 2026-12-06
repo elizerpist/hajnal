@@ -305,10 +305,16 @@ void main() {
     const milestoneImports = <String, Set<String>>{
       'lib/features/milestones/presentation/water_page.dart': {
         'dart:async',
+        'package:flutter/foundation.dart',
+        '../../../core/diagnostics/frame_timings.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
+        '../application/board_diagnostics.dart',
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
+        'board_diagnostic_console.dart',
+        'board_diagnostic_probe.dart',
+        'board_metrics.dart',
         'board_camera.dart',
         'board_focus.dart',
         'board_frame.dart',
@@ -317,6 +323,18 @@ void main() {
         'reward_page.dart',
         'water_board_view.dart',
         'water_tile_view.dart',
+      },
+      'lib/features/milestones/presentation/board_diagnostic_console.dart': {
+        'dart:convert',
+        'package:flutter/rendering.dart',
+        '../../../core/diagnostics/diagnostic_clipboard.dart',
+        '../../../core/theme/water_visual.dart',
+        '../application/board_diagnostics.dart',
+      },
+      'lib/features/milestones/presentation/board_diagnostic_probe.dart': {
+        'package:flutter/rendering.dart',
+        'package:flutter/widgets.dart',
+        '../application/board_diagnostics.dart',
       },
       'lib/features/milestones/presentation/board_projection.dart': {
         'package:flutter/rendering.dart',
@@ -383,6 +401,7 @@ void main() {
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
         'board_camera.dart',
+        'board_metrics.dart',
         'board_projection.dart',
         'board_frame.dart',
         'forest_terrain.dart',

@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:flutter/services.dart';
+import '../../../core/diagnostics/diagnostic_clipboard.dart';
+import '../../../core/theme/water_visual.dart';
 import '../application/board_diagnostics.dart';
 
-const _background = Color(0xff1e1e2e);
-const _text = Color(0xffcdd6f4);
-const _cyan = Color(0xff06b6d4);
+const _background = WaterVisual.diagnosticBackground;
+const _text = WaterVisual.diagnosticText;
+const _cyan = WaterVisual.diagnosticAccent;
 
 class BoardDiagnosticConsole extends StatefulWidget {
   const BoardDiagnosticConsole({
@@ -57,7 +58,7 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
 
   Future<void> _copy(String text) async {
     try {
-      await Clipboard.setData(ClipboardData(text: text));
+      await copyDiagnosticText(text);
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -90,14 +91,14 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
       _followTail(rows);
       return Dialog(
         backgroundColor: _background,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: WaterVisual.miniMapShape,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 560,
             maxHeight: MediaQuery.sizeOf(context).height * .78,
           ),
           child: DefaultTextStyle(
-            style: const TextStyle(color: _text, fontSize: 13),
+            style: WaterVisual.diagnosticBodyStyle,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -109,10 +110,7 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
                     const Expanded(
                       child: Text(
                         'Debug Console',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
+                        style: WaterVisual.diagnosticTitleStyle,
                       ),
                     ),
                     IconButton(
@@ -139,7 +137,7 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
                           DropdownButton<String>(
                             value: _filter,
                             dropdownColor: _background,
-                            style: const TextStyle(color: _text),
+                            style: WaterVisual.diagnosticDropdownStyle,
                             items: [
                               for (final value in sources)
                                 DropdownMenuItem(
@@ -235,11 +233,7 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
                                         ),
                                         child: SelectableText(
                                           jsonEncode(rows[index]),
-                                          style: const TextStyle(
-                                            color: _text,
-                                            fontFamily: 'monospace',
-                                            fontSize: 11,
-                                          ),
+                                          style: WaterVisual.diagnosticLogStyle,
                                         ),
                                       ),
                                     ),
@@ -268,11 +262,7 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
                                 padding: const EdgeInsets.all(14),
                                 child: SelectableText(
                                   s.report,
-                                  style: const TextStyle(
-                                    color: _text,
-                                    fontFamily: 'monospace',
-                                    fontSize: 11,
-                                  ),
+                                  style: WaterVisual.diagnosticLogStyle,
                                 ),
                               ),
                             ),

@@ -16,3 +16,5 @@ A tartós pálya, készlet és jutalom egyetlen forrása a meglévő `WaterBoard
 
 ## A korábbi akadály javítása
 A 320×740-es, 2× betűméretű fullscreen állománypanel méretgombját a zoomsor takarta. A panelt szükség esetén a bal alsó HUD fölé helyeztük; az eredetileg elbukó célzott teszt átment. A telefonos elfogadás és a release-futás eredménye még nem ismert.
+
+A 3052012 commit CI-futása öt szerkezeti szabálysértésnél állt meg; APK nem készült. A clipboard, a frame-időzítés és a vizuális tokenek közös tulajdonost kaptak; az érintett szerkezeti és konzoltesztek újból lefutottak. A készülék OS-verziója jelenleg `unknown`.

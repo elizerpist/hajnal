@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
+import '../../diagnostics/diagnostic_clipboard.dart';
 import '../application/voice_ports.dart';
 import '../application/voice_diagnostics.dart';
 import '../application/voice_start_gate.dart';
@@ -65,8 +66,7 @@ class MobileVoicePlatform implements VoicePlatform {
   }
 
   @override
-  Future<void> copyDiagnostics(String snapshot) =>
-      Clipboard.setData(ClipboardData(text: snapshot));
+  Future<void> copyDiagnostics(String snapshot) => copyDiagnosticText(snapshot);
 
   static void _validate(String id) {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(id)) {

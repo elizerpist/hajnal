@@ -7,6 +7,27 @@ import 'domain/style_roles.dart';
 const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
+  static const diagnosticBackground = Color(0xff1e1e2e);
+  static const diagnosticText = Color(0xffcdd6f4);
+  static const diagnosticAccent = Color(0xff06b6d4);
+  static const diagnosticRecording = Colors.red;
+  static const diagnosticBodyStyle = TextStyle(
+    color: diagnosticText,
+    fontSize: 13,
+  );
+  static const diagnosticTitleStyle = TextStyle(
+    fontWeight: FontWeight.bold,
+    fontSize: 16,
+  );
+  static const diagnosticDropdownStyle = TextStyle(color: diagnosticText);
+  static const diagnosticLogStyle = TextStyle(
+    color: diagnosticText,
+    fontFamily: 'monospace',
+    fontSize: 11,
+  );
+  static final diagnosticButtonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+  );
   static const shoreSide = Color(0xffc6ad7c);
   static const rewardBackdrop = Colors.black54;
   static const rewardIcon = Colors.white;

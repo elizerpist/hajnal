@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:io' show Platform;
-import 'dart:ui' show FrameTiming, FramePhase;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../core/diagnostics/frame_timings.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
@@ -50,7 +48,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   Rect? _terminalOnBoard;
   bool _hudScheduled = false;
   bool _oldMetrics = false;
-  bool _timingAttached = false;
+  late final _frameTimings = DiagnosticFrameTimings(
+    (data) => _diagnostics.event('frame', 'timing_unpaired', data: data),
+  );
 
   Map<String, Object?> _worldPaintDetails(
     BoardFrame frame,
@@ -114,36 +114,6 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     });
   }
 
-  void _timings(List<FrameTiming> timings) {
-    if (!_diagnostics.recording) return;
-    for (final timing in timings) {
-      _diagnostics.event(
-        'frame',
-        'timing_unpaired',
-        data: {
-          'frameNumber': timing.frameNumber,
-          'clock': 'engine_unaligned',
-          'vsync_us': timing.timestampInMicroseconds(FramePhase.vsyncStart),
-          'buildStart_us': timing.timestampInMicroseconds(
-            FramePhase.buildStart,
-          ),
-          'buildFinish_us': timing.timestampInMicroseconds(
-            FramePhase.buildFinish,
-          ),
-          'rasterStart_us': timing.timestampInMicroseconds(
-            FramePhase.rasterStart,
-          ),
-          'rasterFinish_us': timing.timestampInMicroseconds(
-            FramePhase.rasterFinish,
-          ),
-          'build_us': timing.buildDuration.inMicroseconds,
-          'raster_us': timing.rasterDuration.inMicroseconds,
-          'operation': 'unknown',
-        },
-      );
-    }
-  }
-
   void _startCapture() {
     if (_diagnostics.recording) return;
     final size = MediaQuery.sizeOf(context);
@@ -159,7 +129,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
           : 'debug',
       'platform': defaultTargetPlatform.name,
       'model': 'unknown',
-      'osVersion': Platform.operatingSystemVersion,
+      'osVersion': 'unknown',
       'refreshRate': 'unknown',
       'screenDp': [size.width, size.height],
       'shell': _fullscreen ? 'fullscreen' : 'compact',
@@ -167,17 +137,13 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     });
     _oldMetrics = BoardMetrics.enabled;
     BoardMetrics.enabled = true;
-    SchedulerBinding.instance.addTimingsCallback(_timings);
-    _timingAttached = true;
+    _frameTimings.start();
   }
 
   void _stopCapture() {
     if (!_diagnostics.recording) return;
     _diagnostics.stop();
-    if (_timingAttached) {
-      SchedulerBinding.instance.removeTimingsCallback(_timings);
-    }
-    _timingAttached = false;
+    _frameTimings.stop();
     BoardMetrics.enabled = _oldMetrics;
   }
 
@@ -198,7 +164,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   Widget _terminalButton() => ListenableBuilder(
     listenable: _diagnostics,
     builder: (context, _) => Material(
-      borderRadius: BorderRadius.circular(12),
+      shape: WaterVisual.diagnosticButtonShape,
       color: Theme.of(context).colorScheme.surface,
       child: Stack(
         children: [
@@ -212,7 +178,10 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
             const Positioned(
               right: 6,
               top: 6,
-              child: CircleAvatar(radius: 4, backgroundColor: Colors.red),
+              child: CircleAvatar(
+                radius: 4,
+                backgroundColor: WaterVisual.diagnosticRecording,
+              ),
             ),
         ],
       ),
