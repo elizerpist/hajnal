@@ -76,10 +76,11 @@ void main() {
     final store = FlakyBoard();
     final c = WaterController(store);
     await c.refresh();
+    final lastValid = c.state;
     store.failNextLoad = true;
     await c.add();
     expect(store.counts[TileType.straight], 1);
-    expect(c.state, isNull);
+    expect(c.state, same(lastValid));
     expect(c.message, contains('betölteni'));
     await c.refresh();
     expect(c.state!.counts[TileType.straight], 1);

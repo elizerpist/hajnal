@@ -41,6 +41,7 @@ class WaterPage extends StatefulWidget {
 
 class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   final BoardDiagnostics _diagnostics = BoardDiagnostics();
+  final BoardFrameGeometryCache _frameGeometry = BoardFrameGeometryCache();
   final GlobalKey _compactBodyKey = GlobalKey();
   final GlobalKey _compactZoomKey = GlobalKey();
   final GlobalKey _compactBoardKey = GlobalKey();
@@ -62,6 +63,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     return {
       'worldRevision': frame.state.revision,
       'cameraRevision': cameraRevision,
+      'editRevision': widget.controller.diagnosticState()['editRevision'],
+      'visibleCells': frame.visibleCells.length,
       'shell': shell,
       'contentAssociation': 'boundary_revision',
       'target': target,
@@ -341,18 +344,65 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
               controller.state?.earnedRewards.contains(rewardKey) != true)) {
         return;
       }
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => RewardPage(
-            asset: selected.asset,
-            title: selected.label,
-            isSvg: selected.asset.endsWith('.svg'),
-            onPresented: rewardKey == null
-                ? null
-                : () => unawaited(controller.markNamedRewardShown(rewardKey)),
-          ),
+      final openOp = _diagnostics.accept('photo_open');
+      final token = _diagnostics.captureId;
+      _diagnostics.event(
+        'photo',
+        'route_start',
+        op: openOp,
+        data: {
+          ...controller.diagnosticState(),
+          'asset': selected.asset,
+          'reward': rewardKey,
+          'cache': RewardPageState.cacheStatus(selected.asset),
+        },
+      );
+      int? closeOp;
+      final route = MaterialPageRoute<void>(
+        builder: (_) => RewardPage(
+          asset: selected.asset,
+          title: selected.label,
+          isSvg: selected.asset.endsWith('.svg'),
+          onPresented: () {
+            _diagnostics.event(
+              'photo',
+              'image_presented',
+              op: openOp,
+              captureToken: token,
+              data: controller.diagnosticState(),
+            );
+            if (rewardKey != null) {
+              unawaited(controller.markNamedRewardShown(rewardKey));
+            }
+          },
+          onCloseStarted: () {
+            if (_diagnostics.captureId != token) return;
+            closeOp = _diagnostics.accept('photo_close');
+            _diagnostics.event(
+              'photo',
+              'close_started',
+              op: closeOp,
+              captureToken: token,
+              data: controller.diagnosticState(),
+            );
+          },
         ),
       );
+      await Navigator.of(context).push(route);
+      await route.completed;
+      if (mounted && closeOp != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _diagnostics.event(
+              'photo',
+              'map_usable',
+              op: closeOp,
+              captureToken: token,
+              data: controller.diagnosticState(),
+            );
+          }
+        });
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -587,42 +637,48 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final type in TileType.values)
-          IconButton(
-            style: WaterVisual.cameraButton(HajnalStyle.of(context)),
-            tooltip: '${_names[type]} ×${state.counts[type] ?? 0}',
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            onPressed: state.lookout == null
-                ? null
-                : () {
-                    controller.selectType(type);
-                    setState(
-                      () => _panel = controller.target == null ? null : 'road',
-                    );
-                  },
-            icon: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                SizedBox.square(
-                  dimension: 28,
-                  child: state.extended
-                      ? FutureBuilder<ForestCatalog>(
-                          future: _loadCatalog(),
-                          builder: (context, snapshot) {
-                            final art =
-                                snapshot.data?.artworks[_forestExamples[type]];
-                            return art == null
-                                ? const SizedBox.shrink()
-                                : Image.asset(art.preview);
-                          },
-                        )
-                      : WaterTileView(type: type, turns: 0),
-                ),
-                Positioned(
-                  right: -5,
-                  bottom: -5,
-                  child: Text('${state.counts[type] ?? 0}'),
-                ),
-              ],
+          _TracedControl(
+            controller: controller,
+            action: 'select_type',
+            child: IconButton(
+              style: WaterVisual.cameraButton(HajnalStyle.of(context)),
+              tooltip: '${_names[type]} ×${state.counts[type] ?? 0}',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: state.lookout == null
+                  ? null
+                  : () {
+                      controller.selectType(type);
+                      setState(
+                        () =>
+                            _panel = controller.target == null ? null : 'road',
+                      );
+                    },
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  SizedBox.square(
+                    dimension: 28,
+                    child: state.extended
+                        ? FutureBuilder<ForestCatalog>(
+                            future: _loadCatalog(),
+                            builder: (context, snapshot) {
+                              final art = snapshot
+                                  .data
+                                  ?.artworks[_forestExamples[type]];
+                              return art == null
+                                  ? const SizedBox.shrink()
+                                  : Image.asset(art.preview);
+                            },
+                          )
+                        : WaterTileView(type: type, turns: 0),
+                  ),
+                  Positioned(
+                    right: -5,
+                    bottom: -5,
+                    child: Text('${state.counts[type] ?? 0}'),
+                  ),
+                ],
+              ),
             ),
           ),
         _fullscreenIcon(context, Icons.add, '+1 lapka', () => controller.add()),
@@ -714,6 +770,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         final frame = BoardFrame.capture(
           controller,
           compactSide,
+          geometryCache: _frameGeometry,
           camera: BoardCamera(
             viewport: Offset.zero & Size(width, height),
             calibrationSide: compactSide,
@@ -811,29 +868,34 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         return Stack(
           children: [
             Positioned.fill(
-              child: RepaintBoundary(
-                key: const ValueKey('water-world-repaint-boundary'),
-                child: BoardDiagnosticProbe(
-                  session: _diagnostics,
-                  kind: 'world_boundary',
-                  details: () => _worldPaintDetails(
-                    frame,
-                    frameCameraRevision,
-                    'fullscreen',
-                  ),
-                  child: WaterBoardView(
-                    controller: controller,
-                    onOpenCinema: () => _openStation('garden_cinema'),
-                    onOpenStation: (station, media) =>
-                        _openStation(station, mediaKey: media),
-                    onTargetSelected: () => setState(() => _panel = 'road'),
-                    preparedCatalog: _preparedCatalog,
-                    loadCatalog: _loadCatalog,
-                    invalidateCatalog: _invalidateCatalog,
-                    onCatalogReady: _acceptCatalog,
-                    fullscreen: true,
-                    calibrationSide: compactSide,
-                    frame: frame,
+              child: _TracedControl(
+                controller: controller,
+                action: 'board_select',
+                hud: false,
+                child: RepaintBoundary(
+                  key: const ValueKey('water-world-repaint-boundary'),
+                  child: BoardDiagnosticProbe(
+                    session: _diagnostics,
+                    kind: 'world_boundary',
+                    details: () => _worldPaintDetails(
+                      frame,
+                      frameCameraRevision,
+                      'fullscreen',
+                    ),
+                    child: WaterBoardView(
+                      controller: controller,
+                      onOpenCinema: () => _openStation('garden_cinema'),
+                      onOpenStation: (station, media) =>
+                          _openStation(station, mediaKey: media),
+                      onTargetSelected: () => setState(() => _panel = 'road'),
+                      preparedCatalog: _preparedCatalog,
+                      loadCatalog: _loadCatalog,
+                      invalidateCatalog: _invalidateCatalog,
+                      onCatalogReady: _acceptCatalog,
+                      fullscreen: true,
+                      calibrationSide: compactSide,
+                      frame: frame,
+                    ),
                   ),
                 ),
               ),
@@ -999,9 +1061,13 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                     )
                   else if (_panel == 'road')
                     actionPair(
-                      actionButton(
-                        'Forgatás',
-                        controller.canRotate ? controller.rotate : null,
+                      _TracedControl(
+                        controller: controller,
+                        action: 'rotate',
+                        child: actionButton(
+                          'Forgatás',
+                          controller.canRotate ? controller.rotate : null,
+                        ),
                       ),
                       _TracedControl(
                         controller: controller,
@@ -1226,6 +1292,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                   final frame = BoardFrame.capture(
                                     controller,
                                     compactSide,
+                                    geometryCache: _frameGeometry,
                                     camera: BoardCamera(
                                       viewport:
                                           Offset.zero &
@@ -1254,41 +1321,48 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                         child: SizedBox(
                                           key: _compactBoardKey,
                                           width: compactSide,
-                                          child: RepaintBoundary(
-                                            key: const ValueKey(
-                                              'water-world-repaint-boundary',
-                                            ),
-                                            child: BoardDiagnosticProbe(
-                                              session: _diagnostics,
-                                              kind: 'world_boundary',
-                                              details: () => _worldPaintDetails(
-                                                frame,
-                                                frameCameraRevision,
-                                                'compact',
+                                          child: _TracedControl(
+                                            controller: controller,
+                                            action: 'board_select',
+                                            hud: false,
+                                            child: RepaintBoundary(
+                                              key: const ValueKey(
+                                                'water-world-repaint-boundary',
                                               ),
-                                              child: WaterBoardView(
-                                                controller: controller,
-                                                onOpenCinema: () =>
-                                                    _openStation(
-                                                      'garden_cinema',
+                                              child: BoardDiagnosticProbe(
+                                                session: _diagnostics,
+                                                kind: 'world_boundary',
+                                                details: () =>
+                                                    _worldPaintDetails(
+                                                      frame,
+                                                      frameCameraRevision,
+                                                      'compact',
                                                     ),
-                                                onOpenStation:
-                                                    (station, media) =>
-                                                        _openStation(
-                                                          station,
-                                                          mediaKey: media,
-                                                        ),
-                                                onTargetSelected: () =>
-                                                    setState(
-                                                      () => _panel = 'road',
-                                                    ),
-                                                preparedCatalog:
-                                                    _preparedCatalog,
-                                                loadCatalog: _loadCatalog,
-                                                invalidateCatalog:
-                                                    _invalidateCatalog,
-                                                onCatalogReady: _acceptCatalog,
-                                                frame: frame,
+                                                child: WaterBoardView(
+                                                  controller: controller,
+                                                  onOpenCinema: () =>
+                                                      _openStation(
+                                                        'garden_cinema',
+                                                      ),
+                                                  onOpenStation:
+                                                      (station, media) =>
+                                                          _openStation(
+                                                            station,
+                                                            mediaKey: media,
+                                                          ),
+                                                  onTargetSelected: () =>
+                                                      setState(
+                                                        () => _panel = 'road',
+                                                      ),
+                                                  preparedCatalog:
+                                                      _preparedCatalog,
+                                                  loadCatalog: _loadCatalog,
+                                                  invalidateCatalog:
+                                                      _invalidateCatalog,
+                                                  onCatalogReady:
+                                                      _acceptCatalog,
+                                                  frame: frame,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -1376,66 +1450,70 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 3,
                                       ),
-                                      child: OutlinedButton(
-                                        onPressed:
-                                            controller.saving ||
-                                                controller.incompatible
-                                            ? null
-                                            : () => controller.selectType(type),
-                                        style: WaterVisual.tileButton(
-                                          style,
-                                          type == selected,
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            SizedBox.square(
-                                              dimension: 42,
-                                              child: state.extended
-                                                  ? FutureBuilder<
-                                                      ForestCatalog
-                                                    >(
-                                                      future: _loadCatalog(),
-                                                      builder: (context, snapshot) {
-                                                        final id =
-                                                            type == selected
-                                                            ? controller
-                                                                      .previewChoice
-                                                                      ?.variantId ??
-                                                                  _forestExamples[type]!
-                                                            : _forestExamples[type]!;
-                                                        final art = snapshot
-                                                            .data
-                                                            ?.artworks[id];
-                                                        return art == null
-                                                            ? const SizedBox.shrink()
-                                                            : RotatedBox(
-                                                                quarterTurns:
-                                                                    type ==
-                                                                        selected
-                                                                    ? controller
-                                                                          .turns
-                                                                    : 0,
-                                                                child:
-                                                                    Image.asset(
-                                                                      art.preview,
-                                                                    ),
-                                                              );
-                                                      },
-                                                    )
-                                                  : WaterTileView(
-                                                      type: type,
-                                                      turns: type == selected
-                                                          ? controller.turns
-                                                          : 0,
-                                                    ),
-                                            ),
-                                            const SizedBox(height: 8),
-                                            FittedBox(
-                                              child: Text(
-                                                '${_names[type]} ×${state.counts[type] ?? 0}',
+                                      child: _TracedControl(
+                                        controller: controller,
+                                        action: 'select_type',
+                                        child: OutlinedButton(
+                                          onPressed:
+                                              controller.saving ||
+                                                  controller.incompatible
+                                              ? null
+                                              : () =>
+                                                    controller.selectType(type),
+                                          style: WaterVisual.tileButton(
+                                            style,
+                                            type == selected,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              SizedBox.square(
+                                                dimension: 42,
+                                                child: state.extended
+                                                    ? FutureBuilder<
+                                                        ForestCatalog
+                                                      >(
+                                                        future: _loadCatalog(),
+                                                        builder: (context, snapshot) {
+                                                          final id =
+                                                              type == selected
+                                                              ? controller
+                                                                        .previewChoice
+                                                                        ?.variantId ??
+                                                                    _forestExamples[type]!
+                                                              : _forestExamples[type]!;
+                                                          final art = snapshot
+                                                              .data
+                                                              ?.artworks[id];
+                                                          return art == null
+                                                              ? const SizedBox.shrink()
+                                                              : RotatedBox(
+                                                                  quarterTurns:
+                                                                      type ==
+                                                                          selected
+                                                                      ? controller
+                                                                            .turns
+                                                                      : 0,
+                                                                  child: Image.asset(
+                                                                    art.preview,
+                                                                  ),
+                                                                );
+                                                        },
+                                                      )
+                                                    : WaterTileView(
+                                                        type: type,
+                                                        turns: type == selected
+                                                            ? controller.turns
+                                                            : 0,
+                                                      ),
                                               ),
-                                            ),
-                                          ],
+                                              const SizedBox(height: 8),
+                                              FittedBox(
+                                                child: Text(
+                                                  '${_names[type]} ×${state.counts[type] ?? 0}',
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -1447,13 +1525,17 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                               children: [
                                 Expanded(
                                   flex: 2,
-                                  child: OutlinedButton.icon(
-                                    onPressed: controller.canRotate
-                                        ? controller.rotate
-                                        : null,
-                                    icon: const Icon(Icons.rotate_left),
-                                    label: const FittedBox(
-                                      child: Text('Forgatás'),
+                                  child: _TracedControl(
+                                    controller: controller,
+                                    action: 'rotate',
+                                    child: OutlinedButton.icon(
+                                      onPressed: controller.canRotate
+                                          ? controller.rotate
+                                          : null,
+                                      icon: const Icon(Icons.rotate_left),
+                                      label: const FittedBox(
+                                        child: Text('Forgatás'),
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1557,10 +1639,12 @@ class _TracedControl extends StatelessWidget {
     required this.controller,
     required this.action,
     required this.child,
+    this.hud = true,
   });
   final WaterController controller;
   final String action;
   final Widget child;
+  final bool hud;
   @override
   Widget build(BuildContext context) => Listener(
     onPointerDown: (event) {
@@ -1581,7 +1665,7 @@ class _TracedControl extends StatelessWidget {
       event.timeStamp,
       cancelled: true,
     ),
-    child: controller.diagnostics == null
+    child: controller.diagnostics == null || !hud
         ? child
         : BoardDiagnosticProbe(
             session: controller.diagnostics!,

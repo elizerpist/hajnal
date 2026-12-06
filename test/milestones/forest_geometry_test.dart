@@ -6,6 +6,7 @@ import 'package:hajnal/features/milestones/domain/water_view_data.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
+import 'package:hajnal/features/milestones/presentation/board_metrics.dart';
 
 void main() {
   late ForestCatalog catalog;
@@ -184,7 +185,7 @@ void main() {
   test(
     'geometry cache ignores camera but includes seed, art and occupancy',
     () {
-      final cache = ForestGeometryCache();
+      final cache = ForestBlockCache();
       final pieces = [
         ForestPiece(const Cell(4, 4), 'straight_pines', seed: 42),
       ];
@@ -278,10 +279,82 @@ void main() {
     },
   );
   test('failed cache refresh never serves an older world for a bad key', () {
-    final cache = ForestGeometryCache();
+    final cache = ForestBlockCache();
     cache.resolve(catalog, [ForestPiece(const Cell(4, 4), 'straight_meadow')]);
     final invalid = [ForestPiece(const Cell(4, 4), 'missing_variant')];
     expect(() => cache.resolve(catalog, invalid), throwsA(isA<TypeError>()));
     expect(() => cache.resolve(catalog, invalid), throwsA(isA<TypeError>()));
+  });
+  test('preview replaces local shore and keeps the stored blocks', () {
+    BoardMetrics.enabled = true;
+    BoardMetrics.reset();
+    addTearDown(() {
+      BoardMetrics.enabled = false;
+      BoardMetrics.reset();
+    });
+    final cache = ForestBlockCache();
+    final stored = [ForestPiece(const Cell(3, 2), 'straight_meadow')];
+    final world = cache.resolve(catalog, stored);
+    final fullBuilds = BoardMetrics.worldBuilds;
+    final preview = cache.resolve(
+      catalog,
+      stored,
+      preview: ForestPiece(const Cell(4, 2), 'straight_pines', seed: 9),
+    );
+    expect(BoardMetrics.worldBuilds, fullBuilds);
+    expect(identical(preview.blocks.last, world.blocks.last), isTrue);
+    expect(identical(preview.blocks.first, world.blocks.first), isFalse);
+    expect(
+      preview.land.contains(const Offset(4 * 128 - 2, 2 * 128 + 36)),
+      isTrue,
+    );
+    expect(
+      preview.land.contains(const Offset(4 * 128 + 2, 2 * 128 + 36)),
+      isTrue,
+    );
+    expect(
+      world.land.contains(const Offset(4 * 128 + 2, 2 * 128 + 36)),
+      isFalse,
+    );
+    final rotated = cache.resolve(
+      catalog,
+      stored,
+      preview: ForestPiece(
+        const Cell(4, 2),
+        'straight_pines',
+        seed: 9,
+        turns: 2,
+      ),
+    );
+    expect(BoardMetrics.worldBuilds, fullBuilds);
+    expect(identical(rotated.blocks.last, world.blocks.last), isTrue);
+    expect(identical(cache.resolve(catalog, stored), world), isTrue);
+  });
+
+  test('a multi-cell station invalidates its footprint across block edges', () {
+    final cache = ForestBlockCache();
+    final before = cache.resolve(catalog, []);
+    final after = cache.resolve(catalog, [
+      ForestPiece(const Cell(3, 3), 'holdsteg_3x3'),
+    ]);
+    expect(identical(before.blocks[0], after.blocks[0]), isFalse);
+    expect(identical(before.blocks[1], after.blocks[1]), isFalse);
+    expect(identical(before.blocks[4], after.blocks[4]), isFalse);
+    expect(identical(before.blocks[5], after.blocks[5]), isFalse);
+    expect(identical(before.blocks.last, after.blocks.last), isTrue);
+  });
+
+  test('neighbouring blocks use the same world seam for a long shoreline', () {
+    final cache = ForestBlockCache();
+    final world = cache.resolve(catalog, [
+      for (var x = 1; x <= 7; x++)
+        ForestPiece(Cell(x, 2), 'straight_meadow', seed: x),
+    ]);
+    final left = world.blocks[0].geometry.land;
+    final right = world.blocks[1].geometry.land;
+    for (var y = 2 * 128; y < 3 * 128; y++) {
+      final point = Offset(4 * 128.0, y.toDouble());
+      expect(left.contains(point), right.contains(point), reason: 'seam y=$y');
+    }
   });
 }

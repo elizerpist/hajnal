@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/hajnal_theme.dart';
@@ -24,6 +25,144 @@ class StationCardPlacement {
   const StationCardPlacement(this.spec, this.visual, this.hit);
   final StationCardSpec spec;
   final Rect visual, hit;
+}
+
+/// Retains geometry independently of reward availability and artwork state.
+class StationCardLayoutCache {
+  int layoutCount = 0;
+  Object? _boundsKey;
+  List<Rect> _obstacles = const [], _roads = const [];
+  List<(String, String?, Offset)> _identities = const [];
+  List<(int, Rect, Rect)> _placements = const [];
+
+  List<StationCardPlacement> resolve({
+    required double side,
+    Rect? viewport,
+    required BorderRadius radius,
+    required List<Rect> obstacles,
+    required List<Rect> roads,
+    required List<StationCardSpec> specs,
+  }) {
+    final boundsKey = (side, viewport, radius);
+    final identities = [
+      for (final spec in specs) (spec.key, spec.mediaKey, spec.pin),
+    ];
+    if (_boundsKey != boundsKey ||
+        !listEquals(_obstacles, obstacles) ||
+        !listEquals(_roads, roads) ||
+        !listEquals(_identities, identities)) {
+      layoutCount++;
+      final placements = placeStationCards(
+        side: side,
+        viewport: viewport,
+        radius: radius,
+        obstacles: obstacles,
+        roads: roads,
+        specs: specs,
+      );
+      _boundsKey = boundsKey;
+      _obstacles = List.of(obstacles);
+      _roads = List.of(roads);
+      _identities = identities;
+      _placements = [
+        for (final card in placements)
+          (specs.indexOf(card.spec), card.visual, card.hit),
+      ];
+    }
+    return [
+      for (final (index, visual, hit) in _placements)
+        StationCardPlacement(specs[index], visual, hit),
+    ];
+  }
+}
+
+/// Each row advances outwards from its closest grid column.
+class _CandidateRow {
+  _CandidateRow(this.y, this.minX, this.maxIndex, this.pin) {
+    left = ((pin.dx - minX) / 12).floor().clamp(-1, maxIndex);
+    right = left + 1;
+  }
+  final double y, minX;
+  final int maxIndex;
+  final Offset pin;
+  late int left, right;
+
+  bool get empty => left < 0 && right > maxIndex;
+  int get next {
+    if (left < 0) return right;
+    if (right > maxIndex) return left;
+    final leftDistance = (minX + left * 12 - pin.dx).abs();
+    final rightDistance = (minX + right * 12 - pin.dx).abs();
+    return leftDistance <= rightDistance ? left : right;
+  }
+
+  Offset get point => Offset(minX + next * 12, y);
+  void advance() {
+    if (next == left) {
+      left--;
+    } else {
+      right++;
+    }
+  }
+}
+
+/// Merge rows lazily by distance; equal distances use row/column order.
+Iterable<Offset> _fallbackCandidates(Rect bounds, Offset pin) sync* {
+  final minX = bounds.left + 24;
+  final maxX = bounds.right - 24;
+  final maxY = bounds.bottom - 24;
+  if (maxX < minX || maxY < bounds.top + 24) return;
+  final maxIndex = ((maxX - minX) / 12).floor();
+  final heap = <_CandidateRow>[];
+  int compare(_CandidateRow a, _CandidateRow b) {
+    final ap = a.point, bp = b.point;
+    final distance = (ap - pin).distanceSquared.compareTo(
+      (bp - pin).distanceSquared,
+    );
+    if (distance != 0) return distance;
+    final y = ap.dy.compareTo(bp.dy);
+    return y != 0 ? y : ap.dx.compareTo(bp.dx);
+  }
+
+  void insert(_CandidateRow row) {
+    heap.add(row);
+    var i = heap.length - 1;
+    while (i > 0) {
+      final parent = (i - 1) ~/ 2;
+      if (compare(heap[parent], row) <= 0) break;
+      heap[i] = heap[parent];
+      i = parent;
+    }
+    heap[i] = row;
+  }
+
+  for (var y = bounds.top + 24; y <= maxY; y += 12) {
+    insert(_CandidateRow(y, minX, maxIndex, pin));
+  }
+  while (heap.isNotEmpty) {
+    final row = heap.first;
+    yield row.point;
+    row.advance();
+    if (row.empty) {
+      final last = heap.removeLast();
+      if (heap.isEmpty) break;
+      heap[0] = last;
+    }
+    var i = 0;
+    while (true) {
+      final left = 2 * i + 1;
+      if (left >= heap.length) break;
+      final right = left + 1;
+      final child = right < heap.length && compare(heap[right], heap[left]) < 0
+          ? right
+          : left;
+      if (compare(heap[i], heap[child]) <= 0) break;
+      final swap = heap[i];
+      heap[i] = heap[child];
+      heap[child] = swap;
+      i = child;
+    }
+  }
 }
 
 /// The same rectangles drive placement, hit testing, and accessibility.
@@ -69,24 +208,10 @@ List<StationCardPlacement> placeStationCards({
       pin + const Offset(27, 27),
       pin + const Offset(-27, 27),
     ];
-    List<Offset>? grid;
-    List<Offset> fallback() {
-      if (grid != null) return grid!;
-      if (BoardMetrics.enabled) BoardMetrics.cardFallbacks++;
-      return grid =
-          <Offset>[
-            for (double y = bounds.top + 24; y <= bounds.bottom - 24; y += 12)
-              for (double x = bounds.left + 24; x <= bounds.right - 24; x += 12)
-                Offset(x, y),
-          ]..sort(
-            (a, b) =>
-                (a - pin).distanceSquared.compareTo((b - pin).distanceSquared),
-          );
-    }
-
     Iterable<Offset> candidates() sync* {
       yield* nearby;
-      yield* fallback();
+      if (BoardMetrics.enabled) BoardMetrics.cardFallbacks++;
+      yield* _fallbackCandidates(bounds, pin);
     }
 
     List<StationCardPlacement>? selected;

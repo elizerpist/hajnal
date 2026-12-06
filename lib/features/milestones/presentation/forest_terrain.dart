@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -104,6 +105,43 @@ class _ForestGroundState extends State<ForestGround> {
   ForestGeometry? _worldGeometry;
   double? _worldUnit;
   Widget? _worldLayer;
+  final Map<ForestBlock, Widget> _blockLayers = {};
+  final Map<ForestBlock, ui.Picture> _blockPictures = {};
+
+  @override
+  void dispose() {
+    for (final picture in _blockPictures.values) {
+      picture.dispose();
+    }
+    super.dispose();
+  }
+
+  Map<ForestBlock, ui.Picture> _pictures(ForestGeometry geometry) {
+    final keep = {...geometry.blocks, ...geometry.stableBlocks};
+    for (final block in _blockPictures.keys.toList()) {
+      if (!keep.contains(block)) _blockPictures.remove(block)!.dispose();
+    }
+    for (final block in geometry.blocks) {
+      _blockPictures.putIfAbsent(block, () {
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder);
+        final palette = block.geometry.catalog.palette;
+        canvas.drawPath(
+          block.geometry.land,
+          Paint()..color = palette['meadow']!,
+        );
+        canvas.drawPath(
+          block.geometry.land,
+          Paint()
+            ..color = palette['bankLight']!
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
+        return recorder.endRecording();
+      });
+    }
+    return _blockPictures;
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -150,6 +188,7 @@ class _ForestGroundState extends State<ForestGround> {
                   projection,
                   perspective,
                   view,
+                  _pictures(geometry),
                 ),
               ),
             ),
@@ -170,61 +209,88 @@ class _ForestGroundState extends State<ForestGround> {
     if (identical(_worldGeometry, geometry) && _worldUnit == unit) {
       return _worldLayer!;
     }
+    if (_worldUnit != unit) _blockLayers.clear();
     _worldGeometry = geometry;
     _worldUnit = unit;
-    return _worldLayer = _buildWorld(geometry, unit);
+    if (geometry.blocks.isEmpty) {
+      return _worldLayer = _buildWorld(geometry, unit);
+    }
+    _blockLayers.removeWhere(
+      (block, _) =>
+          !geometry.blocks.contains(block) &&
+          !geometry.stableBlocks.contains(block),
+    );
+    return _worldLayer = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final block in geometry.blocks)
+          _blockLayers.putIfAbsent(
+            block,
+            () => RepaintBoundary(
+              child: _buildWorld(block.geometry, unit, block: block),
+            ),
+          ),
+      ],
+    );
   }
 
-  Widget _buildWorld(ForestGeometry geometry, double unit) {
+  Widget _buildWorld(
+    ForestGeometry geometry,
+    double unit, {
+    ForestBlock? block,
+  }) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
         for (final piece in geometry.pieces)
-          Positioned(
-            key: piece.artworkId.startsWith('holdsteg_')
-                ? ValueKey(('station', piece.cell, piece.artworkId))
-                : ValueKey(('tile', piece.cell)),
-            left: piece.cell.column * unit,
-            top: piece.cell.row * unit,
-            width: geometry.catalog.artworks[piece.artworkId]!.extent * unit,
-            height: geometry.catalog.artworks[piece.artworkId]!.extent * unit,
-            child: RotatedBox(
-              quarterTurns: piece.turns,
-              child: SvgPicture.asset(
-                geometry.catalog.artworks[piece.artworkId]!.ground,
-                fit: BoxFit.fill,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          if (block == null || block.contains(piece.cell))
+            Positioned(
+              key: piece.artworkId.startsWith('holdsteg_')
+                  ? ValueKey(('station', piece.cell, piece.artworkId))
+                  : ValueKey(('tile', piece.cell)),
+              left: piece.cell.column * unit,
+              top: piece.cell.row * unit,
+              width: geometry.catalog.artworks[piece.artworkId]!.extent * unit,
+              height: geometry.catalog.artworks[piece.artworkId]!.extent * unit,
+              child: RotatedBox(
+                quarterTurns: piece.turns,
+                child: SvgPicture.asset(
+                  geometry.catalog.artworks[piece.artworkId]!.ground,
+                  fit: BoxFit.fill,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
-          ),
         for (final mark in geometry.marks.where((mark) => mark.shore))
-          Positioned(
-            key: ValueKey(
-              'forest-shore-${mark.sprite.asset}-${mark.worldPin.dx}-${mark.worldPin.dy}',
-            ),
-            left:
-                (mark.worldPin.dx / 128 -
-                    mark.sprite.pin.dx * mark.scale / 128) *
-                unit,
-            top:
-                (mark.worldPin.dy / 128 -
-                    mark.sprite.pin.dy * mark.scale / 128) *
-                unit,
-            width: mark.sprite.size.width * mark.scale * unit / 128,
-            height: mark.sprite.size.height * mark.scale * unit / 128,
-            child: Transform.rotate(
-              angle: mark.rotation * math.pi / 180,
-              alignment: Alignment(
-                mark.sprite.pin.dx * 2 / mark.sprite.size.width - 1,
-                mark.sprite.pin.dy * 2 / mark.sprite.size.height - 1,
+          if (block == null ||
+              (mark.owner != null && block.contains(mark.owner!.cell)))
+            Positioned(
+              key: ValueKey(
+                'forest-shore-${mark.sprite.asset}-${mark.worldPin.dx}-${mark.worldPin.dy}',
               ),
-              child: SvgPicture.asset(
-                mark.sprite.asset,
-                fit: BoxFit.fill,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              left:
+                  (mark.worldPin.dx / 128 -
+                      mark.sprite.pin.dx * mark.scale / 128) *
+                  unit,
+              top:
+                  (mark.worldPin.dy / 128 -
+                      mark.sprite.pin.dy * mark.scale / 128) *
+                  unit,
+              width: mark.sprite.size.width * mark.scale * unit / 128,
+              height: mark.sprite.size.height * mark.scale * unit / 128,
+              child: Transform.rotate(
+                angle: mark.rotation * math.pi / 180,
+                alignment: Alignment(
+                  mark.sprite.pin.dx * 2 / mark.sprite.size.width - 1,
+                  mark.sprite.pin.dy * 2 / mark.sprite.size.height - 1,
+                ),
+                child: SvgPicture.asset(
+                  mark.sprite.asset,
+                  fit: BoxFit.fill,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
               ),
             ),
-          ),
       ],
     );
   }
@@ -300,9 +366,11 @@ class _ForestPainter extends CustomPainter {
     this.projection,
     this.perspective,
     this.camera,
+    this.pictures,
   );
   final BoardCamera camera;
   final ForestGeometry geometry;
+  final Map<ForestBlock, ui.Picture> pictures;
   final Cell origin;
   final BoardProjection projection;
   final bool perspective;
@@ -312,24 +380,45 @@ class _ForestPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final side = camera.calibrationSide;
+    final blocks = geometry.blocks;
+    final parts = blocks.isEmpty
+        ? [(geometry, null as Rect?, null as ForestBlock?)]
+        : [
+            for (final block in blocks)
+              if (camera
+                  .clippedWorldPolygon(
+                    Rect.fromLTRB(
+                      block.bounds.left / 128 - 1,
+                      block.bounds.top / 128 - 1,
+                      block.bounds.right / 128 + 1,
+                      block.bounds.bottom / 128 + 1,
+                    ),
+                  )
+                  .isNotEmpty)
+                (block.geometry, block.bounds as Rect?, block as ForestBlock?),
+          ];
     if (perspective) {
       final wall = Paint()..color = geometry.catalog.palette['bankShade']!;
+      final highlight = Paint()..color = geometry.catalog.palette['bankLight']!;
       final drop = Offset(0, side * camera.zoom / 7 * .09);
-      for (final edge in geometry.boundary) {
-        final a = _project(edge.a, side), b = _project(edge.b, side);
-        final midpoint = (edge.a + edge.b) / 2;
-        final outer =
-            _project(midpoint + edge.outward * 3, side) -
-            _project(midpoint, side);
-        if (outer.dy > 0) {
-          canvas.drawPath(
-            Path()..addPolygon([a, b, b + drop, a + drop], true),
-            wall,
-          );
-          canvas.drawPath(
-            Path()..addPolygon([a, b, b + drop * .5, a + drop * .5], true),
-            Paint()..color = geometry.catalog.palette['bankLight']!,
-          );
+      for (final (part, bounds, _) in parts) {
+        for (final edge in part.boundary) {
+          final midpoint = (edge.a + edge.b) / 2;
+          if (bounds != null && !bounds.contains(midpoint)) continue;
+          final a = _project(edge.a, side), b = _project(edge.b, side);
+          final outer =
+              _project(midpoint + edge.outward * 3, side) -
+              _project(midpoint, side);
+          if (outer.dy > 0) {
+            canvas.drawPath(
+              Path()..addPolygon([a, b, b + drop, a + drop], true),
+              wall,
+            );
+            canvas.drawPath(
+              Path()..addPolygon([a, b, b + drop * .5, a + drop * .5], true),
+              highlight,
+            );
+          }
         }
       }
     }
@@ -337,17 +426,22 @@ class _ForestPainter extends CustomPainter {
     final m = camera.matrix..scaleByDouble(1 / 128, 1 / 128, 1, 1);
     canvas.save();
     canvas.transform(m.storage);
-    canvas.drawPath(
-      geometry.land,
-      Paint()..color = geometry.catalog.palette['meadow']!,
-    );
-    canvas.drawPath(
-      geometry.land,
-      Paint()
-        ..color = geometry.catalog.palette['bankLight']!
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5,
-    );
+    final fill = Paint()..color = geometry.catalog.palette['meadow']!;
+    final stroke = Paint()
+      ..color = geometry.catalog.palette['bankLight']!
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    for (final (part, bounds, block) in parts) {
+      canvas.save();
+      if (bounds != null) canvas.clipRect(bounds, doAntiAlias: false);
+      if (block != null) {
+        canvas.drawPicture(pictures[block]!);
+      } else {
+        canvas.drawPath(part.land, fill);
+        canvas.drawPath(part.land, stroke);
+      }
+      canvas.restore();
+    }
     canvas.restore();
   }
 

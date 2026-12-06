@@ -76,7 +76,8 @@ class WaterBoardView extends StatefulWidget {
 }
 
 class _WaterBoardViewState extends State<WaterBoardView> {
-  final ForestGeometryCache _forestCache = ForestGeometryCache();
+  final ForestBlockCache _forestCache = ForestBlockCache();
+  final StationCardLayoutCache _cardLayout = StationCardLayoutCache();
   final Map<String, Widget> _propImages = {};
   Object? _forestInput;
   ForestGeometry? _forestGeometry;
@@ -456,23 +457,26 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 station.anchor,
                 '${station.key}_${station.size}x${station.size}',
               ),
-          if (state.extended &&
-              frame.selection != null &&
-              frame.previewVariantId != null)
-            ForestPiece(
-              frame.selection!,
-              frame.previewVariantId!,
-              turns: frame.turns,
-              seed: frame.previewSeed,
-            ),
         ];
         final trace = controller.diagnostics;
         final before = BoardMetrics.worldBuilds;
+        final localBefore = BoardMetrics.localBuilds;
         final started = trace?.recording == true ? trace!.now : null;
         _forestGeometry = _forestCache.resolve(
           catalog,
           forestPieces,
           occupied: occupied,
+          preview:
+              state.extended &&
+                  frame.selection != null &&
+                  frame.previewVariantId != null
+              ? ForestPiece(
+                  frame.selection!,
+                  frame.previewVariantId!,
+                  turns: frame.turns,
+                  seed: frame.previewSeed,
+                )
+              : null,
         );
         if (started != null) {
           trace!.event(
@@ -480,8 +484,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             'geometry_cache',
             data: {
               'duration_us': trace.now - started,
-              'result': BoardMetrics.worldBuilds > before ? 'miss' : 'hit',
+              'result': BoardMetrics.worldBuilds > before
+                  ? 'full'
+                  : BoardMetrics.localBuilds > localBefore
+                  ? 'local'
+                  : 'hit',
               'worldBuilds': BoardMetrics.worldBuilds - before,
+              'localBuilds': BoardMetrics.localBuilds - localBefore,
               'frameAssociation': 'unknown',
             },
           );
@@ -534,7 +543,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       final cardTrace = controller.diagnostics;
       final cardStart = cardTrace?.recording == true ? cardTrace!.now : null;
       final fallbackBefore = BoardMetrics.cardFallbacks;
-      final cards = placeStationCards(
+      final layoutsBefore = _cardLayout.layoutCount;
+      final cards = _cardLayout.resolve(
         side: side,
         viewport: camera.viewport,
         radius: radius,
@@ -569,6 +579,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             'duration_us': cardTrace.now - cardStart,
             'cards': cards.length,
             'cardFallbacks': BoardMetrics.cardFallbacks - fallbackBefore,
+            'layouts': _cardLayout.layoutCount - layoutsBefore,
             'frameAssociation': 'unknown',
           },
         );
@@ -987,7 +998,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                             ),
                           for (final target in activeTargets)
                             if (target.cell == frame.selection &&
-                                controller.canPlace)
+                                frame.previewVariantId != null)
                               at(
                                 target.cell,
                                 Stack(
@@ -1129,7 +1140,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                           ? 'foglalt'
                           : onCinema
                           ? 'kertmozi'
-                          : c == frame.selection && controller.canPlace
+                          : c == frame.selection &&
+                                frame.previewVariantId != null
                           ? 'előnézet'
                           : targets.containsKey(c)
                           ? (controller.targetHasStock(c)

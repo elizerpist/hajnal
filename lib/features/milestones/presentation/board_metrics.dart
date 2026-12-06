@@ -5,6 +5,7 @@ abstract final class BoardMetrics {
   static int polygonClips = 0;
   static int cardFallbacks = 0;
   static int worldBuilds = 0;
+  static int localBuilds = 0;
   static int imagePreparations = 0;
 
   static void reset() {
@@ -12,6 +13,7 @@ abstract final class BoardMetrics {
     polygonClips = 0;
     cardFallbacks = 0;
     worldBuilds = 0;
+    localBuilds = 0;
     imagePreparations = 0;
   }
 }

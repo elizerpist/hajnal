@@ -149,6 +149,39 @@ class BoardCamera {
   late final Matrix4 _matrix, _inverse;
   late final double _inverseSign;
 
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BoardCamera &&
+          viewport == other.viewport &&
+          worldBounds == other.worldBounds &&
+          calibrationSide == other.calibrationSide &&
+          zoom == other.zoom &&
+          worldFocus == other.worldFocus &&
+          viewportFocus == other.viewportFocus &&
+          _equalValues(_matrix.storage, other._matrix.storage) &&
+          _equalValues(occlusions, other.occlusions);
+
+  static bool _equalValues<T>(List<T> a, List<T> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    viewport,
+    worldBounds,
+    calibrationSide,
+    zoom,
+    worldFocus,
+    viewportFocus,
+    Object.hashAll(_matrix.storage),
+    Object.hashAll(occlusions),
+  );
+
   Matrix4 get matrix => _matrix.clone();
   static bool _finite(Offset p) => p.dx.isFinite && p.dy.isFinite;
   static double _denominator(Matrix4 m, Offset p) =>

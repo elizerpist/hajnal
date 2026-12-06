@@ -7,6 +7,13 @@ import 'board_projection.dart';
 import 'board_camera.dart';
 import 'board_metrics.dart';
 
+/// Retains viewport geometry until the actual camera values change.
+class BoardFrameGeometryCache {
+  BoardCamera? _camera;
+  Path? _path;
+  List<Cell>? _cells;
+}
+
 /// One immutable rendering snapshot, derived from one controller state.
 class BoardFrame {
   BoardFrame._({
@@ -32,6 +39,7 @@ class BoardFrame {
     WaterController controller,
     double side, {
     BoardCamera? camera,
+    BoardFrameGeometryCache? geometryCache,
   }) {
     final trace = controller.diagnostics;
     final started = trace?.recording == true ? trace!.now : null;
@@ -58,32 +66,46 @@ class BoardFrame {
       projection: projection,
       zoom: controller.zoom,
     );
-    final worldPolygon = camera.clippedWorldPolygon(camera.worldBounds);
-    final worldPath = Path();
-    if (worldPolygon.length >= 3) worldPath.addPolygon(worldPolygon, true);
-    final bounds = worldPath.getBounds();
-    final visibleCells = <Cell>[];
-    for (
-      var y = bounds.top.floor().clamp(0, 14);
-      y < bounds.bottom.ceil().clamp(0, 14);
-      y++
-    ) {
+    final cached =
+        geometryCache?._camera == camera && geometryCache?._path != null;
+    late final Path worldPath;
+    late final List<Cell> visibleCells;
+    if (cached) {
+      worldPath = geometryCache!._path!;
+      visibleCells = geometryCache._cells!;
+    } else {
+      final worldPolygon = camera.clippedWorldPolygon(camera.worldBounds);
+      worldPath = Path();
+      if (worldPolygon.length >= 3) worldPath.addPolygon(worldPolygon, true);
+      final bounds = worldPath.getBounds();
+      visibleCells = <Cell>[];
       for (
-        var x = bounds.left.floor().clamp(0, 14);
-        x < bounds.right.ceil().clamp(0, 14);
-        x++
+        var y = bounds.top.floor().clamp(0, 14);
+        y < bounds.bottom.ceil().clamp(0, 14);
+        y++
       ) {
-        final cell = Cell(x, y);
-        final corners = [
-          Offset(x.toDouble(), y.toDouble()),
-          Offset(x + 1.0, y.toDouble()),
-          Offset(x + 1.0, y + 1.0),
-          Offset(x.toDouble(), y + 1.0),
-        ];
-        if (corners.every(worldPath.contains) ||
-            !camera.clippedCellPath(cell).getBounds().isEmpty) {
-          visibleCells.add(cell);
+        for (
+          var x = bounds.left.floor().clamp(0, 14);
+          x < bounds.right.ceil().clamp(0, 14);
+          x++
+        ) {
+          final cell = Cell(x, y);
+          final corners = [
+            Offset(x.toDouble(), y.toDouble()),
+            Offset(x + 1.0, y.toDouble()),
+            Offset(x + 1.0, y + 1.0),
+            Offset(x.toDouble(), y + 1.0),
+          ];
+          if (corners.every(worldPath.contains) ||
+              !camera.clippedCellPath(cell).getBounds().isEmpty) {
+            visibleCells.add(cell);
+          }
         }
+      }
+      if (geometryCache != null) {
+        geometryCache._camera = camera;
+        geometryCache._path = worldPath;
+        geometryCache._cells = List.unmodifiable(visibleCells);
       }
     }
     final preview = controller.previewChoice;
@@ -140,6 +162,7 @@ class BoardFrame {
             'polygonClips': BoardMetrics.polygonClips,
             'cardFallbacks': BoardMetrics.cardFallbacks,
             'worldBuilds': BoardMetrics.worldBuilds,
+            'localBuilds': BoardMetrics.localBuilds,
             'imagePreparations': BoardMetrics.imagePreparations,
           },
           'frameAssociation': 'unknown',

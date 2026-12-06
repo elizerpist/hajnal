@@ -35,6 +35,27 @@ enum TileType { straight, curve, tee }
 
 enum PlaceResult { placed, occupied, empty, invalid }
 
+/// A committed placement is valid only for the revision it was based on.
+class PlacementCommit {
+  const PlacementCommit(this.result, this.previousRevision, this.state);
+  final PlaceResult result;
+  final int previousRevision;
+  final WaterState? state;
+}
+
+class BoardCommit {
+  const BoardCommit(
+    this.applied,
+    this.previousRevision,
+    this.state, {
+    this.cell,
+  });
+  final bool applied;
+  final int previousRevision;
+  final WaterState? state;
+  final Cell? cell;
+}
+
 class WaterTile {
   const WaterTile(
     this.column,
@@ -121,6 +142,34 @@ class WaterState {
   final bool perspective;
   final bool extended;
   final int revision, boardSeed, placementSerial;
+
+  WaterState copyWith({
+    Map<TileType, int>? counts,
+    List<WaterTile>? tiles,
+    Map<String, StationState>? stations,
+    Set<String>? earnedRewards,
+    Set<String>? shownRewards,
+    bool? perspective,
+    bool? extended,
+    int? revision,
+    int? placementSerial,
+    bool? showStationCards,
+    bool? legacyRecoveryRequired,
+  }) => WaterState(
+    counts ?? this.counts,
+    tiles ?? this.tiles,
+    stations: stations ?? this.stations,
+    earnedRewards: earnedRewards ?? this.earnedRewards,
+    shownRewards: shownRewards ?? this.shownRewards,
+    perspective: perspective ?? this.perspective,
+    extended: extended ?? this.extended,
+    boardSeed: boardSeed,
+    placementSerial: placementSerial ?? this.placementSerial,
+    revision: revision ?? this.revision,
+    showStationCards: showStationCards ?? this.showStationCards,
+    legacyRecoveryRequired:
+        legacyRecoveryRequired ?? this.legacyRecoveryRequired,
+  );
 }
 
 class Cell {

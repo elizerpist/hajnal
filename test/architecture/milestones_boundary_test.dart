@@ -38,9 +38,9 @@ void main() {
     }
     expect(
       files.where(
-        (f) => f.readAsStringSync().contains(
-          'implements MultiStationWaterBoardStore',
-        ),
+        (f) => RegExp(
+          r'implements\s+MultiStationWaterBoardStore\b',
+        ).hasMatch(f.readAsStringSync()),
       ),
       hasLength(1),
     );
@@ -134,9 +134,9 @@ void main() {
     );
     expect(
       files.where(
-        (file) => file.readAsStringSync().contains(
-          'implements MultiStationWaterBoardStore',
-        ),
+        (file) => RegExp(
+          r'implements\s+MultiStationWaterBoardStore\b',
+        ).hasMatch(file.readAsStringSync()),
       ),
       hasLength(1),
     );
@@ -195,5 +195,23 @@ void main() {
     expect(session, isNot(contains('package:drift/')));
     expect(session, isNot(contains('WaterBoardRepository')));
     expect(session, isNot(contains('BuildContext')));
+  });
+  test('R02 rendering and persistence keep distinct owners', () {
+    final page = File(
+      'lib/features/milestones/presentation/water_page.dart',
+    ).readAsStringSync();
+    final repository = File(
+      'lib/features/milestones/data/water_board_repository.dart',
+    ).readAsStringSync();
+    final domain = File(
+      'lib/features/milestones/domain/path_rules.dart',
+    ).readAsStringSync();
+    expect(page, contains("kind: 'world_boundary'"));
+    expect(page, contains('BoardFrameGeometryCache'));
+    expect(page, isNot(contains('waterInventory')));
+    expect(repository, isNot(contains('dart:ui')));
+    expect(repository, isNot(contains('package:flutter/')));
+    expect(domain, isNot(contains('package:flutter/')));
+    expect(domain, isNot(contains('package:drift/')));
   });
 }

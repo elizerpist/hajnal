@@ -17,6 +17,7 @@ class WaterController extends ChangeNotifier {
     'origin': [_origin.column, _origin.row],
     'zoom': zoom,
     'cameraRevision': _cameraChanges.value,
+    'editRevision': _editRevision,
     'worldRevision': _state?.revision,
     'perspective': _state?.perspective,
     'extended': _state?.extended,
@@ -32,6 +33,7 @@ class WaterController extends ChangeNotifier {
   TileType _selected = TileType.straight;
   Cell? _target;
   int _turns = 0;
+  int _editRevision = 0;
   int _cinemaSize = 1;
   int _dockSize = 1;
   final Map<String, int> _stationSizes = {};
@@ -353,7 +355,7 @@ class WaterController extends ChangeNotifier {
 
   Future<void> togglePerspective() {
     return _enqueue(() async {
-      final current = await _store.load();
+      final current = await _loadAuthoritative();
       await _store.setPerspective(!current.perspective);
     });
   }
@@ -361,7 +363,7 @@ class WaterController extends ChangeNotifier {
   Future<void> toggleTileEngine() => _enqueue(() async {
     final store = _store;
     if (store is MultiStationWaterBoardStore) {
-      final current = await store.load();
+      final current = await _loadAuthoritative();
       await store.setTileEngine(!current.extended);
     }
   });
@@ -391,7 +393,7 @@ class WaterController extends ChangeNotifier {
   Cell? get target => _target;
   int get turns => _turns;
   ForestChoice? get previewChoice =>
-      _state == null || _target == null || !canPlace
+      _state == null || _target == null || !_previewValid
       ? null
       : ForestChoice.placement(
           _state!.boardSeed,
@@ -437,13 +439,13 @@ class WaterController extends ChangeNotifier {
   }
 
   bool get canRotate => (targets[_target]?.length ?? 0) > 1;
-  bool get canPlace =>
-      !_saving &&
+  bool get canPlace => !_saving && _previewValid;
+  bool get _previewValid =>
       _target != null &&
       (_state?.counts[_selected] ?? 0) > 0 &&
       (targets[_target]?.contains(_turns) ?? false);
   bool get closes {
-    if (!canPlace) return false;
+    if (!_previewValid) return false;
     _ensurePreviewRules();
     return _previewRulesClose ??= PathRules.closes(
       _state!.tiles,
@@ -453,7 +455,9 @@ class WaterController extends ChangeNotifier {
   }
 
   bool get previewReachesCinema {
-    if (!canPlace || _state!.cinema == null || _state!.reached) return false;
+    if (!_previewValid || _state!.cinema == null || _state!.reached) {
+      return false;
+    }
     _ensurePreviewRules();
     return _previewRulesArrives ??= PathRules.arrives(
       [
@@ -464,6 +468,13 @@ class WaterController extends ChangeNotifier {
       cinemaSize: _state!.cinemaSize,
       stations: _stations,
     );
+  }
+
+  Future<WaterState> _loadAuthoritative() {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    return trace == null
+        ? _store.load()
+        : trace.trace(BoardDiagnostics.currentOperation, _store.load);
   }
 
   Future<void> _enqueue(
@@ -490,7 +501,7 @@ class WaterController extends ChangeNotifier {
         if (diagnosticOp != null) {
           trace?.event('store', 'load_begin', op: diagnosticOp);
         }
-        _state = await _store.load();
+        _state = await _loadAuthoritative();
         if (diagnosticOp != null) {
           trace?.event(
             'store',
@@ -509,8 +520,6 @@ class WaterController extends ChangeNotifier {
         }
         afterLoad?.call();
       } catch (_) {
-        _state = null;
-        _target = null;
         _message = 'Nem sikerült betölteni a táblát. Próbáld újra.';
       }
       _saving = false;
@@ -552,6 +561,13 @@ class WaterController extends ChangeNotifier {
   }
 
   void selectType(TileType type) {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('select_type');
+    if (_saving) {
+      trace?.event('controller', 'rejected', op: op);
+      return;
+    }
+    trace?.event('controller', 'before', op: op, data: diagnosticState());
     _placedSelection = null;
     _selectionRevision = null;
     _selected = type;
@@ -568,15 +584,26 @@ class WaterController extends ChangeNotifier {
       _target = targets.keys.single;
       _turns = targets.values.single.first;
     }
+    _editRevision++;
     notifyListeners();
+    trace?.event('controller', 'applied', op: op, data: diagnosticState());
   }
 
   void select(Cell cell) {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('select_target');
+    trace?.event('controller', 'before', op: op, data: diagnosticState());
     _ensureRules();
     final types = _rulesTargets[cell];
-    if (types == null || _saving) return;
+    if (types == null || _saving) {
+      trace?.event('controller', 'rejected', op: op);
+      return;
+    }
     final available = availableTypesAt(cell);
-    if (available.isEmpty) return;
+    if (available.isEmpty) {
+      trace?.event('controller', 'rejected', op: op);
+      return;
+    }
     final oldType = _selected;
     if (!available.contains(_selected) && available.length == 1) {
       _selected = available.single;
@@ -589,7 +616,9 @@ class WaterController extends ChangeNotifier {
     _placedSelection = null;
     _selectionRevision = null;
     _message = null;
+    _editRevision++;
     notifyListeners();
+    trace?.event('controller', 'applied', op: op, data: diagnosticState());
   }
 
   void selectAt(double x, double y, double side) {
@@ -598,10 +627,18 @@ class WaterController extends ChangeNotifier {
   }
 
   void rotate() {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('rotate');
+    trace?.event('controller', 'before', op: op, data: diagnosticState());
     final options = targets[_target];
-    if (options == null || options.length < 2 || _saving) return;
+    if (options == null || options.length < 2 || _saving) {
+      trace?.event('controller', 'rejected', op: op);
+      return;
+    }
     _turns = options[(options.indexOf(_turns) + 1) % options.length];
+    _editRevision++;
     notifyListeners();
+    trace?.event('controller', 'applied', op: op, data: diagnosticState());
   }
 
   Future<void> confirm() {
@@ -627,26 +664,102 @@ class WaterController extends ChangeNotifier {
     final turns = _turns;
     final revision = _state!.revision;
     _saving = true;
-    _target = null;
     notifyListeners();
-    return _enqueue(() async {
-      final result = await _store.place(
-        cell.column,
-        cell.row,
-        type,
-        turns,
-        expectedRevision: revision,
-      );
-      trace?.event(
-        'store',
-        'place_result',
-        op: op,
-        data: {'result': result.name},
-      );
-      _message = result == PlaceResult.placed
-          ? null
-          : 'A kiválasztott útvég megváltozott. Válassz újra.';
-    }, diagnosticOp: op);
+    final store = _store;
+    if (store is! RevisionedPlacementStore) {
+      return _enqueue(() async {
+        final result = await store.place(
+          cell.column,
+          cell.row,
+          type,
+          turns,
+          expectedRevision: revision,
+        );
+        trace?.event(
+          'store',
+          'place_result',
+          op: op,
+          data: {'result': result.name},
+        );
+        if (result == PlaceResult.placed) {
+          _target = null;
+          _editRevision++;
+        }
+        _message = result == PlaceResult.placed
+            ? null
+            : 'A kiválasztott útvég megváltozott. Válassz újra.';
+      }, diagnosticOp: op);
+    }
+    trace?.event('queue', 'queued', op: op);
+    final next = _pending.then((_) async {
+      trace?.event('queue', 'execution_begin', op: op);
+      try {
+        Future<PlacementCommit> operation() =>
+            (store as RevisionedPlacementStore).placeRevisioned(
+              cell.column,
+              cell.row,
+              type,
+              turns,
+              expectedRevision: revision,
+              base: _state,
+            );
+        final result = trace != null && op != null
+            ? await trace.trace(op, operation)
+            : await operation();
+        trace?.event(
+          'store',
+          'place_result',
+          op: op,
+          data: {'result': result.result.name},
+        );
+        final nextState = result.state;
+        if (result.result == PlaceResult.placed &&
+            nextState != null &&
+            _state?.revision == result.previousRevision &&
+            result.previousRevision == revision) {
+          _state = nextState;
+          _target = null;
+          _placedSelection = null;
+          _selectionRevision = null;
+          _editRevision++;
+          _message = null;
+          trace?.event(
+            'controller',
+            'published',
+            op: op,
+            data: diagnosticState(),
+          );
+        } else {
+          // Reconcile on a rejected or stale base; never apply a partial delta.
+          _state = await _loadAuthoritative();
+          _message = 'A kiválasztott útvég megváltozott. Válassz újra.';
+          if (_target != null && !geometricTargets.containsKey(_target)) {
+            _target = null;
+            _editRevision++;
+          }
+        }
+      } catch (_) {
+        _message = 'Nem sikerült menteni. Próbáld újra.';
+        try {
+          final authoritative = await _loadAuthoritative();
+          _state = authoritative;
+          if (_target != null && !geometricTargets.containsKey(_target)) {
+            _target = null;
+            _editRevision++;
+          }
+        } catch (_) {
+          // Preserve the last known valid state when reconciliation fails.
+        }
+      }
+      _saving = false;
+      if (!_closed) {
+        trace?.event('controller', 'notify_begin', op: op);
+        notifyListeners();
+        trace?.event('controller', 'notify_end', op: op);
+      }
+    });
+    _pending = next;
+    return next;
   }
 
   Future<void> reclaim() {
@@ -663,6 +776,59 @@ class WaterController extends ChangeNotifier {
         rethrow;
       }
     });
+  }
+
+  Future<void> _commitBoardMutation(
+    Future<BoardCommit> Function() operation, {
+    required String rejectedMessage,
+    void Function(BoardCommit)? onCommit,
+  }) {
+    final next = _pending.then((_) async {
+      try {
+        final result = await operation();
+        if (result.applied &&
+            result.state != null &&
+            _state?.revision == result.previousRevision) {
+          _state = result.state;
+          _message = null;
+          onCommit?.call(result);
+          if (_target != null && !geometricTargets.containsKey(_target)) {
+            _target = null;
+            _editRevision++;
+          }
+        } else {
+          _state = await _loadAuthoritative();
+          _message = rejectedMessage;
+          if (_target != null && !geometricTargets.containsKey(_target)) {
+            _target = null;
+            _editRevision++;
+          }
+          if (_selectionRevision != _state?.revision) {
+            _placedSelection = null;
+            _selectionRevision = null;
+          }
+        }
+      } catch (_) {
+        _message = 'Nem sikerült menteni. Próbáld újra.';
+        try {
+          _state = await _loadAuthoritative();
+          if (_target != null && !geometricTargets.containsKey(_target)) {
+            _target = null;
+            _editRevision++;
+          }
+          if (_selectionRevision != _state?.revision) {
+            _placedSelection = null;
+            _selectionRevision = null;
+          }
+        } catch (_) {
+          // Keep the last valid world if reconciliation also fails.
+        }
+      }
+      _saving = false;
+      if (!_closed) notifyListeners();
+    });
+    _pending = next;
+    return next;
   }
 
   Future<void> deploy() => deployStation(gardenCinema.key);
@@ -684,6 +850,26 @@ class WaterController extends ChangeNotifier {
     Cell? deployed;
     _saving = true;
     notifyListeners();
+    final store = _store;
+    final base = _state!;
+    if (store is RevisionedBoardMutationStore) {
+      return _commitBoardMutation(
+        () => (store as RevisionedBoardMutationStore).deployRevisioned(
+          key,
+          preview,
+          base: base,
+          size: size,
+          previewType: previewType,
+          previewTurns: previewTurns,
+        ),
+        rejectedMessage:
+            'Ehhez a pályához most nincs elérhető hely a ${stationDefinitions[key]!.label} számára $size×$size méretben.',
+        onCommit: (result) {
+          final cell = result.cell;
+          if (cell != null) showFootprint(cell, size, key: key);
+        },
+      );
+    }
     return _enqueue(
       () async {
         final store = _store;
@@ -727,6 +913,26 @@ class WaterController extends ChangeNotifier {
     if (_saving) return Future.value();
     _saving = true;
     notifyListeners();
+    final store = _store;
+    final base = _state;
+    if (store is RevisionedBoardMutationStore &&
+        base != null &&
+        base.revision == expectedRevision) {
+      return _commitBoardMutation(
+        () =>
+            (store as RevisionedBoardMutationStore).resetRevisioned(base: base),
+        rejectedMessage: 'A tábla időközben megváltozott.',
+        onCommit: (_) {
+          _origin = const Cell(3, 3);
+          _selected = TileType.straight;
+          _target = null;
+          _placedSelection = null;
+          _selectionRevision = null;
+          _turns = 0;
+          _editRevision++;
+        },
+      );
+    }
     return _enqueue(() async {
       if (await _store.reset(expectedRevision)) {
         _origin = const Cell(3, 3);
@@ -742,19 +948,31 @@ class WaterController extends ChangeNotifier {
     });
   }
 
-  Future<void> markRewardShown() => _enqueue(() => _store.markRewardShown());
+  Future<void> markRewardShown() =>
+      markNamedRewardShown(gardenCinema.rewardKey!);
 
   void selectPlaced(Cell cell) {
-    if (_saving || _state == null) return;
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('select_placed');
+    trace?.event('controller', 'before', op: op, data: diagnosticState());
+    if (_saving || _state == null) {
+      trace?.event('controller', 'rejected', op: op);
+      return;
+    }
     final station = _state!.stationOwners[cell];
     final tile = _state!.roadOwners[cell];
-    if (station == null && tile == null) return;
+    if (station == null && tile == null) {
+      trace?.event('controller', 'rejected', op: op);
+      return;
+    }
     _placedSelection = station != null
         ? PlacedSelection.station(station)
         : PlacedSelection.road(tile!);
     _selectionRevision = _state!.revision;
     _target = null;
+    _editRevision++;
     notifyListeners();
+    trace?.event('controller', 'applied', op: op, data: diagnosticState());
   }
 
   void closeSelection() {
@@ -775,6 +993,23 @@ class WaterController extends ChangeNotifier {
     }
     _saving = true;
     notifyListeners();
+    if (store is RevisionedBoardMutationStore &&
+        _state != null &&
+        _state!.revision == revision) {
+      final base = _state!;
+      return _commitBoardMutation(
+        () => (store as RevisionedBoardMutationStore).deleteRevisioned(
+          selection,
+          base: base,
+        ),
+        rejectedMessage: 'A kijelölt elem időközben megváltozott.',
+        onCommit: (_) {
+          _placedSelection = null;
+          _selectionRevision = null;
+          _editRevision++;
+        },
+      );
+    }
     return _enqueue(() async {
       final deleted = await store.deletePlaced(
         selection,
@@ -789,19 +1024,46 @@ class WaterController extends ChangeNotifier {
   Future<void> toggleStationCards() => _enqueue(() async {
     final store = _store;
     if (store is MultiStationWaterBoardStore) {
-      final state = await store.load();
+      final state = await _loadAuthoritative();
       await store.setStationCardsVisible(!state.showStationCards);
     }
   });
 
-  Future<void> markNamedRewardShown(String rewardKey) => _enqueue(() async {
-    final store = _store;
-    if (store is MultiStationWaterBoardStore) {
-      await store.markNamedRewardShown(rewardKey);
-    } else if (rewardKey == gardenCinema.rewardKey) {
-      await store.markRewardShown();
+  Future<void> markNamedRewardShown(String rewardKey) {
+    if (_state?.earnedRewards.contains(rewardKey) != true ||
+        _state!.shownRewards.contains(rewardKey)) {
+      return Future.value();
     }
-  });
+    final next = _pending.then((_) async {
+      final current = _state;
+      if (current == null ||
+          !current.earnedRewards.contains(rewardKey) ||
+          current.shownRewards.contains(rewardKey)) {
+        return;
+      }
+      try {
+        final store = _store;
+        if (store is MultiStationWaterBoardStore) {
+          await store.markNamedRewardShown(rewardKey);
+        } else if (rewardKey == gardenCinema.rewardKey) {
+          await store.markRewardShown();
+        } else {
+          return;
+        }
+        if (_state == current) {
+          _state = current.copyWith(
+            shownRewards: {...current.shownRewards, rewardKey},
+          );
+          if (!_closed) notifyListeners();
+        }
+      } catch (_) {
+        _message = 'Nem sikerült menteni. Próbáld újra.';
+        if (!_closed) notifyListeners();
+      }
+    });
+    _pending = next;
+    return next;
+  }
 
   Future<void> close() async {
     _closed = true;

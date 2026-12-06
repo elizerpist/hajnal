@@ -78,4 +78,34 @@ void main() {
     expect(trace.capture.length, BoardDiagnostics.capacity);
     expect(trace.dropped, greaterThan(0));
   });
+  test('HUD floods do not evict completed operation summaries', () {
+    final trace = BoardDiagnostics();
+    addTearDown(trace.dispose);
+    trace.start({});
+    final op = trace.accept('place');
+    trace.event(
+      'controller',
+      'published',
+      op: op,
+      data: {'worldRevision': 2, 'cameraRevision': 1, 'editRevision': 3},
+    );
+    trace.event(
+      'paint',
+      'world_boundary',
+      data: {'worldRevision': 2, 'cameraRevision': 1, 'editRevision': 3},
+    );
+    for (var i = 0; i < 1500; i++) {
+      trace.event('paint', 'hud_boundary');
+    }
+    trace.stop();
+    final report = jsonDecode(trace.report) as Map<String, dynamic>;
+    final operations = report['operations'] as List;
+    expect(operations.single['action'], 'place');
+    expect(
+      operations.single['world_paint_pairing'],
+      'matching_boundary_revision',
+    );
+    expect(report['hudDropped'], greaterThan(0));
+    expect(report['operationSummariesDropped'], 0);
+  });
 }

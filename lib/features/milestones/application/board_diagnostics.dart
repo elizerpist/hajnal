@@ -10,6 +10,8 @@ class BoardDiagnostics extends ChangeNotifier {
   final Stopwatch _clock = Stopwatch()..start();
   final ListQueue<Map<String, Object?>> _live = ListQueue();
   final ListQueue<Map<String, Object?>> _capture = ListQueue();
+  final ListQueue<Map<String, Object?>> _hud = ListQueue();
+  final Map<int, List<Map<String, Object?>>> _operations = {};
   final Map<int, int> _pointers = {};
   final Map<int, String> _pending = {};
   final Set<int> _inflight = {};
@@ -18,6 +20,10 @@ class BoardDiagnostics extends ChangeNotifier {
   int _firstCaptureOp = 1;
   int _captureId = 0;
   int _dropped = 0;
+  int _hudDropped = 0;
+  int _operationDropped = 0;
+  int _operationDetailDropped = 0;
+  int _fullBoardReads = 0;
   int? _lastOperation;
   List<int>? lastPlacedTarget;
   bool recording = false;
@@ -90,12 +96,61 @@ class BoardDiagnostics extends ChangeNotifier {
       'stage': stage,
       ...data,
     };
+    if (stage == 'full_board_read') _fullBoardReads++;
     if (stage == 'confirm' && data['cell'] is List<int>) {
       lastPlacedTarget = data['cell'] as List<int>;
     }
     if (op != null) row['op'] = op;
     _append(_live, row);
-    _append(_capture, row);
+    if (stage == 'hud_boundary') {
+      if (_hud.length == capacity) {
+        _hud.removeFirst();
+        _hudDropped++;
+      }
+      _hud.addLast(row);
+    } else {
+      _append(_capture, row);
+    }
+    if (op != null) {
+      if (!_operations.containsKey(op) && _operations.length == 256) {
+        _operations.remove(_operations.keys.first);
+        _operationDropped++;
+      }
+      final rows = _operations.putIfAbsent(op, () => []);
+      if (stage != 'hud_boundary' ||
+          !rows.any((item) => item['stage'] == 'hud_boundary')) {
+        if (rows.length == 64) {
+          _operationDetailDropped++;
+        } else {
+          rows.add(row);
+        }
+      }
+    }
+    if (stage == 'world_boundary') {
+      for (final rows in _operations.values) {
+        final applied = rows
+            .where((r) => r['stage'] == 'applied' || r['stage'] == 'published')
+            .lastOrNull;
+        if (applied == null ||
+            rows.any((r) => r['stage'] == 'world_boundary')) {
+          continue;
+        }
+        if (row['worldRevision'] == applied['worldRevision'] &&
+            row['cameraRevision'] == applied['cameraRevision'] &&
+            (applied['editRevision'] == null ||
+                row['editRevision'] == applied['editRevision'])) {
+          final placed = rows.where((r) => r['stage'] == 'confirm').firstOrNull;
+          if (placed == null ||
+              (row['targetVisible'] == true &&
+                  listEquals(
+                    row['target'] as List<int>?,
+                    placed['cell'] as List<int>?,
+                  ))) {
+            rows.add(row);
+          }
+        }
+      }
+    }
     if (op != null &&
         (stage == 'applied' ||
             stage == 'rejected' ||
@@ -111,6 +166,8 @@ class BoardDiagnostics extends ChangeNotifier {
     _captureId++;
     _firstCaptureOp = _nextOp + 1;
     _capture.clear();
+    _hud.clear();
+    _operations.clear();
     _pointers.clear();
     _pending.clear();
     _inflight.clear();
@@ -118,6 +175,10 @@ class BoardDiagnostics extends ChangeNotifier {
     _lastOperation = null;
     lastPlacedTarget = null;
     _dropped = 0;
+    _hudDropped = 0;
+    _operationDropped = 0;
+    _operationDetailDropped = 0;
+    _fullBoardReads = 0;
     _header = {
       ...header,
       'captureId': _captureId,
@@ -194,7 +255,12 @@ class BoardDiagnostics extends ChangeNotifier {
     final released = _releasedOp;
     final int op;
     final bool matched;
-    if (released != null && _pending[released] == action) {
+    if (released != null &&
+        (_pending[released] == action ||
+            (_pending[released] == 'board_select' &&
+                (action == 'select_target' ||
+                    action == 'select_placed' ||
+                    action == 'photo_open')))) {
       op = released;
       matched = true;
       _pending.remove(op);
@@ -245,6 +311,8 @@ class BoardDiagnostics extends ChangeNotifier {
   void clearCapture() {
     if (recording) return;
     _capture.clear();
+    _hud.clear();
+    _operations.clear();
     _header = {};
     _dropped = 0;
     frozen = false;
@@ -257,11 +325,7 @@ class BoardDiagnostics extends ChangeNotifier {
   }
 
   List<Map<String, Object?>> get _operationSummaries {
-    final groups = <int, List<Map<String, Object?>>>{};
-    for (final event in _capture) {
-      final op = event['op'];
-      if (op is int) (groups[op] ??= []).add(event);
-    }
+    final groups = _operations;
     int? stamp(List<Map<String, Object?>> rows, String stage) {
       for (final row in rows) {
         if (row['stage'] == stage) return row['us'] as int?;
@@ -274,13 +338,21 @@ class BoardDiagnostics extends ChangeNotifier {
       return a == null || b == null ? null : b - a;
     }
 
+    Object? lastValue(List<Map<String, Object?>> rows, String key) =>
+        rows.where((row) => row[key] != null).lastOrNull?[key];
+
     Map<String, Object?>? worldPaint(List<Map<String, Object?>> rows) {
       final applied = rows
-          .where((r) => r['stage'] == 'applied' || r['stage'] == 'load_end')
+          .where(
+            (r) =>
+                r['stage'] == 'applied' ||
+                r['stage'] == 'published' ||
+                r['stage'] == 'load_end',
+          )
           .lastOrNull;
       if (applied == null) return null;
       final placed = rows.where((r) => r['stage'] == 'confirm').firstOrNull;
-      for (final paint in _capture) {
+      for (final paint in rows) {
         if (paint['stage'] != 'world_boundary' ||
             (paint['us'] as int) < (applied['us'] as int) ||
             paint['worldRevision'] != applied['worldRevision'] ||
@@ -310,6 +382,22 @@ class BoardDiagnostics extends ChangeNotifier {
                 orElse: () => {},
               )['action'] ??
               'unknown',
+          'result':
+              lastValue(entry.value, 'result') ??
+              (entry.value.any((row) => row['stage'] == 'rejected')
+                  ? 'rejected'
+                  : entry.value.any(
+                      (row) =>
+                          row['stage'] == 'published' ||
+                          row['stage'] == 'applied',
+                    )
+                  ? 'applied'
+                  : 'unknown_or_unfinished'),
+          'worldRevision': lastValue(entry.value, 'worldRevision'),
+          'cameraRevision': lastValue(entry.value, 'cameraRevision'),
+          'editRevision': lastValue(entry.value, 'editRevision'),
+          'asset': lastValue(entry.value, 'asset'),
+          'cache': lastValue(entry.value, 'cache'),
           'pointer_down_to_up_us': elapsed(
             entry.value,
             'pointer_down',
@@ -334,7 +422,20 @@ class BoardDiagnostics extends ChangeNotifier {
           ),
           'reload_us': elapsed(entry.value, 'load_begin', 'load_end'),
           'notify_us': elapsed(entry.value, 'notify_begin', 'notify_end'),
-          'hud_visibility': 'unknown',
+          'route_to_image_us': elapsed(
+            entry.value,
+            'route_start',
+            'image_presented',
+          ),
+          'close_to_map_usable_us': elapsed(
+            entry.value,
+            'close_started',
+            'map_usable',
+          ),
+          'hud_visibility': stamp(entry.value, 'hud_boundary') == null
+              ? 'unknown'
+              : 'painted',
+          'hud_paint_us': stamp(entry.value, 'hud_boundary'),
           'world_paint_pairing': worldPaint(entry.value) == null
               ? 'unknown_or_coalesced'
               : 'matching_boundary_revision',
@@ -354,7 +455,12 @@ class BoardDiagnostics extends ChangeNotifier {
         ? 'FROZEN'
         : 'IDLE',
     'dropped': _dropped,
+    'hudDropped': _hudDropped,
+    'operationSummariesDropped': _operationDropped,
+    'operationDetailsDropped': _operationDetailDropped,
+    'fullBoardReads': _fullBoardReads,
     'operations': _operationSummaries,
+    'hudEvents': _hud.toList(),
     'events': capture,
   });
 
