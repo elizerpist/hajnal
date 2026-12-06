@@ -21,7 +21,7 @@ index 95d70ab..4ae8e8c 100644
            GH_TOKEN: ${{ github.token }}
          run: bash scripts/v4_upgrade_candidates.sh
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-index 1b0b23a..46272db 100644
+index 1b0b23a..fb3c3a5 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 +++ b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 @@ -15,7 +15,10 @@ import androidx.test.uiautomator.By
@@ -109,12 +109,12 @@ index 1b0b23a..46272db 100644
          assertNotNull("Visible cinema screen: $label", view)
          val bounds = view!!.visibleBounds
          assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
-@@ -235,7 +295,51 @@ class StarterSmokeTest {
+@@ -235,15 +295,72 @@ class StarterSmokeTest {
          }
          click(label)
      }
 -    private fun clickEnabledScrolling(label: String, exact: Boolean = false) {
-+    private fun capturePlacementTap() {
++    private fun capturePlacementTap(safeTop: Int, safeBottom: Int) {
 +        val directory = requireNotNull(context.getExternalFilesDir(null))
 +        val evidence = File(directory, "picker-water-upgrade-placement.txt")
 +        fun snapshot(stage: String) {
@@ -149,7 +149,9 @@ index 1b0b23a..46272db 100644
 +            assertTrue("Placement button must be enabled and visible", live.isEnabled && !bounds.isEmpty)
 +            val x = bounds.centerX()
 +            val y = bounds.centerY()
-+            assertTrue("Placement tap must avoid system bars", y >= 80 && y < device.displayHeight - 48)
++            assertTrue("Entire placement button must avoid system bars",
++                bounds.left >= 0 && bounds.right <= device.displayWidth &&
++                    bounds.top > safeTop && bounds.bottom <= safeBottom)
 +            evidence.appendText("bounds=$bounds tap=($x,$y) elapsedRealtimeNanos=${android.os.SystemClock.elapsedRealtimeNanos()}\n")
 +            val result = device.click(x, y)
 +            evidence.appendText("tapResult=$result\n")
@@ -160,19 +162,46 @@ index 1b0b23a..46272db 100644
 +    }
 +    private fun clickEnabledScrolling(label: String, exact: Boolean = false, placementEvidence: Boolean = false) {
          val deadline = android.os.SystemClock.elapsedRealtime() + 20000
-         val safeTop = 80
-         val safeBottom = device.displayHeight - 48
-@@ -256,7 +360,8 @@ class StarterSmokeTest {
+-        val safeTop = 80
+-        val safeBottom = device.displayHeight - 48
++        val density = context.resources.displayMetrics.density
++        val safeTop = kotlin.math.ceil(80 * density).toInt()
++        val minimumTouch = kotlin.math.ceil(48 * density).toInt()
++        val safeBottom = device.displayHeight - minimumTouch
++        val archiveReward = label in setOf(
++            "Rambópanda", "A nagy fogás", "Fényszövő",
++            "Befőzött hajnal", "A gróf tükre", "Bástyalépés"
++        )
+         while (android.os.SystemClock.elapsedRealtime() < deadline) {
+             val item = if (exact) device.findObject(By.text(label)) ?: device.findObject(By.desc(label))
+                 else device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
+             val bounds = item?.visibleBounds
+-            if (item != null && bounds != null && !bounds.isEmpty && bounds.centerY() >= safeTop && bounds.centerY() < safeBottom) {
++            val fullySafe = bounds != null && !bounds.isEmpty &&
++                bounds.left >= 0 && bounds.right <= device.displayWidth &&
++                bounds.top > safeTop && bounds.bottom <= safeBottom
++            val largeEnough = bounds != null && (!archiveReward ||
++                (bounds.width() >= minimumTouch && bounds.height() >= minimumTouch))
++            if (item != null && bounds != null && fullySafe && largeEnough) {
+                 if (item.isEnabled) {
+                     println("Clicking $label at $bounds")
+                     if (label == "Kertmozi lerakása") {
+@@ -256,11 +373,12 @@ class StarterSmokeTest {
                          File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                          device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                      }
 -                    live.click(); device.waitForIdle(); return
-+                    if (placementEvidence) capturePlacementTap() else live.click()
++                    if (placementEvidence) capturePlacementTap(safeTop, safeBottom) else live.click()
 +                    device.waitForIdle(); return
                  }
                  Thread.sleep(200)
              } else {
-@@ -517,11 +622,208 @@ class StarterSmokeTest {
+-                val down = bounds != null && bounds.centerY() < safeTop
++                val down = bounds != null && bounds.top <= safeTop
+                 val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
+                 val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
+                 // Stay inside the scroll view and clear of the system edge gesture.
+@@ -517,11 +635,208 @@ class StarterSmokeTest {
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
      }
  
@@ -382,7 +411,7 @@ index 1b0b23a..46272db 100644
          assertValidV16Rows()
          assertEquals("Every original v16 water value must survive the signed update/relaunch", File(context.filesDir, "valid-v16-water-before.txt").readText(), v16WaterSnapshot())
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
-@@ -531,11 +833,12 @@ class StarterSmokeTest {
+@@ -531,11 +846,12 @@ class StarterSmokeTest {
          assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
          screenshot("v5-valid-v16-upgrade")
          device.pressBack()
@@ -396,7 +425,7 @@ index 1b0b23a..46272db 100644
          tapVisibleCinema("Kertmozi, Rambópanda megnyitása")
          awaitDatabase("SELECT shown FROM water_rewards WHERE key='rambo_panda'", 1)
          device.pressBack()
-@@ -587,7 +890,7 @@ class StarterSmokeTest {
+@@ -587,7 +903,7 @@ class StarterSmokeTest {
          if (previousWaterVersion < 16) {
              awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
          }
@@ -405,7 +434,7 @@ index 1b0b23a..46272db 100644
          awaitDatabase("SELECT legacy_recovery_required FROM water_game WHERE id=1", 1)
          click("Mérföldkövek"); click("Visszaveszem a lapkákat")
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
-@@ -603,7 +906,7 @@ class StarterSmokeTest {
+@@ -603,7 +919,7 @@ class StarterSmokeTest {
                  assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
              }
          }
@@ -1718,10 +1747,10 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..3dcfa29 100644
+index 9b51dec..633f5a9 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-@@ -32,3 +32,30 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,32 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1746,10 +1775,12 @@ index 9b51dec..3dcfa29 100644
 +- A `47583082932` külön tesztágon az alkalmazás munkafájának `d8bce91f1c57a78a6ccf9fcb994e986d002e48a43e02e10d4af8f426b24d2138` SHA-256 lenyomatú patchét ellenőrző teljes CI-szkript sikeres. Ez az előfutás nem kiadási commit; az aláírt natív rátelepítés és a HUMAN kiadás külön igazolandó.
 +- A kibővített kártyaperem-próba a tényleges `StationCardArt` négy élének és négy lekerekített sarkának belső fizikai pixelsávját méri színesen és szürkén, 1×/2,625×/3× DPR-en. A szándékos egypixeles rés negatív kontrollja minden szakaszon kimutatható; a teljes `v6_snow_visual_test.dart` 9/9 sikeres. A natív képernyőképes átvétel továbbra is szükséges.
 +- A `47584603623` újabb teljes CI 732/732 Flutter-tesztet és a statikus analízist sikeresen futtatta a `df441267e4e44181f99c33a8a53d3331959d3060b9f6ba3a7fdcc5847f888eda` patchen. A később talált Basic mozikártya- és nagybetűs HUD-hiba javítására ez nem érvényes végső bizonyíték.
++- A `47587443414` teljes CI 744/744 Flutter-tesztet, valamint tiszta statikus elemzést és a generált séma ellenőrzését adott a `160f2ab16b1896f8c7d991b3010210a6dfdeb871e005ec1d62351086e7c75bc5` patchen; az időközben ehhez a dokumentumhoz hozzáadott mérési eredmény nem változtat alkalmazáskódot. Ez még nem igazolja a natív vagy a HUMAN kiadási próbát.
 +- A `47583082932` natív előfutás a V16-os `b4e34d40c295` mentés recovery utáni útlerakási próbáján hibázott: a várt lapka nem került az adatbázisba. A V17-es, három kastélyméretes és publikált korábbi APK-s próbák emiatt még nem futottak le. Az új, egyszeri koppintásos diagnózis újabb natív futást igényel.
 +- A kizárólag Kertmozit tartalmazó régi Basic pályán az 1×1-es és 2×2-es kártya hiányát reprodukáltuk és javítottuk. A nagybetűs fullscreen kezelősor korábbi kilógását és hibás kamera-takarását is javítottuk; a kapcsolódó widgetcsomag 12/12, a V5-ös pályaregresszió 11/11 sikeres. Natív képernyős átvételük még szükséges.
 +- A két nagyított felirat tényleges festett magassága 17-ről 34 dp-re nő 2× szövegbeállításon; az akciók a szöveghez igazodó mérettel és egyező kameratakarás mellett jelennek meg. A végleges szövegmérés-cache-es HUD/adaptív célzott kör 12/12, köztük 640×240 fekvő és a 320/360 dp-es 2D/3D állapotok; natív képernyős átvételük még szükséges.
 +- A `47585453917` ugyanazon 60 Hz-es emulátoron rögzítette az eredeti és a nem végleges, natív próbán elbukott előfutás öt-öt pályáját. Mind a 20 kezdő/záró képen a pálya látható, sorozatonként 61 DOWN/UP injektálással. Az összes elfogadott érintés és a pixel–present azonosság nincs bizonyítva, ezért ebből válaszkésés-percentilis nem jelenthető ki.
++- A nyomok külön, `47587324176` futásban ellenőrzött elemzésében a szoftveres emulátor 50 lapkás jelenetén a Flutter `Frame` p95 16,56 → 13,33 ms, a `GPURasterizer::Draw` p95 53,57 → 51,94 ms volt (eredeti → nem végleges előfutás). A teljes mérési időablakba eső szakaszok, nem azonosított input-frame párok; ezek faliórás szakaszidők, nem input→megjelenés késések, és nem azonosak a végleges kóddal. A teljes eredmény `durations.json` SHA-256: `f3c8c7769b1ed4a0eb48489782a96b385c0e774e3b8a5b7065b88738a91c87d9`.
 +- PERF-01: az API 35 és API 36 GitHub-emulátorokon a `47583382439` és `47583620976` diagnosztikai futásban a Perfetto nem regisztrálta a dokumentált videó–képkocka-kapcsolathoz szükséges adatforrásokat. Az emulátor screenshotfolyamának becsült host-időbélyege és sorszáma sem fizikai present-azonosító. Az időeloszlás és a fizikai megjelenés ezért továbbra sem igazolt; a diagnosztikai futások zöld státusza nem tekinthető teljesítménymérésnek.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A táblázat alkalmazásra vonatkozó NOT DONE sorai csak a megfelelő tényleges próbák után változtathatók.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
@@ -6570,7 +6601,7 @@ index b9df48c..ce66816 100644
 +      !setEquals(skipCells, old.skipCells);
  }
 diff --git a/lib/features/milestones/presentation/water_page.dart b/lib/features/milestones/presentation/water_page.dart
-index f0c5e2d..559e084 100644
+index f0c5e2d..5c16a98 100644
 --- a/lib/features/milestones/presentation/water_page.dart
 +++ b/lib/features/milestones/presentation/water_page.dart
 @@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
@@ -7090,7 +7121,7 @@ index f0c5e2d..559e084 100644
                      ],
                    ),
                  ],
-@@ -725,35 +840,13 @@ class _WaterPageState extends State<WaterPage> {
+@@ -725,38 +840,21 @@ class _WaterPageState extends State<WaterPage> {
                );
              }
              if (controller.incompatible) _askAboutOldBoard();
@@ -7131,8 +7162,17 @@ index f0c5e2d..559e084 100644
 -                    : 'Válaszd ki az útvéget.');
              return SingleChildScrollView(
                child: Padding(
-                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-@@ -767,7 +860,9 @@ class _WaterPageState extends State<WaterPage> {
+-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
++                padding: EdgeInsets.fromLTRB(
++                  16,
++                  0,
++                  16,
++                  16 + MediaQuery.viewPaddingOf(context).bottom,
++                ),
+                 child: Column(
+                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                   children: [
+@@ -767,7 +865,9 @@ class _WaterPageState extends State<WaterPage> {
                            style: Theme.of(context).textTheme.titleMedium,
                          );
                          final camera = OutlinedButton.icon(
@@ -7143,7 +7183,7 @@ index f0c5e2d..559e084 100644
                            icon: const Icon(Icons.layers_outlined),
                            label: Text(
                              'Nézet · ${state.perspective ? '3D' : '2D'}',
-@@ -783,7 +878,9 @@ class _WaterPageState extends State<WaterPage> {
+@@ -783,7 +883,9 @@ class _WaterPageState extends State<WaterPage> {
                                tooltip: state.showStationCards
                                    ? 'Képkártyák elrejtése'
                                    : 'Képkártyák mutatása',
@@ -7154,7 +7194,7 @@ index f0c5e2d..559e084 100644
                                icon: Icon(
                                  state.showStationCards
                                      ? Icons.visibility_outlined
-@@ -792,9 +889,11 @@ class _WaterPageState extends State<WaterPage> {
+@@ -792,9 +894,11 @@ class _WaterPageState extends State<WaterPage> {
                              ),
                              IconButton.outlined(
                                tooltip: 'Teljes képernyős térkép',
@@ -7169,7 +7209,7 @@ index f0c5e2d..559e084 100644
                                icon: const Icon(Icons.fullscreen),
                              ),
                            ],
-@@ -829,7 +928,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -829,7 +933,7 @@ class _WaterPageState extends State<WaterPage> {
                            ],
                            selected: {state.extended},
                            showSelectedIcon: false,
@@ -7178,7 +7218,7 @@ index f0c5e2d..559e084 100644
                                ? null
                                : (selected) {
                                    if (selected.single != state.extended) {
-@@ -840,47 +939,66 @@ class _WaterPageState extends State<WaterPage> {
+@@ -840,47 +944,66 @@ class _WaterPageState extends State<WaterPage> {
                        ],
                      ),
                      const SizedBox(height: 2),
@@ -7282,7 +7322,7 @@ index f0c5e2d..559e084 100644
                      const SizedBox(height: 20),
                      Row(
                        children: [
-@@ -1075,6 +1193,17 @@ class _WaterPageState extends State<WaterPage> {
+@@ -1075,6 +1198,17 @@ class _WaterPageState extends State<WaterPage> {
                                  _openStation('fenyszovo', fromBoard: false),
                              child: const Text('Fényszövő'),
                            ),
@@ -7300,7 +7340,7 @@ index f0c5e2d..559e084 100644
                        ],
                      ),
                    ],
-@@ -1088,13 +1217,47 @@ class _WaterPageState extends State<WaterPage> {
+@@ -1088,13 +1222,47 @@ class _WaterPageState extends State<WaterPage> {
    }
  }
  
@@ -7348,7 +7388,7 @@ index f0c5e2d..559e084 100644
    final List<StationState> stations;
    final BoardFrame frame;
  
-@@ -1103,7 +1266,7 @@ class _FullCamera extends StatelessWidget {
+@@ -1103,7 +1271,7 @@ class _FullCamera extends StatelessWidget {
      final style = HajnalStyle.of(context);
      Widget arrow(IconData value, String label, int dx, int dy) => IconButton(
        tooltip: label,
@@ -7357,7 +7397,7 @@ index f0c5e2d..559e084 100644
            ? () => controller.move(dx, dy)
            : null,
        icon: Icon(value),
-@@ -1160,10 +1323,12 @@ class _FullCamera extends StatelessWidget {
+@@ -1160,10 +1328,12 @@ class _FullCamera extends StatelessWidget {
  class _CameraRow extends StatelessWidget {
    const _CameraRow({
      required this.controller,
@@ -7370,7 +7410,7 @@ index f0c5e2d..559e084 100644
    final List<StationState> stations;
    final BoardFrame frame;
    @override
-@@ -1175,7 +1340,9 @@ class _CameraRow extends StatelessWidget {
+@@ -1175,7 +1345,9 @@ class _CameraRow extends StatelessWidget {
            style: WaterVisual.cameraButton(style),
            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
            tooltip: label,
@@ -7524,7 +7564,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..2c4d914 100644
+index 5752eb2..db4c771 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -7552,10 +7592,22 @@ index 5752eb2..2c4d914 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,6 +222,46 @@ path.write_text(json.dumps(s))
+@@ -215,6 +222,58 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
++    def test_android_scrolling_requires_complete_safe_reward_targets(self):
++        root = Path(__file__).resolve().parent.parent
++        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
++        helper = source.split('private fun clickEnabledScrolling(', 1)[1].split('private fun newCalendar(', 1)[0]
++        self.assertIn('displayMetrics.density', helper)
++        self.assertIn('bounds.top > safeTop', helper)
++        self.assertIn('bounds.bottom <= safeBottom', helper)
++        self.assertIn('bounds.width() >= minimumTouch', helper)
++        self.assertIn('bounds.height() >= minimumTouch', helper)
++        for label in ('Rambópanda', 'A nagy fogás', 'Befőzött hajnal', 'A gróf tükre', 'Bástyalépés'):
++            self.assertIn(f'"{label}"', helper)
++
 +    def test_failed_upgrade_placement_preserves_single_tap_evidence(self):
 +        root = Path(__file__).resolve().parent.parent
 +        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
@@ -7599,7 +7651,7 @@ index 5752eb2..2c4d914 100644
      def test_inspection_can_recover_an_interrupted_sqlite_journal(self):
          source = (Path(__file__).resolve().parent.parent /
                    'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
-@@ -271,14 +318,17 @@ os._exit(0)
+@@ -271,14 +330,17 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -7617,7 +7669,7 @@ index 5752eb2..2c4d914 100644
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +354,35 @@ exit 0
+@@ -304,8 +366,35 @@ exit 0
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -7654,7 +7706,7 @@ index 5752eb2..2c4d914 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +422,7 @@ exit 0
+@@ -345,7 +434,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
@@ -8962,6 +9014,331 @@ index 0000000..b03fd75
 +    await controller.close();
 +    controller.dispose();
 +  });
++}
+diff --git a/test/milestones/v6_camera_store_regression_test.dart b/test/milestones/v6_camera_store_regression_test.dart
+new file mode 100644
+index 0000000..4ef6a58
+--- /dev/null
++++ b/test/milestones/v6_camera_store_regression_test.dart
+@@ -0,0 +1,108 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/theme/hajnal_theme.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++// Every store operation except load is a write. Fail immediately if the real
++// controller tries one, while also making the number of attempted writes visible.
++class _CountingStore implements MultiStationWaterBoardStore {
++  int writes = 0;
++
++  @override
++  Future<WaterState> load() async => WaterState({}, []);
++
++  @override
++  dynamic noSuchMethod(Invocation invocation) {
++    writes++;
++    throw StateError('Unexpected store write: ${invocation.memberName}');
++  }
++}
++
++void main() {
++  test('store spy detects a write attempt', () {
++    final store = _CountingStore();
++    expect(() => store.add(TileType.straight), throwsStateError);
++    expect(store.writes, 1);
++  });
++
++  for (final fullscreen in [false, true]) {
++    testWidgets('camera pairs, rapid taps and drag-off do not write: '
++        '${fullscreen ? 'fullscreen' : 'compact'}', (tester) async {
++      tester.view.physicalSize = const Size(412, 892);
++      tester.view.devicePixelRatio = 1;
++      addTearDown(tester.view.resetPhysicalSize);
++      addTearDown(tester.view.resetDevicePixelRatio);
++      final store = _CountingStore();
++      final controller = WaterController(store);
++      await controller.refresh();
++      await tester.pumpWidget(
++        MaterialApp(
++          theme: hajnalTheme(),
++          home: WaterPage(controller: controller),
++        ),
++      );
++      await waitForWaterBoard(tester);
++      if (fullscreen) {
++        await tester.tap(find.byTooltip('Teljes képernyős térkép'));
++        await tester.pumpAndSettle();
++      }
++      final start = controller.origin;
++      expect(start, const Cell(3, 3));
++      expect(store.writes, 0);
++
++      final left = find.byTooltip('Nézet balra');
++      final right = find.byTooltip('Nézet jobbra');
++      final up = find.byTooltip('Nézet felfelé');
++      final down = find.byTooltip('Nézet lefelé');
++      final gesture = await tester.startGesture(tester.getCenter(left));
++      await tester.pump();
++      expect(controller.origin, start);
++      await gesture.moveBy(const Offset(0, -100));
++      await gesture.up();
++      await tester.pump();
++      expect(controller.origin, start, reason: 'drag-off cancels the tap');
++      expect(store.writes, 0);
++
++      for (var pair = 0; pair < 60; pair++) {
++        final horizontal = pair.isEven;
++        await tester.tap(horizontal ? left : up);
++        expect(
++          controller.origin,
++          horizontal ? const Cell(2, 3) : const Cell(3, 2),
++          reason: 'outbound tap in pair $pair is accepted exactly once',
++        );
++        await tester.pump();
++        await tester.tap(horizontal ? right : down);
++        expect(
++          controller.origin,
++          start,
++          reason: 'return tap in pair $pair is accepted exactly once',
++        );
++        await tester.pump();
++        expect(store.writes, 0, reason: 'camera pair $pair');
++      }
++
++      // No frame is pumped between these 16 taps. Check the synchronous
++      // controller origin after each one, not only the final position.
++      for (var tap = 0; tap < 16; tap++) {
++        await tester.tap(tap.isEven ? left : right);
++        expect(
++          controller.origin,
++          tap.isEven ? const Cell(2, 3) : start,
++          reason: 'rapid tap $tap is accepted exactly once',
++        );
++        expect(store.writes, 0, reason: 'rapid tap $tap');
++      }
++      await tester.pump();
++      expect(controller.origin, start);
++      expect(store.writes, 0);
++      await tester.pumpWidget(const SizedBox());
++      await controller.close();
++      controller.dispose();
++    });
++  }
++}
+diff --git a/test/milestones/v6_castle_archive_flow_test.dart b/test/milestones/v6_castle_archive_flow_test.dart
+new file mode 100644
+index 0000000..697c710
+--- /dev/null
++++ b/test/milestones/v6_castle_archive_flow_test.dart
+@@ -0,0 +1,205 @@
++import 'dart:ui' as ui;
++import 'dart:math' as math;
++
++import 'package:drift/native.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/database/hajnal_database.dart' hide WaterTile;
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/data/water_board_repository.dart';
++import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
++import 'package:hajnal/features/milestones/domain/water_board.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/reward_page.dart';
++import 'package:hajnal/features/milestones/presentation/station_card.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++Future<void> _waitForShown(
++  WidgetTester tester,
++  WaterBoardRepository repo,
++  Set<String> expected,
++) async {
++  for (var i = 0; i < 120; i++) {
++    await tester.pump(const Duration(milliseconds: 16));
++    final actual = (await repo.load()).shownRewards;
++    if (actual.length == expected.length && actual.containsAll(expected)) {
++      return;
++    }
++    await tester.runAsync(
++      () => Future<void>.delayed(const Duration(milliseconds: 20)),
++    );
++  }
++  expect((await repo.load()).shownRewards, expected);
++}
++
++Future<(int, int)> _cardColors(
++  WidgetTester tester,
++  GlobalKey boundary,
++  Finder card,
++) async {
++  final imageWidget = tester.widget<Image>(
++    find.descendant(of: card, matching: find.byType(Image)),
++  );
++  await tester.runAsync(
++    () => precacheImage(imageWidget.image, tester.element(card)),
++  );
++  await tester.pumpAndSettle();
++  final box = tester.getRect(card).deflate(6);
++  return (await tester.runAsync(() async {
++    final render =
++        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
++    final image = await render.toImage();
++    final rgba = (await image.toByteData(
++      format: ui.ImageByteFormat.rawRgba,
++    ))!.buffer.asUint8List();
++    var gray = 0;
++    var colored = 0;
++    for (var y = box.top.ceil(); y < box.bottom.floor(); y++) {
++      for (var x = box.left.ceil(); x < box.right.floor(); x++) {
++        final index = (y * image.width + x) * 4;
++        final spread =
++            math.max(rgba[index], math.max(rgba[index + 1], rgba[index + 2])) -
++            math.min(rgba[index], math.min(rgba[index + 1], rgba[index + 2]));
++        if (spread <= 3) gray++;
++        if (spread >= 20) colored++;
++      }
++    }
++    image.dispose();
++    return (gray, colored);
++  }))!;
++}
++
++void main() {
++  testWidgets(
++    'castle card and all archive photos follow actual persistent reward state',
++    (tester) async {
++      rootBundle.evict(forestCatalogAsset);
++      tester.view.physicalSize = const Size(412, 892);
++      tester.view.devicePixelRatio = 1;
++      addTearDown(tester.view.resetPhysicalSize);
++      addTearDown(tester.view.resetDevicePixelRatio);
++      final db = HajnalDatabase(NativeDatabase.memory());
++      final repo = WaterBoardRepository(db);
++      await repo.load();
++      await db.customStatement(
++        'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, ?, ?, ?, ?)',
++        ['lookout', 2, 7, 1, 1],
++      );
++      await db.customStatement(
++        'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, ?, ?, ?, ?)',
++        ['vampirkastely', 6, 7, 1, 0],
++      );
++      for (var i = 0; i < 3; i++) {
++        await repo.add(TileType.straight);
++      }
++      for (final x in [3, 4]) {
++        await repo.place(x, 7, TileType.straight, 0);
++      }
++      final controller = WaterController(repo);
++      final boundary = GlobalKey();
++      await tester.pumpWidget(
++        RepaintBoundary(
++          key: boundary,
++          child: MaterialApp(home: WaterPage(controller: controller)),
++        ),
++      );
++      await waitForWaterBoard(tester);
++      final card = find.byKey(
++        const ValueKey(('station-card', 'vampirkastely')),
++      );
++      StationCardArt cardArt() => tester.widget<StationCardArt>(card);
++      expect(card, findsOneWidget);
++      expect(cardArt().card.spec.active, isFalse);
++      final lockedPixels = await _cardColors(tester, boundary, card);
++      expect(lockedPixels.$1, greaterThan(200));
++      expect(lockedPixels.$2, 0);
++      expect((await repo.load()).earnedRewards, isEmpty);
++      controller.select(const Cell(5, 7));
++      await controller.confirm();
++      await tester.pumpAndSettle();
++      expect(cardArt().card.spec.active, isTrue);
++      final unlockedPixels = await _cardColors(tester, boundary, card);
++      expect(unlockedPixels.$2, greaterThan(20));
++      expect(
++        (await repo.load()).earnedRewards,
++        vampireCastle.rewardKeys.toSet(),
++      );
++      controller.selectPlaced(const Cell(4, 7));
++      await controller.deleteSelection();
++      await tester.pumpAndSettle();
++      expect(cardArt().card.spec.active, isFalse);
++      final disconnectedPixels = await _cardColors(tester, boundary, card);
++      expect(disconnectedPixels.$1, greaterThan(200));
++      expect(disconnectedPixels.$2, 0);
++      expect(
++        (await repo.load()).earnedRewards,
++        vampireCastle.rewardKeys.toSet(),
++      );
++      final oldCardCenter = tester.getCenter(card);
++      await controller.toggleStationCards();
++      await tester.pumpAndSettle();
++      expect(card, findsNothing);
++      await tester.tapAt(oldCardCenter);
++      await tester.pumpAndSettle();
++      expect(find.byType(RewardPage), findsNothing);
++
++      final seen = <String>{};
++      for (final media in vampireCastle.media) {
++        final entry = find.widgetWithText(OutlinedButton, media.label);
++        await tester.ensureVisible(entry);
++        await tester.pumpAndSettle();
++        await tester.tap(entry);
++        await tester.pumpAndSettle();
++        expect(find.byType(RewardPage), findsOneWidget);
++        expect(
++          tester.widget<RewardPage>(find.byType(RewardPage)).asset,
++          media.asset,
++        );
++        final photos = tester.widgetList<Image>(
++          find.descendant(
++            of: find.byType(RewardPage),
++            matching: find.byType(Image),
++          ),
++        );
++        expect(
++          photos.any(
++            (image) =>
++                image.image is AssetImage &&
++                (image.image as AssetImage).assetName == media.asset,
++          ),
++          isTrue,
++        );
++        seen.add(media.key!);
++        await _waitForShown(tester, repo, seen);
++        expect((await repo.load()).shownRewards, seen);
++        await tester.tap(find.byTooltip('Vissza'));
++        await tester.pumpAndSettle();
++      }
++      await controller.toggleStationCards();
++      controller.select(const Cell(4, 7));
++      await controller.confirm();
++      await tester.pumpAndSettle();
++      expect(cardArt().card.spec.active, isTrue);
++      await tester.ensureVisible(card);
++      await tester.pumpAndSettle();
++      await tester.tapAt(tester.getCenter(card));
++      await tester.pumpAndSettle();
++      expect(find.byType(RewardPage), findsOneWidget);
++      expect(
++        tester.widget<RewardPage>(find.byType(RewardPage)).asset,
++        vampireCastle.media.first.asset,
++      );
++      expect((await repo.load()).shownRewards, seen);
++      await tester.tap(find.byTooltip('Vissza'));
++      await tester.pumpAndSettle();
++      await tester.pumpWidget(const SizedBox());
++      await controller.close();
++      controller.dispose();
++      await db.close();
++    },
++  );
 +}
 diff --git a/test/milestones/v6_domain_repository_test.dart b/test/milestones/v6_domain_repository_test.dart
 new file mode 100644
@@ -10288,6 +10665,145 @@ index 0000000..d08fbec
 +    );
 +  }
 +}
+diff --git a/test/milestones/v6_message_visibility_test.dart b/test/milestones/v6_message_visibility_test.dart
+new file mode 100644
+index 0000000..8302d91
+--- /dev/null
++++ b/test/milestones/v6_message_visibility_test.dart
+@@ -0,0 +1,133 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/theme/hajnal_theme.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++import 'water_page_test.dart' show MemoryBoard;
++
++class _ErrorsBoard extends MemoryBoard {
++  bool failAdd = false;
++  bool rejectPlace = false;
++
++  @override
++  Future<void> add(TileType type) async {
++    if (failAdd) throw StateError('injected write failure');
++    await super.add(type);
++  }
++
++  @override
++  Future<PlaceResult> place(
++    int column,
++    int row,
++    TileType type,
++    int turns, {
++    int? expectedRevision,
++  }) async {
++    if (rejectPlace) return PlaceResult.occupied;
++    return super.place(
++      column,
++      row,
++      type,
++      turns,
++      expectedRevision: expectedRevision,
++    );
++  }
++}
++
++void main() {
++  for (final fullscreen in [false, true]) {
++    testWidgets(
++      'errors remain visible and routine play stays quiet in fullscreen=$fullscreen',
++      (tester) async {
++        rootBundle.evict(forestCatalogAsset);
++        tester.view.physicalSize = const Size(412, 892);
++        tester.view.devicePixelRatio = 1;
++        addTearDown(tester.view.resetPhysicalSize);
++        addTearDown(tester.view.resetDevicePixelRatio);
++        final semantics = tester.ensureSemantics();
++        final store = _ErrorsBoard();
++        final controller = WaterController(store);
++        await tester.pumpWidget(
++          MaterialApp(
++            theme: hajnalTheme(),
++            home: WaterPage(controller: controller),
++          ),
++        );
++        await waitForWaterBoard(tester);
++        if (fullscreen) {
++          await tester.tap(find.byTooltip('Teljes képernyős térkép'));
++          await tester.pumpAndSettle();
++          await waitForWaterBoard(tester);
++        }
++
++        // A regular addition/placement and selecting an empty stock stay silent.
++        await controller.add();
++        await tester.pumpAndSettle();
++        expect(controller.message, isNull);
++        await controller.confirm();
++        await tester.pumpAndSettle();
++        controller.selectType(TileType.curve);
++        await tester.pumpAndSettle();
++        expect(controller.message, isNull);
++        for (final text in [
++          'Elfogyott ez a lapka',
++          'Megérkeztél',
++          'Válaszd ki, melyik ágon folytatod',
++          'Koppints a mozi vásznára',
++        ]) {
++          expect(find.textContaining(text), findsNothing);
++          expect(find.bySemanticsLabel(RegExp(text)), findsNothing);
++        }
++
++        store.failAdd = true;
++        await controller.add();
++        await tester.pumpAndSettle();
++        final failure = find.text('Nem sikerült menteni. Próbáld újra.');
++        expect(failure, findsOneWidget);
++        expect(
++          find.bySemanticsLabel(RegExp('Nem sikerült menteni')),
++          findsOneWidget,
++        );
++        expect(
++          find.ancestor(
++            of: failure,
++            matching: find.byWidgetPredicate(
++              (widget) =>
++                  widget is Semantics && widget.properties.liveRegion == true,
++            ),
++          ),
++          findsWidgets,
++        );
++
++        store.failAdd = false;
++        controller.selectType(TileType.straight);
++        await controller.add();
++        await tester.pumpAndSettle();
++        final target = controller.targets.keys.first;
++        controller.select(target);
++        store.rejectPlace = true;
++        await controller.confirm();
++        await tester.pumpAndSettle();
++        expect(find.textContaining('útvég megváltozott'), findsOneWidget);
++
++        final reset = fullscreen
++            ? find.byTooltip('Pálya visszaállítása')
++            : find.text('Reset');
++        await tester.tap(reset);
++        await tester.pumpAndSettle();
++        expect(find.text('Visszaállítod a pályát?'), findsOneWidget);
++        await tester.tap(find.text('Mégse'));
++        await tester.pumpAndSettle();
++        semantics.dispose();
++        await tester.pumpWidget(const SizedBox());
++        await controller.close();
++        controller.dispose();
++      },
++    );
++  }
++}
 diff --git a/test/milestones/v6_migration_test.dart b/test/milestones/v6_migration_test.dart
 new file mode 100644
 index 0000000..dc71e8a
@@ -10426,6 +10942,77 @@ index 0000000..dc71e8a
 +      );
 +    },
 +  );
++}
+diff --git a/test/milestones/v6_navigation_inset_test.dart b/test/milestones/v6_navigation_inset_test.dart
+new file mode 100644
+index 0000000..f50c399
+--- /dev/null
++++ b/test/milestones/v6_navigation_inset_test.dart
+@@ -0,0 +1,65 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/theme/hajnal_theme.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/reward_page.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++class _EarnedRewardStore implements MultiStationWaterBoardStore {
++  @override
++  Future<WaterState> load() async => WaterState(
++    {},
++    [],
++    earnedRewards: const {'rambo_panda'},
++    shownRewards: const {'rambo_panda'},
++  );
++
++  @override
++  Future<void> markNamedRewardShown(String? rewardKey) async {}
++
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++void main() {
++  testWidgets('last earned reward scrolls fully above system navigation', (
++    tester,
++  ) async {
++    tester.view.physicalSize = const Size(412, 892);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    final controller = WaterController(_EarnedRewardStore());
++    await tester.pumpWidget(
++      MaterialApp(
++        theme: hajnalTheme(),
++        builder: (context, child) => MediaQuery(
++          data: MediaQuery.of(context).copyWith(
++            padding: const EdgeInsets.only(top: 24, bottom: 48),
++            viewPadding: const EdgeInsets.only(top: 24, bottom: 48),
++          ),
++          child: child!,
++        ),
++        home: WaterPage(controller: controller),
++      ),
++    );
++    await tester.pumpAndSettle();
++    await tester.drag(
++      find.byType(SingleChildScrollView).first,
++      const Offset(0, -3000),
++    );
++    await tester.pumpAndSettle();
++    final button = find.widgetWithText(OutlinedButton, 'Rambópanda');
++    expect(button, findsOneWidget);
++    final rect = tester.getRect(button);
++    expect(rect.height, greaterThanOrEqualTo(48));
++    expect(rect.bottom, lessThanOrEqualTo(892 - 48));
++    await tester.tap(button);
++    await tester.pumpAndSettle();
++    expect(find.byType(RewardPage), findsOneWidget);
++    await tester.pumpWidget(const SizedBox());
++    await controller.close();
++    controller.dispose();
++  });
 +}
 diff --git a/test/milestones/v6_occupancy_index_test.dart b/test/milestones/v6_occupancy_index_test.dart
 new file mode 100644
