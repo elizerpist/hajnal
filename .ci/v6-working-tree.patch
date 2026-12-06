@@ -21,7 +21,7 @@ index 95d70ab..4ae8e8c 100644
            GH_TOKEN: ${{ github.token }}
          run: bash scripts/v4_upgrade_candidates.sh
 diff --git a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
-index 1b0b23a..b8f94a5 100644
+index 1b0b23a..1489e88 100644
 --- a/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 +++ b/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt
 @@ -15,7 +15,10 @@ import androidx.test.uiautomator.By
@@ -48,7 +48,7 @@ index 1b0b23a..b8f94a5 100644
      private fun launch() {
          val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
          intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-@@ -206,9 +215,103 @@ class StarterSmokeTest {
+@@ -206,9 +215,128 @@ class StarterSmokeTest {
          }
      }
  
@@ -107,6 +107,31 @@ index 1b0b23a..b8f94a5 100644
 +        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
 +    }
 +
++    private fun reclaimLegacyBoard(expectedStock: Int) {
++        val decision = By.desc("Visszaveszem a lapkákat")
++        click("Visszaveszem a lapkákat")
++        val closed = device.wait(Until.gone(decision), 20000)
++        if (!closed) captureLiveUi("water-recovery-after")
++        assertTrue("Legacy recovery dialog must close after acceptance", closed)
++        // Wait for the UI's reloaded refund before opening a second SQLite connection.
++        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
++        var refunded = false
++        while (android.os.SystemClock.elapsedRealtime() < deadline) {
++            if (device.hasObject(By.text("$expectedStock lapka")) || device.hasObject(By.desc("$expectedStock lapka"))) {
++                refunded = true
++                break
++            }
++            Thread.sleep(100)
++        }
++        captureLiveUi("water-recovery-after")
++        assertTrue("Legacy recovery must visibly refund both tiles", refunded)
++        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
++        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
++        awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 1)
++        awaitDatabase("SELECT count FROM water_inventory WHERE type='curve'", 1)
++        awaitDatabase("SELECT legacy_recovery_required FROM water_game WHERE id=1", 0)
++    }
++
 +    private fun awaitDashboardAfterWater() {
 +        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
 +        while (android.os.SystemClock.elapsedRealtime() < deadline) {
@@ -152,7 +177,7 @@ index 1b0b23a..b8f94a5 100644
          assertNotNull("Visible cinema screen: $label", view)
          val bounds = view!!.visibleBounds
          assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
-@@ -235,15 +338,72 @@ class StarterSmokeTest {
+@@ -235,15 +363,72 @@ class StarterSmokeTest {
          }
          click(label)
      }
@@ -229,7 +254,7 @@ index 1b0b23a..b8f94a5 100644
                  if (item.isEnabled) {
                      println("Clicking $label at $bounds")
                      if (label == "Kertmozi lerakása") {
-@@ -256,11 +416,12 @@ class StarterSmokeTest {
+@@ -256,11 +441,12 @@ class StarterSmokeTest {
                          File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                          device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                      }
@@ -244,7 +269,7 @@ index 1b0b23a..b8f94a5 100644
                  val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                  val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
                  // Stay inside the scroll view and clear of the system edge gesture.
-@@ -517,11 +678,208 @@ class StarterSmokeTest {
+@@ -517,11 +703,208 @@ class StarterSmokeTest {
          awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
      }
  
@@ -454,7 +479,7 @@ index 1b0b23a..b8f94a5 100644
          assertValidV16Rows()
          assertEquals("Every original v16 water value must survive the signed update/relaunch", File(context.filesDir, "valid-v16-water-before.txt").readText(), v16WaterSnapshot())
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
-@@ -531,15 +889,16 @@ class StarterSmokeTest {
+@@ -531,15 +914,16 @@ class StarterSmokeTest {
          assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
          screenshot("v5-valid-v16-upgrade")
          device.pressBack()
@@ -473,16 +498,21 @@ index 1b0b23a..b8f94a5 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 3)
-@@ -587,7 +946,7 @@ class StarterSmokeTest {
+@@ -587,10 +971,10 @@ class StarterSmokeTest {
          if (previousWaterVersion < 16) {
              awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
          }
 -        awaitDatabase("PRAGMA user_version", 17)
 +        awaitDatabase("PRAGMA user_version", 18)
          awaitDatabase("SELECT legacy_recovery_required FROM water_game WHERE id=1", 1)
-         click("Mérföldkövek"); click("Visszaveszem a lapkákat")
-         awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
-@@ -603,7 +962,7 @@ class StarterSmokeTest {
+-        click("Mérföldkövek"); click("Visszaveszem a lapkákat")
+-        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
++        val expectedRefundStock = databaseInt("SELECT COALESCE(SUM(count),0) FROM water_inventory") + 2
++        click("Mérföldkövek"); reclaimLegacyBoard(expectedRefundStock)
+         deployWaterStation("Kilátó", "lookout", 1)
+         val (exitColumn, exitRow) = rootExit()
+         File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
+@@ -603,7 +987,7 @@ class StarterSmokeTest {
                  assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
              }
          }
@@ -491,7 +521,7 @@ index 1b0b23a..b8f94a5 100644
          awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", 1)
          boardVisible()
          assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
-@@ -655,7 +1014,7 @@ class StarterSmokeTest {
+@@ -655,7 +1039,7 @@ class StarterSmokeTest {
          click("Mérföldkövek"); focusWaterCell(exitColumn, exitRow); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
          click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
          click("Mégse"); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
@@ -500,7 +530,7 @@ index 1b0b23a..b8f94a5 100644
          // Reset commits asynchronously after closing its confirmation sheet.
          awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
          awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
-@@ -712,7 +1071,7 @@ class StarterSmokeTest {
+@@ -712,7 +1096,7 @@ class StarterSmokeTest {
                      returnFromWaterToDashboard()
                      return
                  }
@@ -509,7 +539,7 @@ index 1b0b23a..b8f94a5 100644
                  awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
                  awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
                  if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
-@@ -821,7 +1180,7 @@ class StarterSmokeTest {
+@@ -821,7 +1205,7 @@ class StarterSmokeTest {
              }
              // Leave via the east gate of either dock footprint, using actual board taps.
              placeStraight(if (dockSize == 1) 10 else 11, 10)
@@ -518,7 +548,7 @@ index 1b0b23a..b8f94a5 100644
              awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
              awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
-@@ -1025,7 +1384,7 @@ class StarterSmokeTest {
+@@ -1025,7 +1409,7 @@ class StarterSmokeTest {
          addStraightExactlyOnce()
          boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
          placeStraight(11, 5)
@@ -1831,7 +1861,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..5e1bc9e 100644
+index 9b51dec..a8c7937 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -1868,7 +1898,7 @@ index 9b51dec..5e1bc9e 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,39 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,42 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1907,6 +1937,9 @@ index 9b51dec..5e1bc9e 100644
 +- A 3×3 Vámpírkastély mind a kilenc cellája tényleges fullscreen WaterPage-koppintással ugyanazt az állomást jelöli ki és a felületen törli; a külön, valódi 3D WaterBoardView-képpontpróba ellenőrzi a tető láthatóságát, amikor a torony talpa már a viewporton kívül van. A két célzott teszt 2/2 sikeres; a natív képernyőképes elfogadás külön feltétel.
 +- A `47588987185` előfutáson a teljes CI, Kotlin- és APK-fordítás, aláírás, valamint az 1×1-es kastély natív jutalom- és galériapróbája sikeres volt. A 2×2-es előkészítésben a reset megerősítője nyitva maradt; a pontos ok az azonos szövegű tooltip és a még mozgó dialog miatt nem dönthető el. A teszt közös segéde immár a tényleges párbeszédgombot és annak eltűnését, továbbá a DB-nullázást követeli, hiba esetén UI- és képbizonyítékkal. A javítás natív újrafutást igényel.
 +- Hideg indulásnál a késleltetett katalógus és SVG korábban blokkolta a pályát; a javítás közben a kamera és a domain szerinti kaputap már az előkészítés befejezése előtt működik. Katalógus nélkül a 3×3 mozivászon átmenetileg nem használja a téves régi hit-geometriát. A katalógus, SVG és három külön képhiba újrapróbálható jelzése, valamint az üres Basic lusta katalógusbetöltése célzottan igazolt; V5/V6 frame- és assetregresszió 42/42, a readiness- és architektúracsomag 23/23 sikeres. A későbbi jelenetváltozások teljes asset-készültsége külön vizsgálatot igényel; a natív első frame és a teljesítmény továbbra sincs igazolva.
++- Az első Kilátó, D=3 kastélykiosztás, három út és jutalmat adó megérkezés, valamint üres készlet melletti célkoppintás valós WaterPage/controller/repository/Drift mellett kompakt és fullscreen módban 2/2 sikeres csendességi próbát adott. A widget- és szemantikafában a rutinszöveg és siker-live-region hiányzik; a külön platformszemantikai üzenetfolyam és a vizuális térköz nincs ezzel önmagában igazolva.
++- Fullscreenben a tiszta kameralépés és zoom korábban öt állomás- és három készletgombot újraépített. A célzott `debugOnRebuildDirtyWidget` mérés Basic/Extended × 2D/3D alatt a javítással 0/0 újraépülést, tényleges adatfrissítéskor továbbra is újraépülő gombokat igazolt. Az 50 lapkás Flutter-metrics próbában 0 új világépítés és 0 asset-előkészítés történt; ezek nem input→megjelenés idők.
++- A `47591915655` teljes CI, Kotlin- és APK-fordítás után az első v14 recovery műveletnél látható mentési hibával állt meg; a konkrét kivétel nem került naplóba. A célzott SQLite-triggeres próba a visszagörgetést, a felhasználói hibát és az eredeti kivétel/stack naplózását, majd a sikeres refundot igazolta. A natív mérés az egyébként eleve igaz milestone=0 helyett az újratöltött készletre és valódi 2→0 útszámra vár; a javítás natív újrafutást igényel.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -4606,7 +4639,7 @@ index 724f347..516fe95 100644
    static Color forestPaletteColor(String value) =>
        Color(int.parse('ff${value.substring(1)}', radix: 16));
 diff --git a/lib/features/milestones/application/water_controller.dart b/lib/features/milestones/application/water_controller.dart
-index 3486bb1..16c1013 100644
+index 3486bb1..79c0ffd 100644
 --- a/lib/features/milestones/application/water_controller.dart
 +++ b/lib/features/milestones/application/water_controller.dart
 @@ -35,13 +35,69 @@ class WaterController extends ChangeNotifier {
@@ -4796,7 +4829,23 @@ index 3486bb1..16c1013 100644
      });
    }
  
-@@ -453,7 +512,7 @@ class WaterController extends ChangeNotifier {
+@@ -441,8 +500,13 @@ class WaterController extends ChangeNotifier {
+     _saving = true;
+     notifyListeners();
+     return _enqueue(() async {
+-      final success = await _store.reclaim(expected);
+-      _message = success ? null : 'A tábla időközben megváltozott.';
++      try {
++        final success = await _store.reclaim(expected);
++        _message = success ? null : 'A tábla időközben megváltozott.';
++      } catch (error, stackTrace) {
++        debugPrint('WaterController.reclaim failed: $error\n$stackTrace');
++        rethrow;
++      }
+     });
+   }
+ 
+@@ -453,7 +517,7 @@ class WaterController extends ChangeNotifier {
      if (!stationDefinitions.containsKey(key)) return Future.value();
      final existing = _state!.stations[key];
      if (existing != null) {
@@ -4805,7 +4854,7 @@ index 3486bb1..16c1013 100644
        return Future.value();
      }
      final revision = _state!.revision;
-@@ -482,18 +541,15 @@ class WaterController extends ChangeNotifier {
+@@ -482,18 +546,15 @@ class WaterController extends ChangeNotifier {
          'garden_cinema' => 'Kertmozinak',
          'holdsteg' => 'Holdstégnek',
          'fenyszovo' => 'Fényszövőnek',
@@ -4827,7 +4876,7 @@ index 3486bb1..16c1013 100644
        }
      });
    }
-@@ -521,27 +577,15 @@ class WaterController extends ChangeNotifier {
+@@ -521,27 +582,15 @@ class WaterController extends ChangeNotifier {
  
    void selectPlaced(Cell cell) {
      if (_saving || _state == null) return;
@@ -4864,7 +4913,7 @@ index 3486bb1..16c1013 100644
    }
  
    void closeSelection() {
-@@ -594,4 +638,10 @@ class WaterController extends ChangeNotifier {
+@@ -594,4 +643,10 @@ class WaterController extends ChangeNotifier {
      _closed = true;
      await _pending;
    }
@@ -5415,10 +5464,10 @@ index 0000000..5b54674
 +  }
 +}
 diff --git a/lib/features/milestones/presentation/forest_catalog.dart b/lib/features/milestones/presentation/forest_catalog.dart
-index db64b2d..769814a 100644
+index db64b2d..7bfed2f 100644
 --- a/lib/features/milestones/presentation/forest_catalog.dart
 +++ b/lib/features/milestones/presentation/forest_catalog.dart
-@@ -1,11 +1,15 @@
+@@ -1,11 +1,21 @@
  import 'dart:convert';
  
 +import 'package:flutter/painting.dart';
@@ -5428,13 +5477,19 @@ index db64b2d..769814a 100644
  
  const forestCatalogAsset = 'assets/artwork/milestones/forest/catalog.json';
  
++typedef ForestPreparedScene = ({
++  Set<String> artworks,
++  Set<String> cards,
++  Set<String> cinema,
++});
++
 +ImageProvider<Object> forestScreenImage(String asset) =>
 +    ResizeImage(AssetImage(asset), width: 528, height: 230);
 +
  class ForestSprite {
    const ForestSprite(this.asset, this.size, this.pin);
    final String asset;
-@@ -34,6 +38,20 @@ class ForestActor {
+@@ -34,6 +44,20 @@ class ForestActor {
    final double scale;
  }
  
@@ -5455,7 +5510,7 @@ index db64b2d..769814a 100644
  class ForestArtwork {
    const ForestArtwork({
      required this.id,
-@@ -47,11 +65,13 @@ class ForestArtwork {
+@@ -47,11 +71,13 @@ class ForestArtwork {
      required this.shoreSlots,
      this.cardPin,
      this.actor,
@@ -5469,7 +5524,14 @@ index db64b2d..769814a 100644
    final List<String> waterCuts;
    final Map<String, String> openWaterCuts;
    final List<ForestDecoration> props, shoreSlots;
-@@ -77,6 +97,8 @@ class ForestCatalog {
+@@ -71,12 +97,15 @@ class ForestCatalog {
+   final Map<String, ForestSprite> sprites;
+   final Map<String, Color> palette;
+   final Map<String, dynamic> stationCards;
++  ForestPreparedScene? preparedScene;
+ 
+   static Future<ForestCatalog> load() async => ForestCatalog.fromJson(
+     jsonDecode(await rootBundle.loadString(forestCatalogAsset))
          as Map<String, dynamic>,
    );
  
@@ -5478,7 +5540,7 @@ index db64b2d..769814a 100644
    factory ForestCatalog.fromJson(Map<String, dynamic> json) {
      final root = json['assetsRoot'] as String;
      ForestDecoration decoration(dynamic value) {
-@@ -120,6 +142,25 @@ class ForestCatalog {
+@@ -120,6 +149,25 @@ class ForestCatalog {
                  ),
                  (x['actor']['scale'] as num).toDouble(),
                ),
@@ -5525,10 +5587,10 @@ index c3ed811..bcafe4b 100644
      _catalog = catalog;
      _signature = signature;
 diff --git a/lib/features/milestones/presentation/forest_terrain.dart b/lib/features/milestones/presentation/forest_terrain.dart
-index d8a4141..c74fb9e 100644
+index d8a4141..93a249a 100644
 --- a/lib/features/milestones/presentation/forest_terrain.dart
 +++ b/lib/features/milestones/presentation/forest_terrain.dart
-@@ -8,30 +8,77 @@ import '../../../core/theme/water_visual.dart';
+@@ -8,30 +8,78 @@ import '../../../core/theme/water_visual.dart';
  import '../domain/water_view_data.dart';
  import 'board_projection.dart';
  import 'board_camera.dart';
@@ -5567,8 +5629,9 @@ index d8a4141..c74fb9e 100644
 +      failure = error;
 +      failureStack = stack;
 +    },
-+  );
+   );
 +  if (failure != null) {
++    await image.evict();
 +    Error.throwWithStackTrace(failure!, failureStack ?? StackTrace.current);
 +  }
 +}
@@ -5594,9 +5657,9 @@ index d8a4141..c74fb9e 100644
 +      for (final art in artwork)
 +        if (art.screenSurface != null) art.screenSurface!.contentAsset,
 +    },
-   );
- }
- 
++  );
++}
++
 +/// Prepare the current scene before its first frame, reusing SVG/image caches.
 +Future<void> prepareForestAssets(
 +  BuildContext context,
@@ -5610,15 +5673,15 @@ index d8a4141..c74fb9e 100644
 +    for (final asset in assets.images)
 +      prepareForestImage(context, forestScreenImage(asset)),
 +  ]);
-+}
-+
+ }
+ 
  /// Ground and shore decorations occupy the same plane and projection.
 -class ForestGround extends StatelessWidget {
 +class ForestGround extends StatefulWidget {
    const ForestGround({
      super.key,
      required this.geometry,
-@@ -48,9 +95,24 @@ class ForestGround extends StatelessWidget {
+@@ -48,9 +96,24 @@ class ForestGround extends StatelessWidget {
    final bool perspective;
    final bool showBackground;
  
@@ -5643,7 +5706,7 @@ index d8a4141..c74fb9e 100644
        final side = camera?.calibrationSide ?? constraints.maxWidth;
        final unit = side / 7;
        final view =
-@@ -94,63 +156,7 @@ class ForestGround extends StatelessWidget {
+@@ -94,63 +157,7 @@ class ForestGround extends StatelessWidget {
                child: Transform(
                  alignment: Alignment.topLeft,
                  transform: transform,
@@ -5708,7 +5771,7 @@ index d8a4141..c74fb9e 100644
                ),
              ),
            ],
-@@ -158,6 +164,64 @@ class ForestGround extends StatelessWidget {
+@@ -158,6 +165,69 @@ class ForestGround extends StatelessWidget {
        );
      },
    );
@@ -5740,6 +5803,7 @@ index d8a4141..c74fb9e 100644
 +              child: SvgPicture.asset(
 +                geometry.catalog.artworks[piece.artworkId]!.ground,
 +                fit: BoxFit.fill,
++                errorBuilder: (_, _, _) => const SizedBox.shrink(),
 +              ),
 +            ),
 +          ),
@@ -5764,7 +5828,11 @@ index d8a4141..c74fb9e 100644
 +                mark.sprite.pin.dx * 2 / mark.sprite.size.width - 1,
 +                mark.sprite.pin.dy * 2 / mark.sprite.size.height - 1,
 +              ),
-+              child: SvgPicture.asset(mark.sprite.asset, fit: BoxFit.fill),
++              child: SvgPicture.asset(
++                mark.sprite.asset,
++                fit: BoxFit.fill,
++                errorBuilder: (_, _, _) => const SizedBox.shrink(),
++              ),
 +            ),
 +          ),
 +      ],
@@ -5773,7 +5841,7 @@ index d8a4141..c74fb9e 100644
  }
  
  /// Exposes projected feet and bounds so props can share the caller's depth sort.
-@@ -166,12 +230,12 @@ class ForestProjectedProp {
+@@ -166,12 +236,18 @@ class ForestProjectedProp {
    final ForestMark mark;
    final Rect bounds;
    final double depth;
@@ -5784,11 +5852,17 @@ index d8a4141..c74fb9e 100644
      ),
      rect: bounds,
 -    child: SvgPicture.asset(mark.sprite.asset, fit: BoxFit.fill),
-+    child: image ?? SvgPicture.asset(mark.sprite.asset, fit: BoxFit.fill),
++    child:
++        image ??
++        SvgPicture.asset(
++          mark.sprite.asset,
++          fit: BoxFit.fill,
++          errorBuilder: (_, _, _) => const SizedBox.shrink(),
++        ),
    );
  }
  
-@@ -238,7 +302,7 @@ class _ForestPainter extends CustomPainter {
+@@ -238,7 +314,7 @@ class _ForestPainter extends CustomPainter {
      final side = camera.calibrationSide;
      if (perspective) {
        final wall = Paint()..color = geometry.catalog.palette['bankShade']!;
@@ -6142,7 +6216,7 @@ index 83536d1..59b1560 100644
 +  Widget build(BuildContext context) => widget.child;
 +}
 diff --git a/lib/features/milestones/presentation/station_card.dart b/lib/features/milestones/presentation/station_card.dart
-index 7870cc2..d9e322e 100644
+index 7870cc2..8bb4c4c 100644
 --- a/lib/features/milestones/presentation/station_card.dart
 +++ b/lib/features/milestones/presentation/station_card.dart
 @@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
@@ -6199,8 +6273,16 @@ index 7870cc2..d9e322e 100644
            final hit = Rect.fromCenter(
              center: center,
              width: extent,
+@@ -152,6 +167,7 @@ class StationCardArt extends StatelessWidget {
+                 fit: BoxFit.cover,
+                 cacheWidth: 96,
+                 cacheHeight: 96,
++                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+               ),
+             ),
+           ),
 diff --git a/lib/features/milestones/presentation/water_board_view.dart b/lib/features/milestones/presentation/water_board_view.dart
-index b9df48c..a66ce15 100644
+index b9df48c..5167cc6 100644
 --- a/lib/features/milestones/presentation/water_board_view.dart
 +++ b/lib/features/milestones/presentation/water_board_view.dart
 @@ -1,5 +1,6 @@
@@ -6228,7 +6310,7 @@ index b9df48c..a66ce15 100644
    final ValueChanged<ForestCatalog>? onCatalogReady;
  
    @override
-@@ -71,16 +76,95 @@ class WaterBoardView extends StatefulWidget {
+@@ -71,16 +76,140 @@ class WaterBoardView extends StatefulWidget {
  
  class _WaterBoardViewState extends State<WaterBoardView> {
    final ForestGeometryCache _forestCache = ForestGeometryCache();
@@ -6239,11 +6321,36 @@ index b9df48c..a66ce15 100644
    bool _catalogLoading = false;
 +  bool _assetsReady = false;
 +  bool _forestError = false;
++  ForestPreparedScene? _failedScene;
++  Object? _sceneInput;
++  ForestPreparedScene? _sceneValue;
++
++  ForestPreparedScene _scene(ForestCatalog catalog) {
++    final state = widget.frame?.state ?? widget.controller.state!;
++    final preview = widget.frame != null
++        ? widget.frame!.previewVariantId
++        : widget.controller.previewChoice?.variantId;
++    final input = (state, catalog, preview);
++    if (_sceneInput == input) return _sceneValue!;
++    _sceneInput = input;
++    return _sceneValue = (
++      artworks: _sceneArtworkIds(catalog),
++      cards: _sceneCardAssets(),
++      cinema: _legacyCinemaAssets(),
++    );
++  }
++
++  bool _sameScene(ForestPreparedScene? a, ForestPreparedScene b) =>
++      identical(a, b) ||
++      a != null &&
++          setEquals(a.artworks, b.artworks) &&
++          setEquals(a.cards, b.cards) &&
++          setEquals(a.cinema, b.cinema);
 +  Set<String> _sceneArtworkIds(ForestCatalog catalog) {
 +    final state = widget.frame?.state ?? widget.controller.state!;
-+    final preview =
-+        widget.frame?.previewVariantId ??
-+        widget.controller.previewChoice?.variantId;
++    final preview = widget.frame != null
++        ? widget.frame!.previewVariantId
++        : widget.controller.previewChoice?.variantId;
 +    return {
 +      if (state.extended)
 +        for (final tile in state.tiles)
@@ -6287,50 +6394,69 @@ index b9df48c..a66ce15 100644
 -    final catalog = await ForestCatalog.load();
 -    if (!mounted) return;
 -    await prepareForestAssets(context, catalog);
--    if (!mounted) return;
++    // This can be started by LayoutBuilder; defer all state updates until its
++    // build and layout have finished, even when the catalog is already ready.
++    await Future<void>.value();
+     if (!mounted) return;
 -    setState(() => _catalog = catalog);
 -    widget.onCatalogReady?.call(catalog);
++    ForestPreparedScene? requested;
 +    try {
 +      final catalog =
++          _catalog ??
++          widget.preparedCatalog ??
 +          await (widget.loadCatalog?.call() ?? ForestCatalog.load());
 +      if (!mounted) return;
-+      setState(() => _catalog = catalog);
++      if (!identical(_catalog, catalog)) setState(() => _catalog = catalog);
 +      while (true) {
-+        final ids = _sceneArtworkIds(catalog);
-+        final cards = _sceneCardAssets();
-+        final cinemaAssets = _legacyCinemaAssets();
-+        await Future.wait([
-+          prepareForestAssets(context, catalog, artworkIds: ids),
-+          for (final asset in cards)
-+            prepareForestImage(
++        requested = _scene(catalog);
++        try {
++          await Future.wait([
++            prepareForestAssets(
 +              context,
-+              ResizeImage.resizeIfNeeded(96, 96, AssetImage(asset)),
++              catalog,
++              artworkIds: requested.artworks,
 +            ),
-+          for (final asset in cinemaAssets) prepareForestSvg(context, asset),
-+          if (cinemaAssets.isNotEmpty)
-+            prepareForestImage(context, forestScreenImage(_photo)),
-+        ]);
++            for (final asset in requested.cards)
++              prepareForestImage(
++                context,
++                ResizeImage.resizeIfNeeded(96, 96, AssetImage(asset)),
++              ),
++            for (final asset in requested.cinema)
++              prepareForestSvg(context, asset),
++            if (requested.cinema.isNotEmpty)
++              prepareForestImage(context, forestScreenImage(_photo)),
++          ]);
++        } catch (_) {
++          if (mounted && !_sameScene(requested, _scene(catalog))) continue;
++          rethrow;
++        }
 +        if (!mounted) return;
-+        if (setEquals(ids, _sceneArtworkIds(catalog)) &&
-+            setEquals(cards, _sceneCardAssets()) &&
-+            setEquals(cinemaAssets, _legacyCinemaAssets())) {
++        if (_sameScene(requested, _scene(catalog))) {
 +          break;
 +        }
 +      }
-+      setState(() => _assetsReady = true);
-+      widget.onCatalogReady?.call(catalog);
++      catalog.preparedScene = requested;
++      setState(() {
++        _assetsReady = true;
++        _catalogLoading = false;
++        _forestError = false;
++        _failedScene = null;
++      });
++      if (widget.preparedCatalog == null) widget.onCatalogReady?.call(catalog);
 +    } catch (error, stack) {
 +      debugPrint('A pálya grafikájának betöltése sikertelen: $error\n$stack');
 +      if (!mounted) return;
 +      setState(() {
 +        _catalogLoading = false;
 +        _forestError = true;
++        _failedScene = requested;
 +      });
 +    }
    }
  
    @override
-@@ -112,39 +196,34 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -112,39 +241,53 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                  ? Offset(viewportSize.width * .5, viewportSize.height * .425)
                  : projectionForCamera.project(const Offset(.5, .5)) * side,
              projection: projectionForCamera,
@@ -6347,6 +6473,25 @@ index b9df48c..a66ce15 100644
 +      final needsCatalog = state.extended || state.stations.isNotEmpty;
        final preparedCatalog = _catalog ?? widget.preparedCatalog;
 +      final catalog = preparedCatalog;
++      if (catalog != null) {
++        final scene = _scene(catalog);
++        if (catalog.preparedScene == null && widget.preparedCatalog != null) {
++          catalog.preparedScene = scene;
++        }
++        if (_sameScene(catalog.preparedScene, scene)) {
++          catalog.preparedScene = scene;
++        }
++        if (_forestError && !_sameScene(_failedScene, scene)) {
++          _forestError = false;
++          _failedScene = null;
++        }
++        if (!_catalogLoading &&
++            !_sameScene(catalog.preparedScene, scene) &&
++            !_forestError) {
++          _catalogLoading = true;
++          _loadForest();
++        }
++      }
        if (needsCatalog && preparedCatalog == null) {
 -        if (!_catalogLoading) {
 +        if (!_catalogLoading && !_forestError) {
@@ -6381,7 +6526,7 @@ index b9df48c..a66ce15 100644
        final origin = frame.origin;
        final radius = widget.fullscreen
            ? BorderRadius.zero
-@@ -170,14 +249,28 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -170,14 +313,28 @@ class _WaterBoardViewState extends State<WaterBoardView> {
          for (var y = 0; y < extent; y++)
            for (var x = 0; x < extent; x++) Cell(c.column + x, c.row + y),
        ].any(frame.visibleCells.contains);
@@ -6412,7 +6557,7 @@ index b9df48c..a66ce15 100644
        final screenPoints = size == 1
            ? const [
                Offset(29, 17.4),
-@@ -198,9 +291,20 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -198,9 +355,20 @@ class _WaterBoardViewState extends State<WaterBoardView> {
          return camera.project(anchor(cinema!) + p / 128);
        }
  
@@ -6435,7 +6580,7 @@ index b9df48c..a66ce15 100644
        final photoPath = polygon(photoQuad);
        final photoBounds = photoPath.getBounds();
        final islandPath = cinema == null
-@@ -238,33 +342,27 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -238,33 +406,27 @@ class _WaterBoardViewState extends State<WaterBoardView> {
          ..scaleByDouble(1 / unit, 1 / unit, 1, 1)
          ..translateByDouble(origin.column * unit, origin.row * unit, 0, 1);
        final activeTargets = frame.visibleTargets;
@@ -6490,7 +6635,7 @@ index b9df48c..a66ce15 100644
            for (final station in state.stations.values)
              if (catalog.artworks.containsKey(
                '${station.key}_${station.size}x${station.size}',
-@@ -273,20 +371,24 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -273,20 +435,24 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                  station.anchor,
                  '${station.key}_${station.size}x${station.size}',
                ),
@@ -6529,7 +6674,7 @@ index b9df48c..a66ce15 100644
        Offset pinFor(Cell c, Offset pin) => point(
          c.column - origin.column + pin.dx / 128,
          c.row - origin.row + pin.dy / 128,
-@@ -296,13 +398,16 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -296,13 +462,16 @@ class _WaterBoardViewState extends State<WaterBoardView> {
            c.column - origin.column + extent / 2,
            c.row - origin.row + extent.toDouble(),
          );
@@ -6550,7 +6695,7 @@ index b9df48c..a66ce15 100644
            for (final station in state.stations.values)
              if (intersects(station.anchor, station.size))
                StationCardSpec(
-@@ -316,9 +421,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -316,9 +485,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                            ? const Offset(110, 14)
                            : const Offset(210, 30)),
                  ),
@@ -6562,18 +6707,37 @@ index b9df48c..a66ce15 100644
                ),
        ];
        final cards = placeStationCards(
-@@ -377,8 +482,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -377,9 +546,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
            return Positioned(
              left: top.dx,
              top: top.dy,
 -            width: unit * extent,
 -            height: unit * extent,
+-            child: SvgPicture.asset('$_assets/$asset', fit: BoxFit.fill),
 +            width: screenUnit * extent,
 +            height: screenUnit * extent,
-             child: SvgPicture.asset('$_assets/$asset', fit: BoxFit.fill),
++            child: SvgPicture.asset(
++              '$_assets/$asset',
++              fit: BoxFit.fill,
++              errorBuilder: (_, _, _) => const SizedBox.shrink(),
++            ),
            );
          }
-@@ -427,11 +532,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+         final a = anchor(c);
+@@ -390,7 +563,11 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+           top: topLeft.dy,
+           width: extent * 128 * scale,
+           height: extent * 128 * scale,
+-          child: SvgPicture.asset('$_assets/$asset', fit: BoxFit.fill),
++          child: SvgPicture.asset(
++            '$_assets/$asset',
++            fit: BoxFit.fill,
++            errorBuilder: (_, _, _) => const SizedBox.shrink(),
++          ),
+         );
+       }
+ 
+@@ -427,11 +604,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                      0,
                    ])
                  : _gray,
@@ -6584,10 +6748,11 @@ index b9df48c..a66ce15 100644
                fit: BoxFit.fill,
 -              cacheWidth: 528,
 -              cacheHeight: 230,
++              errorBuilder: (_, _, _) => const SizedBox.shrink(),
              ),
            ),
          ),
-@@ -442,9 +545,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -442,9 +618,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
            c.row - origin.row + extent.toDouble(),
          );
          return Positioned(
@@ -6599,7 +6764,7 @@ index b9df48c..a66ce15 100644
            child: Center(
              child: DecoratedBox(
                decoration: WaterVisual.lookoutLabel(style),
-@@ -453,7 +556,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -453,7 +629,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                  child: Text(
                    text,
                    maxLines: 1,
@@ -6608,7 +6773,7 @@ index b9df48c..a66ce15 100644
                  ),
                ),
              ),
-@@ -462,7 +565,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -462,7 +638,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
        }
  
        final objects = <(double, String, List<Widget>)>[];
@@ -6617,7 +6782,7 @@ index b9df48c..a66ce15 100644
          final layers = <Widget>[];
          if (!state.perspective && size == 1) {
            layers.add(upright('garden_cinema.svg', screenPin));
-@@ -495,6 +598,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -495,6 +671,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
            layers,
          ));
        }
@@ -6631,7 +6796,7 @@ index b9df48c..a66ce15 100644
        for (final station in state.stations.values) {
          if (catalog == null || station.key == 'garden_cinema') continue;
          if (!intersects(station.anchor, station.size)) continue;
-@@ -511,7 +621,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -511,7 +694,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
            [
              label(
                station.anchor,
@@ -6640,7 +6805,7 @@ index b9df48c..a66ce15 100644
                extent: station.size,
              ),
            ],
-@@ -528,7 +638,24 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -528,7 +711,25 @@ class _WaterBoardViewState extends State<WaterBoardView> {
            objects.add((
              prop.depth,
              'forest-${prop.mark.worldPin}',
@@ -6652,6 +6817,7 @@ index b9df48c..a66ce15 100644
 +                  () => SvgPicture.asset(
 +                    prop.mark.sprite.asset,
 +                    fit: BoxFit.fill,
++                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
 +                  ),
 +                ),
 +              ),
@@ -6666,7 +6832,7 @@ index b9df48c..a66ce15 100644
            ));
          }
        }
-@@ -556,7 +683,11 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -556,7 +757,11 @@ class _WaterBoardViewState extends State<WaterBoardView> {
              return;
            }
          }
@@ -6679,7 +6845,7 @@ index b9df48c..a66ce15 100644
            onOpenCinema();
            return;
          }
-@@ -567,7 +698,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -567,7 +772,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
        return ClipRRect(
          borderRadius: radius,
          child: GestureDetector(
@@ -6688,7 +6854,7 @@ index b9df48c..a66ce15 100644
            behavior: HitTestBehavior.opaque,
            excludeFromSemantics: true,
            onTapUp: (details) => tap(details.localPosition),
-@@ -580,6 +711,50 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -580,6 +785,50 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                  const Positioned.fill(
                    child: DecoratedBox(decoration: WaterVisual.background),
                  ),
@@ -6739,7 +6905,7 @@ index b9df48c..a66ce15 100644
                  if (forest != null)
                    Positioned.fill(
                      child: ForestGround(
-@@ -600,11 +775,12 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -600,11 +849,12 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                            camera,
                            origin,
                            occupied,
@@ -6754,7 +6920,7 @@ index b9df48c..a66ce15 100644
                                  for (var y = 0; y < station.size; y++)
                                    for (var x = 0; x < station.size; x++)
                                      Cell(
-@@ -646,6 +822,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -646,6 +896,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                                  )),
                                ),
                            if (cinema != null &&
@@ -6762,7 +6928,16 @@ index b9df48c..a66ce15 100644
                                intersects(cinema, size) &&
                                (state.perspective || size == 2))
                              at(
-@@ -758,8 +935,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -653,6 +904,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+                               SvgPicture.asset(
+                                 '$_assets/garden_cinema_${size}x${size}_ground.svg',
+                                 fit: BoxFit.fill,
++                                errorBuilder: (_, _, _) =>
++                                    const SizedBox.shrink(),
+                               ),
+                               extent: size,
+                             ),
+@@ -758,8 +1011,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                        final center = target.center;
                        final selected = target.cell == frame.selection;
                        return Positioned(
@@ -6773,7 +6948,7 @@ index b9df48c..a66ce15 100644
                          child: DecoratedBox(
                            decoration: selected
                                ? BoxDecoration(
-@@ -769,7 +946,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -769,7 +1022,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                                : WaterVisual.targetMarker(style),
                            child: Icon(
                              Icons.add,
@@ -6782,7 +6957,7 @@ index b9df48c..a66ce15 100644
                              color: selected
                                  ? style.color('surface')
                                  : style.color('accent'),
-@@ -782,25 +959,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -782,25 +1035,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                  for (final c in frame.visibleCells)
                    Builder(
                      builder: (context) {
@@ -6810,7 +6985,7 @@ index b9df48c..a66ce15 100644
                        final description = station != null
                            ? (controller.stationNames[station.key] ?? 'helyszín')
                                  .toLowerCase()
-@@ -853,7 +1019,6 @@ class _WaterBoardViewState extends State<WaterBoardView> {
+@@ -853,7 +1095,6 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                      ),
                    ),
                  if (cinema != null &&
@@ -6818,7 +6993,7 @@ index b9df48c..a66ce15 100644
                      photoBounds.overlaps(camera.viewport) &&
                      !frame.accessibleBounds(screenSemanticsBounds).isEmpty)
                    Positioned.fromRect(
-@@ -894,7 +1059,7 @@ class _ShorePainter extends CustomPainter {
+@@ -894,7 +1135,7 @@ class _ShorePainter extends CustomPainter {
    @override
    void paint(Canvas canvas, Size size) {
      final paint = Paint()..color = WaterVisual.shoreSide;
@@ -6827,7 +7002,7 @@ index b9df48c..a66ce15 100644
      if (cinema != null) _paintCinema(canvas, size, paint, drop);
      for (final cell in cells) {
        if (skipCells.contains(cell)) continue;
-@@ -1016,5 +1181,11 @@ class _ShorePainter extends CustomPainter {
+@@ -1016,5 +1257,11 @@ class _ShorePainter extends CustomPainter {
    }
  
    @override
@@ -6841,7 +7016,7 @@ index b9df48c..a66ce15 100644
 +      !setEquals(skipCells, old.skipCells);
  }
 diff --git a/lib/features/milestones/presentation/water_page.dart b/lib/features/milestones/presentation/water_page.dart
-index f0c5e2d..ed4d09a 100644
+index f0c5e2d..2675519 100644
 --- a/lib/features/milestones/presentation/water_page.dart
 +++ b/lib/features/milestones/presentation/water_page.dart
 @@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
@@ -7006,7 +7181,7 @@ index f0c5e2d..ed4d09a 100644
          ),
        );
      } catch (_) {
-@@ -234,39 +292,26 @@ class _WaterPageState extends State<WaterPage> {
+@@ -234,45 +292,146 @@ class _WaterPageState extends State<WaterPage> {
      setState(() => _panel = _panel == key ? null : key);
    }
  
@@ -7064,7 +7239,128 @@ index f0c5e2d..ed4d09a 100644
            ),
          ),
      ],
-@@ -308,6 +353,44 @@ class _WaterPageState extends State<WaterPage> {
+   );
+ 
+-  Widget _fullscreenBoard(BuildContext context, WaterState state) {
++  Widget _fullscreenIcon(
++    BuildContext context,
++    IconData value,
++    String label,
++    VoidCallback? action,
++  ) => IconButton(
++    tooltip: label,
++    style: WaterVisual.cameraButton(HajnalStyle.of(context)),
++    onPressed: action,
++    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++    icon: Icon(value),
++  );
++
++  Widget _fullscreenStationControls(BuildContext context, WaterState state) {
++    final controller = widget.controller;
++    final stationNames = controller.stationNames;
++    return Column(
++      children: [
++        for (final entry in stationNames.entries)
++          Padding(
++            padding: const EdgeInsets.only(bottom: 6),
++            child: IconButton(
++              tooltip: entry.value,
++              style: WaterVisual.cameraButton(HajnalStyle.of(context)),
++              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++              onPressed:
++                  controller.saving ||
++                      controller.incompatible ||
++                      (entry.key != 'lookout' && state.lookout == null)
++                  ? null
++                  : () {
++                      controller.closeSelection();
++                      if (state.stations.containsKey(entry.key)) {
++                        controller.deployStation(entry.key);
++                        setState(() => _panel = null);
++                      } else {
++                        setState(
++                          () => _panel = _panel == entry.key ? null : entry.key,
++                        );
++                      }
++                    },
++              icon: FutureBuilder<ForestCatalog>(
++                future: _loadCatalog(),
++                builder: (context, snapshot) {
++                  final size = controller.stationSize(entry.key);
++                  final art =
++                      snapshot.data?.artworks['${entry.key}_${size}x$size'];
++                  return art != null
++                      ? Image.asset(art.preview)
++                      : entry.key == 'garden_cinema'
++                      ? SvgPicture.asset(
++                          'assets/artwork/milestones/sea/garden_cinema.svg',
++                        )
++                      : const Icon(Icons.place_outlined);
++                },
++              ),
++            ),
++          ),
++      ],
++    );
++  }
++
++  Widget _fullscreenStockControls(BuildContext context, WaterState state) {
++    final controller = widget.controller;
++    return Row(
++      mainAxisSize: MainAxisSize.min,
++      children: [
++        for (final type in TileType.values)
++          IconButton(
++            style: WaterVisual.cameraButton(HajnalStyle.of(context)),
++            tooltip: '${_names[type]} ×${state.counts[type] ?? 0}',
++            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
++            onPressed: state.lookout == null
++                ? null
++                : () {
++                    controller.selectType(type);
++                    setState(() => _panel = null);
++                  },
++            icon: Stack(
++              clipBehavior: Clip.none,
++              children: [
++                SizedBox.square(
++                  dimension: 28,
++                  child: state.extended
++                      ? FutureBuilder<ForestCatalog>(
++                          future: _loadCatalog(),
++                          builder: (context, snapshot) {
++                            final art =
++                                snapshot.data?.artworks[_forestExamples[type]];
++                            return art == null
++                                ? const SizedBox.shrink()
++                                : Image.asset(art.preview);
++                          },
++                        )
++                      : WaterTileView(type: type, turns: 0),
++                ),
++                Positioned(
++                  right: -5,
++                  bottom: -5,
++                  child: Text('${state.counts[type] ?? 0}'),
++                ),
++              ],
++            ),
++          ),
++        _fullscreenIcon(context, Icons.add, '+1 lapka', () => controller.add()),
++      ],
++    );
++  }
++
++  Widget _fullscreenBoard(
++    BuildContext context,
++    WaterState state,
++    Widget stationControls,
++    Widget stockControls,
++  ) {
+     final controller = widget.controller;
+     return LayoutBuilder(
+       builder: (context, constraints) {
+@@ -308,6 +467,44 @@ class _WaterPageState extends State<WaterPage> {
                  height,
                ),
              );
@@ -7109,7 +7405,7 @@ index f0c5e2d..ed4d09a 100644
          final frame = BoardFrame.capture(
            controller,
            compactSide,
-@@ -317,6 +400,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -317,6 +514,7 @@ class _WaterPageState extends State<WaterPage> {
              worldFocus: Offset(origin.column + 3.5, origin.row + 3.5),
              viewportFocus: Offset(width / 2, height * .425),
              projection: projection,
@@ -7117,7 +7413,7 @@ index f0c5e2d..ed4d09a 100644
              occlusions: [
                Rect.fromLTWH(
                  inset.left + 8,
-@@ -332,22 +416,28 @@ class _WaterPageState extends State<WaterPage> {
+@@ -332,22 +530,28 @@ class _WaterPageState extends State<WaterPage> {
                ),
                Rect.fromLTWH(
                  inset.left + 8,
@@ -7152,18 +7448,19 @@ index f0c5e2d..ed4d09a 100644
                  ),
                if (_panel != null && _panel != 'road')
                  Rect.fromLTWH(
-@@ -359,6 +449,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -359,21 +563,39 @@ class _WaterPageState extends State<WaterPage> {
              ],
            ),
          );
+-        Widget icon(IconData value, String label, VoidCallback? action) =>
+-            IconButton(
+-              tooltip: label,
+-              style: WaterVisual.cameraButton(HajnalStyle.of(context)),
+-              onPressed: action,
+-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+-              icon: Icon(value),
+-            );
 +        _useCamera(frame);
-         Widget icon(IconData value, String label, VoidCallback? action) =>
-             IconButton(
-               tooltip: label,
-@@ -367,13 +458,38 @@ class _WaterPageState extends State<WaterPage> {
-               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-               icon: Icon(value),
-             );
 +        Widget actionButton(
 +          String label,
 +          VoidCallback? action, {
@@ -7205,7 +7502,7 @@ index f0c5e2d..ed4d09a 100644
          return Stack(
            children: [
              Positioned.fill(
-@@ -383,7 +499,9 @@ class _WaterPageState extends State<WaterPage> {
+@@ -383,7 +605,9 @@ class _WaterPageState extends State<WaterPage> {
                  onOpenStation: _openStation,
                  onTargetSelected: () => setState(() => _panel = 'road'),
                  preparedCatalog: _preparedCatalog,
@@ -7216,22 +7513,123 @@ index f0c5e2d..ed4d09a 100644
                  fullscreen: true,
                  calibrationSide: compactSide,
                  frame: frame,
-@@ -490,11 +608,12 @@ class _WaterPageState extends State<WaterPage> {
-                                   }
-                                 },
-                           icon: FutureBuilder<ForestCatalog>(
+@@ -405,8 +629,14 @@ class _WaterPageState extends State<WaterPage> {
+                   child: IntrinsicWidth(
+                     child: Row(
+                       children: [
+-                        icon(Icons.arrow_back, 'Vissza', _back),
+-                        icon(
++                        _fullscreenIcon(
++                          context,
++                          Icons.arrow_back,
++                          'Vissza',
++                          _back,
++                        ),
++                        _fullscreenIcon(
++                          context,
+                           state.showStationCards
+                               ? Icons.visibility_outlined
+                               : Icons.visibility_off_outlined,
+@@ -416,12 +646,14 @@ class _WaterPageState extends State<WaterPage> {
+                           controller.toggleStationCards,
+                         ),
+                         const Spacer(),
+-                        icon(
++                        _fullscreenIcon(
++                          context,
+                           Icons.restart_alt,
+                           'Pálya visszaállítása',
+                           _askReset,
+                         ),
+-                        icon(
++                        _fullscreenIcon(
++                          context,
+                           state.extended
+                               ? Icons.terrain
+                               : Icons.landscape_outlined,
+@@ -430,7 +662,8 @@ class _WaterPageState extends State<WaterPage> {
+                               : 'Basic, váltás Extended módra',
+                           controller.toggleTileEngine,
+                         ),
+-                        icon(
++                        _fullscreenIcon(
++                          context,
+                           state.perspective
+                               ? Icons.view_in_ar
+                               : Icons.grid_view,
+@@ -439,7 +672,8 @@ class _WaterPageState extends State<WaterPage> {
+                               : '2D, váltás 3D-re',
+                           controller.togglePerspective,
+                         ),
+-                        icon(
++                        _fullscreenIcon(
++                          context,
+                           Icons.fullscreen_exit,
+                           'Kompakt térkép',
+                           _toggleFullscreen,
+@@ -455,60 +689,7 @@ class _WaterPageState extends State<WaterPage> {
+               top: inset.top + 64,
+               width: 54,
+               height: railHeight,
+-              child: SingleChildScrollView(
+-                child: Column(
+-                  children: [
+-                    for (final entry in stationNames.entries)
+-                      Padding(
+-                        padding: const EdgeInsets.only(bottom: 6),
+-                        child: IconButton(
+-                          tooltip: entry.value,
+-                          style: WaterVisual.cameraButton(
+-                            HajnalStyle.of(context),
+-                          ),
+-                          constraints: const BoxConstraints(
+-                            minWidth: 48,
+-                            minHeight: 48,
+-                          ),
+-                          onPressed:
+-                              controller.saving ||
+-                                  controller.incompatible ||
+-                                  (entry.key != 'lookout' &&
+-                                      state.lookout == null)
+-                              ? null
+-                              : () {
+-                                  controller.closeSelection();
+-                                  if (state.stations.containsKey(entry.key)) {
+-                                    controller.deployStation(entry.key);
+-                                    setState(() => _panel = null);
+-                                  } else {
+-                                    setState(
+-                                      () => _panel = _panel == entry.key
+-                                          ? null
+-                                          : entry.key,
+-                                    );
+-                                  }
+-                                },
+-                          icon: FutureBuilder<ForestCatalog>(
 -                            future: _catalog,
-+                            future: _loadCatalog(),
-                             builder: (context, snapshot) {
-+                              final size = controller.stationSize(entry.key);
-                               final art = snapshot
-                                   .data
+-                            builder: (context, snapshot) {
+-                              final art = snapshot
+-                                  .data
 -                                  ?.artworks[stationIcons[entry.key]];
-+                                  ?.artworks['${entry.key}_${size}x$size'];
-                               return art != null
-                                   ? Image.asset(art.preview)
-                                   : entry.key == 'garden_cinema'
-@@ -537,12 +656,6 @@ class _WaterPageState extends State<WaterPage> {
+-                              return art != null
+-                                  ? Image.asset(art.preview)
+-                                  : entry.key == 'garden_cinema'
+-                                  ? SvgPicture.asset(
+-                                      'assets/artwork/milestones/sea/garden_cinema.svg',
+-                                    )
+-                                  : const Icon(Icons.place_outlined);
+-                            },
+-                          ),
+-                        ),
+-                      ),
+-                  ],
+-                ),
+-              ),
++              child: SingleChildScrollView(child: stationControls),
+             ),
+             if (_panel != null && stationNames.containsKey(_panel))
+               Positioned(
+@@ -537,12 +718,6 @@ class _WaterPageState extends State<WaterPage> {
                    ),
                  ),
                ),
@@ -7244,7 +7642,7 @@ index f0c5e2d..ed4d09a 100644
              if (controller.message != null)
                Positioned(
                  left: inset.left + 72,
-@@ -565,7 +678,12 @@ class _WaterPageState extends State<WaterPage> {
+@@ -565,7 +740,12 @@ class _WaterPageState extends State<WaterPage> {
                ),
              Positioned(
                left: inset.left + 8,
@@ -7258,7 +7656,7 @@ index f0c5e2d..ed4d09a 100644
                child: _FullCamera(
                  controller: controller,
                  stations: state.stations.values.toList(),
-@@ -579,38 +697,25 @@ class _WaterPageState extends State<WaterPage> {
+@@ -579,89 +759,27 @@ class _WaterPageState extends State<WaterPage> {
                  crossAxisAlignment: CrossAxisAlignment.end,
                  children: [
                    if (controller.placedSelection != null)
@@ -7312,18 +7710,61 @@ index f0c5e2d..ed4d09a 100644
 +                        primary: true,
 +                      ),
                      ),
-                   Row(
-                     mainAxisSize: MainAxisSize.min,
-@@ -639,7 +744,7 @@ class _WaterPageState extends State<WaterPage> {
-                                 dimension: 28,
-                                 child: state.extended
-                                     ? FutureBuilder<ForestCatalog>(
+-                  Row(
+-                    mainAxisSize: MainAxisSize.min,
+-                    children: [
+-                      for (final type in TileType.values)
+-                        IconButton(
+-                          style: WaterVisual.cameraButton(
+-                            HajnalStyle.of(context),
+-                          ),
+-                          tooltip:
+-                              '${_names[type]} ×${state.counts[type] ?? 0}',
+-                          constraints: const BoxConstraints(
+-                            minWidth: 48,
+-                            minHeight: 48,
+-                          ),
+-                          onPressed: state.lookout == null
+-                              ? null
+-                              : () {
+-                                  controller.selectType(type);
+-                                  setState(() => _panel = null);
+-                                },
+-                          icon: Stack(
+-                            clipBehavior: Clip.none,
+-                            children: [
+-                              SizedBox.square(
+-                                dimension: 28,
+-                                child: state.extended
+-                                    ? FutureBuilder<ForestCatalog>(
 -                                        future: _catalog,
-+                                        future: _loadCatalog(),
-                                         builder: (context, snapshot) {
-                                           final art = snapshot
-                                               .data
-@@ -725,38 +830,21 @@ class _WaterPageState extends State<WaterPage> {
+-                                        builder: (context, snapshot) {
+-                                          final art = snapshot
+-                                              .data
+-                                              ?.artworks[_forestExamples[type]];
+-                                          return art == null
+-                                              ? const SizedBox.shrink()
+-                                              : Image.asset(art.preview);
+-                                        },
+-                                      )
+-                                    : WaterTileView(type: type, turns: 0),
+-                              ),
+-                              Positioned(
+-                                right: -5,
+-                                bottom: -5,
+-                                child: Text('${state.counts[type] ?? 0}'),
+-                              ),
+-                            ],
+-                          ),
+-                        ),
+-                      icon(Icons.add, '+1 lapka', () => controller.add()),
+-                    ],
+-                  ),
++                  stockControls,
+                 ],
+               ),
+             ),
+@@ -725,38 +843,31 @@ class _WaterPageState extends State<WaterPage> {
                );
              }
              if (controller.incompatible) _askAboutOldBoard();
@@ -7331,9 +7772,19 @@ index f0c5e2d..ed4d09a 100644
 -            final targets = controller.targets;
 -            final target = controller.target;
 +            if (_fullscreen) {
++              final stationControls = _fullscreenStationControls(
++                context,
++                state,
++              );
++              final stockControls = _fullscreenStockControls(context, state);
 +              return ListenableBuilder(
 +                listenable: controller.cameraChanges,
-+                builder: (context, _) => _fullscreenBoard(context, state),
++                builder: (context, _) => _fullscreenBoard(
++                  context,
++                  state,
++                  stationControls,
++                  stockControls,
++                ),
 +              );
 +            }
              final selected = controller.selected;
@@ -7374,7 +7825,7 @@ index f0c5e2d..ed4d09a 100644
                  child: Column(
                    crossAxisAlignment: CrossAxisAlignment.stretch,
                    children: [
-@@ -840,47 +928,62 @@ class _WaterPageState extends State<WaterPage> {
+@@ -840,47 +951,62 @@ class _WaterPageState extends State<WaterPage> {
                        ],
                      ),
                      const SizedBox(height: 2),
@@ -7475,7 +7926,7 @@ index f0c5e2d..ed4d09a 100644
                      const SizedBox(height: 20),
                      Row(
                        children: [
-@@ -948,7 +1051,7 @@ class _WaterPageState extends State<WaterPage> {
+@@ -948,7 +1074,7 @@ class _WaterPageState extends State<WaterPage> {
                                        dimension: 42,
                                        child: state.extended
                                            ? FutureBuilder<ForestCatalog>(
@@ -7484,7 +7935,7 @@ index f0c5e2d..ed4d09a 100644
                                                builder: (context, snapshot) {
                                                  final id = type == selected
                                                      ? controller
-@@ -1075,6 +1178,17 @@ class _WaterPageState extends State<WaterPage> {
+@@ -1075,6 +1201,17 @@ class _WaterPageState extends State<WaterPage> {
                                  _openStation('fenyszovo', fromBoard: false),
                              child: const Text('Fényszövő'),
                            ),
@@ -7502,7 +7953,7 @@ index f0c5e2d..ed4d09a 100644
                        ],
                      ),
                    ],
-@@ -1088,6 +1202,35 @@ class _WaterPageState extends State<WaterPage> {
+@@ -1088,6 +1225,35 @@ class _WaterPageState extends State<WaterPage> {
    }
  }
  
@@ -7539,18 +7990,21 @@ index f0c5e2d..ed4d09a 100644
    const _FullCamera({
      required this.controller,
 diff --git a/scripts/android_smoke.sh b/scripts/android_smoke.sh
-index 5e1d70e..c8e9867 100644
+index 5e1d70e..916a5ce 100644
 --- a/scripts/android_smoke.sh
 +++ b/scripts/android_smoke.sh
-@@ -14,6 +14,36 @@ capture_android_failure() {
+@@ -12,8 +12,39 @@ adb install -r -t "$test_apk"
+ capture_android_failure() {
+   adb exec-out screencap -p > evidence/android-failure.png || true
    adb logcat -d -s 'flutter:*' 'AndroidRuntime:E' 'ActivityManager:I' > evidence/android-failure-logcat.txt || true
++  adb logcat -d -s 'flutter:*' > evidence/water-recovery-logcat.txt || true
    adb shell uiautomator dump /sdcard/hajnal-failure.xml >/dev/null 2>&1 || true
    adb exec-out cat /sdcard/hajnal-failure.xml > evidence/android-failure-ui.xml || true
 +  for name in picker-water-upgrade-preview.png picker-water-upgrade-placement.txt \
 +      picker-water-upgrade-placement-before.png picker-water-upgrade-placement-before-ui.xml \
 +      picker-water-upgrade-placement-after.png picker-water-upgrade-placement-after-ui.xml \
 +      water-reset-before.png water-reset-before-ui.xml water-reset-after.png \
-+      water-reset-after-ui.xml water-reset.txt; do
++      water-reset-after-ui.xml water-reset.txt water-recovery-after.png water-recovery-after-ui.xml; do
 +    if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
 +      adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
 +    fi
@@ -7579,7 +8033,7 @@ index 5e1d70e..c8e9867 100644
    for name in water-increment.txt water-increment-ui.xml water-increment-before-ui.xml water-increment.png picker-water-upgrade-button-timeout.png picker-water-upgrade-button-timeout-ui.xml picker-water-upgrade-reset.png picker-water-upgrade-cinema-before.png picker-water-upgrade-cinema-before-ui.xml picker-water-upgrade-cinema.png picker-water-upgrade-cinema-ui.xml picker-water-upgrade-reward.png picker-water-upgrade-v3-1x1-2D-locked.png picker-water-upgrade-v3-1x1-2D-reached.png picker-water-upgrade-v3-1x1-3D-locked.png picker-water-upgrade-v3-1x1-3D-reached.png picker-water-upgrade-v3-2x2-2D-locked.png picker-water-upgrade-v3-2x2-2D-reached.png picker-water-upgrade-v3-2x2-3D-locked.png picker-water-upgrade-v3-2x2-3D-reached.png; do
      if adb shell test -s "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name"; then
        adb exec-out cat "/sdcard/Android/data/hu.elizerpist.hajnal/files/$name" > "evidence/$name" || true
-@@ -44,10 +74,12 @@ run_test() {
+@@ -44,10 +75,12 @@ run_test() {
    local method="$1"
    local log="$2"
    local expected_version=()
@@ -7593,7 +8047,7 @@ index 5e1d70e..c8e9867 100644
    if ! timeout --kill-after=2s "$deadline" "$adb_binary" shell am instrument -w \
      -e class "hu.elizerpist.hajnal.StarterSmokeTest#$method" \
      "${expected_version[@]}" \
-@@ -272,6 +304,42 @@ for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
+@@ -272,6 +305,42 @@ for name in v5-valid-v16-upgrade v5-valid-v16-upgrade-reset-root; do
  done
  adb uninstall hu.elizerpist.hajnal.test
  adb uninstall hu.elizerpist.hajnal
@@ -7636,7 +8090,7 @@ index 5e1d70e..c8e9867 100644
  test -s "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r "$RUNNER_TEMP/hajnal-previous.apk"
  adb install -r -t "$RUNNER_TEMP/hajnal-signed-test.apk"
-@@ -337,6 +405,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
+@@ -337,6 +406,7 @@ for short in d50b06a4d368 4b6f240775ce b4e34d40c295; do
  done
  
  cat evidence/v5-valid-v16-before.log evidence/v5-valid-v16-after.log evidence/v5-valid-v16-relaunch-reset.log >> evidence/signed-upgrade-test.log
@@ -7683,7 +8137,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..930bcf3 100644
+index 5752eb2..9b665db 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -7711,10 +8165,23 @@ index 5752eb2..930bcf3 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,6 +222,78 @@ path.write_text(json.dumps(s))
+@@ -215,6 +222,91 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
++    def test_legacy_recovery_waits_for_refund_before_database_checks(self):
++        root = Path(__file__).resolve().parent.parent
++        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
++        recovery = source.split('private fun reclaimLegacyBoard(', 1)[1].split('private fun ', 1)[0]
++        self.assertIn('Until.gone', recovery)
++        self.assertIn('$expectedStock lapka', recovery)
++        self.assertLess(recovery.index('$expectedStock lapka'), recovery.index('SELECT COUNT(*) FROM water_tiles'))
++        for expected in ('SELECT COUNT(*) FROM water_tiles', 'SELECT count FROM water_inventory',
++                         'legacy_recovery_required', "type='straight'", "type='curve'"):
++            self.assertIn(expected, recovery)
++        smoke = (root / 'scripts/android_smoke.sh').read_text()
++        self.assertIn('water-recovery-logcat.txt', smoke)
++
 +    def test_reset_waits_for_exact_dialog_and_preserves_tap_evidence(self):
 +        root = Path(__file__).resolve().parent.parent
 +        source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
@@ -7790,7 +8257,7 @@ index 5752eb2..930bcf3 100644
      def test_inspection_can_recover_an_interrupted_sqlite_journal(self):
          source = (Path(__file__).resolve().parent.parent /
                    'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
-@@ -271,14 +350,17 @@ os._exit(0)
+@@ -271,14 +363,17 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -7808,7 +8275,7 @@ index 5752eb2..930bcf3 100644
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +386,35 @@ exit 0
+@@ -304,8 +399,35 @@ exit 0
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -7845,7 +8312,7 @@ index 5752eb2..930bcf3 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +454,7 @@ exit 0
+@@ -345,7 +467,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
@@ -8912,16 +9379,17 @@ index 0000000..d0c6338
 +}
 diff --git a/test/milestones/v6_board_metrics_test.dart b/test/milestones/v6_board_metrics_test.dart
 new file mode 100644
-index 0000000..c2b65c7
+index 0000000..4c9fa8a
 --- /dev/null
 +++ b/test/milestones/v6_board_metrics_test.dart
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,109 @@
 +import 'package:flutter/material.dart';
 +import 'package:flutter_test/flutter_test.dart';
 +import 'package:hajnal/features/milestones/application/water_board_store.dart';
 +import 'package:hajnal/features/milestones/application/water_controller.dart';
 +import 'package:hajnal/features/milestones/presentation/board_frame.dart';
 +import 'package:hajnal/features/milestones/presentation/board_metrics.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
 +import 'package:hajnal/features/milestones/presentation/station_card.dart';
 +import 'package:hajnal/features/milestones/presentation/water_page.dart';
 +
@@ -8931,6 +9399,22 @@ index 0000000..c2b65c7
 +class _EmptyStore implements WaterBoardStore {
 +  @override
 +  Future<WaterState> load() async => WaterState({}, []);
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++class _DenseStore implements WaterBoardStore {
++  @override
++  Future<WaterState> load() async => WaterState({}, [
++    for (var i = 0; i < 50; i++)
++      WaterTile(
++        i % 10,
++        i ~/ 10,
++        TileType.straight,
++        0,
++        variantId: 'straight_meadow',
++      ),
++  ], extended: true);
 +  @override
 +  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 +}
@@ -8975,6 +9459,32 @@ index 0000000..c2b65c7
 +    controller.zoomIn();
 +    await tester.pump();
 +    expect(BoardMetrics.snapshots, 2);
++    expect(BoardMetrics.worldBuilds, 0);
++    expect(BoardMetrics.imagePreparations, 0);
++    await tester.pumpWidget(const SizedBox());
++    await controller.close();
++    controller.dispose();
++  });
++
++  testWidgets('50 tiles do not trigger scene preparation on camera changes', (
++    tester,
++  ) async {
++    ForestCatalog.invalidate();
++    final controller = WaterController(_DenseStore());
++    await controller.refresh();
++    await tester.pumpWidget(
++      MaterialApp(home: WaterPage(controller: controller)),
++    );
++    await waitForWaterBoard(tester);
++    BoardMetrics.enabled = true;
++    BoardMetrics.reset();
++    addTearDown(() => BoardMetrics.enabled = false);
++    for (var i = 0; i < 5; i++) {
++      controller.move(1, 0);
++      await tester.pump();
++      controller.zoomIn();
++      await tester.pump();
++    }
 +    expect(BoardMetrics.worldBuilds, 0);
 +    expect(BoardMetrics.imagePreparations, 0);
 +    await tester.pumpWidget(const SizedBox());
@@ -10964,6 +11474,127 @@ index 0000000..57fb635
 +    );
 +  }
 +}
+diff --git a/test/milestones/v6_fullscreen_hud_rebuild_test.dart b/test/milestones/v6_fullscreen_hud_rebuild_test.dart
+new file mode 100644
+index 0000000..cf117d5
+--- /dev/null
++++ b/test/milestones/v6_fullscreen_hud_rebuild_test.dart
+@@ -0,0 +1,115 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++class _Board implements WaterBoardStore {
++  _Board(this.extended, this.perspective);
++  final bool extended;
++  final bool perspective;
++  @override
++  Future<WaterState> load() async => WaterState(
++    {TileType.straight: 2, TileType.curve: 1, TileType.tee: 0},
++    [],
++    extended: extended,
++    perspective: perspective,
++    stations: const {'lookout': StationState('lookout', Cell(4, 6), 1, true)},
++  );
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++void main() {
++  for (final extended in [false, true]) {
++    for (final perspective in [false, true]) {
++      testWidgets(
++        'camera changes do not rebuild fullscreen station or stock controls: extended=$extended 3D=$perspective',
++        (tester) async {
++          rootBundle.evict(forestCatalogAsset);
++          tester.view.physicalSize = const Size(412, 892);
++          tester.view.devicePixelRatio = 1;
++          addTearDown(tester.view.resetPhysicalSize);
++          addTearDown(tester.view.resetDevicePixelRatio);
++          final controller = WaterController(_Board(extended, perspective));
++          await tester.pumpWidget(
++            MaterialApp(home: WaterPage(controller: controller)),
++          );
++          await waitForWaterBoard(tester);
++          await tester.tap(find.byTooltip('Teljes képernyős térkép'));
++          await tester.pumpAndSettle();
++          await waitForWaterBoard(tester);
++          await tester.runAsync(
++            () => Future<void>.delayed(const Duration(milliseconds: 200)),
++          );
++          await tester.pumpAndSettle();
++          final stationNames = controller.stationNames.values.toSet();
++          final stockNames = {'Egyenes ×2', 'Kanyar ×1', 'Elágazás ×0'};
++          for (final name in [...stationNames, ...stockNames]) {
++            expect(
++              find.byTooltip(name),
++              findsOneWidget,
++              reason: 'observe actual control $name',
++            );
++          }
++          var stationBuilds = 0;
++          var stockBuilds = 0;
++          final previous = debugOnRebuildDirtyWidget;
++          debugOnRebuildDirtyWidget = (element, builtOnce) {
++            previous?.call(element, builtOnce);
++            final widget = element.widget;
++            if (widget is IconButton) {
++              if (stationNames.contains(widget.tooltip)) stationBuilds++;
++              if (stockNames.contains(widget.tooltip)) stockBuilds++;
++            }
++          };
++          addTearDown(() => debugOnRebuildDirtyWidget = previous);
++          final origin = controller.origin;
++          controller.move(1, 0);
++          await tester.pump();
++          expect(controller.origin.column, origin.column + 1);
++          final move = (stationBuilds, stockBuilds);
++          stationBuilds = 0;
++          stockBuilds = 0;
++          controller.zoomIn();
++          await tester.pump();
++          expect(controller.zoom, 1.5);
++          final zoom = (stationBuilds, stockBuilds);
++          stationBuilds = 0;
++          stockBuilds = 0;
++          await controller.refresh();
++          await tester.pumpAndSettle();
++          expect(
++            stationBuilds,
++            greaterThan(0),
++            reason:
++                'positive control must observe actual station button builds',
++          );
++          expect(
++            stockBuilds,
++            greaterThan(0),
++            reason: 'positive control must observe actual stock button builds',
++          );
++          debugOnRebuildDirtyWidget = previous;
++          await tester.pumpWidget(const SizedBox());
++          await controller.close();
++          controller.dispose();
++          expect(
++            move,
++            (0, 0),
++            reason:
++                'camera movement station/stock widget builds: $move; zoom: $zoom',
++          );
++          expect(zoom, (
++            0,
++            0,
++          ), reason: 'zoom station/stock widget builds: $zoom');
++        },
++      );
++    }
++  }
++}
 diff --git a/test/milestones/v6_hud_text_scale_test.dart b/test/milestones/v6_hud_text_scale_test.dart
 new file mode 100644
 index 0000000..a94100a
@@ -11067,6 +11698,235 @@ index 0000000..a94100a
 +        reason: 'large user text must remain substantially enlarged',
 +      );
 +    }
++  });
++}
+diff --git a/test/milestones/v6_late_asset_error_review_test.dart b/test/milestones/v6_late_asset_error_review_test.dart
+new file mode 100644
+index 0000000..18805a2
+--- /dev/null
++++ b/test/milestones/v6_late_asset_error_review_test.dart
+@@ -0,0 +1,223 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_svg/flutter_svg.dart' as svg;
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/theme/hajnal_theme.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++class _GrowingBoard implements WaterBoardStore {
++  bool weaver = false;
++
++  @override
++  Future<WaterState> load() async => WaterState(
++    {},
++    [],
++    stations: {
++      'lookout': const StationState('lookout', Cell(4, 6), 1, true),
++      if (weaver)
++        'fenyszovo': const StationState('fenyszovo', Cell(6, 6), 1, false),
++    },
++  );
++
++  @override
++  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
++}
++
++void main() {
++  testWidgets('a stale scene failure does not hide the current live board', (
++    tester,
++  ) async {
++    const cardAsset =
++        'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
++    tester.view.physicalSize = const Size(412, 892);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    final store = _GrowingBoard();
++    final controller = WaterController(store);
++    await controller.refresh();
++    await tester.pumpWidget(
++      MaterialApp(
++        theme: hajnalTheme(),
++        home: WaterPage(controller: controller),
++      ),
++    );
++    await waitForWaterBoard(tester);
++    final validBytes = await rootBundle.load(cardAsset);
++    PaintingBinding.instance.imageCache.clear();
++    PaintingBinding.instance.imageCache.clearLiveImages();
++    final pending = Completer<ByteData?>();
++    var requests = 0;
++    final messenger = tester.binding.defaultBinaryMessenger;
++    messenger.setMockMessageHandler('flutter/assets', (message) async {
++      final path = utf8.decode(message!.buffer.asUint8List());
++      if (path == cardAsset) {
++        requests++;
++        return requests == 1 ? pending.future : validBytes;
++      }
++      final file = File(path);
++      if (!await file.exists()) return null;
++      return ByteData.sublistView(await file.readAsBytes());
++    });
++    addTearDown(() {
++      if (!pending.isCompleted) pending.complete(validBytes);
++      messenger.setMockMessageHandler('flutter/assets', null);
++      controller.dispose();
++    });
++    store.weaver = true;
++    await controller.refresh();
++    await tester.pump();
++    for (var i = 0; i < 100 && requests == 0; i++) {
++      await tester.runAsync(
++        () => Future<void>.delayed(const Duration(milliseconds: 10)),
++      );
++      await tester.pump();
++    }
++    expect(requests, greaterThan(0));
++    store.weaver = false;
++    await controller.refresh();
++    await tester.pump();
++    pending.complete(ByteData.sublistView(Uint8List.fromList([0])));
++    for (var i = 0; i < 50; i++) {
++      await tester.runAsync(
++        () => Future<void>.delayed(const Duration(milliseconds: 10)),
++      );
++      await tester.pump();
++    }
++    expect(find.text('A pálya grafikája nem tölthető be.'), findsNothing);
++    final before = controller.origin;
++    controller.move(1, 0);
++    await tester.pump();
++    expect(controller.origin.column, before.column + 1);
++    store.weaver = true;
++    await controller.refresh();
++    await tester.pump();
++    for (var i = 0; i < 100 && requests < 2; i++) {
++      await tester.runAsync(
++        () => Future<void>.delayed(const Duration(milliseconds: 10)),
++      );
++      await tester.pump();
++    }
++    expect(requests, greaterThan(1));
++    expect(find.text('A pálya grafikája nem tölthető be.'), findsNothing);
++    await tester.runAsync(
++      () => Future<void>.delayed(const Duration(seconds: 1)),
++    );
++    await tester.pumpAndSettle();
++    await tester.pumpWidget(const SizedBox());
++    await controller.close();
++  });
++
++  testWidgets('a corrupt newly added station card reports a retryable error', (
++    tester,
++  ) async {
++    ForestCatalog.invalidate();
++    svg.svg.cache.clear();
++    PaintingBinding.instance.imageCache.clear();
++    const broken =
++        'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
++    tester.view.physicalSize = const Size(412, 892);
++    tester.view.devicePixelRatio = 1;
++    addTearDown(tester.view.resetPhysicalSize);
++    addTearDown(tester.view.resetDevicePixelRatio);
++    final messenger = tester.binding.defaultBinaryMessenger;
++    messenger.setMockMessageHandler('flutter/assets', (message) async {
++      final path = utf8.decode(message!.buffer.asUint8List());
++      final file = File(
++        path == 'AssetManifest.bin'
++            ? 'build/unit_test_assets/AssetManifest.bin'
++            : path,
++      );
++      if (!await file.exists()) return null;
++      return ByteData.sublistView(await file.readAsBytes());
++    });
++    addTearDown(() => messenger.setMockMessageHandler('flutter/assets', null));
++    final store = _GrowingBoard();
++    final controller = WaterController(store);
++    await controller.refresh();
++    await tester.pumpWidget(
++      MaterialApp(
++        theme: hajnalTheme(),
++        home: WaterPage(controller: controller),
++      ),
++    );
++    await waitForWaterBoard(tester);
++    PaintingBinding.instance.imageCache.clear();
++    PaintingBinding.instance.imageCache.clearLiveImages();
++
++    var requests = 0;
++    var corrupt = true;
++    final previousError = FlutterError.onError;
++    final failures = <FlutterErrorDetails>[];
++    FlutterError.onError = failures.add;
++    messenger.setMockMessageHandler('flutter/assets', (message) async {
++      final path = utf8.decode(message!.buffer.asUint8List());
++      if (path == broken) {
++        requests++;
++        if (corrupt) return ByteData.sublistView(Uint8List.fromList([0]));
++      }
++      final file = File(path);
++      if (!await file.exists()) return null;
++      return ByteData.sublistView(await file.readAsBytes());
++    });
++    addTearDown(() {
++      FlutterError.onError = previousError;
++      messenger.setMockMessageHandler('flutter/assets', null);
++      controller.dispose();
++    });
++
++    store.weaver = true;
++    await controller.refresh();
++    await tester.pump();
++    for (var i = 0; i < 100; i++) {
++      if (find
++          .text('A pálya grafikája nem tölthető be.')
++          .evaluate()
++          .isNotEmpty) {
++        break;
++      }
++      await tester.runAsync(
++        () => Future<void>.delayed(const Duration(milliseconds: 10)),
++      );
++      await tester.pump();
++    }
++    FlutterError.onError = previousError;
++    expect(requests, greaterThan(0), reason: 'exercise the new card asset');
++    expect(
++      find.text('A pálya grafikája nem tölthető be.'),
++      findsOneWidget,
++      reason: 'later scene asset failures must offer the same retry flow',
++    );
++    expect(find.text('Újra'), findsOneWidget);
++    final before = controller.origin;
++    controller.move(1, 0);
++    await tester.pump();
++    expect(controller.origin.column, before.column + 1);
++    corrupt = false;
++    await tester.tap(find.text('Újra'));
++    await tester.pump();
++    for (var i = 0; i < 200; i++) {
++      await tester.runAsync(
++        () => Future<void>.delayed(const Duration(milliseconds: 10)),
++      );
++      await tester.pump();
++      if (requests > 1 &&
++          find.text('A pálya grafikája nem tölthető be.').evaluate().isEmpty) {
++        break;
++      }
++    }
++    expect(find.text('A pálya grafikája nem tölthető be.'), findsNothing);
++    expect(requests, greaterThan(1));
++    await tester.pumpWidget(const SizedBox());
++    await controller.close();
 +  });
 +}
 diff --git a/test/milestones/v6_legacy_cinema_card_test.dart b/test/milestones/v6_legacy_cinema_card_test.dart
@@ -11541,6 +12401,75 @@ index 0000000..0139a1d
 +    expect(state.stationOwners[const Cell(7, 7)], isNull);
 +  });
 +}
+diff --git a/test/milestones/v6_recovery_diagnostics_test.dart b/test/milestones/v6_recovery_diagnostics_test.dart
+new file mode 100644
+index 0000000..2a0f370
+--- /dev/null
++++ b/test/milestones/v6_recovery_diagnostics_test.dart
+@@ -0,0 +1,63 @@
++import 'package:drift/native.dart';
++import 'package:flutter/foundation.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/database/hajnal_database.dart';
++import 'package:hajnal/features/milestones/application/water_board_store.dart';
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/data/water_board_repository.dart';
++
++void main() {
++  test(
++    'failed legacy reclaim retains rollback, user message and exception stack',
++    () async {
++      final db = HajnalDatabase(NativeDatabase.memory());
++      final store = WaterBoardRepository(db);
++      await store.load();
++      await db.customStatement(
++        'INSERT INTO water_tiles ("column","row",type,turns,variant_id,visual_seed) '
++        "VALUES (4,6,'straight',0,'straight_meadow',0), (7,9,'curve',1,'curve_meadow',0)",
++      );
++      await db.customStatement(
++        'UPDATE water_game SET legacy_recovery_required=1 WHERE id=1',
++      );
++      await db.customStatement(
++        "CREATE TRIGGER reject_reclaim BEFORE DELETE ON water_tiles BEGIN SELECT RAISE(ABORT, 'recovery_test_failure'); END",
++      );
++      final controller = WaterController(store);
++      await controller.refresh();
++      expect(controller.incompatible, isTrue);
++      final before = controller.state!;
++      final originalDebugPrint = debugPrint;
++      final printed = <String>[];
++      debugPrint = (String? value, {int? wrapWidth}) =>
++          printed.add(value ?? '');
++      addTearDown(() => debugPrint = originalDebugPrint);
++
++      await controller.reclaim();
++      expect(controller.message, 'Nem sikerült menteni. Próbáld újra.');
++      expect(controller.saving, isFalse);
++      expect(controller.state!.tiles, hasLength(2));
++      expect(controller.state!.counts, before.counts);
++      expect(controller.state!.legacyRecoveryRequired, isTrue);
++      expect(printed.join('\n'), contains('recovery_test_failure'));
++      expect(printed.join('\n'), contains('water_board_repository.dart'));
++
++      await db.customStatement('DROP TRIGGER reject_reclaim');
++      await controller.reclaim();
++      expect(controller.message, isNull);
++      expect(controller.state!.tiles, isEmpty);
++      expect(controller.state!.legacyRecoveryRequired, isFalse);
++      expect(
++        controller.state!.counts[TileType.straight],
++        (before.counts[TileType.straight] ?? 0) + 1,
++      );
++      expect(
++        controller.state!.counts[TileType.curve],
++        (before.counts[TileType.curve] ?? 0) + 1,
++      );
++      await controller.close();
++      controller.dispose();
++      await db.close();
++    },
++  );
++}
 diff --git a/test/milestones/v6_reward_gallery_test.dart b/test/milestones/v6_reward_gallery_test.dart
 new file mode 100644
 index 0000000..9ccebac
@@ -11804,10 +12733,10 @@ index 0000000..9ccebac
 +}
 diff --git a/test/milestones/v6_scene_asset_readiness_test.dart b/test/milestones/v6_scene_asset_readiness_test.dart
 new file mode 100644
-index 0000000..3d8663c
+index 0000000..984dc0e
 --- /dev/null
 +++ b/test/milestones/v6_scene_asset_readiness_test.dart
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,163 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -11847,6 +12776,37 @@ index 0000000..3d8663c
 +}
 +
 +void main() {
++  testWidgets(
++    'a supplied catalog with a changed scene never sets state during build',
++    (tester) async {
++      ForestCatalog.invalidate();
++      final catalog = await tester.runAsync(ForestCatalog.load);
++      catalog!.preparedScene = (
++        artworks: {'straight_meadow'},
++        cards: <String>{},
++        cinema: <String>{},
++      );
++      final controller = WaterController(_GrowingBoard());
++      await controller.refresh();
++      await tester.pumpWidget(
++        MaterialApp(
++          theme: hajnalTheme(),
++          home: Scaffold(
++            body: WaterBoardView(
++              controller: controller,
++              onOpenCinema: () {},
++              preparedCatalog: catalog,
++            ),
++          ),
++        ),
++      );
++      expect(tester.takeException(), isNull);
++      await tester.pumpWidget(const SizedBox());
++      await controller.close();
++      controller.dispose();
++    },
++  );
++
 +  testWidgets('a cold new thumbnail does not disturb the first 3D gate frame', (
 +    tester,
 +  ) async {
@@ -11939,6 +12899,204 @@ index 0000000..3d8663c
 +    await controller.close();
 +    controller.dispose();
 +  });
++}
+diff --git a/test/milestones/v6_silent_gameplay_test.dart b/test/milestones/v6_silent_gameplay_test.dart
+new file mode 100644
+index 0000000..e8b24c1
+--- /dev/null
++++ b/test/milestones/v6_silent_gameplay_test.dart
+@@ -0,0 +1,192 @@
++import 'package:drift/native.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter/semantics.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/database/hajnal_database.dart' hide WaterTile;
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/data/water_board_repository.dart';
++import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
++import 'package:hajnal/features/milestones/domain/path_rules.dart';
++import 'package:hajnal/features/milestones/domain/water_board.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++const _unwanted = [
++  'fényszövőhöz most három lapka kell',
++  'megérkeztél',
++  'koppints a mozi vásznára',
++  'elsőként a kilátót rakd le',
++  'válaszd ki, melyik ágon folytatod',
++  'elfogyott ez a lapka',
++  'kérj egy lapkát a kezdéshez',
++];
++
++Future<void> _tap(WidgetTester tester, Finder finder) async {
++  expect(finder, findsOneWidget);
++  await tester.ensureVisible(finder);
++  await tester.pumpAndSettle();
++  await tester.tap(finder);
++  await tester.pumpAndSettle();
++}
++
++void _silent(WidgetTester tester, WaterController controller, String phase) {
++  expect(controller.message, isNull, reason: phase);
++  expect(find.byType(SnackBar), findsNothing, reason: phase);
++  final texts = tester
++      .widgetList<Text>(find.byType(Text))
++      .map((w) => w.data ?? w.textSpan?.toPlainText() ?? '')
++      .join('\n')
++      .toLowerCase();
++  for (final forbidden in _unwanted) {
++    expect(texts, isNot(contains(forbidden)), reason: '$phase widget text');
++  }
++  final labels = <String>[];
++  final liveLabels = <String>[];
++  void visit(SemanticsNode node) {
++    final data = node.getSemanticsData();
++    labels.add(data.label.toLowerCase());
++    if (data.flagsCollection.isLiveRegion) liveLabels.add(data.label);
++    node.visitChildren((child) {
++      visit(child);
++      return true;
++    });
++  }
++
++  final root = tester
++      .binding
++      .renderViews
++      .single
++      .owner!
++      .semanticsOwner!
++      .rootSemanticsNode!;
++  visit(root);
++  final allLabels = labels.join('\n');
++  for (final forbidden in _unwanted) {
++    expect(allLabels, isNot(contains(forbidden)), reason: '$phase semantics');
++  }
++  expect(
++    liveLabels.where((s) => s != 'Pálya betöltése'),
++    isEmpty,
++    reason: '$phase has no success live region',
++  );
++}
++
++Future<void> _tapBoardCell(WidgetTester tester, Cell cell) async {
++  final board = find.byType(WaterBoardView);
++  await tester.ensureVisible(board);
++  await tester.pumpAndSettle();
++  final camera = tester.widget<WaterBoardView>(board).frame!.camera;
++  final point = camera.project(Offset(cell.column + .5, cell.row + .5));
++  expect(
++    camera.cellAt(point),
++    cell,
++    reason: 'fixture target $cell is visible and not under HUD',
++  );
++  await tester.tapAt(tester.getTopLeft(board) + point);
++  await tester.pumpAndSettle();
++}
++
++void main() {
++  for (final fullscreen in [false, true]) {
++    testWidgets(
++      'routine gameplay is silent in ${fullscreen ? 'fullscreen' : 'compact'}',
++      (tester) async {
++        rootBundle.evict(forestCatalogAsset);
++        tester.view.physicalSize = const Size(412, 892);
++        tester.view.devicePixelRatio = 1;
++        addTearDown(tester.view.resetPhysicalSize);
++        addTearDown(tester.view.resetDevicePixelRatio);
++        final semantics = tester.ensureSemantics();
++        final db = HajnalDatabase(NativeDatabase.memory());
++        final root = StationFootprint(const Cell(2, 7), 1, key: 'lookout');
++        final rootIndex = PathRules.rootCandidates(
++          [],
++          size: 1,
++        ).indexOf(root.anchor);
++        final castleIndex = PathRules.cinemaCandidates(
++          [],
++          milestone: vampireCastle,
++          size: 1,
++          stations: [root],
++        ).indexOf(const Cell(6, 7));
++        expect(rootIndex, greaterThanOrEqualTo(0));
++        expect(castleIndex, greaterThanOrEqualTo(0));
++        var choice = 0;
++        final repo = WaterBoardRepository(
++          db,
++          choose: (count) {
++            final index = choice++ == 0 ? rootIndex : castleIndex;
++            expect(index, lessThan(count));
++            return index;
++          },
++        );
++        final controller = WaterController(repo);
++        await tester.pumpWidget(
++          MaterialApp(home: WaterPage(controller: controller)),
++        );
++        await waitForWaterBoard(tester);
++        if (fullscreen) {
++          await _tap(tester, find.byTooltip('Teljes képernyős térkép'));
++        }
++        _silent(tester, controller, 'empty');
++        await _tap(
++          tester,
++          fullscreen
++              ? find.byTooltip('Kilátó')
++              : find.widgetWithText(OutlinedButton, 'Kilátó lerakása'),
++        );
++        await _tap(tester, find.widgetWithText(OutlinedButton, '1×1'));
++        expect((await repo.load()).lookout?.anchor, const Cell(2, 7));
++        _silent(tester, controller, 'first lookout');
++        await _tap(
++          tester,
++          fullscreen
++              ? find.byTooltip('Vámpírkastély')
++              : find.widgetWithText(OutlinedButton, 'Vámpírkastély lerakása'),
++        );
++        await _tap(tester, find.widgetWithText(OutlinedButton, '1×1'));
++        expect(
++          (await repo.load()).stations['vampirkastely']?.anchor,
++          const Cell(6, 7),
++        );
++        _silent(tester, controller, 'D=3 station');
++        for (final x in [3, 4, 5]) {
++          await _tap(
++            tester,
++            fullscreen
++                ? find.byTooltip('+1 lapka')
++                : find.widgetWithText(OutlinedButton, '+1 lapka'),
++          );
++          await _tapBoardCell(tester, Cell(x, 7));
++          expect(controller.target, Cell(x, 7));
++          await _tap(
++            tester,
++            find.text(fullscreen ? 'Lerakás' : 'Lerakom a lapkát'),
++          );
++          expect((await repo.load()).tiles.length, x - 2);
++          _silent(tester, controller, x == 5 ? 'arrival' : 'road $x');
++          if (x == 3) {
++            expect(controller.state!.counts[TileType.straight], 0);
++            await _tapBoardCell(tester, const Cell(4, 7));
++            expect(controller.target, isNull);
++            _silent(tester, controller, 'out of stock');
++          }
++        }
++        expect((await repo.load()).stations['vampirkastely']!.reached, isTrue);
++        expect(
++          (await repo.load()).earnedRewards,
++          vampireCastle.rewardKeys.toSet(),
++        );
++        await tester.pumpWidget(const SizedBox());
++        await controller.close();
++        controller.dispose();
++        await db.close();
++        semantics.dispose();
++      },
++    );
++  }
 +}
 diff --git a/test/milestones/v6_snow_rail_test.dart b/test/milestones/v6_snow_rail_test.dart
 new file mode 100644
