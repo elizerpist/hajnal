@@ -12,6 +12,12 @@ Order within this repository:
 
 The Flutter specification supersedes conflicting older product rules (including daily check-in based counting, cloud sync, and reset semantics). Read it along with relevant earlier references. Do not silently implement its open decisions.
 
+## Milestone map investigations
+
+Before diagnosing, planning, writing an implementation prompt, or changing code for map lag, tile alignment, the reward viewer, or the map debug console, read the [map investigation journal](docs/implementation/merfoldkovek/TERKEP_TELJESITMENY_ES_ILLESZTES_NAPLO.md) in full. Identify the relevant earlier attempt and its phone outcome. Revisit an unsuccessful approach only with new evidence or a materially different mechanism.
+
+Update the same journal for each candidate with its app commit, hypothesis and actual change. Append the owner's observations and measurements when they arrive, preserving earlier outcomes. The owner performs the physical tests and supplies phone logs after APK handoff. Keep the agent's technical verification consolidated on the completed change.
+
 ## Active coding baseline
 
 - Use [.agents/skills/ponytail/SKILL.md](.agents/skills/ponytail/SKILL.md) for coding: the smallest complete, robust solution, preserving all requested behavior.

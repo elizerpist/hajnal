@@ -1,5 +1,7 @@
 # R02 – architektúra és átvételi terv
 
+**Telefonos átvétel, 2026. december 6. – sikertelen.** A tulajdonos a `7c55d5f` buildben továbbra is erős akadást és léptetéskor az egész térképet érintő lapkaillesztési hibát tapasztalt. Az alábbi ellenőrzőlista az átadást megelőző mérnöki állapotot rögzíti. A későbbi műveleti idők, a képi bizonyíték és az egyes hipotézisek eredménye a [térkép vizsgálati naplójában](../docs/implementation/merfoldkovek/TERKEP_TELJESITMENY_ES_ILLESZTES_NAPLO.md) olvasható.
+
 Forrás és jóváhagyott architektúra: `docs/implementation/merfoldkovek/HAJNAL_MAP_R02_TELJES_REFAKTOR.md`. Alap: `41be2d1e786cdb8c1fee5870bd0f5b9820474bad`. A teljes csomag készítése közben nincs részfeladatonkénti teszt–javítás–újramérés ciklus; a végén egy összevont technikai ellenőrzés és egy HUMAN jelölt készül.
 
 ## Szerkezeti kártya

@@ -1,0 +1,122 @@
+# A mérföldkőtérkép teljesítmény- és illesztési naplója
+
+**2026. december 6. · R02 · A telefonos átvétel sikertelen.** A tulajdonos az R02 builddel továbbra is erős akadást tapasztalt. Léptetéskor az egész pályán elcsúsznak a lapkák, az egymáshoz kapcsolt utak végei láthatóan különválnak. A debugpanel megnyitása is rendkívül lassú. A telefonos mérés két forgatásnál 111 és 122 ms szinkron terepépítést igazol. Az illesztési hiba pontos helye és a panelnyitás saját időtartama nyitott.
+
+Ezt a naplót olvasd végig a térkép, a lapkák, a jutalomnézegető vagy a térképi diagnosztika lassulásának és illesztési hibáinak vizsgálata előtt. Az egyes kiadásokhoz a ténylegesen telefonon futott commit tartozik.
+
+## A telefonon észlelt tünetek
+
+| Művelet | A tulajdonos tapasztalata |
+|---|---|
+| Léptetés és nézetmód | Már a refaktor előtt 2D-ben és 3D-ben is erős volt a lag. R02 alatt léptetéskor a lapkák egymáshoz képest el is csúsznak. A jelenség az egész térképet érinti, az útlapkák közötti csatlakozásokat is. |
+| Szerkesztés | A lapkatípus és célmező kiválasztása, a forgatás és a lerakás érezhetően késik. Ugyanez kis pályán, néhány útlapkával is előjött. |
+| Képek | A jutalomkép megnyitása és a térképre való visszalépés egyaránt lassú. |
+| Debugpanel | Már a panel előhívásakor is erős az akadás. A napló másolása külön művelet. |
+
+## Miből származnak a számok?
+
+A tulajdonos három befagyasztott, „Hajnal” című telefonos exportot adott. Mindhárom Android `profile` buildből származik. A mérés kezdetén a nézet teljes képernyős, 3D és Extended volt, a kártyák engedélyezve voltak. A telefon típusa, a kijelző frissítése és a fizikai megjelenés ideje az exportokban `unknown`.
+
+| Felvétel | Alkalmazáscommit | Felvétel és lefedettség |
+|---|---|---|
+| V8, kiindulás | [813442c](https://github.com/elizerpist/hajnal/commit/813442c5b4c32be9b02f8f5134d06691c5a972a7) | `captureId=1`, 26 műveleti összefoglaló. A megőrzött 1000 részletes sor mellett 2400 korábbi sor kiesett. |
+| R01, külső festési határ | [5f9587f](https://github.com/elizerpist/hajnal/commit/5f9587f94176b7d432c6fc115a4486701a0834c7) | `captureId=1`, a megőrzött műveletek a 4–6. lerakások. 1000 részletes sor maradt meg, 1401 kiesett. A dokumentumba kétszer bemásolt azonos JSON ugyanaz az egy felvétel. |
+| R02, refaktor után | [7c55d5f](https://github.com/elizerpist/hajnal/commit/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d) | `captureId=2`, 30,77 s, 19 művelet (45–63). Induláskor 5 út és 4 állomás. Mind a 642 fő esemény és mind a 19 összefoglaló megmaradt. A külön HUD-puffer 1000 festési eseményt őrzött meg, 482 régebbit elengedett. |
+
+Az alábbi műveleti idők az alkalmazás monoton óráján, ms-ban értendők. A „kezelő → festés” a `handler/begin` és az egyező revízióhoz társított első `paint/world_boundary` különbsége. A `world_paint_us` abszolút időbélyeg. A kamera és a világ revíziója, R02-ben a szerkesztési revízió, lerakásnál a látható cél is része a párosításnak. A mérőpont a rajzolási határ festését igazolja. Az egyes útpixelek helyességéhez képi bizonyíték kell. Az engine képkockái külön időalapon szerepelnek. A p95 az idő szerint rendezett minták 95. percentilise a felfelé kerekített rangon. A három felvétel pályája és műveletsora eltér, így közvetlen gyorsulási százalék nem számítható belőlük.
+
+## V8 és R01 – a külső újrafestések leválasztása
+
+**Hipotézis.** A kamera állapota gyorsan változik, de a környező kezelőszervek festése az álló térképet is újrafesti. A V8-ban a 15 festéshez párosítható léptetésnél a kameraállapot módosításának mediánja 0,055 ms volt, a kezelőtől az első párosított térképfestésig viszont 161,10 ms telt el mediánban (45,76–269,88 ms). Ez indokolta a rajzolási út vizsgálatát.
+
+**Változtatás.** R01-ben a kompakt és a teljes képernyős térkép stabil Flutter `RepaintBoundary` alá került. Az elkülönített widgetpróbában a külső újrafestés az álló térképet előtte egyszer, utána egyszer sem festette újra, miközben a HUD tovább rajzolódott. A határ ezt az egy feladatát teljesítette. [R01 próbák és eredmények](https://github.com/elizerpist/hajnal/blob/5f9587f94176b7d432c6fc115a4486701a0834c7/evidence/r01-acceptance.md#L7-L11)
+
+**Telefonos eredmény.** A tulajdonos továbbra is akadást tapasztalt. A fennmaradt három lerakás idején három állomás volt a pályán.
+
+| Művelet | Utak száma előtte | Kezelő → festés | DB-tranzakció | Teljes visszaolvasás | Visszaolvasás vége → festés |
+|---|---:|---:|---:|---:|---:|
+| 4 | 3 | 324,44 | 148,38 | 6,07 | 169,72 |
+| 5 | 4 | 187,50 | 22,06 | 5,18 | 159,89 |
+| 6 | 5 | 170,01 | 25,11 | 4,54 | 140,07 |
+
+A 4. lerakásnál az előnézet levétele után még a régi pályarevízión 48,77 ms-os teljes terepépítés futott. Az új pályával egy második, 68,51 ms-os építés következett. Az első a tranzakcióval időben átfedett. A 12 geometriakeresésből 11 teljes építés volt (48,76–77,04 ms, medián 59,17 ms). A kártyaelrendezés mind a 19 hívásnál használta a tartalék helykeresést (medián 7,40 ms, maximum 17,63 ms). A 264 művelethez nem párosított képkocka raszteridejének mediánja 2,90 ms, p95-e 148,40 ms volt.
+
+**Tanulság.** A külső újrafestés izolálása működik. Kijelöléskor, forgatáskor és mentéskor viszont a térkép a saját állapotváltozása miatt is rajzol. Ezek költségére a külső határ külön javítást igényelt.
+
+## R02 – az implementált refaktor
+
+**Hipotézis.** Az előnézet az állandó terep geometriai kulcsába került. Egy forgatás így a teljes pálya partvonalát újraépíthette. A lerakás a mentés előtt elvette az előnézetet, majd a teljes adatbázis-visszaolvasás után újra értesítette a felületet. A kamera, a kártyaelrendezés és a jutalom megtekintésének általános értesítései további munkát indíthattak. A feltételezés az volt, hogy a felelősségek szétválasztása és a helyi terepcsere a telefonos késést is megszünteti. [Elfogadott R02 terv](https://github.com/elizerpist/hajnal/blob/41be2d1e786cdb8c1fee5870bd0f5b9820474bad/docs/implementation/merfoldkovek/HAJNAL_MAP_R02_TELJES_REFAKTOR.md)
+
+| Terület | Mi került ténylegesen a buildbe? | Mit igazol a telefon? |
+|---|---|---|
+| Tartós pálya | Revízióval ellenőrzött tranzakció és típusos műveleteredmény. A vezérlő a mentett lapkával együtt cseréli le az előnézetet és közli a változást. | Négy sikeres lerakás. A felvételben `fullBoardReads=0`. A publikálás után még 147–260 ms telt el a festésig. |
+| Terep és előnézet | 4×4 cellás terepblokkok, a szomszédokkal közös szélekhez peremsáv, megtartott rajz, külön előnézeti blokkcsere. | A két forgatásnál két-két blokk épült újra. Ezek geometriája foglalta el a kezelő és a festés közötti idő nagy részét. |
+| Kamera és kártyák | Értékalapú kamera-összehasonlítás, a látható cellák és a kártyaelrendezés tárolása. | 26 kártyahívásból 17 új elrendezés nélkül tért vissza. A többi 9 tartalékkeresést használt, a legdrágább 29,07 ms volt. |
+| Jutalomkép | Képmérethez illő dekódolás, korlátos gyorsítótár, idempotens megtekintési írás, valamint nyitási és bezárási mérőpont. | Mindkét nyitás és visszatérés lassú maradt. Mindkét képnél ismeretlen volt a gyorsítótár állapota. |
+| Naplózás | Külön puffer a műveleti összefoglalóknak és a HUD-festéseknek. | A 19 művelet azonosítható. A debugpanel saját megnyitása továbbra is külön időmérés nélkül maradt. |
+
+A refaktor a `c26de59` commitban készült el. A `7c55d5f` az ezt követő ellenőrzési regressziókat javította. Az R01 és az utolsó R02 CI-ben az ellenőrzés és az aláírt build elkészült, a natív smoke mindkétszer a `+1 lapka` gombnál állt meg, a hivatalos publikálási lépés kimaradt. A táblázatban szereplő telefonos tapasztalatot a futtatott alkalmazás saját SHA-ja köti az R02-höz. [Implementáció](https://github.com/elizerpist/hajnal/commit/c26de594effa9ec25fc4871f5665bf6de511dde3) · [R02 szerkezeti próbák](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/evidence/r02-acceptance.md) · [R01 futás](https://github.com/elizerpist/hajnal/actions/runs/47668612160) · [R02 futás](https://github.com/elizerpist/hajnal/actions/runs/47683857397)
+
+### Az R02 szerkesztési műveletei a telefonon
+
+Az utolsó oszlop a kezelő és a festés közé eső `forest/geometry_cache` esemény idejét és az újraépített blokkok számát mutatja. Az esemény időablak alapján kapcsolható a művelethez. Az oszlopok részben fedik egymást. A gondolatjel az adott mérőpont hiányát jelöli.
+
+| Művelet | Kezelő | Kezelő → festés (ms) | Tranzakció (ms) | Publikálás → festés (ms) | Geometria az időablakban (ms) |
+|---:|---|---:|---:|---:|---|
+| 45 | Célmező kijelölése | 80,5 | — | — | 2 blokk / 53,9 |
+| 46 | Lerakás | 183,7 | 36,4 | 146,8 | 2 blokk / 78,4 |
+| 51 | Célmező kijelölése | 126,8 | — | — | 1 blokk / 72,4 |
+| 52 | Célmező kijelölése | 148,4 | — | — | 2 blokk / 117,7 |
+| 53 | Lapkatípus kiválasztása | 30,1 | — | — | — |
+| 54 | Lapkatípus kiválasztása | 133,1 | — | — | 2 blokk / 110,1 |
+| 55 | Forgatás | 132,3 | — | — | 2 blokk / 110,6 |
+| 56 | Forgatás | 143,4 | — | — | 2 blokk / 122,2 |
+| 57 | Lerakás | 245,0 | 60,5 | 184,2 | 2 blokk / 141,5 |
+| 58 | Célmező kijelölése | 194,5 | — | — | 4 blokk / 141,0 |
+| 59 | Lapkatípus kiválasztása | 168,8 | — | — | 4 blokk / 141,9 |
+| 60 | Lerakás | 293,0 | 65,3 | 227,3 | 4 blokk / 166,4 |
+| 61 | Célmező kijelölése | 54,4 | — | — | találat / 0,07 |
+| 62 | Lapkatípus kiválasztása | 190,2 | — | — | 4 blokk / 165,5 |
+| 63 | Lerakás | 324,4 | 64,5 | 259,6 | 4 blokk / 195,4 |
+
+Az 55. és 56. műveletben a vezérlő 0,082 és 0,100 ms alatt módosította a forgatást. A végleges pálya változatlan volt, miközben az előnézet miatt a blokkokon szinkron unió, vízkivágás és partvonal-számítás futott. Az egész felvétel 15 geometriakereséséből 14 helyi építést indított, összesen 39 blokkot. A 14 hívás ideje 53,95–195,37 ms, mediánja 130,68 ms volt. Egy keresés gyorsítótárból tért vissza. A `worldBuilds` számláló itt katalóguscserénél nő. A nulla érték mellett ennyi helyi munka továbbra is lehetséges. Ez volt az előző átvételi feltétel vakfoltja. [Blokkcsere és számlálók](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/presentation/forest_geometry.dart#L109-L157) · [A blokkonként futó geometria](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/presentation/forest_geometry.dart#L216-L265)
+
+A 388, művelethez nem párosított képkocka raszteridejének mediánja 4,05 ms, p95-e 195,27 ms, maximuma 354,50 ms volt. 66 képkockán a raszteridő meghaladta a 100 ms-ot. A Flutter build fázisában a legnagyobb érték 1128,36 ms volt. A képkocka és a konkrét gombnyomás egymáshoz rendelése nyitott. R02-ben a 2D-s műveletekhez és a léptetéshez sincs külön azonosított időminta. A telefonos észlelés mindkettőre kiterjed.
+
+### Jutalomképek és debugpanel
+
+| Kép és műveletek | Útvonal indulása → első képtartalom | Bezárás kezdete → térkép visszatérési jelzése |
+|---|---:|---:|
+| Léghajókikötő, `leghajo_kikotes.png`, 47–48 | 386,72 ms | 765,20 ms |
+| Kockavölgy, `kocka_geoda.png`, 49–50 | 237,52 ms | 732,93 ms |
+
+Mindkét képpárnál változatlan maradt a naplózott kamera- és világrevízió. A bezárási mérőpont megvárja a route átmenetének végét és egy utána futó képkocka-visszahívást. Ez a teljes alkalmazásszintű visszatérési idő. A dekódolás, a route animációja és a raszterezés külön részesedése nyitott. Az összefoglaló a négy műveletre `unknown_or_unfinished` eredményt írt, miközben az azonosítóhoz kötött `image_presented` és `map_usable` események mindkét párnál megérkeztek. [Route és mérőpontok](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/presentation/water_page.dart#L347-L405)
+
+A panel már a LOGS fül megnyitásakor lekéri a teljes `report` szövegét a másik fülhöz. A getter a műveleteket és a két puffert szinkron, behúzott JSON-ná alakítja. A befagyasztott export közel 481 ezer karakter. Nyitott panel és folyamatos események mellett a 150 ms-os értesítési időzítő ezt ismét kiválthatja. A szinkron munka kódból igazolható. A pontos panelnyitási idő és a panel részesedése az egyes hosszú képkockákból továbbra is ismeretlen. [Panel felépítése](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/presentation/board_diagnostic_console.dart#L253-L276) · [JSON-előállítás](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/application/board_diagnostics.dart#L450-L465) · [Panelértesítés](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/application/board_diagnostics.dart#L73-L79)
+
+## Az illesztési hiba képi bizonyítéka
+
+![R02 a telefonon. A vízszintes út két darabja között rés van, felül az állomási kijárat és a hozzá csatlakozó kanyar oldalirányban eltolódik.](bizonyitekok/r02-lapkaillesztes.png)
+
+Az ábra a tulajdonos eredeti, 690×1536 pixeles `1000126152.png` képernyőképéből kivágott 530×470 pixeles részlet, eredeti méretben. A kivágás bal felső sarka az eredetin (0, 675). A Kilátótól jobbra futó vízszintes úton, az eredeti kép 980–983. sorában körülbelül 6–7 pixel széles rés látszik. A Léghajókikötő déli kijáratán az út két vége oldalirányban ugrik. A szakadás az álló képkockán is kivehető. A léptetéskor fellépő elmozdulást a tulajdonos az egész pályán észlelte.
+
+Mind a kilenc erdei útlapka-SVG 128×128 egységű rajzteret használ. A három egyenes, három ív és három T-elágazás útvégei az érintett cellaél közepéig érnek. Az R02 a talajt `CustomPainter`-rel, az útfelületet transzformált, blokkonként megtartott SVG-widgetekből rajzolja. A kamera közös, a kirajzolás útvonala eltér. A blokkhatárpróba a szárazföld alakját ellenőrzi. A meglévő léptetési pixelpróba a célmező körvonalát és a pluszjelet vizsgálja. Ezek a feltételek szétcsúszó útpixelek mellett is teljesülhetnek. [Útlapka-SVG-k](https://github.com/elizerpist/hajnal/tree/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/assets/artwork/milestones/forest/tiles) · [Talaj és út kirajzolása](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/lib/features/milestones/presentation/forest_terrain.dart#L182-L259) · [Blokkhatárpróba](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/test/milestones/forest_geometry_test.dart#L347-L360) · [Léptetési pixelpróba](https://github.com/elizerpist/hajnal/blob/7c55d5fe404e876cbab9b6af5196e6b1bf748a8d/test/milestones/v5_board_pixels_test.dart#L285-L340)
+
+**Nyitott hipotézis.** A megjelenítés során válhat szét két szomszéd közös élpontja, például a blokkok transzformációjának, kivágásának vagy újrafelhasználásának határán. A konkrét művelet egy képkockából nem azonosítható. A döntő ellenőrzés ugyanazon út–út és út–állomás kapcsolat mindkét végének világkoordinátáját, vetített helyét és tényleges útpixeleit hasonlítja össze léptetés előtt és után, 2D-ben és 3D-ben, blokkhatáron is. Ebből kiderülhet, hogy az eltérés az adatokban, a vetítésben vagy a kirajzolásban kezdődik.
+
+## Mi indokol más megközelítést?
+
+| Már kipróbált megoldás | Mit őrzünk meg belőle? | Mi adna új információt vagy eltérő megoldást? |
+|---|---|---|
+| Külső festési határ és adatbázis-visszaolvasás kiváltása | Az álló térkép izolációja és az R02 célzott adatútja működött a megfigyelt esetekben. | A fennmaradó 147–260 ms helye a publikálás utáni megjelenítési út. |
+| Teljes világ helyett 4×4-es blokkcsere | A mentett világ és az átmeneti szerkesztés külön tulajdonost kaphat. | Az előnézethez előkészített cella-, él- és sarokgeometria használható, hogy egy forgatáskor a szomszédos blokkok drága partvonalszámítása elmaradjon. |
+| Helyes SVG-végpontok és egyező szárazföldhatár | A kilenc lapka rajza és a világban ismert közös él jó kiindulópont. | A talaj és az útfelület közös világkoordinátás kirajzolása vizsgálható. Az elfogadás alapja az út tényleges folytonossága kameramozgáskor. |
+| Képcache és élő debugjelentés | A jutalom jogosultsága és az idempotens írás külön marad. A befagyasztható napló hasznos. | A kép visszatérési idejét az animáció és a térkép képkockája szerint kell értelmezni. A panel a látható sorokat kérheti le, a teljes export egyszer, másoláskor készülhet el. |
+
+Ezek vizsgálati irányok. Az új megoldás eredményét az adott build és a hozzá tartozó tulajdonosi visszajelzés alapján lehet ide beírni.
+
+## A következő bejegyzés
+
+1. Új javítás vagy implementációs prompt előtt olvasd el a teljes előzményt. Nevezd meg, melyik korábbi hipotézishez kapcsolódik a feladat, és milyen új bizonyíték vagy eltérő mechanizmus indokolja a következő próbát. Változatlan hipotézis és azonos eredmény esetén zárd le azt a kísérleti irányt.
+2. Új jelöltnél a dátumhoz és alkalmazás-SHA-hoz rögzítsd a hipotézist, a tényleges kódváltozást és az összevont technikai ellenőrzés eredményét. A jelölt átadásakor a telefonos átvétel státusza **visszajelzésre vár**. Egy újabb mérésre várás ne tartsa fel az APK átadását.
+3. A fizikai tesztet a tulajdonos végzi, és ő küldi a logot. Amikor megérkezik, ehhez a bejegyzéshez írd hozzá a műveleteket és időket, a telefonon észlelt tüneteket, a képi bizonyítékot, az eredményt és a nyitva maradt kérdést. A korábbi méréseket és sikertelen próbákat őrizd meg. Az egymást követő verziók így később is visszakereshetők.
