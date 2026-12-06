@@ -2314,7 +2314,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..2f9101e 100644
+index 9b51dec..f564a12 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -2351,7 +2351,7 @@ index 9b51dec..2f9101e 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,57 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,58 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -2408,6 +2408,7 @@ index 9b51dec..2f9101e 100644
 +- A `47599845671` Android-előfutásban mindhárom kastélyméret hét lépéses instrumentációja sikeres; a [2×2](../../../evidence/v6-native/castle-2x2-gallery-second.png) és a [3×3](../../../evidence/v6-native/castle-3x3-gallery-second.png) második fullscreen galériaoldal képeit közvetlenül ellenőriztem. A publikált előző APK-ra frissítés későbbi mozitesztjénél a zárolt vászon érintése kiválasztotta az állomást és megszüntette az út-előnézetet; a teszt ezt követően az előnézet ismételt kijelölése nélkül próbált lerakni, ezért megállt.
 +- A natív régi jutalom-visszanyitás ellenőrzése a képnéző UI-ját, a tábla eltűnését és a beépített fotónak megfelelő screenshot-mintapontokat is megköveteli; a kameraframe-próba minden lépés köztes viewportját és visszatérését ellenőrzi. Az új segédpróbák negatív kontrolljai és az AndroidSmokeScriptTest 12/12 sikeres; tényleges Android-eredményük még nincs.
 +- A `47603336042` online teljes CI sikerült, a debug APK fordítása azonban Maven Central HTTP 429 miatt megállt; a natív kör nem indult.
++- A legfrissebb tesztszigorítást is tartalmazó `47605311560` teljes online CI a `86a909980027c4d510181d98c8621f64ebd31220137fe08dc9ac95eb45d7258f` patchen 789/789 Flutter-tesztet és tiszta elemzést adott; az Android-migrációs kör külön folyamatban van.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644

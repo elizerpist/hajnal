@@ -40,6 +40,8 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Run complete CI against the preflight snapshot
         run: bash scripts/ci_verify.sh
+      - name: Test preflight provenance
+        run: python3 .ci/test_v6_preflight_candidate.py
       - run: flutter build apk --debug
         if: ${{ !inputs.ci_only }}
       - run: cd android && ./gradlew :app:assembleDebugAndroidTest --stacktrace
@@ -60,6 +62,8 @@ jobs:
           tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$tools_dir/apksigner" verify --verbose --print-certs build/app/outputs/flutter-apk/app-profile.apk > "$RUNNER_TEMP/hajnal-signature.txt"
           python3 scripts/signing_certificate.py "$RUNNER_TEMP/hajnal-signature.txt" scripts/hajnal_signer.sha256
+          mkdir -p candidate
+          python3 .ci/v6_preflight_candidate.py > candidate/candidate.json
           test_apk="$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
           test -n "$test_apk"
           "$tools_dir/apksigner" sign --ks "$HAJNAL_KEYSTORE_PATH" --ks-key-alias "$HAJNAL_KEY_ALIAS" --ks-pass env:HAJNAL_KEYSTORE_PASSWORD --key-pass env:HAJNAL_KEYSTORE_PASSWORD --out "$RUNNER_TEMP/hajnal-signed-test.apk" "$test_apk"
