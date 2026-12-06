@@ -58,11 +58,15 @@ void main() {
       await c.add();
       expect(c.target, const Cell(5, 6));
       c.selectType(TileType.curve);
-      expect(c.target, isNull);
+      expect(c.target, const Cell(5, 6));
+      expect(c.canPlace, isFalse);
       expect(c.targets.keys, contains(const Cell(5, 6)));
-      c.select(const Cell(5, 6));
       await c.confirm();
       expect(store.tiles, isEmpty);
+      expect(store.counts[TileType.straight], 1);
+      c.select(const Cell(5, 6));
+      expect(c.selected, TileType.straight);
+      expect(c.canPlace, isTrue);
       expect(store.counts[TileType.straight], 1);
       await c.close();
       c.dispose();
