@@ -8634,7 +8634,7 @@ index dc7aa1c..f98df02 100644
 +  done
 +done
 diff --git a/scripts/test_release_tools.py b/scripts/test_release_tools.py
-index 5752eb2..d30329e 100644
+index 5752eb2..24c2f54 100644
 --- a/scripts/test_release_tools.py
 +++ b/scripts/test_release_tools.py
 @@ -151,7 +151,14 @@ class EvidenceReleaseTest(unittest.TestCase):
@@ -8662,7 +8662,7 @@ index 5752eb2..d30329e 100644
                  self.assertEqual(result['assets'].count(name), 1,
                                   f'{name} must be uploaded exactly once across both runs')
              self.assertEqual(set(result['assets']), {file.name for file in (root / 'evidence').iterdir()})
-@@ -215,12 +222,191 @@ path.write_text(json.dumps(s))
+@@ -215,12 +222,198 @@ path.write_text(json.dumps(s))
  
  
  class AndroidSmokeScriptTest(unittest.TestCase):
@@ -8672,6 +8672,10 @@ index 5752eb2..d30329e 100644
 +        relaunch = source.split('@Test fun verifyRewardRelaunch()', 1)[1].split('\n    }', 1)[0]
 +        self.assertIn('awaitDecodedRewardPhoto(', relaunch)
 +        self.assertIn("key='rambo_panda' AND shown=1", relaunch)
++        readiness = source.split('private fun awaitDecodedRewardPhoto()', 1)[1].split('private fun ', 1)[0]
++        self.assertIn('By.clazz("android.widget.ImageView").desc("Rambópanda")', readiness)
++        self.assertIn('RewardPhotoVerifier.matches(', readiness)
++        self.assertIn('assertTrue("Reward viewer must show the decoded Rambópanda photo", matched)', readiness)
 +        verifier = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/RewardPhotoVerifier.java'
 +        harness = root / 'scripts/tests/RewardPhotoVerifierHarness.java'
 +        with TemporaryDirectory() as temporary:
@@ -8687,6 +8691,9 @@ index 5752eb2..d30329e 100644
 +        for label in ('Nézet jobbra', 'Nézet balra', 'Nézet lefelé', 'Nézet felfelé'):
 +            self.assertIn(f'assertViewportStep("{label}"', camera)
 +        self.assertIn('assertArrayEquals', camera)
++        step = source.split('private fun assertViewportStep(', 1)[1].split('private fun ', 1)[0]
++        self.assertIn('click(label)', step)
++        self.assertIn('CameraViewportVerifier.movedOne(before, after, dx, dy)', step)
 +        verifier = root / 'android/app/src/androidTest/java/hu/elizerpist/hajnal/CameraViewportVerifier.java'
 +        harness = root / 'scripts/tests/CameraViewportVerifierHarness.java'
 +        with TemporaryDirectory() as temporary:
@@ -8857,7 +8864,7 @@ index 5752eb2..d30329e 100644
          with TemporaryDirectory() as temporary:
              path = Path(temporary) / 'board.sqlite'
              with sqlite3.connect(path) as db:
-@@ -240,6 +426,8 @@ os._exit(0)
+@@ -240,6 +433,8 @@ os._exit(0)
                      db.execute('SELECT value FROM tiles').fetchone()
              with sqlite3.connect(path) as db:
                  self.assertEqual(db.execute('SELECT value FROM tiles').fetchone()[0], b'a' * 3000)
@@ -8866,7 +8873,7 @@ index 5752eb2..d30329e 100644
  
      def test_debug_test_package_is_removed_before_signed_upgrade_test(self):
          script = Path(__file__).with_name('android_smoke.sh').resolve()
-@@ -271,14 +459,17 @@ os._exit(0)
+@@ -271,14 +466,17 @@ os._exit(0)
              (root / 'candidate/candidate.json').write_text(json.dumps(candidate))
              (root / 'hajnal-signed-test.apk').write_bytes(b'signed')
              (root / 'hajnal-previous.apk').write_bytes(b'previous')
@@ -8884,7 +8891,7 @@ index 5752eb2..d30329e 100644
    exec-out:*) python3 -c 'import sys,struct; sys.stdout.buffer.write(bytes.fromhex("89504e470d0a1a0a") + bytes(8) + struct.pack(">II", 412, 892))'; exit 0;;
  esac
  case "$1" in
-@@ -304,8 +495,37 @@ exit 0
+@@ -304,8 +502,37 @@ exit 0
              log = (root / 'evidence/signed-upgrade-test.log').read_text()
              calls = (root / 'instrument.log').read_text()
              for method in ('prepareValidV16Upgrade', 'verifyValidV16Upgrade', 'verifyValidV16RelaunchAndReset',
@@ -8923,7 +8930,7 @@ index 5752eb2..d30329e 100644
              self.assertEqual(candidate, json.loads(
                  (root / 'evidence/v5-native-candidate.json').read_text()))
              self.assertIn(candidate['sha256'],
-@@ -345,7 +565,7 @@ exit 0
+@@ -345,7 +572,7 @@ exit 0
              commands = {
                  'git': '#!/bin/sh\nexit 0\n',
                  'gh': '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do case "$1" in --pattern) shift; name="$1";; --dir) shift; dir="$1";; esac; shift; done\nprintf apk > "$dir/$name"\n',
