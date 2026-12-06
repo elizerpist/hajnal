@@ -1,0 +1,8 @@
+{
+  "run_id": 47583082932,
+  "artifact": "v6-signed-preflight-evidence",
+  "apk_file": "app-profile.apk",
+  "apk_sha256": "741ca3df8282a47d485e43d259e827899fca3550461174d913eb36f2037cd4e8",
+  "base_sha": "0258de7a4beb1be346721f43db6ac675c9d06a76",
+  "patch_sha256": "d8bce91f1c57a78a6ccf9fcb994e986d002e48a43e02e10d4af8f426b24d2138"
+}
