@@ -26,6 +26,62 @@ class _RootBoard implements WaterBoardStore {
 }
 
 void main() {
+  for (final screen in [const Size(320, 740), const Size(412, 892)]) {
+    testWidgets(
+      'all station controls are visible without scrolling at $screen',
+      (tester) async {
+        rootBundle.evict(forestCatalogAsset);
+        tester.view.physicalSize = screen;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final controller = WaterController(_RootBoard(false));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            home: WaterPage(controller: controller),
+          ),
+        );
+        await waitForWaterBoard(tester);
+        await tester.tap(find.byTooltip('Teljes képernyős térkép'));
+        await tester.pumpAndSettle();
+        await waitForWaterBoard(tester);
+        await tester.runAsync(() async {
+          final catalogs = tester.widgetList<FutureBuilder<ForestCatalog>>(
+            find.byType(FutureBuilder<ForestCatalog>),
+          );
+          await Future.wait(catalogs.map((catalog) => catalog.future!));
+        });
+        await tester.pumpAndSettle();
+        for (final name in [
+          'Kilátó',
+          'Kertmozi',
+          'Holdstég',
+          'Fényszövő',
+          'Vámpírkastély',
+        ]) {
+          expect(
+            find.byTooltip(name).hitTestable(),
+            findsOneWidget,
+            reason: name,
+          );
+          expect(
+            find.byTooltip(name).hitTestable(at: const Alignment(0, .9)),
+            findsOneWidget,
+            reason: '$name bottom edge',
+          );
+        }
+        await tester.tap(find.byTooltip('Vámpírkastély'));
+        await tester.pumpAndSettle();
+        expect(find.text('1×1'), findsOneWidget);
+        expect(find.text('2×2'), findsOneWidget);
+        expect(find.text('3×3'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        controller.dispose();
+      },
+    );
+  }
+
   for (final screen in [const Size(320, 740), const Size(360, 800)]) {
     for (final perspective in [false, true]) {
       for (final scale in [1.0, 2.0]) {

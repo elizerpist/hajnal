@@ -443,7 +443,7 @@ class _WaterPageState extends State<WaterPage> {
                     MediaQuery.paddingOf(context).top -
                     MediaQuery.paddingOf(context).bottom -
                     128)
-                .clamp(0.0, 240.0);
+                .clamp(0.0, controller.stationNames.length * 60.0);
         final origin = controller.origin;
         final projection = state.perspective
             ? BoardProjection.perspective()
