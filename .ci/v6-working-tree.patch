@@ -1861,7 +1861,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..a8c7937 100644
+index 9b51dec..f78df4d 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -1898,7 +1898,7 @@ index 9b51dec..a8c7937 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,42 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,43 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1940,6 +1940,7 @@ index 9b51dec..a8c7937 100644
 +- Az első Kilátó, D=3 kastélykiosztás, három út és jutalmat adó megérkezés, valamint üres készlet melletti célkoppintás valós WaterPage/controller/repository/Drift mellett kompakt és fullscreen módban 2/2 sikeres csendességi próbát adott. A widget- és szemantikafában a rutinszöveg és siker-live-region hiányzik; a külön platformszemantikai üzenetfolyam és a vizuális térköz nincs ezzel önmagában igazolva.
 +- Fullscreenben a tiszta kameralépés és zoom korábban öt állomás- és három készletgombot újraépített. A célzott `debugOnRebuildDirtyWidget` mérés Basic/Extended × 2D/3D alatt a javítással 0/0 újraépülést, tényleges adatfrissítéskor továbbra is újraépülő gombokat igazolt. Az 50 lapkás Flutter-metrics próbában 0 új világépítés és 0 asset-előkészítés történt; ezek nem input→megjelenés idők.
 +- A `47591915655` teljes CI, Kotlin- és APK-fordítás után az első v14 recovery műveletnél látható mentési hibával állt meg; a konkrét kivétel nem került naplóba. A célzott SQLite-triggeres próba a visszagörgetést, a felhasználói hibát és az eredeti kivétel/stack naplózását, majd a sikeres refundot igazolta. A natív mérés az egyébként eleve igaz milestone=0 helyett az újratöltött készletre és valódi 2→0 útszámra vár; a javítás natív újrafutást igényel.
++- A véglegesített fullscreen HUD- és kameraváltozáson az érintett kamera-, három képernyőméretes zoom-, 5×3 állomásvezérlő-, HUD-takarási, adaptív, assethiba-/retry-, V5 oldal- és architektúraregresszió 46/46 sikeres; a célzott statikus elemzés hibamentes.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -12733,10 +12734,10 @@ index 0000000..9ccebac
 +}
 diff --git a/test/milestones/v6_scene_asset_readiness_test.dart b/test/milestones/v6_scene_asset_readiness_test.dart
 new file mode 100644
-index 0000000..984dc0e
+index 0000000..64bdcde
 --- /dev/null
 +++ b/test/milestones/v6_scene_asset_readiness_test.dart
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,173 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -12800,6 +12801,16 @@ index 0000000..984dc0e
 +          ),
 +        ),
 +      );
++      expect(tester.takeException(), isNull);
++      final stopwatch = Stopwatch()..start();
++      while (!catalog.preparedScene!.artworks.contains('lookout_1x1') &&
++          stopwatch.elapsed < const Duration(seconds: 15)) {
++        await tester.runAsync(
++          () => Future<void>.delayed(const Duration(milliseconds: 10)),
++        );
++        await tester.pump();
++      }
++      expect(catalog.preparedScene!.artworks, contains('lookout_1x1'));
 +      expect(tester.takeException(), isNull);
 +      await tester.pumpWidget(const SizedBox());
 +      await controller.close();
