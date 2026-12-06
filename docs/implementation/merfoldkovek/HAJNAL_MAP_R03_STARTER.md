@@ -1,7 +1,14 @@
-# Hajnal R03 – Starter prompt
+# Hajnal R03 – Folytatóprompt a megkezdett javításhoz
 
-A Hajnal repó aktuális `build/starter` ágán olvasd végig az `AGENTS.md`-t, a `docs/implementation/merfoldkovek/TERKEP_TELJESITMENY_ES_ILLESZTES_NAPLO.md` naplót és a `docs/implementation/merfoldkovek/HAJNAL_MAP_R03_JAVITASI_PROMPT.md` fájlt.
+Folytasd az R03-at ugyanabban az `.worktrees/erdo-v6` munkafában, a commitolatlan módosításaidból. Őrizd meg a helyi fájlokat és a naplódat. Olvasd végig az `AGENTS.md`-t és a térképes vizsgálati naplót. A pontosított R03 promptot a munkafa felülírása nélkül olvasd be.
 
-Valósítsd meg egyben az R03 javítást a normál alkalmazásban. Derítsd ki, hol válik szét két szomszéd ténylegesen kirajzolt útvége. Javítsd az egész pálya illesztését és a léptetés, kiválasztás, forgatás, lerakás, képnyitás, képbezárás és debugpanel késését. Tartsd be a réteghatárokat, őrizd meg a mentéseket. Rögzítsd a naplóban, mit igazoltál és mit változtattál.
+```sh
+git fetch origin build/starter
+git show FETCH_HEAD:docs/implementation/merfoldkovek/HAJNAL_MAP_R03_JAVITASI_PROMPT.md
+```
 
-Én vagyok a fizikai tesztelő. A kész javításon végezz egy összevont technikai ellenőrzést. Ne indíts részfeladatonként teszt–javítás–újramérés köröket. Commitold a javítást, és add át a rátelepíthető, aláírt HUMAN APK-t közvetlen letöltéssel vagy fájlként, a teljes alkalmazás-SHA-val, az APK SHA-256-ával és az Actions-futás linkjével. Átadáskor állj meg. A telefonon én tesztelek, és én küldöm a logokat.
+Váltsd ki az új szomszédság első előnézeténél is a blokknyi kontúr újraszámítását. Az érintett lapkát, közös éleket és sarkokat előkészített részekből állítsd össze. Vidd végig a teljes R03-at, a közös talajrajzolást, a szerkesztési műveleteket, a képnézőt és a debugpanelt is.
+
+A forrás- és világpont egyezését már rögzítetted. Az összevont ellenőrzésben a kész képkocka útpixeleit vizsgáld léptetés előtt és után. A jelöltben látható szakadást javítsd. Ha a próba átmegy, a korábbi telefonos eltérés pontos belső oka nyitottként kerülhet a naplóba. Emiatt ne állj meg.
+
+A kész változtatást egyben ellenőrizd, részfeladatonkénti teszt–javítás–újramérés nélkül. Commitold és pushold a teljes javítást a `build/starter` ágra, add át a rátelepíthető, aláírt HUMAN APK-t letöltéssel vagy fájlként, az alkalmazás teljes SHA-jával, az APK SHA-256-ával és az Actions-linkkel. Átadáskor állj meg. Telefonon én tesztelek, és én küldöm a logokat.
