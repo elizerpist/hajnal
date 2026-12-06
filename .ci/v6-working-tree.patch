@@ -1861,7 +1861,7 @@ index 949f3c6..ce233c1 100644
      }
    }
 diff --git a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
-index 9b51dec..f78df4d 100644
+index 9b51dec..1574a56 100644
 --- a/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 +++ b/docs/implementation/merfoldkovek/ERDO_V6_ATVETEL.md
 @@ -2,22 +2,22 @@
@@ -1898,7 +1898,7 @@ index 9b51dec..f78df4d 100644
  | UI-ART | Másolható képernyőtervek | Dokumentációs nézetek | Ugyanazon pálya három kamerafoka és három kezelési állapot, a valódi grafikákból összeállítva. [Zoom](erdo-v6/zoom-terv.webp) · [Kezelés és galéria](erdo-v6/vezerlok-es-galeria.webp). | DONE |
  | BUILD-01 | Használható implementáció átadása | Teljes CI, natív próbák, HUMAN munkafolyamat | A teljes új sémadump és a generált kód egyezik. Aláírt rátelepítés, előtte/utána nyomok és közvetlen, azonos SHA-jú, telepíthető, nyilvános HUMAN APK. | NOT DONE |
  
-@@ -32,3 +32,43 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
+@@ -32,3 +32,44 @@ Töröld a (4,7)-et. A kártya a táblán elszürkül, közben az archívum más
  A V5-ös valódi [kompakt térkép](../../../evidence/v5-page/lookout-compact.png), [fullscreen 2D](../../../evidence/v5-page/lookout-fullscreen.png), [fullscreen 3D](../../../evidence/v5-page/lookout-3d-fullscreen.png), [állomásválasztó](../../../evidence/v5-page/fenyszovo-size-fullscreen.png), [kijelölés](../../../evidence/v5-page/selected-fullscreen.png), [V5 fullscreen-szerződés](erdo-v5/FULLSCREEN.md), [régi peremhibák](erdo-v5/KEPNEZO.md). Az alkalmazás alapstílusát a hét képi referencia adja. [Logó](../../references/source-of-truth/logo.png) · [onboarding](../../references/source-of-truth/onboarding.png) · [designkövetelmények](../../references/source-of-truth/designnkovetelmenyek.png) · [check-in és pánik](../../references/source-of-truth/checkin_visszaeses_panik.png) · [haladás](../../references/source-of-truth/haladas_naptar_stat.png) · [eszközök](../../references/source-of-truth/eszkozok_12lepes_naplo.png) · [szponzor és beállítások](../../references/source-of-truth/sponzor_profil_beallitasok.png).
  
  A lokális tervellenőrzések futtathatók a [grafikai jegyzékben](erdo-v6/GRAFIKA.md) megadott három paranccsal. Az elfogadott V5 PNG-k, a valós felhasználói késés és a V6 tervek különböző bizonyítékok. Az új mobilos teljesítménysorokhoz az implementáció eszközmérése szükséges.
@@ -1941,6 +1941,7 @@ index 9b51dec..f78df4d 100644
 +- Fullscreenben a tiszta kameralépés és zoom korábban öt állomás- és három készletgombot újraépített. A célzott `debugOnRebuildDirtyWidget` mérés Basic/Extended × 2D/3D alatt a javítással 0/0 újraépülést, tényleges adatfrissítéskor továbbra is újraépülő gombokat igazolt. Az 50 lapkás Flutter-metrics próbában 0 új világépítés és 0 asset-előkészítés történt; ezek nem input→megjelenés idők.
 +- A `47591915655` teljes CI, Kotlin- és APK-fordítás után az első v14 recovery műveletnél látható mentési hibával állt meg; a konkrét kivétel nem került naplóba. A célzott SQLite-triggeres próba a visszagörgetést, a felhasználói hibát és az eredeti kivétel/stack naplózását, majd a sikeres refundot igazolta. A natív mérés az egyébként eleve igaz milestone=0 helyett az újratöltött készletre és valódi 2→0 útszámra vár; a javítás natív újrafutást igényel.
 +- A véglegesített fullscreen HUD- és kameraváltozáson az érintett kamera-, három képernyőméretes zoom-, 5×3 állomásvezérlő-, HUD-takarási, adaptív, assethiba-/retry-, V5 oldal- és architektúraregresszió 46/46 sikeres; a célzott statikus elemzés hibamentes.
++- Az 1×/1,5×/2× fullscreen zoom mindkét 2D/3D állapotában valós WaterPage/controller/repository/Drift mellett az út kijelölése, lerakása, törlése és visszahelyezése, az állomásgombos fókusz, 1×1-es Kertmozi-lerakás és a mozifotóból azonos origóval/zoommal/nézettel visszatérés 6/6 sikeres. A próba 412×892 dp és 1×1-es mozi; nem a teljes kompakt, méret- és natív mátrix.
 +- A tulajdonosok és a végrehajtási lépések: [V6 terv](../../superpowers/plans/2026-12-05-erdo-v6.md). A PARTIAL és NOT DONE sorok csak a megfelelő további tényleges próbák után zárhatók le.
 diff --git a/docs/superpowers/plans/2026-12-05-erdo-v6.md b/docs/superpowers/plans/2026-12-05-erdo-v6.md
 new file mode 100644
@@ -14297,6 +14298,199 @@ index 0000000..f1c8e13
 +      controller.dispose();
 +    },
 +  );
++}
+diff --git a/test/milestones/v6_zoom_interaction_flow_test.dart b/test/milestones/v6_zoom_interaction_flow_test.dart
+new file mode 100644
+index 0000000..ed0037a
+--- /dev/null
++++ b/test/milestones/v6_zoom_interaction_flow_test.dart
+@@ -0,0 +1,187 @@
++import 'package:drift/native.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:hajnal/core/database/hajnal_database.dart' hide WaterTile;
++import 'package:hajnal/features/milestones/application/water_controller.dart';
++import 'package:hajnal/features/milestones/data/water_board_repository.dart';
++import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
++import 'package:hajnal/features/milestones/domain/path_rules.dart';
++import 'package:hajnal/features/milestones/domain/water_board.dart';
++import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
++import 'package:hajnal/features/milestones/presentation/reward_page.dart';
++import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
++import 'package:hajnal/features/milestones/presentation/water_page.dart';
++
++import 'support/board_test_helpers.dart';
++
++Future<void> _tap(WidgetTester tester, Finder finder) async {
++  expect(finder, findsOneWidget);
++  await tester.ensureVisible(finder);
++  await tester.pumpAndSettle();
++  await tester.tap(finder);
++  await tester.pumpAndSettle();
++}
++
++Future<void> _boardCell(
++  WidgetTester tester,
++  WaterController controller,
++  Cell cell,
++) async {
++  // Center the intended cell without changing the selected zoom or projection.
++  controller.move(
++    cell.column - 3 - controller.origin.column,
++    cell.row - 3 - controller.origin.row,
++  );
++  await tester.pumpAndSettle();
++  final board = find.byType(WaterBoardView);
++  final camera = tester.widget<WaterBoardView>(board).frame!.camera;
++  final point = camera.project(Offset(cell.column + .5, cell.row + .5));
++  expect(
++    camera.cellAt(point),
++    cell,
++    reason: 'cell must be visible and outside HUD',
++  );
++  await tester.tapAt(tester.getTopLeft(board) + point);
++  await tester.pumpAndSettle();
++}
++
++void main() {
++  for (final perspective in [false, true]) {
++    for (final zoom in [1.0, 1.5, 2.0]) {
++      testWidgets(
++        'full UI build, delete and open cinema at $zoom× 3D=$perspective',
++        (tester) async {
++          rootBundle.evict(forestCatalogAsset);
++          tester.view.physicalSize = const Size(412, 892);
++          tester.view.devicePixelRatio = 1;
++          addTearDown(tester.view.resetPhysicalSize);
++          addTearDown(tester.view.resetDevicePixelRatio);
++          final db = HajnalDatabase(NativeDatabase.memory());
++          final root = StationFootprint(const Cell(4, 6), 1, key: 'lookout');
++          final index = PathRules.cinemaCandidates(
++            [],
++            milestone: gardenCinema,
++            size: 1,
++            stations: [root],
++          ).indexOf(const Cell(8, 6));
++          expect(index, greaterThanOrEqualTo(0));
++          final repo = WaterBoardRepository(
++            db,
++            choose: (count) {
++              expect(index, lessThan(count));
++              return index;
++            },
++          );
++          await repo.load();
++          await db.customStatement(
++            'INSERT INTO water_milestones (key, "column", "row", size, reached) VALUES (?, ?, ?, ?, ?)',
++            ['lookout', 4, 6, 1, 1],
++          );
++          final controller = WaterController(repo);
++          await tester.pumpWidget(
++            MaterialApp(home: WaterPage(controller: controller)),
++          );
++          await waitForWaterBoard(tester);
++          await _tap(tester, find.byTooltip('Teljes képernyős térkép'));
++          if (perspective) {
++            await _tap(tester, find.byTooltip('2D, váltás 3D-re'));
++          }
++          while (controller.zoom < zoom) {
++            await _tap(tester, find.byTooltip('Nagyítás'));
++          }
++          await _tap(tester, find.byTooltip('Képkártyák elrejtése'));
++          controller.move(-10, -10);
++          await tester.pumpAndSettle();
++          final unfocused = controller.origin;
++          await _tap(tester, find.byTooltip('Kilátó'));
++          expect(
++            controller.origin,
++            isNot(unfocused),
++            reason: 'existing station button moves focus',
++          );
++          expect(controller.zoom, zoom);
++          await _tap(tester, find.byTooltip('Kertmozi'));
++          await _tap(tester, find.widgetWithText(OutlinedButton, '1×1'));
++          expect(
++            (await repo.load()).stations['garden_cinema']?.anchor,
++            const Cell(8, 6),
++          );
++          expect(controller.zoom, zoom);
++
++          Future<void> place(Cell cell) async {
++            await _tap(tester, find.byTooltip('+1 lapka'));
++            await _boardCell(tester, controller, cell);
++            expect(controller.target, cell);
++            await _tap(tester, find.text('Lerakás'));
++            expect(
++              (await repo.load()).tiles.any(
++                (t) => t.column == cell.column && t.row == cell.row,
++              ),
++              isTrue,
++            );
++            expect(controller.zoom, zoom);
++          }
++
++          for (final x in [5, 6, 7]) {
++            await place(Cell(x, 6));
++          }
++          expect(
++            (await repo.load()).stations['garden_cinema']!.reached,
++            isTrue,
++          );
++          await _boardCell(tester, controller, const Cell(6, 6));
++          expect(controller.placedSelection?.cell, const Cell(6, 6));
++          await _tap(tester, find.text('Törlés'));
++          expect(
++            (await repo.load()).tiles.any((t) => t.column == 6 && t.row == 6),
++            isFalse,
++          );
++          expect(
++            (await repo.load()).stations['garden_cinema']!.reached,
++            isFalse,
++          );
++          await _boardCell(tester, controller, const Cell(6, 6));
++          expect(controller.target, const Cell(6, 6));
++          await _tap(tester, find.text('Lerakás'));
++          expect(
++            (await repo.load()).stations['garden_cinema']!.reached,
++            isTrue,
++          );
++          await _tap(tester, find.byTooltip('Kertmozi'));
++          expect(controller.zoom, zoom);
++          final board = find.byType(WaterBoardView);
++          final camera = tester.widget<WaterBoardView>(board).frame!.camera;
++          const anchor = Offset(8, 6);
++          const photo = Offset(62, 33);
++          final point = perspective
++              ? camera.uprightPoint(anchor, const Offset(64, 64), photo)
++              : camera.project(anchor + photo / 128);
++          expect(
++            camera.viewport.contains(point),
++            isTrue,
++            reason: 'cinema screen should be visible after station focus',
++          );
++          expect(camera.occlusions.any((r) => r.contains(point)), isFalse);
++          final origin = controller.origin;
++          await tester.tapAt(tester.getTopLeft(board) + point);
++          await tester.pumpAndSettle();
++          expect(find.byType(RewardPage), findsOneWidget);
++          expect(
++            tester.widget<RewardPage>(find.byType(RewardPage)).asset,
++            gardenCinema.media.single.asset,
++          );
++          await _tap(tester, find.byTooltip('Vissza'));
++          expect(find.byType(RewardPage), findsNothing);
++          expect(controller.origin, origin);
++          expect(controller.zoom, zoom);
++          expect(controller.state!.perspective, perspective);
++          await tester.pumpWidget(const SizedBox());
++          await controller.close();
++          controller.dispose();
++          await db.close();
++        },
++      );
++    }
++  }
 +}
 diff --git a/test/milestones/v6_zoom_shell_matrix_test.dart b/test/milestones/v6_zoom_shell_matrix_test.dart
 new file mode 100644
