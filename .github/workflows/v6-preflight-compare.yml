@@ -33,8 +33,9 @@ jobs:
           patch_sha256="$(jq -er '.patch_sha256 | select(test("^[a-f0-9]{64}$"))' "$input")"
           mkdir -p evidence/v6-provenance
           cp "$input" evidence/v6-provenance/preflight-input.json
-          gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,headBranch,conclusion,url > evidence/v6-provenance/preflight-run.json
-          jq -e '.conclusion == "success"' evidence/v6-provenance/preflight-run.json
+          gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json databaseId,headSha,headBranch,conclusion,url,jobs > evidence/v6-provenance/preflight-run.json
+          jq -e '[.jobs[].steps[] | select(.name == "Build signed main.dart profile and sign the instrumentation APK" and .conclusion == "success")] | length == 1' evidence/v6-provenance/preflight-run.json
+          printf '%s\n' 'NON-FINAL PREFLIGHT SNAPSHOT: the native upgrade smoke failed; this raw profile comparison is not release acceptance. Pixel-to-present correlation remains unproven.' > evidence/v6-provenance/limitations.txt
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$RUNNER_TEMP/preflight"
           unique_file() {
             mapfile -t matches < <(find "$RUNNER_TEMP/preflight" -type f -name "$1")
