@@ -103,7 +103,7 @@ void main() {
           find.bySemanticsLabel('Kertmozi, a kép zárolva'),
           findsOneWidget,
         );
-        expect(find.text('Még 1 lapka kell a kertmozihoz.'), findsOneWidget);
+        expect(find.text('Még 1 lapka kell a kertmozihoz.'), findsNothing);
         final locked = await capture('locked');
         await controller.confirm();
         await tester.pumpAndSettle();
@@ -111,7 +111,7 @@ void main() {
         expect(find.byTooltip('Vissza'), findsNothing);
         expect(
           find.text('Megérkeztél. Koppints a mozi vásznára.'),
-          findsOneWidget,
+          findsNothing,
         );
         expect(
           find.bySemanticsLabel('Kertmozi, Rambópanda megnyitása'),

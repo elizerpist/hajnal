@@ -31,6 +31,10 @@ abstract final class WaterVisual {
     color: rewardBackdrop,
     borderRadius: BorderRadius.circular(12),
   );
+  static final rewardPageIndicatorDecoration = BoxDecoration(
+    color: rewardBackdrop,
+    borderRadius: BorderRadius.circular(20),
+  );
   static const rewardTitleText = TextStyle(color: rewardIcon);
   static Color forestPaletteColor(String value) =>
       Color(int.parse('ff${value.substring(1)}', radix: 16));

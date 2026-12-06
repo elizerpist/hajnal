@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
+import 'support/board_test_helpers.dart';
 import 'water_page_test.dart' show MemoryBoard;
 
 void main() {
@@ -26,6 +27,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     await tester.tap(find.text('Kanyar ×1'));
     await tester.pumpAndSettle();
     final rect = tester.getRect(find.byKey(const Key('water-board')));
@@ -36,7 +38,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Ezzel lezárod az utolsó útvéget.'), findsOneWidget);
+    expect(find.text('Ezzel lezárod az utolsó útvéget.'), findsNothing);
     expect(controller.canRotate, isFalse);
     expect(store.counts[TileType.curve], 1);
     expect(store.tiles, hasLength(4));

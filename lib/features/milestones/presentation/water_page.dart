@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
-import '../../../core/theme/domain/style_roles.dart';
 import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
 import 'board_camera.dart';
+import 'board_focus.dart';
 import 'board_frame.dart';
 import 'board_projection.dart';
 import 'forest_catalog.dart';
@@ -38,13 +38,55 @@ class _WaterPageState extends State<WaterPage> {
   bool _rewardOpen = false;
   bool _fullscreen = false;
   String? _panel;
-  late final Future<ForestCatalog> _catalog;
+  Future<ForestCatalog>? _catalog;
   ForestCatalog? _preparedCatalog;
+  Object? _actionTextMetricsKey;
+  Size? _actionTextMetrics;
+
+  Future<ForestCatalog> _loadCatalog() => _catalog ??= ForestCatalog.load();
+
+  void _invalidateCatalog() {
+    ForestCatalog.invalidate();
+    _catalog = null;
+  }
+
+  void _acceptCatalog(ForestCatalog catalog) {
+    if (!mounted) return;
+    setState(() {
+      _preparedCatalog = catalog;
+      _catalog = Future.value(catalog);
+    });
+  }
+
+  Size _measureActionText(
+    BuildContext context,
+    List<String> labels,
+    TextStyle style,
+    double maxWidth,
+  ) {
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final key = (labels[0], labels[1], style, direction, scaler, maxWidth);
+    if (_actionTextMetricsKey == key) return _actionTextMetrics!;
+    var measuredWidth = 0.0;
+    var measuredHeight = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+      )..layout(maxWidth: maxWidth - 12);
+      if (painter.width > measuredWidth) measuredWidth = painter.width;
+      if (painter.height > measuredHeight) measuredHeight = painter.height;
+      painter.dispose();
+    }
+    _actionTextMetricsKey = key;
+    return _actionTextMetrics = Size(measuredWidth, measuredHeight);
+  }
 
   @override
   void initState() {
     super.initState();
-    _catalog = ForestCatalog.load();
     widget.controller.addListener(_syncPanel);
   }
 
@@ -62,6 +104,7 @@ class _WaterPageState extends State<WaterPage> {
   void didUpdateWidget(covariant WaterPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.stationFocusResolver = null;
       oldWidget.controller.removeListener(_syncPanel);
       widget.controller.addListener(_syncPanel);
     }
@@ -69,31 +112,33 @@ class _WaterPageState extends State<WaterPage> {
 
   @override
   void dispose() {
+    widget.controller.stationFocusResolver = null;
     widget.controller.removeListener(_syncPanel);
     super.dispose();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    precacheImage(
-      const AssetImage(
-        'assets/artwork/milestones/rewards/rambo_panda_preview.webp',
-      ),
-      context,
-    );
+  void _useCamera(BoardFrame frame) {
+    widget.controller.stationFocusResolver = (station, origin) =>
+        focusBoardOnStation(
+          camera: frame.camera,
+          origin: origin,
+          station: station,
+        );
   }
 
-  Future<void> _openStation(String key, {bool fromBoard = true}) async {
+  Future<void> _openStation(
+    String key, {
+    bool fromBoard = true,
+    int initialIndex = 0,
+  }) async {
     final controller = widget.controller;
     if (_rewardOpen || (fromBoard && !controller.canOpenStation(key))) return;
     _rewardOpen = true;
     try {
-      final catalog = await _catalog;
-      final card = catalog.stationCards[key] as Map<String, dynamic>?;
-      if (!mounted || card == null) return;
+      final media = controller.stationMedia(key);
+      if (!mounted || initialIndex < 0 || initialIndex >= media.length) return;
       if (fromBoard && !controller.canOpenStation(key)) return;
-      final rewardKey = card['rewardKey'] as String?;
+      final rewardKey = media[initialIndex].key;
       if (!fromBoard &&
           (rewardKey == null ||
               controller.state?.earnedRewards.contains(rewardKey) != true)) {
@@ -101,14 +146,27 @@ class _WaterPageState extends State<WaterPage> {
       }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => RewardPage(
-            asset: card['fullArt'] as String,
-            title: card['label'] as String,
-            isSvg: card['mediaType'] == 'svg',
-            onPresented: rewardKey == null
-                ? null
-                : () => unawaited(controller.markNamedRewardShown(rewardKey)),
-          ),
+          builder: (_) => media.length > 1
+              ? RewardPage.gallery(
+                  media: media,
+                  initialIndex: initialIndex,
+                  onPagePresented: (index) {
+                    final key = media[index].key;
+                    if (key != null) {
+                      unawaited(controller.markNamedRewardShown(key));
+                    }
+                  },
+                )
+              : RewardPage(
+                  asset: media.single.asset,
+                  title: media.single.label,
+                  isSvg: media.single.asset.endsWith('.svg'),
+                  onPresented: rewardKey == null
+                      ? null
+                      : () => unawaited(
+                          controller.markNamedRewardShown(rewardKey),
+                        ),
+                ),
         ),
       );
     } catch (_) {
@@ -234,45 +292,146 @@ class _WaterPageState extends State<WaterPage> {
     setState(() => _panel = _panel == key ? null : key);
   }
 
-  Widget _sizeButtons(String key) => Row(
+  Widget _sizeButtons(String key) => Wrap(
+    spacing: 4,
+    runSpacing: 4,
     children: [
-      for (final size in [1, 2])
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-              ),
-              onPressed: () async {
-                await widget.controller.deployStation(key, requestedSize: size);
-                if (mounted &&
-                    widget.controller.state?.stations.containsKey(key) ==
-                        true) {
-                  setState(() => _panel = null);
-                }
-              },
-              child: FittedBox(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      size == 1 ? Icons.crop_square : Icons.grid_view,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 4),
-                    Text('$size×$size'),
-                  ],
-                ),
-              ),
+      for (final size in widget.controller.stationAllowedSizes(key))
+        SizedBox(
+          width: 56,
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
             ),
+            onPressed: () async {
+              await widget.controller.deployStation(key, requestedSize: size);
+              if (mounted &&
+                  widget.controller.state?.stations.containsKey(key) == true) {
+                setState(() => _panel = null);
+              }
+            },
+            child: FittedBox(child: Text('$size×$size')),
           ),
         ),
     ],
   );
 
-  Widget _fullscreenBoard(BuildContext context, WaterState state) {
+  Widget _fullscreenIcon(
+    BuildContext context,
+    IconData value,
+    String label,
+    VoidCallback? action,
+  ) => IconButton(
+    tooltip: label,
+    style: WaterVisual.cameraButton(HajnalStyle.of(context)),
+    onPressed: action,
+    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+    icon: Icon(value),
+  );
+
+  Widget _fullscreenStationControls(BuildContext context, WaterState state) {
+    final controller = widget.controller;
+    final stationNames = controller.stationNames;
+    return Column(
+      children: [
+        for (final entry in stationNames.entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: IconButton(
+              tooltip: entry.value,
+              style: WaterVisual.cameraButton(HajnalStyle.of(context)),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed:
+                  controller.saving ||
+                      controller.incompatible ||
+                      (entry.key != 'lookout' && state.lookout == null)
+                  ? null
+                  : () {
+                      controller.closeSelection();
+                      if (state.stations.containsKey(entry.key)) {
+                        controller.deployStation(entry.key);
+                        setState(() => _panel = null);
+                      } else {
+                        setState(
+                          () => _panel = _panel == entry.key ? null : entry.key,
+                        );
+                      }
+                    },
+              icon: FutureBuilder<ForestCatalog>(
+                future: _loadCatalog(),
+                builder: (context, snapshot) {
+                  final size = controller.stationSize(entry.key);
+                  final art =
+                      snapshot.data?.artworks['${entry.key}_${size}x$size'];
+                  return art != null
+                      ? Image.asset(art.preview)
+                      : entry.key == 'garden_cinema'
+                      ? SvgPicture.asset(
+                          'assets/artwork/milestones/sea/garden_cinema.svg',
+                        )
+                      : const Icon(Icons.place_outlined);
+                },
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _fullscreenStockControls(BuildContext context, WaterState state) {
+    final controller = widget.controller;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final type in TileType.values)
+          IconButton(
+            style: WaterVisual.cameraButton(HajnalStyle.of(context)),
+            tooltip: '${_names[type]} ×${state.counts[type] ?? 0}',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            onPressed: state.lookout == null
+                ? null
+                : () {
+                    controller.selectType(type);
+                    setState(() => _panel = null);
+                  },
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                SizedBox.square(
+                  dimension: 28,
+                  child: state.extended
+                      ? FutureBuilder<ForestCatalog>(
+                          future: _loadCatalog(),
+                          builder: (context, snapshot) {
+                            final art =
+                                snapshot.data?.artworks[_forestExamples[type]];
+                            return art == null
+                                ? const SizedBox.shrink()
+                                : Image.asset(art.preview);
+                          },
+                        )
+                      : WaterTileView(type: type, turns: 0),
+                ),
+                Positioned(
+                  right: -5,
+                  bottom: -5,
+                  child: Text('${state.counts[type] ?? 0}'),
+                ),
+              ],
+            ),
+          ),
+        _fullscreenIcon(context, Icons.add, '+1 lapka', () => controller.add()),
+      ],
+    );
+  }
+
+  Widget _fullscreenBoard(
+    BuildContext context,
+    WaterState state,
+    Widget stationControls,
+    Widget stockControls,
+  ) {
     final controller = widget.controller;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -308,6 +467,44 @@ class _WaterPageState extends State<WaterPage> {
                 height,
               ),
             );
+        final hasActions =
+            _panel == 'road' || controller.placedSelection != null;
+        final actionLabels = controller.placedSelection != null
+            ? const ['Bezárás', 'Törlés']
+            : const ['Forgatás', 'Lerakás'];
+        final actionStyle = Theme.of(context).textTheme.labelLarge!;
+        final maxActionWidth = (width - inset.left - inset.right - 16).clamp(
+          96.0,
+          width,
+        );
+        final actionTextSize = hasActions
+            ? _measureActionText(
+                context,
+                actionLabels,
+                actionStyle,
+                maxActionWidth,
+              )
+            : Size.zero;
+        final actionWidth = (actionTextSize.width + 12).ceilToDouble().clamp(
+          96.0,
+          maxActionWidth,
+        );
+        final actionHeight = (actionTextSize.height + 12).ceilToDouble().clamp(
+          48.0,
+          height,
+        );
+        final verticalActions = actionWidth > 96 || actionHeight > 48;
+        final actionBlockWidth = verticalActions ? actionWidth : 196.0;
+        final actionBlockHeight = verticalActions ? actionHeight * 2 : 48.0;
+        final baseCameraBottom = width < 360 ? 64.0 : 8.0;
+        final clearActionsBottom = 56 + actionBlockHeight + 8;
+        final cameraBottom =
+            hasActions &&
+                verticalActions &&
+                clearActionsBottom > baseCameraBottom
+            ? clearActionsBottom
+            : baseCameraBottom;
+        final zoomBottom = cameraBottom + 152;
         final frame = BoardFrame.capture(
           controller,
           compactSide,
@@ -317,6 +514,7 @@ class _WaterPageState extends State<WaterPage> {
             worldFocus: Offset(origin.column + 3.5, origin.row + 3.5),
             viewportFocus: Offset(width / 2, height * .425),
             projection: projection,
+            zoom: controller.zoom,
             occlusions: [
               Rect.fromLTWH(
                 inset.left + 8,
@@ -332,9 +530,15 @@ class _WaterPageState extends State<WaterPage> {
               ),
               Rect.fromLTWH(
                 inset.left + 8,
-                height - inset.bottom - (width < 360 ? 208 : 152),
+                height - inset.bottom - cameraBottom - 144,
                 144,
                 144,
+              ),
+              Rect.fromLTWH(
+                inset.left + 8,
+                height - inset.bottom - zoomBottom - 48,
+                104,
+                48,
               ),
               Rect.fromLTWH(
                 width - inset.right - 200,
@@ -342,12 +546,12 @@ class _WaterPageState extends State<WaterPage> {
                 192,
                 48,
               ),
-              if (_panel == 'road' || controller.placedSelection != null)
+              if (hasActions)
                 Rect.fromLTWH(
-                  width - inset.right - 250,
-                  height - inset.bottom - 104,
-                  242,
-                  48,
+                  width - inset.right - 8 - actionBlockWidth,
+                  height - inset.bottom - 56 - actionBlockHeight,
+                  actionBlockWidth,
+                  actionBlockHeight,
                 ),
               if (_panel != null && _panel != 'road')
                 Rect.fromLTWH(
@@ -359,21 +563,39 @@ class _WaterPageState extends State<WaterPage> {
             ],
           ),
         );
-        Widget icon(IconData value, String label, VoidCallback? action) =>
-            IconButton(
-              tooltip: label,
-              style: WaterVisual.cameraButton(HajnalStyle.of(context)),
-              onPressed: action,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: Icon(value),
-            );
+        _useCamera(frame);
+        Widget actionButton(
+          String label,
+          VoidCallback? action, {
+          bool primary = false,
+        }) => SizedBox(
+          width: verticalActions ? actionWidth : 96,
+          height: actionHeight,
+          child: primary
+              ? FilledButton(
+                  onPressed: action,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    textStyle: actionStyle,
+                  ),
+                  child: Text(label),
+                )
+              : OutlinedButton(
+                  onPressed: action,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    textStyle: actionStyle,
+                  ),
+                  child: Text(label),
+                ),
+        );
+        Widget actionPair(Widget first, Widget second) => verticalActions
+            ? Column(mainAxisSize: MainAxisSize.min, children: [first, second])
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [first, const SizedBox(width: 4), second],
+              );
         final stationNames = controller.stationNames;
-        final stationIcons = <String, String>{
-          'lookout': 'lookout_1x1',
-          'garden_cinema': '',
-          'holdsteg': 'holdsteg_1x1',
-          'fenyszovo': 'fenyszovo_1x1',
-        };
         return Stack(
           children: [
             Positioned.fill(
@@ -383,7 +605,9 @@ class _WaterPageState extends State<WaterPage> {
                 onOpenStation: _openStation,
                 onTargetSelected: () => setState(() => _panel = 'road'),
                 preparedCatalog: _preparedCatalog,
-                onCatalogReady: (catalog) => _preparedCatalog = catalog,
+                loadCatalog: _loadCatalog,
+                invalidateCatalog: _invalidateCatalog,
+                onCatalogReady: _acceptCatalog,
                 fullscreen: true,
                 calibrationSide: compactSide,
                 frame: frame,
@@ -405,8 +629,14 @@ class _WaterPageState extends State<WaterPage> {
                   child: IntrinsicWidth(
                     child: Row(
                       children: [
-                        icon(Icons.arrow_back, 'Vissza', _back),
-                        icon(
+                        _fullscreenIcon(
+                          context,
+                          Icons.arrow_back,
+                          'Vissza',
+                          _back,
+                        ),
+                        _fullscreenIcon(
+                          context,
                           state.showStationCards
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
@@ -416,12 +646,14 @@ class _WaterPageState extends State<WaterPage> {
                           controller.toggleStationCards,
                         ),
                         const Spacer(),
-                        icon(
+                        _fullscreenIcon(
+                          context,
                           Icons.restart_alt,
                           'Pálya visszaállítása',
                           _askReset,
                         ),
-                        icon(
+                        _fullscreenIcon(
+                          context,
                           state.extended
                               ? Icons.terrain
                               : Icons.landscape_outlined,
@@ -430,7 +662,8 @@ class _WaterPageState extends State<WaterPage> {
                               : 'Basic, váltás Extended módra',
                           controller.toggleTileEngine,
                         ),
-                        icon(
+                        _fullscreenIcon(
+                          context,
                           state.perspective
                               ? Icons.view_in_ar
                               : Icons.grid_view,
@@ -439,7 +672,8 @@ class _WaterPageState extends State<WaterPage> {
                               : '2D, váltás 3D-re',
                           controller.togglePerspective,
                         ),
-                        icon(
+                        _fullscreenIcon(
+                          context,
                           Icons.fullscreen_exit,
                           'Kompakt térkép',
                           _toggleFullscreen,
@@ -455,60 +689,7 @@ class _WaterPageState extends State<WaterPage> {
               top: inset.top + 64,
               width: 54,
               height: railHeight,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    for (final entry in stationNames.entries)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: IconButton(
-                          tooltip: entry.value,
-                          style: WaterVisual.cameraButton(
-                            HajnalStyle.of(context),
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          onPressed:
-                              controller.saving ||
-                                  controller.incompatible ||
-                                  (entry.key != 'lookout' &&
-                                      state.lookout == null)
-                              ? null
-                              : () {
-                                  controller.closeSelection();
-                                  if (state.stations.containsKey(entry.key)) {
-                                    controller.deployStation(entry.key);
-                                    setState(() => _panel = null);
-                                  } else {
-                                    setState(
-                                      () => _panel = _panel == entry.key
-                                          ? null
-                                          : entry.key,
-                                    );
-                                  }
-                                },
-                          icon: FutureBuilder<ForestCatalog>(
-                            future: _catalog,
-                            builder: (context, snapshot) {
-                              final art = snapshot
-                                  .data
-                                  ?.artworks[stationIcons[entry.key]];
-                              return art != null
-                                  ? Image.asset(art.preview)
-                                  : entry.key == 'garden_cinema'
-                                  ? SvgPicture.asset(
-                                      'assets/artwork/milestones/sea/garden_cinema.svg',
-                                    )
-                                  : const Icon(Icons.place_outlined);
-                            },
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              child: SingleChildScrollView(child: stationControls),
             ),
             if (_panel != null && stationNames.containsKey(_panel))
               Positioned(
@@ -537,12 +718,6 @@ class _WaterPageState extends State<WaterPage> {
                   ),
                 ),
               ),
-            if (state.lookout == null)
-              const Positioned.fill(
-                child: IgnorePointer(
-                  child: Center(child: Text('Elsőként a Kilátót rakd le.')),
-                ),
-              ),
             if (controller.message != null)
               Positioned(
                 left: inset.left + 72,
@@ -565,7 +740,12 @@ class _WaterPageState extends State<WaterPage> {
               ),
             Positioned(
               left: inset.left + 8,
-              bottom: inset.bottom + (width < 360 ? 64 : 8),
+              bottom: inset.bottom + zoomBottom,
+              child: _ZoomControls(controller: controller),
+            ),
+            Positioned(
+              left: inset.left + 8,
+              bottom: inset.bottom + cameraBottom,
               child: _FullCamera(
                 controller: controller,
                 stations: state.stations.values.toList(),
@@ -579,89 +759,27 @@ class _WaterPageState extends State<WaterPage> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   if (controller.placedSelection != null)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        OutlinedButton(
-                          onPressed: controller.closeSelection,
-                          child: const Text('Bezárás'),
-                        ),
-                        const SizedBox(width: 4),
-                        FilledButton(
-                          onPressed: controller.deleteSelection,
-                          child: const Text('Törlés'),
-                        ),
-                      ],
+                    actionPair(
+                      actionButton('Bezárás', controller.closeSelection),
+                      actionButton(
+                        'Törlés',
+                        controller.deleteSelection,
+                        primary: true,
+                      ),
                     )
                   else if (_panel == 'road')
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        OutlinedButton(
-                          onPressed: controller.canRotate
-                              ? controller.rotate
-                              : null,
-                          child: const Text('Forgatás'),
-                        ),
-                        const SizedBox(width: 4),
-                        FilledButton(
-                          onPressed: controller.canPlace
-                              ? controller.confirm
-                              : null,
-                          child: const Text('Lerakás'),
-                        ),
-                      ],
+                    actionPair(
+                      actionButton(
+                        'Forgatás',
+                        controller.canRotate ? controller.rotate : null,
+                      ),
+                      actionButton(
+                        'Lerakás',
+                        controller.canPlace ? controller.confirm : null,
+                        primary: true,
+                      ),
                     ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final type in TileType.values)
-                        IconButton(
-                          style: WaterVisual.cameraButton(
-                            HajnalStyle.of(context),
-                          ),
-                          tooltip:
-                              '${_names[type]} ×${state.counts[type] ?? 0}',
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          onPressed: state.lookout == null
-                              ? null
-                              : () {
-                                  controller.selectType(type);
-                                  setState(() => _panel = null);
-                                },
-                          icon: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              SizedBox.square(
-                                dimension: 28,
-                                child: state.extended
-                                    ? FutureBuilder<ForestCatalog>(
-                                        future: _catalog,
-                                        builder: (context, snapshot) {
-                                          final art = snapshot
-                                              .data
-                                              ?.artworks[_forestExamples[type]];
-                                          return art == null
-                                              ? const SizedBox.shrink()
-                                              : Image.asset(art.preview);
-                                        },
-                                      )
-                                    : WaterTileView(type: type, turns: 0),
-                              ),
-                              Positioned(
-                                right: -5,
-                                bottom: -5,
-                                child: Text('${state.counts[type] ?? 0}'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      icon(Icons.add, '+1 lapka', () => controller.add()),
-                    ],
-                  ),
+                  stockControls,
                 ],
               ),
             ),
@@ -725,38 +843,31 @@ class _WaterPageState extends State<WaterPage> {
               );
             }
             if (controller.incompatible) _askAboutOldBoard();
-            if (_fullscreen) return _fullscreenBoard(context, state);
-            final targets = controller.targets;
-            final target = controller.target;
+            if (_fullscreen) {
+              final stationControls = _fullscreenStationControls(
+                context,
+                state,
+              );
+              final stockControls = _fullscreenStockControls(context, state);
+              return ListenableBuilder(
+                listenable: controller.cameraChanges,
+                builder: (context, _) => _fullscreenBoard(
+                  context,
+                  state,
+                  stationControls,
+                  stockControls,
+                ),
+              );
+            }
             final selected = controller.selected;
-            final count = state.counts[selected] ?? 0;
-            final anyPossible = !controller.fullyClosed;
-            final hint =
-                controller.message ??
-                (state.lookout == null
-                    ? 'Elsőként a Kilátót rakd le.'
-                    : controller.previewReachesCinema
-                    ? 'Még 1 lapka kell a kertmozihoz.'
-                    : controller.closes
-                    ? 'Ezzel lezárod az utolsó útvéget.'
-                    : !anyPossible && !controller.incompatible
-                    ? 'A tábla összes útvége lezárult.'
-                    : count == 0
-                    ? (state.tiles.isEmpty
-                          ? 'Kérj egy lapkát a kezdéshez.'
-                          : 'Elfogyott ez a lapka. Kérj egy újat.')
-                    : targets.isEmpty
-                    ? 'Ehhez a lapkához nincs megfelelő útvég.'
-                    : target != null
-                    ? (controller.canRotate
-                          ? 'Forgathatod, vagy lerakhatod a lapkát.'
-                          : 'Lerakhatod a lapkát.')
-                    : targets.length > 1
-                    ? 'Válaszd ki, melyik ágon folytatod.'
-                    : 'Válaszd ki az útvéget.');
             return SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  16 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -840,47 +951,62 @@ class _WaterPageState extends State<WaterPage> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    LayoutBuilder(
-                      builder: (context, constraints) {
-                        final compactSide = constraints.maxWidth.clamp(
-                          1.0,
-                          MediaQuery.sizeOf(context).height - 32,
-                        );
-                        final frame = BoardFrame.capture(
-                          controller,
-                          compactSide,
-                        );
-                        return Column(
-                          children: [
-                            Center(
-                              child: SizedBox(
-                                width: compactSide,
-                                child: WaterBoardView(
-                                  controller: controller,
-                                  onOpenCinema: () =>
-                                      _openStation('garden_cinema'),
-                                  onOpenStation: _openStation,
-                                  onTargetSelected: () =>
-                                      setState(() => _panel = 'road'),
-                                  preparedCatalog: _preparedCatalog,
-                                  onCatalogReady: (catalog) =>
-                                      _preparedCatalog = catalog,
-                                  frame: frame,
+                    ListenableBuilder(
+                      listenable: controller.cameraChanges,
+                      builder: (context, _) => LayoutBuilder(
+                        builder: (context, constraints) {
+                          final compactSide = constraints.maxWidth.clamp(
+                            1.0,
+                            MediaQuery.sizeOf(context).height - 32,
+                          );
+                          final frame = BoardFrame.capture(
+                            controller,
+                            compactSide,
+                          );
+                          _useCamera(frame);
+                          return Column(
+                            children: [
+                              Center(
+                                child: SizedBox(
+                                  width: compactSide,
+                                  child: WaterBoardView(
+                                    controller: controller,
+                                    onOpenCinema: () =>
+                                        _openStation('garden_cinema'),
+                                    onOpenStation: _openStation,
+                                    onTargetSelected: () =>
+                                        setState(() => _panel = 'road'),
+                                    preparedCatalog: _preparedCatalog,
+                                    loadCatalog: _loadCatalog,
+                                    invalidateCatalog: _invalidateCatalog,
+                                    onCatalogReady: _acceptCatalog,
+                                    frame: frame,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            _CameraRow(
-                              controller: controller,
-                              stations: state.stations.values.toList(),
-                              frame: frame,
-                            ),
-                          ],
-                        );
-                      },
+                              const SizedBox(height: 10),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: _ZoomControls(controller: controller),
+                              ),
+                              const SizedBox(height: 8),
+                              _CameraRow(
+                                controller: controller,
+                                stations: state.stations.values.toList(),
+                                frame: frame,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                    const SizedBox(height: 18),
-                    Text(hint, style: style.text(TextRole.helper)),
+                    if (controller.message != null) ...[
+                      const SizedBox(height: 8),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(controller.message!),
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     Row(
                       children: [
@@ -948,7 +1074,7 @@ class _WaterPageState extends State<WaterPage> {
                                       dimension: 42,
                                       child: state.extended
                                           ? FutureBuilder<ForestCatalog>(
-                                              future: _catalog,
+                                              future: _loadCatalog(),
                                               builder: (context, snapshot) {
                                                 final id = type == selected
                                                     ? controller
@@ -1075,6 +1201,17 @@ class _WaterPageState extends State<WaterPage> {
                                 _openStation('fenyszovo', fromBoard: false),
                             child: const Text('Fényszövő'),
                           ),
+                        for (final (index, media)
+                            in controller.stationMedia('vampirkastely').indexed)
+                          if (state.earnedRewards.contains(media.key))
+                            OutlinedButton(
+                              onPressed: () => _openStation(
+                                'vampirkastely',
+                                fromBoard: false,
+                                initialIndex: index,
+                              ),
+                              child: Text(media.label),
+                            ),
                       ],
                     ),
                   ],
@@ -1086,6 +1223,35 @@ class _WaterPageState extends State<WaterPage> {
       ),
     );
   }
+}
+
+class _ZoomControls extends StatelessWidget {
+  const _ZoomControls({required this.controller});
+
+  final WaterController controller;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    value: '${controller.zoom}×',
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton.outlined(
+          tooltip: 'Kicsinyítés',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          onPressed: controller.canZoomOut ? controller.zoomOut : null,
+          icon: const Icon(Icons.remove),
+        ),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: 'Nagyítás',
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          onPressed: controller.canZoomIn ? controller.zoomIn : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    ),
+  );
 }
 
 class _FullCamera extends StatelessWidget {

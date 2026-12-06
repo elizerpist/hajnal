@@ -170,10 +170,12 @@ void main() {
         WaterTile(x, 0, TileType.straight, 0),
     ];
     expect(PathRules.geometryValid(roads, stations: stations), isTrue);
-    expect(
-      PathRules.network(roads, stations: stations).reachedStationKeys,
-      stationDefinitions.keys.toSet(),
-    );
+    expect(PathRules.network(roads, stations: stations).reachedStationKeys, {
+      'lookout',
+      'garden_cinema',
+      'holdsteg',
+      'fenyszovo',
+    });
   });
 
   test('D1 root reconnects only through reciprocal ports', () {

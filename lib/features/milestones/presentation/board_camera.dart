@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 
 import '../domain/water_view_data.dart';
 import 'board_projection.dart';
+import 'board_metrics.dart';
 
 /// One calibrated world-cell to viewport-dp transform for every board layer.
 class BoardCamera {
@@ -11,10 +12,13 @@ class BoardCamera {
     required this.worldFocus,
     required this.viewportFocus,
     required this.projection,
+    this.zoom = 1,
     this.worldBounds = const Rect.fromLTWH(0, 0, 14, 14),
     List<Rect> occlusions = const [],
   }) : occlusions = List.unmodifiable(occlusions) {
-    if (!calibrationSide.isFinite ||
+    if (!zoom.isFinite ||
+        zoom <= 0 ||
+        !calibrationSide.isFinite ||
         calibrationSide <= 0 ||
         !_finite(worldFocus) ||
         !_finite(viewportFocus) ||
@@ -28,13 +32,14 @@ class BoardCamera {
       );
     }
     final center = projection.project(const Offset(.5, .5));
+    final scaledSide = calibrationSide * zoom;
     _matrix =
         Matrix4.translationValues(
-            viewportFocus.dx - calibrationSide * center.dx,
-            viewportFocus.dy - calibrationSide * center.dy,
+            viewportFocus.dx - scaledSide * center.dx,
+            viewportFocus.dy - scaledSide * center.dy,
             0,
           )
-          ..scaleByDouble(calibrationSide, calibrationSide, 1, 1)
+          ..scaleByDouble(scaledSide, scaledSide, 1, 1)
           ..multiply(projection.matrix)
           ..scaleByDouble(1 / 7, 1 / 7, 1, 1)
           ..translateByDouble(3.5 - worldFocus.dx, 3.5 - worldFocus.dy, 0, 1);
@@ -44,7 +49,7 @@ class BoardCamera {
   }
 
   final Rect viewport, worldBounds;
-  final double calibrationSide;
+  final double calibrationSide, zoom;
   final Offset worldFocus, viewportFocus;
   final BoardProjection projection;
   final List<Rect> occlusions;
@@ -85,6 +90,7 @@ class BoardCamera {
 
   /// Clips in world space before division, so no edge crosses the horizon.
   List<Offset> clippedWorldPolygon(Rect bounds) {
+    if (BoardMetrics.enabled) BoardMetrics.polygonClips++;
     final rect = bounds.intersect(worldBounds);
     if (rect.isEmpty) return const [];
     var points = [
@@ -155,7 +161,7 @@ class BoardCamera {
   /// Dp per asset pixel (128 asset pixels per world cell).
   double uprightScale(Offset worldPin) => projection.uprightScale(
     const Offset(.5, .5) + (worldPin - worldFocus) / 7,
-    calibrationSide,
+    calibrationSide * zoom,
   );
 
   Offset uprightPoint(Offset worldAnchor, Offset pin, Offset point) {

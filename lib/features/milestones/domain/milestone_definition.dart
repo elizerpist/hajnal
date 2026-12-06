@@ -11,13 +11,16 @@ class MilestoneDefinition {
     required this.entrances,
     required this.distance,
     required this.asset,
-    required this.rewardKey,
-    required this.rewardAsset,
+    required this.media,
     this.role = StationRole.reward,
-    this.allowedSizes = const [1, 2],
+    this.allowedSizes = const [1, 2, 3],
   });
-  final String key, label, asset, rewardAsset;
-  final String? rewardKey;
+  final String key, label, asset;
+  final List<MilestoneMedia> media;
+  List<String> get rewardKeys =>
+      List.unmodifiable(media.map((item) => item.key).whereType<String>());
+  String? get rewardKey => rewardKeys.firstOrNull;
+  String get rewardAsset => media.first.asset;
   final StationRole role;
   final List<int> allowedSizes;
   final int width, height, entrances, distance;
@@ -31,14 +34,20 @@ const gardenCinema = MilestoneDefinition(
   entrances: 15,
   distance: 3,
   asset: 'assets/artwork/milestones/sea/garden_cinema.svg',
-  rewardKey: 'rambo_panda',
-  rewardAsset: 'assets/artwork/milestones/rewards/rambo_panda.png',
+  media: [
+    MilestoneMedia(
+      key: 'rambo_panda',
+      label: 'Rambópanda',
+      asset: 'assets/artwork/milestones/rewards/rambo_panda.png',
+      cardAsset: 'assets/artwork/milestones/rewards/rambo_panda_card.png',
+    ),
+  ],
 );
 
 /// The four gates connect to each other inside a single occupied island.
 class CinemaFootprint {
   const CinemaFootprint(this.anchor, this.size, {this.key = 'garden_cinema'})
-    : assert(size == 1 || size == 2);
+    : assert(size >= 1 && size <= 3);
 
   final Cell anchor;
   final String key;
@@ -83,8 +92,14 @@ const moonDock = MilestoneDefinition(
   entrances: 15,
   distance: 3,
   asset: 'assets/artwork/milestones/forest/stations/holdsteg_1x1_ground.svg',
-  rewardKey: 'holdsteg_nagy_fogas',
-  rewardAsset: 'assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png',
+  media: [
+    MilestoneMedia(
+      key: 'holdsteg_nagy_fogas',
+      label: 'Nagy fogás',
+      asset: 'assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png',
+      cardAsset: 'assets/artwork/milestones/rewards/holdsteg_card.png',
+    ),
+  ],
 );
 
 const lookoutStation = MilestoneDefinition(
@@ -96,8 +111,14 @@ const lookoutStation = MilestoneDefinition(
   distance: 0,
   role: StationRole.root,
   asset: 'assets/artwork/milestones/forest/stations/lookout_1x1_ground.svg',
-  rewardKey: null,
-  rewardAsset: 'assets/artwork/milestones/rewards/kilato_hajnal.png',
+  media: [
+    MilestoneMedia(
+      key: null,
+      label: 'Kilátó',
+      asset: 'assets/artwork/milestones/rewards/kilato_hajnal.png',
+      cardAsset: 'assets/artwork/milestones/rewards/kilato_hajnal_card.png',
+    ),
+  ],
 );
 const auroraWeaver = MilestoneDefinition(
   key: 'fenyszovo',
@@ -107,12 +128,49 @@ const auroraWeaver = MilestoneDefinition(
   entrances: 15,
   distance: 3,
   asset: 'assets/artwork/milestones/forest/stations/fenyszovo_1x1_ground.svg',
-  rewardKey: 'fenyszovo_aurora',
-  rewardAsset: 'assets/artwork/milestones/rewards/fenyszovo_aurora.png',
+  media: [
+    MilestoneMedia(
+      key: 'fenyszovo_aurora',
+      label: 'Fényszövő',
+      asset: 'assets/artwork/milestones/rewards/fenyszovo_aurora.png',
+      cardAsset: 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png',
+    ),
+  ],
+);
+const vampireCastle = MilestoneDefinition(
+  key: 'vampirkastely',
+  label: 'Vámpírkastély',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset:
+      'assets/artwork/milestones/forest/stations/vampirkastely_1x1_ground.svg',
+  media: [
+    MilestoneMedia(
+      key: 'vampir_tukor',
+      label: 'A gróf tükre',
+      asset: 'assets/artwork/milestones/rewards/vampir_tukor.png',
+      cardAsset: 'assets/artwork/milestones/rewards/vampir_tukor_card.png',
+    ),
+    MilestoneMedia(
+      key: 'vampir_hajnal',
+      label: 'Befőzött hajnal',
+      asset: 'assets/artwork/milestones/rewards/vampir_hajnal.png',
+      cardAsset: 'assets/artwork/milestones/rewards/vampir_hajnal_card.png',
+    ),
+    MilestoneMedia(
+      key: 'vampir_bastya',
+      label: 'Bástyalépés',
+      asset: 'assets/artwork/milestones/rewards/vampir_bastya.png',
+      cardAsset: 'assets/artwork/milestones/rewards/vampir_bastya_card.png',
+    ),
+  ],
 );
 const stationDefinitions = <String, MilestoneDefinition>{
   'lookout': lookoutStation,
   'garden_cinema': gardenCinema,
   'holdsteg': moonDock,
   'fenyszovo': auroraWeaver,
+  'vampirkastely': vampireCastle,
 };

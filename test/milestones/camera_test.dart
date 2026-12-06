@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
+import 'support/board_test_helpers.dart';
 import 'water_page_test.dart' show MemoryBoard;
 
 class RecordingController extends WaterController {
@@ -34,6 +35,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     for (var y = 0; y <= 7; y++) {
       for (var x = 0; x <= 7; x++) {
         controller.move(
@@ -102,16 +104,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
-    for (
-      var i = 0;
-      i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
-      i++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-      );
-      await tester.pump();
-    }
+    await waitForWaterBoard(tester);
     final rect = tester.getRect(find.byKey(const Key('water-board')));
     await tester.tapAt(rect.topLeft + const Offset(1, 1));
     await tester.pump();

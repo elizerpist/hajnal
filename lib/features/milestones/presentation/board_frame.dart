@@ -5,6 +5,7 @@ import '../application/water_board_store.dart';
 import '../application/water_controller.dart';
 import 'board_projection.dart';
 import 'board_camera.dart';
+import 'board_metrics.dart';
 
 /// One immutable rendering snapshot, derived from one controller state.
 class BoardFrame {
@@ -24,13 +25,15 @@ class BoardFrame {
     required this.targets,
     required this.visibleTargets,
     required this.stationClearance,
-  });
+    required Path visibleWorldPath,
+  }) : _visibleWorldPath = visibleWorldPath;
 
   factory BoardFrame.capture(
     WaterController controller,
     double side, {
     BoardCamera? camera,
   }) {
+    if (BoardMetrics.enabled) BoardMetrics.snapshots++;
     final state = controller.state!;
     final origin = controller.origin;
     final selected = controller.selected;
@@ -50,13 +53,36 @@ class BoardFrame {
       worldFocus: Offset(origin.column + 3.5, origin.row + 3.5),
       viewportFocus: projection.project(const Offset(.5, .5)) * side,
       projection: projection,
+      zoom: controller.zoom,
     );
-    final visibleCells = <Cell>[
-      for (var y = 0; y < 14; y++)
-        for (var x = 0; x < 14; x++)
-          if (!camera.clippedCellPath(Cell(x, y)).getBounds().isEmpty)
-            Cell(x, y),
-    ];
+    final worldPolygon = camera.clippedWorldPolygon(camera.worldBounds);
+    final worldPath = Path();
+    if (worldPolygon.length >= 3) worldPath.addPolygon(worldPolygon, true);
+    final bounds = worldPath.getBounds();
+    final visibleCells = <Cell>[];
+    for (
+      var y = bounds.top.floor().clamp(0, 14);
+      y < bounds.bottom.ceil().clamp(0, 14);
+      y++
+    ) {
+      for (
+        var x = bounds.left.floor().clamp(0, 14);
+        x < bounds.right.ceil().clamp(0, 14);
+        x++
+      ) {
+        final cell = Cell(x, y);
+        final corners = [
+          Offset(x.toDouble(), y.toDouble()),
+          Offset(x + 1.0, y.toDouble()),
+          Offset(x + 1.0, y + 1.0),
+          Offset(x.toDouble(), y + 1.0),
+        ];
+        if (corners.every(worldPath.contains) ||
+            !camera.clippedCellPath(cell).getBounds().isEmpty) {
+          visibleCells.add(cell);
+        }
+      }
+    }
     final preview = controller.previewChoice;
     final visible = <ProjectedTarget>[];
     for (final cell in targets.keys) {
@@ -107,25 +133,11 @@ class BoardFrame {
       targets: targets,
       visibleTargets: List.unmodifiable(visible),
       stationClearance: Set.unmodifiable(controller.stationClearance),
+      visibleWorldPath: worldPath,
     );
   }
 
-  late final Path _visibleWorldPath = _captureVisibleWorldPath();
-  Path _captureVisibleWorldPath() {
-    var result = Path();
-    for (final cell in visibleCells) {
-      final points = camera.clippedWorldPolygon(
-        Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
-      );
-      if (points.length < 3) continue;
-      result = Path.combine(
-        PathOperation.union,
-        result,
-        Path()..addPolygon(points, true),
-      );
-    }
-    return result;
-  }
+  final Path _visibleWorldPath;
 
   /// Actual viewport footprint in world cells; HUD is painted above this map.
   Path get visibleWorldPath => Path.from(_visibleWorldPath);

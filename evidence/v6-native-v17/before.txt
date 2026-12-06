@@ -1,0 +1,5 @@
+1|19|0|extended|314159|73|1|0
+3|7|straight|0|straight_meadow|71|1;4|7|straight|0|straight_meadow|72|1;5|7|straight|0|straight_meadow|73|1
+garden_cinema|6|7|1|1;holdsteg|10|10|2|0;lookout|2|7|1|1
+curve|2;straight|5;tee|1
+holdsteg_nagy_fogas|0;rambo_panda|1

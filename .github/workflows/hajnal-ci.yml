@@ -89,7 +89,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
     needs: [verify, build-human]
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: write
     steps:
@@ -157,7 +157,7 @@ jobs:
           rm -f "$RUNNER_TEMP/hajnal.jks"
       - name: Get previous published HUMAN APK for upgrade test
         run: bash scripts/previous_human.sh
-      - name: Get pinned signed v14/v15/v16 draft migration fixtures
+      - name: Get pinned signed v14/v15/v16/v17 draft migration fixtures
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/v4_upgrade_candidates.sh

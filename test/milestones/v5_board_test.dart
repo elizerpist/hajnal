@@ -14,6 +14,8 @@ import 'package:hajnal/features/milestones/presentation/board_projection.dart';
 import 'package:hajnal/features/milestones/presentation/board_frame.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 
+import 'support/board_test_helpers.dart';
+
 class _Store implements WaterBoardStore {
   _Store(this.state);
   final WaterState state;
@@ -128,9 +130,10 @@ void main() {
     },
   );
 
-  testWidgets('Basic legacy cinema does not require the forest loading gate', (
+  testWidgets('Basic legacy cinema has a card on its first ready frame', (
     tester,
   ) async {
+    rootBundle.evict(forestCatalogAsset);
     final controller = WaterController(
       _Store(WaterState({}, [], cinema: const Cell(6, 6))),
     );
@@ -146,8 +149,13 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const Key('water-board')), findsOneWidget);
+    expect(find.byKey(const Key('water-board-loading')), findsOneWidget);
+    await waitForWaterBoard(tester);
     expect(find.byKey(const Key('water-board-loading')), findsNothing);
+    expect(
+      find.byKey(const ValueKey(('station-card', 'garden_cinema'))),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });

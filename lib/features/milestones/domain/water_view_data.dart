@@ -1,3 +1,30 @@
+class MilestoneMedia {
+  const MilestoneMedia({
+    required this.key,
+    required this.label,
+    required this.asset,
+    required this.cardAsset,
+  });
+  final String? key;
+  final String label, asset, cardAsset;
+}
+
+/// Immutable geometry already resolved by the controller for camera focus.
+class StationGateView {
+  const StationGateView(this.cell, this.neighbor, this.side);
+  final Cell cell;
+  final Cell neighbor;
+  final int side;
+}
+
+class StationFocusData {
+  StationFocusData(this.anchor, this.size, Iterable<StationGateView> gates)
+    : gates = List.unmodifiable(gates);
+  final Cell anchor;
+  final int size;
+  final List<StationGateView> gates;
+}
+
 enum TileType { straight, curve, tee }
 
 enum PlaceResult { placed, occupied, empty, invalid }
@@ -68,6 +95,15 @@ class WaterState {
   final Map<TileType, int> counts;
   final List<WaterTile> tiles;
   final Map<String, StationState> stations;
+  late final Map<Cell, StationState> stationOwners = Map.unmodifiable({
+    for (final station in stations.values)
+      for (var y = 0; y < station.size; y++)
+        for (var x = 0; x < station.size; x++)
+          Cell(station.anchor.column + x, station.anchor.row + y): station,
+  });
+  late final Map<Cell, WaterTile> roadOwners = Map.unmodifiable({
+    for (final tile in tiles) Cell(tile.column, tile.row): tile,
+  });
   final Set<String> earnedRewards, shownRewards;
   StationState? get lookout => stations['lookout'];
   final bool showStationCards, legacyRecoveryRequired;

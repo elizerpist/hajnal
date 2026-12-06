@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.util.TypedValue
@@ -15,7 +16,10 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.json.JSONObject
 import java.io.File
@@ -31,6 +35,53 @@ class StarterSmokeTest {
     private val context = instrumentation.targetContext
     private val state = File(context.filesDir, "upgrade-before.txt")
     private val dbFile get() = File(context.filesDir, "hajnal.sqlite")
+    @get:Rule val liveFailureEvidence = object : TestWatcher() {
+        override fun failed(error: Throwable, description: Description) {
+            println("Live failure in ${description.methodName}: $error")
+            captureLiveUi("picker-water-upgrade-native-failure")
+        }
+    }
+    // Instrumentation ends the target process: sample its real gfxinfo while
+    // this same app process is still alive and interacting with the board.
+    private fun gfxInfo(action: String): String {
+        val fd = instrumentation.uiAutomation.executeShellCommand(
+            "dumpsys gfxinfo ${context.packageName} $action")
+        return android.os.ParcelFileDescriptor.AutoCloseInputStream(fd).bufferedReader().use { it.readText() }
+    }
+    private fun hasTargetFrameStats(output: String, pid: Int): Boolean =
+        output.contains("** Graphics info for pid $pid [${context.packageName}] **")
+    private fun assertTargetActivityResumed() {
+        var resumed = false
+        instrumentation.runOnMainSync {
+            resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .any { it.packageName == context.packageName }
+        }
+        assertTrue("Target Activity must remain resumed during frame profiling", resumed)
+    }
+    private fun beginLiveFrameStats(): Int {
+        assertEquals("hu.elizerpist.hajnal", context.packageName)
+        assertTargetActivityResumed()
+        val pid = android.os.Process.myPid()
+        assertTrue("gfxinfo must resolve the currently instrumented target process",
+            hasTargetFrameStats(gfxInfo("framestats"), pid))
+        val reset = gfxInfo("reset")
+        assertFalse("gfxinfo reset must not target a missing process", reset.contains("No process found"))
+        assertEquals(pid, android.os.Process.myPid())
+        return pid
+    }
+    private fun finishLiveFrameStats(name: String, pid: Int) {
+        assertTargetActivityResumed()
+        val result = gfxInfo("framestats")
+        File(context.getExternalFilesDir(null), name).writeText(
+            "HAJNAL_TARGET package=${context.packageName} pid=$pid\n$result")
+        assertEquals("The profiled process must remain the same", pid, android.os.Process.myPid())
+        assertTrue("Missing target process in gfxinfo", hasTargetFrameStats(result, pid))
+        val total = Regex("""Total frames rendered:\s*(\d+)""").find(result)?.groupValues?.get(1)?.toLongOrNull()
+        assertTrue("The profile must contain rendered frames", total != null && total > 0)
+        assertTrue("The profile must contain frame timing data", result.contains("---PROFILEDATA---"))
+        assertTrue("The profile must contain at least one frame timing row",
+            Regex("""(?m)^\d+,\d+,\d+,\d+,-?\d+(?:,\d+)*,?\s*$""").containsMatchIn(result))
+    }
     private fun launch() {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -54,6 +105,42 @@ class StarterSmokeTest {
         val file = File(context.filesDir, "$name.png")
         assertTrue(device.takeScreenshot(file))
         if (name.contains("upgrade")) file.copyTo(File(context.getExternalFilesDir(null), "$name.png"), overwrite = true)
+    }
+    private fun awaitDecodedRewardPhoto() {
+        val source = context.assets.open("flutter_assets/assets/artwork/milestones/rewards/rambo_panda.png").use {
+            BitmapFactory.decodeStream(it)
+        } ?: throw AssertionError("Expected reward photo asset cannot be decoded")
+        val reference = IntArray(source.width * source.height)
+        source.getPixels(reference, 0, source.width, 0, 0, source.width, source.height)
+        val file = File(context.filesDir, "picker-water-upgrade-reward-reopen.png")
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var matched = false
+        try {
+            while (android.os.SystemClock.elapsedRealtime() < deadline) {
+                val image = device.findObject(By.clazz("android.widget.ImageView").desc("Rambópanda"))
+                val bounds = image?.visibleBounds
+                if (bounds != null && bounds.width() >= device.displayWidth * 8 / 10 &&
+                    bounds.height() >= device.displayHeight * 8 / 10 &&
+                    !device.hasObject(By.desc("Reset")) && !device.hasObject(By.text("Reset")) &&
+                    !device.hasObject(By.desc("A kép nem tölthető be")) && device.takeScreenshot(file)) {
+                    val screen = BitmapFactory.decodeFile(file.path)
+                    if (screen != null) {
+                        try {
+                            val pixels = IntArray(screen.width * screen.height)
+                            screen.getPixels(pixels, 0, screen.width, 0, 0, screen.width, screen.height)
+                            matched = RewardPhotoVerifier.matches(pixels, screen.width, screen.height,
+                                bounds.left, bounds.top, bounds.right, bounds.bottom,
+                                reference, source.width, source.height)
+                        } finally { screen.recycle() }
+                    }
+                    if (matched) break
+                }
+                Thread.sleep(100)
+            }
+            assertTrue("Reward viewer must show the decoded Rambópanda photo", matched)
+            file.copyTo(File(context.getExternalFilesDir(null), file.name), overwrite = true)
+            device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "picker-water-upgrade-reward-reopen-ui.xml"))
+        } finally { source.recycle() }
     }
     private fun screenshotWelcomeWhenRendered() {
         val file = File(context.filesDir, "onboarding.png")
@@ -88,23 +175,29 @@ class StarterSmokeTest {
             }
         }
     }
-    // SQLite may need to recover a journal before a SELECT can read it.
-    private fun inspectionDatabase(): SQLiteDatabase =
+    // Fixture mutations have their own explicit read/write connection.
+    private fun fixtureDatabase(): SQLiteDatabase =
         SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
 
-    private fun period(): String {
-        val db = inspectionDatabase()
-        return db.use { sql ->
-            sql.rawQuery("SELECT id, start_local_date, created_at_utc FROM recovery_periods WHERE closed_at_utc IS NULL", null).use { cursor ->
-                assertTrue(cursor.moveToFirst())
-                val result = "${cursor.getLong(0)}|${cursor.getString(1)}|${cursor.getLong(2)}"
-                assertFalse(cursor.moveToNext())
-                result
-            }
+    // Never let an observational connection change journal mode. Retry the
+    // entire read only for identified journal, busy, or locked conflicts.
+    private fun <T> inspectDatabase(read: (SQLiteDatabase) -> T): T =
+        InspectionReadRetry.run(
+            { SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READONLY).use(read) },
+            { error -> error is SQLiteException && InspectionReadRetry.isTransientJournal(error.message) },
+            5000
+        )
+
+    private fun period(): String = inspectDatabase { sql ->
+        sql.rawQuery("SELECT id, start_local_date, created_at_utc FROM recovery_periods WHERE closed_at_utc IS NULL", null).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            val result = "${cursor.getLong(0)}|${cursor.getString(1)}|${cursor.getLong(2)}"
+            assertFalse(cursor.moveToNext())
+            result
         }
     }
     private fun databaseInt(query: String): Int =
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery(query, null).use { cursor ->
                 assertTrue("No result for $query", cursor.moveToFirst())
                 cursor.getInt(0)
@@ -141,12 +234,16 @@ class StarterSmokeTest {
     }
 
     private fun deployWaterStation(name: String, key: String, size: Int) {
+        val directory = requireNotNull(context.getExternalFilesDir(null))
+        for (suffix in listOf(".txt", "-before.png", "-before-ui.xml", "-after.png", "-after-ui.xml")) {
+            File(directory, "water-station-$key-size-$size$suffix").delete()
+        }
         clickEnabledScrolling("$name lerakása", exact = true)
-        click("${size}×${size}")
+        clickEnabledScrolling("${size}×${size}", exact = true, stationSizeEvidence = "$key-size-$size")
         awaitDatabase("SELECT COUNT(*) FROM water_milestones WHERE key='$key' AND size=$size", 1)
     }
 
-    private fun rootExit(): Pair<Int, Int> = inspectionDatabase().use { db ->
+    private fun rootExit(): Pair<Int, Int> = inspectDatabase { db ->
         db.rawQuery("SELECT \"column\"+size, \"row\" FROM water_milestones WHERE key='lookout'", null).use { c ->
             assertTrue("An explicitly deployed root is required", c.moveToFirst())
             Pair(c.getInt(0), c.getInt(1))
@@ -174,7 +271,7 @@ class StarterSmokeTest {
     private fun deployHistoricalRoot() {
         deployWaterStation("Kilátó", "lookout", 1)
         device.pressBack(); assertNotNull(find("Tiszta napok"))
-        inspectionDatabase().use { db ->
+        fixtureDatabase().use { db ->
             db.beginTransaction()
             try {
                 db.execSQL("UPDATE water_milestones SET \"column\"=4, \"row\"=6 WHERE key='lookout'")
@@ -206,9 +303,149 @@ class StarterSmokeTest {
         }
     }
 
+    private fun visibleViewport(): IntArray? {
+        val pattern = java.util.regex.Pattern.compile("^\\d+–\\d+\\. oszlop\\s+\\d+–\\d+\\. sor$")
+        val node = device.findObject(By.desc(pattern)) ?: return null
+        if (node.visibleBounds.isEmpty) return null
+        return CameraViewportVerifier.parse(node.contentDescription)
+    }
+
+    private fun assertViewportStep(label: String, before: IntArray, dx: Int, dy: Int): IntArray {
+        click(label)
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var after = visibleViewport()
+        while (!CameraViewportVerifier.movedOne(before, after, dx, dy) &&
+            android.os.SystemClock.elapsedRealtime() < deadline) {
+            Thread.sleep(100)
+            after = visibleViewport()
+        }
+        assertTrue("$label must move the visible viewport one cell: ${before.contentToString()} -> ${after?.contentToString()}",
+            CameraViewportVerifier.movedOne(before, after, dx, dy))
+        return after!!
+    }
+
+    private fun captureLiveUi(name: String) {
+        try {
+            val directory = requireNotNull(context.getExternalFilesDir(null))
+            if (!device.takeScreenshot(File(directory, "$name.png"))) {
+                println("Could not capture live screenshot: $name")
+            }
+            device.dumpWindowHierarchy(File(directory, "$name-ui.xml"))
+        } catch (error: Exception) {
+            println("Could not capture live UI $name: $error")
+        }
+    }
+
+    private fun resetWaterBoard() {
+        val evidence = File(requireNotNull(context.getExternalFilesDir(null)), "water-reset.txt")
+        evidence.writeText("")
+        click("Reset")
+        val title = By.desc("Visszaállítod a pályát?")
+        val confirmation = By.clazz("android.widget.Button").desc("Pálya visszaállítása")
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var tapped = false
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val button = device.findObject(confirmation)
+            val bounds = button?.visibleBounds
+            if (device.hasObject(title) && button != null && button.isEnabled && button.isClickable &&
+                bounds != null && !bounds.isEmpty && bounds.left >= 0 && bounds.right <= device.displayWidth &&
+                bounds.top >= 80 && bounds.bottom <= device.displayHeight - 48) {
+                // Require a stationary, fully visible dialog before the one physical tap.
+                Thread.sleep(100)
+                val stable = device.findObject(confirmation)
+                if (!device.hasObject(title) || stable == null || !stable.isEnabled ||
+                    !stable.isClickable || stable.visibleBounds != bounds) continue
+                captureLiveUi("water-reset-before")
+                val live = device.findObject(confirmation)
+                if (!device.hasObject(title) || live == null || !live.isEnabled ||
+                    !live.isClickable || live.visibleBounds != bounds) continue
+                val x = bounds.centerX(); val y = bounds.centerY()
+                evidence.appendText("bounds=$bounds tap=($x,$y) elapsedRealtimeNanos=${android.os.SystemClock.elapsedRealtimeNanos()}\n")
+                val result = device.click(x, y)
+                evidence.appendText("tapResult=$result\n")
+                tapped = true
+                assertTrue("Reset confirmation tap injection failed", result)
+                break
+            }
+            Thread.sleep(100)
+        }
+        if (!tapped) captureLiveUi("water-reset-before")
+        assertTrue("Reset dialog and its confirmation button did not become ready", tapped)
+        val closed = device.wait(Until.gone(title), 20000)
+        captureLiveUi("water-reset-after")
+        evidence.appendText("dialogClosed=$closed\n")
+        assertTrue("Reset confirmation must close the dialog", closed)
+        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+    }
+
+    private fun reclaimLegacyBoard(expectedStock: Int) {
+        val decision = By.desc("Visszaveszem a lapkákat")
+        click("Visszaveszem a lapkákat")
+        val closed = device.wait(Until.gone(decision), 20000)
+        if (!closed) captureLiveUi("water-recovery-after")
+        assertTrue("Legacy recovery dialog must close after acceptance", closed)
+        // Wait for the UI's reloaded refund before opening a second SQLite connection.
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var refunded = false
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            if (device.hasObject(By.text("$expectedStock lapka")) || device.hasObject(By.desc("$expectedStock lapka"))) {
+                refunded = true
+                break
+            }
+            Thread.sleep(100)
+        }
+        captureLiveUi("water-recovery-after")
+        assertTrue("Legacy recovery must visibly refund both tiles", refunded)
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 1)
+        awaitDatabase("SELECT count FROM water_inventory WHERE type='curve'", 1)
+        awaitDatabase("SELECT legacy_recovery_required FROM water_game WHERE id=1", 0)
+    }
+
+    private fun awaitDashboardAfterWater() {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val dashboard = device.hasObject(By.textContains("Tiszta napok")) ||
+                device.hasObject(By.descContains("Tiszta napok"))
+            val waterHeader = device.hasObject(By.text("Reset")) ||
+                device.hasObject(By.descContains("Reset")) ||
+                device.hasObject(By.descContains("Pálya visszaállítása"))
+            if (dashboard && !waterHeader) return
+            Thread.sleep(200)
+        }
+        captureLiveUi("picker-water-upgrade-dashboard-missing")
+        fail("Dashboard did not appear after the previous water route closed")
+    }
+
+    private fun openWaterFromDashboard() {
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var button: androidx.test.uiautomator.UiObject2? = null
+        while (button == null && android.os.SystemClock.elapsedRealtime() < deadline) {
+            button = device.findObject(By.descContains("Mérföldkövek").clickable(true))
+                ?: device.findObject(By.textContains("Mérföldkövek").clickable(true))
+            if (button == null) Thread.sleep(200)
+        }
+        if (button == null) captureLiveUi("picker-water-upgrade-dashboard-missing")
+        assertNotNull("Clickable dashboard milestones button", button)
+        val target = button!!
+        println("Dashboard milestones button: enabled=${target.isEnabled} bounds=${target.visibleBounds}")
+        if (!target.isEnabled || target.visibleBounds.isEmpty) {
+            captureLiveUi("picker-water-upgrade-dashboard-missing")
+            fail("Dashboard milestones button is not available for a tap")
+        }
+        target.click()
+        if (find("Reset") == null) {
+            captureLiveUi("picker-water-upgrade-reopen-missing")
+            fail("Water route did not reopen from the dashboard")
+        }
+    }
+
     private fun tapVisibleCinema(label: String) {
         boardVisible()
         val view = find(label)
+        if (view == null) captureLiveUi("picker-water-upgrade-cinema-missing")
         assertNotNull("Visible cinema screen: $label", view)
         val bounds = view!!.visibleBounds
         assertFalse("Cinema screen has no visible hit area", bounds.isEmpty)
@@ -218,9 +455,17 @@ class StarterSmokeTest {
     }
 
     private fun placeStraight(column: Int, row: Int) {
+        val evidencePrefix = "water-placement-c$column-r$row"
+        val directory = requireNotNull(context.getExternalFilesDir(null))
+        for (suffix in listOf(".txt", "-selected.png", "-selected-ui.xml", "-before.png", "-before-ui.xml", "-after.png", "-after-ui.xml")) {
+            File(directory, "$evidencePrefix$suffix").delete()
+        }
         boardVisible()
         click("${row + 1}. sor, ${column + 1}. oszlop, választható útvég")
-        clickEnabledScrolling("Lerakom a lapkát")
+        assertNotNull("Selected road preview must be on the requested cell",
+            find("${row + 1}. sor, ${column + 1}. oszlop, előnézet"))
+        captureLiveUi("$evidencePrefix-selected")
+        clickEnabledScrolling("Lerakom a lapkát", placementPrefix = evidencePrefix)
         awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$column AND \"row\"=$row AND type='straight'", 1)
     }
 
@@ -235,15 +480,92 @@ class StarterSmokeTest {
         }
         click(label)
     }
-    private fun clickEnabledScrolling(label: String, exact: Boolean = false) {
+    private fun capturePlacementTap(safeTop: Int, safeBottom: Int, evidencePrefix: String = "picker-water-upgrade-placement") {
+        val directory = requireNotNull(context.getExternalFilesDir(null))
+        val evidence = File(directory, "$evidencePrefix.txt")
+        fun snapshot(stage: String) {
+            captureLiveUi("$evidencePrefix-$stage")
+            try {
+                inspectDatabase { db ->
+                    for (query in listOf(
+                        "SELECT revision FROM water_game WHERE id=1",
+                        "SELECT * FROM water_tiles ORDER BY \"row\", \"column\"",
+                        "SELECT * FROM water_inventory ORDER BY type",
+                        "SELECT * FROM water_milestones ORDER BY key"
+                    )) {
+                        db.rawQuery(query, null).use { cursor ->
+                            evidence.appendText("$stage query=$query columns=${cursor.columnNames.joinToString()}\n")
+                            while (cursor.moveToNext()) {
+                                evidence.appendText("$stage row=${(0 until cursor.columnCount).joinToString { cursor.getString(it) ?: "NULL" }}\n")
+                            }
+                        }
+                    }
+                }
+            } catch (error: Exception) {
+                evidence.appendText("$stage database-error=$error\n")
+            }
+        }
+        evidence.writeText("")
+        snapshot("before")
+        try {
+            val label = "Lerakom a lapkát"
+            val live = device.findObject(By.text(label)) ?: device.findObject(By.desc(label))
+            assertNotNull("Placement button disappeared before the single tap", live)
+            val bounds = live!!.visibleBounds
+            assertTrue("Placement button must be enabled and visible", live.isEnabled && !bounds.isEmpty)
+            val x = bounds.centerX()
+            val y = bounds.centerY()
+            assertTrue("Entire placement button must avoid system bars",
+                bounds.left >= 0 && bounds.right <= device.displayWidth &&
+                    bounds.top > safeTop && bounds.bottom <= safeBottom)
+            evidence.appendText("bounds=$bounds tap=($x,$y) elapsedRealtimeNanos=${android.os.SystemClock.elapsedRealtimeNanos()}\n")
+            val result = device.click(x, y)
+            evidence.appendText("tapResult=$result\n")
+            assertTrue("Placement tap injection failed", result)
+            device.waitForIdle()
+        } finally {
+            snapshot("after")
+        }
+    }
+    private fun captureStationSizeTap(label: String, stationSizeEvidence: String, bounds: android.graphics.Rect, safeTop: Int, safeBottom: Int) {
+        val evidence = File(requireNotNull(context.getExternalFilesDir(null)), "water-station-$stationSizeEvidence.txt")
+        val x = bounds.centerX(); val y = bounds.centerY()
+        evidence.writeText("label=$label bounds=$bounds safeTop=$safeTop safeBottom=$safeBottom tap=($x,$y)\n")
+        captureLiveUi("water-station-$stationSizeEvidence-before")
+        try {
+            val live = device.findObject(By.text(label)) ?: device.findObject(By.desc(label))
+            assertNotNull("Station size button disappeared before tap: $label", live)
+            assertTrue("Station size button moved or became disabled before tap: $label",
+                live!!.isEnabled && live.visibleBounds == bounds)
+            val result = device.click(x, y)
+            evidence.appendText("tapResult=$result elapsedRealtimeNanos=${android.os.SystemClock.elapsedRealtimeNanos()}\n")
+            assertTrue("Station size tap injection failed", result)
+            device.waitForIdle()
+        } finally {
+            captureLiveUi("water-station-$stationSizeEvidence-after")
+        }
+    }
+
+    private fun clickEnabledScrolling(label: String, exact: Boolean = false, placementEvidence: Boolean = false, stationSizeEvidence: String? = null, placementPrefix: String? = null) {
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
-        val safeTop = 80
-        val safeBottom = device.displayHeight - 48
+        val density = context.resources.displayMetrics.density
+        val safeTop = kotlin.math.ceil(80 * density).toInt()
+        val minimumTouch = kotlin.math.ceil(48 * density).toInt()
+        val safeBottom = device.displayHeight - minimumTouch
+        val archiveReward = label in setOf(
+            "Rambópanda", "A nagy fogás", "Fényszövő",
+            "Befőzött hajnal", "A gróf tükre", "Bástyalépés"
+        )
         while (android.os.SystemClock.elapsedRealtime() < deadline) {
             val item = if (exact) device.findObject(By.text(label)) ?: device.findObject(By.desc(label))
                 else device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
             val bounds = item?.visibleBounds
-            if (item != null && bounds != null && !bounds.isEmpty && bounds.centerY() >= safeTop && bounds.centerY() < safeBottom) {
+            val fullySafe = bounds != null && !bounds.isEmpty &&
+                bounds.left >= 0 && bounds.right <= device.displayWidth &&
+                bounds.top > safeTop && bounds.bottom <= safeBottom
+            val largeEnough = bounds != null && (!(archiveReward || stationSizeEvidence != null) ||
+                (bounds.width() >= minimumTouch && bounds.height() >= minimumTouch))
+            if (item != null && bounds != null && fullySafe && largeEnough) {
                 if (item.isEnabled) {
                     println("Clicking $label at $bounds")
                     if (label == "Kertmozi lerakása") {
@@ -256,11 +578,14 @@ class StarterSmokeTest {
                         File(context.getExternalFilesDir(null), "water-increment.txt").appendText("bounds=$bounds enabled=${live.isEnabled}\n")
                         device.dumpWindowHierarchy(File(context.getExternalFilesDir(null), "water-increment-before-ui.xml"))
                     }
-                    live.click(); device.waitForIdle(); return
+                    if (placementEvidence || placementPrefix != null) capturePlacementTap(safeTop, safeBottom, placementPrefix ?: "picker-water-upgrade-placement")
+                    else if (stationSizeEvidence != null) captureStationSizeTap(label, stationSizeEvidence, bounds, safeTop, safeBottom)
+                    else live.click()
+                    device.waitForIdle(); return
                 }
                 Thread.sleep(200)
             } else {
-                val down = bounds != null && bounds.centerY() < safeTop
+                val down = bounds != null && bounds.top <= safeTop
                 val from = if (down) device.displayHeight / 3 else device.displayHeight * 4 / 5
                 val to = if (down) device.displayHeight * 4 / 5 else device.displayHeight / 3
                 // Stay inside the scroll view and clear of the system edge gesture.
@@ -304,7 +629,7 @@ class StarterSmokeTest {
     private fun assertArtwork() {
         val file = File(context.filesDir, "artwork/artwork-upgrade-fixture.img")
         assertTrue(file.length() > 0)
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery("SELECT filename, revision FROM artwork_overrides WHERE role = 'dashboard.default'", null).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(file.name, cursor.getString(0))
@@ -360,7 +685,7 @@ class StarterSmokeTest {
         assertNotNull("System contact picker did not open", pickerPackage)
         device.pressBack()
         assertNotNull("App did not return to sponsor details", find("Szponzor adatai"))
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery("SELECT name, phone FROM sponsor_contacts WHERE id=1", null).use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("Teszt szponzor", cursor.getString(0))
@@ -425,18 +750,15 @@ class StarterSmokeTest {
         screenshot("lock-launcher")
     }
 
-    private fun extraState(): String {
-        val db = inspectionDatabase()
-        return db.use { sql ->
-            listOf(
-                "SELECT motivation, modules, completed FROM onboarding_profiles WHERE id=1",
-                "SELECT name, phone FROM sponsor_contacts WHERE id=1",
-                "SELECT mode, credential_slot FROM lock_settings WHERE id=1"
-            ).joinToString("|") { query ->
-                sql.rawQuery(query, null).use { cursor ->
-                    assertTrue(cursor.moveToFirst())
-                    (0 until cursor.columnCount).joinToString(":") { cursor.getString(it) ?: "" }
-                }
+    private fun extraState(): String = inspectDatabase { sql ->
+        listOf(
+            "SELECT motivation, modules, completed FROM onboarding_profiles WHERE id=1",
+            "SELECT name, phone FROM sponsor_contacts WHERE id=1",
+            "SELECT mode, credential_slot FROM lock_settings WHERE id=1"
+        ).joinToString("|") { query ->
+            sql.rawQuery(query, null).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                (0 until cursor.columnCount).joinToString(":") { cursor.getString(it) ?: "" }
             }
         }
     }
@@ -477,7 +799,7 @@ class StarterSmokeTest {
     @Test fun prepareValidV16Upgrade() {
         prepareUpgrade()
         awaitDatabase("PRAGMA user_version", 16)
-        inspectionDatabase().use { db ->
+        fixtureDatabase().use { db ->
             db.beginTransaction()
             try {
                 db.execSQL("DELETE FROM water_tiles")
@@ -491,7 +813,7 @@ class StarterSmokeTest {
         File(context.filesDir, "valid-v16-water-before.txt").writeText(v16WaterSnapshot())
     }
 
-    private fun v16WaterSnapshot(): String = inspectionDatabase().use { db ->
+    private fun v16WaterSnapshot(): String = inspectDatabase { db ->
         listOf(
             "SELECT id,revision,perspective,tile_engine,board_seed,placement_serial FROM water_game ORDER BY id",
             "SELECT \"column\",\"row\",type,turns,variant_id,visual_seed,art_version FROM water_tiles ORDER BY \"column\",\"row\"",
@@ -517,11 +839,211 @@ class StarterSmokeTest {
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=0", 1)
     }
 
+    private fun v17WaterSnapshot(): String = inspectDatabase { db ->
+        listOf(
+            "SELECT id,revision,perspective,tile_engine,board_seed,placement_serial,show_station_cards,legacy_recovery_required FROM water_game ORDER BY id",
+            "SELECT \"column\",\"row\",type,turns,variant_id,visual_seed,art_version FROM water_tiles ORDER BY \"column\",\"row\"",
+            "SELECT key,\"column\",\"row\",size,reached FROM water_milestones ORDER BY key",
+            "SELECT type,count FROM water_inventory ORDER BY type",
+            "SELECT key,shown FROM water_rewards ORDER BY key"
+        ).joinToString("\n") { query ->
+            db.rawQuery(query, null).use { cursor ->
+                val rows = mutableListOf<String>()
+                while (cursor.moveToNext()) rows.add((0 until cursor.columnCount).joinToString("|") { cursor.getString(it) ?: "NULL" })
+                rows.joinToString(";")
+            }
+        }
+    }
+
+    @Test fun prepareV17Onboarding() {
+        launch(); newCalendar(false); screenshot("picker-before-upgrade")
+        File(context.getExternalFilesDir(null), "picker-before-upgrade-theme.txt").writeText("Flutter inline calendar")
+        clickScrolling("Ma"); finishOnboarding(false)
+        assertNotNull(find("Tiszta napok"))
+    }
+
+    // Called only after shell force-stops the target; no Activity or app DB connection.
+    @Test fun prepareValidV17Upgrade() {
+        fixtureDatabase().use { db ->
+            db.rawQuery("PRAGMA user_version", null).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(17, cursor.getInt(0))
+            }
+            db.beginTransaction()
+            try {
+                db.execSQL("UPDATE onboarding_profiles SET motivation=?, modules=? WHERE id=1", arrayOf("Upgrade teszt", 3))
+                db.execSQL("INSERT OR REPLACE INTO sponsor_contacts (id,name,phone) VALUES (1,?,?)", arrayOf("Teszt szponzor", "+36123456"))
+                db.execSQL("DELETE FROM water_tiles")
+                db.execSQL("DELETE FROM water_milestones")
+                db.execSQL("DELETE FROM water_rewards")
+                db.execSQL("INSERT INTO water_milestones (key,\"column\",\"row\",size,reached) VALUES ('lookout',2,7,1,1),('garden_cinema',6,7,1,1),('holdsteg',10,10,2,0)")
+                db.execSQL("INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (3,7,'straight',0,'straight_meadow',71,1),(4,7,'straight',0,'straight_meadow',72,1),(5,7,'straight',0,'straight_meadow',73,1)")
+                db.execSQL("INSERT INTO water_rewards (key,shown) VALUES ('rambo_panda',1),('holdsteg_nagy_fogas',0)")
+                db.execSQL("INSERT OR REPLACE INTO water_inventory (type,count) VALUES ('straight',5),('curve',2),('tee',1)")
+                db.execSQL("UPDATE water_game SET revision=19,perspective=0,tile_engine='extended',board_seed=314159,placement_serial=73,show_station_cards=1,legacy_recovery_required=0 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+        installArtworkFixture()
+        val snapshot = v17WaterSnapshot()
+        File(context.filesDir, "v6-valid-v17-water-before.txt").writeText(snapshot)
+        File(context.getExternalFilesDir(null), "v6-valid-v17-water-before.txt").writeText(snapshot)
+    }
+
+    @Test fun finishV17UpgradePreparation() {
+        launch(); assertNotNull(find("Tiszta napok"))
+        click("Menü"); click("Alkalmazászár"); click("Csak PIN")
+        enterPin(); click("Tovább"); enterPin(); click("Tovább")
+        assertNotNull(find("PIN módosítása")); device.pressBack(); assertNotNull(find("Tiszta napok"))
+        state.writeText(period()); assertArtwork()
+        File(context.filesDir, "upgrade-extra-before.txt").writeText(extraState())
+    }
+
+    @Test fun verifyValidV17Upgrade() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        assertEquals(state.readText(), period()); assertArtwork()
+        assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
+        awaitDatabase("PRAGMA user_version", 18)
+        val snapshot = v17WaterSnapshot()
+        File(context.getExternalFilesDir(null), "v6-valid-v17-water-after.txt").writeText(snapshot)
+        assertEquals("Every original v17 board, inventory and reward value survives signed upgrade", File(context.filesDir, "v6-valid-v17-water-before.txt").readText(), snapshot)
+        click("Mérföldkövek")
+        assertNotNull("Migrated cinema remains reachable", find("Kertmozi, Rambópanda megnyitása"))
+        screenshot("picker-water-upgrade-v6-valid-v17")
+    }
+
+    private val v6CastleKeys = "'vampir_tukor','vampir_hajnal','vampir_bastya'"
+    private fun v6CastleSize(): Int =
+        (InstrumentationRegistry.getArguments().getString("castleSize") ?: error("Missing castleSize")).toInt().also {
+            require(it in 1..3)
+        }
+    private fun openV6Water() {
+        launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
+        click("Mérföldkövek")
+    }
+
+    @Test fun prepareV6CastleSize() {
+        val size = v6CastleSize(); val keys = v6CastleKeys
+        openV6Water()
+        resetWaterBoard()
+        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
+        if (size > 1) {
+            awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 3)
+            awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 3)
+        }
+    }
+
+    // Each DB-only step is preceded by shell force-stop, never by in-process force-stop.
+    @Test fun clearV6CastleRewards() {
+        fixtureDatabase().use { db -> db.execSQL("DELETE FROM water_rewards WHERE key IN ($v6CastleKeys)") }
+    }
+    @Test fun deployV6Lookout() { openV6Water(); deployWaterStation("Kilátó", "lookout", 1) }
+    @Test fun relocateV6Lookout() {
+        fixtureDatabase().use { db ->
+            db.beginTransaction()
+            try {
+                db.execSQL("UPDATE water_milestones SET \"column\"=2, \"row\"=7 WHERE key='lookout'")
+                assertEquals(1, db.compileStatement("SELECT changes()").use { it.simpleQueryForLong().toInt() })
+                db.execSQL("UPDATE water_game SET revision=revision+1 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+    }
+    @Test fun deployV6Castle() { openV6Water(); deployWaterStation("Vámpírkastély", "vampirkastely", v6CastleSize()) }
+    @Test fun relocateV6Castle() {
+        val size = v6CastleSize()
+        fixtureDatabase().use { db ->
+            db.beginTransaction()
+            try {
+                db.execSQL("UPDATE water_milestones SET \"column\"=6, \"row\"=? WHERE key='vampirkastely'", arrayOf(8 - size))
+                assertEquals(1, db.compileStatement("SELECT changes()").use { it.simpleQueryForLong().toInt() })
+                db.execSQL("UPDATE water_game SET revision=revision+1 WHERE id=1")
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+    }
+    @Test fun verifyV6CastleSizesRewardsAndCamera() {
+        val size = v6CastleSize(); val keys = v6CastleKeys
+        openV6Water()
+        println("V6_D3_FIXTURE size=$size root=(2,7) castle=(6,${8 - size}) paths=(3,7),(4,7),(5,7); stations deployed through UI before relocation")
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 0)
+        while (databaseInt("SELECT count FROM water_inventory WHERE type='straight'") < 3) addStraightExactlyOnce()
+        focusWaterCell(5, 7)
+        placeStraight(3, 7); placeStraight(4, 7)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 0)
+        awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 0)
+        placeStraight(5, 7)
+        awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 1)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 3)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 0)
+
+        // Disconnect through the map; the archive stays earned while its card locks.
+        boardVisible(); click("8. sor, 5. oszlop, foglalt")
+        clickEnabledScrolling("Törlés", exact = true)
+        awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=4 AND \"row\"=7", 0)
+        awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 3)
+        focusWaterCell(6, 7); boardVisible()
+        assertNotNull("Disconnected castle card is locked", find("Vámpírkastély jutalomkártya, zárolva"))
+
+        // Direct archive opening starts on the requested second photograph.
+        clickEnabledScrolling("Befőzött hajnal", exact = true)
+        awaitDatabase("SELECT shown FROM water_rewards WHERE key='vampir_hajnal'", 1)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 1)
+        assertNull("Gallery does not display a title", device.findObject(By.text("Befőzött hajnal")))
+        captureV5State("picker-water-upgrade-v6-castle-${size}x${size}-gallery-second")
+        device.pressBack()
+        focusWaterCell(4, 7); placeStraight(4, 7)
+        awaitDatabase("SELECT reached FROM water_milestones WHERE key='vampirkastely'", 1)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys)", 3)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 1)
+        clickEnabledScrolling("A gróf tükre", exact = true)
+        awaitDatabase("SELECT shown FROM water_rewards WHERE key='vampir_tukor'", 1)
+        device.pressBack()
+        clickEnabledScrolling("Bástyalépés", exact = true)
+        awaitDatabase("SELECT shown FROM water_rewards WHERE key='vampir_bastya'", 1)
+        device.pressBack()
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 3)
+
+        focusWaterCell(6, 7); boardVisible()
+        tapVisibleCinema("Vámpírkastély jutalomkártya, megnyitás")
+        assertNotNull("Reached castle card opens its gallery", find("Vissza"))
+        device.swipe(device.displayWidth * 4 / 5, device.displayHeight / 2,
+            device.displayWidth / 5, device.displayHeight / 2, 20)
+        device.waitForIdle()
+        assertNotNull("Gallery stays open after page swipe", find("Vissza"))
+        device.pressBack()
+        if (size == 3) {
+            boardVisible()
+            click("Nagyítás"); click("Nagyítás")
+            assertFalse("Zoom in is disabled at 2×", find("Nagyítás")!!.isEnabled)
+            click("Kicsinyítés"); click("Kicsinyítés")
+            assertFalse("Zoom out is disabled at 1×", find("Kicsinyítés")!!.isEnabled)
+            click("Nézet jobbra"); click("Nézet balra")
+            click("Teljes képernyős térkép")
+            assertNotNull("Fullscreen camera remains interactive", find("Nagyítás"))
+            click("Nagyítás")
+            captureV5State("picker-water-upgrade-v6-castle-fullscreen-zoom")
+            click("Kompakt térkép")
+        }
+        if (size != 3) return
+        resetWaterBoard()
+        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ($keys) AND shown=1", 3)
+        for (label in listOf("A gróf tükre", "Befőzött hajnal", "Bástyalépés")) {
+            clickEnabledScrolling(label, exact = true)
+            assertNotNull("Earned photo remains openable after board reset", find("Vissza"))
+            device.pressBack()
+        }
+        captureV5State("picker-water-upgrade-v6-castle-after-reset")
+    }
+
     @Test fun verifyValidV16Upgrade() {
         launch(); assertNotNull(find("Add meg a PIN-kódod")); enterPin(); click("Feloldás")
         assertEquals(state.readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        awaitDatabase("PRAGMA user_version", 17)
+        awaitDatabase("PRAGMA user_version", 18)
         assertValidV16Rows()
         assertEquals("Every original v16 water value must survive the signed update/relaunch", File(context.filesDir, "valid-v16-water-before.txt").readText(), v16WaterSnapshot())
         awaitDatabase("SELECT COUNT(*) FROM water_milestones", 2)
@@ -531,15 +1053,16 @@ class StarterSmokeTest {
         assertNotNull(find("Kertmozi, Rambópanda megnyitása"))
         screenshot("v5-valid-v16-upgrade")
         device.pressBack()
+        awaitDashboardAfterWater()
     }
 
     @Test fun verifyValidV16RelaunchAndReset() {
         verifyValidV16Upgrade()
-        click("Mérföldkövek")
+        openWaterFromDashboard()
         tapVisibleCinema("Kertmozi, Rambópanda megnyitása")
         awaitDatabase("SELECT shown FROM water_rewards WHERE key='rambo_panda'", 1)
         device.pressBack()
-        click("Reset"); click("Pálya visszaállítása")
+        resetWaterBoard()
         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
         awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 3)
@@ -574,7 +1097,7 @@ class StarterSmokeTest {
         val days = ChronoUnit.DAYS.between(LocalDate.parse(after[1]), LocalDate.now()).coerceAtLeast(0)
         assertNotNull(find(days.toString())); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery("SELECT \"column\", \"row\", type, turns FROM water_tiles ORDER BY \"column\"", null).use { cursor ->
                 assertTrue(cursor.moveToFirst()); assertEquals(4, cursor.getInt(0)); assertEquals(6, cursor.getInt(1)); assertEquals("straight", cursor.getString(2)); assertEquals(0, cursor.getInt(3))
                 assertTrue(cursor.moveToNext()); assertEquals(7, cursor.getInt(0)); assertEquals(9, cursor.getInt(1)); assertEquals("curve", cursor.getString(2)); assertEquals(1, cursor.getInt(3)); assertFalse(cursor.moveToNext())
@@ -587,10 +1110,10 @@ class StarterSmokeTest {
         if (previousWaterVersion < 16) {
             awaitDatabase("SELECT COUNT(*) FROM water_game WHERE id=1 AND tile_engine='basic'", 1)
         }
-        awaitDatabase("PRAGMA user_version", 17)
+        awaitDatabase("PRAGMA user_version", 18)
         awaitDatabase("SELECT legacy_recovery_required FROM water_game WHERE id=1", 1)
-        click("Mérföldkövek"); click("Visszaveszem a lapkákat")
-        awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
+        val expectedRefundStock = databaseInt("SELECT COALESCE(SUM(count),0) FROM water_inventory") + 2
+        click("Mérföldkövek"); reclaimLegacyBoard(expectedRefundStock)
         deployWaterStation("Kilátó", "lookout", 1)
         val (exitColumn, exitRow) = rootExit()
         File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
@@ -598,17 +1121,17 @@ class StarterSmokeTest {
         click("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, választható útvég")
         device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-preview")
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery("SELECT COUNT(*) FROM water_tiles", null).use { cursor ->
                 assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
             }
         }
-        clickEnabledScrolling("Lerakom a lapkát")
+        clickEnabledScrolling("Lerakom a lapkát", placementEvidence = true)
         awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", 1)
         boardVisible()
         assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-placed")
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                 assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
@@ -629,7 +1152,7 @@ class StarterSmokeTest {
         device.pressBack(); assertNotNull(find("Tiszta napok"))
         assertEquals(File(context.filesDir, "upgrade-after.txt").readText(), period()); assertArtwork()
         assertEquals(File(context.filesDir, "upgrade-extra-before.txt").readText(), extraState())
-        inspectionDatabase().use { db ->
+        inspectDatabase { db ->
             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                 assertTrue("Tile must survive restart", cursor.moveToFirst())
                 assertEquals("straight", cursor.getString(0)); assertEquals(0, cursor.getInt(1))
@@ -655,12 +1178,13 @@ class StarterSmokeTest {
         click("Mérföldkövek"); focusWaterCell(exitColumn, exitRow); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
         click("Reset"); assertNotNull(find("Visszaállítod a pályát")); screenshot("picker-water-upgrade-reset")
         click("Mégse"); assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt"))
-        click("Reset"); click("Pálya visszaállítása")
+        resetWaterBoard()
         // Reset commits asynchronously after closing its confirmation sheet.
         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
         awaitDatabase("SELECT count FROM water_inventory WHERE type='straight'", 2)
         awaitDatabase("SELECT count FROM water_inventory WHERE type='curve'", 1)
 
+        val frameStatsPid = beginLiveFrameStats()
         for (size in 1..2) {
             for (camera in listOf("2D", "3D")) {
                 deployHistoricalRoot()
@@ -694,6 +1218,18 @@ class StarterSmokeTest {
                 assertNotNull("Locked cinema must stay on the board", find("Kertmozi, a kép zárolva"))
                 screenshot("picker-water-upgrade-v3-${size}x${size}-${camera}-locked")
                 val shownBefore = databaseInt("SELECT COALESCE(MAX(shown), 0) FROM water_rewards WHERE key='rambo_panda'")
+                // Tapping a locked station selects it and clears the old road preview.
+                // Scroll only to inspect the controls; do not tap a selection action.
+                repeat(4) {
+                    if (device.hasObject(By.desc("Törlés")) || device.hasObject(By.text("Törlés"))) return@repeat
+                    device.swipe(24, device.displayHeight * 4 / 5, 24, device.displayHeight / 3, 20)
+                    device.waitForIdle()
+                }
+                assertNotNull("Locked cinema must be selected", find("Törlés"))
+                val placement = find("Lerakom a lapkát")
+                assertNotNull("Placement control must be visible", placement)
+                assertFalse("Selecting locked cinema clears the road preview", placement!!.isEnabled)
+                boardVisible(); click("7. sor, 8. oszlop, választható útvég")
                 clickEnabledScrolling("Lerakom a lapkát")
                 awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=7 AND \"row\"=6 AND type='straight'", 1)
                 awaitDatabase("SELECT reached FROM water_milestones WHERE key='garden_cinema'", 1)
@@ -709,10 +1245,11 @@ class StarterSmokeTest {
                 if (size == 2) click("Nézet jobbra")
                 placeStraight(if (size == 1) 9 else 10, if (size == 1) 6 else 5)
                 if (size == 2 && camera == "3D") {
+                    finishLiveFrameStats("v3-frame-profile.txt", frameStatsPid)
                     returnFromWaterToDashboard()
                     return
                 }
-                click("Reset"); click("Pálya visszaállítása")
+                resetWaterBoard()
                 awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
                 awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
                 if (camera == "3D") { boardVisible(); click("Nézet · 3D") }
@@ -821,7 +1358,7 @@ class StarterSmokeTest {
             }
             // Leave via the east gate of either dock footprint, using actual board taps.
             placeStraight(if (dockSize == 1) 10 else 11, 10)
-            click("Reset"); click("Pálya visszaállítása")
+            resetWaterBoard()
             awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
             awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
             awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key IN ('rambo_panda','holdsteg_nagy_fogas')", 2)
@@ -849,10 +1386,19 @@ class StarterSmokeTest {
         }
         click("Mérföldkövek"); setWaterEngine("Basic"); setWaterCamera("3D"); boardVisible()
         assertNotNull(find("10. sor, 8. oszlop, választható útvég"))
+        val frameStatsPid = beginLiveFrameStats()
+        val initialViewport = visibleViewport()
+        assertNotNull("Visible camera range must be available", initialViewport)
         for (i in 0 until 8) {
             println("V4 camera iteration $i at ${android.os.SystemClock.elapsedRealtimeNanos()}")
-            click("Nézet jobbra"); click("Nézet balra"); click("Nézet lefelé"); click("Nézet felfelé")
+            val right = assertViewportStep("Nézet jobbra", initialViewport!!, 1, 0)
+            val restoredX = assertViewportStep("Nézet balra", right, -1, 0)
+            assertArrayEquals("Camera must return after the horizontal pair", initialViewport, restoredX)
+            val down = assertViewportStep("Nézet lefelé", restoredX, 0, 1)
+            val restoredY = assertViewportStep("Nézet felfelé", down, 0, -1)
+            assertArrayEquals("Camera must return after the vertical pair", initialViewport, restoredY)
         }
+        finishLiveFrameStats("v4-frame-profile.txt", frameStatsPid)
     }
 
     @Test fun verifyForestLoadFixture() {
@@ -911,6 +1457,7 @@ class StarterSmokeTest {
         assertNotNull("V5 root must be visible during the profile", find("7. sor, 5. oszlop, kilátó"))
         assertNotNull("V5 weaver card must be visible during the profile", find("Fényszövő jutalomkártya, zárolva"))
         captureV5State("picker-water-upgrade-v5-load-$engine-before")
+        val frameStatsPid = beginLiveFrameStats()
         val before = android.os.SystemClock.elapsedRealtimeNanos()
         for (i in 0 until 12) {
             click("Nézet jobbra"); click("Nézet balra"); click("Nézet lefelé"); click("Nézet felfelé")
@@ -923,6 +1470,7 @@ class StarterSmokeTest {
         assertNotNull(find("Fényszövő jutalomkártya, zárolva"))
         captureV5State("picker-water-upgrade-v5-load-$engine-after")
         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 50)
+        finishLiveFrameStats("v4-load-$engine-framestats.txt", frameStatsPid)
     }
 
     @Test fun profileForestBasic() = profileForestLoad("Basic")
@@ -944,7 +1492,7 @@ class StarterSmokeTest {
     }
 
     private fun focusV5Dock() {
-        val anchor = inspectionDatabase().use { db ->
+        val anchor = inspectDatabase { db ->
             db.rawQuery("SELECT \"column\", \"row\" FROM water_milestones WHERE key='holdsteg'", null).use { c ->
                 assertTrue("The eye fixture must retain its deployed dock", c.moveToFirst())
                 Pair(c.getInt(0), c.getInt(1))
@@ -1025,13 +1573,13 @@ class StarterSmokeTest {
         addStraightExactlyOnce()
         boardVisible(); click("Nézet jobbra"); click("Nézet jobbra")
         placeStraight(11, 5)
-        click("Reset"); click("Pálya visszaállítása")
+        resetWaterBoard()
         awaitDatabase("SELECT COUNT(*) FROM water_tiles", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_milestones", 0)
         awaitDatabase("SELECT COUNT(*) FROM water_rewards WHERE key='rambo_panda' AND shown=1", 1)
-        clickEnabledScrolling("Rambópanda"); device.waitForIdle(); Thread.sleep(2000)
-        screenshot("picker-water-upgrade-reward-reopen")
-        inspectionDatabase().use { db ->
+        clickEnabledScrolling("Rambópanda"); device.waitForIdle()
+        awaitDecodedRewardPhoto()
+        inspectDatabase { db ->
             db.rawQuery("SELECT COUNT(*), MAX(shown) FROM water_rewards WHERE key='rambo_panda'", null).use { c -> assertTrue(c.moveToFirst()); assertEquals(1, c.getInt(0)); assertEquals(1, c.getInt(1)) }
         }
     }

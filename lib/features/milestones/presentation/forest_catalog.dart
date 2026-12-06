@@ -1,10 +1,20 @@
 import 'dart:convert';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/water_visual.dart';
 
 const forestCatalogAsset = 'assets/artwork/milestones/forest/catalog.json';
+
+typedef ForestPreparedScene = ({
+  Set<String> artworks,
+  Set<String> cards,
+  Set<String> cinema,
+});
+
+ImageProvider<Object> forestScreenImage(String asset) =>
+    ResizeImage(AssetImage(asset), width: 528, height: 230);
 
 class ForestSprite {
   const ForestSprite(this.asset, this.size, this.pin);
@@ -34,6 +44,20 @@ class ForestActor {
   final double scale;
 }
 
+class ForestScreenSurface {
+  const ForestScreenSurface(
+    this.sprite,
+    this.worldPin,
+    this.scale,
+    this.quadLocal,
+    this.contentAsset,
+  );
+  final String sprite, contentAsset;
+  final Offset worldPin;
+  final double scale;
+  final List<Offset> quadLocal;
+}
+
 class ForestArtwork {
   const ForestArtwork({
     required this.id,
@@ -47,11 +71,13 @@ class ForestArtwork {
     required this.shoreSlots,
     this.cardPin,
     this.actor,
+    this.screenSurface,
   });
   final String id, ground, preview, land;
   final int extent;
   final Offset? cardPin;
   final ForestActor? actor;
+  final ForestScreenSurface? screenSurface;
   final List<String> waterCuts;
   final Map<String, String> openWaterCuts;
   final List<ForestDecoration> props, shoreSlots;
@@ -71,11 +97,14 @@ class ForestCatalog {
   final Map<String, ForestSprite> sprites;
   final Map<String, Color> palette;
   final Map<String, dynamic> stationCards;
+  ForestPreparedScene? preparedScene;
 
   static Future<ForestCatalog> load() async => ForestCatalog.fromJson(
     jsonDecode(await rootBundle.loadString(forestCatalogAsset))
         as Map<String, dynamic>,
   );
+
+  static void invalidate() => rootBundle.evict(forestCatalogAsset);
 
   factory ForestCatalog.fromJson(Map<String, dynamic> json) {
     final root = json['assetsRoot'] as String;
@@ -119,6 +148,25 @@ class ForestCatalog {
                   (x['actor']['worldPin'][1] as num).toDouble(),
                 ),
                 (x['actor']['scale'] as num).toDouble(),
+              ),
+        screenSurface: x['screenSurface'] == null
+            ? null
+            : ForestScreenSurface(
+                x['screenSurface']['sprite'] as String,
+                Offset(
+                  (x['screenSurface']['worldPin'][0] as num).toDouble(),
+                  (x['screenSurface']['worldPin'][1] as num).toDouble(),
+                ),
+                (x['screenSurface']['scale'] as num).toDouble(),
+                List.unmodifiable(
+                  (x['screenSurface']['quadLocal'] as List).map(
+                    (p) => Offset(
+                      (p[0] as num).toDouble(),
+                      (p[1] as num).toDouble(),
+                    ),
+                  ),
+                ),
+                x['screenSurface']['contentAsset'] as String,
               ),
         land: x['isolatedLand'] as String,
         waterCuts: (x['waterCuts'] as List).cast<String>(),

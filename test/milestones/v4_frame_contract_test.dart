@@ -1,4 +1,5 @@
 import 'historical_board_fixture.dart';
+import 'support/board_test_helpers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,10 @@ void main() {
               child: SizedBox(
                 width: 350,
                 child: AnimatedBuilder(
-                  animation: controller,
+                  animation: Listenable.merge([
+                    controller,
+                    controller.cameraChanges,
+                  ]),
                   builder: (context, child) => WaterBoardView(
                     controller: controller,
                     onOpenCinema: () {},
@@ -41,7 +45,7 @@ void main() {
           ),
         ),
       );
-      await tester.pump();
+      await waitForWaterBoard(tester);
       expect(find.byKey(const ValueKey(('tile', Cell(5, 6)))), findsOneWidget);
       expect(
         find.byKey(const ValueKey(('target', Cell(6, 6)))),

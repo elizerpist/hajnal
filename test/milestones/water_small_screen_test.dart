@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
+import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+import 'support/board_test_helpers.dart';
 import 'water_page_test.dart' show MemoryBoard;
 
 void main() {
@@ -28,6 +30,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byType(WaterBoardView, skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     await tester.drag(
       find.byKey(const Key('water-board')),
       const Offset(0, -180),

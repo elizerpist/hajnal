@@ -23,7 +23,7 @@ void main() {
   test(
     'catalog retains nine typed variants and both docks plus V5 stations',
     () {
-      expect(catalog.artworks.length, 15);
+      expect(catalog.artworks.length, 22);
       expect(
         catalog.artworks.keys,
         containsAll([

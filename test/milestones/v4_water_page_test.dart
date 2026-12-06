@@ -1,4 +1,5 @@
 import 'historical_board_fixture.dart';
+import 'support/board_test_helpers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -31,9 +32,16 @@ void main() {
         MaterialApp(home: WaterPage(controller: controller)),
       );
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       controller.select(const Cell(5, 6));
       await tester.pump();
       expect(controller.target, const Cell(5, 6));
+      expect(
+        tester
+            .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>))
+            .onSelectionChanged,
+        isNotNull,
+      );
       await tester.tap(find.text('Basic'));
       await tester.pumpAndSettle();
       expect(controller.state!.extended, isFalse);

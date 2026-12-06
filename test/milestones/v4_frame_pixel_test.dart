@@ -11,6 +11,8 @@ import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/presentation/board_frame.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
+import 'support/board_test_helpers.dart';
+
 class _FixtureStore implements WaterBoardStore {
   @override
   Future<WaterState> load() async => WaterState(
@@ -58,14 +60,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     final target = const Cell(7, 9);
     expect(controller.targets.keys, contains(target));
     expect(
       controller.state!.tiles.map((t) => PathRules.mask(t.type, t.turns)),
       [10, 14, 3, 12, 5],
     );
+    expect(controller.origin, const Cell(3, 3));
     await tester.tap(find.byTooltip('Nézet felfelé'));
     await tester.pump();
+    expect(controller.origin, const Cell(3, 2));
     expect(controller.visible(target), isFalse);
     await tester.tap(find.byTooltip('Nézet lefelé'));
     await tester.pump();

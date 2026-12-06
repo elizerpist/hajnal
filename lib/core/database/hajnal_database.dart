@@ -344,7 +344,7 @@ class WaterMilestones extends Table {
   IntColumn get size => integer()
       .withDefault(const Constant(1))
       .customConstraint(
-        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14)',
+        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14)',
       )();
   @override
   Set<Column> get primaryKey => {key};
@@ -395,7 +395,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -652,8 +652,18 @@ class HajnalDatabase extends _$HajnalDatabase {
           }
         }
       }
+      if (from < 18) {
+        await customStatement(
+          'ALTER TABLE water_milestones RENAME TO old_water_milestones_v17',
+        );
+        await m.createTable(waterMilestones);
+        await customStatement(
+          'INSERT INTO water_milestones (key, "column", "row", reached, size) SELECT key, "column", "row", reached, size FROM old_water_milestones_v17',
+        );
+        await customStatement('DROP TABLE old_water_milestones_v17');
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 17');
+      await customStatement('PRAGMA user_version = 18');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

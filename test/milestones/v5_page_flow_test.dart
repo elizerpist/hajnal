@@ -17,6 +17,8 @@ import 'package:hajnal/features/milestones/presentation/reward_page.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
+import 'support/board_test_helpers.dart';
+
 class _FourStationStore implements MultiStationWaterBoardStore {
   final shown = <String>{};
 
@@ -104,19 +106,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pumpAndSettle();
-    for (
-      var i = 0;
-      i < 400 && find.byKey(const Key('water-board')).evaluate().isEmpty;
-      i++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 25)),
-      );
-      await tester.pump();
-    }
-    expect(find.byKey(const Key('water-board')), findsOneWidget);
+    await waitForWaterBoard(tester);
+    expect(find.byTooltip('Kompakt térkép'), findsOneWidget);
     for (final entry in [
       ('lookout', 0, 'kilato_hajnal'),
       ('garden_cinema', 4, 'rambo_panda'),
@@ -206,7 +200,7 @@ void main() {
     }
     expect(controller.state!.stations, isEmpty);
     await capturePage(tester, key, 'empty-compact');
-    expect(find.text('Elsőként a Kilátót rakd le.'), findsOneWidget);
+    expect(find.text('Elsőként a Kilátót rakd le.'), findsNothing);
     final lookout = find.text('Kilátó lerakása');
     await tester.ensureVisible(lookout);
     await tester.tap(lookout);

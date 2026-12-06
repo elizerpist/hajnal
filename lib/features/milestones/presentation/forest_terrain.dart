@@ -8,30 +8,78 @@ import '../../../core/theme/water_visual.dart';
 import '../domain/water_view_data.dart';
 import 'board_projection.dart';
 import 'board_camera.dart';
+import 'board_metrics.dart';
 import 'forest_catalog.dart';
 import 'forest_geometry.dart';
 
 export 'forest_catalog.dart';
 export 'forest_geometry.dart';
 
-/// Decode once before entering Extended, so camera steps never reveal a cold SVG.
-Future<void> prepareForestAssets(
+Future<void> prepareForestSvg(BuildContext context, String asset) async {
+  await SvgAssetLoader(asset).loadBytes(context);
+}
+
+Future<void> prepareForestImage(
   BuildContext context,
-  ForestCatalog catalog,
+  ImageProvider<Object> image,
 ) async {
-  final assets = {
-    for (final art in catalog.artworks.values) art.ground,
-    for (final sprite in catalog.sprites.values) sprite.asset,
-    for (final art in catalog.artworks.values)
-      if (art.actor != null) art.actor!.sprite.asset,
-  };
-  await Future.wait(
-    assets.map((asset) => SvgAssetLoader(asset).loadBytes(context)),
+  Object? failure;
+  StackTrace? failureStack;
+  await precacheImage(
+    image,
+    context,
+    onError: (error, stack) {
+      failure = error;
+      failureStack = stack;
+    },
+  );
+  if (failure != null) {
+    await image.evict();
+    Error.throwWithStackTrace(failure!, failureStack ?? StackTrace.current);
+  }
+}
+
+({Set<String> svg, Set<String> images}) forestAssetsFor(
+  ForestCatalog catalog,
+  Iterable<String> artworkIds,
+) {
+  final artwork = artworkIds
+      .map((id) => catalog.artworks[id])
+      .whereType<ForestArtwork>()
+      .toList();
+  return (
+    svg: {
+      for (final art in artwork) art.ground,
+      for (final art in artwork)
+        if (art.actor != null) art.actor!.sprite.asset,
+      for (final art in artwork)
+        for (final prop in [...art.props, ...art.shoreSlots])
+          catalog.sprites[prop.sprite]!.asset,
+    },
+    images: {
+      for (final art in artwork)
+        if (art.screenSurface != null) art.screenSurface!.contentAsset,
+    },
   );
 }
 
+/// Prepare the current scene before its first frame, reusing SVG/image caches.
+Future<void> prepareForestAssets(
+  BuildContext context,
+  ForestCatalog catalog, {
+  Iterable<String>? artworkIds,
+}) async {
+  if (BoardMetrics.enabled) BoardMetrics.imagePreparations++;
+  final assets = forestAssetsFor(catalog, artworkIds ?? catalog.artworks.keys);
+  await Future.wait([
+    for (final asset in assets.svg) prepareForestSvg(context, asset),
+    for (final asset in assets.images)
+      prepareForestImage(context, forestScreenImage(asset)),
+  ]);
+}
+
 /// Ground and shore decorations occupy the same plane and projection.
-class ForestGround extends StatelessWidget {
+class ForestGround extends StatefulWidget {
   const ForestGround({
     super.key,
     required this.geometry,
@@ -49,8 +97,23 @@ class ForestGround extends StatelessWidget {
   final bool showBackground;
 
   @override
+  State<ForestGround> createState() => _ForestGroundState();
+}
+
+class _ForestGroundState extends State<ForestGround> {
+  ForestGeometry? _worldGeometry;
+  double? _worldUnit;
+  Widget? _worldLayer;
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
+      final camera = widget.camera;
+      final geometry = widget.geometry;
+      final origin = widget.origin;
+      final projection = widget.projection;
+      final perspective = widget.perspective;
+      final showBackground = widget.showBackground;
       final side = camera?.calibrationSide ?? constraints.maxWidth;
       final unit = side / 7;
       final view =
@@ -94,63 +157,7 @@ class ForestGround extends StatelessWidget {
               child: Transform(
                 alignment: Alignment.topLeft,
                 transform: transform,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    for (final piece in geometry.pieces)
-                      Positioned(
-                        key: piece.artworkId.startsWith('holdsteg_')
-                            ? ValueKey(('station', piece.cell, piece.artworkId))
-                            : ValueKey(('tile', piece.cell)),
-                        left: piece.cell.column * unit,
-                        top: piece.cell.row * unit,
-                        width:
-                            geometry.catalog.artworks[piece.artworkId]!.extent *
-                            unit,
-                        height:
-                            geometry.catalog.artworks[piece.artworkId]!.extent *
-                            unit,
-                        child: RotatedBox(
-                          quarterTurns: piece.turns,
-                          child: SvgPicture.asset(
-                            geometry.catalog.artworks[piece.artworkId]!.ground,
-                            fit: BoxFit.fill,
-                          ),
-                        ),
-                      ),
-                    for (final mark in geometry.marks.where(
-                      (mark) => mark.shore,
-                    ))
-                      Positioned(
-                        key: ValueKey(
-                          'forest-shore-${mark.sprite.asset}-${mark.worldPin.dx}-${mark.worldPin.dy}',
-                        ),
-                        left:
-                            (mark.worldPin.dx / 128 -
-                                mark.sprite.pin.dx * mark.scale / 128) *
-                            unit,
-                        top:
-                            (mark.worldPin.dy / 128 -
-                                mark.sprite.pin.dy * mark.scale / 128) *
-                            unit,
-                        width: mark.sprite.size.width * mark.scale * unit / 128,
-                        height:
-                            mark.sprite.size.height * mark.scale * unit / 128,
-                        child: Transform.rotate(
-                          angle: mark.rotation * math.pi / 180,
-                          alignment: Alignment(
-                            mark.sprite.pin.dx * 2 / mark.sprite.size.width - 1,
-                            mark.sprite.pin.dy * 2 / mark.sprite.size.height -
-                                1,
-                          ),
-                          child: SvgPicture.asset(
-                            mark.sprite.asset,
-                            fit: BoxFit.fill,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                child: _world(geometry, unit),
               ),
             ),
           ],
@@ -158,6 +165,69 @@ class ForestGround extends StatelessWidget {
       );
     },
   );
+
+  Widget _world(ForestGeometry geometry, double unit) {
+    if (identical(_worldGeometry, geometry) && _worldUnit == unit) {
+      return _worldLayer!;
+    }
+    _worldGeometry = geometry;
+    _worldUnit = unit;
+    return _worldLayer = _buildWorld(geometry, unit);
+  }
+
+  Widget _buildWorld(ForestGeometry geometry, double unit) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final piece in geometry.pieces)
+          Positioned(
+            key: piece.artworkId.startsWith('holdsteg_')
+                ? ValueKey(('station', piece.cell, piece.artworkId))
+                : ValueKey(('tile', piece.cell)),
+            left: piece.cell.column * unit,
+            top: piece.cell.row * unit,
+            width: geometry.catalog.artworks[piece.artworkId]!.extent * unit,
+            height: geometry.catalog.artworks[piece.artworkId]!.extent * unit,
+            child: RotatedBox(
+              quarterTurns: piece.turns,
+              child: SvgPicture.asset(
+                geometry.catalog.artworks[piece.artworkId]!.ground,
+                fit: BoxFit.fill,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        for (final mark in geometry.marks.where((mark) => mark.shore))
+          Positioned(
+            key: ValueKey(
+              'forest-shore-${mark.sprite.asset}-${mark.worldPin.dx}-${mark.worldPin.dy}',
+            ),
+            left:
+                (mark.worldPin.dx / 128 -
+                    mark.sprite.pin.dx * mark.scale / 128) *
+                unit,
+            top:
+                (mark.worldPin.dy / 128 -
+                    mark.sprite.pin.dy * mark.scale / 128) *
+                unit,
+            width: mark.sprite.size.width * mark.scale * unit / 128,
+            height: mark.sprite.size.height * mark.scale * unit / 128,
+            child: Transform.rotate(
+              angle: mark.rotation * math.pi / 180,
+              alignment: Alignment(
+                mark.sprite.pin.dx * 2 / mark.sprite.size.width - 1,
+                mark.sprite.pin.dy * 2 / mark.sprite.size.height - 1,
+              ),
+              child: SvgPicture.asset(
+                mark.sprite.asset,
+                fit: BoxFit.fill,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// Exposes projected feet and bounds so props can share the caller's depth sort.
@@ -166,12 +236,18 @@ class ForestProjectedProp {
   final ForestMark mark;
   final Rect bounds;
   final double depth;
-  Widget widget() => Positioned.fromRect(
+  Widget widget({Widget? image}) => Positioned.fromRect(
     key: ValueKey(
       'forest-prop-${mark.sprite.asset}-${mark.worldPin.dx}-${mark.worldPin.dy}',
     ),
     rect: bounds,
-    child: SvgPicture.asset(mark.sprite.asset, fit: BoxFit.fill),
+    child:
+        image ??
+        SvgPicture.asset(
+          mark.sprite.asset,
+          fit: BoxFit.fill,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
   );
 }
 
@@ -238,7 +314,7 @@ class _ForestPainter extends CustomPainter {
     final side = camera.calibrationSide;
     if (perspective) {
       final wall = Paint()..color = geometry.catalog.palette['bankShade']!;
-      final drop = Offset(0, side / 7 * .09);
+      final drop = Offset(0, side * camera.zoom / 7 * .09);
       for (final edge in geometry.boundary) {
         final a = _project(edge.a, side), b = _project(edge.b, side);
         final midpoint = (edge.a + edge.b) / 2;

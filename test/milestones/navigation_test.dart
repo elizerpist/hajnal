@@ -10,6 +10,7 @@ import 'package:hajnal/features/recovery/application/recovery_store.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 import '../dashboard/dashboard_layout_test.dart' show Store, Picker;
 import '../reflection/reflection_widget_test.dart' show MemoryReflection;
+import 'support/board_test_helpers.dart';
 import 'water_page_test.dart' show MemoryBoard;
 
 void main() {
@@ -79,7 +80,7 @@ void main() {
       expect(find.byKey(const Key('daily-reflection-entry')), findsOneWidget);
       await tester.tap(entry);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('water-board')), findsOneWidget);
+      await waitForWaterBoard(tester);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('daily-reflection-entry')));

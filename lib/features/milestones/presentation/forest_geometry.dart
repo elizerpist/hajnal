@@ -6,6 +6,7 @@ import 'package:path_parsing/path_parsing.dart';
 import '../../../core/theme/water_visual.dart';
 import '../domain/water_view_data.dart';
 import 'forest_catalog.dart';
+import 'board_metrics.dart';
 
 class ForestPiece {
   const ForestPiece(
@@ -92,6 +93,7 @@ class ForestGeometryCache {
     if (identical(_catalog, catalog) && _signature == signature) {
       return _geometry!;
     }
+    if (BoardMetrics.enabled) BoardMetrics.worldBuilds++;
     final geometry = ForestGeometry(catalog, pieces, occupied: occupied);
     _catalog = catalog;
     _signature = signature;

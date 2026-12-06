@@ -1,0 +1,173 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/features/milestones/application/water_board_store.dart';
+import 'package:hajnal/features/milestones/application/water_controller.dart';
+import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
+import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+import 'package:hajnal/features/milestones/presentation/water_page.dart';
+
+import 'support/board_test_helpers.dart';
+
+const _card = 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
+
+class _GrowingBoard implements WaterBoardStore {
+  bool weaver = false;
+  bool perspective = false;
+  @override
+  Future<WaterState> load() async => WaterState(
+    {TileType.straight: 1},
+    [],
+    perspective: perspective,
+    stations: {
+      'lookout': const StationState('lookout', Cell(4, 6), 1, true),
+      if (weaver)
+        'fenyszovo': const StationState('fenyszovo', Cell(6, 6), 1, false),
+    },
+  );
+  @override
+  Future<void> setPerspective(bool value) async => perspective = value;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  testWidgets(
+    'a supplied catalog with a changed scene never sets state during build',
+    (tester) async {
+      ForestCatalog.invalidate();
+      final catalog = await tester.runAsync(ForestCatalog.load);
+      catalog!.preparedScene = (
+        artworks: {'straight_meadow'},
+        cards: <String>{},
+        cinema: <String>{},
+      );
+      final controller = WaterController(_GrowingBoard());
+      await controller.refresh();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hajnalTheme(),
+          home: Scaffold(
+            body: WaterBoardView(
+              controller: controller,
+              onOpenCinema: () {},
+              preparedCatalog: catalog,
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final stopwatch = Stopwatch()..start();
+      while (!catalog.preparedScene!.artworks.contains('lookout_1x1') &&
+          stopwatch.elapsed < const Duration(seconds: 15)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      expect(catalog.preparedScene!.artworks, contains('lookout_1x1'));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await controller.close();
+      controller.dispose();
+    },
+  );
+
+  testWidgets('a cold new thumbnail does not disturb the first 3D gate frame', (
+    tester,
+  ) async {
+    rootBundle.evict(forestCatalogAsset);
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _GrowingBoard();
+    final controller = WaterController(store);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: WaterPage(controller: controller),
+      ),
+    );
+    await waitForWaterBoard(tester);
+    final bytes = await rootBundle.load(_card);
+    PaintingBinding.instance.imageCache.clear();
+    final pending = Completer<ByteData?>();
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMessageHandler('flutter/assets', (message) async {
+      final path = utf8.decode(message!.buffer.asUint8List());
+      if (path == _card) return pending.future;
+      final file = File(path);
+      if (!await file.exists()) return null;
+      return ByteData.sublistView(await file.readAsBytes());
+    });
+    addTearDown(() {
+      if (!pending.isCompleted) pending.complete(bytes);
+      messenger.setMockMessageHandler('flutter/assets', null);
+    });
+    store.weaver = true;
+    await controller.refresh();
+    await tester.pump();
+    final card = find.byKey(const ValueKey(('station-card', 'fenyszovo')));
+    expect(card, findsOneWidget);
+    final image = find.descendant(of: card, matching: find.byType(Image));
+    final stream = tester
+        .widget<Image>(image)
+        .image
+        .resolve(createLocalImageConfiguration(tester.element(image)));
+    var decoded = false;
+    final listener = ImageStreamListener((info, sync) {
+      decoded = sync;
+      info.dispose();
+    });
+    stream.addListener(listener);
+    stream.removeListener(listener);
+    expect(
+      decoded,
+      isFalse,
+      reason: 'exercise the 3D frame while the new image is actually pending',
+    );
+    await controller.togglePerspective();
+    await tester.pump();
+    expect(controller.state!.perspective, isTrue);
+    final board = find.byType(WaterBoardView);
+    final frame = tester.widget<WaterBoardView>(board).frame!;
+    expect(
+      frame.visibleTargets.map((target) => target.cell),
+      contains(const Cell(5, 6)),
+    );
+    expect(find.byKey(const ValueKey(('target', Cell(5, 6)))), findsOneWidget);
+    final center = frame.camera.project(const Offset(5.5, 6.5));
+    expect(frame.camera.cellAt(center), const Cell(5, 6));
+    await tester.tapAt(tester.getTopLeft(board) + center);
+    await tester.pump();
+    expect(controller.target, const Cell(5, 6));
+    expect(
+      controller.turns,
+      0,
+      reason: 'straight road keeps the horizontal gate rotation',
+    );
+    controller.move(1, 0);
+    await tester.pump();
+    expect(
+      tester.widget<WaterBoardView>(board).frame!.origin,
+      controller.origin,
+    );
+    pending.complete(bytes);
+    await tester.runAsync(
+      () => precacheImage(
+        tester.widget<Image>(image).image,
+        tester.element(image),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+  });
+}

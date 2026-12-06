@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
+import 'board_metrics.dart';
 
 class StationCardSpec {
   const StationCardSpec(
@@ -52,20 +53,34 @@ List<StationCardPlacement> placeStationCards({
       const Offset(27, 27),
       const Offset(-27, 27),
     ].map((offset) => spec.pin + offset).toList();
-    final grid =
-        <Offset>[
-          for (double y = bounds.top + 24; y <= bounds.bottom - 24; y += 12)
-            for (double x = bounds.left + 24; x <= bounds.right - 24; x += 12)
-              Offset(x, y),
-        ]..sort(
-          (a, b) => (a - spec.pin).distanceSquared.compareTo(
-            (b - spec.pin).distanceSquared,
-          ),
-        );
+    List<Offset>? grid;
+    List<Offset> fallback() {
+      if (grid != null) return grid!;
+      if (BoardMetrics.enabled) BoardMetrics.cardFallbacks++;
+      return grid =
+          <Offset>[
+            for (double y = bounds.top + 24; y <= bounds.bottom - 24; y += 12)
+              for (double x = bounds.left + 24; x <= bounds.right - 24; x += 12)
+                Offset(x, y),
+          ]..sort((a, b) {
+            final distance = (a - spec.pin).distanceSquared.compareTo(
+              (b - spec.pin).distanceSquared,
+            );
+            if (distance != 0) return distance;
+            final row = a.dy.compareTo(b.dy);
+            return row != 0 ? row : a.dx.compareTo(b.dx);
+          });
+    }
+
+    Iterable<Offset> candidates() sync* {
+      yield* nearby;
+      yield* fallback();
+    }
+
     StationCardPlacement? selected;
     for (final avoidRoads in [true, false]) {
       for (final extent in [48.0, 32.0]) {
-        for (final center in [...nearby, ...grid]) {
+        for (final center in candidates()) {
           final hit = Rect.fromCenter(
             center: center,
             width: extent,
@@ -152,6 +167,7 @@ class StationCardArt extends StatelessWidget {
                 fit: BoxFit.cover,
                 cacheWidth: 96,
                 cacheHeight: 96,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),

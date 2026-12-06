@@ -326,14 +326,15 @@ class WaterBoardRepository implements MultiStationWaterBoardStore {
               ..where((t) => t.key.equals(station.key)))
             .write(WaterMilestonesCompanion(reached: Value(active)));
       }
-      final reward = _definition(station.key).rewardKey;
-      if (active && reward != null) {
-        await _db
-            .into(_db.waterRewards)
-            .insert(
-              WaterRewardsCompanion.insert(key: reward),
-              mode: InsertMode.insertOrIgnore,
-            );
+      if (active) {
+        for (final reward in _definition(station.key).rewardKeys) {
+          await _db
+              .into(_db.waterRewards)
+              .insert(
+                WaterRewardsCompanion.insert(key: reward),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
       }
     }
   }

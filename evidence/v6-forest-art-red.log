@@ -1,0 +1,487 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart
+00:00 +0: lookout_3x3 uses the complete approved ground, props, gates and pins
+00:00 +0 -1: lookout_3x3 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:00 +0 -1: holdsteg_3x3 uses the complete approved ground, props, gates and pins
+00:00 +0 -2: holdsteg_3x3 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:00 +0 -2: garden_cinema_3x3 uses the complete approved ground, props, gates and pins
+00:00 +0 -3: garden_cinema_3x3 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:00 +0 -3: fenyszovo_3x3 uses the complete approved ground, props, gates and pins
+00:00 +0 -4: fenyszovo_3x3 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:00 +0 -4: vampirkastely_1x1 uses the complete approved ground, props, gates and pins
+00:00 +0 -5: vampirkastely_1x1 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:00 +0 -5: vampirkastely_2x2 uses the complete approved ground, props, gates and pins
+00:00 +0 -6: vampirkastely_2x2 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:00 +0 -6: vampirkastely_3x3 uses the complete approved ground, props, gates and pins
+00:01 +0 -7: vampirkastely_3x3 uses the complete approved ground, props, gates and pins [E]
+  Expected: an object with length of <1>
+    Actual: WhereIterable<dynamic>:[]
+     Which: has length of <0>
+  One runtime definition per station
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 47:7        main.<fn>
+  
+00:01 +0 -7: vampir_gatehouse uses the approved sprite viewbox and pin
+00:01 +0 -8: vampir_gatehouse uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -8: vampir_manor uses the approved sprite viewbox and pin
+00:01 +0 -9: vampir_manor uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -9: vampir_citadel uses the approved sprite viewbox and pin
+00:01 +0 -10: vampir_citadel uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -10: vampir_belltower uses the approved sprite viewbox and pin
+00:01 +0 -11: vampir_belltower uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -11: forest_cinema_screen uses the approved sprite viewbox and pin
+00:01 +0 -12: forest_cinema_screen uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -12: forest_cinema_benches uses the approved sprite viewbox and pin
+00:01 +0 -13: forest_cinema_benches uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -13: fenyszovo_high_loom uses the approved sprite viewbox and pin
+00:01 +0 -14: fenyszovo_high_loom uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -14: holdsteg_skiff uses the approved sprite viewbox and pin
+00:01 +0 -15: holdsteg_skiff uses the approved sprite viewbox and pin [E]
+  Expected: not null
+    Actual: <null>
+  Sprite must be in the runtime catalog
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 99:7        main.<fn>
+  
+00:01 +0 -15: 3×3 lookout geometry contains exactly one separately pinned panda
+00:01 +0 -16: 3×3 lookout geometry contains exactly one separately pinned panda [E]
+  Expected: contains 'lookout_3x3'
+    Actual: {
+              'straight_meadow': Instance of 'ForestArtwork',
+              'straight_gorge': Instance of 'ForestArtwork',
+              'straight_pines': Instance of 'ForestArtwork',
+              'curve_meadow': Instance of 'ForestArtwork',
+              'curve_reeds': Instance of 'ForestArtwork',
+              'curve_fern': Instance of 'ForestArtwork',
+              'tee_glade': Instance of 'ForestArtwork',
+              'tee_spring': Instance of 'ForestArtwork',
+              'tee_waypost': Instance of 'ForestArtwork',
+              'holdsteg_1x1': Instance of 'ForestArtwork',
+              'holdsteg_2x2': Instance of 'ForestArtwork',
+              'lookout_1x1': Instance of 'ForestArtwork',
+              'lookout_2x2': Instance of 'ForestArtwork',
+              'fenyszovo_1x1': Instance of 'ForestArtwork',
+              'fenyszovo_2x2': Instance of 'ForestArtwork'
+            }
+     Which: does not contain 'lookout_3x3'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 122:5       main.<fn>
+  
+00:01 +0 -16: all seven new station drawings use the real 2D Basic terrain
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'lookout_3x3'
+  Actual: {
+            'straight_meadow': Instance of 'ForestArtwork',
+            'straight_gorge': Instance of 'ForestArtwork',
+            'straight_pines': Instance of 'ForestArtwork',
+            'curve_meadow': Instance of 'ForestArtwork',
+            'curve_reeds': Instance of 'ForestArtwork',
+            'curve_fern': Instance of 'ForestArtwork',
+            'tee_glade': Instance of 'ForestArtwork',
+            'tee_spring': Instance of 'ForestArtwork',
+            'tee_waypost': Instance of 'ForestArtwork',
+            'holdsteg_1x1': Instance of 'ForestArtwork',
+            'holdsteg_2x2': Instance of 'ForestArtwork',
+            'lookout_1x1': Instance of 'ForestArtwork',
+            'lookout_2x2': Instance of 'ForestArtwork',
+            'fenyszovo_1x1': Instance of 'ForestArtwork',
+            'fenyszovo_2x2': Instance of 'ForestArtwork'
+          }
+   Which: does not contain 'lookout_3x3'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart:140:13)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart line 140
+The test description was:
+  all seven new station drawings use the real 2D Basic terrain
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -17: all seven new station drawings use the real 2D Basic terrain [E]
+  Test failed. See exception logs above.
+  The test description was: all seven new station drawings use the real 2D Basic terrain
+  
+00:02 +0 -17: all seven new station drawings use the real 2D Extended terrain
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'lookout_3x3'
+  Actual: {
+            'straight_meadow': Instance of 'ForestArtwork',
+            'straight_gorge': Instance of 'ForestArtwork',
+            'straight_pines': Instance of 'ForestArtwork',
+            'curve_meadow': Instance of 'ForestArtwork',
+            'curve_reeds': Instance of 'ForestArtwork',
+            'curve_fern': Instance of 'ForestArtwork',
+            'tee_glade': Instance of 'ForestArtwork',
+            'tee_spring': Instance of 'ForestArtwork',
+            'tee_waypost': Instance of 'ForestArtwork',
+            'holdsteg_1x1': Instance of 'ForestArtwork',
+            'holdsteg_2x2': Instance of 'ForestArtwork',
+            'lookout_1x1': Instance of 'ForestArtwork',
+            'lookout_2x2': Instance of 'ForestArtwork',
+            'fenyszovo_1x1': Instance of 'ForestArtwork',
+            'fenyszovo_2x2': Instance of 'ForestArtwork'
+          }
+   Which: does not contain 'lookout_3x3'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart:140:13)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart line 140
+The test description was:
+  all seven new station drawings use the real 2D Extended terrain
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -18: all seven new station drawings use the real 2D Extended terrain [E]
+  Test failed. See exception logs above.
+  The test description was: all seven new station drawings use the real 2D Extended terrain
+  
+00:02 +0 -18: all seven new station drawings use the real 3D Basic terrain
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'lookout_3x3'
+  Actual: {
+            'straight_meadow': Instance of 'ForestArtwork',
+            'straight_gorge': Instance of 'ForestArtwork',
+            'straight_pines': Instance of 'ForestArtwork',
+            'curve_meadow': Instance of 'ForestArtwork',
+            'curve_reeds': Instance of 'ForestArtwork',
+            'curve_fern': Instance of 'ForestArtwork',
+            'tee_glade': Instance of 'ForestArtwork',
+            'tee_spring': Instance of 'ForestArtwork',
+            'tee_waypost': Instance of 'ForestArtwork',
+            'holdsteg_1x1': Instance of 'ForestArtwork',
+            'holdsteg_2x2': Instance of 'ForestArtwork',
+            'lookout_1x1': Instance of 'ForestArtwork',
+            'lookout_2x2': Instance of 'ForestArtwork',
+            'fenyszovo_1x1': Instance of 'ForestArtwork',
+            'fenyszovo_2x2': Instance of 'ForestArtwork'
+          }
+   Which: does not contain 'lookout_3x3'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart:140:13)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart line 140
+The test description was:
+  all seven new station drawings use the real 3D Basic terrain
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -19: all seven new station drawings use the real 3D Basic terrain [E]
+  Test failed. See exception logs above.
+  The test description was: all seven new station drawings use the real 3D Basic terrain
+  
+00:02 +0 -19: all seven new station drawings use the real 3D Extended terrain
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'lookout_3x3'
+  Actual: {
+            'straight_meadow': Instance of 'ForestArtwork',
+            'straight_gorge': Instance of 'ForestArtwork',
+            'straight_pines': Instance of 'ForestArtwork',
+            'curve_meadow': Instance of 'ForestArtwork',
+            'curve_reeds': Instance of 'ForestArtwork',
+            'curve_fern': Instance of 'ForestArtwork',
+            'tee_glade': Instance of 'ForestArtwork',
+            'tee_spring': Instance of 'ForestArtwork',
+            'tee_waypost': Instance of 'ForestArtwork',
+            'holdsteg_1x1': Instance of 'ForestArtwork',
+            'holdsteg_2x2': Instance of 'ForestArtwork',
+            'lookout_1x1': Instance of 'ForestArtwork',
+            'lookout_2x2': Instance of 'ForestArtwork',
+            'fenyszovo_1x1': Instance of 'ForestArtwork',
+            'fenyszovo_2x2': Instance of 'ForestArtwork'
+          }
+   Which: does not contain 'lookout_3x3'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart:140:13)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart line 140
+The test description was:
+  all seven new station drawings use the real 3D Extended terrain
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -20: all seven new station drawings use the real 3D Extended terrain [E]
+  Test failed. See exception logs above.
+  The test description was: all seven new station drawings use the real 3D Extended terrain
+  
+00:02 +0 -20: 3×3 cinema screen is tappable with cards hidden in 2D
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'garden_cinema_3x3'
+  Actual: {
+            'straight_meadow': Instance of 'ForestArtwork',
+            'straight_gorge': Instance of 'ForestArtwork',
+            'straight_pines': Instance of 'ForestArtwork',
+            'curve_meadow': Instance of 'ForestArtwork',
+            'curve_reeds': Instance of 'ForestArtwork',
+            'curve_fern': Instance of 'ForestArtwork',
+            'tee_glade': Instance of 'ForestArtwork',
+            'tee_spring': Instance of 'ForestArtwork',
+            'tee_waypost': Instance of 'ForestArtwork',
+            'holdsteg_1x1': Instance of 'ForestArtwork',
+            'holdsteg_2x2': Instance of 'ForestArtwork',
+            'lookout_1x1': Instance of 'ForestArtwork',
+            'lookout_2x2': Instance of 'ForestArtwork',
+            'fenyszovo_1x1': Instance of 'ForestArtwork',
+            'fenyszovo_2x2': Instance of 'ForestArtwork'
+          }
+   Which: does not contain 'garden_cinema_3x3'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart:217:9)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart line 217
+The test description was:
+  3×3 cinema screen is tappable with cards hidden in 2D
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -21: 3×3 cinema screen is tappable with cards hidden in 2D [E]
+  Test failed. See exception logs above.
+  The test description was: 3×3 cinema screen is tappable with cards hidden in 2D
+  
+00:02 +0 -21: visible castle tower survives an offscreen station anchor in 2D
+00:02 +0 -22: visible castle tower survives an offscreen station anchor in 2D [E]
+  Expected: contains 'vampirkastely_3x3'
+    Actual: {
+              'straight_meadow': Instance of 'ForestArtwork',
+              'straight_gorge': Instance of 'ForestArtwork',
+              'straight_pines': Instance of 'ForestArtwork',
+              'curve_meadow': Instance of 'ForestArtwork',
+              'curve_reeds': Instance of 'ForestArtwork',
+              'curve_fern': Instance of 'ForestArtwork',
+              'tee_glade': Instance of 'ForestArtwork',
+              'tee_spring': Instance of 'ForestArtwork',
+              'tee_waypost': Instance of 'ForestArtwork',
+              'holdsteg_1x1': Instance of 'ForestArtwork',
+              'holdsteg_2x2': Instance of 'ForestArtwork',
+              'lookout_1x1': Instance of 'ForestArtwork',
+              'lookout_2x2': Instance of 'ForestArtwork',
+              'fenyszovo_1x1': Instance of 'ForestArtwork',
+              'fenyszovo_2x2': Instance of 'ForestArtwork'
+            }
+     Which: does not contain 'vampirkastely_3x3'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 313:9       main.<fn>
+  
+00:02 +0 -22: 3×3 cinema screen is tappable with cards hidden in 3D
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'garden_cinema_3x3'
+  Actual: {
+            'straight_meadow': Instance of 'ForestArtwork',
+            'straight_gorge': Instance of 'ForestArtwork',
+            'straight_pines': Instance of 'ForestArtwork',
+            'curve_meadow': Instance of 'ForestArtwork',
+            'curve_reeds': Instance of 'ForestArtwork',
+            'curve_fern': Instance of 'ForestArtwork',
+            'tee_glade': Instance of 'ForestArtwork',
+            'tee_spring': Instance of 'ForestArtwork',
+            'tee_waypost': Instance of 'ForestArtwork',
+            'holdsteg_1x1': Instance of 'ForestArtwork',
+            'holdsteg_2x2': Instance of 'ForestArtwork',
+            'lookout_1x1': Instance of 'ForestArtwork',
+            'lookout_2x2': Instance of 'ForestArtwork',
+            'fenyszovo_1x1': Instance of 'ForestArtwork',
+            'fenyszovo_2x2': Instance of 'ForestArtwork'
+          }
+   Which: does not contain 'garden_cinema_3x3'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart:217:9)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/erdo-v6/test/milestones/v6_forest_art_test.dart line 217
+The test description was:
+  3×3 cinema screen is tappable with cards hidden in 3D
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:02 +0 -23: 3×3 cinema screen is tappable with cards hidden in 3D [E]
+  Test failed. See exception logs above.
+  The test description was: 3×3 cinema screen is tappable with cards hidden in 3D
+  
+00:02 +0 -23: visible castle tower survives an offscreen station anchor in 3D
+00:02 +0 -24: visible castle tower survives an offscreen station anchor in 3D [E]
+  Expected: contains 'vampirkastely_3x3'
+    Actual: {
+              'straight_meadow': Instance of 'ForestArtwork',
+              'straight_gorge': Instance of 'ForestArtwork',
+              'straight_pines': Instance of 'ForestArtwork',
+              'curve_meadow': Instance of 'ForestArtwork',
+              'curve_reeds': Instance of 'ForestArtwork',
+              'curve_fern': Instance of 'ForestArtwork',
+              'tee_glade': Instance of 'ForestArtwork',
+              'tee_spring': Instance of 'ForestArtwork',
+              'tee_waypost': Instance of 'ForestArtwork',
+              'holdsteg_1x1': Instance of 'ForestArtwork',
+              'holdsteg_2x2': Instance of 'ForestArtwork',
+              'lookout_1x1': Instance of 'ForestArtwork',
+              'lookout_2x2': Instance of 'ForestArtwork',
+              'fenyszovo_1x1': Instance of 'ForestArtwork',
+              'fenyszovo_2x2': Instance of 'ForestArtwork'
+            }
+     Which: does not contain 'vampirkastely_3x3'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v6_forest_art_test.dart 313:9       main.<fn>
+  
+00:02 +0 -24: Some tests failed.

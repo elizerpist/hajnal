@@ -35,13 +35,69 @@ class WaterController extends ChangeNotifier {
   int? _previewRulesTurns;
   bool? _previewRulesClose, _previewRulesArrives;
   Cell _origin = const Cell(3, 3);
-  Cell get origin => _origin;
+  final ValueNotifier<int> _cameraChanges = ValueNotifier(0);
+  ValueListenable<int> get cameraChanges => _cameraChanges;
+  void _cameraChanged() => _cameraChanges.value++;
+  int _zoomIndex = 0;
+  static const zoomLevels = [1.0, 1.5, 2.0];
+  double get zoom => zoomLevels[_zoomIndex];
+  bool get canZoomIn => _zoomIndex < zoomLevels.length - 1;
+  bool get canZoomOut => _zoomIndex > 0;
+  void zoomIn() {
+    if (!canZoomIn) return;
+    _zoomIndex++;
+    _cameraChanged();
+  }
 
-  bool visible(Cell cell) =>
-      cell.column >= _origin.column &&
-      cell.column < _origin.column + WaterBoard.viewSize &&
-      cell.row >= _origin.row &&
-      cell.row < _origin.row + WaterBoard.viewSize;
+  void zoomOut() {
+    if (!canZoomOut) return;
+    _zoomIndex--;
+    _cameraChanged();
+  }
+
+  Cell get origin => _origin;
+  Cell Function(StationFocusData, Cell)? stationFocusResolver;
+
+  Iterable<StationGate> _usableFocusGates(StationFootprint station) sync* {
+    final state = _state;
+    for (final gate in station.gates) {
+      final neighbor = gate.neighbor;
+      if (neighbor.column < 0 ||
+          neighbor.column >= WaterBoard.size ||
+          neighbor.row < 0 ||
+          neighbor.row >= WaterBoard.size) {
+        continue;
+      }
+      final road = state?.roadOwners[neighbor];
+      if (road != null &&
+          (PathRules.mask(road.type, road.turns) &
+                  (1 << ((gate.side + 2) % 4))) ==
+              0) {
+        continue;
+      }
+      final other = state?.stationOwners[neighbor];
+      if (other != null &&
+          !StationFootprint(
+            other.anchor,
+            other.size,
+            key: other.key,
+          ).gates.any((otherGate) => otherGate.neighbor == gate.cell)) {
+        continue;
+      }
+      yield gate;
+    }
+  }
+
+  bool visible(Cell cell) {
+    final half = WaterBoard.viewSize / (2 * zoom);
+    final centerX = _origin.column + 3.5;
+    final centerY = _origin.row + 3.5;
+    return cell.column + 1 > centerX - half &&
+        cell.column < centerX + half &&
+        cell.row + 1 > centerY - half &&
+        cell.row < centerY + half;
+  }
+
   bool canMove(int dx, int dy) {
     const minimum = -3;
     const maximum = 10;
@@ -55,32 +111,47 @@ class WaterController extends ChangeNotifier {
       (_origin.column + dx).clamp(-3, 10),
       (_origin.row + dy).clamp(-3, 10),
     );
-    notifyListeners();
+    _cameraChanged();
   }
 
   void showCell(Cell cell) {
+    final half = WaterBoard.viewSize / (2 * zoom);
     _origin = Cell(
       _origin.column.clamp(
-        (cell.column - 6).clamp(0, 7),
-        cell.column.clamp(0, 7),
-      ),
-      _origin.row.clamp((cell.row - 6).clamp(0, 7), cell.row.clamp(0, 7)),
-    );
-    notifyListeners();
-  }
-
-  void showFootprint(Cell cell, int size) {
-    _origin = Cell(
-      _origin.column.clamp(
-        (cell.column + size + 1 - 7).clamp(0, 7),
-        cell.column.clamp(0, 7),
+        (cell.column + 1 - 3.5 - half).ceil().clamp(-3, 10),
+        (cell.column - 3.5 + half).floor().clamp(-3, 10),
       ),
       _origin.row.clamp(
-        (cell.row + size - 7).clamp(0, 7),
-        cell.row.clamp(0, 7),
+        (cell.row + 1 - 3.5 - half).ceil().clamp(-3, 10),
+        (cell.row - 3.5 + half).floor().clamp(-3, 10),
       ),
     );
-    notifyListeners();
+    _cameraChanged();
+  }
+
+  void showFootprint(Cell cell, int size, {String key = 'garden_cinema'}) {
+    final resolver = stationFocusResolver;
+    if (resolver != null) {
+      final station = StationFootprint(cell, size, key: key);
+      _origin = resolver(
+        StationFocusData(
+          station.anchor,
+          station.size,
+          _usableFocusGates(
+            station,
+          ).map((gate) => StationGateView(gate.cell, gate.neighbor, gate.side)),
+        ),
+        _origin,
+      );
+    } else {
+      final centerX = cell.column + size / 2;
+      final centerY = cell.row + size / 2;
+      _origin = Cell(
+        (centerX - 3.5).round().clamp(-3, 10),
+        (centerY - 3.5).round().clamp(-3, 10),
+      );
+    }
+    _cameraChanged();
   }
 
   List<CinemaFootprint> get _stations => [
@@ -228,6 +299,10 @@ class WaterController extends ChangeNotifier {
       entry.key: entry.value.label,
   });
   Map<String, String> get stationNames => _stationNames;
+  List<MilestoneMedia> stationMedia(String key) =>
+      stationDefinitions[key]?.media ?? const [];
+  List<int> stationAllowedSizes(String key) =>
+      stationDefinitions[key]?.allowedSizes ?? const [];
   PlacedSelection? get placedSelection => _placedSelection;
   bool get fullyClosed {
     _ensureRules();
@@ -402,9 +477,6 @@ class WaterController extends ChangeNotifier {
     final type = _selected;
     final turns = _turns;
     final revision = _state!.revision;
-    final wasReached = _state!.stations.map(
-      (key, value) => MapEntry(key, value.reached),
-    );
     _saving = true;
     _target = null;
     notifyListeners();
@@ -416,22 +488,9 @@ class WaterController extends ChangeNotifier {
         turns,
         expectedRevision: revision,
       );
-      if (result == PlaceResult.placed) {
-        final after = await _store.load();
-        final arrived = after.stations.values
-            .where(
-              (station) => station.reached && wasReached[station.key] != true,
-            )
-            .map((station) => station.key)
-            .toSet();
-        _message = arrived.contains(gardenCinema.key)
-            ? 'Megérkeztél. Koppints a mozi vásznára.'
-            : arrived.contains(moonDock.key)
-            ? 'Megérkeztél. Koppints a Holdstég képkártyájára.'
-            : null;
-      } else {
-        _message = 'A kiválasztott útvég megváltozott. Válassz újra.';
-      }
+      _message = result == PlaceResult.placed
+          ? null
+          : 'A kiválasztott útvég megváltozott. Válassz újra.';
     });
   }
 
@@ -441,8 +500,13 @@ class WaterController extends ChangeNotifier {
     _saving = true;
     notifyListeners();
     return _enqueue(() async {
-      final success = await _store.reclaim(expected);
-      _message = success ? null : 'A tábla időközben megváltozott.';
+      try {
+        final success = await _store.reclaim(expected);
+        _message = success ? null : 'A tábla időközben megváltozott.';
+      } catch (error, stackTrace) {
+        debugPrint('WaterController.reclaim failed: $error\n$stackTrace');
+        rethrow;
+      }
     });
   }
 
@@ -453,7 +517,7 @@ class WaterController extends ChangeNotifier {
     if (!stationDefinitions.containsKey(key)) return Future.value();
     final existing = _state!.stations[key];
     if (existing != null) {
-      showFootprint(existing.anchor, existing.size);
+      showFootprint(existing.anchor, existing.size, key: key);
       return Future.value();
     }
     final revision = _state!.revision;
@@ -482,18 +546,15 @@ class WaterController extends ChangeNotifier {
         'garden_cinema' => 'Kertmozinak',
         'holdsteg' => 'Holdstégnek',
         'fenyszovo' => 'Fényszövőnek',
+        'vampirkastely' => 'Vámpírkastélynak',
         _ => 'Kilátónak',
       };
       if (cell == null) {
         _message =
             'Ehhez a pályához most nincs elérhető hely a $size×$size méretű $name.';
       } else {
-        _message = key == lookoutStation.key
-            ? null
-            : key == gardenCinema.key
-            ? 'A kertmozihoz most 3 új lapka kell.'
-            : 'A $name most 3 új lapka kell.';
-        showFootprint(cell, size);
+        _message = null;
+        showFootprint(cell, size, key: key);
       }
     });
   }
@@ -521,27 +582,15 @@ class WaterController extends ChangeNotifier {
 
   void selectPlaced(Cell cell) {
     if (_saving || _state == null) return;
-    for (final station in _state!.stations.values) {
-      if (cell.column >= station.anchor.column &&
-          cell.column < station.anchor.column + station.size &&
-          cell.row >= station.anchor.row &&
-          cell.row < station.anchor.row + station.size) {
-        _placedSelection = PlacedSelection.station(station);
-        _selectionRevision = _state!.revision;
-        _target = null;
-        notifyListeners();
-        return;
-      }
-    }
-    for (final tile in _state!.tiles) {
-      if (tile.column == cell.column && tile.row == cell.row) {
-        _placedSelection = PlacedSelection.road(tile);
-        _selectionRevision = _state!.revision;
-        _target = null;
-        notifyListeners();
-        return;
-      }
-    }
+    final station = _state!.stationOwners[cell];
+    final tile = _state!.roadOwners[cell];
+    if (station == null && tile == null) return;
+    _placedSelection = station != null
+        ? PlacedSelection.station(station)
+        : PlacedSelection.road(tile!);
+    _selectionRevision = _state!.revision;
+    _target = null;
+    notifyListeners();
   }
 
   void closeSelection() {
@@ -593,5 +642,11 @@ class WaterController extends ChangeNotifier {
   Future<void> close() async {
     _closed = true;
     await _pending;
+  }
+
+  @override
+  void dispose() {
+    _cameraChanges.dispose();
+    super.dispose();
   }
 }

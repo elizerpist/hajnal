@@ -383,12 +383,48 @@ abstract final class PathRules {
     Iterable<CinemaFootprint> stations = const [],
   }) {
     final existing = stations.toList();
-    if ((size != 1 && size != 2) ||
+    if (!milestone.allowedSizes.contains(size) ||
         !existing.any((s) => s.key == lookoutStation.key) ||
         !compatible(tiles, stations: existing)) {
       return [];
     }
     final grid = _grid(tiles, existing);
+    final connectedRoads = _reachable(grid, existing).roads;
+    final detachedRoads = [
+      for (final tile in tiles)
+        if (!connectedRoads.contains(Cell(tile.column, tile.row)))
+          Cell(tile.column, tile.row),
+    ];
+    final oldGates = <Cell>{
+      for (final station in existing)
+        for (final gate in station.gates)
+          if (_inside(gate.neighbor)) gate.neighbor,
+    };
+    int distance(Cell a, Cell b) =>
+        (a.column - b.column).abs() + (a.row - b.row).abs();
+    int toDetached(Cell c) => detachedRoads
+        .map((road) => (distance(c, road) - 1).clamp(0, WaterBoard.size * 2))
+        .reduce((a, b) => a < b ? a : b);
+    // Relax all old station gates into one free hub. This includes adjacent
+    // stations, even if they connect directly without any road between them.
+    final gateToDetached = detachedRoads.isEmpty || oldGates.isEmpty
+        ? null
+        : oldGates.map(toDetached).reduce((a, b) => a < b ? a : b);
+    final detachedBounds = <Cell, int>{
+      if (detachedRoads.isNotEmpty)
+        for (var y = 0; y < WaterBoard.size; y++)
+          for (var x = 0; x < WaterBoard.size; x++)
+            Cell(x, y): [
+              toDetached(Cell(x, y)),
+              if (gateToDetached != null)
+                for (final gate in oldGates)
+                  (distance(Cell(x, y), gate) - 1).clamp(
+                        0,
+                        WaterBoard.size * 2,
+                      ) +
+                      gateToDetached,
+            ].reduce((a, b) => a < b ? a : b),
+    };
     final occupied = <Cell>{
       ...grid.keys,
       for (final station in existing) ...station.cells,
@@ -457,14 +493,35 @@ abstract final class PathRules {
             }
           }
         }
-        int optimistic(Cell c) => gatePoints
-            .map(
-              (p) =>
-                  (p.column - c.column).abs() +
-                  (p.row - c.row).abs() +
-                  lower[p]!,
-            )
+        int directBound(Cell c) => gatePoints
+            .map((p) => distance(p, c) + lower[p]!)
             .reduce((a, b) => a < b ? a : b);
+        // After the first detached road, relax all old roads and station gates
+        // into one free hub. The final step may itself be an occupied cell.
+        final shortcutToTarget = detachedRoads.isEmpty
+            ? 0
+            : [
+                    for (final tile in tiles) Cell(tile.column, tile.row),
+                    ...oldGates,
+                  ]
+                  .expand(
+                    (point) => gates.map(
+                      (gate) => (distance(point, gate.neighbor) - 1).clamp(
+                        0,
+                        WaterBoard.size * 2,
+                      ),
+                    ),
+                  )
+                  .reduce((a, b) => a < b ? a : b);
+        int optimistic(Cell c) {
+          var best = directBound(c);
+          final detached = detachedBounds[c];
+          if (detached != null && detached + shortcutToTarget < best) {
+            best = detached + shortcutToTarget;
+          }
+          return best;
+        }
+
         int? search(int cost) {
           final network = _reachable(grid, all);
           if (network.stations.contains(all.length - 1)) return cost;
