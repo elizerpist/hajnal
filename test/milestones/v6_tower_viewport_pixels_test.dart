@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 
@@ -141,7 +142,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       final propKey = ValueKey(
         'forest-prop-${prop.mark.sprite.asset}-${prop.mark.worldPin.dx}-${prop.mark.worldPin.dy}',
       );

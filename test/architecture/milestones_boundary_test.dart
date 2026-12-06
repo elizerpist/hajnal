@@ -214,4 +214,21 @@ void main() {
     expect(domain, isNot(contains('package:flutter/')));
     expect(domain, isNot(contains('package:drift/')));
   });
+  test('R03 reward persistence and diagnostic export stay outside widgets', () {
+    final reward = File(
+      'lib/features/milestones/presentation/reward_page.dart',
+    ).readAsStringSync();
+    final controller = File(
+      'lib/features/milestones/application/water_controller.dart',
+    ).readAsStringSync();
+    final session = File(
+      'lib/features/milestones/application/board_diagnostics.dart',
+    ).readAsStringSync();
+    expect(reward, isNot(contains('markNamedRewardShown')));
+    expect(reward, isNot(contains('WaterBoardRepository')));
+    expect(controller, isNot(contains('BuildContext')));
+    expect(controller, isNot(contains('package:drift/')));
+    expect(session, isNot(contains('BuildContext')));
+    expect(session, isNot(contains('WaterBoardRepository')));
+  });
 }

@@ -6,6 +6,8 @@ import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 
+import 'support/board_test_helpers.dart';
+
 class _Board implements WaterBoardStore {
   _Board(this.perspective);
   final bool perspective;
@@ -75,7 +77,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await waitForWaterBoard(tester);
         expect(find.byKey(key), findsOneWidget);
         expect(
           actualBuilds,

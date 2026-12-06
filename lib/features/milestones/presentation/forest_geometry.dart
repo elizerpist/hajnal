@@ -1,3 +1,5 @@
+import 'dart:collection';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -96,64 +98,224 @@ class ForestBlock {
 
 /// The stored and transient worlds share exactly the same local generator.
 class ForestBlockCache {
+  static final _localCatalogs = Expando<_LocalCatalog>('forest-local-catalog');
+  static String? _sharedKey;
+  static _LocalCatalog? _sharedCatalog;
+
+  static void prepare(ForestCatalog catalog) {
+    if (_localCatalogs[catalog] != null) {
+      return;
+    }
+    final key = jsonEncode([
+      for (final art in catalog.artworks.values)
+        [art.id, art.extent, art.land, art.waterCuts, art.openWaterCuts],
+    ]);
+    if (_sharedKey != key) {
+      _sharedCatalog = _LocalCatalog(catalog);
+      _sharedKey = key;
+    }
+    _localCatalogs[catalog] = _sharedCatalog;
+  }
+
   ForestCatalog? _catalog;
+  Object? _persistentIdentity;
+  _LocalScene? _localWorld;
+  _LocalScene? _localPreview;
   final Map<(int, int), (String, ForestBlock)> _blocks = {};
   String? _signature;
+  List<ForestPiece>? _signaturePieces;
+  Set<Cell>? _signatureOccupied;
+  bool _signatureSnapshotCurrent = false;
   ForestGeometry? _world;
   String? _previewSignature;
   ForestGeometry? _preview;
+  ForestPiece? _promotablePreview;
 
   String _pieceKey(ForestPiece p) =>
       '${p.cell.column},${p.cell.row},${p.artworkId},${p.turns},${p.seed},${p.artVersion}';
+
+  bool _canPromote(Object? next) {
+    final old = _persistentIdentity;
+    final piece = _promotablePreview;
+    if (old is! WaterState ||
+        next is! WaterState ||
+        piece == null ||
+        next.revision != old.revision + 1 ||
+        next.boardSeed != old.boardSeed ||
+        next.extended != old.extended) {
+      return false;
+    }
+    final tile = next.roadOwners[piece.cell];
+    if (tile == null ||
+        tile.variantId != piece.artworkId ||
+        tile.turns != piece.turns ||
+        tile.visualSeed != piece.seed ||
+        tile.artVersion != piece.artVersion) {
+      return false;
+    }
+    for (var y = -1; y <= 1; y++) {
+      for (var x = -1; x <= 1; x++) {
+        if (x == 0 && y == 0) {
+          continue;
+        }
+        final cell = Cell(piece.cell.column + x, piece.cell.row + y);
+        final a = old.roadOwners[cell], b = next.roadOwners[cell];
+        if ((a == null) != (b == null) ||
+            a != null &&
+                b != null &&
+                (a.type != b.type ||
+                    a.variantId != b.variantId ||
+                    a.turns != b.turns ||
+                    a.visualSeed != b.visualSeed ||
+                    a.artVersion != b.artVersion)) {
+          return false;
+        }
+        final s = old.stationOwners[cell], t = next.stationOwners[cell];
+        if ((s == null) != (t == null) ||
+            s != null &&
+                t != null &&
+                (s.key != t.key || s.anchor != t.anchor || s.size != t.size)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  bool _samePersistentInputs(List<ForestPiece> pieces, Set<Cell> occupied) {
+    if (!_signatureSnapshotCurrent) {
+      return false;
+    }
+    final oldPieces = _signaturePieces;
+    final oldOccupied = _signatureOccupied;
+    if (oldPieces == null ||
+        oldOccupied == null ||
+        oldPieces.length != pieces.length ||
+        oldOccupied.length != occupied.length ||
+        !oldOccupied.containsAll(occupied)) {
+      return false;
+    }
+    for (var i = 0; i < pieces.length; i++) {
+      final a = oldPieces[i], b = pieces[i];
+      if (a.cell != b.cell ||
+          a.artworkId != b.artworkId ||
+          a.turns != b.turns ||
+          a.seed != b.seed ||
+          a.artVersion != b.artVersion) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   ForestGeometry resolve(
     ForestCatalog catalog,
     List<ForestPiece> pieces, {
     Set<Cell> occupied = const {},
     ForestPiece? preview,
+    Object? persistentIdentity,
   }) {
     if (!identical(_catalog, catalog)) {
       _catalog = catalog;
+      _persistentIdentity = null;
+      _localWorld = null;
+      _localPreview = null;
       _blocks.clear();
       _signature = null;
+      _signaturePieces = null;
+      _signatureOccupied = null;
+      _signatureSnapshotCurrent = false;
       _previewSignature = null;
-      if (BoardMetrics.enabled) BoardMetrics.worldBuilds++;
+      _promotablePreview = null;
+      if (BoardMetrics.enabled) {
+        BoardMetrics.worldBuilds++;
+      }
     }
-    final entries = [for (final p in pieces) _pieceKey(p)]..sort();
-    final cells = [for (final c in occupied) '${c.column},${c.row}']..sort();
-    final signature = '${entries.join(';')}|${cells.join(';')}';
+    var signature = _signature;
+    List<String>? entries;
+    final promote = _preview != null && _canPromote(persistentIdentity);
+    final inputsUnchanged =
+        !promote &&
+        (persistentIdentity != null &&
+                identical(_persistentIdentity, persistentIdentity) ||
+            _samePersistentInputs(pieces, occupied));
+    if (!inputsUnchanged) {
+      if (promote) {
+        signature = 'revision:${(persistentIdentity as WaterState).revision}';
+      } else {
+        entries = [for (final p in pieces) _pieceKey(p)]..sort();
+        final cells = [for (final c in occupied) '${c.column},${c.row}']
+          ..sort();
+        signature = '${entries.join(';')}|${cells.join(';')}';
+      }
+    }
     if (_signature != signature) {
       final next = <ForestBlock>[];
-      for (var y = 0; y < 4; y++) {
-        for (var x = 0; x < 4; x++) {
-          next.add(_resolveBlock(catalog, pieces, occupied, x, y));
+      final promoted = promote;
+      prepare(catalog);
+      final composer = _LocalComposer(_localCatalogs[catalog]!);
+      if (promoted && _localPreview != null) {
+        _localPreview!.commit();
+        _preview!._commitLocalMarks();
+        _localWorld = _localPreview;
+        _world = _preview;
+      } else {
+        for (var y = 0; y < 4; y++) {
+          for (var x = 0; x < 4; x++) {
+            next.add(_resolveBlock(catalog, pieces, occupied, x, y));
+          }
         }
+        _world = ForestGeometry._composite(catalog, pieces, next);
+        _localWorld = composer.compose(pieces, occupied);
+        _world!._setLocalScene(_localWorld!);
       }
-      _world = ForestGeometry._composite(catalog, pieces, next);
       _signature = signature;
       _previewSignature = null;
+      _promotablePreview = null;
     }
-    if (preview == null) return _world!;
+    if (!inputsUnchanged && !promote) {
+      _signaturePieces = List.of(pieces);
+      _signatureOccupied = Set.of(occupied);
+      _signatureSnapshotCurrent = true;
+    } else if (promote) {
+      _signatureSnapshotCurrent = false;
+    }
+    _persistentIdentity = persistentIdentity;
+    if (preview == null) {
+      return _world!;
+    }
     final key = '$signature|${_pieceKey(preview)}';
-    if (_previewSignature == key) return _preview!;
-    final withPreview = [...pieces, preview];
-    final blocks = <ForestBlock>[];
-    for (var y = 0; y < 4; y++) {
-      for (var x = 0; x < 4; x++) {
-        final original = _blocks[(x, y)]!.$2;
-        blocks.add(
-          _affects(catalog, preview, x, y)
-              ? _buildBlock(catalog, withPreview, occupied, x, y)
-              : original,
-        );
-      }
+    if (_previewSignature == key) {
+      return _preview!;
     }
+    final withPreview = _PreviewPieces(pieces, preview);
+    final extent = catalog.artworks[preview.artworkId]!.extent;
+    final affected = <Cell>{
+      for (var y = 0; y < extent; y++)
+        for (var x = 0; x < extent; x++)
+          for (final delta in [const Cell(0, 0), ..._delta])
+            Cell(
+              preview.cell.column + x + delta.column,
+              preview.cell.row + y + delta.row,
+            ),
+    };
+    _localPreview = _LocalComposer(_localCatalogs[catalog]!).compose(
+      withPreview,
+      occupied,
+      previous: _localWorld,
+      affected: affected,
+      overlay: preview,
+    );
     _preview = ForestGeometry._composite(
       catalog,
       withPreview,
-      blocks,
+      _world!.blocks,
       stableBlocks: _world!.blocks,
+      includeMarks: false,
+      retainPieces: true,
     );
+    _preview!._setLocalScene(_localPreview!, base: _world);
+    _promotablePreview = preview;
     _previewSignature = key;
     return _preview!;
   }
@@ -200,17 +362,6 @@ class ForestBlockCache {
     final block = _build(catalog, input.$1, input.$2, x, y);
     _blocks[(x, y)] = (input.$3, block);
     return block;
-  }
-
-  ForestBlock _buildBlock(
-    ForestCatalog catalog,
-    List<ForestPiece> pieces,
-    Set<Cell> occupied,
-    int x,
-    int y,
-  ) {
-    final input = _inputs(catalog, pieces, occupied, x, y);
-    return _build(catalog, input.$1, input.$2, x, y);
   }
 
   ForestBlock _build(
@@ -280,7 +431,7 @@ class ForestGeometry {
       }
       final actor = art.actor;
       if (actor != null) {
-        marks.add(
+        _marks.add(
           ForestMark(
             actor.sprite,
             MatrixUtils.transformPoint(matrix, actor.worldPin),
@@ -295,7 +446,7 @@ class ForestGeometry {
         for (final mark in pair.$1) {
           if (pair.$2 && !_open(piece, art, mark, cells)) continue;
           final point = MatrixUtils.transformPoint(matrix, mark.point);
-          marks.add(
+          _marks.add(
             ForestMark(
               catalog.sprites[mark.sprite]!,
               point,
@@ -413,15 +564,19 @@ class ForestGeometry {
     List<ForestPiece> pieces,
     this.blocks, {
     List<ForestBlock>? stableBlocks,
-  }) : pieces = List.unmodifiable(pieces),
+    bool includeMarks = true,
+    bool retainPieces = false,
+  }) : pieces = retainPieces ? pieces : List.unmodifiable(pieces),
        stableBlocks = stableBlocks ?? blocks {
-    for (final block in blocks) {
-      marks.addAll(
-        block.geometry.marks.where((mark) {
-          final owner = mark.owner;
-          return owner != null && block.contains(owner.cell);
-        }),
-      );
+    if (includeMarks) {
+      for (final block in blocks) {
+        _marks.addAll(
+          block.geometry.marks.where((mark) {
+            final owner = mark.owner;
+            return owner != null && block.contains(owner.cell);
+          }),
+        );
+      }
     }
   }
 
@@ -429,10 +584,43 @@ class ForestGeometry {
   final List<ForestPiece> pieces;
   final List<ForestBlock> blocks;
   final List<ForestBlock> stableBlocks;
+  Iterable<ForestLandFragment> _fragments = const [];
+  Iterable<ForestLandFragment> get fragments => _fragments;
+  _LocalScene? _localScene;
+  Object get fragmentSceneIdentity => _localScene ?? this;
+  Object? get fragmentBaseIdentity => _localScene?.previous;
+  @visibleForTesting
+  int get debugLocalOverlayDepth => _localScene?.overlayDepth ?? 0;
+  @visibleForTesting
+  int get debugRetainedSceneDepth => _localScene?.retainedDepth ?? 0;
+  @visibleForTesting
+  int get debugMarkOverlayDepth {
+    var depth = 0;
+    var current = _localMarks;
+    while (current is _OverlayMap<ForestPiece, List<ForestMark>>) {
+      depth++;
+      current = current.base;
+    }
+    return depth;
+  }
+
+  Iterable<ForestLandFragment> get addedFragments =>
+      _localScene?.added ?? fragments;
+  Iterable<ForestLandFragment> get removedFragments =>
+      _localScene?.removed ?? const [];
   Path? _land;
   List<ForestBoundaryEdge>? _boundaryEdges;
   Path get land => _land ??= () {
+    if (BoardMetrics.enabled) {
+      BoardMetrics.contourBuilds++;
+    }
     final result = Path();
+    if (_fragments.isNotEmpty) {
+      for (final fragment in _fragments) {
+        result.addPath(fragment.land, fragment.origin);
+      }
+      return result;
+    }
     for (final block in blocks) {
       result.addPath(
         Path.combine(
@@ -446,13 +634,105 @@ class ForestGeometry {
     return result;
   }();
   List<ForestBoundaryEdge> get boundary => _boundaryEdges ??= [
-    for (final block in blocks)
-      for (final edge in block.geometry.boundary)
-        if (block.bounds.contains((edge.a + edge.b) / 2)) edge,
+    if (_fragments.isNotEmpty)
+      for (final fragment in _fragments)
+        for (final edge in fragment.boundary)
+          ForestBoundaryEdge(
+            edge.a + fragment.origin,
+            edge.b + fragment.origin,
+            edge.outward,
+          )
+    else
+      for (final block in blocks)
+        for (final edge in block.geometry.boundary)
+          if (block.bounds.contains((edge.a + edge.b) / 2)) edge,
   ];
-  final List<ForestMark> marks = [];
+  final List<ForestMark> _marks = [];
+  Map<ForestPiece, List<ForestMark>>? _localMarks;
+  Iterable<ForestMark> get marks sync* {
+    if (_localMarks == null) {
+      yield* _marks;
+    } else {
+      for (final group in _localMarks!.values) {
+        yield* group;
+      }
+    }
+  }
+
+  void _commitLocalMarks() {
+    final marks = _localMarks;
+    if (marks is _OverlayMap<ForestPiece, List<ForestMark>>) {
+      _localMarks = marks.applyToBase();
+    }
+  }
+
+  void _setLocalScene(_LocalScene scene, {ForestGeometry? base}) {
+    _localScene = scene;
+    _fragments = scene.fragments;
+    _land = null;
+    _boundaryEdges = null;
+    final Map<ForestPiece, List<ForestMark>> groups = base?._localMarks == null
+        ? {}
+        : _OverlayMap(base!._localMarks!);
+    final Set<ForestPiece> changed = {};
+    if (scene.cells is _OverlayMap<Cell, ForestLandFragment>) {
+      final cells = scene.cells as _OverlayMap<Cell, ForestLandFragment>;
+      for (final cell in {...cells.changed.keys, ...cells.removed}) {
+        final oldOwner = scene.previous?.owners[cell];
+        final newOwner = scene.owners[cell];
+        if (oldOwner != null) {
+          changed.add(oldOwner);
+        }
+        if (newOwner != null) {
+          changed.add(newOwner);
+        }
+      }
+    } else {
+      changed.addAll(scene.owners.values);
+    }
+    for (final piece in changed) {
+      final marks = <ForestMark>[];
+      final art = catalog.artworks[piece.artworkId]!;
+      final matrix = _matrix(piece, art.extent);
+      final actor = art.actor;
+      if (actor != null) {
+        marks.add(
+          ForestMark(
+            actor.sprite,
+            MatrixUtils.transformPoint(matrix, actor.worldPin),
+            actor.scale,
+            0,
+            false,
+            piece,
+          ),
+        );
+      }
+      for (final pair in [(art.props, false), (art.shoreSlots, true)]) {
+        for (final mark in pair.$1) {
+          if (pair.$2 && !_open(piece, art, mark, scene.occupied)) {
+            continue;
+          }
+          marks.add(
+            ForestMark(
+              catalog.sprites[mark.sprite]!,
+              MatrixUtils.transformPoint(matrix, mark.point),
+              mark.scale,
+              mark.rotation + 90 * piece.turns,
+              pair.$2,
+              piece,
+            ),
+          );
+        }
+      }
+      groups[piece] = marks;
+    }
+    _localMarks = groups;
+  }
 
   static List<ForestBoundaryEdge> _boundary(Path land) {
+    if (BoardMetrics.enabled) {
+      BoardMetrics.contourBuilds++;
+    }
     final result = <ForestBoundaryEdge>[];
     for (final metric in land.computeMetrics()) {
       var previousDistance = 0.0;
@@ -511,6 +791,9 @@ class ForestGeometry {
   }
 
   static Path _wavy(Path exposed, Path cuts, Map<Cell, ForestPiece> owners) {
+    if (BoardMetrics.enabled) {
+      BoardMetrics.contourBuilds++;
+    }
     final result = Path()..fillType = exposed.fillType;
     final cutBounds = cuts.getBounds().inflate(4);
 
@@ -667,5 +950,840 @@ class ForestGeometry {
       if (occupied.contains(_add(edge, _delta[direction]))) return false;
     }
     return true;
+  }
+}
+
+const _localPartRects = [
+  Rect.fromLTRB(32, 32, 96, 96),
+  Rect.fromLTRB(32, 0, 96, 32),
+  Rect.fromLTRB(96, 32, 128, 96),
+  Rect.fromLTRB(32, 96, 96, 128),
+  Rect.fromLTRB(0, 32, 32, 96),
+  Rect.fromLTRB(0, 0, 32, 32),
+  Rect.fromLTRB(96, 0, 128, 32),
+  Rect.fromLTRB(0, 96, 32, 128),
+  Rect.fromLTRB(96, 96, 128, 128),
+];
+
+/// A prepared drawing and cached shoreline, with one explicit world origin.
+class ForestLandFragment {
+  ForestLandFragment(
+    this.cell,
+    this.origin,
+    this.landParts,
+    this.shoreGroups,
+    this.boundaryGroups,
+    this.hiddenCorners,
+  );
+  final Cell cell;
+  final Offset origin;
+  final List<ForestLandPart> landParts;
+  final List<Path> shoreGroups;
+  final List<Iterable<ForestBoundaryEdge>> boundaryGroups;
+  final int hiddenCorners;
+
+  Path get land {
+    if (BoardMetrics.enabled) {
+      BoardMetrics.contourBuilds++;
+    }
+    final combined = Path();
+    for (final part in landParts) {
+      combined.addPath(
+        Path.combine(
+          PathOperation.intersect,
+          part.path,
+          Path()..addRect(part.clip),
+        ),
+        Offset.zero,
+      );
+    }
+    return combined;
+  }
+
+  Iterable<ForestBoundaryEdge> get boundary sync* {
+    yield* boundaryGroups.first;
+    for (var corner = 0; corner < 4; corner++) {
+      if ((hiddenCorners & (1 << corner)) == 0) {
+        yield* boundaryGroups[corner + 1];
+      }
+    }
+  }
+
+  Iterable<Path> get shore sync* {
+    yield shoreGroups.first;
+    for (var corner = 0; corner < 4; corner++) {
+      if ((hiddenCorners & (1 << corner)) == 0) {
+        yield shoreGroups[corner + 1];
+      }
+    }
+  }
+}
+
+class ForestLandPart {
+  const ForestLandPart(this.path, this.clip);
+  final Path path;
+  final Rect clip;
+}
+
+class _LocalPoint {
+  const _LocalPoint(this.position, this.normal, this.water);
+  final Offset position, normal;
+  final bool water;
+}
+
+class _LocalContour {
+  const _LocalContour(this.points, this.closed);
+  final List<_LocalPoint> points;
+  final bool closed;
+}
+
+class _LocalVariant {
+  const _LocalVariant(this.land, this.shoreParts, this.boundaryParts);
+  final Path land;
+  final List<List<Path?>> shoreParts;
+  final List<List<List<ForestBoundaryEdge>?>> boundaryParts;
+}
+
+class _LocalTemplate {
+  const _LocalTemplate(this.variants, this.dryCorners);
+  final List<_LocalVariant> variants;
+  final List<bool> dryCorners;
+}
+
+/// The expensive path operations belong to catalog preparation.
+class _LocalCatalog {
+  _LocalCatalog(this.catalog) {
+    for (final art in catalog.artworks.values) {
+      final maxTurns =
+          art.id.startsWith('straight_') ||
+              art.id.startsWith('curve_') ||
+              art.id.startsWith('tee_')
+          ? 4
+          : 1;
+      for (var turn = 0; turn < maxTurns; turn++) {
+        final piece = ForestPiece(const Cell(0, 0), art.id, turns: turn);
+        final matrix = ForestGeometry._matrix(piece, art.extent);
+        final land = _prepared(
+          catalog,
+          piece,
+          art.land,
+        ).transform(matrix.storage);
+        final water = [
+          for (final cut in art.waterCuts)
+            _prepared(catalog, piece, cut).transform(matrix.storage),
+        ];
+        final open = <int, Path>{};
+        for (final entry in art.openWaterCuts.entries) {
+          final side = (_dirs.indexOf(entry.key) + turn) % 4;
+          open[side] = _prepared(
+            catalog,
+            piece,
+            entry.value,
+          ).transform(matrix.storage);
+        }
+        for (var y = 0; y < art.extent; y++) {
+          for (var x = 0; x < art.extent; x++) {
+            final shift = Offset(-128.0 * x, -128.0 * y);
+            final cellLand = land.shift(shift);
+            final cellWater = [for (final p in water) p.shift(shift)];
+            final cellOpen = {
+              for (final e in open.entries) e.key: e.value.shift(shift),
+            };
+            const probes = [
+              Offset(26, 26),
+              Offset(102, 26),
+              Offset(26, 102),
+              Offset(102, 102),
+            ];
+            final dry = [for (final p in probes) cellLand.contains(p)];
+            final rect = Path()..addRect(const Rect.fromLTWH(0, 0, 128, 128));
+            final base = Path.combine(PathOperation.intersect, cellLand, rect);
+            final openMask = open.keys.fold(
+              0,
+              (mask, side) => mask | (1 << side),
+            );
+            for (var occupied = 0; occupied < 16; occupied++) {
+              if ((occupied & ~openMask) != 0) {
+                continue;
+              }
+              final connectVariants = List<int>.generate(16, (i) => i);
+              for (final connected in connectVariants) {
+                var shape = base;
+                for (var side = 0; side < 4; side++) {
+                  final samePiece = switch (side) {
+                    0 => y > 0,
+                    1 => x + 1 < art.extent,
+                    2 => y + 1 < art.extent,
+                    _ => x > 0,
+                  };
+                  if (!samePiece && (connected & (1 << side)) != 0) {
+                    shape = Path.combine(
+                      PathOperation.union,
+                      shape,
+                      _connector(side),
+                    );
+                  }
+                }
+                for (final cut in cellWater) {
+                  shape = Path.combine(PathOperation.difference, shape, cut);
+                }
+                for (final entry in cellOpen.entries) {
+                  if ((occupied & (1 << entry.key)) == 0) {
+                    shape = Path.combine(
+                      PathOperation.difference,
+                      shape,
+                      entry.value,
+                    );
+                  }
+                }
+                shape = Path.combine(PathOperation.intersect, shape, rect);
+                templates[(
+                  art.id,
+                  turn,
+                  x,
+                  y,
+                  occupied,
+                  connected,
+                )] = _LocalTemplate(
+                  _variants(
+                    shape,
+                    _contours(shape, cellWater, cellOpen.values),
+                    connected,
+                  ),
+                  dry,
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  final ForestCatalog catalog;
+  final Map<(String, int, int, int, int, int), _LocalTemplate> templates = {};
+
+  static List<_LocalContour> _contours(
+    Path shape,
+    List<Path> water,
+    Iterable<Path> open,
+  ) {
+    if (BoardMetrics.enabled) {
+      BoardMetrics.contourBuilds++;
+    }
+    final cuts = [...water, ...open];
+    final result = <_LocalContour>[];
+    for (final metric in shape.computeMetrics()) {
+      final points = <_LocalPoint>[];
+      for (var distance = 0.0; distance < metric.length; distance += 3) {
+        final tangent = metric.getTangentForOffset(distance)!;
+        final vector = tangent.vector;
+        var normal = vector.distance == 0
+            ? Offset.zero
+            : Offset(-vector.dy, vector.dx) / vector.distance;
+        final p = tangent.position;
+        if (normal != Offset.zero && shape.contains(p + normal)) {
+          normal = -normal;
+        }
+        final isWater = cuts.any(
+          (cut) => cut.contains(p + normal * 3) || cut.contains(p - normal * 3),
+        );
+        points.add(_LocalPoint(p, normal, isWater));
+      }
+      if (!metric.isClosed) {
+        final tangent = metric.getTangentForOffset(metric.length);
+        if (tangent != null) {
+          points.add(_LocalPoint(tangent.position, Offset.zero, true));
+        }
+      }
+      result.add(_LocalContour(points, metric.isClosed));
+    }
+    return result;
+  }
+
+  static List<_LocalVariant> _variants(
+    Path source,
+    List<_LocalContour> contours,
+    int connected,
+  ) {
+    final variants = <_LocalVariant>[];
+    const cornerRects = [
+      Rect.fromLTRB(0, 0, 21, 21),
+      Rect.fromLTRB(107, 0, 128, 21),
+      Rect.fromLTRB(0, 107, 21, 128),
+      Rect.fromLTRB(107, 107, 128, 128),
+    ];
+    bool shared(ForestBoundaryEdge edge) {
+      const epsilon = .001;
+      bool near(double a, double b, double value) =>
+          (a - value).abs() < epsilon && (b - value).abs() < epsilon;
+      return (near(edge.a.dy, edge.b.dy, 0) && (connected & 1) != 0) ||
+          (near(edge.a.dx, edge.b.dx, 128) && (connected & 2) != 0) ||
+          (near(edge.a.dy, edge.b.dy, 128) && (connected & 4) != 0) ||
+          (near(edge.a.dx, edge.b.dx, 0) && (connected & 8) != 0);
+    }
+
+    for (var variant = 0; variant < 4; variant++) {
+      final path = Path()..fillType = source.fillType;
+      final groups = List.generate(
+        9,
+        (_) => List<List<ForestBoundaryEdge>?>.filled(5, null),
+      );
+      final shores = List.generate(9, (_) => List<Path?>.filled(5, null));
+      Offset displaced(_LocalPoint sample) {
+        final p = sample.position;
+        if (sample.water || sample.normal == Offset.zero) {
+          return p;
+        }
+        // Every prepared edge/corner profile meets its neighbour on the same
+        // unmodified partition seam, irrespective of its selected variant.
+        if ((p.dx - 32).abs() < 4 ||
+            (p.dx - 96).abs() < 4 ||
+            (p.dy - 32).abs() < 4 ||
+            (p.dy - 96).abs() < 4) {
+          return p;
+        }
+        final distances = [p.dy, 128 - p.dx, 128 - p.dy, p.dx];
+        var side = 0;
+        for (var i = 1; i < 4; i++) {
+          if (distances[i] < distances[side]) {
+            side = i;
+          }
+        }
+        if (distances[side] <= .1) {
+          return p;
+        }
+        final progress = side == 1 || side == 3 ? p.dy : p.dx;
+        final fade = (distances[side] / 8).clamp(0.0, 1.0);
+        final wave =
+            (1 + variant % 3) *
+            math.sin(math.pi * progress / 128) *
+            math.sin(2 * math.pi * progress / 128 + variant * math.pi / 2) *
+            fade;
+        return p + sample.normal * wave;
+      }
+
+      for (final contour in contours) {
+        if (BoardMetrics.enabled) {
+          BoardMetrics.contourBuilds++;
+        }
+        if (contour.points.isEmpty) {
+          continue;
+        }
+        final points = [for (final p in contour.points) displaced(p)];
+        path.moveTo(points.first.dx, points.first.dy);
+        for (final p in points.skip(1)) {
+          path.lineTo(p.dx, p.dy);
+        }
+        if (contour.closed) {
+          path.close();
+        }
+        final count = contour.closed ? points.length : points.length - 1;
+        for (var i = 0; i < count; i++) {
+          final a = points[i], b = points[(i + 1) % points.length];
+          final edge = ForestBoundaryEdge(a, b, contour.points[i].normal);
+          if (shared(edge)) {
+            continue;
+          }
+          final middle = (a + b) / 2;
+          final corner = cornerRects.indexWhere(
+            (rect) => rect.contains(middle),
+          );
+          var part = _localPartRects.indexWhere(
+            (rect) => rect.contains(middle),
+          );
+          if (part < 0) {
+            final inside = Offset(
+              middle.dx.clamp(.001, 127.999),
+              middle.dy.clamp(.001, 127.999),
+            );
+            part = _localPartRects.indexWhere((rect) => rect.contains(inside));
+          }
+          if (part < 0) {
+            continue;
+          }
+          (groups[part][corner + 1] ??= []).add(edge);
+          (shores[part][corner + 1] ??= Path())
+            ..moveTo(a.dx, a.dy)
+            ..lineTo(b.dx, b.dy);
+        }
+      }
+      variants.add(_LocalVariant(path, shores, groups));
+    }
+    return variants;
+  }
+
+  static Path _connector(int side) {
+    final p = Path()
+      ..addPolygon(const [
+        Offset(78, 36),
+        Offset(128, 22),
+        Offset(177, 36),
+        Offset(177, 93),
+        Offset(128, 106),
+        Offset(78, 93),
+      ], true);
+    final m = Matrix4.identity()
+      ..translateByDouble(64, 64, 0, 1)
+      ..rotateZ((side - 1) * math.pi / 2)
+      ..translateByDouble(-64, -64, 0, 1);
+    return p.transform(m.storage);
+  }
+
+  _LocalTemplate at(ForestPiece piece, Cell cell, int occupied, int connected) {
+    final art = catalog.artworks[piece.artworkId]!;
+    final turn =
+        art.id.startsWith('straight_') ||
+            art.id.startsWith('curve_') ||
+            art.id.startsWith('tee_')
+        ? piece.turns % 4
+        : 0;
+    final x = cell.column - piece.cell.column;
+    final y = cell.row - piece.cell.row;
+    final openMask = art.openWaterCuts.keys.fold(
+      0,
+      (mask, side) => mask | (1 << ((_dirs.indexOf(side) + turn) % 4)),
+    );
+    return templates[(art.id, turn, x, y, occupied & openMask, connected)]!;
+  }
+}
+
+class _PreviewPieces extends ListBase<ForestPiece> {
+  _PreviewPieces(this.base, this.preview);
+  final List<ForestPiece> base;
+  final ForestPiece preview;
+  @override
+  int get length => base.length + 1;
+  @override
+  set length(int value) => throw UnsupportedError('read-only scene');
+  @override
+  ForestPiece operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return index == base.length ? preview : base[index];
+  }
+
+  @override
+  void operator []=(int index, ForestPiece value) =>
+      throw UnsupportedError('read-only scene');
+}
+
+class _OverlayMap<K, V> extends MapBase<K, V> {
+  _OverlayMap(this.base);
+  final Map<K, V> base;
+  final Map<K, V> changed = {};
+  final Set<K> removed = {};
+
+  Map<K, V> applyToBase() {
+    for (final key in removed) {
+      base.remove(key);
+    }
+    base.addAll(changed);
+    return base;
+  }
+
+  @override
+  V? operator [](Object? key) => removed.contains(key)
+      ? null
+      : changed.containsKey(key)
+      ? changed[key]
+      : base[key];
+  @override
+  void operator []=(K key, V value) {
+    removed.remove(key);
+    changed[key] = value;
+  }
+
+  @override
+  void clear() {
+    removed.addAll(base.keys);
+    changed.clear();
+  }
+
+  @override
+  Iterable<K> get keys sync* {
+    for (final key in base.keys) {
+      if (!removed.contains(key) && !changed.containsKey(key)) {
+        yield key;
+      }
+    }
+    yield* changed.keys;
+  }
+
+  @override
+  V? remove(Object? key) {
+    final old = this[key];
+    changed.remove(key);
+    if (base.containsKey(key)) {
+      removed.add(key as K);
+    }
+    return old;
+  }
+}
+
+class _OverlaySet<E> extends SetBase<E> {
+  _OverlaySet(this.base);
+  final Set<E> base;
+  final Set<E> added = {};
+  final Set<E> removed = {};
+  Set<E> applyToBase() {
+    base.removeAll(removed);
+    base.addAll(added);
+    return base;
+  }
+
+  @override
+  bool add(E value) {
+    final existed = contains(value);
+    removed.remove(value);
+    if (!base.contains(value)) {
+      added.add(value);
+    }
+    return !existed;
+  }
+
+  @override
+  bool contains(Object? element) =>
+      !removed.contains(element) &&
+      (base.contains(element) || added.contains(element));
+  @override
+  Iterator<E> get iterator => <E>[
+    for (final value in base)
+      if (!removed.contains(value)) value,
+    ...added,
+  ].iterator;
+  @override
+  int get length => base.length - removed.length + added.length;
+  @override
+  E? lookup(Object? element) => contains(element)
+      ? (added.lookup(element) ?? base.lookup(element))
+      : null;
+  @override
+  bool remove(Object? value) {
+    if (!contains(value)) {
+      return false;
+    }
+    if (!added.remove(value)) {
+      removed.add(value as E);
+    }
+    return true;
+  }
+
+  @override
+  Set<E> toSet() => {...this};
+}
+
+class _LocalScene {
+  _LocalScene(
+    this.owners,
+    this.occupied,
+    this.cells,
+    this.corners,
+    this.previous,
+  );
+  Map<Cell, ForestPiece> owners;
+  Set<Cell> occupied;
+  Map<Cell, ForestLandFragment> cells;
+  Map<Cell, ForestLandFragment> corners;
+  _LocalScene? previous;
+  List<ForestLandFragment>? _committedAdded;
+  List<ForestLandFragment>? _committedRemoved;
+
+  void commit() {
+    // Capture the renderer's delta before applying it to the shared indexes.
+    // All four overlays contain only the preview footprint and its neighbors.
+    _committedAdded = added.toList(growable: false);
+    _committedRemoved = removed.toList(growable: false);
+    owners = (owners as _OverlayMap<Cell, ForestPiece>).applyToBase();
+    occupied = (occupied as _OverlaySet<Cell>).applyToBase();
+    cells = (cells as _OverlayMap<Cell, ForestLandFragment>).applyToBase();
+    corners = (corners as _OverlayMap<Cell, ForestLandFragment>).applyToBase();
+    // A previous scene is retained only as the renderer's base identity.
+    previous?.previous = null;
+  }
+
+  int get overlayDepth {
+    var depth = 0;
+    var current = cells;
+    while (current is _OverlayMap<Cell, ForestLandFragment>) {
+      depth++;
+      current = current.base;
+    }
+    return depth;
+  }
+
+  int get retainedDepth {
+    var depth = 0;
+    _LocalScene? current = this;
+    while (current != null) {
+      depth++;
+      current = current.previous;
+    }
+    return depth;
+  }
+
+  Iterable<ForestLandFragment> get fragments sync* {
+    yield* cells.values;
+    yield* corners.values;
+  }
+
+  Iterable<ForestLandFragment> get added sync* {
+    if (_committedAdded case final added?) {
+      yield* added;
+      return;
+    }
+    for (final map in [cells, corners]) {
+      if (map is _OverlayMap<Cell, ForestLandFragment>) {
+        yield* map.changed.values;
+      } else {
+        yield* map.values;
+      }
+    }
+  }
+
+  Iterable<ForestLandFragment> get removed sync* {
+    if (_committedRemoved case final removed?) {
+      yield* removed;
+      return;
+    }
+    for (final map in [cells, corners]) {
+      if (map is _OverlayMap<Cell, ForestLandFragment>) {
+        for (final key in {...map.changed.keys, ...map.removed}) {
+          final old = map.base[key];
+          if (old != null) {
+            yield old;
+          }
+        }
+      }
+    }
+  }
+}
+
+class _LocalComposer {
+  _LocalComposer(this.library);
+  final _LocalCatalog library;
+  static const _cornerBounds = Rect.fromLTWH(-21, -21, 42, 42);
+  static final _cornerPath = Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(_cornerBounds, WaterVisual.forestDryCorner),
+    );
+
+  bool _touches(ForestPiece? piece, Cell cell, int side) {
+    if (piece == null || !piece.artworkId.startsWith('holdsteg_')) {
+      return true;
+    }
+    final extent = library.catalog.artworks[piece.artworkId]!.extent;
+    final x = cell.column - piece.cell.column;
+    final y = cell.row - piece.cell.row;
+    return switch (side) {
+      0 => x == 0 && y == 0,
+      1 => false,
+      2 => x == extent - 1 && y == extent - 1,
+      _ => x == 0 && y == extent - 1,
+    };
+  }
+
+  (int, int) _masks(
+    Cell cell,
+    Map<Cell, ForestPiece> owners,
+    Set<Cell> occupied,
+  ) {
+    final own = owners[cell];
+    var occupancy = 0, connection = 0;
+    for (var side = 0; side < 4; side++) {
+      final next = _add(cell, _delta[side]);
+      if (!occupied.contains(next)) {
+        continue;
+      }
+      occupancy |= 1 << side;
+      final neighbor = owners[next];
+      if (identical(own, neighbor) ||
+          (_touches(own, cell, side) &&
+              _touches(neighbor, next, (side + 2) % 4))) {
+        connection |= 1 << side;
+      }
+    }
+    return (occupancy, connection);
+  }
+
+  bool _dry(Cell cell, int corner, Map<Cell, ForestPiece> owners) {
+    final piece = owners[cell];
+    if (piece == null) {
+      return false;
+    }
+    return library.at(piece, cell, 0, 0).dryCorners[corner];
+  }
+
+  bool _corner(Cell cell, Map<Cell, ForestPiece> owners) =>
+      _dry(cell, 3, owners) &&
+      _dry(_add(cell, const Cell(1, 0)), 2, owners) &&
+      _dry(_add(cell, const Cell(0, 1)), 1, owners) &&
+      _dry(_add(cell, const Cell(1, 1)), 0, owners);
+
+  Rect _cornerRect(Cell cell) => Rect.fromCenter(
+    center: Offset((cell.column + 1) * 128.0, (cell.row + 1) * 128.0),
+    width: 42,
+    height: 42,
+  );
+
+  ForestLandFragment _cell(
+    Cell cell,
+    ForestPiece piece,
+    Map<Cell, ForestPiece> owners,
+    Set<Cell> occupied,
+    Map<Cell, ForestLandFragment> corners,
+  ) {
+    final (occupancy, connection) = _masks(cell, owners, occupied);
+    final template = library.at(piece, cell, occupancy, connection);
+    final offset = Offset(cell.column * 128.0, cell.row * 128.0);
+    var hiddenCorners = 0;
+    for (final pair in [
+      (const Cell(-1, -1), 0),
+      (const Cell(0, -1), 1),
+      (const Cell(-1, 0), 2),
+      (const Cell(0, 0), 3),
+    ]) {
+      if (corners.containsKey(_add(cell, pair.$1))) {
+        hiddenCorners |= 1 << pair.$2;
+      }
+    }
+    int pieceKey(ForestPiece? value) =>
+        value == null ? 0 : value.seed ^ (value.artVersion * 2654435761);
+    int edgeVariant(int side) {
+      final other = owners[_add(cell, _delta[side])];
+      final a = pieceKey(piece), b = pieceKey(other);
+      final low = math.min(a, b), high = math.max(a, b);
+      final vertical = side == 1 || side == 3;
+      final edgeX = cell.column + (side == 1 ? 1 : 0);
+      final edgeY = cell.row + (side == 2 ? 1 : 0);
+      return ((edgeX * 73856093) ^
+              (edgeY * 19349663) ^
+              (vertical ? 83492791 : 0) ^
+              (low * 31) ^
+              (high * 131)) &
+          3;
+    }
+
+    int cornerVariant(int dx, int dy) {
+      final x = cell.column + dx, y = cell.row + dy;
+      var key = (x * 73856093) ^ (y * 19349663);
+      for (final offset in [
+        const Cell(-1, -1),
+        const Cell(0, -1),
+        const Cell(-1, 0),
+        const Cell(0, 0),
+      ]) {
+        final owner = owners[Cell(x + offset.column, y + offset.row)];
+        key ^= pieceKey(owner) * 131;
+      }
+      return key & 3;
+    }
+
+    final choices = [
+      (pieceKey(piece) ^ (cell.column * 31) ^ (cell.row * 131)) & 3,
+      for (var side = 0; side < 4; side++) edgeVariant(side),
+      cornerVariant(0, 0),
+      cornerVariant(1, 0),
+      cornerVariant(0, 1),
+      cornerVariant(1, 1),
+    ];
+    final landParts = <ForestLandPart>[];
+    final shores = List.generate(5, (_) => Path());
+    final edgeParts = List.generate(5, (_) => <Iterable<ForestBoundaryEdge>>[]);
+    for (var part = 0; part < choices.length; part++) {
+      final variant = template.variants[choices[part]];
+      landParts.add(ForestLandPart(variant.land, _localPartRects[part]));
+      for (var group = 0; group < 5; group++) {
+        final shore = variant.shoreParts[part][group];
+        final edges = variant.boundaryParts[part][group];
+        if (shore != null) {
+          shores[group].addPath(shore, Offset.zero);
+        }
+        if (edges != null) {
+          edgeParts[group].add(edges);
+        }
+      }
+    }
+    final boundaries = [
+      for (final parts in edgeParts) parts.expand((part) => part),
+    ];
+    return ForestLandFragment(
+      cell,
+      offset,
+      landParts,
+      shores,
+      boundaries,
+      hiddenCorners,
+    );
+  }
+
+  _LocalScene compose(
+    List<ForestPiece> pieces,
+    Set<Cell> occupied, {
+    _LocalScene? previous,
+    Set<Cell>? affected,
+    ForestPiece? overlay,
+  }) {
+    final Map<Cell, ForestPiece> owners = previous == null
+        ? <Cell, ForestPiece>{}
+        : _OverlayMap(previous.owners);
+    final newPieces = overlay == null ? pieces : [overlay];
+    if (previous == null || overlay != null) {
+      for (final piece in newPieces) {
+        final extent = library.catalog.artworks[piece.artworkId]!.extent;
+        for (var y = 0; y < extent; y++) {
+          for (var x = 0; x < extent; x++) {
+            owners[Cell(piece.cell.column + x, piece.cell.row + y)] = piece;
+          }
+        }
+      }
+    }
+    final Set<Cell> allOccupied = previous == null
+        ? {...occupied, ...owners.keys}
+        : (_OverlaySet(previous.occupied)..addAll(
+            owners is _OverlayMap<Cell, ForestPiece>
+                ? owners.changed.keys
+                : owners.keys,
+          ));
+    final Map<Cell, ForestLandFragment> cells = previous == null
+        ? {}
+        : _OverlayMap(previous.cells);
+    final Map<Cell, ForestLandFragment> corners = previous == null
+        ? {}
+        : _OverlayMap(previous.corners);
+    final dirty = affected ?? owners.keys.toSet();
+    final dirtyCorners = <Cell>{
+      for (final cell in dirty)
+        for (final dx in [-1, 0])
+          for (final dy in [-1, 0]) Cell(cell.column + dx, cell.row + dy),
+    };
+    for (final corner in dirtyCorners) {
+      if (_corner(corner, owners)) {
+        final rect = _cornerRect(corner);
+        corners[corner] = ForestLandFragment(
+          corner,
+          rect.center,
+          [ForestLandPart(_cornerPath, _cornerBounds)],
+          List.generate(5, (_) => Path()),
+          const [[], [], [], [], []],
+          0,
+        );
+      } else {
+        corners.remove(corner);
+      }
+    }
+    final dirtyCells = <Cell>{
+      ...dirty,
+      for (final corner in dirtyCorners)
+        for (final dx in [0, 1])
+          for (final dy in [0, 1]) Cell(corner.column + dx, corner.row + dy),
+    };
+    for (final cell in dirtyCells) {
+      final piece = owners[cell];
+      if (piece == null) {
+        cells.remove(cell);
+      } else {
+        cells[cell] = _cell(cell, piece, owners, allOccupied, corners);
+      }
+    }
+    return _LocalScene(owners, allOccupied, cells, corners, previous);
   }
 }

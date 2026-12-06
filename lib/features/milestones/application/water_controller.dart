@@ -48,6 +48,8 @@ class WaterController extends ChangeNotifier {
   int? _previewRulesTurns;
   bool? _previewRulesClose, _previewRulesArrives;
   Cell _origin = const Cell(3, 3);
+  final ValueNotifier<int> _rewardChanges = ValueNotifier(0);
+  ValueListenable<int> get rewardChanges => _rewardChanges;
   final ValueNotifier<int> _cameraChanges = ValueNotifier(0);
   ValueListenable<int> get cameraChanges => _cameraChanges;
   void _cameraChanged({int? diagnosticOp}) {
@@ -1064,7 +1066,7 @@ class WaterController extends ChangeNotifier {
           _state = current.copyWith(
             shownRewards: {...current.shownRewards, rewardKey},
           );
-          if (!_closed) notifyListeners();
+          if (!_closed) _rewardChanges.value++;
         }
       } catch (_) {
         _message = 'Nem sikerült menteni. Próbáld újra.';
@@ -1083,6 +1085,7 @@ class WaterController extends ChangeNotifier {
   @override
   void dispose() {
     _cameraChanges.dispose();
+    _rewardChanges.dispose();
     super.dispose();
   }
 }

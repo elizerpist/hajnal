@@ -30,10 +30,11 @@ class StationCardPlacement {
 /// Retains geometry independently of reward availability and artwork state.
 class StationCardLayoutCache {
   int layoutCount = 0;
+  int resolvedGroups = 0;
   Object? _boundsKey;
   List<Rect> _obstacles = const [], _roads = const [];
   List<(String, String?, Offset)> _identities = const [];
-  List<(int, Rect, Rect)> _placements = const [];
+  List<StationCardPlacement> _placements = const [];
 
   List<StationCardPlacement> resolve({
     required double side,
@@ -52,26 +53,90 @@ class StationCardLayoutCache {
         !listEquals(_roads, roads) ||
         !listEquals(_identities, identities)) {
       layoutCount++;
-      final placements = placeStationCards(
+      final bounds = viewport ?? Offset.zero & Size.square(side);
+      final clip = radius.toRRect(bounds);
+      bool inside(Rect rect) => [
+        rect.topLeft,
+        rect.topRight,
+        rect.bottomLeft,
+        rect.bottomRight,
+      ].every(clip.contains);
+      final groups = <String, List<StationCardSpec>>{};
+      final oldGroups = <String, List<StationCardPlacement>>{};
+      for (final spec in specs) {
+        groups.putIfAbsent(spec.key, () => []).add(spec);
+      }
+      for (final card in _placements) {
+        oldGroups.putIfAbsent(card.spec.key, () => []).add(card);
+      }
+      final retained = <StationCardPlacement>[];
+      final needsLayout = <String>{...groups.keys};
+      // Preserve unmoved valid groups before groups translated by camera motion.
+      for (final moved in [false, true]) {
+        for (final entry in groups.entries) {
+          final old = oldGroups[entry.key];
+          final group = entry.value;
+          if (old == null ||
+              old.length != group.length ||
+              !listEquals(
+                old.map((c) => c.spec.mediaKey).toList(),
+                group.map((c) => c.mediaKey).toList(),
+              )) {
+            continue;
+          }
+          final delta = group.first.pin - old.first.spec.pin;
+          if ((delta != Offset.zero) != moved) continue;
+          final candidate = [
+            for (var i = 0; i < group.length; i++)
+              StationCardPlacement(
+                group[i],
+                old[i].visual.shift(delta),
+                old[i].hit.shift(delta),
+              ),
+          ];
+          final invalid = candidate.asMap().entries.any((item) {
+            final card = item.value;
+            final previouslyOnRoad = _roads.any(old[item.key].hit.overlaps);
+            return !inside(card.hit) ||
+                obstacles.any(card.hit.overlaps) ||
+                retained.any((other) => card.hit.overlaps(other.hit)) ||
+                (!previouslyOnRoad && roads.any(card.hit.overlaps));
+          });
+          if (!invalid) {
+            retained.addAll(candidate);
+            needsLayout.remove(entry.key);
+          }
+        }
+      }
+      resolvedGroups += needsLayout.length;
+      final changed = _placeStationCards(
         side: side,
         viewport: viewport,
         radius: radius,
         obstacles: obstacles,
         roads: roads,
-        specs: specs,
+        specs: [
+          for (final spec in specs)
+            if (needsLayout.contains(spec.key)) spec,
+        ],
+        reserved: [for (final card in retained) card.hit],
       );
+      final byIdentity = {
+        for (final card in [...retained, ...changed]) card.spec.identity: card,
+      };
       _boundsKey = boundsKey;
       _obstacles = List.of(obstacles);
       _roads = List.of(roads);
       _identities = identities;
-      _placements = [
-        for (final card in placements)
-          (specs.indexOf(card.spec), card.visual, card.hit),
-      ];
+      _placements = [for (final spec in specs) ?byIdentity[spec.identity]];
     }
+    final byIdentity = {
+      for (final card in _placements) card.spec.identity: card,
+    };
     return [
-      for (final (index, visual, hit) in _placements)
-        StationCardPlacement(specs[index], visual, hit),
+      for (final spec in specs)
+        if (byIdentity[spec.identity] case final card?)
+          StationCardPlacement(spec, card.visual, card.hit),
     ];
   }
 }
@@ -173,9 +238,27 @@ List<StationCardPlacement> placeStationCards({
   required List<Rect> obstacles,
   required List<Rect> roads,
   required List<StationCardSpec> specs,
+}) => _placeStationCards(
+  side: side,
+  viewport: viewport,
+  radius: radius,
+  obstacles: obstacles,
+  roads: roads,
+  specs: specs,
+  reserved: const [],
+);
+
+List<StationCardPlacement> _placeStationCards({
+  required double side,
+  Rect? viewport,
+  required BorderRadius radius,
+  required List<Rect> obstacles,
+  required List<Rect> roads,
+  required List<StationCardSpec> specs,
+  required List<Rect> reserved,
 }) {
   final result = <StationCardPlacement>[];
-  final used = [...obstacles];
+  final used = [...obstacles, ...reserved];
   final bounds = viewport ?? Offset.zero & Size.square(side);
   final clip = radius.toRRect(bounds);
   bool inside(Rect rect) => [

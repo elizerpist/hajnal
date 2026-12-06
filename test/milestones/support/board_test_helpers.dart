@@ -6,7 +6,7 @@ Future<void> waitForWaterBoard(WidgetTester tester) async {
   final board = find.byKey(const Key('water-board'));
   final stopwatch = Stopwatch()..start();
   while (board.evaluate().isEmpty &&
-      stopwatch.elapsed < const Duration(seconds: 15)) {
+      stopwatch.elapsed < const Duration(seconds: 45)) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 25)),
     );

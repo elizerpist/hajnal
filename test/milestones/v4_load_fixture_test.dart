@@ -1,4 +1,5 @@
 import 'historical_board_fixture.dart';
+import 'support/road_pixel_assertions.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -170,12 +171,11 @@ void main() {
           await tester.pump();
         }
         expect(find.byKey(const Key('water-board')), findsOneWidget);
-        if (extended) {
-          expect(
-            find.byKey(const ValueKey(('tile', Cell(5, 6)))),
-            findsOneWidget,
-          );
-        }
+        final roadCenter = BoardFrame.capture(
+          controller,
+          380,
+        ).camera.project(const Offset(5.5, 6.5));
+        expect(await hasRoadPixel(tester, boundary, roadCenter), isTrue);
         final catalog = (await tester.runAsync(ForestCatalog.load))!;
         await tester.runAsync(() async {
           for (final station in stations) {

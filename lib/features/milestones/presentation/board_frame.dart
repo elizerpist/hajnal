@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/water_visual.dart';
@@ -12,6 +13,9 @@ class BoardFrameGeometryCache {
   BoardCamera? _camera;
   Path? _path;
   List<Cell>? _cells;
+  BoardCamera? _targetCamera;
+  Set<Cell>? _targetCells;
+  List<ProjectedTarget>? _projectedTargets;
 }
 
 /// One immutable rendering snapshot, derived from one controller state.
@@ -109,35 +113,50 @@ class BoardFrame {
       }
     }
     final preview = controller.previewChoice;
-    final visible = <ProjectedTarget>[];
-    for (final cell in targets.keys) {
-      if (!visibleCells.contains(cell)) continue;
-      final worldClip = camera.clippedWorldPolygon(
-        Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
-      );
-      final clippedPath = Path()..addPolygon(worldClip, true);
-      final polygon = worldClip.map(camera.project).toList(growable: false);
-      final worldCenter = Offset(cell.column + .5, cell.row + .5);
-      final center = camera.project(worldCenter);
-      final outline = Path.combine(
-        PathOperation.intersect,
-        Path()..addRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
-            WaterVisual.targetCornerInWorld(camera.calibrationSide / 7),
+    final targetCells = targets.keys.toSet();
+    final targetCacheHit =
+        geometryCache?._targetCamera == camera &&
+        setEquals(geometryCache?._targetCells, targetCells) &&
+        geometryCache?._projectedTargets != null;
+    late final List<ProjectedTarget> visible;
+    if (targetCacheHit) {
+      visible = geometryCache!._projectedTargets!;
+    } else {
+      visible = <ProjectedTarget>[];
+      for (final cell in targets.keys) {
+        if (!visibleCells.contains(cell)) continue;
+        final worldClip = camera.clippedWorldPolygon(
+          Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
+        );
+        final clippedPath = Path()..addPolygon(worldClip, true);
+        final polygon = worldClip.map(camera.project).toList(growable: false);
+        final worldCenter = Offset(cell.column + .5, cell.row + .5);
+        final center = camera.project(worldCenter);
+        final outline = Path.combine(
+          PathOperation.intersect,
+          Path()..addRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1),
+              WaterVisual.targetCornerInWorld(camera.calibrationSide / 7),
+            ),
           ),
-        ),
-        clippedPath,
-      ).transform(camera.matrix.storage);
-      visible.add(
-        ProjectedTarget(
-          cell,
-          polygon,
-          center,
-          outline,
-          markerVisible: clippedPath.contains(worldCenter),
-        ),
-      );
+          clippedPath,
+        ).transform(camera.matrix.storage);
+        visible.add(
+          ProjectedTarget(
+            cell,
+            polygon,
+            center,
+            outline,
+            markerVisible: clippedPath.contains(worldCenter),
+          ),
+        );
+      }
+      if (geometryCache != null) {
+        geometryCache._targetCamera = camera;
+        geometryCache._targetCells = Set.unmodifiable(targetCells);
+        geometryCache._projectedTargets = List.unmodifiable(visible);
+      }
     }
     if (started != null) {
       trace!.event(
@@ -163,6 +182,7 @@ class BoardFrame {
             'cardFallbacks': BoardMetrics.cardFallbacks,
             'worldBuilds': BoardMetrics.worldBuilds,
             'localBuilds': BoardMetrics.localBuilds,
+            'contourBuilds': BoardMetrics.contourBuilds,
             'imagePreparations': BoardMetrics.imagePreparations,
           },
           'frameAssociation': 'unknown',
@@ -269,29 +289,39 @@ class ProjectedTarget {
   final List<Offset> polygon;
   final Offset center;
   final Path outline;
+  late final Path dashedOutline = _dashPath(outline);
+}
+
+Path _dashPath(Path source) {
+  final dashed = Path();
+  for (final metric in source.computeMetrics()) {
+    for (double d = 0; d < metric.length; d += 8) {
+      dashed.addPath(
+        metric.extractPath(d, (d + 5).clamp(0, metric.length)),
+        Offset.zero,
+      );
+    }
+  }
+  return dashed;
 }
 
 class TargetOutlinePainter extends CustomPainter {
-  TargetOutlinePainter(this.path, this.color);
+  TargetOutlinePainter(this.path, this.color, {this.preDashed = false});
   final Path path;
   final Color color;
+  final bool preDashed;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
-    for (final metric in path.computeMetrics()) {
-      for (double d = 0; d < metric.length; d += 8) {
-        canvas.drawPath(
-          metric.extractPath(d, (d + 5).clamp(0, metric.length)),
-          paint,
-        );
-      }
-    }
+    canvas.drawPath(preDashed ? path : _dashPath(path), paint);
   }
 
   @override
   bool shouldRepaint(TargetOutlinePainter oldDelegate) =>
-      oldDelegate.path != path || oldDelegate.color != color;
+      oldDelegate.path != path ||
+      oldDelegate.color != color ||
+      oldDelegate.preDashed != preDashed;
 }

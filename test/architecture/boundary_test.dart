@@ -306,6 +306,7 @@ void main() {
       'lib/features/milestones/presentation/water_page.dart': {
         'dart:async',
         'package:flutter/foundation.dart',
+        'package:flutter/rendering.dart',
         '../../../core/diagnostics/frame_timings.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
@@ -352,6 +353,7 @@ void main() {
       },
       'lib/features/milestones/presentation/board_metrics.dart': {},
       'lib/features/milestones/presentation/board_frame.dart': {
+        'package:flutter/foundation.dart',
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
         '../application/water_controller.dart',
@@ -366,6 +368,8 @@ void main() {
         '../../../core/theme/water_visual.dart',
       },
       'lib/features/milestones/presentation/forest_geometry.dart': {
+        'dart:collection',
+        'dart:convert',
         'package:path_parsing/path_parsing.dart',
         '../../../core/theme/water_visual.dart',
         '../domain/water_view_data.dart',
@@ -382,6 +386,17 @@ void main() {
         'board_projection.dart',
         'forest_catalog.dart',
         'forest_geometry.dart',
+        'forest_picture_catalog.dart',
+      },
+      // The ground picture owner decodes bundled vectors and disposes their handles.
+      'lib/features/milestones/presentation/forest_picture_catalog.dart': {
+        'dart:async',
+        'package:flutter/painting.dart',
+        'package:flutter/services.dart',
+      },
+      // Dimensions belong to the presentation image variant, with no I/O.
+      'lib/features/milestones/presentation/reward_image_sizes.dart': {
+        'package:flutter/widgets.dart',
       },
       'lib/features/milestones/presentation/station_card.dart': {
         // Flutter value equality is used only for the retained layout inputs.
@@ -391,6 +406,8 @@ void main() {
         'board_metrics.dart',
       },
       'lib/features/milestones/presentation/reward_page.dart': {
+        'package:flutter/services.dart',
+        'reward_image_sizes.dart',
         '../../../core/theme/water_visual.dart',
         '../domain/water_view_data.dart',
       },
@@ -400,6 +417,7 @@ void main() {
       },
       'lib/features/milestones/presentation/water_board_view.dart': {
         'package:flutter/foundation.dart',
+        'forest_picture_catalog.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',

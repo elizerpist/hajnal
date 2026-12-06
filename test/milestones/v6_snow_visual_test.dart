@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -233,7 +234,7 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
+          await waitForWaterBoard(tester);
           final (image, rgba) = (await tester.runAsync(
             () => _capture(
               tester,

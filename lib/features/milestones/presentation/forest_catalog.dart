@@ -100,7 +100,7 @@ class ForestCatalog {
   ForestPreparedScene? preparedScene;
 
   static Future<ForestCatalog> load() async => ForestCatalog.fromJson(
-    jsonDecode(await rootBundle.loadString(forestCatalogAsset))
+    jsonDecode(await rootBundle.loadString(forestCatalogAsset, cache: false))
         as Map<String, dynamic>,
   );
 

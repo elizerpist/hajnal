@@ -15,9 +15,11 @@ class BoardDiagnosticConsole extends StatefulWidget {
     required this.session,
     required this.start,
     required this.stop,
+    this.openOperation,
   });
   final BoardDiagnostics session;
   final VoidCallback start, stop;
+  final int? openOperation;
   @override
   State<BoardDiagnosticConsole> createState() => _BoardDiagnosticConsoleState();
 }
@@ -29,6 +31,39 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
   final ScrollController _scroll = ScrollController();
   bool _follow = true;
   Object? _lastShown;
+  Future<String>? _reportFuture;
+  int? _reportCaptureId;
+  bool? _reportWasFrozen;
+
+  void _requestReport() {
+    setState(() {
+      _reportCaptureId = widget.session.captureId;
+      _reportWasFrozen = widget.session.frozen;
+      _reportFuture = widget.session.exportReport();
+    });
+  }
+
+  void _tabChanged() {
+    if (_tabs.index == 1 && _reportFuture == null) _requestReport();
+  }
+
+  Future<void> _copyReport({bool displayed = false}) async {
+    try {
+      final current =
+          _reportCaptureId == widget.session.captureId &&
+          _reportWasFrozen == widget.session.frozen;
+      final future = displayed && current
+          ? (_reportFuture ?? widget.session.exportReport())
+          : widget.session.exportReport();
+      await _copy(await future);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('A jelentés elkészítése nem sikerült.')),
+        );
+      }
+    }
+  }
 
   void _followTail(List<Map<String, Object?>> rows) {
     final latest = rows.isEmpty ? null : rows.last;
@@ -46,11 +81,25 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
   void initState() {
     super.initState();
     widget.session.panelVisible = true;
+    _tabs.addListener(_tabChanged);
+    final token = widget.session.captureId;
+    widget.session.event('panel', 'route_start', op: widget.openOperation);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.session.event(
+        'panel',
+        'first_usable_frame',
+        op: widget.openOperation,
+        captureToken: token,
+        data: {'result': 'usable'},
+      );
+    });
   }
 
   @override
   void dispose() {
     widget.session.panelVisible = false;
+    _tabs.removeListener(_tabChanged);
     _tabs.dispose();
     _scroll.dispose();
     super.dispose();
@@ -80,6 +129,9 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
     animation: widget.session,
     builder: (context, _) {
       final s = widget.session;
+      if (_reportCaptureId != s.captureId || _reportWasFrozen != s.frozen) {
+        _reportFuture = null;
+      }
       final rows = s.entries
           .where((e) => _filter == 'all' || e['source'] == _filter)
           .toList();
@@ -178,7 +230,7 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
                               ),
                               OutlinedButton(
                                 onPressed: s.frozen
-                                    ? () => _copy(s.report)
+                                    ? () => _copyReport()
                                     : null,
                                 child: const Text('COPY FROZEN CAPTURE'),
                               ),
@@ -258,22 +310,57 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole>
                         Column(
                           children: [
                             Expanded(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.all(14),
-                                child: SelectableText(
-                                  s.report,
-                                  style: WaterVisual.diagnosticLogStyle,
-                                ),
-                              ),
+                              child: _reportFuture == null
+                                  ? const Center(child: Text('Jelentés kérése'))
+                                  : FutureBuilder<String>(
+                                      future: _reportFuture,
+                                      builder: (context, snapshot) {
+                                        if (snapshot.hasError) {
+                                          return const Center(
+                                            child: Text(
+                                              'A jelentés nem készíthető el.',
+                                            ),
+                                          );
+                                        }
+                                        if (!snapshot.hasData) {
+                                          return const Center(
+                                            child: CircularProgressIndicator(),
+                                          );
+                                        }
+                                        final text = snapshot.data!;
+                                        const chunk = 4096;
+                                        return ListView.builder(
+                                          key: const ValueKey(
+                                            'board-report-preview',
+                                          ),
+                                          padding: const EdgeInsets.all(14),
+                                          itemCount:
+                                              (text.length + chunk - 1) ~/
+                                              chunk,
+                                          itemBuilder: (context, index) =>
+                                              SelectableText(
+                                                text.substring(
+                                                  index * chunk,
+                                                  ((index + 1) * chunk).clamp(
+                                                    0,
+                                                    text.length,
+                                                  ),
+                                                ),
+                                                style: WaterVisual
+                                                    .diagnosticLogStyle,
+                                              ),
+                                        );
+                                      },
+                                    ),
                             ),
                             Wrap(
                               children: [
                                 TextButton(
-                                  onPressed: () => setState(() {}),
+                                  onPressed: _requestReport,
                                   child: const Text('Frissítés'),
                                 ),
                                 TextButton(
-                                  onPressed: () => _copy(s.report),
+                                  onPressed: () => _copyReport(displayed: true),
                                   child: const Text('Jelentés másolása'),
                                 ),
                               ],

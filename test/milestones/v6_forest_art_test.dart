@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -191,7 +192,7 @@ void main() {
                 ),
               ),
             );
-            await tester.pumpAndSettle();
+            await waitForWaterBoard(tester);
             final ground = tester.widget<ForestGround>(
               find.byType(ForestGround),
             );
@@ -283,7 +284,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await waitForWaterBoard(tester);
         expect(
           find.byKey(const ValueKey(('station-card', 'garden_cinema'))),
           findsNothing,

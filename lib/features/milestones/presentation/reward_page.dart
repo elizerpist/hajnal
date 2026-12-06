@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/theme/water_visual.dart';
+import 'reward_image_sizes.dart';
 
 class RewardPage extends StatefulWidget {
   const RewardPage({
@@ -13,6 +15,9 @@ class RewardPage extends StatefulWidget {
     this.isSvg = false,
     this.onPresented,
     this.onCloseStarted,
+    this.onVariantResolved,
+    this.onLoadError,
+    this.wrapCloseButton,
   });
 
   final String asset;
@@ -20,6 +25,9 @@ class RewardPage extends StatefulWidget {
   final bool isSvg;
   final VoidCallback? onPresented;
   final VoidCallback? onCloseStarted;
+  final ValueChanged<Map<String, Object?>>? onVariantResolved;
+  final VoidCallback? onLoadError;
+  final Widget Function(Widget)? wrapCloseButton;
 
   @override
   State<RewardPage> createState() => RewardPageState();
@@ -34,14 +42,18 @@ class RewardPageState extends State<RewardPage> {
   Animation<double>? _animation;
   AssetBundle? _bundle;
   ImageConfiguration? _configuration;
-  Future<Size?>? _sourceSize;
+  Future<AssetBundleImageKey>? _assetKey;
+  Object? _reportedVariant;
   int _generation = 0;
+  int? _errorReportedGeneration;
   static final _recentImages =
       <(ImageProvider<Object>, ImageConfiguration), Object?>{};
 
   /// Reports only a known cached/pending variant, never guesses a cache miss.
-  static String cacheStatus(String asset) {
+  static String cacheStatus(String asset, {ImageConfiguration? configuration}) {
+    if (configuration == null) return 'unknown';
     for (final entry in _recentImages.entries.toList().reversed) {
+      if (entry.key.$2 != configuration) continue;
       final wrapped = entry.key.$1;
       final provider = wrapped is ResizeImage ? wrapped.imageProvider : wrapped;
       if (provider is! AssetImage || provider.assetName != asset) continue;
@@ -54,32 +66,47 @@ class RewardPageState extends State<RewardPage> {
     return 'unknown';
   }
 
-  void _loadSourceSize() {
-    final bundle = _bundle!;
-    final asset = widget.asset;
-    final configuration = _configuration!;
+  void _resolveAsset() {
     _generation++;
     _readyImage = false;
-    _sourceSize = () async {
+    _reportedVariant = null;
+    _assetKey = AssetImage(
+      widget.asset,
+      bundle: _bundle!,
+    ).obtainKey(_configuration!);
+  }
+
+  void _reportVariant(AssetBundleImageKey key, ImageProvider<Object> provider) {
+    if (widget.onVariantResolved == null ||
+        _reportedVariant == (key, provider)) {
+      return;
+    }
+    _reportedVariant = (key, provider);
+    final generation = _generation;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || generation != _generation || _closeStarted) return;
+      Object cacheKey;
       try {
-        final key = await AssetImage(
-          asset,
-          bundle: bundle,
-        ).obtainKey(configuration);
-        final data = await key.bundle.load(key.name);
-        if (data.lengthInBytes < 24 ||
-            data.getUint32(0) != 0x89504e47 ||
-            data.getUint32(4) != 0x0d0a1a0a ||
-            data.getUint32(12) != 0x49484452) {
-          return null;
-        }
-        final width = data.getUint32(16), height = data.getUint32(20);
-        if (width == 0 || height == 0) return null;
-        return Size(width.toDouble(), height.toDouble());
+        cacheKey = await provider.obtainKey(_configuration!);
       } catch (_) {
-        return null;
+        return;
       }
-    }();
+      if (!mounted || generation != _generation || _closeStarted) return;
+      final status = PaintingBinding.instance.imageCache.statusForKey(cacheKey);
+      widget.onVariantResolved?.call({
+        'variant': key.name,
+        'assetScale': key.scale,
+        'bundle': key.bundle.toString(),
+        'devicePixelRatio': _configuration!.devicePixelRatio,
+        'decodeWidth': provider is ResizeImage ? provider.width : null,
+        'decodeHeight': provider is ResizeImage ? provider.height : null,
+        'cache': status.pending
+            ? 'pending_variant'
+            : status.keepAlive || status.live
+            ? 'cached_variant'
+            : 'unknown',
+      });
+    });
   }
 
   void _remember(ImageProvider<Object> provider, ImageConfiguration config) {
@@ -112,7 +139,7 @@ class RewardPageState extends State<RewardPage> {
     if (_bundle != bundle || _configuration != configuration) {
       _bundle = bundle;
       _configuration = configuration;
-      if (!widget.isSvg) _loadSourceSize();
+      if (!widget.isSvg) _resolveAsset();
     }
     final route = ModalRoute.of(context);
     final animation = route?.animation;
@@ -139,6 +166,7 @@ class RewardPageState extends State<RewardPage> {
 
   bool get _canPresent =>
       _readyImage &&
+      !_closeStarted &&
       !_presented &&
       widget.onPresented != null &&
       TickerMode.valuesOf(context).enabled &&
@@ -150,11 +178,12 @@ class RewardPageState extends State<RewardPage> {
   void _schedulePresented() {
     if (_scheduled || !_canPresent) return;
     final asset = widget.asset;
+    final generation = _generation;
     _scheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scheduled = false;
       if (!mounted) return;
-      if (asset != widget.asset || !_canPresent) {
+      if (asset != widget.asset || generation != _generation || !_canPresent) {
         _schedulePresented();
         return;
       }
@@ -171,12 +200,21 @@ class RewardPageState extends State<RewardPage> {
       _readyImage = false;
       _presented = false;
       _generation++;
-      if (!widget.isSvg) _loadSourceSize();
+      if (!widget.isSvg) _resolveAsset();
     }
   }
 
   Widget _error() {
     _readyImage = false;
+    if (_errorReportedGeneration != _generation) {
+      final generation = _generation;
+      _errorReportedGeneration = generation;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && generation == _generation && !_closeStarted) {
+          widget.onLoadError?.call();
+        }
+      });
+    }
     return Semantics(
       label: 'A kép nem tölthető be',
       child: const Center(child: Icon(Icons.broken_image_outlined)),
@@ -228,33 +266,44 @@ class RewardPageState extends State<RewardPage> {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final generation = _generation;
-                  return FutureBuilder<Size?>(
-                    future: _sourceSize,
+                  return FutureBuilder<AssetBundleImageKey>(
+                    future: _assetKey,
                     builder: (context, snapshot) {
-                      if (snapshot.hasError ||
-                          (snapshot.connectionState == ConnectionState.done &&
-                              !snapshot.hasData)) {
-                        return _error();
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const SizedBox.expand();
                       }
-                      final source = snapshot.data;
-                      if (source == null) return const SizedBox.expand();
+                      if (snapshot.hasError) return _error();
+                      final key = snapshot.data;
+                      if (key == null) return const SizedBox.expand();
+                      // Packaged dimensions describe rootBundle, not replacement bundles.
+                      final source = identical(key.bundle, rootBundle)
+                          ? rewardImageSizes[key.name]
+                          : null;
                       final dpr = MediaQuery.devicePixelRatioOf(context);
                       final width = constraints.maxWidth * dpr;
                       final height = constraints.maxHeight * dpr;
-                      final widthScale = width / source.width;
-                      final heightScale = height / source.height;
+                      final widthScale = source == null
+                          ? 1.0
+                          : width / source.width;
+                      final heightScale = source == null
+                          ? 1.0
+                          : height / source.height;
                       final scale = math.min(
                         1.0,
                         math.max(widthScale, heightScale),
                       );
-                      final targetWidth = (source.width * scale).ceil().clamp(
-                        1,
-                        source.width.toInt(),
-                      );
-                      final targetHeight = (source.height * scale).ceil().clamp(
-                        1,
-                        source.height.toInt(),
-                      );
+                      final targetWidth = source == null
+                          ? null
+                          : (source.width * scale).ceil().clamp(
+                              1,
+                              source.width.toInt(),
+                            );
+                      final targetHeight = source == null
+                          ? null
+                          : (source.height * scale).ceil().clamp(
+                              1,
+                              source.height.toInt(),
+                            );
                       final base = AssetImage(widget.asset, bundle: _bundle);
                       final ImageProvider<Object> provider = scale >= 1
                           ? base
@@ -267,16 +316,10 @@ class RewardPageState extends State<RewardPage> {
                                   ? targetHeight
                                   : null,
                             );
-                      _remember(
-                        provider,
-                        createLocalImageConfiguration(context),
-                      );
+                      _remember(provider, _configuration!);
+                      _reportVariant(key, provider);
                       return Image(
-                        key: ValueKey((
-                          widget.asset,
-                          targetWidth,
-                          targetHeight,
-                        )),
+                        key: ValueKey((key, targetWidth, targetHeight)),
                         image: provider,
                         fit: BoxFit.cover,
                         semanticLabel: widget.title,
@@ -300,14 +343,19 @@ class RewardPageState extends State<RewardPage> {
                   child: Material(
                     color: WaterVisual.rewardBackdrop,
                     shape: const CircleBorder(),
-                    child: IconButton(
-                      onPressed: () {
-                        _notifyClose();
-                        Navigator.pop(context);
+                    child: Builder(
+                      builder: (context) {
+                        final button = IconButton(
+                          onPressed: () {
+                            _notifyClose();
+                            Navigator.pop(context);
+                          },
+                          tooltip: 'Vissza',
+                          color: WaterVisual.rewardIcon,
+                          icon: const Icon(Icons.arrow_back),
+                        );
+                        return widget.wrapCloseButton?.call(button) ?? button;
                       },
-                      tooltip: 'Vissza',
-                      color: WaterVisual.rewardIcon,
-                      icon: const Icon(Icons.arrow_back),
                     ),
                   ),
                 ),

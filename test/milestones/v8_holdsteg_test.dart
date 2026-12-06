@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -115,7 +116,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        await waitForWaterBoard(tester);
         final rgba = (await tester.runAsync(() async {
           final image =
               await (key.currentContext!.findRenderObject()!

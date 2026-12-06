@@ -302,8 +302,13 @@ void main() {
       preview: ForestPiece(const Cell(4, 2), 'straight_pines', seed: 9),
     );
     expect(BoardMetrics.worldBuilds, fullBuilds);
-    expect(identical(preview.blocks.last, world.blocks.last), isTrue);
-    expect(identical(preview.blocks.first, world.blocks.first), isFalse);
+    final oldCell = world.fragments.firstWhere(
+      (f) => f.cell == const Cell(3, 2),
+    );
+    final previewCell = preview.fragments.firstWhere(
+      (f) => f.cell == const Cell(3, 2),
+    );
+    expect(identical(previewCell, oldCell), isFalse);
     expect(
       preview.land.contains(const Offset(4 * 128 - 2, 2 * 128 + 36)),
       isTrue,
@@ -327,7 +332,7 @@ void main() {
       ),
     );
     expect(BoardMetrics.worldBuilds, fullBuilds);
-    expect(identical(rotated.blocks.last, world.blocks.last), isTrue);
+    expect(rotated.fragments.any((f) => f.cell == const Cell(4, 2)), isTrue);
     expect(identical(cache.resolve(catalog, stored), world), isTrue);
   });
 
@@ -356,5 +361,211 @@ void main() {
       final point = Offset(4 * 128.0, y.toDouble());
       expect(left.contains(point), right.contains(point), reason: 'seam y=$y');
     }
+  });
+
+  test('a matching committed preview retains the prepared fragments', () {
+    final cache = ForestBlockCache();
+    final stored = [ForestPiece(const Cell(3, 2), 'straight_meadow', seed: 1)];
+    final preview = ForestPiece(const Cell(4, 2), 'straight_pines', seed: 9);
+    final before = WaterState({}, const [
+      WaterTile(
+        3,
+        2,
+        TileType.straight,
+        0,
+        variantId: 'straight_meadow',
+        visualSeed: 1,
+      ),
+    ]);
+    final after = WaterState({}, const [
+      WaterTile(
+        3,
+        2,
+        TileType.straight,
+        0,
+        variantId: 'straight_meadow',
+        visualSeed: 1,
+      ),
+      WaterTile(
+        4,
+        2,
+        TileType.straight,
+        0,
+        variantId: 'straight_pines',
+        visualSeed: 9,
+      ),
+    ], revision: 1);
+    final visible = cache.resolve(
+      catalog,
+      stored,
+      occupied: {const Cell(3, 2)},
+      preview: preview,
+      persistentIdentity: before,
+    );
+    BoardMetrics.enabled = true;
+    BoardMetrics.reset();
+    final committed = cache.resolve(
+      catalog,
+      [...stored, preview],
+      occupied: {const Cell(3, 2), const Cell(4, 2)},
+      persistentIdentity: after,
+    );
+    expect(BoardMetrics.localBuilds, 0);
+    final prepared = visible.fragments.toList();
+    final retained = committed.fragments.toList();
+    expect(retained, hasLength(prepared.length));
+    for (var i = 0; i < prepared.length; i++) {
+      expect(identical(prepared[i], retained[i]), isTrue);
+    }
+    BoardMetrics.enabled = false;
+  });
+
+  test('successive commits apply bounded local deltas to indexed scenes', () {
+    final cache = ForestBlockCache();
+    final pieces = <ForestPiece>[
+      ForestPiece(const Cell(2, 2), 'straight_meadow', seed: 1),
+    ];
+    final tiles = <WaterTile>[
+      const WaterTile(
+        2,
+        2,
+        TileType.straight,
+        0,
+        variantId: 'straight_meadow',
+        visualSeed: 1,
+      ),
+    ];
+    var state = WaterState({}, tiles);
+    Set<Cell> occupied() => {for (final p in pieces) p.cell};
+    cache.resolve(
+      catalog,
+      List.of(pieces),
+      occupied: occupied(),
+      persistentIdentity: state,
+    );
+    BoardMetrics.enabled = true;
+    BoardMetrics.reset();
+    addTearDown(() {
+      BoardMetrics.enabled = false;
+      BoardMetrics.reset();
+    });
+
+    for (var x = 3; x <= 10; x++) {
+      final piece = ForestPiece(Cell(x, 2), 'straight_pines', seed: x);
+      final visible = cache.resolve(
+        catalog,
+        List.of(pieces),
+        occupied: occupied(),
+        persistentIdentity: state,
+        preview: piece,
+      );
+      final beforeAdded = visible.addedFragments.toList();
+      final beforeRemoved = visible.removedFragments.toList();
+      final beforeFragments = visible.fragments.toList();
+      expect(visible.debugLocalOverlayDepth, 1);
+      expect(visible.debugMarkOverlayDepth, 1);
+      expect(visible.debugRetainedSceneDepth, lessThanOrEqualTo(3));
+
+      pieces.add(piece);
+      tiles.add(
+        WaterTile(
+          x,
+          2,
+          TileType.straight,
+          0,
+          variantId: 'straight_pines',
+          visualSeed: x,
+        ),
+      );
+      state = WaterState({}, tiles, revision: x - 2);
+      final committed = cache.resolve(
+        catalog,
+        List.of(pieces),
+        occupied: occupied(),
+        persistentIdentity: state,
+      );
+      expect(identical(committed, visible), isTrue);
+      expect(committed.debugLocalOverlayDepth, 0);
+      expect(committed.debugMarkOverlayDepth, 0);
+      expect(committed.debugRetainedSceneDepth, lessThanOrEqualTo(2));
+      expect(committed.addedFragments.toList(), orderedEquals(beforeAdded));
+      expect(committed.removedFragments.toList(), orderedEquals(beforeRemoved));
+      expect(committed.fragments.toSet(), beforeFragments.toSet());
+      expect(BoardMetrics.localBuilds, 0);
+      expect(BoardMetrics.contourBuilds, 0);
+    }
+  });
+
+  test('first unseen preview and rotation reuse prepared local contours', () {
+    final cache = ForestBlockCache();
+    final stored = [ForestPiece(const Cell(3, 2), 'straight_meadow', seed: 1)];
+    final state = WaterState({}, const [
+      WaterTile(
+        3,
+        2,
+        TileType.straight,
+        0,
+        variantId: 'straight_meadow',
+        visualSeed: 1,
+      ),
+    ]);
+    cache.resolve(
+      catalog,
+      stored,
+      occupied: {const Cell(3, 2)},
+      persistentIdentity: state,
+    );
+    BoardMetrics.enabled = true;
+    BoardMetrics.reset();
+    addTearDown(() {
+      BoardMetrics.enabled = false;
+      BoardMetrics.reset();
+    });
+    for (final turns in [0, 1]) {
+      final visible = cache.resolve(
+        catalog,
+        stored,
+        occupied: {const Cell(3, 2)},
+        persistentIdentity: state,
+        preview: ForestPiece(
+          const Cell(4, 2),
+          'straight_gorge',
+          seed: 919,
+          turns: turns,
+        ),
+      );
+      expect(visible.fragments.any((f) => f.cell == const Cell(4, 2)), isTrue);
+      expect(BoardMetrics.localBuilds, 0);
+      expect(BoardMetrics.contourBuilds, 0);
+    }
+  });
+
+  test('local cells retain the dock water and open gorge water cuts', () {
+    final cache = ForestBlockCache();
+    final dock = cache.resolve(
+      catalog,
+      [ForestPiece(const Cell(3, 3), 'holdsteg_1x1')],
+      occupied: {const Cell(4, 3)},
+    );
+    expect(
+      dock.land.contains(const Offset(3 * 128 + 120, 3 * 128 + 64)),
+      isFalse,
+    );
+    final gorge = cache.resolve(catalog, [
+      ForestPiece(const Cell(2, 2), 'straight_gorge'),
+    ]);
+    expect(
+      gorge.land.contains(const Offset(2 * 128 + 64, 2 * 128 + 6)),
+      isFalse,
+    );
+    final closed = cache.resolve(
+      catalog,
+      [ForestPiece(const Cell(2, 2), 'straight_gorge')],
+      occupied: {const Cell(2, 1)},
+    );
+    expect(
+      closed.land.contains(const Offset(2 * 128 + 64, 2 * 128 + 6)),
+      isTrue,
+    );
   });
 }

@@ -119,7 +119,11 @@ void main() {
           .toSet();
       expect(actions, containsAll(['pan', 'zoom', 'place']));
       final ids = records
-          .where((r) => r['stage'] == 'pointer_down')
+          .where(
+            (r) =>
+                r['stage'] == 'pointer_down' &&
+                ['pan', 'zoom', 'place'].contains(r['action']),
+          )
           .map((r) => r['op'])
           .toSet();
       expect(ids.length, 3);

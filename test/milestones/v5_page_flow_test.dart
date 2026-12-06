@@ -135,6 +135,24 @@ void main() {
       );
       await waitForRewardImage(tester);
       await tester.tap(find.byTooltip('Vissza'));
+      await tester.pump();
+      if (entry.$1 == 'lookout') {
+        final board = tester.widget<WaterBoardView>(
+          find.byType(WaterBoardView),
+        );
+        final camera = board.frame!.camera;
+        final position =
+            tester.getTopLeft(find.byKey(const Key('water-board'))) +
+            camera.project(const Offset(2.5, .5));
+        await tester.tapAt(position);
+        await tester.pump();
+        expect(
+          controller.placedSelection?.cell,
+          const Cell(2, 0),
+          reason:
+              'the first map tap after closing the image must reach the board',
+        );
+      }
       await tester.pumpAndSettle();
       expect(find.byTooltip('Kompakt térkép'), findsOneWidget);
     }

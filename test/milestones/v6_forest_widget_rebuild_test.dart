@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+
+import 'support/board_test_helpers.dart';
+import 'support/road_pixel_assertions.dart';
 
 class _Board implements WaterBoardStore {
   _Board(this.state);
@@ -29,94 +31,57 @@ WaterState _state(bool perspective, {bool extra = false}) => WaterState(
 void main() {
   for (final perspective in [false, true]) {
     testWidgets(
-      'camera changes retain real forest SVG widgets in ${perspective ? '3D' : '2D'}',
+      'camera retains forest geometry and real road pixels in ${perspective ? '3D' : '2D'}',
       (tester) async {
-        await tester.pumpWidget(const MaterialApp(home: SizedBox()));
-        final catalog = (await tester.runAsync(() async {
-          final catalog = await ForestCatalog.load();
-          await prepareForestAssets(
-            tester.element(find.byType(SizedBox)),
-            catalog,
-          );
-          return catalog;
-        }))!;
         final board = _Board(_state(perspective));
         final controller = WaterController(board);
         await controller.refresh();
-        var svgBuilds = 0;
-        final oldCallback = debugOnRebuildDirtyWidget;
-        debugOnRebuildDirtyWidget = (element, builtOnce) {
-          oldCallback?.call(element, builtOnce);
-          if (element.widget is SvgPicture &&
-              element.findAncestorWidgetOfExactType<ForestGround>() != null) {
-            svgBuilds++;
-          }
-        };
-        addTearDown(() => debugOnRebuildDirtyWidget = oldCallback);
+        final boundary = GlobalKey();
         await tester.pumpWidget(
           MaterialApp(
             home: Center(
-              child: SizedBox.square(
-                dimension: 350,
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([
-                    controller,
-                    controller.cameraChanges,
-                  ]),
-                  builder: (context, child) => WaterBoardView(
-                    controller: controller,
-                    onOpenCinema: () {},
-                    preparedCatalog: catalog,
+              child: RepaintBoundary(
+                key: boundary,
+                child: SizedBox.square(
+                  dimension: 350,
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      controller,
+                      controller.cameraChanges,
+                    ]),
+                    builder: (context, child) => WaterBoardView(
+                      controller: controller,
+                      onOpenCinema: () {},
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         );
-        await tester.pumpAndSettle();
-        expect(
-          svgBuilds,
-          greaterThan(6),
-          reason: 'measure real SVG builds in a populated forest',
-        );
-        final before = tester
-            .widget<ForestGround>(find.byType(ForestGround))
-            .camera!
-            .project(const Offset(6, 6));
-        svgBuilds = 0;
+        await waitForWaterBoard(tester);
+        ForestGround ground() => tester.widget(find.byType(ForestGround));
+        final originalGeometry = ground().geometry;
+        final before = ground().camera!.project(const Offset(6.5, 6.5));
+        expect(await hasRoadPixel(tester, boundary, before), isTrue);
         controller.move(1, 0);
         await tester.pump();
-        final moved = tester
-            .widget<ForestGround>(find.byType(ForestGround))
-            .camera!
-            .project(const Offset(6, 6));
+        final moved = ground().camera!.project(const Offset(6.5, 6.5));
         expect(moved, isNot(before));
-        expect(
-          svgBuilds,
-          0,
-          reason: 'camera movement must not rebuild the static forest',
-        );
+        expect(identical(ground().geometry, originalGeometry), isTrue);
+        expect(await hasRoadPixel(tester, boundary, moved), isTrue);
         controller.zoomIn();
         await tester.pump();
-        final zoomed = tester
-            .widget<ForestGround>(find.byType(ForestGround))
-            .camera!
-            .project(const Offset(6, 6));
+        final zoomed = ground().camera!.project(const Offset(6.5, 6.5));
         expect(zoomed, isNot(moved));
-        expect(
-          svgBuilds,
-          0,
-          reason: 'camera zoom must not rebuild the static forest',
-        );
+        expect(identical(ground().geometry, originalGeometry), isTrue);
+        expect(await hasRoadPixel(tester, boundary, zoomed), isTrue);
         board.state = _state(perspective, extra: true);
         await controller.refresh();
-        await tester.pumpAndSettle();
-        expect(
-          svgBuilds,
-          greaterThan(0),
-          reason:
-              'changing forest content must invalidate the cached widget tree',
-        );
+        await tester.pump();
+        final newRoad = ground().camera!.project(const Offset(8.5, 6.5));
+        expect(identical(ground().geometry, originalGeometry), isFalse);
+        expect(await hasRoadPixel(tester, boundary, newRoad), isTrue);
         await tester.pumpWidget(const SizedBox());
         await controller.close();
         controller.dispose();

@@ -1,0 +1,96 @@
+import 'dart:convert';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.dart';
+
+const _svg = '''
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<rect x="0" y="0" width="64" height="128" fill="#ff0000"/>
+<rect x="64" y="0" width="64" height="128" fill="#00ff00"/>
+</svg>
+''';
+
+class _SvgBundle extends CachingAssetBundle {
+  final Map<String, int> loads = {};
+
+  @override
+  Future<ByteData> load(String key) async {
+    loads[key] = (loads[key] ?? 0) + 1;
+    return ByteData.sublistView(Uint8List.fromList(utf8.encode(_svg)));
+  }
+}
+
+void main() {
+  testWidgets(
+    'SVG ground shares one world transform and rotates at its centre',
+    (tester) async {
+      await tester.runAsync(() async {
+        final catalog = ForestPictureCatalog(bundle: _SvgBundle());
+        expect(await catalog.prepare(['tile.svg']), isTrue);
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder);
+        expect(
+          catalog.draw(
+            canvas,
+            'tile.svg',
+            const ui.Rect.fromLTWH(64, 64, 128, 128),
+          ),
+          isTrue,
+        );
+        expect(
+          catalog.draw(
+            canvas,
+            'tile.svg',
+            const ui.Rect.fromLTWH(192, 64, 128, 128),
+            quarterTurns: 1,
+          ),
+          isTrue,
+        );
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(384, 256);
+        final pixels = (await image.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
+        List<int> pixel(int x, int y) {
+          final pos = (y * 384 + x) * 4;
+          return [
+            for (var index = 0; index < 4; index++)
+              pixels.getUint8(pos + index),
+          ];
+        }
+
+        expect(pixel(80, 80), [255, 0, 0, 255]);
+        expect(pixel(176, 80), [0, 255, 0, 255]);
+        expect(pixel(256, 80), [255, 0, 0, 255]);
+        expect(pixel(256, 176), [0, 255, 0, 255]);
+        image.dispose();
+        picture.dispose();
+        catalog.dispose();
+      });
+    },
+  );
+
+  testWidgets('the cache is bounded and retains overlapping scene assets', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final bundle = _SvgBundle();
+      final catalog = ForestPictureCatalog(bundle: bundle, maximumPictures: 2);
+      expect(await catalog.prepare(['a.svg', 'b.svg']), isTrue);
+      expect(await catalog.prepare(['b.svg', 'c.svg']), isTrue);
+      expect(catalog.length, 2);
+      expect(catalog.contains('a.svg'), isFalse);
+      expect(catalog.contains('b.svg'), isTrue);
+      expect(catalog.contains('c.svg'), isTrue);
+      expect(bundle.loads['b.svg'], 1);
+      final old = catalog.prepare(['a.svg']);
+      final newer = catalog.prepare(['c.svg']);
+      expect(await old, isFalse);
+      expect(await newer, isTrue);
+      catalog.dispose();
+      expect(catalog.length, 0);
+    });
+  });
+}

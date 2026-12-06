@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
@@ -101,7 +102,7 @@ void main() {
                 ),
               ),
             );
-            await tester.pumpAndSettle();
+            await waitForWaterBoard(tester);
             return controller;
           }
 

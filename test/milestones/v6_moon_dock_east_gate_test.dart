@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -134,7 +135,7 @@ void main() {
               ),
             ),
           );
-          await tester.pumpAndSettle();
+          await waitForWaterBoard(tester);
           final raw = (await tester.runAsync(() async {
             final render =
                 key.currentContext!.findRenderObject()!

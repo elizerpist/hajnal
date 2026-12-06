@@ -28,7 +28,19 @@ class BoardDiagnostics extends ChangeNotifier {
   List<int>? lastPlacedTarget;
   bool recording = false;
   bool frozen = false;
-  bool panelVisible = false;
+  bool _panelVisible = false;
+  bool get panelVisible => _panelVisible;
+  set panelVisible(bool visible) {
+    _panelVisible = visible;
+    if (!visible) {
+      _publish?.cancel();
+      _publish = null;
+    }
+  }
+
+  Future<String>? _frozenReport;
+  int _reportSerializations = 0;
+  int get reportSerializations => _reportSerializations;
   Timer? _publish;
   Map<String, Object?> _header = {};
   Map<String, Object?> environment = {};
@@ -119,8 +131,11 @@ class BoardDiagnostics extends ChangeNotifier {
       final rows = _operations.putIfAbsent(op, () => []);
       if (stage != 'hud_boundary' ||
           !rows.any((item) => item['stage'] == 'hud_boundary')) {
-        if (rows.length == 64) {
+        if (rows.length >= 64) {
           _operationDetailDropped++;
+          if (source == 'photo' && _photoResults.containsKey(stage)) {
+            rows[rows.length - 1] = row;
+          }
         } else {
           rows.add(row);
         }
@@ -155,15 +170,18 @@ class BoardDiagnostics extends ChangeNotifier {
         (stage == 'applied' ||
             stage == 'rejected' ||
             stage == 'notify_end' ||
-            stage == 'pointer_cancel')) {
+            stage == 'pointer_cancel' ||
+            stage == 'first_usable_frame' ||
+            (source == 'photo' && _photoResults.containsKey(stage)))) {
       _inflight.remove(op);
     }
-    _refreshPanel();
+    if (stage != 'hud_boundary' && source != 'panel') _refreshPanel();
   }
 
   void start(Map<String, Object?> header) {
     if (recording) return;
     _captureId++;
+    _frozenReport = null;
     _firstCaptureOp = _nextOp + 1;
     _capture.clear();
     _hud.clear();
@@ -313,6 +331,7 @@ class BoardDiagnostics extends ChangeNotifier {
     _capture.clear();
     _hud.clear();
     _operations.clear();
+    _frozenReport = null;
     _header = {};
     _dropped = 0;
     frozen = false;
@@ -324,131 +343,8 @@ class BoardDiagnostics extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Map<String, Object?>> get _operationSummaries {
-    final groups = _operations;
-    int? stamp(List<Map<String, Object?>> rows, String stage) {
-      for (final row in rows) {
-        if (row['stage'] == stage) return row['us'] as int?;
-      }
-      return null;
-    }
-
-    int? elapsed(List<Map<String, Object?>> rows, String start, String end) {
-      final a = stamp(rows, start), b = stamp(rows, end);
-      return a == null || b == null ? null : b - a;
-    }
-
-    Object? lastValue(List<Map<String, Object?>> rows, String key) =>
-        rows.where((row) => row[key] != null).lastOrNull?[key];
-
-    Map<String, Object?>? worldPaint(List<Map<String, Object?>> rows) {
-      final applied = rows
-          .where(
-            (r) =>
-                r['stage'] == 'applied' ||
-                r['stage'] == 'published' ||
-                r['stage'] == 'load_end',
-          )
-          .lastOrNull;
-      if (applied == null) return null;
-      final placed = rows.where((r) => r['stage'] == 'confirm').firstOrNull;
-      for (final paint in rows) {
-        if (paint['stage'] != 'world_boundary' ||
-            (paint['us'] as int) < (applied['us'] as int) ||
-            paint['worldRevision'] != applied['worldRevision'] ||
-            paint['cameraRevision'] != applied['cameraRevision']) {
-          continue;
-        }
-        if (placed != null &&
-            (paint['targetVisible'] != true ||
-                !listEquals(
-                  paint['target'] as List<int>?,
-                  placed['cell'] as List<int>?,
-                ))) {
-          continue;
-        }
-        return paint;
-      }
-      return null;
-    }
-
-    return [
-      for (final entry in groups.entries)
-        {
-          'op': entry.key,
-          'action':
-              entry.value.firstWhere(
-                (row) => row['action'] != null,
-                orElse: () => {},
-              )['action'] ??
-              'unknown',
-          'result':
-              lastValue(entry.value, 'result') ??
-              (entry.value.any((row) => row['stage'] == 'rejected')
-                  ? 'rejected'
-                  : entry.value.any(
-                      (row) =>
-                          row['stage'] == 'published' ||
-                          row['stage'] == 'applied',
-                    )
-                  ? 'applied'
-                  : 'unknown_or_unfinished'),
-          'worldRevision': lastValue(entry.value, 'worldRevision'),
-          'cameraRevision': lastValue(entry.value, 'cameraRevision'),
-          'editRevision': lastValue(entry.value, 'editRevision'),
-          'asset': lastValue(entry.value, 'asset'),
-          'cache': lastValue(entry.value, 'cache'),
-          'pointer_down_to_up_us': elapsed(
-            entry.value,
-            'pointer_down',
-            'pointer_up',
-          ),
-          'handler_to_camera_us': elapsed(entry.value, 'begin', 'applied'),
-          'camera_notifier_us': elapsed(
-            entry.value,
-            'notifier_begin',
-            'notifier_end',
-          ),
-          'queue_wait_us': elapsed(entry.value, 'queued', 'execution_begin'),
-          'transaction_us': elapsed(
-            entry.value,
-            'transaction_begin',
-            'transaction_end',
-          ),
-          'reachability_nested_us': elapsed(
-            entry.value,
-            'reachability_begin',
-            'reachability_end',
-          ),
-          'reload_us': elapsed(entry.value, 'load_begin', 'load_end'),
-          'notify_us': elapsed(entry.value, 'notify_begin', 'notify_end'),
-          'route_to_image_us': elapsed(
-            entry.value,
-            'route_start',
-            'image_presented',
-          ),
-          'close_to_map_usable_us': elapsed(
-            entry.value,
-            'close_started',
-            'map_usable',
-          ),
-          'hud_visibility': stamp(entry.value, 'hud_boundary') == null
-              ? 'unknown'
-              : 'painted',
-          'hud_paint_us': stamp(entry.value, 'hud_boundary'),
-          'world_paint_pairing': worldPaint(entry.value) == null
-              ? 'unknown_or_coalesced'
-              : 'matching_boundary_revision',
-          'world_paint_us': worldPaint(entry.value)?['us'],
-          'raster_pairing': 'unknown',
-          'physical_display_time': 'unknown',
-          'stages': [for (final row in entry.value) row['stage']],
-        },
-    ];
-  }
-
-  String get report => const JsonEncoder.withIndent('  ').convert({
-    'header': _header,
+  Map<String, Object?> _reportSnapshot() => {
+    'header': _copyJson(_header),
     'state': recording
         ? 'REC'
         : frozen
@@ -459,14 +355,212 @@ class BoardDiagnostics extends ChangeNotifier {
     'operationSummariesDropped': _operationDropped,
     'operationDetailsDropped': _operationDetailDropped,
     'fullBoardReads': _fullBoardReads,
-    'operations': _operationSummaries,
-    'hudEvents': _hud.toList(),
-    'events': capture,
-  });
+    '_operationRows': {
+      for (final entry in _operations.entries)
+        entry.key: [
+          for (final row in entry.value) _copyJson(row) as Map<String, Object?>,
+        ],
+    },
+    'hudEvents': [for (final row in _hud) _copyJson(row)],
+    'events': [for (final row in _capture) _copyJson(row)],
+  };
+
+  /// Preserved for synchronous callers; the console uses [exportReport].
+  String get report {
+    _reportSerializations++;
+    return _serializeReport(_reportSnapshot());
+  }
+
+  /// Freeze the input before dispatching; the recorder can continue safely.
+  Future<String> exportReport() {
+    if (frozen && _frozenReport != null) return _frozenReport!;
+    final snapshot = _reportSnapshot();
+    _reportSerializations++;
+    final result = compute(_serializeReport, snapshot);
+    if (frozen) _frozenReport = result;
+    return result;
+  }
 
   @override
   void dispose() {
     _publish?.cancel();
     super.dispose();
   }
+}
+
+Object? _copyJson(Object? value) {
+  if (value is List<int>) return List<int>.of(value);
+  if (value is Map) {
+    return <String, Object?>{
+      for (final entry in value.entries)
+        entry.key as String: _copyJson(entry.value),
+    };
+  }
+  if (value is Iterable) return [for (final item in value) _copyJson(item)];
+  return value;
+}
+
+String _serializeReport(Map<String, Object?> snapshot) {
+  final groups =
+      snapshot.remove('_operationRows') as Map<int, List<Map<String, Object?>>>;
+  final output = <String, Object?>{};
+  for (final entry in snapshot.entries) {
+    if (entry.key == 'hudEvents') {
+      output['operations'] = _operationSummaries(groups);
+    }
+    output[entry.key] = entry.value;
+  }
+  return const JsonEncoder.withIndent('  ').convert(output);
+}
+
+const _photoResults = <String, String>{
+  'image_presented': 'presented',
+  'image_error': 'image_error',
+  'closed_before_presented': 'closed_before_presented',
+  'map_usable': 'map_usable',
+  'map_frame_unknown': 'map_frame_unknown',
+  'route_error': 'route_error',
+};
+
+List<Map<String, Object?>> _operationSummaries(
+  Map<int, List<Map<String, Object?>>> groups,
+) {
+  int? stamp(List<Map<String, Object?>> rows, String stage) {
+    for (final row in rows) {
+      if (row['stage'] == stage) return row['us'] as int?;
+    }
+    return null;
+  }
+
+  int? elapsed(List<Map<String, Object?>> rows, String start, String end) {
+    final a = stamp(rows, start), b = stamp(rows, end);
+    return a == null || b == null ? null : b - a;
+  }
+
+  Object? lastValue(List<Map<String, Object?>> rows, String key) =>
+      rows.where((row) => row[key] != null).lastOrNull?[key];
+
+  Object result(List<Map<String, Object?>> rows) {
+    for (final row in rows) {
+      if (row['source'] == 'photo') {
+        final photoResult = _photoResults[row['stage']];
+        if (photoResult != null) return photoResult;
+      }
+    }
+    final explicit = lastValue(rows, 'result');
+    if (explicit != null) return explicit;
+    if (rows.any((row) => row['stage'] == 'pointer_cancel')) return 'cancelled';
+    if (rows.any((row) => row['stage'] == 'rejected')) return 'rejected';
+    if (rows.any(
+      (row) => row['stage'] == 'published' || row['stage'] == 'applied',
+    )) {
+      return 'applied';
+    }
+    return 'unknown_or_unfinished';
+  }
+
+  Map<String, Object?>? worldPaint(List<Map<String, Object?>> rows) {
+    final applied = rows
+        .where(
+          (r) =>
+              r['stage'] == 'applied' ||
+              r['stage'] == 'published' ||
+              r['stage'] == 'load_end',
+        )
+        .lastOrNull;
+    if (applied == null) return null;
+    final placed = rows.where((r) => r['stage'] == 'confirm').firstOrNull;
+    for (final paint in rows) {
+      if (paint['stage'] != 'world_boundary' ||
+          (paint['us'] as int) < (applied['us'] as int) ||
+          paint['worldRevision'] != applied['worldRevision'] ||
+          paint['cameraRevision'] != applied['cameraRevision']) {
+        continue;
+      }
+      if (placed != null &&
+          (paint['targetVisible'] != true ||
+              !listEquals(
+                paint['target'] as List<int>?,
+                placed['cell'] as List<int>?,
+              ))) {
+        continue;
+      }
+      return paint;
+    }
+    return null;
+  }
+
+  return [
+    for (final entry in groups.entries)
+      {
+        'op': entry.key,
+        'action':
+            entry.value.firstWhere(
+              (row) => row['action'] != null,
+              orElse: () => {},
+            )['action'] ??
+            'unknown',
+        'result': result(entry.value),
+        'worldRevision': lastValue(entry.value, 'worldRevision'),
+        'cameraRevision': lastValue(entry.value, 'cameraRevision'),
+        'editRevision': lastValue(entry.value, 'editRevision'),
+        'asset': lastValue(entry.value, 'asset'),
+        'cache': lastValue(entry.value, 'cache'),
+        'pointer_down_to_up_us': elapsed(
+          entry.value,
+          'pointer_down',
+          'pointer_up',
+        ),
+        'handler_to_camera_us': elapsed(entry.value, 'begin', 'applied'),
+        'camera_notifier_us': elapsed(
+          entry.value,
+          'notifier_begin',
+          'notifier_end',
+        ),
+        'queue_wait_us': elapsed(entry.value, 'queued', 'execution_begin'),
+        'transaction_us': elapsed(
+          entry.value,
+          'transaction_begin',
+          'transaction_end',
+        ),
+        'reachability_nested_us': elapsed(
+          entry.value,
+          'reachability_begin',
+          'reachability_end',
+        ),
+        'reload_us': elapsed(entry.value, 'load_begin', 'load_end'),
+        'notify_us': elapsed(entry.value, 'notify_begin', 'notify_end'),
+        'route_to_image_us': elapsed(
+          entry.value,
+          'route_start',
+          'image_presented',
+        ),
+        'panel_open_to_first_frame_us': elapsed(
+          entry.value,
+          'begin',
+          'first_usable_frame',
+        ),
+        'close_to_map_usable_us': elapsed(
+          entry.value,
+          'close_started',
+          'map_usable',
+        ),
+        'close_to_map_frame_unknown_us': elapsed(
+          entry.value,
+          'close_started',
+          'map_frame_unknown',
+        ),
+        'hud_visibility': stamp(entry.value, 'hud_boundary') == null
+            ? 'unknown'
+            : 'painted',
+        'hud_paint_us': stamp(entry.value, 'hud_boundary'),
+        'world_paint_pairing': worldPaint(entry.value) == null
+            ? 'unknown_or_coalesced'
+            : 'matching_boundary_revision',
+        'world_paint_us': worldPaint(entry.value)?['us'],
+        'raster_pairing': 'unknown',
+        'physical_display_time': 'unknown',
+        'stages': [for (final row in entry.value) row['stage']],
+      },
+  ];
 }

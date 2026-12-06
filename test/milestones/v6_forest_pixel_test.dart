@@ -1,3 +1,4 @@
+import 'support/board_test_helpers.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -114,7 +115,7 @@ void main() {
                 ),
               ),
             );
-            await tester.pumpAndSettle();
+            await waitForWaterBoard(tester);
             final pixels = (await tester.runAsync(() async {
               final render =
                   boundary.currentContext!.findRenderObject()!

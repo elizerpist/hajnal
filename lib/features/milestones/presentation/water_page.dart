@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/diagnostics/frame_timings.dart';
 import '../../../core/theme/hajnal_theme.dart';
@@ -45,6 +46,10 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   final GlobalKey _compactBodyKey = GlobalKey();
   final GlobalKey _compactZoomKey = GlobalKey();
   final GlobalKey _compactBoardKey = GlobalKey();
+  final GlobalKey _worldProbeKey = GlobalKey();
+  Map<String, Object?>? _lastWorldPaint;
+  int? _lastWorldPaintCapture;
+  int _worldPaintNumber = 0;
   double? _terminalTop;
   Rect? _terminalOnBoard;
   bool _hudScheduled = false;
@@ -60,7 +65,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   ) {
     final target = _diagnostics.lastPlacedTarget;
     final cell = target == null ? null : Cell(target[0], target[1]);
-    return {
+    final details = <String, Object?>{
       'worldRevision': frame.state.revision,
       'cameraRevision': cameraRevision,
       'editRevision': widget.controller.diagnosticState()['editRevision'],
@@ -75,6 +80,10 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
               (tile) => tile.column == cell.column && tile.row == cell.row,
             ),
     };
+    _lastWorldPaint = details;
+    _lastWorldPaintCapture = _diagnostics.captureId;
+    _worldPaintNumber++;
+    return details;
   }
 
   void _updateHud() {
@@ -155,14 +164,19 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     _diagnostics.event('lifecycle', state.name);
   }
 
-  void _openDiagnostics() => showDialog<void>(
-    context: context,
-    builder: (_) => BoardDiagnosticConsole(
-      session: _diagnostics,
-      start: _startCapture,
-      stop: _stopCapture,
-    ),
-  );
+  void _openDiagnostics() {
+    final op = _diagnostics.accept('panel_open');
+    _diagnostics.event('panel', 'open_request', op: op);
+    showDialog<void>(
+      context: context,
+      builder: (_) => BoardDiagnosticConsole(
+        session: _diagnostics,
+        start: _startCapture,
+        stop: _stopCapture,
+        openOperation: op,
+      ),
+    );
+  }
 
   Widget _terminalButton() => ListenableBuilder(
     listenable: _diagnostics,
@@ -171,11 +185,15 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       color: Theme.of(context).colorScheme.surface,
       child: Stack(
         children: [
-          IconButton(
-            tooltip: 'Diagnosztikai terminál',
-            onPressed: _openDiagnostics,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.terminal),
+          _TracedControl(
+            controller: widget.controller,
+            action: 'panel_open',
+            child: IconButton(
+              tooltip: 'Diagnosztikai terminál',
+              onPressed: _openDiagnostics,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(Icons.terminal),
+            ),
           ),
           if (_diagnostics.recording)
             const Positioned(
@@ -331,6 +349,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     final controller = widget.controller;
     if (_rewardOpen || (fromBoard && !controller.canOpenStation(key))) return;
     _rewardOpen = true;
+    int? routeOpenOp, routeCloseOp, captureToken;
+    var imagePresented = false;
+    var imageFailed = false;
     try {
       final media = controller.stationMedia(key);
       final selected =
@@ -346,6 +367,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       }
       final openOp = _diagnostics.accept('photo_open');
       final token = _diagnostics.captureId;
+      routeOpenOp = openOp;
+      captureToken = token;
       _diagnostics.event(
         'photo',
         'route_start',
@@ -354,16 +377,45 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
           ...controller.diagnosticState(),
           'asset': selected.asset,
           'reward': rewardKey,
-          'cache': RewardPageState.cacheStatus(selected.asset),
+          'cache': RewardPageState.cacheStatus(
+            selected.asset,
+            configuration: createLocalImageConfiguration(context),
+          ),
         },
       );
       int? closeOp;
-      final route = MaterialPageRoute<void>(
+      final route = _RewardRoute(
         builder: (_) => RewardPage(
           asset: selected.asset,
           title: selected.label,
           isSvg: selected.asset.endsWith('.svg'),
+          onVariantResolved: (data) {
+            _diagnostics.event(
+              'photo',
+              'variant_resolved',
+              op: openOp,
+              captureToken: token,
+              data: data,
+            );
+          },
+          wrapCloseButton: (button) => _TracedControl(
+            controller: controller,
+            action: 'photo_close',
+            hud: false,
+            child: button,
+          ),
+          onLoadError: () {
+            if (imageFailed) return;
+            imageFailed = true;
+            _diagnostics.event(
+              'photo',
+              'image_error',
+              op: openOp,
+              captureToken: token,
+            );
+          },
           onPresented: () {
+            imagePresented = true;
             _diagnostics.event(
               'photo',
               'image_presented',
@@ -377,7 +429,16 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
           },
           onCloseStarted: () {
             if (_diagnostics.captureId != token) return;
+            if (!imagePresented && !imageFailed) {
+              _diagnostics.event(
+                'photo',
+                'closed_before_presented',
+                op: openOp,
+                captureToken: token,
+              );
+            }
             closeOp = _diagnostics.accept('photo_close');
+            routeCloseOp = closeOp;
             _diagnostics.event(
               'photo',
               'close_started',
@@ -391,19 +452,74 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       await Navigator.of(context).push(route);
       await route.completed;
       if (mounted && closeOp != null) {
+        _diagnostics.event(
+          'photo',
+          'transition_end',
+          op: closeOp,
+          captureToken: token,
+          data: controller.diagnosticState(),
+        );
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            _diagnostics.event(
-              'photo',
-              'map_usable',
-              op: closeOp,
-              captureToken: token,
-              data: controller.diagnosticState(),
+          if (!mounted) return;
+          final box =
+              _worldProbeKey.currentContext?.findRenderObject() as RenderBox?;
+          var hit = false;
+          if (box != null &&
+              box.attached &&
+              box.hasSize &&
+              ModalRoute.of(context)?.isCurrent == true) {
+            final result = HitTestResult();
+            RendererBinding.instance.hitTestInView(
+              result,
+              box.localToGlobal(box.size.center(Offset.zero)),
+              View.of(context).viewId,
             );
+            hit = result.path.any((entry) => identical(entry.target, box));
           }
+          var boardReady = false;
+          void checkBoard(Element element) {
+            if (element.widget.key == const Key('water-board')) {
+              boardReady = true;
+            } else if (!boardReady) {
+              element.visitChildElements(checkBoard);
+            }
+          }
+
+          _worldProbeKey.currentContext?.visitChildElements(checkBoard);
+          final state = controller.diagnosticState();
+          final paint = _lastWorldPaint;
+          final matchesPaint =
+              _lastWorldPaintCapture == token &&
+              paint != null &&
+              paint['worldRevision'] == state['worldRevision'] &&
+              paint['cameraRevision'] == state['cameraRevision'] &&
+              paint['editRevision'] == state['editRevision'];
+          _diagnostics.event(
+            'photo',
+            hit && boardReady && matchesPaint
+                ? 'map_usable'
+                : 'map_frame_unknown',
+            op: closeOp,
+            captureToken: token,
+            data: {
+              ...state,
+              'boardReady': boardReady,
+              'hitTest': hit,
+              'matchingWorldPaint': matchesPaint,
+              if (matchesPaint) 'worldPaintNumber': _worldPaintNumber,
+              'physicalVisibility': 'unknown',
+            },
+          );
         });
+        WidgetsBinding.instance.ensureVisualUpdate();
       }
     } catch (_) {
+      _diagnostics.event(
+        'photo',
+        'route_error',
+        op: routeCloseOp ?? routeOpenOp,
+        captureToken: captureToken,
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('A képet most nem sikerült megnyitni.')),
@@ -875,6 +991,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                 child: RepaintBoundary(
                   key: const ValueKey('water-world-repaint-boundary'),
                   child: BoardDiagnosticProbe(
+                    key: _worldProbeKey,
                     session: _diagnostics,
                     kind: 'world_boundary',
                     details: () => _worldPaintDetails(
@@ -1330,6 +1447,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                 'water-world-repaint-boundary',
                                               ),
                                               child: BoardDiagnosticProbe(
+                                                key: _worldProbeKey,
                                                 session: _diagnostics,
                                                 kind: 'world_boundary',
                                                 details: () =>
@@ -1944,4 +2062,14 @@ class _MapPainter extends CustomPainter {
       old.stations != stations ||
       old.accent != accent ||
       old.background != background;
+}
+
+class _RewardRoute extends MaterialPageRoute<void> {
+  _RewardRoute({required super.builder});
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 150);
+
+  @override
+  Duration get reverseTransitionDuration => Duration.zero;
 }

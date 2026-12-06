@@ -110,6 +110,14 @@ bool allowed(String source, String target) {
   final forestCatalogBundle =
       source == 'lib/features/milestones/presentation/forest_catalog.dart' &&
       target == 'package:flutter/services.dart';
+  // These two image owners resolve the actual offline bundle variant. Remove
+  // the exception when Flutter exposes bundle identity via their image API.
+  final milestoneImageBundle =
+      const {
+        'lib/features/milestones/presentation/forest_picture_catalog.dart',
+        'lib/features/milestones/presentation/reward_page.dart',
+      }.contains(source) &&
+      target == 'package:flutter/services.dart';
   if (target.startsWith('package:record/') ||
       target.startsWith('package:just_audio/') ||
       target.startsWith('package:audio_session/')) {
@@ -268,7 +276,8 @@ bool allowed(String source, String target) {
           target.startsWith('package:sqlite3/') ||
           (target == 'package:flutter/services.dart' &&
               source != 'lib/app/hajnal_app.dart' &&
-              !forestCatalogBundle) ||
+              !forestCatalogBundle &&
+              !milestoneImageBundle) ||
           target.startsWith('lib/core/database/') ||
           target.startsWith('lib/core/platform/') ||
           target.contains('/data/') ||

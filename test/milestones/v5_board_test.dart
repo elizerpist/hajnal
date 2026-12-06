@@ -76,7 +76,7 @@ void main() {
                 ),
               ),
             );
-            await tester.pump();
+            await waitForWaterBoard(tester);
             expect(find.byKey(const Key('water-board')), findsOneWidget);
             expect(
               find.byKey(const ValueKey(('station-card', 'lookout'))),
@@ -116,7 +116,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(find.text('Kilátó'), findsNothing);
       expect(
         find.byKey(const ValueKey(('station-card', 'lookout'))),
