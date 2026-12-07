@@ -26,3 +26,5 @@ Az R03-1 forrás- és világpontjai egyeznek, az új jelölt tényleges útpixel
 A `3d0bacb` CI-futása három betöltés közbeni vezérlési regresszió miatt nem jutott APK-építésig. A közös rendererhez kötött Basic katalógusigény és a betöltés alatti útvég/cellakezelés javítása után az érintett readiness-, hideg előnézeti és pixeles célpróbák átmentek; a javított jelölt teljes CI-je és HUMAN-kiadása még hátravan.
 
 A `dcbe299` teljes CI-je 940 sikeres teszttel és tiszta elemzéssel átment, a HUMAN aláírt jelölt elkészült. A natív v14-rátelepítés az eltűntnek hitt `+1 lapka` vezérlő keresésénél állt meg; a kereső az alsó görgetési pozícióból nem indult visszafelé. A natív kereső kétirányú javítása után a teljes rátelepítési próba és a kiadás eredménye továbbra is nyitott.
+
+A `3b499eb` natív futása a v14/v15/v16 régi pályás rátelepítésen és újraindításon túljutott. Az érvényes v16 pálya mentésének ellenőrzése után az Extended SVG-betöltés az izolátumnak átadott `PlatformAssetBundle` nem küldhető gyorsítótára miatt meghiúsult. Az előkészítés a bundle helyett immár az SVG szövegét adja át; a készülékes ellenőrzés és a kiadás nyitott.
