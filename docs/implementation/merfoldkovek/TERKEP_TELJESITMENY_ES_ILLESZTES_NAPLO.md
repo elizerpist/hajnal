@@ -185,6 +185,12 @@ A 8,345 másodperces export 414 015 karakter. Az öt műveleti összefoglaló me
 
 **Döntés.** Egy elfogadott gombnyomás egy összefoglalót kap. A sor a bemenetet, a ténylegesen végrehajtott állapotváltozást, az esetleges erőforrás-várást és az érintett lapka vagy állomás sikeresen beadott rajzát köti össze. Üresjáratban nincs új sor. Egy naplóterület jelenik meg egy vágólapgombbal. A címke vagy a vízháttér önmagában soha nem jelenti azt, hogy az állomás megjelent. A jelölt technikai és telefonos eredményét az [R04 javítási terv](HAJNAL_MAP_R04_JAVITASI_TERV.md) alapján kell felvenni. A jelen bejegyzés a diagnózist és a tervet rögzíti.
 
+## 2026. december 7. – Az R04 előkészítése
+
+A helyi agent beszámolója szerint a `.worktrees/erdo-v6` munkafában a `feat/map-r04` ág a [`5da4ed8` tervcommiton](https://github.com/elizerpist/hajnal/commit/5da4ed855aecaf802977c4d2f6dccd7e875b07e0) állt. Elkészült az `evidence/r04-acceptance.md` jegyzék és a korábbi Android-próba vizsgálata. Az agent a csomag becsült mérete miatt az alkalmazáskód módosítása előtt megállt. Ehhez a kísérlethez teszt, R04 alkalmazáscommit és aláírt APK nem készült. A folytatás ugyanebből a munkafából, a meglevő jegyzék alapján kezdődik, az alkalmazáskód megvalósításával. [Pontosított R04 terv](HAJNAL_MAP_R04_JAVITASI_TERV.md)
+
+A [korábbi Android-futás](https://github.com/elizerpist/hajnal/actions/runs/47723105231) lementett bizonyítékában a készlet 1 maradt a várt 2 helyett. A koppintás előtti fában a megtalált elem a beszámoló szerint `enabled=true`, `clickable=false`. A próbában a kereső előbb a feliratra talál, és a kattintási akciót nem ellenőrzi. Ezért a jelzés akár egy gyermekfelirat állapota is lehet. A következő ellenőrzés az egyszeri koppintást a tényleges gombhoz, majd a vezérlőhöz és a kiválasztott típus készletváltozásához köti. [Kereső](https://github.com/elizerpist/hajnal/blob/5da4ed855aecaf802977c4d2f6dccd7e875b07e0/android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt#L562-L587) · [Készletparancs](https://github.com/elizerpist/hajnal/blob/5da4ed855aecaf802977c4d2f6dccd7e875b07e0/lib/features/milestones/application/water_controller.dart#L545-L562)
+
 ## A következő bejegyzés
 
 1. Új javítás vagy implementációs prompt előtt olvasd el a teljes előzményt. Nevezd meg, melyik korábbi hipotézishez kapcsolódik a feladat, és milyen új bizonyíték vagy eltérő mechanizmus indokolja a következő próbát. Változatlan hipotézis és azonos eredmény esetén zárd le azt a kísérleti irányt.
