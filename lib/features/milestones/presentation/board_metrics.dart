@@ -8,6 +8,7 @@ abstract final class BoardMetrics {
   static int localBuilds = 0;
   static int contourBuilds = 0;
   static int imagePreparations = 0;
+  static int templateBuilds = 0;
 
   static void reset() {
     snapshots = 0;
@@ -17,5 +18,6 @@ abstract final class BoardMetrics {
     localBuilds = 0;
     contourBuilds = 0;
     imagePreparations = 0;
+    templateBuilds = 0;
   }
 }

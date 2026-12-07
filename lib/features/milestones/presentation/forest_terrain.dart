@@ -17,6 +17,8 @@ import 'forest_picture_catalog.dart';
 export 'forest_catalog.dart';
 export 'forest_geometry.dart';
 
+typedef ForestDraw = ({Cell cell, String kind, String asset, bool preview});
+
 Future<void> prepareForestSvg(BuildContext context, String asset) async {
   await SvgAssetLoader(asset).loadBytes(context);
 }
@@ -70,11 +72,19 @@ Future<void> prepareForestAssets(
   BuildContext context,
   ForestCatalog catalog, {
   Iterable<String>? artworkIds,
+  bool includeGround = true,
 }) async {
   if (BoardMetrics.enabled) BoardMetrics.imagePreparations++;
-  final assets = forestAssetsFor(catalog, artworkIds ?? catalog.artworks.keys);
+  final ids = (artworkIds ?? catalog.artworks.keys).toList();
+  final assets = forestAssetsFor(catalog, ids);
+  final grounds = {
+    for (final id in ids)
+      if (catalog.artworks[id] != null) catalog.artworks[id]!.ground,
+  };
   await Future.wait([
-    for (final asset in assets.svg) prepareForestSvg(context, asset),
+    for (final asset in assets.svg)
+      if (includeGround || !grounds.contains(asset))
+        prepareForestSvg(context, asset),
     for (final asset in assets.images)
       prepareForestImage(context, forestScreenImage(asset)),
   ]);
@@ -95,7 +105,11 @@ class ForestGround extends StatefulWidget {
     this.basicPreviewDecoration,
     this.legacyCinemaGround,
     this.shoreUnderlay,
+    this.onDrawn,
+    this.previewCell,
   });
+  final ValueChanged<List<ForestDraw>>? onDrawn;
+  final Cell? previewCell;
   final ForestPictureCatalog? svgPictures;
   final List<({Cell cell, String road, int turns, bool preview})> basicPieces;
   final BoxDecoration? basicPreviewDecoration;
@@ -286,6 +300,8 @@ class _ForestGroundState extends State<ForestGround> {
                   widget.basicPieces,
                   widget.basicPreviewDecoration,
                   widget.legacyCinemaGround,
+                  widget.onDrawn,
+                  widget.previewCell,
                 ),
               ),
             ),
@@ -525,9 +541,13 @@ class _ForestPainter extends CustomPainter {
     this.basicPieces,
     this.basicPreviewDecoration,
     this.legacyCinemaGround,
+    this.onDrawn,
+    this.previewCell,
   );
   final BoxDecoration? basicPreviewDecoration;
   final ({Cell cell, int extent, String asset})? legacyCinemaGround;
+  final ValueChanged<List<ForestDraw>>? onDrawn;
+  final Cell? previewCell;
   final ForestPictureCatalog? svgPictures;
   final List<({Cell cell, String road, int turns, bool preview})> basicPieces;
   final BoardCamera camera;
@@ -690,14 +710,16 @@ class _ForestPainter extends CustomPainter {
     }
     final svg = svgPictures;
     if (svg != null) {
-      void draw(String asset, Rect rect, {int turns = 0, double opacity = 1}) {
+      final submitted = onDrawn == null ? null : <ForestDraw>[];
+      bool draw(String asset, Rect rect, {int turns = 0, double opacity = 1}) {
         if (opacity < 1) {
           final paint = Paint();
           paint.color = paint.color.withValues(alpha: opacity);
           canvas.saveLayer(rect, paint);
         }
-        svg.draw(canvas, asset, rect, quarterTurns: turns);
+        final drawn = svg.draw(canvas, asset, rect, quarterTurns: turns);
         if (opacity < 1) canvas.restore();
+        return drawn;
       }
 
       for (final piece in basicPieces) {
@@ -729,16 +751,35 @@ class _ForestPainter extends CustomPainter {
           128,
           128,
         );
-        draw(
+        final drawn = draw(
           piece.road,
           rect,
           turns: piece.turns,
           opacity: WaterVisual.roadOpacity(piece.preview),
         );
+        if (drawn &&
+            submitted != null &&
+            camera
+                .clippedWorldPolygon(
+                  Rect.fromLTWH(
+                    piece.cell.column.toDouble(),
+                    piece.cell.row.toDouble(),
+                    1,
+                    1,
+                  ),
+                )
+                .isNotEmpty) {
+          submitted.add((
+            cell: piece.cell,
+            kind: 'road',
+            asset: piece.road,
+            preview: piece.preview,
+          ));
+        }
       }
       for (final piece in geometry.pieces) {
         final artwork = geometry.catalog.artworks[piece.artworkId]!;
-        draw(
+        final drawn = draw(
           artwork.ground,
           Rect.fromLTWH(
             piece.cell.column * 128.0,
@@ -748,6 +789,29 @@ class _ForestPainter extends CustomPainter {
           ),
           turns: piece.turns,
         );
+        if (drawn &&
+            submitted != null &&
+            camera
+                .clippedWorldPolygon(
+                  Rect.fromLTWH(
+                    piece.cell.column.toDouble(),
+                    piece.cell.row.toDouble(),
+                    artwork.extent.toDouble(),
+                    artwork.extent.toDouble(),
+                  ),
+                )
+                .isNotEmpty) {
+          final road =
+              artwork.id.startsWith('straight_') ||
+              artwork.id.startsWith('curve_') ||
+              artwork.id.startsWith('tee_');
+          submitted.add((
+            cell: piece.cell,
+            kind: road ? 'road' : 'station',
+            asset: artwork.ground,
+            preview: road && piece.cell == previewCell,
+          ));
+        }
       }
       for (final mark in geometry.marks.where((mark) => mark.shore)) {
         canvas.save();
@@ -766,7 +830,7 @@ class _ForestPainter extends CustomPainter {
       }
       final cinema = legacyCinemaGround;
       if (cinema != null) {
-        draw(
+        final drawn = draw(
           cinema.asset,
           Rect.fromLTWH(
             cinema.cell.column * 128.0,
@@ -774,6 +838,30 @@ class _ForestPainter extends CustomPainter {
             cinema.extent * 128.0,
             cinema.extent * 128.0,
           ),
+        );
+        if (drawn &&
+            submitted != null &&
+            camera
+                .clippedWorldPolygon(
+                  Rect.fromLTWH(
+                    cinema.cell.column.toDouble(),
+                    cinema.cell.row.toDouble(),
+                    cinema.extent.toDouble(),
+                    cinema.extent.toDouble(),
+                  ),
+                )
+                .isNotEmpty) {
+          submitted.add((
+            cell: cinema.cell,
+            kind: 'station',
+            asset: cinema.asset,
+            preview: false,
+          ));
+        }
+      }
+      if (submitted != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => onDrawn!(submitted),
         );
       }
     }

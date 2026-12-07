@@ -2,6 +2,8 @@ package hu.elizerpist.hajnal
 
 import android.app.Activity
 import android.content.Intent
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.res.Configuration
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
@@ -219,9 +221,10 @@ class StarterSmokeTest {
 
     // One physical tap must commit exactly one item. Never retry a missed tap:
     // retain its exact UI/DB evidence so an occlusion or lost action is diagnosable.
-    private fun addStraightExactlyOnce() {
+    private fun addStraightExactlyOnce(verifyMapLog: Boolean = false) {
         val query = "SELECT count FROM water_inventory WHERE type='straight'"
         val before = databaseInt(query)
+        clickEnabledScrolling("Egyenes ×$before", exact = true)
         val evidence = File(context.getExternalFilesDir(null), "water-increment.txt")
         evidence.writeText("before=$before expected=${before + 1}\n")
         device.waitForIdle()
@@ -230,10 +233,42 @@ class StarterSmokeTest {
         try {
             awaitDatabase(query, before + 1)
             device.waitForIdle()
+            if (verifyMapLog) {
+                val report = copyMapReport("Készlet bővítése", "mentve")
+                evidence.appendText("diagnostic=$report\n")
+                assertTrue("The one tap must reach the selected straight stock command", report.contains("straight: $before → ${before + 1} · mentve"))
+                assertTrue("The stock transaction must be observed", report.contains("tranzakció"))
+                assertTrue("The live station image must have been submitted", report.lines().any { it.contains("Állomás") && it.contains("rajz beadva") })
+            }
         } finally {
             evidence.appendText("after=${databaseInt(query)}\n")
             screenshot("water-increment")
         }
+    }
+
+    private fun copyMapReport(label: String, result: String): String {
+        clickEnabledScrolling("Diagnosztikai terminál", exact = true)
+        val deadline = android.os.SystemClock.elapsedRealtime() + 20000
+        var reached = false
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            val row = device.findObject(By.textContains(label)) ?: device.findObject(By.descContains(label))
+            val text = "${row?.text ?: ""} ${row?.contentDescription ?: ""}"
+            if (text.contains(result)) { reached = true; break }
+            Thread.sleep(100)
+        }
+        assertTrue("The map log did not reach $label: $result", reached)
+        click("Másolás a vágólapra")
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val copyDeadline = android.os.SystemClock.elapsedRealtime() + 5000
+        var report = ""
+        while (android.os.SystemClock.elapsedRealtime() < copyDeadline) {
+            report = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() ?: ""
+            if (report.lines().any { it.contains(label) && it.contains(result) }) break
+            Thread.sleep(100)
+        }
+        assertTrue("The copied map log did not contain $label: $result", report.lines().any { it.contains(label) && it.contains(result) })
+        click("Bezárás")
+        return report
     }
 
     private fun deployWaterStation(name: String, key: String, size: Int) {
@@ -583,7 +618,14 @@ class StarterSmokeTest {
                     }
                     if (placementEvidence || placementPrefix != null) capturePlacementTap(safeTop, safeBottom, placementPrefix ?: "picker-water-upgrade-placement", label)
                     else if (stationSizeEvidence != null) captureStationSizeTap(label, stationSizeEvidence, bounds, safeTop, safeBottom)
-                    else live.click()
+                    else if (label == "+1 lapka" || label.startsWith("Egyenes ×")) {
+                        var button: androidx.test.uiautomator.UiObject2? = live
+                        while (button != null && !button.isClickable) button = button.parent
+                        if (button == null || !button.isEnabled) { Thread.sleep(200); continue }
+                        val actualBounds = button.visibleBounds
+                        if (actualBounds.isEmpty || actualBounds.top <= safeTop || actualBounds.bottom > safeBottom) { Thread.sleep(200); continue }
+                        button.click()
+                    } else live.click()
                     device.waitForIdle(); return
                 }
                 Thread.sleep(200)
@@ -1256,7 +1298,7 @@ class StarterSmokeTest {
         deployWaterStation("Kilátó", "lookout", 1)
         val (exitColumn, exitRow) = rootExit()
         File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
-        addStraightExactlyOnce(); focusWaterCell(exitColumn, exitRow)
+        addStraightExactlyOnce(verifyMapLog = true); focusWaterCell(exitColumn, exitRow)
         click("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, választható útvég")
         device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-preview")
@@ -1270,6 +1312,8 @@ class StarterSmokeTest {
         boardVisible()
         assertNotNull(find("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, foglalt")); device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-placed")
+        val rendered = copyMapReport("Lerakás", "rajz beadva")
+        assertTrue("The saved road image must have been submitted", rendered.lines().any { it.contains("Lerakás") && it.contains("rajz beadva") })
         inspectDatabase { db ->
             db.rawQuery("SELECT type, turns FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", null).use { cursor ->
                 assertTrue("HUMAN tile placement was not saved", cursor.moveToFirst())

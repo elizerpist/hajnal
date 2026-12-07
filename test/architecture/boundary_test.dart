@@ -321,6 +321,9 @@ void main() {
         'board_frame.dart',
         'board_projection.dart',
         'forest_catalog.dart',
+        // WaterPage owns the route-scoped picture handles and renderer reports.
+        'forest_picture_catalog.dart',
+        'forest_terrain.dart',
         'reward_page.dart',
         'water_board_view.dart',
         'water_tile_view.dart',
@@ -372,6 +375,8 @@ void main() {
         'dart:convert',
         'package:path_parsing/path_parsing.dart',
         '../../../core/theme/water_visual.dart',
+        // Pure indexed template decoding belongs to this shared core owner.
+        '../../../core/forest_template_archive.dart',
         '../domain/water_view_data.dart',
         'board_metrics.dart',
         'forest_catalog.dart',
@@ -416,6 +421,8 @@ void main() {
         '../application/water_board_store.dart',
       },
       'lib/features/milestones/presentation/water_board_view.dart': {
+        // The scene owner observes optional preparations without blocking a new scene.
+        'dart:async',
         'package:flutter/foundation.dart',
         'forest_picture_catalog.dart',
         '../../../core/theme/hajnal_theme.dart',

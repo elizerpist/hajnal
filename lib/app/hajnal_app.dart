@@ -1,6 +1,8 @@
 import '../features/milestones/application/water_board_store.dart';
 import '../features/milestones/application/water_controller.dart';
+import '../features/milestones/application/board_diagnostics.dart';
 import '../features/milestones/presentation/water_page.dart';
+import '../features/milestones/presentation/forest_picture_catalog.dart';
 import '../features/sponsor/application/time_picker.dart';
 import '../features/sponsor/application/sponsor_store.dart';
 import '../features/sponsor/application/contact_actions.dart';
@@ -264,15 +266,48 @@ class _Bootstrap extends StatefulWidget {
 
 class _BootstrapState extends State<_Bootstrap> {
   bool _waterOpen = false;
+  AssetBundle? _waterBundle;
+  ForestPictureCatalog? _waterPictures;
+
+  @override
+  void dispose() {
+    _waterPictures?.dispose();
+    super.dispose();
+  }
+
   void _openWater() {
     final store = widget.waterBoard;
     if (_waterOpen || store == null) return;
     _waterOpen = true;
-    final controller = WaterController(store);
+    final bundle = DefaultAssetBundle.of(context);
+    if (!identical(_waterBundle, bundle)) {
+      _waterPictures?.dispose();
+      _waterBundle = bundle;
+      _waterPictures = ForestPictureCatalog(bundle: bundle);
+    }
+    final diagnostics = BoardDiagnostics()
+      ..startAutomatic({
+        'appSha': const String.fromEnvironment(
+          'HAJNAL_BUILD_SHA',
+          defaultValue: 'ismeretlen',
+        ),
+      });
+    final openingOperation = diagnostics.accept('open');
+    diagnostics.event('navigation', 'route_start', op: openingOperation);
+    final controller = WaterController(
+      store,
+      diagnostics: diagnostics,
+      openingOperation: openingOperation,
+    );
     final route = Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
-            builder: (_) => WaterPage(controller: controller),
+            builder: (_) => WaterPage(
+              controller: controller,
+              diagnostics: diagnostics,
+              openingOperation: openingOperation,
+              pictures: _waterPictures,
+            ),
           ),
         )
         .whenComplete(() async {

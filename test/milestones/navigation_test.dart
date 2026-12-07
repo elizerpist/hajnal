@@ -12,6 +12,8 @@ import '../dashboard/dashboard_layout_test.dart' show Store, Picker;
 import '../reflection/reflection_widget_test.dart' show MemoryReflection;
 import 'support/board_test_helpers.dart';
 import 'water_page_test.dart' show MemoryBoard;
+import 'package:hajnal/features/milestones/presentation/board_metrics.dart';
+import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 
 void main() {
   testWidgets(
@@ -78,9 +80,36 @@ void main() {
         lessThan(tester.getTopLeft(card).dy),
       );
       expect(find.byKey(const Key('daily-reflection-entry')), findsOneWidget);
+      BoardMetrics.enabled = true;
+      BoardMetrics.reset();
+      addTearDown(() => BoardMetrics.enabled = false);
       await tester.tap(entry);
       await tester.pumpAndSettle();
       await waitForWaterBoard(tester);
+      final pictures = tester
+          .widget<WaterBoardView>(find.byType(WaterBoardView).first)
+          .pictures;
+      await tester.tap(find.byTooltip('Diagnosztikai terminál').first);
+      await tester.pumpAndSettle();
+      final opening = find.textContaining('Mérföldkövek megnyitása');
+      expect(opening, findsOneWidget);
+      expect(tester.widget<Text>(opening).data, contains('felület'));
+      expect(tester.widget<Text>(opening).data, contains('rajz beadva'));
+      expect(BoardMetrics.templateBuilds, 0);
+      await tester.tap(find.byTooltip('Bezárás').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
+      expect(
+        tester
+            .widget<WaterBoardView>(find.byType(WaterBoardView).first)
+            .pictures,
+        same(pictures),
+      );
+      expect(BoardMetrics.templateBuilds, 0);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('daily-reflection-entry')));

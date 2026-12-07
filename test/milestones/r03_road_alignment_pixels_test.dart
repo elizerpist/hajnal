@@ -10,6 +10,8 @@ import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/board_camera.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart'
+    show ForestDraw;
 
 import 'support/board_test_helpers.dart';
 
@@ -158,6 +160,7 @@ void main() {
             ? const Size(412, 892)
             : const Size(380, 380);
         const side = 380.0;
+        final reports = <List<ForestDraw>>[];
         await tester.pumpWidget(
           MaterialApp(
             home: Center(
@@ -175,6 +178,7 @@ void main() {
                       onOpenCinema: () {},
                       fullscreen: fullscreen,
                       calibrationSide: side,
+                      onDrawn: (_, draws) => reports.add(draws),
                     ),
                   ),
                 ),
@@ -183,6 +187,19 @@ void main() {
           ),
         );
         await waitForWaterBoard(tester);
+        await tester.pump();
+        expect(
+          reports
+              .expand((draws) => draws)
+              .any((draw) => draw.kind == 'station'),
+          isTrue,
+        );
+        expect(
+          reports
+              .expand((draws) => draws)
+              .any((draw) => draw.kind == 'road' && !draw.preview),
+          isTrue,
+        );
 
         Future<void> check() async {
           final projection = perspective

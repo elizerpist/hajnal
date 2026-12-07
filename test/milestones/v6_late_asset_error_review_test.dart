@@ -178,7 +178,8 @@ void main() {
     store.weaver = true;
     await controller.refresh();
     await tester.pump();
-    for (var i = 0; i < 100; i++) {
+    final errorDeadline = Stopwatch()..start();
+    while (errorDeadline.elapsed < const Duration(seconds: 15)) {
       if (find
           .text('A pálya grafikája nem tölthető be.')
           .evaluate()
@@ -205,7 +206,8 @@ void main() {
     corrupt = false;
     await tester.tap(find.text('Újra'));
     await tester.pump();
-    for (var i = 0; i < 200; i++) {
+    final retryDeadline = Stopwatch()..start();
+    while (retryDeadline.elapsed < const Duration(seconds: 15)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );

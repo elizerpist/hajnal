@@ -9,6 +9,8 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart'
+    show ForestGround;
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 
@@ -18,6 +20,7 @@ const _card = 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
 
 class _GrowingBoard implements WaterBoardStore {
   bool weaver = false;
+  bool farCinema = false;
   bool perspective = false;
   @override
   Future<WaterState> load() async => WaterState(
@@ -28,8 +31,11 @@ class _GrowingBoard implements WaterBoardStore {
       'lookout': const StationState('lookout', Cell(4, 6), 1, true),
       if (weaver)
         'fenyszovo': const StationState('fenyszovo', Cell(6, 6), 1, false),
+      if (farCinema)
+        'holdsteg': const StationState('holdsteg', Cell(13, 6), 1, false),
     },
   );
+
   @override
   Future<void> setPerspective(bool value) async => perspective = value;
   @override
@@ -37,6 +43,93 @@ class _GrowingBoard implements WaterBoardStore {
 }
 
 void main() {
+  testWidgets('a pending side image cannot block the next visible station', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _GrowingBoard()..farCinema = true;
+    final controller = WaterController(store);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: WaterPage(controller: controller),
+      ),
+    );
+    await waitForWaterBoard(tester);
+    final bytes = await rootBundle.load(_card);
+    PaintingBinding.instance.imageCache.clear();
+    final pending = Completer<ByteData?>();
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMessageHandler('flutter/assets', (message) async {
+      final path = utf8.decode(message!.buffer.asUint8List());
+      if (path == _card) return pending.future;
+      var file = File(path);
+      if (!await file.exists()) file = File('build/unit_test_assets/$path');
+      if (!await file.exists()) return null;
+      return ByteData.sublistView(await file.readAsBytes());
+    });
+    addTearDown(() {
+      if (!pending.isCompleted) pending.complete(bytes);
+      messenger.setMockMessageHandler('flutter/assets', null);
+    });
+    store.weaver = true;
+    await controller.refresh();
+    const first =
+        'assets/artwork/milestones/forest/stations/fenyszovo_1x1_ground.svg';
+    const next =
+        'assets/artwork/milestones/forest/stations/holdsteg_1x1_ground.svg';
+    Future<void> waitForPicture(String asset) async {
+      final timer = Stopwatch()..start();
+      while (timer.elapsed < const Duration(seconds: 10)) {
+        await tester.pump();
+        final ground = find.byType(ForestGround);
+        if (ground.evaluate().isNotEmpty &&
+            tester
+                    .widget<ForestGround>(ground.first)
+                    .svgPictures
+                    ?.contains(asset) ==
+                true) {
+          return;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+      }
+      fail('The visible scene did not prepare $asset');
+    }
+
+    await waitForPicture(first);
+    expect(pending.isCompleted, isFalse);
+    controller.move(4, 0);
+    await waitForPicture(next);
+    final timer = Stopwatch()..start();
+    while (timer.elapsed < const Duration(seconds: 10) &&
+        !controller.diagnostics!.operationLines.any(
+          (line) => line.contains('Léptetés') && line.contains('rajz beadva'),
+        )) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+    }
+    expect(
+      controller.diagnostics!.operationLines,
+      contains(
+        predicate<String>(
+          (line) => line.contains('Léptetés') && line.contains('rajz beadva'),
+        ),
+      ),
+    );
+    expect(pending.isCompleted, isFalse);
+    pending.complete(bytes);
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+  });
+
   testWidgets(
     'a supplied catalog with a changed scene never sets state during build',
     (tester) async {
@@ -44,6 +137,8 @@ void main() {
       final catalog = await tester.runAsync(ForestCatalog.load);
       catalog!.preparedScene = (
         artworks: {'straight_meadow'},
+        geometry: {'straight_meadow'},
+        roads: <String>{},
         cards: <String>{},
         cinema: <String>{},
       );
@@ -95,7 +190,7 @@ void main() {
       ),
     );
     await waitForWaterBoard(tester);
-    final bytes = await rootBundle.load(_card);
+    final bytes = (await tester.runAsync(() => rootBundle.load(_card)))!;
     PaintingBinding.instance.imageCache.clear();
     final pending = Completer<ByteData?>();
     final messenger = tester.binding.defaultBinaryMessenger;

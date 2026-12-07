@@ -28,13 +28,25 @@ class ForestPictureCatalog {
   /// Returns false if another request or disposal superseded this request.
   /// The requested scene must fit in the bounded cache.
   Future<bool> prepare(Iterable<String> assets) {
+    return _request(assets, partial: false).then((result) => result != null);
+  }
+
+  /// Publishes successfully decoded pictures even when another asset fails.
+  /// A null result means the scene was superseded or disposed.
+  Future<Set<String>?> prepareAvailable(Iterable<String> assets) =>
+      _request(assets, partial: true);
+
+  Future<Set<String>?> _request(
+    Iterable<String> assets, {
+    required bool partial,
+  }) {
     if (_disposed) throw StateError('ForestPictureCatalog is disposed');
     final wanted = assets.toSet();
     if (wanted.length > maximumPictures) {
       throw ArgumentError('Forest scene exceeds the picture cache limit');
     }
     final revision = ++_revision;
-    final result = _queue.then((_) => _prepare(wanted, revision));
+    final result = _queue.then((_) => _prepare(wanted, revision, partial));
     _queue = result.then<void>(
       (_) {},
       onError: (Object error, StackTrace stack) {},
@@ -42,40 +54,70 @@ class ForestPictureCatalog {
     return result;
   }
 
-  Future<bool> _prepare(Set<String> wanted, int revision) async {
-    if (_disposed || revision != _revision) return false;
+  Future<Set<String>?> _prepare(
+    Set<String> wanted,
+    int revision,
+    bool partial,
+  ) async {
+    if (_disposed || revision != _revision) return null;
     final loaded = <String, PictureInfo>{};
+    final failed = <String>{};
+    Object? firstError;
+    StackTrace? firstStack;
     try {
       await Future.wait([
         for (final asset in wanted)
           if (!_pictures.containsKey(asset))
             () async {
-              // Only SVG text may cross the decoder isolate, not the bundle.
-              final svg = await _bundle.loadString(asset, cache: false);
-              loaded[asset] = await vg.loadPicture(SvgStringLoader(svg), null);
+              try {
+                // Only SVG text may cross the decoder isolate, not the bundle.
+                final svg = await _bundle.loadString(asset, cache: false);
+                loaded[asset] = await vg.loadPicture(
+                  SvgStringLoader(svg),
+                  null,
+                );
+              } catch (error, stack) {
+                failed.add(asset);
+                firstError ??= error;
+                firstStack ??= stack;
+              }
             }(),
       ]);
+      if (firstError != null && !partial) {
+        Error.throwWithStackTrace(firstError!, firstStack!);
+      }
     } catch (_) {
       for (final picture in loaded.values) {
         picture.picture.dispose();
       }
       rethrow;
     }
-    if (_disposed || revision != _revision) {
+    if (_disposed) {
       for (final picture in loaded.values) {
         picture.picture.dispose();
       }
-      return false;
+      return null;
+    }
+    if (revision != _revision) {
+      for (final entry in loaded.entries) {
+        if (_pictures.length < maximumPictures &&
+            !_pictures.containsKey(entry.key)) {
+          _pictures[entry.key] = entry.value;
+        } else {
+          entry.value.picture.dispose();
+        }
+      }
+      return null;
     }
     while (_pictures.length + loaded.length > maximumPictures) {
       final oldest = _pictures.keys.firstWhere((key) => !wanted.contains(key));
       _pictures.remove(oldest)!.picture.dispose();
     }
     for (final asset in wanted) {
-      final picture = _pictures.remove(asset) ?? loaded.remove(asset)!;
-      _pictures[asset] = picture;
+      final picture = _pictures.remove(asset) ?? loaded.remove(asset);
+      if (picture != null) _pictures[asset] = picture;
     }
-    return true;
+    return failed;
   }
 
   /// Draws an entire SVG into its world rectangle, rotating about its centre.

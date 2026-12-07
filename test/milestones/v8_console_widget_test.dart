@@ -45,7 +45,7 @@ void main() {
           final image = await box.toImage(pixelRatio: 1);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           await File(
-            'evidence/v8-$name.png',
+            'evidence/r04-v8-$name.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           image.dispose();
         });
@@ -87,8 +87,8 @@ void main() {
       await tester.tap(find.byTooltip('Diagnosztikai terminál'));
       await tester.pumpAndSettle();
       await capture('console');
-      await tester.tap(find.text('START CAPTURE'));
-      await tester.pumpAndSettle();
+      expect(find.text('Térképnapló'), findsOneWidget);
+      expect(find.text('Másolás a vágólapra'), findsOneWidget);
       await tester.tap(find.byTooltip('Bezárás').last);
       await tester.pumpAndSettle();
       expect(c.diagnostics!.recording, isTrue);
@@ -100,6 +100,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Nagyítás'));
       await tester.pumpAndSettle();
+      c.zoomOut();
+      c.move(-1, 0);
+      await tester.pumpAndSettle();
       c.select(const Cell(3, 7));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Lerakom a lapkát'));
@@ -109,9 +112,17 @@ void main() {
       expect((await repo.load()).tiles, hasLength(1));
       await tester.tap(find.byTooltip('Diagnosztikai terminál'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('MARK BUG NOW'));
-      await tester.tap(find.text('STOP CAPTURE'));
-      await tester.pumpAndSettle();
+      for (var i = 0; i < 100; i++) {
+        if (c.diagnostics!.operationLines.any(
+          (line) => line.contains('Lerakás') && line.contains('rajz beadva'),
+        )) {
+          break;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
       final records = c.diagnostics!.capture;
       final actions = records
           .where((r) => r['stage'] == 'pointer_down')
@@ -129,8 +140,13 @@ void main() {
       expect(ids.length, 3);
       expect(records.any((r) => r['stage'] == 'transaction_begin'), isTrue);
       expect(records.any((r) => r['stage'] == 'reachability_end'), isTrue);
-      expect(records.any((r) => r['stage'] == 'MARK BUG NOW'), isTrue);
-      expect(find.text('COPY FROZEN CAPTURE'), findsOneWidget);
+      expect(
+        c.diagnostics!.operationLines.any(
+          (line) => line.contains('Lerakás') && line.contains('rajz beadva'),
+        ),
+        isTrue,
+      );
+      expect(find.text('Másolás a vágólapra'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await c.close();
       c.dispose();

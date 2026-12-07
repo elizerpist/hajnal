@@ -14,15 +14,50 @@ const _svg = '''
 
 class _SvgBundle extends CachingAssetBundle {
   final Map<String, int> loads = {};
+  final Set<String> missing = {};
 
   @override
   Future<ByteData> load(String key) async {
     loads[key] = (loads[key] ?? 0) + 1;
+    if (missing.contains(key)) throw StateError('missing $key');
     return ByteData.sublistView(Uint8List.fromList(utf8.encode(_svg)));
   }
 }
 
 void main() {
+  testWidgets(
+    'one unavailable asset leaves other pictures drawable and can be retried',
+    (tester) async {
+      await tester.runAsync(() async {
+        final bundle = _SvgBundle()..missing.add('missing.svg');
+        final catalog = ForestPictureCatalog(bundle: bundle);
+        final failures = await catalog.prepareAvailable([
+          'road.svg',
+          'missing.svg',
+        ]);
+        expect(failures, {'missing.svg'});
+        final recorder = ui.PictureRecorder();
+        expect(
+          catalog.draw(
+            ui.Canvas(recorder),
+            'road.svg',
+            const ui.Rect.fromLTWH(0, 0, 128, 128),
+          ),
+          isTrue,
+        );
+        final image = recorder.endRecording();
+        image.dispose();
+        bundle.missing.clear();
+        expect(
+          await catalog.prepareAvailable(['road.svg', 'missing.svg']),
+          isEmpty,
+        );
+        expect(bundle.loads['road.svg'], 1);
+        expect(catalog.contains('missing.svg'), isTrue);
+        catalog.dispose();
+      });
+    },
+  );
   testWidgets(
     'SVG ground shares one world transform and rotates at its centre',
     (tester) async {

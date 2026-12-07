@@ -16,6 +16,7 @@ abstract final class WaterVisual {
     fontSize: 13,
   );
   static const diagnosticTitleStyle = TextStyle(
+    color: diagnosticText,
     fontWeight: FontWeight.bold,
     fontSize: 16,
   );
@@ -27,6 +28,11 @@ abstract final class WaterVisual {
   );
   static final diagnosticButtonShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(12),
+  );
+  static final diagnosticCopyButtonStyle = FilledButton.styleFrom(
+    backgroundColor: diagnosticAccent,
+    foregroundColor: diagnosticBackground,
+    shape: diagnosticButtonShape,
   );
   static const shoreSide = Color(0xffc6ad7c);
   static const rewardBackdrop = Colors.black54;

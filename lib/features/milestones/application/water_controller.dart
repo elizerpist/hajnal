@@ -8,8 +8,8 @@ import 'water_board_store.dart';
 import 'board_diagnostics.dart';
 
 class WaterController extends ChangeNotifier {
-  WaterController(this._store) {
-    unawaited(_enqueue(() async {}));
+  WaterController(this._store, {this.diagnostics, int? openingOperation}) {
+    unawaited(_enqueue(() async {}, diagnosticOp: openingOperation));
   }
   final WaterBoardStore _store;
   BoardDiagnostics? diagnostics;
@@ -24,6 +24,9 @@ class WaterController extends ChangeNotifier {
     'cardsEnabled': _state?.showStationCards,
     'roads': _state?.tiles.length,
     'stations': _state?.stations.length,
+    'target': _target == null ? null : [_target!.column, _target!.row],
+    'selected': _selected.name,
+    'selectedStock': _state?.counts[_selected],
   };
   Future<void> _pending = Future.value();
   bool _closed = false;
@@ -543,7 +546,15 @@ class WaterController extends ChangeNotifier {
     _message = null;
   });
   Future<void> add([TileType? type]) {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('add_stock');
     final chosen = type ?? _selected;
+    trace?.event(
+      'controller',
+      'stock_requested',
+      op: op,
+      data: {'type': chosen.name, 'before': _state?.counts[chosen]},
+    );
     final tiles = _state?.tiles;
     final first =
         tiles != null &&
@@ -551,6 +562,7 @@ class WaterController extends ChangeNotifier {
         _state!.counts.values.every((n) => n == 0);
     return _enqueue(() async {
       await _store.add(chosen);
+      trace?.event('store', 'stock_saved', op: op, data: {'type': chosen.name});
       _message = null;
       if (first) {
         final options = PathRules.targets(tiles, chosen, stations: _stations);
@@ -559,7 +571,7 @@ class WaterController extends ChangeNotifier {
           _turns = options.values.single.first;
         }
       }
-    });
+    }, diagnosticOp: op);
   }
 
   void selectType(TileType type) {
@@ -784,10 +796,14 @@ class WaterController extends ChangeNotifier {
     Future<BoardCommit> Function() operation, {
     required String rejectedMessage,
     void Function(BoardCommit)? onCommit,
+    int? diagnosticOp,
   }) {
+    final trace = diagnostics?.recording == true ? diagnostics : null;
     final next = _pending.then((_) async {
       try {
-        final result = await operation();
+        final result = diagnosticOp == null || trace == null
+            ? await operation()
+            : await trace.trace(diagnosticOp, operation);
         if (result.applied &&
             result.state != null &&
             _state?.revision == result.previousRevision) {
@@ -798,6 +814,12 @@ class WaterController extends ChangeNotifier {
             _target = null;
             _editRevision++;
           }
+          trace?.event(
+            'controller',
+            'published',
+            op: diagnosticOp,
+            data: diagnosticState(),
+          );
         } else {
           _state = await _loadAuthoritative();
           _message = rejectedMessage;
@@ -809,9 +831,21 @@ class WaterController extends ChangeNotifier {
             _placedSelection = null;
             _selectionRevision = null;
           }
+          trace?.event(
+            'controller',
+            'rejected',
+            op: diagnosticOp,
+            data: diagnosticState(),
+          );
         }
       } catch (_) {
         _message = 'Nem sikerült menteni. Próbáld újra.';
+        trace?.event(
+          'controller',
+          'rejected',
+          op: diagnosticOp,
+          data: {'result': 'mentési hiba'},
+        );
         try {
           _state = await _loadAuthoritative();
           if (_target != null && !geometricTargets.containsKey(_target)) {
@@ -836,11 +870,30 @@ class WaterController extends ChangeNotifier {
   Future<void> deploy() => deployStation(gardenCinema.key);
 
   Future<void> deployStation(String key, {int? requestedSize}) {
-    if (_saving || _state == null || incompatible) return Future.value();
-    if (!stationDefinitions.containsKey(key)) return Future.value();
+    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final op = trace?.accept('deploy_station');
+    trace?.event(
+      'controller',
+      'station_requested',
+      op: op,
+      data: {'station': key},
+    );
+    if (_saving ||
+        _state == null ||
+        incompatible ||
+        !stationDefinitions.containsKey(key)) {
+      trace?.event('controller', 'rejected', op: op);
+      return Future.value();
+    }
     final existing = _state!.stations[key];
     if (existing != null) {
       showFootprint(existing.anchor, existing.size, key: key);
+      trace?.event(
+        'controller',
+        'rejected',
+        op: op,
+        data: {'result': 'már lerakva'},
+      );
       return Future.value();
     }
     final revision = _state!.revision;
@@ -878,8 +931,21 @@ class WaterController extends ChangeNotifier {
             'Ehhez a pályához most nincs elérhető hely a ${stationDefinitions[key]!.label} számára $size×$size méretben.',
         onCommit: (result) {
           final cell = result.cell;
+          if (cell != null) {
+            trace?.event(
+              'controller',
+              'station_placed',
+              op: op,
+              data: {
+                'cell': [cell.column, cell.row],
+                'station': key,
+                'extent': size,
+              },
+            );
+          }
           if (cell != null) showFootprint(cell, size, key: key);
         },
+        diagnosticOp: op,
       );
     }
     return _enqueue(
@@ -916,8 +982,27 @@ class WaterController extends ChangeNotifier {
             station?.anchor == deployed &&
             station?.size == size) {
           showFootprint(deployed!, size, key: key);
+          trace?.event(
+            'controller',
+            'station_placed',
+            op: op,
+            data: {
+              'cell': [deployed!.column, deployed!.row],
+              'station': key,
+              'extent': size,
+            },
+          );
+          trace?.event(
+            'controller',
+            'published',
+            op: op,
+            data: diagnosticState(),
+          );
+        } else {
+          trace?.event('controller', 'rejected', op: op);
         }
       },
+      diagnosticOp: op,
     );
   }
 

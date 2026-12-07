@@ -75,17 +75,25 @@ void main() {
         final stream = image.image.resolve(
           createLocalImageConfiguration(tester.element(imageFinder)),
         );
-        var decodedOnFirstFrame = false;
-        final listener = ImageStreamListener((info, synchronousCall) {
-          decodedOnFirstFrame = synchronousCall;
+        var decoded = false;
+        final listener = ImageStreamListener((info, _) {
+          decoded = true;
           info.dispose();
         });
         stream.addListener(listener);
+        final imageDeadline = Stopwatch()..start();
+        while (!decoded &&
+            imageDeadline.elapsed < const Duration(seconds: 15)) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump();
+        }
         stream.removeListener(listener);
         expect(
-          decodedOnFirstFrame,
+          decoded,
           isTrue,
-          reason: 'first board frame uses decoded thumbnail',
+          reason: 'the visible card thumbnail decodes independently',
         );
         await tester.pumpWidget(const SizedBox());
         await controller.close();

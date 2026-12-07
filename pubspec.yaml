@@ -101,6 +101,7 @@ flutter:
     - assets/artwork/milestones/rewards/
     - assets/artwork/milestones/sea/
     - assets/artwork/milestones/forest/
+    - assets/artwork/milestones/forest/templates/
     - assets/artwork/milestones/forest/tiles/
     - assets/artwork/milestones/forest/props/
     - assets/artwork/milestones/forest/stations/

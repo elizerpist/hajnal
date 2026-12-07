@@ -8,6 +8,7 @@ import 'package:path_parsing/path_parsing.dart';
 import '../../../core/theme/water_visual.dart';
 import '../domain/water_view_data.dart';
 import 'forest_catalog.dart';
+import '../../../core/forest_template_archive.dart';
 import 'board_metrics.dart';
 
 class ForestPiece {
@@ -107,18 +108,33 @@ class ForestBlockCache {
       return;
     }
     final key = jsonEncode([
+      catalog.templateArchives != null,
       for (final art in catalog.artworks.values)
         [art.id, art.extent, art.land, art.waterCuts, art.openWaterCuts],
     ]);
     if (_sharedKey != key) {
-      _sharedCatalog = _LocalCatalog(catalog);
+      _sharedCatalog = catalog.templateArchives == null
+          ? _LocalCatalog(catalog)
+          : _LocalCatalog.fromArchive(catalog);
       _sharedKey = key;
     }
     _localCatalogs[catalog] = _sharedCatalog;
   }
 
+  /// Used by the asset generator, never by the normal application route.
+  static void generateTemplates(
+    ForestCatalog catalog,
+    void Function(String artwork, String key, Object value) output,
+  ) {
+    final generated = _LocalCatalog(catalog);
+    for (final entry in generated.templates.entries) {
+      output(entry.key.$1, _LocalCatalog.key(entry.key), entry.value.encode());
+    }
+  }
+
   ForestCatalog? _catalog;
   Object? _persistentIdentity;
+  Object? _coverage;
   _LocalScene? _localWorld;
   _LocalScene? _localPreview;
   final Map<(int, int), (String, ForestBlock)> _blocks = {};
@@ -133,6 +149,22 @@ class ForestBlockCache {
 
   String _pieceKey(ForestPiece p) =>
       '${p.cell.column},${p.cell.row},${p.artworkId},${p.turns},${p.seed},${p.artVersion}';
+
+  bool _samePromotedPieces(List<ForestPiece> pieces) {
+    final old = _signaturePieces;
+    final preview = _promotablePreview;
+    if (!_signatureSnapshotCurrent ||
+        old == null ||
+        preview == null ||
+        pieces.length != old.length + 1) {
+      return false;
+    }
+    final next = pieces.map(_pieceKey).toList()..remove(_pieceKey(preview));
+    final before = old.map(_pieceKey).toList()..sort();
+    next.sort();
+    return before.length == next.length &&
+        before.indexed.every((entry) => entry.$2 == next[entry.$1]);
+  }
 
   bool _canPromote(Object? next) {
     final old = _persistentIdentity;
@@ -214,6 +246,7 @@ class ForestBlockCache {
     Set<Cell> occupied = const {},
     ForestPiece? preview,
     Object? persistentIdentity,
+    Object? coverage,
   }) {
     if (!identical(_catalog, catalog)) {
       _catalog = catalog;
@@ -233,10 +266,14 @@ class ForestBlockCache {
     }
     var signature = _signature;
     List<String>? entries;
-    final promote = _preview != null && _canPromote(persistentIdentity);
+    final promote =
+        _preview != null &&
+        (_coverage == coverage || _samePromotedPieces(pieces)) &&
+        _canPromote(persistentIdentity);
     final inputsUnchanged =
         !promote &&
         (persistentIdentity != null &&
+                _coverage == coverage &&
                 identical(_persistentIdentity, persistentIdentity) ||
             _samePersistentInputs(pieces, occupied));
     if (!inputsUnchanged) {
@@ -260,9 +297,11 @@ class ForestBlockCache {
         _localWorld = _localPreview;
         _world = _preview;
       } else {
-        for (var y = 0; y < 4; y++) {
-          for (var x = 0; x < 4; x++) {
-            next.add(_resolveBlock(catalog, pieces, occupied, x, y));
+        if (catalog.templateArchives == null) {
+          for (var y = 0; y < 4; y++) {
+            for (var x = 0; x < 4; x++) {
+              next.add(_resolveBlock(catalog, pieces, occupied, x, y));
+            }
           }
         }
         _world = ForestGeometry._composite(catalog, pieces, next);
@@ -281,6 +320,7 @@ class ForestBlockCache {
       _signatureSnapshotCurrent = false;
     }
     _persistentIdentity = persistentIdentity;
+    _coverage = coverage;
     if (preview == null) {
       return _world!;
     }
@@ -1038,21 +1078,62 @@ class _LocalContour {
 }
 
 class _LocalVariant {
-  const _LocalVariant(this.land, this.shoreParts, this.boundaryParts);
+  const _LocalVariant(
+    this.land,
+    this.shoreParts,
+    this.boundaryParts,
+    this.contours,
+  );
   final Path land;
   final List<List<Path?>> shoreParts;
   final List<List<List<ForestBoundaryEdge>?>> boundaryParts;
+  final List<(List<Offset>, bool)> contours;
 }
 
 class _LocalTemplate {
   const _LocalTemplate(this.variants, this.dryCorners);
   final List<_LocalVariant> variants;
   final List<bool> dryCorners;
+
+  Object encode() => [
+    dryCorners,
+    for (final variant in variants)
+      [
+        variant.land.fillType.index,
+        [
+          for (final contour in variant.contours)
+            [
+              contour.$2,
+              for (final point in contour.$1) [point.dx, point.dy],
+            ],
+        ],
+        [
+          for (final part in variant.boundaryParts)
+            [
+              for (final group in part)
+                group == null
+                    ? null
+                    : [
+                        for (final edge in group)
+                          [
+                            edge.a.dx,
+                            edge.a.dy,
+                            edge.b.dx,
+                            edge.b.dy,
+                            edge.outward.dx,
+                            edge.outward.dy,
+                          ],
+                      ],
+            ],
+        ],
+      ],
+  ];
 }
 
 /// The expensive path operations belong to catalog preparation.
 class _LocalCatalog {
-  _LocalCatalog(this.catalog) {
+  _LocalCatalog(this.catalog) : _packaged = false {
+    if (BoardMetrics.enabled) BoardMetrics.templateBuilds++;
     for (final art in catalog.artworks.values) {
       final maxTurns =
           art.id.startsWith('straight_') ||
@@ -1159,8 +1240,74 @@ class _LocalCatalog {
       }
     }
   }
+  _LocalCatalog.fromArchive(this.catalog) : _packaged = true;
   final ForestCatalog catalog;
+  final bool _packaged;
+  final Map<String, ForestTemplateArchive> _archives = {};
   final Map<(String, int, int, int, int, int), _LocalTemplate> templates = {};
+
+  static String key((String, int, int, int, int, int) value) =>
+      '${value.$1}|${value.$2}|${value.$3}|${value.$4}|${value.$5}|${value.$6}';
+
+  _LocalTemplate _decode(Object value) {
+    final raw = value as List<dynamic>;
+    final dry = (raw.first as List<dynamic>).cast<bool>();
+    final variants = <_LocalVariant>[];
+    for (final item in raw.skip(1)) {
+      final data = item as List<dynamic>;
+      final path = Path()..fillType = PathFillType.values[data[0] as int];
+      for (final shape in data[1] as List<dynamic>) {
+        final points = (shape as List<dynamic>).skip(1).map((value) {
+          final xy = value as List<dynamic>;
+          return Offset((xy[0] as num).toDouble(), (xy[1] as num).toDouble());
+        }).toList();
+        final closed = shape.first as bool;
+        if (points.isNotEmpty) {
+          path.moveTo(points.first.dx, points.first.dy);
+          for (final point in points.skip(1)) {
+            path.lineTo(point.dx, point.dy);
+          }
+          if (closed) path.close();
+        }
+      }
+      final groups = <List<List<ForestBoundaryEdge>?>>[];
+      final shores = <List<Path?>>[];
+      for (final rawPart in data[2] as List<dynamic>) {
+        final part = <List<ForestBoundaryEdge>?>[];
+        final paths = <Path?>[];
+        for (final rawGroup in rawPart as List<dynamic>) {
+          if (rawGroup == null) {
+            part.add(null);
+            paths.add(null);
+            continue;
+          }
+          final edges = <ForestBoundaryEdge>[];
+          final shore = Path();
+          for (final rawEdge in rawGroup as List<dynamic>) {
+            final n = (rawEdge as List<dynamic>).cast<num>();
+            final a = Offset(n[0].toDouble(), n[1].toDouble());
+            final b = Offset(n[2].toDouble(), n[3].toDouble());
+            edges.add(
+              ForestBoundaryEdge(
+                a,
+                b,
+                Offset(n[4].toDouble(), n[5].toDouble()),
+              ),
+            );
+            shore
+              ..moveTo(a.dx, a.dy)
+              ..lineTo(b.dx, b.dy);
+          }
+          part.add(edges);
+          paths.add(shore);
+        }
+        groups.add(part);
+        shores.add(paths);
+      }
+      variants.add(_LocalVariant(path, shores, groups, const []));
+    }
+    return _LocalTemplate(variants, dry);
+  }
 
   static List<_LocalContour> _contours(
     Path shape,
@@ -1224,6 +1371,7 @@ class _LocalCatalog {
 
     for (var variant = 0; variant < 4; variant++) {
       final path = Path()..fillType = source.fillType;
+      final polygons = <(List<Offset>, bool)>[];
       final groups = List.generate(
         9,
         (_) => List<List<ForestBoundaryEdge>?>.filled(5, null),
@@ -1270,6 +1418,7 @@ class _LocalCatalog {
           continue;
         }
         final points = [for (final p in contour.points) displaced(p)];
+        polygons.add((points, contour.closed));
         path.moveTo(points.first.dx, points.first.dy);
         for (final p in points.skip(1)) {
           path.lineTo(p.dx, p.dy);
@@ -1307,7 +1456,7 @@ class _LocalCatalog {
             ..lineTo(b.dx, b.dy);
         }
       }
-      variants.add(_LocalVariant(path, shores, groups));
+      variants.add(_LocalVariant(path, shores, groups, polygons));
     }
     return variants;
   }
@@ -1343,7 +1492,13 @@ class _LocalCatalog {
       0,
       (mask, side) => mask | (1 << ((_dirs.indexOf(side) + turn) % 4)),
     );
-    return templates[(art.id, turn, x, y, occupied & openMask, connected)]!;
+    final lookup = (art.id, turn, x, y, occupied & openMask, connected);
+    if (!_packaged) return templates[lookup]!;
+    final archive = _archives.putIfAbsent(
+      piece.artworkId,
+      () => ForestTemplateArchive(catalog.templateArchives![piece.artworkId]!),
+    );
+    return templates[lookup] ??= _decode(archive.read(key(lookup)));
   }
 }
 

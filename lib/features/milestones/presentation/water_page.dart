@@ -17,6 +17,8 @@ import 'board_focus.dart';
 import 'board_frame.dart';
 import 'board_projection.dart';
 import 'forest_catalog.dart';
+import 'forest_picture_catalog.dart';
+import 'forest_terrain.dart' show ForestDraw;
 import 'reward_page.dart';
 import 'water_board_view.dart';
 import 'water_tile_view.dart';
@@ -34,14 +36,23 @@ const _forestExamples = {
 };
 
 class WaterPage extends StatefulWidget {
-  const WaterPage({super.key, required this.controller});
+  const WaterPage({
+    super.key,
+    required this.controller,
+    this.diagnostics,
+    this.openingOperation,
+    this.pictures,
+  });
   final WaterController controller;
+  final BoardDiagnostics? diagnostics;
+  final int? openingOperation;
+  final ForestPictureCatalog? pictures;
   @override
   State<WaterPage> createState() => _WaterPageState();
 }
 
 class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
-  final BoardDiagnostics _diagnostics = BoardDiagnostics();
+  late final BoardDiagnostics _diagnostics;
   final BoardFrameGeometryCache _frameGeometry = BoardFrameGeometryCache();
   final GlobalKey _compactBodyKey = GlobalKey();
   final GlobalKey _compactZoomKey = GlobalKey();
@@ -53,6 +64,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   double? _terminalTop;
   Rect? _terminalOnBoard;
   bool _hudScheduled = false;
+  bool _surfaceReported = false;
   bool _oldMetrics = false;
   late final _frameTimings = DiagnosticFrameTimings(
     (data) => _diagnostics.event('frame', 'timing_unpaired', data: data),
@@ -63,6 +75,15 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     int cameraRevision,
     String shell,
   ) {
+    if (_diagnostics.needsDrawReport &&
+        frame.state.tiles.isEmpty &&
+        frame.state.stations.isEmpty) {
+      final editRevision =
+          widget.controller.diagnosticState()['editRevision'] as int;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _reportDraws(frame, cameraRevision, editRevision, const []),
+      );
+    }
     final target = _diagnostics.lastPlacedTarget;
     final cell = target == null ? null : Cell(target[0], target[1]);
     final details = <String, Object?>{
@@ -214,6 +235,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   String? _panel;
   Future<ForestCatalog>? _catalog;
   ForestCatalog? _preparedCatalog;
+  AssetBundle? _pictureBundle;
+  ForestPictureCatalog? _pictures;
   Object? _actionTextMetricsKey;
   Size? _actionTextMetrics;
 
@@ -259,11 +282,63 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bundle = DefaultAssetBundle.of(context);
+    if (!identical(bundle, _pictureBundle)) {
+      if (widget.pictures == null) _pictures?.dispose();
+      _pictureBundle = bundle;
+      _pictures = widget.pictures ?? ForestPictureCatalog(bundle: bundle);
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
+    _diagnostics =
+        widget.diagnostics ??
+        (BoardDiagnostics()..startAutomatic({
+          'appSha': const String.fromEnvironment(
+            'HAJNAL_BUILD_SHA',
+            defaultValue: 'ismeretlen',
+          ),
+        }));
     WidgetsBinding.instance.addObserver(this);
     widget.controller.diagnostics = _diagnostics;
     widget.controller.addListener(_syncPanel);
+  }
+
+  void _reportDraws(
+    BoardFrame frame,
+    int cameraRevision,
+    int editRevision,
+    List<ForestDraw> draws,
+  ) {
+    if (!mounted ||
+        widget.controller.state?.revision != frame.state.revision ||
+        widget.controller.cameraChanges.value != cameraRevision ||
+        widget.controller.diagnosticState()['editRevision'] != editRevision) {
+      return;
+    }
+    _diagnostics.submittedFrame(
+      worldRevision: frame.state.revision,
+      cameraRevision: cameraRevision,
+      editRevision: editRevision,
+      roads: frame.state.tiles.length,
+      stations: frame.state.stations.length,
+      visibleCells: [
+        for (final cell in frame.visibleCells) [cell.column, cell.row],
+      ],
+      draws: [
+        for (final draw in draws)
+          {
+            'cell': [draw.cell.column, draw.cell.row],
+            'kind': draw.kind,
+            'asset': draw.asset,
+            'preview': draw.preview,
+          },
+      ],
+    );
   }
 
   void _syncPanel() {
@@ -296,6 +371,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.diagnostics = null;
     _diagnostics.dispose();
+    if (widget.pictures == null) _pictures?.dispose();
     widget.controller.stationFocusResolver = null;
     widget.controller.cameraMoveResolver = null;
     widget.controller.cameraVisibilityResolver = null;
@@ -797,7 +873,16 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
               ),
             ),
           ),
-        _fullscreenIcon(context, Icons.add, '+1 lapka', () => controller.add()),
+        _TracedControl(
+          controller: controller,
+          action: 'add_stock',
+          child: _fullscreenIcon(
+            context,
+            Icons.add,
+            '+1 lapka',
+            () => controller.add(),
+          ),
+        ),
       ],
     );
   }
@@ -883,6 +968,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         final panelTop = (panelMinTop + (panelIndex < 0 ? 0 : panelIndex * 54))
             .clamp(panelMinTop, panelMaxTop);
         final frameCameraRevision = controller.cameraChanges.value;
+        final frameEditRevision =
+            controller.diagnosticState()['editRevision'] as int;
         final frame = BoardFrame.capture(
           controller,
           compactSide,
@@ -1006,6 +1093,15 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                           _openStation(station, mediaKey: media),
                       onTargetSelected: () => setState(() => _panel = 'road'),
                       preparedCatalog: _preparedCatalog,
+                      pictures: _pictures,
+                      onDrawn: !_diagnostics.needsDrawReport
+                          ? null
+                          : (painted, draws) => _reportDraws(
+                              painted,
+                              frameCameraRevision,
+                              frameEditRevision,
+                              draws,
+                            ),
                       loadCatalog: _loadCatalog,
                       invalidateCatalog: _invalidateCatalog,
                       onCatalogReady: _acceptCatalog,
@@ -1212,6 +1308,10 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     final style = HajnalStyle.of(context);
     _diagnostics.environment = {
       'shell': _fullscreen ? 'fullscreen' : 'compact',
+      if (controller.state != null)
+        'projection': controller.state!.perspective ? '3D' : '2D',
+      if (controller.state != null)
+        'board': controller.state!.extended ? 'Extended' : 'Basic',
     };
     return PopScope<Object?>(
       canPop:
@@ -1261,6 +1361,19 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                   ],
                 ),
               );
+            }
+            if (!_surfaceReported) {
+              _surfaceReported = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  _diagnostics.event(
+                    'navigation',
+                    'surface_ready',
+                    op: widget.openingOperation,
+                    data: {'result': 'felület használható'},
+                  );
+                }
+              });
             }
             if (controller.incompatible) _askAboutOldBoard();
             if (_fullscreen) {
@@ -1403,6 +1516,10 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                       );
                                   final frameCameraRevision =
                                       controller.cameraChanges.value;
+                                  final frameEditRevision =
+                                      controller
+                                              .diagnosticState()['editRevision']
+                                          as int;
                                   final projection = state.perspective
                                       ? BoardProjection.perspective()
                                       : BoardProjection.flat();
@@ -1474,6 +1591,20 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                       ),
                                                   preparedCatalog:
                                                       _preparedCatalog,
+                                                  pictures: _pictures,
+                                                  onDrawn:
+                                                      !_diagnostics
+                                                          .needsDrawReport
+                                                      ? null
+                                                      : (
+                                                          painted,
+                                                          draws,
+                                                        ) => _reportDraws(
+                                                          painted,
+                                                          frameCameraRevision,
+                                                          frameEditRevision,
+                                                          draws,
+                                                        ),
                                                   loadCatalog: _loadCatalog,
                                                   invalidateCatalog:
                                                       _invalidateCatalog,
@@ -1540,20 +1671,24 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   flex: 3,
-                                  child: OutlinedButton(
-                                    style: OutlinedButton.styleFrom(
-                                      minimumSize: const Size(0, 48),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 4,
+                                  child: _TracedControl(
+                                    controller: controller,
+                                    action: 'add_stock',
+                                    child: OutlinedButton(
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size(0, 48),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                        ),
                                       ),
-                                    ),
-                                    onPressed:
-                                        controller.saving ||
-                                            controller.incompatible
-                                        ? null
-                                        : () => controller.add(),
-                                    child: const FittedBox(
-                                      child: Text('+1 lapka'),
+                                      onPressed:
+                                          controller.saving ||
+                                              controller.incompatible
+                                          ? null
+                                          : () => controller.add(),
+                                      child: const FittedBox(
+                                        child: Text('+1 lapka'),
+                                      ),
                                     ),
                                   ),
                                 ),

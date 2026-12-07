@@ -13,6 +13,8 @@ import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/board_frame.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+import 'package:hajnal/features/milestones/presentation/forest_terrain.dart'
+    show ForestGround;
 
 class _ColdStore implements WaterBoardStore {
   @override
@@ -181,13 +183,31 @@ void main() {
         );
         await tester.pump();
         if (find
-            .text('A pálya grafikája nem tölthető be.')
+            .textContaining('A pálya grafikája nem tölthető be')
             .evaluate()
             .isNotEmpty) {
           break;
         }
       }
-      expect(find.text('A pálya grafikája nem tölthető be.'), findsOneWidget);
+      expect(
+        find.textContaining('A pálya grafikája nem tölthető be'),
+        findsOneWidget,
+      );
+      final ground = tester.widget<ForestGround>(
+        find.byType(ForestGround).first,
+      );
+      expect(
+        ground.svgPictures!.contains(catalog.artworks['lookout_1x1']!.ground),
+        isTrue,
+      );
+      if (kind != 'card') {
+        expect(
+          ground.svgPictures!.contains(
+            'assets/artwork/milestones/sea/road_straight.svg',
+          ),
+          isTrue,
+        );
+      }
       final before = controller.origin;
       await tester.tap(find.byTooltip('Nézet jobbra'));
       await tester.pump();
@@ -241,13 +261,16 @@ void main() {
       );
       await tester.pump();
       if (find
-          .text('A pálya grafikája nem tölthető be.')
+          .textContaining('A pálya grafikája nem tölthető be')
           .evaluate()
           .isNotEmpty) {
         break;
       }
     }
-    expect(find.text('A pálya grafikája nem tölthető be.'), findsOneWidget);
+    expect(
+      find.textContaining('A pálya grafikája nem tölthető be'),
+      findsOneWidget,
+    );
     final before = controller.origin;
     await tester.tap(find.byTooltip('Nézet jobbra'));
     await tester.pump();
@@ -294,13 +317,16 @@ void main() {
       );
       await tester.pump();
       if (find
-          .text('A pálya grafikája nem tölthető be.')
+          .textContaining('A pálya grafikája nem tölthető be')
           .evaluate()
           .isNotEmpty) {
         break;
       }
     }
-    expect(find.text('A pálya grafikája nem tölthető be.'), findsOneWidget);
+    expect(
+      find.textContaining('A pálya grafikája nem tölthető be'),
+      findsOneWidget,
+    );
     final before = controller.origin;
     await tester.tap(find.byTooltip('Nézet jobbra'));
     await tester.pump();
@@ -316,7 +342,10 @@ void main() {
       if (find.byKey(const Key('water-board')).evaluate().isNotEmpty) break;
     }
     expect(find.byKey(const Key('water-board')), findsOneWidget);
-    expect(find.text('A pálya grafikája nem tölthető be.'), findsNothing);
+    expect(
+      find.textContaining('A pálya grafikája nem tölthető be'),
+      findsNothing,
+    );
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pump();
     await tester.pump();

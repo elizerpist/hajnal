@@ -6,9 +6,12 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/water_visual.dart';
 
 const forestCatalogAsset = 'assets/artwork/milestones/forest/catalog.json';
+const forestTemplateRoot = 'assets/artwork/milestones/forest/templates';
 
 typedef ForestPreparedScene = ({
   Set<String> artworks,
+  Set<String> geometry,
+  Set<String> roads,
   Set<String> cards,
   Set<String> cinema,
 });
@@ -98,11 +101,41 @@ class ForestCatalog {
   final Map<String, Color> palette;
   final Map<String, dynamic> stationCards;
   ForestPreparedScene? preparedScene;
+  Map<String, Uint8List>? templateArchives;
+  static final Map<String, Uint8List> _templates = {};
+  final Map<String, Future<Uint8List>> _loadingTemplates = {};
 
-  static Future<ForestCatalog> load() async => ForestCatalog.fromJson(
-    jsonDecode(await rootBundle.loadString(forestCatalogAsset, cache: false))
-        as Map<String, dynamic>,
-  );
+  static Future<ForestCatalog> load() async {
+    final catalog = ForestCatalog.fromJson(
+      jsonDecode(await rootBundle.loadString(forestCatalogAsset, cache: false))
+          as Map<String, dynamic>,
+    );
+    catalog.templateArchives = _templates;
+    return catalog;
+  }
+
+  Future<void> prepareTemplates(Set<String> ids) async {
+    if (templateArchives == null) return;
+    await Future.wait(
+      ids.map((id) async {
+        if (_templates.containsKey(id)) return;
+        final future = _loadingTemplates.putIfAbsent(id, () async {
+          final value = await rootBundle.load('$forestTemplateRoot/$id.r04');
+          return value.buffer.asUint8List(
+            value.offsetInBytes,
+            value.lengthInBytes,
+          );
+        });
+        try {
+          _templates[id] = await future;
+        } finally {
+          if (identical(_loadingTemplates[id], future)) {
+            _loadingTemplates.remove(id);
+          }
+        }
+      }),
+    );
+  }
 
   static void invalidate() => rootBundle.evict(forestCatalogAsset);
 

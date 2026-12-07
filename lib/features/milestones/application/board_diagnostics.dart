@@ -28,6 +28,11 @@ class BoardDiagnostics extends ChangeNotifier {
   List<int>? lastPlacedTarget;
   bool recording = false;
   bool frozen = false;
+  bool _automatic = false;
+  final Set<int> _completed = {};
+  final Map<int, Timer> _deadlines = {};
+  int _removedOperations = 0;
+  int? _openingOperation;
   bool _panelVisible = false;
   bool get panelVisible => _panelVisible;
   set panelVisible(bool visible) {
@@ -68,6 +73,27 @@ class BoardDiagnostics extends ChangeNotifier {
   }
 
   int? get lastOperation => _lastOperation;
+  bool get observesUnattributedPaint => !_automatic;
+  bool get needsEmptyFrame =>
+      _openingOperation != null && !_completed.contains(_openingOperation);
+  bool get needsDrawReport =>
+      _automatic &&
+      _operations.entries.any(
+        (entry) =>
+            !_completed.contains(entry.key) &&
+            entry.value.any(
+              (row) => {
+                'open',
+                'pan',
+                'zoom',
+                'place',
+                'select_target',
+                'select_type',
+                'rotate',
+                'deploy_station',
+              }.contains(row['action']),
+            ),
+      );
   List<Map<String, Object?>> get entries => List.unmodifiable(_live);
   List<Map<String, Object?>> get capture => List.unmodifiable(_capture);
 
@@ -99,7 +125,11 @@ class BoardDiagnostics extends ChangeNotifier {
   }) {
     if (!recording ||
         (captureToken != null && captureToken != _captureId) ||
-        (op != null && op < _firstCaptureOp)) {
+        (op != null && op < _firstCaptureOp) ||
+        (_automatic &&
+            (op == null ||
+                stage == 'hud_boundary' ||
+                _completed.contains(op)))) {
       return;
     }
     final row = <String, Object?>{
@@ -141,7 +171,7 @@ class BoardDiagnostics extends ChangeNotifier {
         }
       }
     }
-    if (stage == 'world_boundary') {
+    if (!_automatic && stage == 'world_boundary') {
       for (final rows in _operations.values) {
         final applied = rows
             .where((r) => r['stage'] == 'applied' || r['stage'] == 'published')
@@ -175,11 +205,339 @@ class BoardDiagnostics extends ChangeNotifier {
             (source == 'photo' && _photoResults.containsKey(stage)))) {
       _inflight.remove(op);
     }
+    final action = op == null
+        ? null
+        : _operations[op]
+              ?.where((row) => row['action'] != null)
+              .lastOrNull?['action'];
+    if (_automatic &&
+        op != null &&
+        (stage == 'rejected' ||
+            stage == 'pointer_cancel' ||
+            stage == 'first_usable_frame' && source == 'panel' ||
+            stage == 'draw_submitted' ||
+            stage == 'outside_view' ||
+            stage == 'empty_board' ||
+            stage == 'timed_out' ||
+            stage == 'superseded' ||
+            source == 'photo' && _photoResults.containsKey(stage) ||
+            stage == 'load_end' && action == 'add_stock' ||
+            stage == 'applied' && action == 'select_placed' ||
+            stage == 'applied' &&
+                action == 'select_type' &&
+                data['target'] == null)) {
+      _complete(op);
+    }
     if (stage != 'hud_boundary' && source != 'panel') _refreshPanel();
   }
 
+  void startAutomatic(Map<String, Object?> header) {
+    start(header);
+    _automatic = true;
+  }
+
+  void _complete(int op) {
+    _deadlines.remove(op)?.cancel();
+    _completed.add(op);
+    while (_completed.length > 32) {
+      final oldest = _completed.firstWhere(
+        (id) => id != _openingOperation,
+        orElse: () => _completed.first,
+      );
+      _completed.remove(oldest);
+      _operations.remove(oldest);
+      _removedOperations++;
+    }
+    _refreshPanel();
+  }
+
+  void submittedFrame({
+    required int worldRevision,
+    required int cameraRevision,
+    required int editRevision,
+    required int roads,
+    required int stations,
+    required List<Map<String, Object?>> draws,
+    List<List<int>>? visibleCells,
+  }) {
+    if (!_automatic || !recording) return;
+    for (final entry in _operations.entries.toList()) {
+      if (_completed.contains(entry.key)) continue;
+      final rows = entry.value;
+      final action = rows
+          .where((row) => row['action'] != null)
+          .lastOrNull?['action'];
+      if (!{
+        'open',
+        'pan',
+        'zoom',
+        'place',
+        'select_target',
+        'select_type',
+        'rotate',
+        'deploy_station',
+      }.contains(action)) {
+        continue;
+      }
+      final applied = rows
+          .where(
+            (row) =>
+                row['stage'] == 'published' ||
+                row['stage'] == 'applied' ||
+                row['stage'] == 'load_end',
+          )
+          .lastOrNull;
+      if (applied == null ||
+          applied['worldRevision'] != worldRevision ||
+          applied['cameraRevision'] != cameraRevision ||
+          applied['editRevision'] != editRevision) {
+        continue;
+      }
+      final confirmed = rows
+          .where(
+            (row) =>
+                row['stage'] == 'confirm' || row['stage'] == 'station_placed',
+          )
+          .lastOrNull;
+      final target = {'open', 'pan', 'zoom'}.contains(action)
+          ? null
+          : confirmed?['cell'] ?? applied['target'];
+      final expectedKind = action == 'deploy_station'
+          ? 'station'
+          : action == 'place' ||
+                action == 'select_target' ||
+                action == 'select_type' ||
+                action == 'rotate'
+          ? 'road'
+          : null;
+      final expectedPreview =
+          action == 'select_target' ||
+          action == 'select_type' ||
+          action == 'rotate';
+      final matches = draws
+          .where(
+            (draw) =>
+                (expectedKind == null || draw['kind'] == expectedKind) &&
+                (target == null ||
+                    listEquals(
+                      draw['cell'] as List<int>?,
+                      target as List<int>?,
+                    )) &&
+                (!expectedPreview || draw['preview'] == true) &&
+                (action != 'place' || draw['preview'] == false),
+          )
+          .toList();
+      if (matches.isNotEmpty) {
+        event(
+          'renderer',
+          'draw_submitted',
+          op: entry.key,
+          data: {'result': 'rajz beadva', 'asset': matches.first['asset']},
+        );
+      } else if (target is List<int> &&
+          visibleCells != null &&
+          !visibleCells.any((cell) {
+            final extent = confirmed?['extent'] as int? ?? 1;
+            return cell[0] >= target[0] &&
+                cell[0] < target[0] + extent &&
+                cell[1] >= target[1] &&
+                cell[1] < target[1] + extent;
+          })) {
+        event(
+          'renderer',
+          'outside_view',
+          op: entry.key,
+          data: {'result': 'cél a nézeten kívül'},
+        );
+      } else if ({'open', 'pan', 'zoom'}.contains(action) &&
+          roads == 0 &&
+          stations == 0) {
+        event(
+          'renderer',
+          'empty_board',
+          op: entry.key,
+          data: {'result': 'üres pálya'},
+        );
+      }
+    }
+  }
+
+  void assetFailed(List<int> cell, String asset) {
+    if (!_automatic || !recording) return;
+    for (final entry in _operations.entries.toList()) {
+      if (_completed.contains(entry.key)) continue;
+      final rows = entry.value;
+      final action = rows
+          .where((row) => row['action'] != null)
+          .lastOrNull?['action'];
+      if (!{
+        'place',
+        'select_target',
+        'select_type',
+        'rotate',
+        'deploy_station',
+      }.contains(action)) {
+        continue;
+      }
+      final target = rows
+          .where((row) => row['cell'] != null || row['target'] != null)
+          .lastOrNull;
+      final actual = target?['cell'] ?? target?['target'];
+      if (actual is List<int> && listEquals(actual, cell)) {
+        event(
+          'assets',
+          'asset_error',
+          op: entry.key,
+          data: {
+            'result': 'rajz hiányzik: assethiba',
+            'asset': asset.split('/').last,
+          },
+        );
+        _complete(entry.key);
+      }
+    }
+  }
+
+  void openingStage(String stage, {String? error}) {
+    final op = _openingOperation;
+    if (!_automatic || op == null || _completed.contains(op)) return;
+    event(
+      'assets',
+      stage,
+      op: op,
+      data: {if (error != null) 'result': 'betöltési hiba: $error'},
+    );
+    if (error != null) _complete(op);
+  }
+
+  List<String> _allOperationLines() {
+    final lines = <String>[];
+    for (final entry in _operations.entries) {
+      final rows = entry.value;
+      final action =
+          rows.where((row) => row['action'] != null).lastOrNull?['action']
+              as String?;
+      if (action == null) continue;
+      final start =
+          rows.where((row) => row['stage'] == 'pointer_up').firstOrNull ??
+          rows.where((row) => row['stage'] == 'begin').firstOrNull;
+      final last = rows.last;
+      final previousStage = rows.length > 1
+          ? rows[rows.length - 2]['stage']
+          : 'kezdés';
+      final result =
+          last['result'] ??
+          switch (last['stage']) {
+            'timed_out' => 'rajz hiányzik, utolsó szakasz: $previousStage',
+            'rejected' => 'elutasítva',
+            'superseded' => 'felülírva',
+            'pointer_cancel' => 'megszakítva',
+            'load_end' when action == 'add_stock' => 'készlet frissítve',
+            'applied'
+                when action == 'select_type' || action == 'select_placed' =>
+              'kiválasztva',
+            _ when _completed.contains(entry.key) => 'kész: ${last['stage']}',
+            _ => 'folyamatban: ${last['stage']}',
+          };
+      final elapsed = start == null
+          ? ''
+          : ' · ${((last['us'] as int) - (start['us'] as int)) / 1000} ms';
+      final surface = rows
+          .where((row) => row['stage'] == 'surface_ready')
+          .firstOrNull;
+      final surfaceTime = action == 'open' && start != null && surface != null
+          ? ' · felület ${((surface['us'] as int) - (start['us'] as int)) / 1000} ms'
+          : '';
+      final cell = rows
+          .where((row) => row['cell'] != null || row['target'] != null)
+          .lastOrNull;
+      final target = cell == null ? '' : ' ${cell['cell'] ?? cell['target']}';
+      final assetError = last['stage'] == 'asset_error'
+          ? ' (${last['asset']})'
+          : '';
+      final label = switch (action) {
+        'open' => 'Mérföldkövek megnyitása',
+        'pan' => 'Léptetés',
+        'zoom' => 'Nagyítás',
+        'place' => 'Lerakás',
+        'select_target' => 'Célmező',
+        'select_type' => 'Lapkatípus',
+        'rotate' => 'Forgatás',
+        'deploy_station' => 'Állomás',
+        'panel_open' => 'Térképnapló',
+        'photo_open' => 'Kép megnyitása',
+        'photo_close' => 'Kép bezárása',
+        'add_stock' => 'Készlet bővítése',
+        _ => 'Művelet',
+      };
+      final stockRequest = rows
+          .where((row) => row['stage'] == 'stock_requested')
+          .firstOrNull;
+      final stockSaved = rows
+          .where((row) => row['stage'] == 'stock_saved')
+          .firstOrNull;
+      final stockLoaded = rows
+          .where((row) => row['stage'] == 'load_end')
+          .lastOrNull;
+      final txStart = rows
+          .where((row) => row['stage'] == 'transaction_begin')
+          .firstOrNull;
+      final txEnd = rows
+          .where((row) => row['stage'] == 'transaction_end')
+          .firstOrNull;
+      final transaction = txStart != null && txEnd != null
+          ? ' · tranzakció ${((txEnd['us'] as int) - (txStart['us'] as int)) / 1000} ms'
+          : '';
+      final stock = action == 'add_stock' && stockRequest != null
+          ? ' · ${stockRequest['type']}: ${stockRequest['before']} → ${stockLoaded?['selectedStock'] ?? '?'} · ${stockSaved == null ? 'mentés nem igazolt' : 'mentve'}'
+          : '';
+      lines.add(
+        '$label$target · $result$assetError$elapsed$surfaceTime$stock$transaction',
+      );
+    }
+    return lines;
+  }
+
+  ({List<String> lines, int omitted}) get _visibleRows {
+    final rows = _allOperationLines();
+    var omitted = _removedOperations;
+    String output() =>
+        'Hajnal R04 · $_shortSha · $_mode · kimaradt: $omitted\n${rows.join('\n')}';
+    while (utf8.encode(output()).length > 8192 && rows.isNotEmpty) {
+      rows.removeAt(rows.length > 1 && _openingOperation != null ? 1 : 0);
+      omitted++;
+    }
+    return (lines: List.unmodifiable(rows), omitted: omitted);
+  }
+
+  List<String> get operationLines => _visibleRows.lines;
+
+  String get _mode => [
+    environment['projection'],
+    environment['board'],
+    environment['shell'],
+  ].whereType<String>().join(' · ');
+
+  String get _shortSha {
+    final sha = (_header['appSha'] ?? 'ismeretlen').toString();
+    return sha.length <= 40 ? sha : sha.substring(0, 40);
+  }
+
+  String get shortReport {
+    final snapshot = _visibleRows;
+    return 'Hajnal R04 · $_shortSha · $_mode · kimaradt: ${snapshot.omitted}\n${snapshot.lines.join('\n')}';
+  }
+
   void start(Map<String, Object?> header) {
-    if (recording) return;
+    if (recording && !_automatic) return;
+    for (final timer in _deadlines.values) {
+      timer.cancel();
+    }
+    _deadlines.clear();
+    _completed.clear();
+    _automatic = false;
+    _openingOperation = null;
+    _removedOperations = 0;
     _captureId++;
     _frozenReport = null;
     _firstCaptureOp = _nextOp + 1;
@@ -270,6 +628,36 @@ class BoardDiagnostics extends ChangeNotifier {
 
   int? accept(String action) {
     if (!recording) return null;
+    if (_automatic &&
+        {
+          'pan',
+          'zoom',
+          'select_target',
+          'select_type',
+          'rotate',
+          'place',
+        }.contains(action)) {
+      for (final entry in _operations.entries.toList()) {
+        if (_completed.contains(entry.key)) continue;
+        final previous = entry.value
+            .where((row) => row['action'] != null)
+            .lastOrNull?['action'];
+        if ({
+          'pan',
+          'zoom',
+          'select_target',
+          'select_type',
+          'rotate',
+        }.contains(previous)) {
+          event(
+            'operation',
+            'superseded',
+            op: entry.key,
+            data: {'result': 'felülírva'},
+          );
+        }
+      }
+    }
     final released = _releasedOp;
     final int op;
     final bool matched;
@@ -289,6 +677,13 @@ class BoardDiagnostics extends ChangeNotifier {
       _lastOperation = op;
     }
     _inflight.add(op);
+    if (_automatic) {
+      if (action == 'open') _openingOperation = op;
+      _deadlines[op]?.cancel();
+      _deadlines[op] = Timer(const Duration(seconds: 10), () {
+        if (!_completed.contains(op)) event('operation', 'timed_out', op: op);
+      });
+    }
     event(
       'handler',
       'begin',
@@ -384,6 +779,9 @@ class BoardDiagnostics extends ChangeNotifier {
   @override
   void dispose() {
     _publish?.cancel();
+    for (final timer in _deadlines.values) {
+      timer.cancel();
+    }
     super.dispose();
   }
 }

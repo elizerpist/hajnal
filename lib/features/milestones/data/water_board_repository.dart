@@ -144,7 +144,23 @@ class WaterBoardRepository
   }
 
   @override
-  Future<void> add(TileType type) => _db.transaction(() => _addStock(type));
+  Future<void> add(TileType type) async {
+    final trace = BoardDiagnostics.current;
+    final op = BoardDiagnostics.currentOperation;
+    trace?.event('db', 'transaction_begin', op: op, data: {'type': type.name});
+    try {
+      await _db.transaction(() => _addStock(type));
+      trace?.event('db', 'transaction_end', op: op, data: {'type': type.name});
+    } catch (_) {
+      trace?.event(
+        'db',
+        'transaction_error',
+        op: op,
+        data: {'type': type.name},
+      );
+      rethrow;
+    }
+  }
 
   Future<void> _addStock(TileType type) async {
     final rows = await (_db.select(

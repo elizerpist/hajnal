@@ -42,10 +42,16 @@ class _Probe extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     super.paint(context, offset);
     if (session.recording) {
+      final op = operation?.call();
+      if (op == null &&
+          !session.observesUnattributedPaint &&
+          !(kind == 'world_boundary' && session.needsDrawReport)) {
+        return;
+      }
       session.event(
         'paint',
         kind,
-        op: operation?.call(),
+        op: op,
         data: {
           ...details(),
           'frameAssociation': 'unknown',
