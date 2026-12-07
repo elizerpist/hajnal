@@ -492,6 +492,14 @@ class StarterSmokeTest {
         device.waitForIdle()
     }
 
+    private fun selectRoadTarget(column: Int, row: Int) {
+        val preview = "${row + 1}. sor, ${column + 1}. oszlop, előnézet"
+        if (!device.hasObject(By.desc(preview)) && !device.hasObject(By.text(preview))) {
+            click("${row + 1}. sor, ${column + 1}. oszlop, választható útvég")
+        }
+        assertNotNull("Selected road preview must be on the requested cell", find(preview))
+    }
+
     private fun placeStraight(column: Int, row: Int) {
         val evidencePrefix = "water-placement-c$column-r$row"
         val directory = requireNotNull(context.getExternalFilesDir(null))
@@ -499,9 +507,7 @@ class StarterSmokeTest {
             File(directory, "$evidencePrefix$suffix").delete()
         }
         boardVisible()
-        click("${row + 1}. sor, ${column + 1}. oszlop, választható útvég")
-        assertNotNull("Selected road preview must be on the requested cell",
-            find("${row + 1}. sor, ${column + 1}. oszlop, előnézet"))
+        selectRoadTarget(column, row)
         captureLiveUi("$evidencePrefix-selected")
         clickEnabledScrolling("Lerakom a lapkát", placementPrefix = evidencePrefix)
         awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$column AND \"row\"=$row AND type='straight'", 1)
@@ -1299,7 +1305,7 @@ class StarterSmokeTest {
         val (exitColumn, exitRow) = rootExit()
         File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
         addStraightExactlyOnce(verifyMapLog = true); focusWaterCell(exitColumn, exitRow)
-        click("${exitRow + 1}. sor, ${exitColumn + 1}. oszlop, választható útvég")
+        selectRoadTarget(exitColumn, exitRow)
         device.waitForIdle(); Thread.sleep(500)
         screenshot("picker-water-upgrade-preview")
         inspectDatabase { db ->

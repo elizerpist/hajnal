@@ -455,11 +455,14 @@ class AndroidSmokeScriptTest(unittest.TestCase):
         source = (root / 'android/app/src/androidTest/kotlin/hu/elizerpist/hajnal/StarterSmokeTest.kt').read_text()
         place = source.split('private fun placeStraight(', 1)[1].split('private fun ', 1)[0]
         self.assertIn('val evidencePrefix = "water-placement-c$column-r$row"', place)
-        self.assertIn('előnézet', place)
+        self.assertIn('selectRoadTarget(column, row)', place)
+        selection = source.split('private fun selectRoadTarget(', 1)[1].split('private fun ', 1)[0]
+        self.assertIn('előnézet', selection)
+        self.assertIn('választható útvég', selection)
         self.assertIn('captureLiveUi("$evidencePrefix-selected")', place)
         self.assertIn('placementPrefix = evidencePrefix', place)
         self.assertIn('awaitDatabase(', place)
-        self.assertLess(place.index('előnézet'), place.index('placementPrefix = evidencePrefix'))
+        self.assertLess(place.index('selectRoadTarget(column, row)'), place.index('placementPrefix = evidencePrefix'))
         placement = source.split('private fun capturePlacementTap(', 1)[1].split('private fun ', 1)[0]
         self.assertIn('snapshot("before")', placement)
         self.assertIn('snapshot("after")', placement)

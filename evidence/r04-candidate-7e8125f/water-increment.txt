@@ -1,0 +1,11 @@
+before=1 expected=2
+bounds=Rect(284, 354 - 396, 402) enabled=true
+bounds=Rect(284, 417 - 396, 465) enabled=true
+bounds=Rect(284, 692 - 396, 740) enabled=true
+diagnostic=Hajnal R04 · 7e8125f6589609ac424763f9f7f404c45afb618e · 2D · Basic · compact · kimaradt: 0
+Mérföldkövek megnyitása · rajz beadva · 192.463 ms · felület 12.226 ms
+Állomás [12, 7] · rajz beadva · 68.802 ms
+Lapkatípus · felülírva · 0.316 ms
+Készlet bővítése [13, 7] · készlet frissítve · 10.56 ms · straight: 1 → 2 · mentve · tranzakció 8.668 ms
+Térképnapló [13, 7] · használható · 9.895 ms
+after=2
