@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="45" height="57" viewBox="0 0 45 57" data-edition="hajnal-alkony-v1">
+  <title>Felhőt termő kerti fa</title>
+  <defs>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#82b8c9" />
+      <stop offset="0.26" stop-color="#5eacc5" />
+      <stop offset="0.62" stop-color="#4f5db0" />
+      <stop offset="1" stop-color="#3a477c" />
+    </linearGradient>
+    <linearGradient id="glassSide" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#6ca2b3" />
+      <stop offset="1" stop-color="#44518b" />
+    </linearGradient>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#eaba86" />
+      <stop offset="0.45" stop-color="#c4895b" />
+      <stop offset="1" stop-color="#916a4a" />
+    </linearGradient>
+    <linearGradient id="mist" x1="0%" y1="0%" x2="13%" y2="100%">
+      <stop offset="0" stop-color="#dfd2a5" />
+      <stop offset="0.48" stop-color="#afa9c8" />
+      <stop offset="1" stop-color="#525ea0" />
+    </linearGradient>
+  <linearGradient id="alkony-mat-0" x1="5%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#e4bf82" stop-opacity="0.84" /><stop offset="0.36" stop-color="#a29955" /><stop offset="0.77" stop-color="#39435e" /><stop offset="1" stop-color="#2d2b54" /></linearGradient></defs>
+  <ellipse cx="22" cy="53" rx="18" ry="3" fill="#908959" />
+  <path d="M20 53l2 -20l-8 -8l2 -2l7 7l7 -13l2 2l-6 14l-1 20Z" fill="#a27a58" stroke="#7d694f" stroke-width="1" />
+  <path d="M4 28Q0 17 10 15Q10 7 20 9Q29 2 34 12Q42 14 39 23Q43 30 33 32Q28 38 20 33Q12 36 4 28Z" fill="url(#alkony-mat-0)" stroke="#8a8656" stroke-width="1" />
+  <g transform="translate(11 14) scale(0.38)">
+    <path d="M3 19C-2 17 2 11 7 11Q9 5 15 7Q19 -1 26 3Q31 3 33 8Q39 7 42 13Q48 14 46 18Q44 21 38 21H8Z" fill="url(#mist)" stroke="#776ca1" stroke-width="0.9" />
+    <path d="M21 21l-4 9l5 -2l-3 10l10 -14l-6 2l4 -6Z" fill="#f1bf86" />
+    <path d="M10 23l-2 4m7 -3l-2 4m19 -5l-2 5m7 -6l-2 4" fill="none" stroke="#5d69c2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <ellipse cx="14" cy="32" rx="1" ry="1.8" fill="#6670bf" />
+  <ellipse cx="25" cy="34" rx="1" ry="1.7" fill="#6d77c7" />
+</svg>

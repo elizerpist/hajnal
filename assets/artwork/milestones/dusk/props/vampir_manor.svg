@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="128" viewBox="0 0 152 128" data-edition="hajnal-alkony-v1">
+  <title>Hegyi várkastély · udvar és két kaputorony</title>
+  <defs>
+    <linearGradient id="stone" x1="0%" y1="0%" x2="100%" y2="8%">
+      <stop offset="0" stop-color="#887ead" stop-opacity="1" />
+      <stop offset="0.34" stop-color="#c1ac95" stop-opacity="1" />
+      <stop offset="0.58" stop-color="#70659d" stop-opacity="1" />
+      <stop offset="1" stop-color="#5a517f" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="wall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#baa48d" stop-opacity="1" />
+      <stop offset="0.62" stop-color="#776ca1" stop-opacity="1" />
+      <stop offset="1" stop-color="#665c90" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="slate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#948bb5" stop-opacity="1" />
+      <stop offset="0.33" stop-color="#625889" stop-opacity="1" />
+      <stop offset="0.72" stop-color="#38446e" stop-opacity="1" />
+      <stop offset="1" stop-color="#2d3552" stop-opacity="1" />
+    </linearGradient>
+  <linearGradient id="alkony-mat-0" x1="5%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#e4bf82" stop-opacity="0.84" /><stop offset="0.36" stop-color="#38324f" /><stop offset="0.77" stop-color="#39435e" /><stop offset="1" stop-color="#2d2b54" /></linearGradient><linearGradient id="alkony-mat-1" x1="5%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#e4bf82" stop-opacity="0.84" /><stop offset="0.36" stop-color="#dd955b" /><stop offset="0.77" stop-color="#39435e" /><stop offset="1" stop-color="#2d2b54" /></linearGradient></defs>
+  <ellipse cx="78" cy="116" rx="69" ry="8" fill="#463f62" opacity="0.27" />
+  <path d="M29.5 45Q43 43 56.5 45L55.5 84q-12.69 4 -25 .6Z" fill="url(#stone)" stroke="#534a74" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 52.9q10 1 23.25 0M38.86 52.9l.25 -3.48M47.22 52.9l.25 -3.48M35.43 57.8l.25 -3.48M32 62.7q10 1 23.25 0M38.86 62.7l.25 -3.48M46.02 62.7l.25 -3.48M32 67.6q10 1 23.25 0M42.8 67.6l.25 -3.48M46.75 72.5l.25 -3.48M32 77.4q10 1 23.25 0M35.43 77.4l.25 -3.48M45.49 77.4l.25 -3.48M52.88 77.4l.25 -3.48" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M38.06 51.9h-3.43M46.42 51.9h-3.43M34.63 56.8h-3.43M34.63 66.6h-3.43M38.06 71.5h-3.43" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M48.94 48v34q3.51 -.3 6.21 -1v-34Z" fill="#514972" opacity="0.35" />
+  <path d="M28.5 73.14q14.31 2 29 0" fill="none" stroke="#bfa58b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38.73 64.32v-6.59Q38.93 54.56 42.1 52.56Q45.34 54.79 45.48 57.73V64.32Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40.01 63.26v-5.76Q40.41 55.5 42.1 54.32Q43.92 55.85 44.12 57.85V63.26Z" fill="url(#alkony-mat-1)" />
+  <path d="M42.1 55.15v8.23M40.14 59.73h3.85" fill="none" stroke="#705447" stroke-width="0.47250000000000003" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50.22 63.06v-4Q50.29 57.13 51.37 55.92Q52.47 57.28 52.52 59.06V63.06Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28.5 45q14.58 2 29 0" fill="none" stroke="#d7bba0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25.9 44.2Q36.4 32.16 44.5 18.58Q48.4 30.37 59.5 44.2Q43 48.2 25.9 44.2Z" fill="url(#slate)" stroke="#3c3655" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44.5 19.38L46.9 45.2l12.3 -1Q47.8 27.8 44.5 19.38Z" fill="#323b5c" opacity="0.78" />
+  <path d="M42.54 23.7q1.96 1.2 3.92 .2M39.67 28.83q4.83 1.4 9.66 .2M36.32 33.95q8.18 1.6 16.37 .2M32.6 39.08q11.9 1.8 23.79 .2" fill="none" stroke="#7f75a7" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" opacity="0.84" />
+  <path d="M43.42 24.4l-1.05 1.92M41.84 29.53l-1.05 1.92M40 34.65l-1.05 1.92M37.96 39.78l-1.05 1.92" fill="none" stroke="#605787" stroke-width="0.69" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25.9 44.2q13.8 3 33.6 .2" fill="none" stroke="#252d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44.5 19.58v-6.36" fill="none" stroke="#4c446b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44.9 13.22q5 -2 9 .4t8 -.4l-4 3 2 1.4q-5 1-8-.8t-7 .5Z" fill="#92365d" stroke="#633461" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45.9 13.92q4 -1 8 .1" fill="none" stroke="#cc786c" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M99.5 34Q111 32 122.5 34L121.5 85q-10.81 4 -21 .6Z" fill="url(#stone)" stroke="#534a74" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M102 43.58q8.4 1 19.53 0M118.51 50.16l.25 -4.67M102 56.74q8.4 1 19.53 0M111.21 56.74l.25 -4.67M102 63.32q8.4 1 19.53 0M106.61 63.32l.25 -4.67M118 63.32l.25 -4.67M111.21 69.9l.25 -4.67M102 76.48q8.4 1 19.53 0M106.61 76.48l.25 -4.67M118.87 76.48l.25 -4.67" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M117.71 49.16h-4.61M110.41 55.74h-4.61M117.2 62.32h-4.61" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M116.06 37v46q2.99 -.3 5.29 -1v-46Z" fill="#514972" opacity="0.35" />
+  <path d="M98.5 70.18q12.19 2 25 0" fill="none" stroke="#bfa58b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M107.22 58.84v-8.47Q107.4 46.29 110.1 43.72Q112.86 46.59 112.97 50.37V58.84Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M98.5 34q12.42 2 25 0" fill="none" stroke="#d7bba0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M96.18 33.2Q105.28 17.72 112.3 0.26Q115.68 15.41 125.3 33.2Q111 37.2 96.18 33.2Z" fill="url(#slate)" stroke="#3c3655" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M112.3 1.06L114.38 34.2l10.66 -1Q115.16 12.12 112.3 1.06Z" fill="#323b5c" opacity="0.78" />
+  <path d="M110.6 6.85q1.7 1.2 3.4 .2M108.11 13.44q4.19 1.4 8.37 .2M105.21 20.02q7.09 1.6 14.19 .2M101.99 26.61q10.31 1.8 20.62 .2" fill="none" stroke="#7f75a7" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" opacity="0.84" />
+  <path d="M111.36 7.55l-0.91 2.47M110 14.14l-0.91 2.47M108.4 20.72l-0.91 2.47M106.63 27.31l-0.91 2.47" fill="none" stroke="#605787" stroke-width="0.69" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M96.18 33.2q11.96 3 29.12 .2" fill="none" stroke="#252d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M112.3 1.26v-7.6" fill="none" stroke="#4c446b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 59l49.28 -4 14.72 8v38l-16 4 -48 -2Z" fill="url(#wall)" stroke="#544b76" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M49.5 68.9q18.69 1 43.45 0M56.36 68.9l.25 -3.48M63.54 68.9l.25 -3.48M71.03 68.9l.25 -3.48M80.97 68.9l.25 -3.48M89.09 68.9l.25 -3.48M52.93 73.8l.25 -3.48M60.19 73.8l.25 -3.48M77.25 73.8l.25 -3.48M87.41 73.8l.25 -3.48M49.5 78.7q18.69 1 43.45 0M56.36 78.7l.25 -3.48M64.46 78.7l.25 -3.48M49.5 83.6q18.69 1 43.45 0M52.93 83.6l.25 -3.48M62.14 83.6l.25 -3.48M70.44 83.6l.25 -3.48M79.44 83.6l.25 -3.48M88.69 83.6l.25 -3.48M56.36 88.5l.25 -3.48M64.75 88.5l.25 -3.48M73.48 88.5l.25 -3.48M91.66 88.5l.25 -3.48M49.5 93.4q18.69 1 43.45 0M62.57 93.4l.25 -3.48M81.63 93.4l.25 -3.48M91.43 93.4l.25 -3.48" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M80.17 67.9h-3.43M88.29 67.9h-3.43M52.13 72.8h-3.43M67.48 72.8h-3.43M76.45 72.8h-3.43M86.61 72.8h-3.43M55.56 77.7h-3.43M63.66 77.7h-3.43M72.84 77.7h-3.43M90.87 77.7h-3.43M63.95 87.5h-3.43" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M94 57l16 7v37l-16 4Z" fill="#59507e" opacity="0.75" />
+  <path d="M51.06 93.4v-10.84Q51.25 77.34 54.32 74.05Q57.45 77.73 57.58 82.56V93.4Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52.3 91.66v-9.48Q52.69 78.89 54.32 76.95Q56.08 79.47 56.28 82.76V91.66Z" fill="url(#alkony-mat-1)" />
+  <path d="M54.32 78.31v13.54M52.43 85.85h3.72" fill="none" stroke="#705447" stroke-width="0.45696000000000003" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M65.78 93.4v-10.84Q65.97 77.34 69.04 74.05Q72.17 77.73 72.3 82.56V93.4Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M67.02 91.66v-9.48Q67.41 78.89 69.04 76.95Q70.8 79.47 71 82.76V91.66Z" fill="url(#alkony-mat-1)" />
+  <path d="M69.04 78.31v13.54M67.15 85.85h3.72" fill="none" stroke="#705447" stroke-width="0.45696000000000003" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M80.5 93.4v-10.84Q80.69 77.34 83.76 74.05Q86.89 77.73 87.02 82.56V93.4Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M81.74 91.66v-9.48Q82.13 78.89 83.76 76.95Q85.52 79.47 85.72 82.76V91.66Z" fill="url(#alkony-mat-1)" />
+  <path d="M83.76 78.31v13.54M81.87 85.85h3.72" fill="none" stroke="#705447" stroke-width="0.45696000000000003" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 63l12.16 -24.08 43.52 -3 12.16 26.23 -17.28 -4Z" fill="url(#slate)" stroke="#2e3654" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56.88 39.22l44.8 -3" fill="none" stroke="#887fad" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 40.8l-5.12 17.2" fill="none" stroke="#444f7d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M69.68 40.8l-5.12 17.2" fill="none" stroke="#444f7d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77.36 40.8l-5.12 17.2" fill="none" stroke="#444f7d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M85.04 40.8l-5.12 17.2" fill="none" stroke="#444f7d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M11 61Q23 59 35 61L34 107q-11.28 4 -22 .6Z" fill="url(#stone)" stroke="#534a74" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13.5 69.88q8.8 1 20.46 0M17.62 75.76l.25 -4.17M28.86 75.76l.25 -4.17M13.5 81.64q8.8 1 20.46 0M21.73 81.64l.25 -4.17M31.4 81.64l.25 -4.17M13.5 87.52q8.8 1 20.46 0M17.62 87.52l.25 -4.17M26.72 87.52l.25 -4.17M21.73 93.4l.25 -4.17M13.5 99.28q8.8 1 20.46 0M17.62 99.28l.25 -4.17M29.23 99.28l.25 -4.17" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M20.93 68.88h-4.12M20.93 80.64h-4.12M25.92 86.52h-4.12M20.93 92.4h-4.12M28.43 98.28h-4.12" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M28.28 64v41q3.12 -.3 5.52 -1v-41Z" fill="#514972" opacity="0.35" />
+  <path d="M10 93.83q12.72 2 26 0" fill="none" stroke="#bfa58b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M19.1 83.54v-7.68Q19.28 72.15 22.1 69.82Q24.98 72.43 25.1 75.86V83.54Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20.24 82.31v-6.72Q20.6 73.25 22.1 71.88Q23.72 73.66 23.9 75.99V82.31Z" fill="url(#alkony-mat-1)" />
+  <path d="M22.1 72.84v9.6M20.36 78.19h3.42" fill="none" stroke="#705447" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29.42 82.07v-4.66Q29.48 75.16 30.44 73.74Q31.42 75.32 31.46 77.41V82.07Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M9.5 65V58.4h3.51v2.52h3.24v-2.52h3.51v2.52h3.24v-2.52h3.51v2.52h3.24v-2.52h3.51v2.52h3.24v-2.52v6.6q-12.96 2.4 -27 0Z" fill="url(#stone)" stroke="#474064" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M9.5 64.3q13.5 1.8 27 0" fill="none" stroke="#c5b39b" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M23 61V43.85" fill="none" stroke="#4a4368" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M23 43.85q6 -2 12 .2l5 -1 -3 3.2 2 1q-5 1-9-1t-7 .7Z" fill="#8d3a5d" />
+  <path d="M30 90Q78 96 128 86L126 109Q76 123 31 111Z" fill="url(#wall)" stroke="#534b75" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36.5 100.3q30.8 1 71.61 0M41.12 100.3l.25 -2.34M46.1 100.3l.25 -2.34M64.25 100.3l.25 -2.34M70.37 100.3l.25 -2.34M80.94 100.3l.25 -2.34M92.43 100.3l.25 -2.34M98.49 100.3l.25 -2.34M105.23 100.3l.25 -2.34M38.81 103.6l.25 -2.34M44.39 103.6l.25 -2.34M50.5 103.6l.25 -2.34M56.49 103.6l.25 -2.34M61.86 103.6l.25 -2.34M66.98 103.6l.25 -2.34M71.91 103.6l.25 -2.34M77.28 103.6l.25 -2.34M82.41 103.6l.25 -2.34M87.73 103.6l.25 -2.34M100.35 103.6l.25 -2.34M105.25 103.6l.25 -2.34M36.5 106.9q30.8 1 71.61 0M47.41 106.9l.25 -2.34M52.31 106.9l.25 -2.34M75.33 106.9l.25 -2.34M93.53 106.9l.25 -2.34M100.12 106.9l.25 -2.34M106.55 106.9l.25 -2.34" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M40.32 99.3h-2.31M75.32 99.3h-2.31M86.16 99.3h-2.31M91.63 99.3h-2.31M43.59 102.6h-2.31M55.69 102.6h-2.31M71.11 102.6h-2.31M46.61 105.9h-2.31M62.71 105.9h-2.31M67.7 105.9h-2.31M86.68 105.9h-2.31M99.32 105.9h-2.31M105.75 105.9h-2.31" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M27 95V87h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5h3.68v3.5h3.39v-3.5v8q-47.52 2.4 -99 0Z" fill="url(#stone)" stroke="#474064" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27 94.3q49.5 1.8 99 0" fill="none" stroke="#c5b39b" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M116.5 65Q128 63 139.5 65L138.5 105q-10.81 4 -21 .6Z" fill="url(#stone)" stroke="#534a74" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M119 73.04q8.4 1 19.53 0M126.06 73.04l.25 -3.58M133.58 73.04l.25 -3.58M122.53 78.08l.25 -3.58M130.08 78.08l.25 -3.58M119 83.12q8.4 1 19.53 0M126.06 83.12l.25 -3.58M119 88.16q8.4 1 19.53 0M122.53 88.16l.25 -3.58M130.55 88.16l.25 -3.58M126.06 93.2l.25 -3.58M119 98.24q8.4 1 19.53 0M122.53 98.24l.25 -3.58" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M125.26 72.04h-3.53M129.28 77.08h-3.53M125.26 82.12h-3.53M134.5 92.2h-3.53" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M133.06 68v35q2.99 -.3 5.29 -1v-35Z" fill="#514972" opacity="0.35" />
+  <path d="M115.5 93.81q12.19 2 25 0" fill="none" stroke="#bfa58b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M124.22 84.78v-6.74Q124.4 74.79 127.1 72.74Q129.86 75.03 129.97 78.04V84.78Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M125.32 83.7v-5.9Q125.66 75.75 127.1 74.55Q128.65 76.11 128.82 78.16V83.7Z" fill="url(#alkony-mat-1)" />
+  <path d="M127.1 75.39v8.43M125.43 80.08h3.28" fill="none" stroke="#705447" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M115.5 65q12.42 2 25 0" fill="none" stroke="#d7bba0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M113.18 64.2Q122.28 51.87 129.3 37.97Q132.68 50.04 142.3 64.2Q128 68.2 113.18 64.2Z" fill="url(#slate)" stroke="#3c3655" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M129.3 38.77L131.38 65.2l10.66 -1Q132.16 47.41 129.3 38.77Z" fill="#323b5c" opacity="0.78" />
+  <path d="M127.6 43.22q1.7 1.2 3.4 .2M125.11 48.46q4.19 1.4 8.37 .2M122.21 53.71q7.09 1.6 14.19 .2M118.99 58.95q10.31 1.8 20.62 .2" fill="none" stroke="#7f75a7" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" opacity="0.84" />
+  <path d="M128.36 43.92l-0.91 1.97M127 49.16l-0.91 1.97M125.4 54.41l-0.91 1.97M123.63 59.65l-0.91 1.97" fill="none" stroke="#605787" stroke-width="0.69" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M113.18 64.2q11.96 3 29.12 .2" fill="none" stroke="#252d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M129.3 38.97v-6.46" fill="none" stroke="#4c446b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M61 86Q70 84 79 86L78 113q-8.46 4 -16 .6Z" fill="url(#stone)" stroke="#534a74" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M63.5 92.3q6.4 1 14.88 0M68.12 92.3l.25 -2.34M74.65 92.3l.25 -2.34M65.81 95.6l.25 -2.34M71.77 95.6l.25 -2.34M63.5 98.9q6.4 1 14.88 0M68.12 98.9l.25 -2.34M74.6 98.9l.25 -2.34M63.5 102.2q6.4 1 14.88 0M65.81 102.2l.25 -2.34M71.25 102.2l.25 -2.34M74.89 105.5l.25 -2.34M63.5 108.8q6.4 1 14.88 0M65.81 108.8l.25 -2.34" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M73.85 91.3h-2.31M65.01 94.6h-2.31M67.32 97.9h-2.31M70.45 101.2h-2.31M74.09 104.5h-2.31M65.01 107.8h-2.31" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M73.96 89v22q2.34 -.3 4.14 -1v-22Z" fill="#514972" opacity="0.35" />
+  <path d="M60 106.1q9.54 2 20 0" fill="none" stroke="#bfa58b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66.85 99.8v-4.7Q66.98 92.83 69.1 91.4Q71.26 93 71.35 95.1V99.8Z" fill="#38324f" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M59.5 90V83.9h3.64v2.17h3.36v-2.17h3.64v2.17h3.36v-2.17h3.64v2.17h3.36v-2.17v6.1q-10.08 2.4 -21 0Z" fill="url(#stone)" stroke="#474064" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M59.5 89.3q10.5 1.8 21 0" fill="none" stroke="#c5b39b" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M85 88Q94 86 103 88L102 114q-8.46 4 -16 .6Z" fill="url(#stone)" stroke="#534a74" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M87.5 94.3q6.4 1 14.88 0M92.12 94.3l.25 -2.34M98.54 94.3l.25 -2.34M89.81 97.6l.25 -2.34M95.07 97.6l.25 -2.34M87.5 100.9q6.4 1 14.88 0M92.12 100.9l.25 -2.34M87.5 104.2q6.4 1 14.88 0M89.81 104.2l.25 -2.34M96.27 104.2l.25 -2.34M87.5 110.8q6.4 1 14.88 0M89.81 110.8l.25 -2.34M95.52 110.8l.25 -2.34" fill="none" stroke="#4a4268" stroke-width="0.62" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+  <path d="M97.74 93.3h-2.31M94.27 96.6h-2.31M91.32 99.9h-2.31M95.47 103.2h-2.31" fill="none" stroke="#c7b299" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+  <path d="M97.96 91v21q2.34 -.3 4.14 -1v-21Z" fill="#514972" opacity="0.35" />
+  <path d="M84 107.43q9.54 2 20 0" fill="none" stroke="#bfa58b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M90.85 101.34v-4.55Q90.98 94.6 93.1 93.22Q95.26 94.76 95.35 96.79V101.34Z" fill="url(#alkony-mat-0)" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M91.7 100.61v-3.98Q91.97 95.25 93.1 94.44Q94.31 95.49 94.45 96.87V100.61Z" fill="url(#alkony-mat-1)" />
+  <path d="M93.1 95.01v5.68M91.79 98.17h2.56" fill="none" stroke="#705447" stroke-width="0.45" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M83.5 92V85.9h3.64v2.17h3.36v-2.17h3.64v2.17h3.36v-2.17h3.64v2.17h3.36v-2.17v6.1q-10.08 2.4 -21 0Z" fill="url(#stone)" stroke="#474064" stroke-width="0.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M83.5 91.3q10.5 1.8 21 0" fill="none" stroke="#c5b39b" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 96Q83 94 92 96V115H72Z" fill="url(#wall)" />
+  <path d="M74.5 117v-12.88Q74.95 97.91 82 94Q89.2 98.37 89.5 104.12V117Z" fill="#38324f" stroke="#b99a82" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77.65 104.58v10.81M80.05 104.58v10.81M82.75 104.58v10.81M85.3 104.58v10.81" fill="none" stroke="#ac8367" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M75 115l15 0 7 6 -29 1Z" fill="#ba916c" stroke="#514972" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

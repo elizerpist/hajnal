@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="29" viewBox="0 0 32 29" data-edition="hajnal-alkony-v1">
+<title>Fonalgombolyítók</title>
+<defs>
+</defs>
+<ellipse cx="15" cy="26" rx="12" ry="2.7" fill="#5a5838" opacity="0.17" />
+<path d="M7 25L6 15M23 25V12M4 16L25 12" fill="none" stroke="#624b37" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M7 25L6 15M23 25V12M4 16L25 12" fill="none" stroke="#b27648" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M7 25L6 15M23 25V12M4 16L25 12" fill="none" stroke="#e6aa75" stroke-width="0.48" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<ellipse cx="10" cy="14" rx="4.7" ry="7" fill="#936c4d" opacity="1" />
+<ellipse cx="11.1" cy="13.8" rx="3.5" ry="5.5" fill="#3b4ca0" opacity="1" />
+<path d="M9 9q4 4 2 10M11 10q3 3 2 8" fill="none" stroke="#d3be81" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<ellipse cx="18" cy="12" rx="4.7" ry="7" fill="#936c4d" opacity="1" />
+<ellipse cx="19.1" cy="11.8" rx="3.5" ry="5.5" fill="#4393ad" opacity="1" />
+<path d="M17 7q4 4 2 10M19 8q3 3 2 8" fill="none" stroke="#d3be81" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+<path d="M19 11Q29 15 27 20Q25 23 30 25" fill="none" stroke="#3588a7" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round" opacity="1" />
+</svg>

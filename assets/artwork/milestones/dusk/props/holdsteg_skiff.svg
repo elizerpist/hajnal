@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="38" viewBox="0 0 77 38" data-edition="hajnal-alkony-v1">
+  <defs /><title>Holdstég · kikötött hegyi facsónak</title>
+  <ellipse cx="38" cy="25" rx="33" ry="7" fill="#3d4979" opacity="0.38" />
+  <path d="M4 20Q24 4 58 11Q69 13 73 19Q40 37 4 20Z" fill="#a3704d" stroke="#4c446b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 19Q30 9 62 14l5 4Q38 28 10 19Z" fill="#7f6349" />
+  <path d="M15 20Q42 29 65 18" fill="none" stroke="#d6a271" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 14l7 8M43 12l8 9" fill="none" stroke="#cd9765" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 28l36 -20" fill="none" stroke="#bf9067" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M53 8l7 -4 2 .8 -6 5Z" fill="#c49771" />
+</svg>

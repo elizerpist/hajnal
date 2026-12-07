@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" data-edition="hajnal-alkony-v1">
+  <defs /><title>Kertmozi · vetítőgép, nyugágyak és a popcornos láma</title>
+  <g id="projection-booth">
+    <path d="M36 141l21-9l27 10v27l-17 10l-30-10Z" fill="#94694a" />
+    <path d="M39 142l28 8v26l-28-9Z" fill="#b67f55" /><path d="M67 149l15-8v27l-15 8Z" fill="#886247" />
+    <path d="M43 146v21m6-19v21m7-19v21m6-19v21m9-23v20m5-23v20" stroke="#885f44" stroke-width="1.2" />
+    <path d="M32 140l24-12l32 11l-20 13Z" fill="#7a5a48" /><path d="M34 139l22-10l28 9l-17 10Z" fill="#c6976f" />
+    <path d="M43 147l15 4v10l-15-4Z" fill="#4b436a" /><path d="M45 149l5 1.4v5.6l-5-1.6Zm7 1.9l4.3 1.2v5.3l-4.3-1.2Z" fill="#f5d0a6" />
+  </g>
+  <g id="projector">
+    <path d="M64 128L82 113L103 122L67 131Z" fill="#f4d1a2" opacity=".42" />
+    <path d="M50 128v4l10 3v-6Zm-1-10l14 3v10l-16-3v-9Zm14 5l5-2v7l-5-1Z" fill="#484165" />
+    <g stroke="#433c5e" stroke-width="1.3" fill="#8b82af"><circle cx="50" cy="116" r="4.8" /><circle cx="60" cy="116.3" r="5.8" /></g>
+    <g fill="#504770"><circle cx="50" cy="115" r="1.6" /><circle cx="47.7" cy="117.2" r=".9" /><circle cx="60" cy="114" r="1.4" /><circle cx="57.8" cy="117.9" r="1.4" /><circle cx="62.4" cy="117.9" r="1.4" /></g>
+    <path d="M67.8 122v4" stroke="#f5d1a7" stroke-width="1.6" />
+  </g>
+  <g id="striped-deckchairs">
+    <g transform="translate(92 124) scale(0.7)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 12l5 15m14-18l-3 17M3 25L16 2M0 1l17 24" fill="none" stroke="#6f5645" stroke-width="2.4" />
+      <path d="M1 1l17-2l3 14l-17 3Z" fill="#ce7759" /><path d="M4 2l2.5-.3l2.3 11.6l-2.6.4Zm6-.8l2.4-.2l2.3 11.5l-2.4.4Z" fill="#f5cba7" />
+      <path d="M4 16l17-3l-2 5l-17 3Z" fill="#ce7759" /><path d="M4 16l16-2.7" fill="none" stroke="#f5cba7" stroke-width="1.1" />
+    </g>
+    <g transform="translate(119 127) scale(0.72)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 12l5 15m14-18l-3 17M3 25L16 2M0 1l17 24" fill="none" stroke="#6f5645" stroke-width="2.4" />
+      <path d="M1 1l17-2l3 14l-17 3Z" fill="#4a5689" /><path d="M4 2l2.5-.3l2.3 11.6l-2.6.4Zm6-.8l2.4-.2l2.3 11.5l-2.4.4Z" fill="#76a5b4" />
+      <path d="M4 16l17-3l-2 5l-17 3Z" fill="#4a5689" /><path d="M4 16l16-2.7" fill="none" stroke="#76a5b4" stroke-width="1.1" />
+    </g>
+    <g transform="translate(147 124) scale(0.73)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 12l5 15m14-18l-3 17M3 25L16 2M0 1l17 24" fill="none" stroke="#6f5645" stroke-width="2.4" />
+      <path d="M1 1l17-2l3 14l-17 3Z" fill="#ca8a56" /><path d="M4 2l2.5-.3l2.3 11.6l-2.6.4Zm6-.8l2.4-.2l2.3 11.5l-2.4.4Z" fill="#f4cba4" />
+      <path d="M4 16l17-3l-2 5l-17 3Z" fill="#ca8a56" /><path d="M4 16l16-2.7" fill="none" stroke="#f4cba4" stroke-width="1.1" />
+    </g>
+    <g transform="translate(85 150) scale(0.94)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 12l5 15m14-18l-3 17M3 25L16 2M0 1l17 24" fill="none" stroke="#6f5645" stroke-width="2.4" />
+      <path d="M1 1l17-2l3 14l-17 3Z" fill="#d27a5f" /><path d="M4 2l2.5-.3l2.3 11.6l-2.6.4Zm6-.8l2.4-.2l2.3 11.5l-2.4.4Z" fill="#f7d6bb" />
+      <path d="M4 16l17-3l-2 5l-17 3Z" fill="#d27a5f" /><path d="M4 16l16-2.7" fill="none" stroke="#f7d6bb" stroke-width="1.1" />
+    </g>
+    <g transform="translate(120 156) scale(1.0)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 12l5 15m14-18l-3 17M3 25L16 2M0 1l17 24" fill="none" stroke="#6f5645" stroke-width="2.4" />
+      <path d="M1 1l17-2l3 14l-17 3Z" fill="#434f83" /><path d="M4 2l2.5-.3l2.3 11.6l-2.6.4Zm6-.8l2.4-.2l2.3 11.5l-2.4.4Z" fill="#6aa7ba" />
+      <path d="M4 16l17-3l-2 5l-17 3Z" fill="#434f83" /><path d="M4 16l16-2.7" fill="none" stroke="#6aa7ba" stroke-width="1.1" />
+    </g>
+    <g transform="translate(157 150) scale(0.96)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0 12l5 15m14-18l-3 17M3 25L16 2M0 1l17 24" fill="none" stroke="#6f5645" stroke-width="2.4" />
+      <path d="M1 1l17-2l3 14l-17 3Z" fill="#cf8d58" /><path d="M4 2l2.5-.3l2.3 11.6l-2.6.4Zm6-.8l2.4-.2l2.3 11.5l-2.4.4Z" fill="#f5d0ab" />
+      <path d="M4 16l17-3l-2 5l-17 3Z" fill="#cf8d58" /><path d="M4 16l16-2.7" fill="none" stroke="#f5d0ab" stroke-width="1.1" />
+    </g>
+  </g>
+  <g id="llama-and-popcorn" stroke-linejoin="round">
+    <path d="M182 166q14-5 21-1l-2 5q-12 4-20 1Z" fill="#90664d" />
+    <path d="M184 164l2 15m13-16l-2 13" fill="none" stroke="#785747" stroke-width="2" />
+    <path d="M186 159q-4 6 1 9q5 1 8-4l1-11q8-10 3-19l-4-7l-.7-9l-3 5q-1-7-4-9q-2 5 0 11q-5 2-6 5l-6 3q-1 4 5 5l5-.8q0 4-2 9q-5 7-3 12q2 3 6 .8Z" fill="#f4e0c9" stroke="#ad9174" stroke-width="1" />
+    <path d="M187 144q3-5 2-9m3 22q6-4 6-10" fill="none" stroke="#ccb498" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M187 126l1.5-2M189 115l-.2 6" stroke="#cfae99" stroke-width="1.2" /><circle cx="183.5" cy="131" r="1.1" fill="#453e61" />
+    <path d="M172 150l12-1l-1 12l-8 1Z" fill="#d0765d" /><path d="M174 151l2-.2l1.4 9l-1.8.2Zm5-.4l2-.2l.3 9.1l-1.8.1Z" fill="#f8ddc2" />
+    <path d="M171.5 150q-.5-3 2-4q.5-3 3-2q2-3 4.1-.9q3-.2 3.4 2.4q2 2 .3 3.9Z" fill="#f1c18c" /><g fill="#f8e1c4"><circle cx="175" cy="147" r="1.8" /><circle cx="180" cy="145.2" r="1.6" /><circle cx="182.2" cy="147.8" r="1.45" /></g>
+  </g>
+</svg>
