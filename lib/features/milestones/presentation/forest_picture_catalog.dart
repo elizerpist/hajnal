@@ -52,10 +52,7 @@ class ForestPictureCatalog {
             () async {
               // Only SVG text may cross the decoder isolate, not the bundle.
               final svg = await _bundle.loadString(asset, cache: false);
-              loaded[asset] = await vg.loadPicture(
-                SvgStringLoader(svg),
-                null,
-              );
+              loaded[asset] = await vg.loadPicture(SvgStringLoader(svg), null);
             }(),
       ]);
     } catch (_) {
