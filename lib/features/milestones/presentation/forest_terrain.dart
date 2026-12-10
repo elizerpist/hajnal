@@ -11,6 +11,7 @@ import '../domain/water_view_data.dart';
 import 'board_projection.dart';
 import 'board_camera.dart';
 import 'board_metrics.dart';
+import 'dusk_shore_painter.dart';
 import 'forest_catalog.dart';
 import 'forest_geometry.dart';
 import 'forest_picture_catalog.dart';
@@ -228,9 +229,16 @@ class _ForestGroundState extends State<ForestGround> {
           final palette = widget.themePalette ?? geometry.catalog.palette;
           if (item is ForestLandFragment) {
             final fill = Paint()..color = palette['meadow']!;
+            // Fill shared interiors before the antialiased edge can reveal water.
+            final underlay = widget.theme == MapArtworkTheme.dusk
+                ? (Paint()
+                    ..color = palette['meadow']!
+                    ..isAntiAlias = false)
+                : null;
             for (final part in item.landParts) {
               canvas.save();
               canvas.clipRect(part.clip, doAntiAlias: false);
+              if (underlay != null) canvas.drawPath(part.path, underlay);
               canvas.drawPath(part.path, fill);
               canvas.restore();
             }
@@ -857,8 +865,8 @@ class _ForestPainter extends CustomPainter {
       final highlight = Paint()..color = palette['bankLight']!;
       final wallDrop = Offset(0, drop);
       final walls = Path();
-      final sideWalls = Path();
       final highlights = Path();
+      final duskEdges = <({Offset a, Offset b})>[];
       final edges = hasFragments
           ? visibleFragments.expand(
               (fragment) =>
@@ -881,11 +889,12 @@ class _ForestPainter extends CustomPainter {
         final outer =
             _project(midpoint + edge.outward * 3, side) -
             _project(midpoint, side);
-        if (outer.dy > 0) {
+        // A side-facing segment may project to exactly zero vertical normal;
+        // excluding it leaves a visible slit between two front-facing faces.
+        if (outer.dy > 0 ||
+            (theme == MapArtworkTheme.dusk && outer.dy.abs() < 1e-9)) {
           walls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
-          if (theme == MapArtworkTheme.dusk && outer.dx > 0) {
-            sideWalls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
-          }
+          if (theme == MapArtworkTheme.dusk) duskEdges.add((a: a, b: b));
           highlights.addPolygon([
             a,
             b,
@@ -894,14 +903,12 @@ class _ForestPainter extends CustomPainter {
           ], true);
         }
       }
-      canvas.drawPath(walls, wall);
       if (theme == MapArtworkTheme.dusk) {
-        canvas.drawPath(
-          sideWalls,
-          Paint()..color = WaterVisual.duskBankSide(palette),
-        );
+        paintDuskShore(canvas, walls, duskEdges, wallDrop, palette);
+      } else {
+        canvas.drawPath(walls, wall);
+        canvas.drawPath(highlights, highlight);
       }
-      canvas.drawPath(highlights, highlight);
     }
 
     final m = camera.matrix..scaleByDouble(1 / 128, 1 / 128, 1, 1);
@@ -936,8 +943,26 @@ class _ForestPainter extends CustomPainter {
       var successes = 0;
       var visiblePieces = 0;
       var offscreenDrawn = 0;
-      bool draw(String asset, Rect rect, {int turns = 0, double opacity = 1}) {
+      Map<Cell, List<Rect>>? portMasks;
+      bool draw(
+        String asset,
+        Rect rect, {
+        int turns = 0,
+        double opacity = 1,
+        Cell? owner,
+      }) {
         if (stopwatch != null) attempts++;
+        final mask = portMasks?[owner];
+        if (mask != null) {
+          canvas.save();
+          final clip = Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(rect.inflate(8));
+          for (final excluded in mask) {
+            clip.addRect(excluded);
+          }
+          canvas.clipPath(clip, doAntiAlias: false);
+        }
         if (opacity < 1) {
           final paint = Paint();
           paint.color = paint.color.withValues(alpha: opacity);
@@ -951,6 +976,7 @@ class _ForestPainter extends CustomPainter {
         );
         if (stopwatch != null && drawn) successes++;
         if (opacity < 1) canvas.restore();
+        if (mask != null) canvas.restore();
         return drawn;
       }
 
@@ -989,6 +1015,79 @@ class _ForestPainter extends CustomPainter {
           opacity: WaterVisual.sandOpacity(piece.preview),
         );
       }
+      if (theme == MapArtworkTheme.dusk) {
+        // Two independently antialiased SVG edges can reveal the ground.
+        // Bridge only matching, loaded earth ports; shore and timber stay open.
+        final ports = <Offset, Map<int, ({Cell cell, Color color})>>{};
+        void addPorts(ForestArtwork art, Cell cell, int turns, Color color) {
+          final far = art.extent * 128.0;
+          for (final port in art.ports.where(
+            (port) => port.surface == 'earth',
+          )) {
+            var p = port.point;
+            for (var i = 0; i < turns % 4; i++) {
+              p = Offset(far - p.dy, p.dx);
+            }
+            p += Offset(cell.column * 128.0, cell.row * 128.0);
+            (ports[p] ??= {})[(port.side + turns) % 4] = (
+              cell: cell,
+              color: color,
+            );
+          }
+        }
+
+        for (final piece in visibleGroundPieces) {
+          final art = geometry.catalog.artworks[piece.artworkId]!;
+          if (piece.cell != previewCell &&
+              svg.contains(theme.asset(art.ground))) {
+            addPorts(art, piece.cell, piece.turns, palette['trail']!);
+          }
+        }
+        for (final piece in visibleBasicPieces) {
+          if (piece.preview || !svg.contains(theme.asset(piece.road))) continue;
+          final artId = switch (piece.road.split('/').last) {
+            'road_straight.svg' => 'straight_meadow',
+            'road_curve.svg' => 'curve_meadow',
+            'road_tee.svg' => 'tee_glade',
+            _ => null,
+          };
+          if (artId == null) continue;
+          addPorts(
+            geometry.catalog.artworks[artId]!,
+            piece.cell,
+            piece.turns,
+            WaterVisual.duskBasicTrail,
+          );
+        }
+        final masks = <Cell, List<Rect>>{};
+        final fill = Paint()..isAntiAlias = false;
+        for (final entry in ports.entries) {
+          for (final side in [0, 1]) {
+            final first = entry.value[side];
+            final second = entry.value[side + 2];
+            if (first == null || second == null || first.cell == second.cell) {
+              continue;
+            }
+            final rect = Rect.fromCenter(
+              center: entry.key,
+              width: side == 0 ? 18 : 4,
+              height: side == 0 ? 4 : 18,
+            );
+            (masks[first.cell] ??= []).add(rect);
+            (masks[second.cell] ??= []).add(rect);
+            canvas.drawRect(
+              rect,
+              fill
+                ..color = WaterVisual.duskJoinedTrail(
+                  first.color,
+                  second.color,
+                ),
+            );
+          }
+        }
+        if (masks.isNotEmpty) portMasks = masks;
+      }
+
       for (final piece in visibleBasicPieces) {
         final rect = Rect.fromLTWH(
           piece.cell.column * 128.0,
@@ -1001,6 +1100,7 @@ class _ForestPainter extends CustomPainter {
           rect,
           turns: piece.turns,
           opacity: WaterVisual.roadOpacity(piece.preview),
+          owner: piece.cell,
         );
         if (drawn &&
             submitted != null &&
@@ -1046,6 +1146,7 @@ class _ForestPainter extends CustomPainter {
             artwork.extent * 128.0,
           ),
           turns: piece.turns,
+          owner: piece.cell,
         );
         if (drawn && visible == false) offscreenDrawn++;
         if (drawn &&
@@ -1072,6 +1173,7 @@ class _ForestPainter extends CustomPainter {
           ));
         }
       }
+      portMasks = null;
       for (final mark in geometry.marks.where((mark) => mark.shore)) {
         canvas.save();
         canvas.translate(mark.worldPin.dx, mark.worldPin.dy);

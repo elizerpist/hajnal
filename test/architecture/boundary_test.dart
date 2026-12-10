@@ -385,6 +385,8 @@ void main() {
       'lib/features/milestones/presentation/forest_terrain.dart': {
         'package:flutter/foundation.dart',
         'map_artwork_theme.dart',
+        // Shared Basic/Extended shore painter; remove when this renderer is retired.
+        'dusk_shore_painter.dart',
         // Retained-picture adapter owns engine handles; remove when Flutter exposes them here.
         '../../../core/retained_picture.dart',
         '../../../core/theme/water_visual.dart',
@@ -431,6 +433,8 @@ void main() {
         'map_artwork_theme.dart',
         'package:flutter/foundation.dart',
         'forest_picture_catalog.dart',
+        // Shared Basic/Extended shore painter; remove when this renderer is retired.
+        'dusk_shore_painter.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
@@ -442,6 +446,11 @@ void main() {
         'forest_terrain.dart',
         'station_card.dart',
         'water_tile_view.dart',
+      },
+      'lib/features/milestones/presentation/dusk_shore_painter.dart': {
+        // Mesh submission owns engine primitives; remove when Flutter exposes Vertices here.
+        '../../../core/colored_triangles.dart',
+        '../../../core/theme/water_visual.dart',
       },
     };
     const practiceImports = <String, Set<String>>{

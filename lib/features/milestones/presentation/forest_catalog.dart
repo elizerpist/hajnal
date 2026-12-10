@@ -72,6 +72,7 @@ class ForestArtwork {
     required this.openWaterCuts,
     required this.props,
     required this.shoreSlots,
+    required this.ports,
     this.cardPin,
     this.actor,
     this.screenSurface,
@@ -84,6 +85,7 @@ class ForestArtwork {
   final List<String> waterCuts;
   final Map<String, String> openWaterCuts;
   final List<ForestDecoration> props, shoreSlots;
+  final List<({Offset point, int side, String surface})> ports;
 }
 
 /// The supplied catalog is the only runtime source of forest paths and assets.
@@ -156,6 +158,36 @@ class ForestCatalog {
       final x = value as Map<String, dynamic>;
       return ForestArtwork(
         id: x['id'] as String,
+        ports: List.unmodifiable([
+          if (x['zeroMask'] != null)
+            for (var side = 0; side < 4; side++)
+              if (((x['zeroMask'] as int) & (1 << side)) != 0)
+                (
+                  point: const [
+                    Offset(64, 0),
+                    Offset(128, 64),
+                    Offset(64, 128),
+                    Offset(0, 64),
+                  ][side],
+                  side: side,
+                  surface: 'earth',
+                ),
+          if (x['zeroMask'] == null)
+            for (final gate in (x['gates'] as List? ?? const []))
+              (
+                point: Offset(
+                  (gate['point'][0] as num).toDouble(),
+                  (gate['point'][1] as num).toDouble(),
+                ),
+                side: const [
+                  'N',
+                  'E',
+                  'S',
+                  'W',
+                ].indexOf(gate['side'] as String),
+                surface: (gate['surface'] as String?) ?? 'earth',
+              ),
+        ]),
         ground: '$root${x['ground']}',
         preview: '$root${x['preview']}',
         extent: x['size'] as int? ?? 1,

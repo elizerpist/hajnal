@@ -1,0 +1,74 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing alkony-map...                                         
+No issues found! (ran in 37.5s)
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:01 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:02 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:02 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:04 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:04 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:04 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:04 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:04 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:04 +10 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed [E]
+  Expected: true
+    Actual: <false>
+  lib/features/milestones/presentation/forest_terrain.dart: dart:ui
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/boundary_test.dart 735:11         main.<fn>
+  
+00:09 +10 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:10 +11 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:11 +12 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:11 +13 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:13 +13 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries [E]
+  Expected: empty
+    Actual: [
+              'lib/features/milestones/presentation/forest_terrain.dart -> dart:ui',
+              'lib/features/milestones/presentation/dusk_shore_painter.dart -> dart:ui'
+            ]
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/dependency_graph_test.dart 371:7  main.<fn>
+  
+00:13 +13 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:13 +14 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:13 +15 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+00:13 +16 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:13 +17 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:15 +18 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:15 +19 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:15 +20 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:15 +21 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:24 +22 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:24 +23 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:25 +24 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+00:25 +25 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+00:25 +26 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+00:25 +27 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+00:26 +28 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:26 +29 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:27 +30 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:27 +31 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:27 +32 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:27 +33 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:35 +34 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:38 +35 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:42 +36 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:42 +37 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:42 +38 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:46 +39 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:46 +40 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner

@@ -1,0 +1,157 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing alkony-map...                                         
+No issues found! (ran in 65.0s)
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:01 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:02 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:03 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:04 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:05 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:05 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:05 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:05 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:05 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:10 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:13 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:13 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:13 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:17 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:17 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:17 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+00:17 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:17 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:19 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:19 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:19 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:19 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:26 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:26 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:26 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+00:27 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+00:27 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+00:27 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+00:28 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:28 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:28 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:28 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:28 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:28 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:37 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:39 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:43 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:43 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:43 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:48 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:49 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+00:52 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+00:54 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:02 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:02 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:04 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:05 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:05 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+01:05 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+01:14 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: Basic port color matches each Alkony Basic road asset
+01:14 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: both packs have identical identities and geometry
+01:14 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: dusk resolves all mounted artwork without changing classic paths
+01:14 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: dusk vector pack decodes through the production SVG loader
+unhandled element <defs/>; Picture key: Svg loader
+01:17 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: dusk vector pack decodes through the production SVG loader
+01:18 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ii_scene_test.dart: adjacent SVG pictures without retained terrain
+01:18 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: embedded SVG images contribute painted pixels across the pack
+01:19 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: embedded SVG images contribute painted pixels across the pack
+01:20 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: embedded SVG images contribute painted pixels across the pack
+01:21 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: all 33 dusk chooser previews contain visible pixels
+01:22 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: station SVG alpha has no isolated transparent row at internal cell edges
+01:22 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_artwork_test.dart: embedded painting contributes pixels to the decoded Holdsteg SVG
+01:28 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+unhandled element <defs/>; Picture key: Svg loader
+01:31 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ii_road_assets_test.dart: all Extended and Basic dusk roads reach ports in four rotations
+unhandled element <defs/>; Picture key: Svg loader
+01:32 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+01:38 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +75: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:43 +76: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:49 +77: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:49 +78: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:49 +79: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+01:49 +80: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/forest_geometry_test.dart: four dry quadrants fill the corner and the reeds bay remains water
+01:49 +81: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +82: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +83: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +84: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +85: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +86: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +87: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +88: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:50 +89: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+01:55 +90: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: a cancelled slow theme request keeps the old visible board
+01:59 +91: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/forest_visual_test.dart: forest renders 1×1 dock and upright props in 2D
+01:59 +92: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: a missing theme asset leaves the old board visible
+02:00 +93: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: a missing theme asset leaves the old board visible
+02:01 +94: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: a missing theme asset leaves the old board visible
+02:02 +95: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: a missing theme asset leaves the old board visible
+02:02 +96: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+02:08 +97: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_catalog_gate_pixels_test.dart: all nine rendered SVG road variants reach their rotated edges
+02:12 +98: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_catalog_gate_pixels_test.dart: each supported station gate and its neighbor identify one grid edge
+02:13 +99: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=false
+02:18 +100: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=false
+02:18 +101: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_moon_dock_east_gate_test.dart: joined east plank and adjacent water render in 2D at 1.0×
+02:21 +102: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_moon_dock_east_gate_test.dart: joined east plank and adjacent water render in 2D at 1.0×
+02:22 +103: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_moon_dock_east_gate_test.dart: joined east plank and adjacent water render in 2D at 1.0×
+02:23 +104: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+02:23 +105: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+02:24 +106: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+02:24 +107: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_moon_dock_east_gate_test.dart: joined east plank and adjacent water render in 3D at 1.0×
+02:25 +108: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_moon_dock_east_gate_test.dart: joined east plank and adjacent water render in 3D at 1.5×
+02:26 +109: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_moon_dock_east_gate_test.dart: joined east plank and adjacent water render in 3D at 2.0×
+02:32 +110: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_forest_pixel_test.dart: 3×3 cinema photo is gray then colored in 2D at 1.0×
+02:39 +111: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_legacy_cinema_card_test.dart: Basic legacy 1×1 cinema has a visible locked card without the lookout
+02:39 +112: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_forest_pixel_test.dart: 3×3 cinema photo is gray then colored in 2D at 1.5×
+02:40 +113: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_legacy_cinema_card_test.dart: Basic legacy 2×2 cinema has a visible locked card without the lookout
+02:40 +114: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_legacy_cinema_card_test.dart: Basic legacy 2×2 cinema has a visible locked card without the lookout
+02:40 +115: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_forest_pixel_test.dart: 3×3 cinema photo is gray then colored in 3D at 1.0×
+02:42 +116: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_forest_pixel_test.dart: 3×3 cinema photo is gray then colored in 3D at 1.5×
+02:44 +117: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_forest_pixel_test.dart: 3×3 cinema photo is gray then colored in 3D at 2.0×
+02:50 +118: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: IT-2: a second station is exactly three legal roads away
+02:52 +119: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: IT-2: a second station is exactly three legal roads away
+02:52 +120: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: IT-2: a second station is exactly three legal roads away
+02:52 +121: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: IT-2: a second station is exactly three legal roads away
+02:53 +122: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: a shared road can connect both stations at once
+02:53 +123: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: closed station and non-gate adjacency never shortcut the network
+02:53 +124: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: candidate placement respects the entire other footprint and ghost
+02:53 +125: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: distance search may connect a closed station and continue through it
+02:54 +126: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v4_multi_station_rules_test.dart: historical wrong-facing adjacency is retained but rejected by V5
+03:00 +127: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:02 +128: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:02 +129: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:02 +130: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:02 +131: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:02 +132: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:02 +133: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:03 +134: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:03 +135: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:23 +136: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:23 +137: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:24 +138: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+03:51 +139: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(412.0, 892.0) text=1.0
+04:12 +140: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(320.0, 740.0) text=2.0
+04:32 +141: All tests passed!

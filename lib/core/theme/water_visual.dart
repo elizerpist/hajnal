@@ -7,8 +7,15 @@ import 'domain/style_roles.dart';
 const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
-  static Color duskBankSide(Map<String, Color> palette) =>
-      Color.lerp(palette['bankShade'], palette['bankLight'], .25)!;
+  // Matches the walkable centre in the Alkony Basic road SVGs.
+  static const duskBasicTrail = Color(0xffffdc9a);
+  static Color duskJoinedTrail(Color first, Color second) =>
+      Color.lerp(first, second, .5)!;
+  static Color duskCliffMiddle(Color light, Color shade) =>
+      Color.lerp(light, shade, .55)!;
+  static Color duskCliffBase(Color shade) =>
+      Color.lerp(shade, Colors.black, .16)!;
+  static Color duskCliffCrack(Color shade) => shade.withValues(alpha: .7);
   static const diagnosticBackground = Color(0xff1e1e2e);
   static const diagnosticText = Color(0xffcdd6f4);
   static const diagnosticAccent = Color(0xff06b6d4);

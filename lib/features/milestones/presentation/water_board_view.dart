@@ -14,6 +14,7 @@ import 'board_projection.dart';
 import 'board_metrics.dart';
 import 'board_camera.dart';
 import 'board_frame.dart';
+import 'dusk_shore_painter.dart';
 import 'forest_terrain.dart';
 import 'forest_picture_catalog.dart';
 import 'map_artwork_theme.dart';
@@ -1798,6 +1799,7 @@ class _ShorePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final walls = Path();
+    final duskEdges = <({Offset a, Offset b})>[];
     final drop = Offset(
       0,
       camera.calibrationSide *
@@ -1805,7 +1807,7 @@ class _ShorePainter extends CustomPainter {
           7 *
           (theme == MapArtworkTheme.dusk ? .14 : .085),
     );
-    if (cinema != null) _paintCinema(walls, drop);
+    if (cinema != null) _paintCinema(walls, drop, duskEdges);
     for (final cell in cells) {
       if (skipCells.contains(cell)) continue;
       if (cinema != null &&
@@ -1829,16 +1831,25 @@ class _ShorePainter extends CustomPainter {
         if (!covered(middle) && outward.dy > 0) {
           final a = project(segment.a), b = project(segment.b);
           walls.addPolygon([a, b, b + drop, a + drop], true);
+          if (theme == MapArtworkTheme.dusk) duskEdges.add((a: a, b: b));
         }
       }
     }
-    canvas.drawPath(
-      walls,
-      Paint()..color = themePalette?['bankShade'] ?? WaterVisual.shoreSide,
-    );
+    if (theme == MapArtworkTheme.dusk && themePalette != null) {
+      paintDuskShore(canvas, walls, duskEdges, drop, themePalette!);
+    } else {
+      canvas.drawPath(
+        walls,
+        Paint()..color = themePalette?['bankShade'] ?? WaterVisual.shoreSide,
+      );
+    }
   }
 
-  void _paintCinema(Path walls, Offset drop) {
+  void _paintCinema(
+    Path walls,
+    Offset drop,
+    List<({Offset a, Offset b})> duskEdges,
+  ) {
     final c = cinema!;
     final far = cinemaSize * 128.0;
     final south = cinemaSize == 1 ? 64.0 : 192.0;
@@ -1865,6 +1876,7 @@ class _ShorePainter extends CustomPainter {
       if (!covered(segment.middle)) {
         final a = project(segment.a), b = project(segment.b);
         walls.addPolygon([a, b, b + drop, a + drop], true);
+        if (theme == MapArtworkTheme.dusk) duskEdges.add((a: a, b: b));
       }
     }
   }

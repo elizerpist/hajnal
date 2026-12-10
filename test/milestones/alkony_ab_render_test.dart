@@ -91,6 +91,9 @@ void main() {
             .frame!
             .camera;
         Future<void> save(String name) async {
+          final evidenceDirectory =
+              Platform.environment['ALKONY_EVIDENCE_DIR'] ??
+              'evidence/alkony-ab';
           for (var i = 0; i < 400; i++) {
             final images = tester.widgetList<RawImage>(find.byType(RawImage));
             if (images.isNotEmpty &&
@@ -112,14 +115,45 @@ void main() {
           final boundary = tester.renderObject<RenderRepaintBoundary>(
             find.byKey(screenBoundary),
           );
+          if (name == 'alkony') {
+            var waterReady = false;
+            for (var i = 0; i < 120; i++) {
+              final ready = await tester.runAsync(() async {
+                final image = await boundary.toImage(pixelRatio: 1);
+                final pixels = (await image.toByteData(
+                  format: ui.ImageByteFormat.rawRgba,
+                ))!;
+                final index = (150 * image.width + 290) * 4;
+                final result =
+                    pixels.getUint8(index) < 100 &&
+                    pixels.getUint8(index + 2) > pixels.getUint8(index) + 20;
+                image.dispose();
+                return result;
+              });
+              if (ready == true) {
+                waterReady = true;
+                break;
+              }
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 100)),
+              );
+              await tester.pump();
+            }
+            expect(
+              waterReady,
+              isTrue,
+              reason:
+                  'embedded Alkony water must actually paint before capture',
+            );
+          }
           await tester.runAsync(() async {
             final image = await boundary.toImage(pixelRatio: 1);
             final bytes = await image.toByteData(
               format: ui.ImageByteFormat.png,
             );
-            await Directory('evidence/alkony-ab').create(recursive: true);
+            await Directory(evidenceDirectory).create(recursive: true);
             await File(
-              'evidence/alkony-ab/${perspective ? '3d' : '2d'}-$name.png',
+              '$evidenceDirectory/${perspective ? '3d' : '2d'}-$name.png',
             ).writeAsBytes(bytes!.buffer.asUint8List());
             image.dispose();
           });
