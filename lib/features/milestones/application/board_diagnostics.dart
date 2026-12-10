@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 
 /// One route-scoped session; does not own or persist game state.
 class BoardDiagnostics extends ChangeNotifier {
-  static const capacity = 1000;
+  static const capacity = 4096;
   final Stopwatch _clock = Stopwatch();
   final ListQueue<Map<String, Object?>> _live = ListQueue();
   final ListQueue<Map<String, Object?>> _capture = ListQueue();
@@ -20,6 +20,8 @@ class BoardDiagnostics extends ChangeNotifier {
   int _firstCaptureOp = 1;
   int _captureId = 0;
   int _dropped = 0;
+  int _eventSequence = 0;
+  Map<String, Object?>? _lossRange;
   int _hudDropped = 0;
   int _operationDropped = 0;
   int _operationDetailDropped = 0;
@@ -35,7 +37,22 @@ class BoardDiagnostics extends ChangeNotifier {
   void Function()? _windowStopped;
   final ListQueue<Map<String, Object?>> _frameSamples = ListQueue();
   int _frameSamplesDropped = 0;
+  Map<String, Object?>? _frameLoss;
   bool get lagCapture => _lagCapture;
+  bool get manualRecording => _lagCapture && recording;
+  Map<String, Object?>? _manualSnapshot;
+  final ListQueue<Map<String, Object?>> _losses = ListQueue();
+  int _lossesDropped = 0;
+  void _loss(Map<String, Object?> row, String reason) {
+    if (_losses.length == 256) {
+      final lost = _losses.removeFirst();
+      _lossRange ??= {'first': lost};
+      _lossRange!['last'] = lost;
+      _lossesDropped++;
+    }
+    _losses.add({'op': row['op'], 'stage': row['stage'], 'reason': reason});
+  }
+
   final Set<int> _completed = {};
   final Map<int, Timer> _deadlines = {};
   int _removedOperations = 0;
@@ -79,6 +96,7 @@ class BoardDiagnostics extends ChangeNotifier {
     return result;
   }
 
+  void Function(int op)? onFrameRequested;
   int? get lastOperation => _lastOperation;
   bool tracesAction(String action) =>
       recording &&
@@ -89,6 +107,12 @@ class BoardDiagnostics extends ChangeNotifier {
             'place',
             'add_stock',
             'deploy_station',
+            'board_select',
+            'select_target',
+            'select_placed',
+            'photo_open',
+            'photo_close',
+            'scroll',
           }.contains(action)) &&
       (!_placementTrace || action == 'place' || action == 'deploy_station');
   int? get activeMeasurement {
@@ -132,6 +156,8 @@ class BoardDiagnostics extends ChangeNotifier {
                 'select_type',
                 'rotate',
                 'deploy_station',
+                'scroll',
+                'photo_close',
               }.contains(row['action']),
             ),
       );
@@ -143,8 +169,11 @@ class BoardDiagnostics extends ChangeNotifier {
     Map<String, Object?> row,
   ) {
     if (queue.length == capacity) {
-      queue.removeFirst();
-      if (identical(queue, _capture)) _dropped++;
+      final removed = queue.removeFirst();
+      if (identical(queue, _capture)) {
+        _dropped++;
+        _loss(removed, 'event_capacity');
+      }
     }
     queue.addLast(row);
   }
@@ -164,10 +193,13 @@ class BoardDiagnostics extends ChangeNotifier {
     int? captureToken,
     Map<String, Object?> data = const {},
   }) {
+    if (captureToken != null && captureToken != _captureId) return;
     if (_lagCapture && recording && stage == 'timing_unpaired') {
       if (_lastOperation != null) {
-        if (_frameSamples.length == 240) {
-          _frameSamples.removeFirst();
+        if (_frameSamples.length == 2048) {
+          final removed = _frameSamples.removeFirst();
+          _frameLoss ??= {'firstFrame': removed['frameNumber']};
+          _frameLoss!['lastFrame'] = removed['frameNumber'];
           _frameSamplesDropped++;
         }
         _frameSamples.addLast(Map.of(data));
@@ -180,11 +212,20 @@ class BoardDiagnostics extends ChangeNotifier {
         (_automatic &&
             (op == null ||
                 stage == 'hud_boundary' ||
-                _completed.contains(op)))) {
+                (_completed.contains(op) &&
+                    !(_lagCapture &&
+                        const {
+                          'open_animation_end',
+                          'first_route_frame',
+                          'image_presented',
+                          'variant_resolved',
+                          'post_frame_report',
+                        }.contains(stage)))))) {
       return;
     }
     final row = <String, Object?>{
       'us': now,
+      'seq': ++_eventSequence,
       'source': source,
       'stage': stage,
       ...data,
@@ -206,16 +247,29 @@ class BoardDiagnostics extends ChangeNotifier {
     }
     if (op != null) {
       if (!_operations.containsKey(op) && _operations.length == 256) {
-        _operations.remove(_operations.keys.first);
+        final oldest = _operations.keys.first;
+        final removed = _operations.remove(oldest)!;
+        _deadlines.remove(oldest)?.cancel();
+        _completed.remove(oldest);
+        _inflight.remove(oldest);
+        _pending.remove(oldest);
+        _pointers.removeWhere((_, value) => value == oldest);
+        for (final row in removed) {
+          _loss(row, 'operation_capacity');
+        }
         _operationDropped++;
       }
       final rows = _operations.putIfAbsent(op, () => []);
       if (stage != 'hud_boundary' ||
           !rows.any((item) => item['stage'] == 'hud_boundary')) {
-        if (rows.length >= 64) {
+        if (rows.length >= (_lagCapture ? 256 : 64)) {
           _operationDetailDropped++;
-          if (source == 'photo' && _photoResults.containsKey(stage)) {
+          if (_terminalStages.contains(stage) ||
+              source == 'photo' && _photoResults.containsKey(stage)) {
+            _loss(rows.last, 'operation_detail_capacity');
             rows[rows.length - 1] = row;
+          } else {
+            _loss(row, 'operation_detail_capacity');
           }
         } else {
           rows.add(row);
@@ -271,13 +325,23 @@ class BoardDiagnostics extends ChangeNotifier {
             stage == 'empty_board' ||
             stage == 'timed_out' ||
             stage == 'superseded' ||
-            source == 'photo' && _photoResults.containsKey(stage) ||
+            stage == 'cancelled' ||
+            stage == 'scroll_frame_submitted' ||
+            source == 'photo' &&
+                _photoResults.containsKey(stage) &&
+                (!_lagCapture || stage != 'image_presented') ||
+            stage == 'image_content_submit' ||
             stage == 'load_end' && action == 'add_stock' ||
             stage == 'applied' && action == 'select_placed' ||
             stage == 'applied' &&
                 action == 'select_type' &&
                 data['target'] == null)) {
       _complete(op);
+    }
+    if (_lagCapture &&
+        op != null &&
+        (stage == 'notify_end' || stage == 'applied' && source == 'camera')) {
+      onFrameRequested?.call(op);
     }
     if (stage != 'hud_boundary' && source != 'panel') _refreshPanel();
   }
@@ -300,6 +364,8 @@ class BoardDiagnostics extends ChangeNotifier {
     stop();
     startAutomatic(header);
     _lagCapture = true;
+    _header['windowLimit_us'] = 20000000;
+    _manualSnapshot = null;
     _capture.clear();
     _windowStopped = onStopped;
     _window = Timer(const Duration(seconds: 20), stop);
@@ -308,7 +374,7 @@ class BoardDiagnostics extends ChangeNotifier {
   void _complete(int op) {
     _deadlines.remove(op)?.cancel();
     _completed.add(op);
-    while (_completed.length > 32) {
+    while (!_lagCapture && _completed.length > 32) {
       final oldest = _completed.firstWhere(
         (id) => id != _openingOperation,
         orElse: () => _completed.first,
@@ -328,6 +394,7 @@ class BoardDiagnostics extends ChangeNotifier {
     required int stations,
     required List<Map<String, Object?>> draws,
     List<List<int>>? visibleCells,
+    int? preparationOperation,
   }) {
     if (!_automatic || !recording) return;
     for (final entry in _operations.entries.toList()) {
@@ -345,6 +412,8 @@ class BoardDiagnostics extends ChangeNotifier {
         'select_type',
         'rotate',
         'deploy_station',
+        'scroll',
+        'photo_close',
       }.contains(action)) {
         continue;
       }
@@ -397,15 +466,24 @@ class BoardDiagnostics extends ChangeNotifier {
           )
           .toList();
       if (matches.isNotEmpty) {
-        final paint = rows
-            .where((row) => row['stage'] == 'paint_counts')
-            .lastOrNull;
+        final paint =
+            rows.where((row) => row['stage'] == 'paint_counts').lastOrNull ??
+            _operations[preparationOperation]
+                ?.where(
+                  (row) =>
+                      row['stage'] == 'paint_counts' &&
+                      row['worldRevision'] == worldRevision &&
+                      row['cameraRevision'] == cameraRevision &&
+                      row['editRevision'] == editRevision,
+                )
+                .lastOrNull;
         event(
           'renderer',
           'draw_submitted',
           op: entry.key,
           data: {
             'result': 'rajz beadva',
+            'preparationOperation': preparationOperation,
             'asset': matches.first['asset'],
             'roads': roads,
             'stations': stations,
@@ -456,6 +534,8 @@ class BoardDiagnostics extends ChangeNotifier {
         'select_type',
         'rotate',
         'deploy_station',
+        'scroll',
+        'photo_close',
       }.contains(action)) {
         continue;
       }
@@ -502,21 +582,24 @@ class BoardDiagnostics extends ChangeNotifier {
           rows.where((row) => row['stage'] == 'pointer_up').firstOrNull ??
           rows.where((row) => row['stage'] == 'begin').firstOrNull;
       final last = rows.last;
+      final status = _terminalRow(rows) ?? last;
       final previousStage = rows.length > 1
           ? rows[rows.length - 2]['stage']
           : 'kezdés';
       final result =
-          last['result'] ??
-          switch (last['stage']) {
+          status['result'] ??
+          switch (status['stage']) {
             'timed_out' => 'rajz hiányzik, utolsó szakasz: $previousStage',
             'rejected' => 'elutasítva',
             'superseded' => 'felülírva',
-            'pointer_cancel' => 'megszakítva',
+            'pointer_cancel' || 'cancelled' => 'megszakítva',
+            'image_content_submit' => 'kép rajza beadva',
+            'scroll_frame_submitted' => 'görgetett tartalom rajza beadva',
             'load_end' when action == 'add_stock' => 'készlet frissítve',
             'applied'
                 when action == 'select_type' || action == 'select_placed' =>
               'kiválasztva',
-            _ when _completed.contains(entry.key) => 'kész: ${last['stage']}',
+            _ when _completed.contains(entry.key) => 'kész: ${status['stage']}',
             _ => 'folyamatban: ${last['stage']}',
           };
       final elapsed = start == null
@@ -538,6 +621,7 @@ class BoardDiagnostics extends ChangeNotifier {
       final label = switch (action) {
         'open' => 'Mérföldkövek megnyitása',
         'pan' => 'Léptetés',
+        'scroll' => 'Görgetés',
         'zoom' => 'Nagyítás',
         'place' => 'Lerakás',
         'select_target' => 'Célmező',
@@ -828,6 +912,7 @@ class BoardDiagnostics extends ChangeNotifier {
     _windowStopped = null;
     _frameSamples.clear();
     _frameSamplesDropped = 0;
+    _frameLoss = null;
     _openingOperation = null;
     _removedOperations = 0;
     _captureId++;
@@ -847,11 +932,21 @@ class BoardDiagnostics extends ChangeNotifier {
     _operationDropped = 0;
     _operationDetailDropped = 0;
     _fullBoardReads = 0;
+    _losses.clear();
+    _lossesDropped = 0;
+    _lossRange = null;
+    _eventSequence = 0;
     _header = {
       ...header,
       'captureId': _captureId,
+      'captureStarted_us': now,
+      'environmentAtStart': Map.of(environment),
       'timeUnit': 'microseconds',
       'clock': 'application monotonic',
+      'eventTimestamp':
+          'callback/report arrival; start_us/end_us describe measured spans where supplied',
+      'layoutProbe':
+          'manual ancestor pass on active world widget updates; descendants may relayout as separate roots',
       'physicalDisplay': 'unknown',
       'framePairing': 'unknown unless explicitly identified',
     };
@@ -988,7 +1083,11 @@ class BoardDiagnostics extends ChangeNotifier {
       'handler',
       'begin',
       op: op,
-      data: {'action': action, if (!matched) 'pointer': 'unknown'},
+      data: {
+        'action': action,
+        ...environment,
+        if (!matched) 'pointer': 'unknown',
+      },
     );
     return op;
   }
@@ -1012,13 +1111,21 @@ class BoardDiagnostics extends ChangeNotifier {
         data: {'action': entry.value},
       );
     }
-    for (final op in _inflight.toList()) {
-      event('capture', 'unfinished', op: op);
+    for (final op in (_automatic ? _operations.keys : _inflight).toList()) {
+      if (!_completed.contains(op)) {
+        event(
+          'capture',
+          'cancelled',
+          op: op,
+          data: {'reason': 'capture_stopped_before_terminal'},
+        );
+      }
     }
     event('capture', 'stop');
     recording = false;
-    _clock.stop();
+
     frozen = true;
+    _header['captureStopped_us'] = now;
     _pending.clear();
     _pointers.clear();
     _inflight.clear();
@@ -1026,6 +1133,7 @@ class BoardDiagnostics extends ChangeNotifier {
     final stopped = _windowStopped;
     _windowStopped = null;
     stopped?.call();
+    if (_lagCapture) _manualSnapshot = _reportSnapshot();
     notifyListeners();
   }
 
@@ -1047,13 +1155,21 @@ class BoardDiagnostics extends ChangeNotifier {
   }
 
   Map<String, Object?> _reportSnapshot() => {
-    'header': _copyJson(_header),
+    'header': _copyJson({
+      ..._header,
+      ...environment,
+      'eventCount': _capture.length,
+      'operationCount': _operations.length,
+    }),
     'state': recording
         ? 'REC'
         : frozen
         ? 'FROZEN'
         : 'IDLE',
     'dropped': _dropped,
+    'losses': [for (final row in _losses) Map.of(row)],
+    'lossesDropped': _lossesDropped,
+    'lossRange': _lossRange == null ? null : _copyJson(_lossRange),
     'hudDropped': _hudDropped,
     'operationSummariesDropped': _operationDropped,
     'operationDetailsDropped': _operationDetailDropped,
@@ -1064,11 +1180,14 @@ class BoardDiagnostics extends ChangeNotifier {
           for (final row in entry.value) _copyJson(row) as Map<String, Object?>,
         ],
     },
+    if (_lagCapture) 'humanSummary': _visibleRows.lines,
     'hudEvents': [for (final row in _hud) _copyJson(row)],
     'events': [for (final row in _capture) _copyJson(row)],
     if (_lagCapture)
       'unpairedFrames': [for (final row in _frameSamples) _copyJson(row)],
     if (_lagCapture) 'unpairedFramesDropped': _frameSamplesDropped,
+    if (_lagCapture)
+      'unpairedFrameLoss': _frameLoss == null ? null : Map.of(_frameLoss!),
   };
 
   /// Preserved for synchronous callers; the console uses [exportReport].
@@ -1078,7 +1197,17 @@ class BoardDiagnostics extends ChangeNotifier {
   }
 
   /// Freeze the input before dispatching; the recorder can continue safely.
-  Future<String> exportReport() {
+  Future<String> exportReport({bool manualOnly = false}) {
+    if (manualOnly) {
+      final snapshot = manualRecording ? _reportSnapshot() : _manualSnapshot;
+      if (snapshot == null) {
+        return Future.value(
+          'Hajnal Ösvény schema=2 · Nincs kézi felvétel. Indíts 20 mp mérést.',
+        );
+      }
+      _reportSerializations++;
+      return compute(_serializeManualReport, snapshot);
+    }
     if (frozen && _frozenReport != null) return _frozenReport!;
     final snapshot = _reportSnapshot();
     _reportSerializations++;
@@ -1123,7 +1252,130 @@ String _serializeReport(Map<String, Object?> snapshot) {
   return const JsonEncoder.withIndent('  ').convert(output);
 }
 
+String _serializeManualReport(Map<String, Object?> snapshot) {
+  const limit = 256 * 1024, reserve = 64 * 1024;
+  final groups =
+      snapshot['_operationRows'] as Map<int, List<Map<String, Object?>>>;
+  final header = snapshot['header'] as Map;
+  final output = StringBuffer();
+  var bytes = 0, omitted = 0;
+  final ranges = <String, Map<String, Object?>>{};
+  Map<String, Object?>? overflow;
+  void loseRange(Map<String, Object?> loss) {
+    overflow ??= {'first': loss};
+    overflow!['last'] = loss;
+  }
+
+  void append(String line, {Map? row}) {
+    final size = utf8.encode(line).length + 1;
+    if (bytes + size <= limit - reserve) {
+      output.writeln(line);
+      bytes += size;
+      return;
+    }
+    omitted++;
+    final key = '${row?['op'] ?? 'unpaired/header'}';
+    if (!ranges.containsKey(key) && ranges.length == 256) {
+      loseRange(ranges.remove(ranges.keys.first)!);
+    }
+    final loss = ranges.putIfAbsent(
+      key,
+      () => {
+        'op': row?['op'],
+        'firstStage': row?['stage'],
+        'firstSequence': row?['seq'],
+        'firstFrame': row?['frameNumber'],
+        'count': 0,
+      },
+    );
+    loss['lastStage'] = row?['stage'];
+    loss['lastSequence'] = row?['seq'];
+    loss['lastFrame'] = row?['frameNumber'];
+    loss['count'] = (loss['count'] as int) + 1;
+  }
+
+  append(
+    'Hajnal Ösvény schema=2 capture=${header['captureId']} state=${snapshot['state']} sha=${header['appSha']} mode=${header['buildMode']}',
+  );
+  append('header ${jsonEncode(header)}');
+  append(
+    'UI/raster unpaired · engine epochs are separate; physical display unknown',
+  );
+  append('engineStats ${jsonEncode(_engineStats(snapshot))}');
+  for (final line in snapshot['humanSummary'] as List? ?? const []) {
+    append(line as String, row: {'stage': 'human_summary'});
+  }
+  append(
+    'losses ${jsonEncode({'events': snapshot['dropped'], 'operations': snapshot['operationSummariesDropped'], 'details': snapshot['operationDetailsDropped'], 'identified': snapshot['losses'], 'olderLossRange': snapshot['lossRange'], 'lossesDropped': snapshot['lossesDropped']})}',
+  );
+  for (final summary in _operationSummaries(groups)) {
+    append(
+      'summary ${jsonEncode(Map.of(summary)..remove('stages'))}',
+      row: {'op': summary['op'], 'stage': 'summary'},
+    );
+  }
+  for (final row in snapshot['events'] as List) {
+    append('event ${jsonEncode(row)}', row: row as Map);
+  }
+  for (final row in snapshot['unpairedFrames'] as List? ?? const []) {
+    append(
+      'engineFrame ${jsonEncode(row)}',
+      row: {...row as Map, 'stage': 'engine_frame'},
+    );
+  }
+  String trailer() =>
+      'export_limit bytes=$limit omitted=$omitted omitted_ranges=${jsonEncode(ranges.values.toList())} older_omitted_range=${jsonEncode(overflow)} engineDropped=${snapshot['unpairedFramesDropped'] ?? 0} engineLoss=${jsonEncode(snapshot['unpairedFrameLoss'])}';
+  var tail = trailer();
+  while (utf8.encode(tail).length + 1 > reserve && ranges.isNotEmpty) {
+    loseRange(ranges.remove(ranges.keys.first)!);
+    tail = trailer();
+  }
+  output.writeln(tail);
+  return output.toString();
+}
+
+Map<String, Object?> _engineStats(Map<String, Object?> snapshot) {
+  final frames = snapshot['unpairedFrames'] as List? ?? const [];
+  final header = snapshot['header'] as Map;
+  final budget = header['vsyncBudget_us'] as num?;
+  Map<String, Object?> distribution(String key) {
+    final values = frames.map((f) => (f as Map)[key]).whereType<num>().toList()
+      ..sort();
+    final n = values.length;
+    return {
+      'n': n,
+      'median_us': n == 0 ? null : (values[(n - 1) ~/ 2] + values[n ~/ 2]) / 2,
+      'p95_us': n == 0 ? null : values[(n * .95).ceil() - 1],
+      'overBudget': budget == null
+          ? null
+          : values.where((v) => v > budget).length,
+    };
+  }
+
+  return {
+    'pairing': 'unpaired',
+    'budget_us': budget,
+    'ui': distribution('build_us'),
+    'raster': distribution('raster_us'),
+  };
+}
+
+const _terminalStages = {
+  'draw_submitted',
+  'outside_view',
+  'empty_board',
+  'rejected',
+  'pointer_cancel',
+  'timed_out',
+  'superseded',
+  'cancelled',
+  'scroll_frame_submitted',
+  'asset_error',
+  'image_content_submit',
+};
+
 const _photoResults = <String, String>{
+  'image_content_submit': 'content_draw_submitted',
   'image_presented': 'presented',
   'image_error': 'image_error',
   'closed_before_presented': 'closed_before_presented',
@@ -1131,6 +1383,15 @@ const _photoResults = <String, String>{
   'map_frame_unknown': 'map_frame_unknown',
   'route_error': 'route_error',
 };
+
+Map<String, Object?>? _terminalRow(List<Map<String, Object?>> rows) =>
+    rows.where((r) => _terminalStages.contains(r['stage'])).lastOrNull ??
+    rows
+        .where(
+          (r) =>
+              r['source'] == 'photo' && _photoResults.containsKey(r['stage']),
+        )
+        .lastOrNull;
 
 List<Map<String, Object?>> _operationSummaries(
   Map<int, List<Map<String, Object?>>> groups,
@@ -1151,6 +1412,10 @@ List<Map<String, Object?>> _operationSummaries(
       rows.where((row) => row[key] != null).lastOrNull?[key];
 
   Object result(List<Map<String, Object?>> rows) {
+    final terminal = _terminalRow(rows);
+    if (terminal != null && _terminalStages.contains(terminal['stage'])) {
+      return terminal['result'] ?? terminal['stage']!;
+    }
     for (final row in rows) {
       if (row['source'] == 'photo') {
         final photoResult = _photoResults[row['stage']];
@@ -1204,7 +1469,14 @@ List<Map<String, Object?>> _operationSummaries(
     for (final entry in groups.entries)
       {
         'op': entry.key,
+        'input_action': entry.value.firstWhere(
+          (row) => row['action'] != null,
+          orElse: () => {},
+        )['action'],
         'action':
+            entry.value
+                .where((r) => r['stage'] == 'begin')
+                .lastOrNull?['action'] ??
             entry.value.firstWhere(
               (row) => row['action'] != null,
               orElse: () => {},
@@ -1240,6 +1512,31 @@ List<Map<String, Object?>> _operationSummaries(
         ),
         'reload_us': elapsed(entry.value, 'load_begin', 'load_end'),
         'notify_us': elapsed(entry.value, 'notify_begin', 'notify_end'),
+        'frame_wait_us': elapsed(
+          entry.value,
+          'frame_requested',
+          'next_frame_begin',
+        ),
+        'publish_to_board_us': elapsed(entry.value, 'published', 'frame_begin'),
+        'board_frame_us': entry.value
+            .where((r) => r['stage'] == 'frame_capture')
+            .lastOrNull?['duration_us'],
+        'board_widget_build_us': entry.value
+            .where((r) => r['stage'] == 'board_widget_build')
+            .lastOrNull?['duration_us'],
+        'child_layout_us': entry.value
+            .where((r) => r['stage'] == 'world_boundary_child_layout')
+            .map((r) => r['duration_us'])
+            .whereType<int>()
+            .fold<int>(0, (a, b) => a + b),
+        'surface_us': entry.value
+            .where((r) => r['stage'] == 'retained_counts')
+            .map((r) => r['surface_us'])
+            .whereType<int>()
+            .fold<int>(0, (a, b) => a + b),
+        'paint_us': entry.value
+            .where((r) => r['stage'] == 'paint_counts')
+            .lastOrNull?['paint_us'],
         'route_to_image_us': elapsed(
           entry.value,
           'route_start',
@@ -1269,6 +1566,7 @@ List<Map<String, Object?>> _operationSummaries(
             : 'matching_boundary_revision',
         'world_paint_us': worldPaint(entry.value)?['us'],
         'raster_pairing': 'unknown',
+        'terminal_stage': _terminalRow(entry.value)?['stage'],
         'physical_display_time': 'unknown',
         'stages': [for (final row in entry.value) row['stage']],
       },

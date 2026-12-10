@@ -1,0 +1,22 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:02 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:02 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:02 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:03 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:03 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:04 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:04 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:04 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:10 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:10 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+Shell: PHOTO 0 manual=true
+Shell: PHOTO 1 manual=true
+00:15 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:15 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:16 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+00:17 +14: All tests passed!

@@ -11,7 +11,7 @@ import 'package:hajnal/features/milestones/presentation/board_diagnostic_console
 
 void main() {
   testWidgets(
-    'one scrollable operation list and one copy button export the visible rows',
+    'one scrollable list and one copy button never export automatic legacy rows',
     (tester) async {
       if (Platform.environment.containsKey('CAPTURE_R04')) {
         await (FontLoader(
@@ -77,8 +77,8 @@ void main() {
       }
       await tester.tap(find.text('Másolás a vágólapra'));
       await tester.pump();
-      expect(copied, session.shortReport);
-      expect(copied, contains(session.operationLines.single));
+      expect(copied, contains('Nincs kézi felvétel'));
+      expect(copied, isNot(session.shortReport));
       expect(utf8.encode(copied!).length, lessThanOrEqualTo(8192));
       expect(find.text('Másolva'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

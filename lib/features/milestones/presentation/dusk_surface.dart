@@ -24,9 +24,31 @@ class DuskSurface {
     LegacyCinemaLand? cinema,
     DuskMaterials materials, {
     Cell? previewCell,
+    int Function()? diagnosticNow,
+    void Function(Map<String, Object?>)? onPrepared,
   }) {
+    final started = diagnosticNow?.call();
+    var unionUs = 0, unionCount = 0, containsUs = 0, containsCount = 0;
+    bool contains(Path path, Offset point) {
+      if (diagnosticNow == null) return path.contains(point);
+      final begin = diagnosticNow();
+      final result = path.contains(point);
+      containsUs += diagnosticNow() - begin;
+      containsCount++;
+      return result;
+    }
+
     final ports = <Offset, Map<int, ({Path land, bool extra})>>{};
-    Path unite(Path a, Path b) => Path.combine(PathOperation.union, a, b);
+    Path unite(Path a, Path b) {
+      final begin = diagnosticNow?.call();
+      final result = Path.combine(PathOperation.union, a, b);
+      if (begin != null) {
+        unionUs += diagnosticNow!() - begin;
+        unionCount++;
+      }
+      return result;
+    }
+
     void addPorts(
       Path land,
       Cell cell,
@@ -134,11 +156,11 @@ class DuskSurface {
           final limit = identical(land, cinemaLand) ? 96.0 : 40.0;
           for (var depth = 40.0; depth <= limit; depth += 8) {
             final center = entry.key + inward * depth;
-            if (!land.contains(center)) continue;
+            if (!contains(land, center)) continue;
             var width = 0.0;
             for (var w = 1.0; w <= 64; w++) {
-              if (!land.contains(center + tangent * w) ||
-                  !land.contains(center - tangent * w)) {
+              if (!contains(land, center + tangent * w) ||
+                  !contains(land, center - tangent * w)) {
                 break;
               }
               width = w;
@@ -165,6 +187,7 @@ class DuskSurface {
     extraLand = extra;
     final land = unite(geometry.land, extra);
     final edges = <DuskShoreEdge>[];
+    final contourStarted = diagnosticNow?.call();
     // Extract the complete world contour once, before projection or culling.
     for (final metric in land.computeMetrics()) {
       var distance = 0.0;
@@ -176,7 +199,7 @@ class DuskSurface {
         if (direction.distance > 1e-6) {
           var outward =
               Offset(-direction.dy, direction.dx) / direction.distance;
-          if (land.contains((a + b) / 2 + outward)) outward = -outward;
+          if (contains(land, (a + b) / 2 + outward)) outward = -outward;
           edges.add((a: a, b: b, outward: outward, start: distance, end: end));
         }
         a = b;
@@ -184,6 +207,19 @@ class DuskSurface {
       }
     }
     shore = List.unmodifiable(edges);
+    if (started != null) {
+      onPrepared?.call({
+        'surface_total_us': diagnosticNow!() - started,
+        'surface_union_us': unionUs,
+        'surface_union_count': unionCount,
+        'surface_contour_us': diagnosticNow() - contourStarted!,
+        'surface_contains_us': containsUs,
+        'surface_contains_count': containsCount,
+        'surface_edges': edges.length,
+        'surface_measurement':
+            'nested contains/union costs; includes diagnostic overhead',
+      });
+    }
   }
   late final Path extraLand;
   late final List<DuskShoreEdge> shore;

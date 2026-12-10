@@ -26,8 +26,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(() async {
-      await Directory('evidence/alkony-iii/lag').create(recursive: true);
-      await File('evidence/alkony-iii/lag/$label-coverage.json').writeAsString(
+      await Directory('evidence/osveny-trace-v2').create(recursive: true);
+      await File('evidence/osveny-trace-v2/$label-coverage.json').writeAsString(
         jsonEncode({
           'environment':
               'Ubuntu proot ARM64 debug software widget; scripted camera-only preparation control, not pointer latency or paired UI/raster',

@@ -103,6 +103,7 @@ void main() {
     final bundle = _CountingBundle();
     final variants = <Map<String, Object?>>[];
     var presented = 0;
+    final stages = <String>[];
     late BuildContext home;
     PaintingBinding.instance.imageCache.clear();
     PaintingBinding.instance.imageCache.clearLiveImages();
@@ -124,6 +125,7 @@ void main() {
         builder: (_) => RewardPage(
           asset: _asset,
           onPresented: () => presented++,
+          onTrace: (stage, _) => stages.add(stage),
           onVariantResolved: variants.add,
         ),
       ),
@@ -140,6 +142,9 @@ void main() {
     expect(presented, 2);
     expect(bundle.assetReads, 1);
     expect(variants.last['variant'], _asset);
+    expect(stages.where((s) => s == 'provider_load_start'), hasLength(2));
+    expect(stages.where((s) => s == 'first_image_frame'), hasLength(2));
+    expect(stages.where((s) => s == 'open_animation_end'), hasLength(2));
     expect(tester.takeException(), isNull);
   });
 

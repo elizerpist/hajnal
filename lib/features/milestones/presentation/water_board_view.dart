@@ -566,6 +566,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                     'assets',
                     'decode_timings',
                     op: operation,
+                    captureToken: captureToken,
                     data: {...timings, 'worldRevision': requestRevision},
                   );
                 },
@@ -575,6 +576,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             'assets',
             'ground_ready',
             op: operation,
+            captureToken: captureToken,
             data: {
               'wait_us': trace.now - assetStart,
               'hits': hits,
@@ -707,6 +709,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               trace!.event(
                 'assets',
                 'ready',
+                op: operation,
                 captureToken: captureToken,
                 data: {
                   'duration_us': trace.now - assetStart,
@@ -1193,6 +1196,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         cardTrace!.event(
           'board',
           'card_layout',
+          op: diagnosticOperation,
           data: {
             'duration_us': cardTrace.now - cardStart,
             'cards': cards.length,
@@ -1399,6 +1403,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           controller.diagnostics!.event(
             'forest',
             'visible_props',
+            op: diagnosticOperation,
             data: {
               'count': projectedProps.length,
               'worldRevision': state.revision,
@@ -1481,7 +1486,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           },
         );
       }
-      return ClipRRect(
+      final result = ClipRRect(
         borderRadius: radius,
         child: GestureDetector(
           key: Key(assetsReady ? 'water-board' : 'water-board-pending'),
@@ -1883,6 +1888,19 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           ),
         ),
       );
+      if (buildStarted != null) {
+        diagnostic!.event(
+          'board',
+          'board_widget_build',
+          op: diagnosticOperation,
+          data: {
+            'duration_us': diagnostic.now - buildStarted,
+            'worldRevision': state.revision,
+            'cameraRevision': controller.cameraChanges.value,
+          },
+        );
+      }
+      return result;
     },
   );
 }

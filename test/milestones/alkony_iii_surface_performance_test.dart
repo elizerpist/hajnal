@@ -72,7 +72,7 @@ void main() {
   test(
     'warm full contour preparation and complete edge/UV/normal parity',
     () async {
-      final directory = Directory('evidence/alkony-iii/lag')
+      final directory = Directory('evidence/osveny-trace-v2/surface')
         ..createSync(recursive: true);
       final catalog = await ForestCatalog.load();
       final pictures = ForestPictureCatalog();
@@ -102,6 +102,23 @@ void main() {
         DuskSurface surface() =>
             DuskSurface(geometry, [], null, pictures.duskMaterials!);
         final warm = surface();
+        final diagnosticClock = Stopwatch()..start();
+        Map<String, Object?>? diagnostic;
+        final measured = DuskSurface(
+          geometry,
+          [],
+          null,
+          pictures.duskMaterials!,
+          diagnosticNow: () => diagnosticClock.elapsedMicroseconds,
+          onPrepared: (stats) => diagnostic = stats,
+        );
+        expect(
+          measured.shore,
+          warm.shore,
+          reason: 'instrumentation preserves every coordinate, UV and normal',
+        );
+        expect(diagnostic!['surface_contains_count'], greaterThan(0));
+        expect(diagnostic!['surface_union_count'], greaterThan(0));
         actual['$roads'] = [
           for (final edge in warm.shore)
             [
@@ -156,7 +173,7 @@ void main() {
           'samples_us': samples,
         }),
       );
-      final oracle = File('${directory.path}/surface-parity.json');
+      final oracle = File('evidence/alkony-iii/lag/surface-parity.json');
       if (Platform.environment['RECORD_ALKONY_III_SURFACE'] == '1') {
         oracle.writeAsStringSync(jsonEncode(actual));
       } else {

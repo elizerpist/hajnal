@@ -1,0 +1,7 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/osveny_scene_coverage_test.dart
+00:00 +0: same vs changed coverage: Classic/Alkony shared resource zone
+00:29 +1: All tests passed!

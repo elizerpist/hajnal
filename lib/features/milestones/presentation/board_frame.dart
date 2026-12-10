@@ -174,6 +174,27 @@ class BoardFrame {
         geometryCache._projectedTargets = List.unmodifiable(visible);
       }
     }
+    final result = BoardFrame._(
+      state: state,
+      camera: camera,
+      placedSelection: controller.placedSelection,
+      stationAccess: Map.unmodifiable({
+        for (final key in state.stations.keys)
+          key: controller.canOpenStation(key),
+      }),
+      previewVariantId: preview?.variantId,
+      previewSeed: preview?.seed ?? 0,
+      visibleCells: List.unmodifiable(visibleCells),
+      origin: origin,
+      selected: selected,
+      selection: selection,
+      turns: turns,
+      projection: camera.projection,
+      targets: targets,
+      visibleTargets: List.unmodifiable(visible),
+      stationClearance: Set.unmodifiable(controller.stationClearance),
+      visibleWorldPath: worldPath,
+    );
     if (started != null) {
       trace!.event(
         'board',
@@ -209,27 +230,7 @@ class BoardFrame {
         },
       );
     }
-    return BoardFrame._(
-      state: state,
-      camera: camera,
-      placedSelection: controller.placedSelection,
-      stationAccess: Map.unmodifiable({
-        for (final key in state.stations.keys)
-          key: controller.canOpenStation(key),
-      }),
-      previewVariantId: preview?.variantId,
-      previewSeed: preview?.seed ?? 0,
-      visibleCells: List.unmodifiable(visibleCells),
-      origin: origin,
-      selected: selected,
-      selection: selection,
-      turns: turns,
-      projection: camera.projection,
-      targets: targets,
-      visibleTargets: List.unmodifiable(visible),
-      stationClearance: Set.unmodifiable(controller.stationClearance),
-      visibleWorldPath: worldPath,
-    );
+    return result;
   }
 
   final Path _visibleWorldPath;

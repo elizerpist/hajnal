@@ -18,6 +18,8 @@ class RewardPage extends StatefulWidget {
     this.onVariantResolved,
     this.onLoadError,
     this.wrapCloseButton,
+    this.wrapImage,
+    this.onTrace,
   });
 
   final String asset;
@@ -28,12 +30,15 @@ class RewardPage extends StatefulWidget {
   final ValueChanged<Map<String, Object?>>? onVariantResolved;
   final VoidCallback? onLoadError;
   final Widget Function(Widget)? wrapCloseButton;
+  final Widget Function(Widget)? wrapImage;
+  final void Function(String, Map<String, Object?>)? onTrace;
 
   @override
   State<RewardPage> createState() => RewardPageState();
 }
 
 class RewardPageState extends State<RewardPage> {
+  bool _built = false;
   bool _presented = false;
   bool _readyImage = false;
   bool _scheduled = false;
@@ -70,6 +75,7 @@ class RewardPageState extends State<RewardPage> {
     _generation++;
     _readyImage = false;
     _reportedVariant = null;
+    widget.onTrace?.call('asset_resolution_start', {'asset': widget.asset});
     _assetKey = AssetImage(
       widget.asset,
       bundle: _bundle!,
@@ -82,6 +88,12 @@ class RewardPageState extends State<RewardPage> {
       return;
     }
     _reportedVariant = (key, provider);
+    widget.onTrace?.call('provider_load_start', {
+      'variant': key.name,
+      'decodeWidth': provider is ResizeImage ? provider.width : null,
+      'decodeHeight': provider is ResizeImage ? provider.height : null,
+      'cache': 'unknown_until_key_observed',
+    });
     final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted || generation != _generation || _closeStarted) return;
@@ -156,6 +168,9 @@ class RewardPageState extends State<RewardPage> {
 
   void _routeStatus(AnimationStatus status) {
     if (status == AnimationStatus.reverse) _notifyClose();
+    if (status == AnimationStatus.completed) {
+      widget.onTrace?.call('open_animation_end', const {});
+    }
   }
 
   void _notifyClose() {
@@ -222,9 +237,15 @@ class RewardPageState extends State<RewardPage> {
   }
 
   Widget _ready(Widget child) {
+    if (!_readyImage) {
+      widget.onTrace?.call(widget.isSvg ? 'svg_ready' : 'first_image_frame', {
+        'asset': widget.asset,
+        'meaning': 'provider frame ready; not decode duration',
+      });
+    }
     _readyImage = true;
     _schedulePresented();
-    return child;
+    return widget.wrapImage?.call(child) ?? child;
   }
 
   @override
@@ -235,135 +256,144 @@ class RewardPageState extends State<RewardPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    onPopInvokedWithResult: (didPop, _) {
-      if (didPop) _notifyClose();
-    },
-    child: AnnotatedRegion(
-      value: WaterVisual.rewardOverlay,
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (widget.isSvg)
-              Builder(
-                builder: (context) {
-                  final generation = _generation;
-                  return SvgPicture.asset(
-                    widget.asset,
-                    fit: BoxFit.cover,
-                    semanticsLabel: widget.title,
-                    errorBuilder: (_, _, _) => generation == _generation
-                        ? _error()
-                        : const SizedBox.shrink(),
-                    imageBuilder: (_, child) =>
-                        generation == _generation ? _ready(child) : child,
-                  );
-                },
-              )
-            else
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final generation = _generation;
-                  return FutureBuilder<AssetBundleImageKey>(
-                    future: _assetKey,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState != ConnectionState.done) {
-                        return const SizedBox.expand();
-                      }
-                      if (snapshot.hasError) return _error();
-                      final key = snapshot.data;
-                      if (key == null) return const SizedBox.expand();
-                      // Packaged dimensions describe rootBundle, not replacement bundles.
-                      final source = identical(key.bundle, rootBundle)
-                          ? rewardImageSizes[key.name]
-                          : null;
-                      final dpr = MediaQuery.devicePixelRatioOf(context);
-                      final width = constraints.maxWidth * dpr;
-                      final height = constraints.maxHeight * dpr;
-                      final widthScale = source == null
-                          ? 1.0
-                          : width / source.width;
-                      final heightScale = source == null
-                          ? 1.0
-                          : height / source.height;
-                      final scale = math.min(
-                        1.0,
-                        math.max(widthScale, heightScale),
-                      );
-                      final targetWidth = source == null
-                          ? null
-                          : (source.width * scale).ceil().clamp(
-                              1,
-                              source.width.toInt(),
-                            );
-                      final targetHeight = source == null
-                          ? null
-                          : (source.height * scale).ceil().clamp(
-                              1,
-                              source.height.toInt(),
-                            );
-                      final base = AssetImage(widget.asset, bundle: _bundle);
-                      final ImageProvider<Object> provider = scale >= 1
-                          ? base
-                          : ResizeImage(
-                              base,
-                              width: widthScale >= heightScale
-                                  ? targetWidth
-                                  : null,
-                              height: heightScale > widthScale
-                                  ? targetHeight
-                                  : null,
-                            );
-                      _remember(provider, _configuration!);
-                      _reportVariant(key, provider);
-                      return Image(
-                        key: ValueKey((key, targetWidth, targetHeight)),
-                        image: provider,
-                        fit: BoxFit.cover,
-                        semanticLabel: widget.title,
-                        errorBuilder: (_, _, _) => generation == _generation
-                            ? _error()
-                            : const SizedBox.shrink(),
-                        frameBuilder: (context, child, frame, _) =>
-                            frame != null && generation == _generation
-                            ? _ready(child)
-                            : child,
-                      );
-                    },
-                  );
-                },
-              ),
-            SafeArea(
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Material(
-                    color: WaterVisual.rewardBackdrop,
-                    shape: const CircleBorder(),
-                    child: Builder(
-                      builder: (context) {
-                        final button = IconButton(
-                          onPressed: () {
-                            _notifyClose();
-                            Navigator.pop(context);
-                          },
-                          tooltip: 'Vissza',
-                          color: WaterVisual.rewardIcon,
-                          icon: const Icon(Icons.arrow_back),
+  Widget build(BuildContext context) {
+    if (!_built) {
+      _built = true;
+      widget.onTrace?.call('route_builder', const {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onTrace?.call('first_route_frame', const {});
+      });
+    }
+    return PopScope<Object?>(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _notifyClose();
+      },
+      child: AnnotatedRegion(
+        value: WaterVisual.rewardOverlay,
+        child: Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (widget.isSvg)
+                Builder(
+                  builder: (context) {
+                    final generation = _generation;
+                    return SvgPicture.asset(
+                      widget.asset,
+                      fit: BoxFit.cover,
+                      semanticsLabel: widget.title,
+                      errorBuilder: (_, _, _) => generation == _generation
+                          ? _error()
+                          : const SizedBox.shrink(),
+                      imageBuilder: (_, child) =>
+                          generation == _generation ? _ready(child) : child,
+                    );
+                  },
+                )
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final generation = _generation;
+                    return FutureBuilder<AssetBundleImageKey>(
+                      future: _assetKey,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState != ConnectionState.done) {
+                          return const SizedBox.expand();
+                        }
+                        if (snapshot.hasError) return _error();
+                        final key = snapshot.data;
+                        if (key == null) return const SizedBox.expand();
+                        // Packaged dimensions describe rootBundle, not replacement bundles.
+                        final source = identical(key.bundle, rootBundle)
+                            ? rewardImageSizes[key.name]
+                            : null;
+                        final dpr = MediaQuery.devicePixelRatioOf(context);
+                        final width = constraints.maxWidth * dpr;
+                        final height = constraints.maxHeight * dpr;
+                        final widthScale = source == null
+                            ? 1.0
+                            : width / source.width;
+                        final heightScale = source == null
+                            ? 1.0
+                            : height / source.height;
+                        final scale = math.min(
+                          1.0,
+                          math.max(widthScale, heightScale),
                         );
-                        return widget.wrapCloseButton?.call(button) ?? button;
+                        final targetWidth = source == null
+                            ? null
+                            : (source.width * scale).ceil().clamp(
+                                1,
+                                source.width.toInt(),
+                              );
+                        final targetHeight = source == null
+                            ? null
+                            : (source.height * scale).ceil().clamp(
+                                1,
+                                source.height.toInt(),
+                              );
+                        final base = AssetImage(widget.asset, bundle: _bundle);
+                        final ImageProvider<Object> provider = scale >= 1
+                            ? base
+                            : ResizeImage(
+                                base,
+                                width: widthScale >= heightScale
+                                    ? targetWidth
+                                    : null,
+                                height: heightScale > widthScale
+                                    ? targetHeight
+                                    : null,
+                              );
+                        _remember(provider, _configuration!);
+                        _reportVariant(key, provider);
+                        return Image(
+                          key: ValueKey((key, targetWidth, targetHeight)),
+                          image: provider,
+                          fit: BoxFit.cover,
+                          semanticLabel: widget.title,
+                          errorBuilder: (_, _, _) => generation == _generation
+                              ? _error()
+                              : const SizedBox.shrink(),
+                          frameBuilder: (context, child, frame, _) =>
+                              frame != null && generation == _generation
+                              ? _ready(child)
+                              : child,
+                        );
                       },
+                    );
+                  },
+                ),
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Material(
+                      color: WaterVisual.rewardBackdrop,
+                      shape: const CircleBorder(),
+                      child: Builder(
+                        builder: (context) {
+                          final button = IconButton(
+                            onPressed: () {
+                              _notifyClose();
+                              Navigator.pop(context);
+                            },
+                            tooltip: 'Vissza',
+                            color: WaterVisual.rewardIcon,
+                            icon: const Icon(Icons.arrow_back),
+                          );
+                          return widget.wrapCloseButton?.call(button) ?? button;
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -68,7 +68,9 @@ class WaterController extends ChangeNotifier {
   bool get canZoomIn => _zoomIndex < zoomLevels.length - 1;
   bool get canZoomOut => _zoomIndex > 0;
   void zoomIn() {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('zoom') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('zoom');
     if (!canZoomIn) {
       trace?.event('camera', 'rejected', op: op);
@@ -81,7 +83,9 @@ class WaterController extends ChangeNotifier {
   }
 
   void zoomOut() {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('zoom') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('zoom');
     if (!canZoomOut) {
       trace?.event('camera', 'rejected', op: op);
@@ -150,7 +154,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void move(int dx, int dy) {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('pan') == true ? diagnostics : null;
     final op = trace?.accept('pan');
     if (!canMove(dx, dy)) {
       trace?.event('camera', 'rejected', op: op);
@@ -546,7 +550,9 @@ class WaterController extends ChangeNotifier {
     _message = null;
   });
   Future<void> add([TileType? type]) {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('add_stock') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('add_stock');
     final chosen = type ?? _selected;
     trace?.event(
@@ -575,7 +581,9 @@ class WaterController extends ChangeNotifier {
   }
 
   void selectType(TileType type) {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('select_type') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('select_type');
     if (_saving) {
       trace?.event('controller', 'rejected', op: op);
@@ -604,7 +612,9 @@ class WaterController extends ChangeNotifier {
   }
 
   void select(Cell cell) {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('select_target') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('select_target');
     trace?.event('controller', 'before', op: op, data: diagnosticState());
     _ensureRules();
@@ -641,7 +651,9 @@ class WaterController extends ChangeNotifier {
   }
 
   void rotate() {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('rotate') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('rotate');
     trace?.event('controller', 'before', op: op, data: diagnosticState());
     final options = targets[_target];
@@ -656,7 +668,9 @@ class WaterController extends ChangeNotifier {
   }
 
   Future<void> confirm() {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('place') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('place');
     if (!canPlace) {
       trace?.event('controller', 'rejected', op: op);
@@ -731,6 +745,7 @@ class WaterController extends ChangeNotifier {
             nextState != null &&
             _state?.revision == result.previousRevision &&
             result.previousRevision == revision) {
+          trace?.event('controller', 'state_publish_begin', op: op);
           _state = nextState;
           _target = null;
           _placedSelection = null;
@@ -889,7 +904,9 @@ class WaterController extends ChangeNotifier {
   Future<void> deploy() => deployStation(gardenCinema.key);
 
   Future<void> deployStation(String key, {int? requestedSize}) {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('deploy_station') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('deploy_station');
     trace?.event(
       'controller',
@@ -1068,7 +1085,9 @@ class WaterController extends ChangeNotifier {
       markNamedRewardShown(gardenCinema.rewardKey!);
 
   void selectPlaced(Cell cell) {
-    final trace = diagnostics?.measuring == true ? diagnostics : null;
+    final trace = diagnostics?.tracesAction('select_placed') == true
+        ? diagnostics
+        : null;
     final op = trace?.accept('select_placed');
     trace?.event('controller', 'before', op: op, data: diagnosticState());
     if (_saving || _state == null) {

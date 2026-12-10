@@ -155,6 +155,7 @@ class _ForestGroundState extends State<ForestGround> {
   List<BasicLandPiece> _surfaceBasic = const [];
   LegacyCinemaLand? _surfaceCinema;
   DuskSurface? _duskSurface;
+  Map<String, Object?> _surfaceStats = const {};
 
   DuskSurface? _surface(ForestGeometry geometry) {
     final material = widget.theme == MapArtworkTheme.dusk
@@ -163,6 +164,13 @@ class _ForestGroundState extends State<ForestGround> {
     if (material == null) return _duskSurface = null;
     final coast = widget.shoreGeometry ?? geometry;
     final basic = widget.basicPieces.where((piece) => !piece.preview).toList();
+    final reasons = <String>[
+      if (_duskSurface == null) 'cold_instance',
+      if (!identical(_surfaceScene, coast.fragmentSceneIdentity)) 'coast_scene',
+      if (!listEquals(_surfaceBasic, basic)) 'basic_land',
+      if (_surfaceCinema != widget.legacyCinemaGround) 'legacy_cinema',
+      if (!identical(_pictureMaterials, material)) 'materials',
+    ];
     if (_duskSurface == null ||
         !identical(_surfaceScene, coast.fragmentSceneIdentity) ||
         !listEquals(_surfaceBasic, basic) ||
@@ -177,6 +185,9 @@ class _ForestGroundState extends State<ForestGround> {
         _surfaceCinema,
         material,
         previewCell: widget.previewCell,
+        diagnosticNow: widget.diagnosticNow,
+        onPrepared: (stats) =>
+            _surfaceStats = {'surface_miss_causes': reasons, ...stats},
       );
     }
     return _duskSurface;
@@ -222,6 +233,7 @@ class _ForestGroundState extends State<ForestGround> {
     final previousSurface = _duskSurface;
     _surface(geometry);
     final surfaceHit = identical(previousSurface, _duskSurface);
+    final surfaceStats = Map<String, Object?>.of(_surfaceStats);
     final surfaceUs = started == null
         ? null
         : widget.diagnosticNow!() - started;
@@ -262,6 +274,16 @@ class _ForestGroundState extends State<ForestGround> {
               'duration_us': ?duration,
               'surface_us': ?surfaceUs,
               'surface_hit': surfaceHit,
+              'surface_start_us': ?started,
+              if (started != null && surfaceUs != null)
+                'surface_end_us': started + surfaceUs,
+              'retained_start_us': ?started,
+              if (started != null && duration != null)
+                'retained_end_us': started + duration,
+              if (!surfaceHit) ...surfaceStats,
+              'fragment_record_us': duration == null
+                  ? null
+                  : duration - (surfaceUs ?? 0),
             });
           }
         });
@@ -388,6 +410,16 @@ class _ForestGroundState extends State<ForestGround> {
             'duration_us': ?duration,
             'surface_us': ?surfaceUs,
             'surface_hit': surfaceHit,
+            'surface_start_us': ?started,
+            if (started != null && surfaceUs != null)
+              'surface_end_us': started + surfaceUs,
+            'retained_start_us': ?started,
+            if (started != null && duration != null)
+              'retained_end_us': started + duration,
+            if (!surfaceHit) ...surfaceStats,
+            'fragment_record_us': duration == null
+                ? null
+                : duration - (surfaceUs ?? 0),
           });
         }
       });
@@ -902,6 +934,7 @@ class _ForestPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final stopwatch = onPaintStats == null ? null : (Stopwatch()..start());
+    Map<String, Object?> meshStats = const {};
     final side = camera.calibrationSide;
     final blocks = geometry.blocks;
     final hasFragments = geometry.fragments.isNotEmpty;
@@ -947,6 +980,8 @@ class _ForestPainter extends CustomPainter {
         materials,
         camera,
         perspective: perspective,
+        diagnosticNow: diagnosticNow,
+        onStats: stopwatch == null ? null : (stats) => meshStats = stats,
       );
     } else if (perspective) {
       final wall = Paint()..color = palette['bankShade']!;
@@ -1317,6 +1352,7 @@ class _ForestPainter extends CustomPainter {
         final stats = <String, Object?>{
           if (diagnosticNow != null) 'draw_submit_us': diagnosticNow!(),
           'paint_us': stopwatch.elapsedMicroseconds,
+          ...meshStats,
           'pieces_visited':
               visibleGroundPieces.length + visibleBasicPieces.length,
           'pieces_total': geometry.pieces.length + basicPieces.length,

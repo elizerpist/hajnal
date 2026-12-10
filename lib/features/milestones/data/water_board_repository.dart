@@ -208,9 +208,11 @@ class WaterBoardRepository
   }) async {
     final trace = BoardDiagnostics.current;
     final op = BoardDiagnostics.currentOperation;
-    trace?.event('db', 'transaction_begin', op: op);
+    void stage(String name) => trace?.event('db', name, op: op);
+    stage('transaction_begin');
     try {
       return await _db.transaction(() async {
+        stage('transaction_enter');
         if (column < 0 ||
             column >= WaterBoard.size ||
             row < 0 ||
@@ -220,7 +222,9 @@ class WaterBoardRepository
           throw ArgumentError('Invalid tile');
         }
         // Read topology once; the same snapshot drives validation and reachability.
+        stage('command_read_begin');
         final current = await _commandState(base);
+        stage('command_read_end');
         if (current == null) {
           return PlacementCommit(PlaceResult.invalid, base!.revision, null);
         }
@@ -232,6 +236,7 @@ class WaterBoardRepository
         if (current.lookout == null || current.legacyRecoveryRequired) {
           return rejected(PlaceResult.invalid);
         }
+        stage('rules_begin');
         final cell = Cell(column, row);
         final footprints = _footprints(current);
         if (current.roadOwners.containsKey(cell) ||
@@ -251,6 +256,7 @@ class WaterBoardRepository
             )) {
           return rejected(PlaceResult.invalid);
         }
+        stage('rules_end');
         final choice = ForestChoice.placement(
           current.boardSeed,
           current.placementSerial + 1,
@@ -267,6 +273,7 @@ class WaterBoardRepository
           visualSeed: choice.seed,
           artVersion: ForestChoice.artVersion,
         );
+        stage('tile_write_begin');
         await _db
             .into(_db.waterTiles)
             .insert(
@@ -280,9 +287,12 @@ class WaterBoardRepository
                 artVersion: const Value(ForestChoice.artVersion),
               ),
             );
+        stage('tile_write_end');
+        stage('stock_write_begin');
         await (_db.update(_db.waterInventory)
               ..where((t) => t.type.equals(type.name)))
             .write(WaterInventoryCompanion(count: Value(stock - 1)));
+        stage('stock_write_end');
         var next = current.copyWith(
           tiles: [...current.tiles, tile],
           counts: {...current.counts, type: stock - 1},
@@ -292,7 +302,9 @@ class WaterBoardRepository
         trace?.event('db', 'reachability_begin', op: op);
         next = await _refreshReachability(next);
         trace?.event('db', 'reachability_end', op: op);
+        stage('revision_write_begin');
         await _bump(placement: true);
+        stage('revision_write_end');
         return PlacementCommit(PlaceResult.placed, current.revision, next);
       });
     } finally {

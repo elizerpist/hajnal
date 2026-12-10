@@ -1,0 +1,136 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:02 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:07 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:08 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:08 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:09 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:10 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:11 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:12 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:12 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:12 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:12 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:12 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:21 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:23 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:23 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:23 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:26 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:26 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:26 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:26 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:27 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:28 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:28 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+00:28 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:28 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:30 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:30 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:30 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:30 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:30 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:31 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:31 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:31 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:31 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:31 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:31 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:32 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:36 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:39 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:43 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:45 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:45 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:45 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:48 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:48 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+00:52 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+00:54 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:58 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:59 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:00 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:00 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:01 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:06 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_recorder_test.dart: manual trace accepts board and photo actions from an empty window
+01:06 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_recorder_test.dart: first semantic camera handler does not need a prior pointer operation
+01:06 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_recorder_test.dart: old capture engine callback cannot enter the new manual window
+01:06 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_recorder_test.dart: copy selects only current/frozen manual snapshot and is bounded with loss identities
+01:07 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_recorder_test.dart: manual expiry freezes an empty idle capture and superseded camera stays explicit
+01:08 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_recorder_test.dart: many distinct operations cannot overflow the export loss manifest
+01:10 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:10 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:10 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:13 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:13 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:13 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:13 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:13 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:13 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:20 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:20 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:21 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:24 +75: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:29 +76: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:29 +77: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:30 +78: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:30 +79: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:32 +80: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:34 +81: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:34 +82: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:35 +83: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+Shell: PHOTO 0 manual=true
+Shell: PHOTO 1 manual=true
+01:38 +84: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+01:45 +85: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+01:52 +86: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/alkony_iii_coast_test.dart: camera reveal and preview reuse the complete persistent coast
+01:59 +87: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+Shell: ALKONY_III 8-classic-1.0-pan valid-draw
+Shell: ALKONY_III 8-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 8-classic-2.0-pan valid-draw
+Shell: ALKONY_III 8-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 8-station-cold valid-draw
+unhandled element <defs/>; Picture key: Svg loader
+Shell: ALKONY_III 8-station-1 valid-draw
+Shell: ALKONY_III 8-station-2 valid-draw
+Shell: ALKONY_III 8-station-3 valid-draw
+Shell: ALKONY_III 8-station-4 valid-draw
+Shell: ALKONY_III 8-station-5 valid-draw
+Shell: ALKONY_III 8-station-6 valid-draw
+Shell: ALKONY_III 8-station-7 valid-draw
+Shell: ALKONY_III 8-station-8 valid-draw
+Shell: ALKONY_III 8-station-9 valid-draw
+Shell: ALKONY_III 8-station-10 valid-draw
+Shell: ALKONY_III 50-classic-1.0-pan valid-draw
+Shell: ALKONY_III 50-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 50-classic-2.0-pan valid-draw
+Shell: ALKONY_III 50-classic-2.0-zoom valid-draw
+03:06 +88: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 50-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 50-station-cold valid-draw
+Shell: ALKONY_III 50-station-1 valid-draw
+Shell: ALKONY_III 50-station-2 valid-draw
+Shell: ALKONY_III 50-station-3 valid-draw
+Shell: ALKONY_III 50-station-4 valid-draw
+Shell: ALKONY_III 50-station-5 valid-draw
+Shell: ALKONY_III 50-station-6 valid-draw
+Shell: ALKONY_III 50-station-7 valid-draw
+Shell: ALKONY_III 50-station-8 valid-draw
+Shell: ALKONY_III 50-station-9 valid-draw
+Shell: ALKONY_III 50-station-10 valid-draw
+03:43 +89: All tests passed!

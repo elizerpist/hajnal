@@ -238,9 +238,11 @@ void main() {
             final rgba = (await image.toByteData(
               format: ui.ImageByteFormat.rawRgba,
             ))!.buffer.asUint8List();
-            await Directory('evidence/alkony-iii/app').create(recursive: true);
+            await Directory(
+              'evidence/osveny-trace-v2/parity',
+            ).create(recursive: true);
             await File(
-              'evidence/alkony-iii/app/$name-$suffix.png',
+              'evidence/osveny-trace-v2/parity/$name-$suffix.png',
             ).writeAsBytes(png);
             if (suffix == 'alkony') {
               final material = tester
@@ -316,7 +318,7 @@ void main() {
                 );
               }
               await File(
-                'evidence/alkony-iii/app/$name-world-samples.json',
+                'evidence/osveny-trace-v2/parity/$name-world-samples.json',
               ).writeAsString(jsonEncode(samples));
               expectedImage.dispose();
               picture.dispose();

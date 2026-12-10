@@ -25,7 +25,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final directory = Directory('evidence/alkony-iii/lag')
+      final directory = Directory('evidence/osveny-trace-v2/legacy-controls')
         ..createSync(recursive: true);
       final samples = <Map<String, Object?>>[];
       addTearDown(
@@ -155,20 +155,12 @@ void main() {
             await tap(find.text('Mérés leállítása'));
             copied = null;
             await tap(find.text('Másolás a vágólapra'));
+            await until(() => copied != null);
             expect(copied, contains('UI/raster unpaired'));
-            expect(copied, contains('tap→draw='));
-            expect(copied, contains('frame→board='));
-            expect(
-              copied,
-              contains(
-                action == 'deploy_station'
-                    ? 'Állomás'
-                    : action == 'pan'
-                    ? 'Léptetés'
-                    : 'Nagyítás',
-              ),
-            );
-            expect(utf8.encode(copied!).length, lessThanOrEqualTo(8192));
+            expect(copied, contains('schema=2'));
+            expect(copied, contains('"action":"$action"'));
+            expect(copied, contains('draw_submitted'));
+            expect(utf8.encode(copied!).length, lessThanOrEqualTo(256 * 1024));
             File('${directory.path}/$name.txt').writeAsStringSync(copied!);
             samples.add({
               ...metadata,

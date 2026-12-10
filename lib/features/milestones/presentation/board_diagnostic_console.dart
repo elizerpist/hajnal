@@ -49,8 +49,8 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole> {
   }
 
   Future<void> _copy() async {
-    final snapshot = widget.session.shortReport;
     try {
+      final snapshot = await widget.session.exportReport(manualOnly: true);
       await copyDiagnosticText(snapshot);
       if (mounted) {
         ScaffoldMessenger.of(
@@ -116,11 +116,11 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole> {
                 ),
                 const SizedBox(height: 8),
                 FilledButton.tonal(
-                  onPressed: widget.session.recording
+                  onPressed: widget.session.manualRecording
                       ? widget.stop
                       : widget.start,
                   child: Text(
-                    widget.session.recording
+                    widget.session.manualRecording
                         ? 'Mérés leállítása'
                         : '20 mp mérés indítása',
                   ),
