@@ -232,6 +232,8 @@ A teljes képernyős, azonos állapotú és kamerájú [2D Régi](../../../evide
 
 Az összevont helyi Flutter-futtatás 109 próbája és a teljes statikus elemzés sikeres; a végső A/B képeket készítő öt külön widgetpróba is sikerült. A releváns architektúra-, régi útillesztési, reward-kép-, állomás- és kamera/shell-próbák az összevont futásban szerepelnek. [Összevont napló](../../../evidence/alkony-consolidated.log) · [Példa a tényleges felületi nyomra](../../../evidence/alkony-ui-trace.log).
 
+Az első fejlesztői [Actions-ellenőrzés](https://github.com/elizerpist/hajnal/actions/runs/48502932374) commitjához tartozó helyi CI-formátumellenőrzés egy új cache-teszt formázását kifogásolta. A következő, csak tesztformázást érintő commit után mind a 423 ellenőrzött Dart-fájl megfelel, és az érintett cache-próba ismét sikeres. A produkciós kód az előző commithoz képest nem változott.
+
 A jelölt Git-commitja a jelen naplóbejegyzést tartalmazó commit; a részletes ellenőrzési státusz az [átvételi jegyzékben](../../../evidence/alkony-acceptance.md) szerepel. Aláírt, rátelepíthető HUMAN és fizikai átvétel csak az engedélyezett kiadási kapu teljesülése után állítható.
 
 ## A következő bejegyzés
