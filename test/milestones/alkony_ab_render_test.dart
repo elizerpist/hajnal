@@ -193,6 +193,7 @@ void main() {
       ),
     );
     await waitForWaterBoard(tester);
+    await tester.ensureVisible(find.text('Alkony'));
     await tester.tap(find.text('Alkony'));
     for (var i = 0; i < 400 && !bundle.requested; i++) {
       await tester.runAsync(
@@ -245,6 +246,7 @@ void main() {
       ),
     );
     await waitForWaterBoard(tester);
+    await tester.ensureVisible(find.text('Alkony'));
     await tester.tap(find.text('Alkony'));
     for (var i = 0; i < 400 && !bundle.requested; i++) {
       await tester.runAsync(
@@ -289,6 +291,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await waitForWaterBoard(tester);
+    await tester.ensureVisible(find.text('Alkony'));
     await tester.tap(find.text('Alkony'));
     for (var i = 0; i < 1200; i++) {
       await tester.runAsync(
@@ -311,6 +314,8 @@ void main() {
       tester.widget<WaterBoardView>(find.byType(WaterBoardView)).theme,
       MapArtworkTheme.dusk,
     );
+    await tester.ensureVisible(find.text('Víztábla  14 × 14'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pump();
     await waitForWaterBoard(tester);

@@ -14,7 +14,7 @@ import 'support/board_test_helpers.dart';
 
 void main() {
   testWidgets(
-    'capture survives closing console and records actual pan zoom and placement',
+    'capture survives closing console and records placement but never pan or zoom',
     (tester) async {
       tester.view.physicalSize = const Size(412, 892);
       tester.view.devicePixelRatio = 1;
@@ -128,16 +128,12 @@ void main() {
           .where((r) => r['stage'] == 'pointer_down')
           .map((r) => r['action'])
           .toSet();
-      expect(actions, containsAll(['pan', 'zoom', 'place']));
+      expect(actions, {'place'});
       final ids = records
-          .where(
-            (r) =>
-                r['stage'] == 'pointer_down' &&
-                ['pan', 'zoom', 'place'].contains(r['action']),
-          )
+          .where((r) => r['stage'] == 'pointer_down' && r['action'] == 'place')
           .map((r) => r['op'])
           .toSet();
-      expect(ids.length, 3);
+      expect(ids.length, 1);
       expect(records.any((r) => r['stage'] == 'transaction_begin'), isTrue);
       expect(records.any((r) => r['stage'] == 'reachability_end'), isTrue);
       expect(

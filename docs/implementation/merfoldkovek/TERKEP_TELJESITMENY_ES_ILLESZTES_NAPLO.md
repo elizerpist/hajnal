@@ -234,6 +234,10 @@ Az összevont helyi Flutter-futtatás 109 próbája és a teljes statikus elemz�
 
 Az első fejlesztői [Actions-ellenőrzés](https://github.com/elizerpist/hajnal/actions/runs/48502932374) commitjához tartozó helyi CI-formátumellenőrzés egy új cache-teszt formázását kifogásolta. A következő, csak tesztformázást érintő commit után mind a 423 ellenőrzött Dart-fájl megfelel, és az érintett cache-próba ismét sikeres. A produkciós kód az előző commithoz képest nem változott.
 
+A `7d14af339209ef741d6a8e4545acb4e36cb533a2` [teljes GitHub-ellenőrzése](https://github.com/elizerpist/hajnal/actions/runs/48503363344) 974 sikeres és négy sikertelen Flutter-próbát adott. A kompakt mód új vezérlősora egy lapkaválasztót, a teljes képernyős sor a kompakt mód gombját tolta a látható területen kívül; két régi diagnosztikai próba pedig a tervvel már ellentétes belépés-, pásztázás- és zoomsorokat várta. A négy hiba helyben reprodukálható. A javítás a kompakt sort vízszintesen görgethetővé, a teljes képernyős kapcsolót keskenyebbé teszi, a két érintett próbában pedig a tényleges lerakást továbbra is ellenőrzi és az oda nem tartozó naplósorok hiányát várja.
+
+A négy GitHubon hibás esetet is tartalmazó javítás utáni célzott futás 15 próbája sikeres, a kamera-, állomás- és nagyított szöveges korábbi helyi mátrix is átment. A végleges elrendezésen külön 91 architektúra-, katalógus-, napló-, culling- és tényleges útpixeles regresszió sikeres; a teljes Dart-formátumellenőrzés és az érintett fájlok elemzése tiszta. Az A/B képek a módosított vezérlősorral, betöltött bélyegképekkel készültek. [CI utáni célzott próba](../../../evidence/alkony-post-ci-verification.log) · [Összevont regresszió](../../../evidence/alkony-postfix-regression.log).
+
 A jelölt Git-commitja a jelen naplóbejegyzést tartalmazó commit; a részletes ellenőrzési státusz az [átvételi jegyzékben](../../../evidence/alkony-acceptance.md) szerepel. Aláírt, rátelepíthető HUMAN és fizikai átvétel csak az engedélyezett kiadási kapu teljesülése után állítható.
 
 ## A következő bejegyzés

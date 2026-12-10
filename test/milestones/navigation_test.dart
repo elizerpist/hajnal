@@ -92,9 +92,7 @@ void main() {
       await tester.tap(find.byTooltip('Diagnosztikai terminál').first);
       await tester.pumpAndSettle();
       final opening = find.textContaining('Mérföldkövek megnyitása');
-      expect(opening, findsOneWidget);
-      expect(tester.widget<Text>(opening).data, contains('felület'));
-      expect(tester.widget<Text>(opening).data, contains('rajz beadva'));
+      expect(opening, findsNothing);
       expect(BoardMetrics.templateBuilds, 0);
       await tester.tap(find.byTooltip('Bezárás').last);
       await tester.pumpAndSettle();

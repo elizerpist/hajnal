@@ -1,0 +1,26 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/water_page_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/water_page_test.dart: preview requires explicit confirmation, both branches remain selectable
+00:17 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v8_console_widget_test.dart: capture survives closing console and records placement but never pan or zoom
+00:18 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:24 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:25 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:27 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v5_page_flow_test.dart: all four connected station cards open their own photo
+00:38 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=false
+unhandled element <defs/>; Picture key: Svg loader
+00:43 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ui_trace_test.dart: real station and road taps reach matching actual draw and stay silent at idle
+00:47 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ui_trace_test.dart: real station and road taps reach matching actual draw and stay silent at idle
+00:50 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ui_trace_test.dart: real station and road taps reach matching actual draw and stay silent at idle
+Shell: ALKONY_UI_TRACE
+Shell: Hajnal R04 · trace-test · 3D · Extended · fullscreen · kimaradt: 0
+Shell: #1 Állomás [4, 6] · rajz beadva · 2937.696 ms · rev=1 · típus=lookout méret=1 · téma=Régi · Extended 3D fullscreen · pointer_up→begin=14.683ms · transaction_begin→transaction_end=150.639ms · published→notify_end=0.105ms · utak=0 állomások=1 látható cellák=140 · asset=assets/artwork/milestones/forest/stations/lookout_1x1_ground.svg · kamera=6.5,6.5/412.0x892.0 zoom=1.0 · geometria=hit:125169us · részek+/-=1/0 · képek+/-=1/0 tartott=1 · cache=0/4 várakozás=431627us · sor=466us olvasás-max=355311us dekód-max=375897us · elemek=1/1 kívül beadott=0 képek=4/4 részek=1/1 part=3 festés=11511us · UI/raszter=nem párosított
+Shell: #2 Lerakás [5, 6] · rajz beadva · 539.165 ms · rev=2 · típus=straight méret=1 · téma=Régi · Extended 3D fullscreen · pointer_up→begin=2.111ms · transaction_begin→transaction_end=21.25ms · published→notify_end=0.193ms · utak=1 állomások=1 látható cellák=140 · asset=assets/artwork/milestones/forest/tiles/straight_meadow.svg · kamera=6.5,6.5/412.0x892.0 zoom=1.0 · geometria=promoted:3334us · részek+/-=2/1 · képek+/-=0/0 tartott=3 · cache=?/? várakozás=?us · sor=?us olvasás-max=?us dekód-max=?us · elemek=2/2 kívül beadott=0 képek=6/6 részek=2/2 part=4 festés=11547us · UI/raszter=nem párosított
+00:50 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference
+00:53 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference
+00:53 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference
+00:55 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: a missing theme asset leaves the old board visible
+00:56 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+01:00 +15: All tests passed!

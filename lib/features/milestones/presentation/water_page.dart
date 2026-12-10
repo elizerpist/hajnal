@@ -248,19 +248,26 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
 
   Widget _themeControl() => Semantics(
     label: 'Térképgrafika',
-    child: Material(
-      color: Theme.of(context).colorScheme.surface,
-      shape: const StadiumBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: SegmentedButton<MapArtworkTheme>(
-        segments: const [
-          ButtonSegment(value: MapArtworkTheme.classic, label: Text('Régi')),
-          ButtonSegment(value: MapArtworkTheme.dusk, label: Text('Alkony')),
-        ],
-        selected: {_requestedTheme},
-        showSelectedIcon: false,
-        onSelectionChanged: (value) =>
-            setState(() => _requestedTheme = value.single),
+    child: SizedBox(
+      width: (108 * MediaQuery.textScalerOf(context).scale(1)).clamp(108, 216),
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: SegmentedButton<MapArtworkTheme>(
+          style: SegmentedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            textStyle: Theme.of(context).textTheme.labelMedium,
+          ),
+          segments: const [
+            ButtonSegment(value: MapArtworkTheme.classic, label: Text('Régi')),
+            ButtonSegment(value: MapArtworkTheme.dusk, label: Text('Alkony')),
+          ],
+          selected: {_requestedTheme},
+          showSelectedIcon: false,
+          onSelectionChanged: (value) =>
+              setState(() => _requestedTheme = value.single),
+        ),
       ),
     ),
   );
@@ -1583,38 +1590,39 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                 );
                               },
                             ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: _themeControl(),
-                            ),
-                            Wrap(
-                              spacing: 12,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                const Text('Lapkák'),
-                                SegmentedButton<bool>(
-                                  segments: const [
-                                    ButtonSegment(
-                                      value: false,
-                                      label: Text('Basic'),
-                                    ),
-                                    ButtonSegment(
-                                      value: true,
-                                      label: Text('Extended'),
-                                    ),
-                                  ],
-                                  selected: {state.extended},
-                                  showSelectedIcon: false,
-                                  onSelectionChanged: controller.saving
-                                      ? null
-                                      : (selected) {
-                                          if (selected.single !=
-                                              state.extended) {
-                                            controller.toggleTileEngine();
-                                          }
-                                        },
-                                ),
-                              ],
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text('Lapkák'),
+                                  const SizedBox(width: 8),
+                                  SegmentedButton<bool>(
+                                    segments: const [
+                                      ButtonSegment(
+                                        value: false,
+                                        label: Text('Basic'),
+                                      ),
+                                      ButtonSegment(
+                                        value: true,
+                                        label: Text('Extended'),
+                                      ),
+                                    ],
+                                    selected: {state.extended},
+                                    showSelectedIcon: false,
+                                    onSelectionChanged: controller.saving
+                                        ? null
+                                        : (selected) {
+                                            if (selected.single !=
+                                                state.extended) {
+                                              controller.toggleTileEngine();
+                                            }
+                                          },
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _themeControl(),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 2),
                             ListenableBuilder(
