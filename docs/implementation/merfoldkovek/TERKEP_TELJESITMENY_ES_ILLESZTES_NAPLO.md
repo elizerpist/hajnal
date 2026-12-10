@@ -238,6 +238,8 @@ A `7d14af339209ef741d6a8e4545acb4e36cb533a2` [teljes GitHub-ellenőrzése](https
 
 A négy GitHubon hibás esetet is tartalmazó javítás utáni célzott futás 15 próbája sikeres, a kamera-, állomás- és nagyított szöveges korábbi helyi mátrix is átment. A végleges elrendezésen külön 91 architektúra-, katalógus-, napló-, culling- és tényleges útpixeles regresszió sikeres; a teljes Dart-formátumellenőrzés és az érintett fájlok elemzése tiszta. Az A/B képek a módosított vezérlősorral, betöltött bélyegképekkel készültek. [CI utáni célzott próba](../../../evidence/alkony-post-ci-verification.log) · [Összevont regresszió](../../../evidence/alkony-postfix-regression.log).
 
+A javított alkalmazáscommit `7ee5a6922b511ad9118c827a47bfa2dcb419cf1a` [végső GitHub-ellenőrzése](https://github.com/elizerpist/hajnal/actions/runs/48507386899) sikeres: 978 Flutter-próba, tiszta statikus elemzés, 423 formázott Dart-fájl, a 2480 csomagolt terepsablon és a v18-as adatbázisséma ellenőrzése átment. A `workflow_dispatch` eseményen a `build-human`, `human-apk` és `publish-reviewed` kimaradt: a workflow feltétele `github.event_name == 'push' && github.ref == 'refs/heads/build/starter'`. Ehhez a SHA-hoz nem jött létre aláírt HUMAN-jelölt, ezért APK-hash, rátelepítési és fizikai átvételi eredmény nincs. A terv tiltja a kiadási feltétel megkerülését.
+
 A jelölt Git-commitja a jelen naplóbejegyzést tartalmazó commit; a részletes ellenőrzési státusz az [átvételi jegyzékben](../../../evidence/alkony-acceptance.md) szerepel. Aláírt, rátelepíthető HUMAN és fizikai átvétel csak az engedélyezett kiadási kapu teljesülése után állítható.
 
 ## A következő bejegyzés
