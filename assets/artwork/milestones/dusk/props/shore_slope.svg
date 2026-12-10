@@ -1,14 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="38" height="16" viewBox="0 0 38 16" data-edition="hajnal-alkony-v1">
-  <defs><linearGradient id="alkony-mat-0" x1="5%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#f3c798" stop-opacity="0.84" /><stop offset="0.36" stop-color="#ccab87" /><stop offset="0.77" stop-color="#d3a17d" /><stop offset="1" stop-color="#2d2b54" /></linearGradient><linearGradient id="alkony-mat-1" x1="5%" y1="0%" x2="88%" y2="100%"><stop offset="0" stop-color="#f3c798" stop-opacity="0.84" /><stop offset="0.36" stop-color="#b6a159" /><stop offset="0.77" stop-color="#c08f4c" /><stop offset="1" stop-color="#2d2b54" /></linearGradient></defs><title>shore_slope</title>
-  <desc>Szabad parti szakaszhoz illesztett réteg.</desc>
-  <path d="M1 7Q5 4 9 5 15 0 20 3 28 1 36 6L34 10Q23 11 20 10 14 13 8 10Z" fill="#a3846a" />
-  <path d="M1 6Q7 6 9 3 16-1 22 2 28 0 36 5L33 8Q28 9 24 7 19 9 14 8 7 10 3 8Z" fill="url(#alkony-mat-0)" />
-  <path d="M2 5Q6 5 10 2 17-1 21 1 26 0 33 3L35 5Q30 6 25 4 19 7 14 5 9 7 5 7Z" fill="url(#alkony-mat-1)" />
-  <path d="M9 8q5-1 8-.5 M24 8q4 1 7 0" fill="none" stroke="#e8c29b" stroke-width="0.68" stroke-linecap="round" stroke-linejoin="round" />
-  <g transform="translate(11 5) rotate(-12) scale(0.37)">
-    <path d="M0 1Q-7-2-9-8-4-7-1-2Q-4-10-2-14 1-9 1-3 4-10 9-11 5-5 3 0Z" fill="#7a7540" />
-    <path d="M0 0Q-5-7-5-11-1-8 1-2 2-12 5-15 6-10 3-3L7-7 4 0Z" fill="#b49c45" />
-    <path d="M0 0Q0-4-2-8" fill="none" stroke="#cfb66e" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="38" height="16" viewBox="0 0 38 16">
+  <title>Alkony II – shore_slope</title>
+  <defs>
+    <radialGradient id="contact" cx="50%" cy="50%" r="71%">
+      <stop offset="0.0" stop-color="#272037" stop-opacity="0.47" />
+      <stop offset="0.5" stop-color="#2c2637" stop-opacity="0.23" />
+      <stop offset="1.0" stop-color="#38293f" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <image x="12.499" y="0.5" width="12.002" height="14.7" preserveAspectRatio="none" xlink:href="data:image/webp;base64,UklGRjYEAABXRUJQVlA4WAoAAAAQAAAAHQAAJAAAQUxQSEcBAAABkGttu2k73z/nxmGcyrat2nYuwS7VOind7u7cQGzbNtuMVCdnzn9+wca/7iAiJoCVI7cgh5qrCCxlErkvozX/id068RBYBZ5AoYipXSEmiT9O3p4+YC3yIhZlP9w6vAaAE4sUlWTr1nYe8K42kqpKvr2xvR7wFiSTknx2YhTEhtSoZNgGZ0RSAzkD3oyM6YGXDBJbu8HZUdMS5DJo4wH4DJS3IZl8F2RyG5JBG/fDZ6Bc6gt2ib/7AnbK137VbLvIIwe2t7dL+uv0gEY7Bj4d6Mw0kjfqYaSJvL1+UgFMqqkmJe+udgDA/0MIMWqlwKdzHeAdwM8vf0SWjTGqxqj82RuSEwAIa9B13MLli3Zd+cTyqWUYcihPlvIo23HuofOfvl7dPQ4QVCy1nB7o8rmcdwDQqSsA52Ap3jtAvEO1uZyr8L841AgAVlA4IMgCAACwDgCdASoeACUAPkUYikOioaEarfwAKAREtgBOmYcZ2934vd2uAntwNBy/mfWAegB5Y37Y/BP+2npDXbF2S9DtG9CAaQLGr6KP+N5gPp/2B/1E/0/AgfpWNEF11ngDD70QlD7gkEM6XEb3AIEzl7fwXo3rdmAhZjw6iW+laAAA/vbXnhsz4uy3vH3g+d/6Xsd5+OJWqoWxW1EtfqXlWspvYE4RfxxFazaj9uvrqlFCFlIOOP631kPJ0gv3ZrImnd5FP+MW0fHlxBPBSkQJ2Ina5nUP8PpphEwQgQMX249u7Tv/dceW0siy0j63wSc6W1dfMyzHpM31yuaMoVmAGvUTSru687wnTpXD+pQnxe9eFFbh37lB8Pa73ZE6cSqHc5Slf6wIEyYvht4FzeRYlM6SiR0yzC5ErUt+eWPP/SmzlNniquIOdkuONLsMrUVUeL0RzPPiq8bCKezS8P55f+yAOiCzk1zX5cNILs3u87dAssNHT9IbbJlpUBbaTS2BPsbqsIBehVilRZSWvFSdvmKN3y8uedcAP6b3G8QRlF58mrowMb6IW9Xb+dP6j4nmeAP24exIXJIrIirfZ8aVvebAtTKi9/J6Mx5zxhWxKdom2tpNck0AZzNL1rJwA6Q69hyWgqc/y+xxnTTNN5FSM3QGKZI1LvhFXbag/ak5eZF/r1ls4lzZH+V8kRjJ2ASiqyP/FH1anKFtEw+t1ErnyD808D1Tyxb6Y//ptOPZ/OUc+E9jL5DHdFfVz+YY+sjVnRGPoD6QZhn/F+uVgPAzvxH8jInf8TRV/48Q/+Vf/6ABnSwFI8AB//cLrh7+xnkR8SEGvAOJWnEwYqHe//hHV+3vxefsG45+bN1SQwz+e4rwoR7cwViOsLPfx2LxLhf/aH9OXXp2NtBRJuPZeiBA/B5xOfipsR9/9cv/XL/1yO2ZxeKz0E1q6+gA" />
 </svg>

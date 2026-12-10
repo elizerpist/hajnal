@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v1">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
   <title>Homokos szárazföldlapka</title>
   <desc>A tenger fölé emelkedő, finom partperemű homokpad. A fény bal felülről érkezik.</desc>
   <defs>
@@ -13,24 +13,57 @@
       <stop offset="0.55" stop-color="#edd0a9" />
       <stop offset="1" stop-color="#e4c69e" />
     </linearGradient>
+    <linearGradient id="material-364684" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#47599c" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#364684" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#2f3a63" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-e5d9b5" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#fff7d0" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#e5d9b5" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#a49c84" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-c1a179" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#ddbb90" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#c1a179" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#8c775c" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-c7a177" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#e4bb8e" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#c7a177" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#90775b" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-c4a078" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#e1ba8f" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#c4a078" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#8e765b" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-f9e6ce" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#ffffeb" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#f9e6ce" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#b2a595" stop-opacity="1" />
+    </linearGradient>
   </defs>
   <g id="sand-waterline" ns1:groupmode="layer" ns1:label="Vízvonal">
-    <path d="M22 3H105Q126 3 128 22V107Q128 127 107 128H22Q1 128 0 108V24Q0 5 22 3Z" fill="#364684" opacity="0.44" />
-    <path d="M23 2H105Q125 2 128 22V104Q128 124 107 126H23Q3 126 0 107V24Q0 5 23 2Z" fill="#e5d9b5" />
+    <path d="M22 3H105Q126 3 128 22V107Q128 127 107 128H22Q1 128 0 108V24Q0 5 22 3Z" fill="url(#material-364684)" opacity="0.44" />
+    <path d="M23 2H105Q125 2 128 22V104Q128 124 107 126H23Q3 126 0 107V24Q0 5 23 2Z" fill="url(#material-e5d9b5)" />
   </g>
   <g id="sand-land" ns1:groupmode="layer" ns1:label="Homokpad és parti perem">
     <path d="M23 0H105Q124 0 128 20V103Q128 121 106 124H23Q4 124 0 105V23Q0 3 23 0Z" fill="url(#sand-shore)" />
     <path d="M23 0H106Q125 0 128 20V101Q128 117 107 120H23Q4 120 0 102V22Q0 3 23 0Z" fill="url(#sand-top)" />
+    <g id="legacy-painted-surface">
+      <image x="0" y="0" width="128" height="128" preserveAspectRatio="none" xlink:href="data:image/webp;base64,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" />
+    </g>
     <path d="M4.5 24C5.4 12.5 11.6 6 22 4.7C36 3.6 44.4 4.6 54.3 4.1" fill="none" stroke="#faead5" stroke-width="1.45" stroke-linecap="round" opacity="0.82" />
     <path d="M86 118.2C95.9 118.5 102.2 118.7 107.6 117.6C115.5 116.1 120.3 113 123.1 109.2" fill="none" stroke="#f8dfc0" stroke-width="1.1" stroke-linecap="round" opacity="0.72" />
   </g>
   <g id="sand-grain" ns1:groupmode="layer" ns1:label="Homokfodrok és apró kavicsok">
     <path d="M13.5 32.8Q18 30.9 23.1 31.7M22 29.5Q25.3 29.1 28.1 29.5M92.5 96.2Q98 95 102.4 95.8" fill="none" stroke="#d0ae84" stroke-width="1.05" stroke-linecap="round" opacity="0.61" />
     <path d="M14.4 34.1Q18.8 32.9 21.7 33.1M96.1 97.4Q99.6 96.9 101.8 97.1" fill="none" stroke="#f9e3c9" stroke-width="0.9" stroke-linecap="round" opacity="0.83" />
-    <path d="M99.4 26.4q1.9-2.2 4 .2q-1.6 1.5-4-.2ZM20.5 98.2q1.3-1.3 2.8.2q-1.3.8-2.8-.2Z" fill="#c1a179" opacity="0.68" />
+    <path d="M99.4 26.4q1.9-2.2 4 .2q-1.6 1.5-4-.2ZM20.5 98.2q1.3-1.3 2.8.2q-1.3.8-2.8-.2Z" fill="url(#material-c1a179)" opacity="0.68" />
     <path d="M99.9 25.9q1.5-1.1 2.7.1" fill="none" stroke="#f9e6cd" stroke-width="0.9" stroke-linecap="round" />
-    <circle cx="105.8" cy="27.9" r="0.78" fill="#c7a177" opacity="0.72" />
-    <circle cx="25.8" cy="96.5" r="0.66" fill="#c4a078" opacity="0.62" />
-    <circle cx="30.6" cy="23.4" r="0.72" fill="#f9e6ce" />
+    <circle cx="105.8" cy="27.9" r="0.78" fill="url(#material-c7a177)" opacity="0.72" />
+    <circle cx="25.8" cy="96.5" r="0.66" fill="url(#material-c4a078)" opacity="0.62" />
+    <circle cx="30.6" cy="23.4" r="0.72" fill="url(#material-f9e6ce)" />
   </g>
 </svg>

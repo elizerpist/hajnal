@@ -1,17 +1,55 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v1"><title>Kertmozi 1×1 · Ligetek, állvány és füzér</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <title>Kertmozi 1×1 · Ligetek, állvány és füzér</title>
+  <defs>
     <linearGradient id="gc-screen" x1="0" y1="0" x2=".22" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#6a74c2" /><stop offset=".49" stop-color="#f5bda9" /><stop offset="1" stop-color="#f7dbbc" />
+      <stop stop-color="#6a74c2" />
+      <stop offset=".49" stop-color="#f5bda9" />
+      <stop offset="1" stop-color="#f7dbbc" />
     </linearGradient>
-    </defs>
+    <linearGradient id="material-3d6073" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#4f7589" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#3d6073" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#344b58" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-4d7e90" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#6095a9" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#4d7e90" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#3f5f6b" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-3a596c" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#4c6d82" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#3a596c" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#324753" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-a19c5d" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#bbb571" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#a19c5d" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#777449" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-3d5e71" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#4f7387" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#3d5e71" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#344a57" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-44697b" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#567e92" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#44697b" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#39515d" stop-opacity="1" />
+    </linearGradient>
+  </defs>
   <g id="gc-shrubs" ns1:groupmode="layer" ns1:label="Parti növények">
-    <path d="M15 52q-7-8-4-15q5 0 8 8q-2-12 5-18q4 6 1 17q5-7 11-7q0 11-13 18Z" fill="#3d6073" />
-    <path d="M18 53q-7-3-7-8q6 0 11 6q0-9 5-13q3 7-3 15Z" fill="#4d7e90" />
-    <path d="M98 37q-6-8-2-15q5 3 6 9q0-10 6-14q5 7 0 17q6-7 12-6q1 10-11 17Z" fill="#3a596c" />
-    <path d="M103 40q1-8 7-12q1 6-3 10q5-3 10-1q-3 7-9 8Z" fill="#a19c5d" />
-    <path d="M20 88q-6-4-9-3q1 6 9 9q-3-5 0-11q4 2 6 10Z" fill="#3d5e71" />
-    <path d="M104 92q1-11 6-13q3 4 0 10q5-4 9-3q-2 7-10 10Z" fill="#44697b" />
-    <g fill="#f2c68e"><circle cx="15" cy="51" r="1.6" /><circle cx="19" cy="49" r="1.2" /><circle cx="112" cy="93" r="1.4" /></g>
+    <path d="M15 52q-7-8-4-15q5 0 8 8q-2-12 5-18q4 6 1 17q5-7 11-7q0 11-13 18Z" fill="url(#material-3d6073)" />
+    <path d="M18 53q-7-3-7-8q6 0 11 6q0-9 5-13q3 7-3 15Z" fill="url(#material-4d7e90)" />
+    <path d="M98 37q-6-8-2-15q5 3 6 9q0-10 6-14q5 7 0 17q6-7 12-6q1 10-11 17Z" fill="url(#material-3a596c)" />
+    <path d="M103 40q1-8 7-12q1 6-3 10q5-3 10-1q-3 7-9 8Z" fill="url(#material-a19c5d)" />
+    <path d="M20 88q-6-4-9-3q1 6 9 9q-3-5 0-11q4 2 6 10Z" fill="url(#material-3d5e71)" />
+    <path d="M104 92q1-11 6-13q3 4 0 10q5-4 9-3q-2 7-10 10Z" fill="url(#material-44697b)" />
+    <g fill="#f2c68e">
+      <circle cx="15" cy="51" r="1.6" />
+      <circle cx="19" cy="49" r="1.2" />
+      <circle cx="112" cy="93" r="1.4" />
+    </g>
   </g>
   <g id="gc-screen-structure" ns1:groupmode="layer" ns1:label="Vetítővászon és állvány">
     <path d="M20 65q21-8 77-10l13 6q-42 9-81 9Z" fill="#324d61" opacity=".32" />
@@ -30,6 +68,12 @@
     <path d="M15.6 33v37M112 26v43" stroke="#7f604b" stroke-width="2.1" fill="none" stroke-linecap="round" />
     <path d="M15.7 34q5.3 9 13.7 12.2m66.8-3.1q9.6-3.3 16-16.2" fill="none" stroke="#4e466e" stroke-width="1.05" stroke-linecap="round" />
     <path d="M19.6 39.2v2.7m5.4 1.9v2.8m75.3-4.9v2.8m5.7-7.9v3m4.5-9.2v2.8" stroke="#7d664f" stroke-width=".85" />
-    <g fill="#f1c08b"><ellipse cx="19.6" cy="42.7" rx="1.65" ry="2.15" /><ellipse cx="25" cy="47.1" rx="1.55" ry="2" /><ellipse cx="100.3" cy="45.1" rx="1.65" ry="2.1" /><ellipse cx="106" cy="40" rx="1.65" ry="2.1" /><ellipse cx="110.5" cy="34" rx="1.45" ry="1.85" /></g>
+    <g fill="#f1c08b">
+      <ellipse cx="19.6" cy="42.7" rx="1.65" ry="2.15" />
+      <ellipse cx="25" cy="47.1" rx="1.55" ry="2" />
+      <ellipse cx="100.3" cy="45.1" rx="1.65" ry="2.1" />
+      <ellipse cx="106" cy="40" rx="1.65" ry="2.1" />
+      <ellipse cx="110.5" cy="34" rx="1.45" ry="1.85" />
+    </g>
   </g>
 </svg>

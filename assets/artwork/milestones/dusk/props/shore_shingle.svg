@@ -1,54 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="30" height="14" viewBox="0 0 30 14" data-edition="hajnal-alkony-v1">
-  <defs /><title>shore_shingle</title>
-  <desc>Szabad parti szakaszhoz illesztett réteg.</desc>
-  <ellipse cx="14" cy="9" rx="13" ry="2.4" fill="#5d5483" opacity="0.21" />
-  <g transform="translate(2 8) rotate(6) scale(0.26)">
-    <ellipse cx="2" cy="2" rx="9" ry="3" fill="#413a5b" opacity="0.23" />
-    <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
-    <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
-    <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
-    <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
-    <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
-  </g>
-  <g transform="translate(7 6) rotate(2) scale(0.45)">
-    <ellipse cx="2" cy="2" rx="9" ry="3" fill="#413a5b" opacity="0.23" />
-    <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
-    <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
-    <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
-    <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
-    <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
-  </g>
-  <g transform="translate(13 8) rotate(-7) scale(0.31)">
-    <ellipse cx="2" cy="2" rx="9" ry="3" fill="#413a5b" opacity="0.23" />
-    <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
-    <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
-    <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
-    <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
-    <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
-  </g>
-  <g transform="translate(18 5) rotate(8) scale(0.57)">
-    <ellipse cx="2" cy="2" rx="9" ry="3" fill="#413a5b" opacity="0.23" />
-    <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
-    <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
-    <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
-    <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
-    <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
-  </g>
-  <g transform="translate(23 8) rotate(-6) scale(0.27)">
-    <ellipse cx="2" cy="2" rx="9" ry="3" fill="#413a5b" opacity="0.23" />
-    <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
-    <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
-    <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
-    <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
-    <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
-  </g>
-  <g transform="translate(27 9) rotate(0) scale(0.17)">
-    <ellipse cx="2" cy="2" rx="9" ry="3" fill="#413a5b" opacity="0.23" />
-    <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
-    <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
-    <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
-    <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
-    <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="30" height="14" viewBox="0 0 30 14">
+  <title>Alkony II – shore_shingle</title>
+  <defs>
+    <radialGradient id="contact" cx="50%" cy="50%" r="71%">
+      <stop offset="0.0" stop-color="#272037" stop-opacity="0.47" />
+      <stop offset="0.5" stop-color="#2c2637" stop-opacity="0.23" />
+      <stop offset="1.0" stop-color="#38293f" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <image x="7.651" y="0.5" width="13.698" height="12.74" preserveAspectRatio="none" xlink:href="data:image/webp;base64,UklGRnIEAABXRUJQVlA4WAoAAAAQAAAAIQAAHwAAQUxQSDkBAAABkLNt+/mv+u/P9/O3NTvbnmzbtl2ba7Vr8jv4TxmTbddm4/t8njv3fSJiAvBXj85UJvsH55GCjYwtgAg4SUkuQsPJ8DhlgShr3zK4/YwNHDLvd8AGfjdAqpt7L201YwvAf5uzgt8Ti9B19/po9vGVjBODL250p7r5w3MMCfmSFABZL55/ZuIF448Mx6ClDUlJDKjxcknF0fMxkwfQiqNmUyxq9MxfzRBo0Wp678tBaQIMELVJcVMZaOvSblKM0JZKq6UqVhkXaDaeSusLGswodtvIoEZuzm1SVC2A1BGfSMai/xCC6j95YNS5l99JSlCSKjFJhvAXBZwHSpsN3/ONpIiQfH71rZIiQgYhAHgHAF0OXyfJ9/sHFaFW61mP+OfvvwEu8hGQ2mz86gHlAByA7I6Lqz/w/KJ6AFZQOCASAwAAkA4AnQEqIgAgAD5BGIlDoqGhGqQAKAQEtgBOmUI529m8wSkf27WESBWBvUBtr+8A96P0J7wBz7nsheUBdgWILkAZKn/KwCVRTL/HX9TewL/Jf6j/qOAo/RgtK0woo/4EQVKWJRNzmO2keANFKEqHaA96kItpheUS5TIToWAA/v9cUynQ206eAEr756cI+sF/+SxshQq9h/mi//1C5p65vVztMRNZ/cd+MikT739Dr197XLe8vruDP/S0GGPP40LQI+26vbpLxpe6QhcFZMhOLtniKJJblkOxPBDewiZ12vKk36WVsDk/9Z73+0nMHs38y5JP1CKJ3bf3oVIXfWWOx/pLQ8LdtASP0v/nTcjy9+QmrIAeKEVLHFrW2QbgM85QAt/+h5/qLb72/GdrPo/WPwjgKGOh/yLDTYhz87AME3y9a14m5+beGzfvbwEe9+5gz2NOGmW76uMtcl2X5B9RJ1fwFXo+NFkdVK8J6yCYZPlmn0VWvzEpXpfmRgVY0PGbddXvpEJl/IXNwoD9eqx2oFO+ocBFfdTIL4J1XIN1fDEY3eF7LDapQT/bRJluOTiMlCxkY3BS7K7dgO0trOH9B0BGsMZ1Y7WeJ8InQH+fyiZLmm5cZISnyvXqMx81/+pMf+O1J+vzyZ+0ZVYoX6RanCb0zvNgoj8fCUC0axHypNBqse1OgcKe7Xe3IGlagfd0z4sn5/tnqbOu8Yjyo8oQjfvaT3f0LsJ/5A+OX3RNLn4uq1QGfI6t5pDuFFvN/onYCZdlH8HxyL/n6V3EQWxZ70pd/OvT56qYdFCrDWRfLbu6uJR0QuKiGoTqWrEDN2/a90Y/MClMl/KZ0K7XAedFXNlSB+P0CuHyTd/J+8CdrN3C7EaTcmKnTNHdhtA/ntNuujHjaeYTEn7ela3iuwRUc8u9hfJKdlgf+n7dH6vGarew1EMHh06OH/NGPD8PfKxEwcJ9LnEHVaowE6BDDVRIVAh2R7riMdcanNu5i2BZt+Cg24MrX3zdoipx2UxTT1c1FQhYc7zVpajR2ahi0LV2AAAA" />
 </svg>

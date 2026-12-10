@@ -1,16 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v1">
-  <defs /><title>Egyenes homokösvény</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <defs />
+  <title>Egyenes homokösvény</title>
   <desc>Nyugati és keleti csatlakozás. A nyomvonal 24 egység széles, mindkét oldalon középen ér véget.</desc>
   <g id="straight-path" ns1:groupmode="layer" ns1:label="Ösvény és szegély" fill="none" stroke-linecap="butt">
     <path d="M0 64H128" stroke="#9f6254" stroke-width="24" />
     <path d="M0 64H128" stroke="#dfaa70" stroke-width="21" />
     <path d="M0 64H128" stroke="#ffdc9a" stroke-width="18" />
   </g>
-  <g id="straight-grain" ns1:groupmode="layer" ns1:label="Finom homokszemek" fill="#d4ac82" opacity="0.62">
-    <circle cx="31.5" cy="61.2" r="0.72" />
-    <circle cx="34.4" cy="60.6" r="0.46" />
-    <circle cx="96.5" cy="66.8" r="0.72" />
-    <circle cx="93.6" cy="67.4" r="0.46" />
+  <g id="straight-grain" ns1:groupmode="layer" ns1:label="Finom homokszemek" fill="#d4ac82" opacity="0.63">
+    <circle cx="31.5" cy="61.2" r="0.72" stroke="#b27858" stroke-width=".26" />
+    <circle cx="34.4" cy="60.6" r="0.46" stroke="#b27858" stroke-width=".26" />
+    <circle cx="96.5" cy="66.8" r="0.72" stroke="#b27858" stroke-width=".26" />
+    <circle cx="93.6" cy="67.4" r="0.46" stroke="#b27858" stroke-width=".26" />
   </g>
+  <defs>
+    <linearGradient id="trail-light" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#ffe4a3" stop-opacity="0.92" />
+      <stop offset="0.5" stop-color="#ffd28b" stop-opacity="0.82" />
+      <stop offset="1.0" stop-color="#d58b62" stop-opacity="0.79" />
+    </linearGradient>
+  </defs>
 </svg>

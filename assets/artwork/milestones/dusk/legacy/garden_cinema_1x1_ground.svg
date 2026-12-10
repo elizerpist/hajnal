@@ -1,20 +1,44 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v1"><title>Kertmozi 1×1 · Part és nézőtér</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <title>Kertmozi 1×1 · Part és nézőtér</title>
+  <defs>
     <linearGradient id="gc-sand" x2=".85" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#f8dfc2" /><stop offset="1" stop-color="#e5b78b" />
+      <stop stop-color="#f8dfc2" />
+      <stop offset="1" stop-color="#e5b78b" />
     </linearGradient>
     <linearGradient id="gc-lawn" x2=".65" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#c8be76" /><stop offset=".58" stop-color="#5295aa" /><stop offset="1" stop-color="#4b7b8e" />
+      <stop stop-color="#c8be76" />
+      <stop offset=".58" stop-color="#5295aa" />
+      <stop offset="1" stop-color="#4b7b8e" />
     </linearGradient>
     <linearGradient id="gc-deck" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#f5d1ab" /><stop offset="1" stop-color="#e1b187" />
+      <stop stop-color="#f5d1ab" />
+      <stop offset="1" stop-color="#e1b187" />
+    </linearGradient>
+    <linearGradient id="material-3c677c" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#4e7c93" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#3c677c" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#33505e" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-c4a37b" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#e1bd92" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#c4a37b" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#8e785d" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-64598c" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#796da4" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#64598c" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#4e4769" stop-opacity="1" />
     </linearGradient>
   </defs>
   <g id="gc-shore" ns1:groupmode="layer" ns1:label="Part és liget">
-    <path d="M7 68C3 52 15 26 34 19C45 10 70 9 84 15C107 18 123 34 124 56C129 71 123 91 113 102C104 114 87 121 69 122C50 126 26 117 17 106C9 97 4 83 7 68Z" fill="#3c677c" opacity=".36" />
-    <path d="M6 62C6 39 22 22 38 16C53 8 78 9 93 16C110 21 121 31 122 48C130 66 122 92 109 104C96 116 80 121 62 119C43 122 27 114 15 102C7 91 2 76 6 62Z" fill="#c4a37b" />
+    <path d="M7 68C3 52 15 26 34 19C45 10 70 9 84 15C107 18 123 34 124 56C129 71 123 91 113 102C104 114 87 121 69 122C50 126 26 117 17 106C9 97 4 83 7 68Z" fill="url(#material-3c677c)" opacity=".36" />
+    <path d="M6 62C6 39 22 22 38 16C53 8 78 9 93 16C110 21 121 31 122 48C130 66 122 92 109 104C96 116 80 121 62 119C43 122 27 114 15 102C7 91 2 76 6 62Z" fill="url(#material-c4a37b)" />
     <path d="M6 58C8 36 24 20 40 14C58 6 80 9 93 14C110 19 120 31 121 46C129 64 122 88 108 101C95 114 80 118 62 116C44 120 26 110 16 99C7 88 2 72 6 58Z" fill="url(#gc-sand)" />
     <path d="M11 57C14 37 25 25 43 20C60 13 83 15 96 21C112 27 117 38 116 52C123 67 114 87 104 97C91 108 76 113 60 110C42 113 28 104 19 95C12 86 8 69 11 57Z" fill="url(#gc-lawn)" />
+    <g id="legacy-painted-surface">
+      <image x="0" y="0" width="128" height="128" preserveAspectRatio="none" xlink:href="data:image/webp;base64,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" />
+    </g>
     <path d="M12 43C15 35 21 29 28 25M97 108q9-4 14-10M21 103l4 3" fill="none" stroke="#f9e6cf" stroke-width="1.25" stroke-linecap="round" />
   </g>
   <g id="gc-entrances" ns1:groupmode="layer" ns1:label="Négy ösvénybejárat" fill="none" stroke-linecap="butt">
@@ -24,8 +48,8 @@
     <path d="M23 60q3-14 17-28M104 60q-6-20-17-27M21 70q11 23 37 33M106 68q-7 21-35 33" stroke="#e2cca5" stroke-width="7" />
   </g>
   <g id="gc-seating-deck" ns1:groupmode="layer" ns1:label="Nézőtér">
-    <path d="M32 63q28-6 59-.5l10 28q-32 12-71 2Z" fill="#64598c" opacity=".27" />
+    <path d="M32 63q28-6 59-.5l10 28q-32 12-71 2Z" fill="url(#material-64598c)" opacity=".27" />
     <path d="M33 62.5q28-5.8 57 .4L99 89q-32 10-66 3Z" fill="url(#gc-deck)" />
     <path d="M31.8 70q31-3 60.7-.2M32 78q34-1.1 62.8-.3M32.8 86.4q32 .4 64-2" stroke="#d0a077" fill="none" stroke-width=".8" />
   </g>
-  </svg>
+</svg>

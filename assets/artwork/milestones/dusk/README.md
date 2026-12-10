@@ -11,3 +11,9 @@ Artwork only. Canonical coverage is the R04 forest catalog at `92c634181057ee912
 Color in the new pack is material-specific, with the old footprints, road anchors/widths, orientations, viewBoxes and pins retained. The art introduces new light/shadow and vegetation on the surfaces. The projected bank wall is assembled from shared geometry by the app: the new source surfaces do not bake taller borders into the playable footprint. Thumbnail bank faces are illustrative. Full-screen reward media and the physical placement/camera logic are out of artwork scope.
 
 [Implementation handoff](../../../../docs/implementation/merfoldkovek/HAJNAL_ALKONY_MAP_IMPLEMENTATION.md)
+
+## Alkony II
+
+Új, festett, lágy fényű dioráma: folytonos tereptextúra az egész állomáson, újragondolt állomásobjektumok és külön panda, tört víztükör és anyagspecifikus árnyalás. A festett objektumok és a víz optimalizált, beágyazott WebP-rétegeket használnak az SVG-kben; az út és a portok geometriája továbbra is vektoros. A dinamikus Kertmozi-vetítés kompozitálását és a játéktér cellaszerződését az artwork nem módosítja. A 3D világ peremének árnyalása és a futásidejű illesztés a külön appintegráció része.
+
+[Alkony II integráció és pixel-átvétel](../../../../docs/implementation/merfoldkovek/HAJNAL_ALKONY_II_ARTWORK_HANDOFF.md)
