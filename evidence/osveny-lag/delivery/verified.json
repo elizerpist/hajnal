@@ -1,0 +1,36 @@
+{
+  "base": {
+    "package": "hu.elizerpist.hajnal",
+    "versionCode": 123,
+    "versionName": "1.0.0",
+    "signerSha256": "1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383",
+    "manifestDebuggable": true,
+    "arm64DartAot": true,
+    "kernelBlob": false
+  },
+  "candidate": {
+    "package": "hu.elizerpist.hajnal",
+    "versionCode": 124,
+    "versionName": "1.0.0",
+    "signerSha256": "1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383",
+    "manifestDebuggable": true,
+    "arm64DartAot": true,
+    "kernelBlob": false
+  },
+  "buildSha": "afe7caccf9cee652151732fc7fbf370d3afa5ab1",
+  "apk": "/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_afe7caccf9ce.apk",
+  "apkSha256": "ee99b6f95d03811572b505af5c4a22192fd8701fba0677efec19d2e11e9a1d4c",
+  "bytes": 223167130,
+  "run": "https://github.com/elizerpist/hajnal/actions/runs/48562872811",
+  "attempt": 1,
+  "target": "lib/main.dart",
+  "mode": "signed profile HUMAN",
+  "verifyTestsPassed": 1004,
+  "upgradeComparison": "user-tested 63ee2f9 APK, not ADB installed-package query",
+  "directDownloadChecked": "anonymous HTTP 206 bytes 0-0/223167130; attachment filename matches",
+  "draft": "https://github.com/elizerpist/hajnal/releases/tag/untagged-ca995b66ceaa6a9eb6c0",
+  "pending": [
+    "human-apk Android CI",
+    "physical owner acceptance"
+  ]
+}
