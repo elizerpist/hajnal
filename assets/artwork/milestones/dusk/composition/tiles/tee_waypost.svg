@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <defs>
+    </defs>
+  <title>Útjelzős elágazás</title>
+  <desc>Festett felszíni réteg. Az átjárható partot és a talppontos díszeket a forest katalógusa adja.</desc>
+  <g id="road">
+    <path d="M0 52H128V76H85Q76 76 76 85V128H52V85Q52 76 43 76H0Z" fill="#be895b" />
+    <path d="M0 53.5H128V74.5H85Q74.5 74.5 74.5 85V128H53.5V85Q53.5 74.5 43 74.5H0Z" fill="#e5b68b" />
+    <path d="M0 55H128V73H85Q73 73 73 85V128H55V85Q55 73 43 73H0Z" fill="#ffd78d" />
+    <ellipse cx="66.93" cy="99.65" rx="0.77" ry="0.5" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="94.31" cy="63.15" rx="0.7" ry="0.4" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="46.73" cy="58.53" rx="0.62" ry="0.27" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="67.33" cy="109.14" rx="0.66" ry="0.53" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="107.54" cy="58.73" rx="0.52" ry="0.5" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="112.39" cy="65.48" rx="0.96" ry="0.3" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="62.08" cy="100.28" rx="0.58" ry="0.24" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="81.62" cy="59.93" rx="0.82" ry="0.57" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="90.5" cy="65.47" rx="0.76" ry="0.39" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="65.41" cy="104.08" rx="0.53" ry="0.29" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="38.65" cy="63.35" rx="0.64" ry="0.27" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="17.81" cy="60.83" rx="0.96" ry="0.3" fill="#d3a577" opacity="0.88" />
+  </g>
+</svg>

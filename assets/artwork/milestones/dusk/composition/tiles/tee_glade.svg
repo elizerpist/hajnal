@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <defs>
+    </defs>
+  <title>Erdei tisztás</title>
+  <desc>Festett felszíni réteg. Az átjárható partot és a talppontos díszeket a forest katalógusa adja.</desc>
+  <g id="road">
+    <path d="M0 52H128V76H85Q76 76 76 85V128H52V85Q52 76 43 76H0Z" fill="#be895b" />
+    <path d="M0 53.5H128V74.5H85Q74.5 74.5 74.5 85V128H53.5V85Q53.5 74.5 43 74.5H0Z" fill="#e5b68b" />
+    <path d="M0 55H128V73H85Q73 73 73 85V128H55V85Q55 73 43 73H0Z" fill="#ffd78d" />
+    <ellipse cx="64.07" cy="86.72" rx="0.66" ry="0.51" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="110.7" cy="69.51" rx="0.7" ry="0.47" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="98.04" cy="64.07" rx="0.61" ry="0.31" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="65.94" cy="103.5" rx="0.76" ry="0.48" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="70.85" cy="65.57" rx="0.5" ry="0.26" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="83.24" cy="60.37" rx="0.5" ry="0.55" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="63.32" cy="84.84" rx="0.55" ry="0.32" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="105.26" cy="68.27" rx="0.9" ry="0.29" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="106.71" cy="65.02" rx="0.53" ry="0.37" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="63.95" cy="97.34" rx="0.97" ry="0.24" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="50.22" cy="69.58" rx="0.82" ry="0.54" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="109.43" cy="62.28" rx="0.8" ry="0.4" fill="#d3a577" opacity="0.88" />
+  </g>
+</svg>

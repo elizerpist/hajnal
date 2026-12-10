@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <defs>
+    </defs>
+  <title>Virágos rét</title>
+  <desc>Festett felszíni réteg. Az átjárható partot és a talppontos díszeket a forest katalógusa adja.</desc>
+  <g id="road">
+    <path d="M0 64H128" fill="none" stroke="#be895b" stroke-width="24" stroke-linecap="butt" />
+    <path d="M0 64H128" fill="none" stroke="#e5b68b" stroke-width="21" stroke-linecap="butt" />
+    <path d="M0 64H128" fill="none" stroke="#ffd78d" stroke-width="18" stroke-linecap="butt" />
+    <ellipse cx="44.08" cy="61.05" rx="0.9" ry="0.43" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="54.54" cy="67.31" rx="0.7" ry="0.32" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="58.21" cy="65.94" rx="0.7" ry="0.29" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="112.36" cy="68.38" rx="0.8" ry="0.51" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="44.03" cy="60.75" rx="0.97" ry="0.31" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="22.31" cy="68.43" rx="0.51" ry="0.47" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="91.12" cy="68.4" rx="1" ry="0.45" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="19.18" cy="60.73" rx="0.55" ry="0.35" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="75.62" cy="69.94" rx="0.69" ry="0.53" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="103.88" cy="63.07" rx="0.63" ry="0.47" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="85.19" cy="65.65" rx="0.99" ry="0.4" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="29.89" cy="64.42" rx="0.84" ry="0.44" fill="#d3a577" opacity="0.88" />
+  </g>
+</svg>

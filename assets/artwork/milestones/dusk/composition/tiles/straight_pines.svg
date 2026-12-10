@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <defs>
+    </defs>
+  <title>Fenyves út</title>
+  <desc>Festett felszíni réteg. Az átjárható partot és a talppontos díszeket a forest katalógusa adja.</desc>
+  <g id="road">
+    <path d="M0 64H128" fill="none" stroke="#be895b" stroke-width="24" stroke-linecap="butt" />
+    <path d="M0 64H128" fill="none" stroke="#e5b68b" stroke-width="21" stroke-linecap="butt" />
+    <path d="M0 64H128" fill="none" stroke="#ffd78d" stroke-width="18" stroke-linecap="butt" />
+    <ellipse cx="49.55" cy="64.24" rx="0.68" ry="0.51" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="29.13" cy="66.66" rx="0.66" ry="0.36" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="92.61" cy="58.38" rx="0.52" ry="0.47" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="34.88" cy="68.03" rx="0.98" ry="0.55" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="93.74" cy="65.85" rx="0.63" ry="0.33" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="21.37" cy="61.46" rx="0.6" ry="0.53" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="17" cy="65.62" rx="0.86" ry="0.51" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="60.7" cy="66.15" rx="0.9" ry="0.4" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="55.32" cy="58.17" rx="0.51" ry="0.38" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="67.32" cy="66.06" rx="0.84" ry="0.48" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="51.14" cy="69.63" rx="0.95" ry="0.52" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="32.5" cy="66.25" rx="0.78" ry="0.55" fill="#d3a577" opacity="0.88" />
+  </g>
+</svg>

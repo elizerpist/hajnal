@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <defs>
+    <linearGradient id="material-6c6197" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#8276b0" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#6c6197" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#534c70" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-43869d" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#559eb7" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#43869d" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#386574" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-413a5b" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#534c6f" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#413a5b" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#373248" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+  <title>Forráselágazás</title>
+  <desc>Festett felszíni réteg. Az átjárható partot és a talppontos díszeket a forest katalógusa adja.</desc>
+  <g id="road">
+    <path d="M0 52H128V76H85Q76 76 76 85V128H52V85Q52 76 43 76H0Z" fill="#be895b" />
+    <path d="M0 53.5H128V74.5H85Q74.5 74.5 74.5 85V128H53.5V85Q53.5 74.5 43 74.5H0Z" fill="#e5b68b" />
+    <path d="M0 55H128V73H85Q73 73 73 85V128H55V85Q55 73 43 73H0Z" fill="#ffd78d" />
+    <ellipse cx="65.24" cy="82.79" rx="0.65" ry="0.28" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="35.49" cy="58.7" rx="0.68" ry="0.31" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="87.97" cy="68.12" rx="0.49" ry="0.53" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="60.19" cy="100.21" rx="0.52" ry="0.31" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="22.75" cy="62.66" rx="0.65" ry="0.33" fill="#dbac7f" opacity="0.88" />
+    <ellipse cx="13.54" cy="62.56" rx="0.72" ry="0.43" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="62.88" cy="90.26" rx="0.91" ry="0.33" fill="#d3a577" opacity="0.88" />
+    <ellipse cx="52.72" cy="65.66" rx="0.84" ry="0.5" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="28.52" cy="63.67" rx="0.56" ry="0.56" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="63.73" cy="89.01" rx="0.98" ry="0.46" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="88.91" cy="64.18" rx="0.9" ry="0.43" fill="#f3c9a0" opacity="0.88" />
+    <ellipse cx="66.53" cy="68.3" rx="0.94" ry="0.36" fill="#f3c9a0" opacity="0.88" />
+  </g>
+  <g id="spring">
+    <path d="M81 36Q82 28 90 28 94 25 101 29 108 32 105 38 99 43 89 42 82 42 81 36Z" fill="url(#material-6c6197)" />
+    <path d="M83 36Q85 29 91 30 98 26 104 32 108 36 101 39 87 44 83 36Z" fill="url(#material-43869d)" />
+    <path d="M86 36Q90 38 97 36 M96 31l4 .7" fill="none" stroke="#cfca8b" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+    <g transform="translate(99 28) rotate(0) scale(0.54)">
+      <ellipse cx="2" cy="2" rx="9" ry="3" fill="url(#material-413a5b)" opacity="0.23" />
+      <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
+      <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
+      <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
+      <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
+      <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
+    </g>
+    <g transform="translate(84 39) rotate(0) scale(0.32)">
+      <ellipse cx="2" cy="2" rx="9" ry="3" fill="url(#material-413a5b)" opacity="0.23" />
+      <path d="M-9 0 -7-4 -1-7 5-6 10-1 8 3 2 5 -5 4Z" fill="#5e5584" />
+      <path d="M-9 0 -7-4 -1-7 5-6 2-1 -4 1Z" fill="#cbb7a3" />
+      <path d="M2-1 5-6 10-1 8 3 3 3Z" fill="#766ba1" />
+      <path d="M-7 1 -3 0 1-3 2-1 -3 2 -6 2Z" fill="#e0c2a2" />
+      <path d="M-6-4 -2-7 2-7 0-5 -3-4Z" fill="#999057" />
+    </g>
+  </g>
+</svg>
