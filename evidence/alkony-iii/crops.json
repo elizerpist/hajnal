@@ -1,0 +1,398 @@
+[
+  {
+    "source": "app/basic-2d-cinema1-bridge-close.png",
+    "crop": "crops/basic-2d-cinema1-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5"
+  },
+  {
+    "source": "app/basic-2d-cinema1-cinema-close.png",
+    "crop": "crops/basic-2d-cinema1-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "7de16f61cbb27fea16b772cf4e1b5c3792dd0518316679e3856c8f5b814858da"
+  },
+  {
+    "source": "app/basic-2d-cinema1-roads-close.png",
+    "crop": "crops/basic-2d-cinema1-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "7dfdb05ecd389c532233740512428cad75d6d85de9413b1f3cb34e489ce20782"
+  },
+  {
+    "source": "app/basic-2d-cinema2-bridge-close.png",
+    "crop": "crops/basic-2d-cinema2-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5"
+  },
+  {
+    "source": "app/basic-2d-cinema2-cinema-close.png",
+    "crop": "crops/basic-2d-cinema2-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "f87dbe3ee9492b4e1f03158e6d9dc8266381382a3d3d3ca87aaf3e5cdb50a659"
+  },
+  {
+    "source": "app/basic-2d-cinema2-roads-close.png",
+    "crop": "crops/basic-2d-cinema2-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "7dfdb05ecd389c532233740512428cad75d6d85de9413b1f3cb34e489ce20782"
+  },
+  {
+    "source": "app/basic-2d-cinema3-bridge-close.png",
+    "crop": "crops/basic-2d-cinema3-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5"
+  },
+  {
+    "source": "app/basic-2d-cinema3-cinema-close.png",
+    "crop": "crops/basic-2d-cinema3-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "9fb466f126f7c68f698dae10cff6fe262a7b4ae9bcd6a7257691212ae3794c81"
+  },
+  {
+    "source": "app/basic-2d-cinema3-roads-close.png",
+    "crop": "crops/basic-2d-cinema3-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "a6213ced74fedc17a046332df817a9cf32643aa2e4f36356ba11b1de5898019b"
+  },
+  {
+    "source": "app/basic-3d-cinema1-bridge-close.png",
+    "crop": "crops/basic-3d-cinema1-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc"
+  },
+  {
+    "source": "app/basic-3d-cinema1-cinema-close.png",
+    "crop": "crops/basic-3d-cinema1-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "1b7e4b84401f8b80466f07254ae3fe1b79af4efbee5a7f0b5c3d44505f80cd3d"
+  },
+  {
+    "source": "app/basic-3d-cinema1-roads-close.png",
+    "crop": "crops/basic-3d-cinema1-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "37a0c36b334576686663035402ff3809ec370370a90b203eef5e3f7b6e1f1d95"
+  },
+  {
+    "source": "app/basic-3d-cinema2-bridge-close.png",
+    "crop": "crops/basic-3d-cinema2-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc"
+  },
+  {
+    "source": "app/basic-3d-cinema2-cinema-close.png",
+    "crop": "crops/basic-3d-cinema2-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "dc0b35f08b0c0a5db8618f1c3e5f8817eefffea5bcc4900a97806e3725be58d2"
+  },
+  {
+    "source": "app/basic-3d-cinema2-roads-close.png",
+    "crop": "crops/basic-3d-cinema2-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "37a0c36b334576686663035402ff3809ec370370a90b203eef5e3f7b6e1f1d95"
+  },
+  {
+    "source": "app/basic-3d-cinema3-bridge-close.png",
+    "crop": "crops/basic-3d-cinema3-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc"
+  },
+  {
+    "source": "app/basic-3d-cinema3-cinema-close.png",
+    "crop": "crops/basic-3d-cinema3-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "71b11b3ca47d252957caef25f9573c6e1416985d77d59eb62b61678bf369cd49"
+  },
+  {
+    "source": "app/basic-3d-cinema3-roads-close.png",
+    "crop": "crops/basic-3d-cinema3-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "f9be4419bdb14e3141976afda26fa821241376dacfac0964e5a1a3a938073a67"
+  },
+  {
+    "source": "app/extended-2d-cinema1-bridge-close.png",
+    "crop": "crops/extended-2d-cinema1-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5"
+  },
+  {
+    "source": "app/extended-2d-cinema1-cinema-close.png",
+    "crop": "crops/extended-2d-cinema1-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "914ca55fbe31813179ce7d5f262b83e5f42df34667c322941cae94c5fc66aca5"
+  },
+  {
+    "source": "app/extended-2d-cinema1-roads-close.png",
+    "crop": "crops/extended-2d-cinema1-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc"
+  },
+  {
+    "source": "app/extended-2d-cinema2-bridge-close.png",
+    "crop": "crops/extended-2d-cinema2-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5"
+  },
+  {
+    "source": "app/extended-2d-cinema2-cinema-close.png",
+    "crop": "crops/extended-2d-cinema2-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "0431c0781df87e157182e210c1449e097dc010b8e6aab17518d98096df32709c"
+  },
+  {
+    "source": "app/extended-2d-cinema2-roads-close.png",
+    "crop": "crops/extended-2d-cinema2-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc"
+  },
+  {
+    "source": "app/extended-2d-cinema3-bridge-close.png",
+    "crop": "crops/extended-2d-cinema3-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5"
+  },
+  {
+    "source": "app/extended-2d-cinema3-cinema-close.png",
+    "crop": "crops/extended-2d-cinema3-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "53834d56d76a0bc1be0866171bf8f74532f3023dd00a4642c56beaf5baa2e786"
+  },
+  {
+    "source": "app/extended-2d-cinema3-roads-close.png",
+    "crop": "crops/extended-2d-cinema3-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc"
+  },
+  {
+    "source": "app/extended-3d-cinema1-bridge-close.png",
+    "crop": "crops/extended-3d-cinema1-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc"
+  },
+  {
+    "source": "app/extended-3d-cinema1-cinema-close.png",
+    "crop": "crops/extended-3d-cinema1-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "3dc01e60ccbd6cd2c6b731a3cc12d81ca45a070f74276e53586d5ecf8ff80ec2"
+  },
+  {
+    "source": "app/extended-3d-cinema1-roads-close.png",
+    "crop": "crops/extended-3d-cinema1-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4"
+  },
+  {
+    "source": "app/extended-3d-cinema2-bridge-close.png",
+    "crop": "crops/extended-3d-cinema2-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc"
+  },
+  {
+    "source": "app/extended-3d-cinema2-cinema-close.png",
+    "crop": "crops/extended-3d-cinema2-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "379a830da9260a12b0e2240e906b2736fa3e855432b98c15ca6ebae42b89ed59"
+  },
+  {
+    "source": "app/extended-3d-cinema2-roads-close.png",
+    "crop": "crops/extended-3d-cinema2-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4"
+  },
+  {
+    "source": "app/extended-3d-cinema3-bridge-close.png",
+    "crop": "crops/extended-3d-cinema3-bridge-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc"
+  },
+  {
+    "source": "app/extended-3d-cinema3-cinema-close.png",
+    "crop": "crops/extended-3d-cinema3-cinema-close.png",
+    "box": [
+      100,
+      370,
+      900,
+      930
+    ],
+    "source_sha256": "d206b3ff6b3080d639a52803d240a03cd47ff8f75dcca64ff868ffab45379b1e"
+  },
+  {
+    "source": "app/extended-3d-cinema3-roads-close.png",
+    "crop": "crops/extended-3d-cinema3-roads-close.png",
+    "box": [
+      190,
+      360,
+      820,
+      910
+    ],
+    "source_sha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4"
+  }
+]

@@ -59,7 +59,7 @@ class _UiPath extends PathProxy {
   void close() => path.close();
 }
 
-Path _parse(String value) {
+Path parseForestPath(String value) {
   final output = _UiPath();
   final normalizer = SvgPathNormalizer();
   for (final segment in SvgPathStringSource(value).parseSegments()) {
@@ -71,7 +71,10 @@ Path _parse(String value) {
 final _preparedPaths = Expando<Map<String, Path>>('forest-paths');
 Path _prepared(ForestCatalog catalog, ForestPiece piece, String source) {
   final cache = _preparedPaths[catalog] ??= {};
-  return cache.putIfAbsent('${piece.artVersion}:$source', () => _parse(source));
+  return cache.putIfAbsent(
+    '${piece.artVersion}:$source',
+    () => parseForestPath(source),
+  );
 }
 
 const _dirs = ['N', 'E', 'S', 'W'];

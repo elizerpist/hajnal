@@ -12,6 +12,8 @@ import 'board_projection.dart';
 import 'board_camera.dart';
 import 'board_metrics.dart';
 import 'dusk_shore_painter.dart';
+import 'dusk_materials.dart';
+import 'dusk_surface.dart';
 import 'forest_catalog.dart';
 import 'forest_geometry.dart';
 import 'forest_picture_catalog.dart';
@@ -98,6 +100,7 @@ class ForestGround extends StatefulWidget {
   const ForestGround({
     super.key,
     required this.geometry,
+    this.shoreGeometry,
     required this.origin,
     required this.projection,
     required this.perspective,
@@ -130,6 +133,7 @@ class ForestGround extends StatefulWidget {
   final CustomPainter? shoreUnderlay;
   final BoardCamera? camera;
   final ForestGeometry geometry;
+  final ForestGeometry? shoreGeometry;
   final Cell origin;
   final BoardProjection projection;
   final bool perspective;
@@ -146,6 +150,38 @@ class _ForestGroundState extends State<ForestGround> {
   final Map<ForestBlock, Widget> _blockLayers = {};
   final Map<Object, RetainedPicture> _blockPictures = {};
   final _visiblePieces = _VisiblePieceCache();
+  DuskMaterials? _pictureMaterials;
+  Object? _surfaceScene;
+  List<BasicLandPiece> _surfaceBasic = const [];
+  LegacyCinemaLand? _surfaceCinema;
+  DuskSurface? _duskSurface;
+
+  DuskSurface? _surface(ForestGeometry geometry) {
+    final material = widget.theme == MapArtworkTheme.dusk
+        ? widget.svgPictures?.duskMaterials
+        : null;
+    if (material == null) return _duskSurface = null;
+    final coast = widget.shoreGeometry ?? geometry;
+    final basic = widget.basicPieces.where((piece) => !piece.preview).toList();
+    if (_duskSurface == null ||
+        !identical(_surfaceScene, coast.fragmentSceneIdentity) ||
+        !listEquals(_surfaceBasic, basic) ||
+        _surfaceCinema != widget.legacyCinemaGround ||
+        !identical(_pictureMaterials, material)) {
+      _surfaceScene = coast.fragmentSceneIdentity;
+      _surfaceBasic = basic;
+      _surfaceCinema = widget.legacyCinemaGround;
+      _duskSurface = DuskSurface(
+        coast,
+        basic,
+        _surfaceCinema,
+        material,
+        previewCell: widget.previewCell,
+      );
+    }
+    return _duskSurface;
+  }
+
   Object? _pictureScene;
   MapArtworkTheme? _pictureTheme;
   Object? _pictureBase;
@@ -183,9 +219,20 @@ class _ForestGroundState extends State<ForestGround> {
 
   Map<Object, RetainedPicture> _pictures(ForestGeometry geometry) {
     final started = widget.diagnosticNow?.call();
+    final previousSurface = _duskSurface;
+    _surface(geometry);
+    final surfaceHit = identical(previousSurface, _duskSurface);
+    final surfaceUs = started == null
+        ? null
+        : widget.diagnosticNow!() - started;
     var created = 0;
     var disposed = 0;
-    if (_pictureTheme != widget.theme) {
+    final materials = widget.theme == MapArtworkTheme.dusk
+        ? widget.svgPictures?.duskMaterials
+        : null;
+    if (_pictureTheme != widget.theme ||
+        !identical(_pictureMaterials, materials)) {
+      _pictureMaterials = materials;
       for (final picture in _blockPictures.values) {
         picture.dispose();
         disposed++;
@@ -213,6 +260,8 @@ class _ForestGroundState extends State<ForestGround> {
               'disposed': disposed,
               'retained': _blockPictures.length,
               'duration_us': ?duration,
+              'surface_us': ?surfaceUs,
+              'surface_hit': surfaceHit,
             });
           }
         });
@@ -236,12 +285,15 @@ class _ForestGroundState extends State<ForestGround> {
         return RetainedPicture.record((canvas) {
           final palette = widget.themePalette ?? geometry.catalog.palette;
           if (item is ForestLandFragment) {
-            final fill = Paint()..color = palette['meadow']!;
+            final fill =
+                materials?.meadow(origin: item.origin) ??
+                (Paint()..color = palette['meadow']!);
             // Fill shared interiors before the antialiased edge can reveal water.
             final underlay = widget.theme == MapArtworkTheme.dusk
-                ? (Paint()
-                    ..color = palette['meadow']!
-                    ..isAntiAlias = false)
+                ? (materials?.meadow(origin: item.origin, antiAlias: false) ??
+                      (Paint()
+                        ..color = palette['meadow']!
+                        ..isAntiAlias = false))
                 : null;
             for (final part in item.landParts) {
               canvas.save();
@@ -254,22 +306,26 @@ class _ForestGroundState extends State<ForestGround> {
               ..color = palette['bankLight']!
               ..style = PaintingStyle.stroke
               ..strokeWidth = 2.5;
-            for (final path in item.shore) {
-              canvas.drawPath(path, stroke);
+            if (materials == null) {
+              for (final path in item.shore) {
+                canvas.drawPath(path, stroke);
+              }
             }
           } else {
             final block = item as ForestBlock;
             canvas.drawPath(
               block.geometry.land,
-              Paint()..color = palette['meadow']!,
+              materials?.meadow() ?? (Paint()..color = palette['meadow']!),
             );
-            canvas.drawPath(
-              block.geometry.land,
-              Paint()
-                ..color = palette['bankLight']!
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 2.5,
-            );
+            if (materials == null) {
+              canvas.drawPath(
+                block.geometry.land,
+                Paint()
+                  ..color = palette['bankLight']!
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 2.5,
+              );
+            }
           }
         }, bounds: item is ForestLandFragment ? _fragmentBounds(item) : null);
       });
@@ -330,6 +386,8 @@ class _ForestGroundState extends State<ForestGround> {
             'disposed': disposed,
             'retained': retained,
             'duration_us': ?duration,
+            'surface_us': ?surfaceUs,
+            'surface_hit': surfaceHit,
           });
         }
       });
@@ -387,6 +445,7 @@ class _ForestGroundState extends State<ForestGround> {
                   perspective,
                   view,
                   _pictures(geometry),
+                  _duskSurface,
                   widget.svgPictures,
                   widget.basicPieces,
                   widget.basicPreviewDecoration,
@@ -754,6 +813,7 @@ class _ForestPainter extends CustomPainter {
     this.perspective,
     this.camera,
     this.pictures,
+    this.duskSurface,
     this.svgPictures,
     this.basicPieces,
     this.basicPreviewDecoration,
@@ -779,6 +839,7 @@ class _ForestPainter extends CustomPainter {
   final List<({Cell cell, String road, int turns, bool preview})> basicPieces;
   final BoardCamera camera;
   final ForestGeometry geometry;
+  final DuskSurface? duskSurface;
   final Map<Object, RetainedPicture> pictures;
   final Cell origin;
   final BoardProjection projection;
@@ -876,13 +937,23 @@ class _ForestPainter extends CustomPainter {
                   .isNotEmpty)
                 (block.geometry, block.bounds as Rect?, block as ForestBlock?),
           ];
-    if (perspective) {
+    final materials = theme == MapArtworkTheme.dusk
+        ? svgPictures?.duskMaterials
+        : null;
+    if (materials != null && duskSurface != null) {
+      paintDuskShore(
+        canvas,
+        duskSurface!.shore,
+        materials,
+        camera,
+        perspective: perspective,
+      );
+    } else if (perspective) {
       final wall = Paint()..color = palette['bankShade']!;
       final highlight = Paint()..color = palette['bankLight']!;
       final wallDrop = Offset(0, drop);
       final walls = Path();
       final highlights = Path();
-      final duskEdges = <({Offset a, Offset b})>[];
       final edges = hasFragments
           ? visibleFragments.expand(
               (fragment) =>
@@ -910,7 +981,6 @@ class _ForestPainter extends CustomPainter {
         if (outer.dy > 0 ||
             (theme == MapArtworkTheme.dusk && outer.dy.abs() < 1e-9)) {
           walls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
-          if (theme == MapArtworkTheme.dusk) duskEdges.add((a: a, b: b));
           highlights.addPolygon([
             a,
             b,
@@ -919,18 +989,14 @@ class _ForestPainter extends CustomPainter {
           ], true);
         }
       }
-      if (theme == MapArtworkTheme.dusk) {
-        paintDuskShore(canvas, walls, duskEdges, wallDrop, palette);
-      } else {
-        canvas.drawPath(walls, wall);
-        canvas.drawPath(highlights, highlight);
-      }
+      canvas.drawPath(walls, wall);
+      canvas.drawPath(highlights, highlight);
     }
 
     final m = camera.matrix..scaleByDouble(1 / 128, 1 / 128, 1, 1);
     canvas.save();
     canvas.transform(m.storage);
-    final fill = Paint()..color = palette['meadow']!;
+    final fill = materials?.meadow() ?? (Paint()..color = palette['meadow']!);
     final stroke = Paint()
       ..color = palette['bankLight']!
       ..style = PaintingStyle.stroke
@@ -947,11 +1013,20 @@ class _ForestPainter extends CustomPainter {
           pictures[block]!.draw(canvas);
         } else {
           canvas.drawPath(part.land, fill);
-          canvas.drawPath(part.land, stroke);
+          if (materials == null) canvas.drawPath(part.land, stroke);
         }
         canvas.restore();
       }
     }
+    if (materials != null && duskSurface != null) {
+      canvas.drawPath(
+        duskSurface!.extraLand,
+        materials.meadow(antiAlias: false),
+      );
+      canvas.drawPath(duskSurface!.extraLand, materials.meadow());
+    }
+    String assetFor(String asset) =>
+        materials == null ? theme.asset(asset) : theme.groundAsset(asset);
     final svg = svgPictures;
     if (svg != null) {
       final submitted = onDrawn == null ? null : <ForestDraw>[];
@@ -986,7 +1061,7 @@ class _ForestPainter extends CustomPainter {
         }
         final drawn = svg.draw(
           canvas,
-          theme.asset(asset),
+          assetFor(asset),
           rect,
           quarterTurns: turns,
         );
@@ -1025,11 +1100,13 @@ class _ForestPainter extends CustomPainter {
           );
           painter.dispose();
         }
-        draw(
-          'assets/artwork/milestones/sea/sand_base.svg',
-          rect,
-          opacity: WaterVisual.sandOpacity(piece.preview),
-        );
+        if (materials == null || piece.preview) {
+          draw(
+            'assets/artwork/milestones/sea/sand_base.svg',
+            rect,
+            opacity: WaterVisual.sandOpacity(piece.preview),
+          );
+        }
       }
       if (theme == MapArtworkTheme.dusk) {
         // Two independently antialiased SVG edges can reveal the ground.
@@ -1054,13 +1131,12 @@ class _ForestPainter extends CustomPainter {
 
         for (final piece in visibleGroundPieces) {
           final art = geometry.catalog.artworks[piece.artworkId]!;
-          if (piece.cell != previewCell &&
-              svg.contains(theme.asset(art.ground))) {
+          if (piece.cell != previewCell && svg.contains(assetFor(art.ground))) {
             addPorts(art, piece.cell, piece.turns, palette['trail']!);
           }
         }
         for (final piece in visibleBasicPieces) {
-          if (piece.preview || !svg.contains(theme.asset(piece.road))) continue;
+          if (piece.preview || !svg.contains(assetFor(piece.road))) continue;
           final artId = switch (piece.road.split('/').last) {
             'road_straight.svg' => 'straight_meadow',
             'road_curve.svg' => 'curve_meadow',
@@ -1133,7 +1209,7 @@ class _ForestPainter extends CustomPainter {
           submitted.add((
             cell: piece.cell,
             kind: 'road',
-            asset: theme.asset(piece.road),
+            asset: assetFor(piece.road),
             preview: piece.preview,
           ));
         }
@@ -1184,7 +1260,7 @@ class _ForestPainter extends CustomPainter {
           submitted.add((
             cell: piece.cell,
             kind: road ? 'road' : 'station',
-            asset: theme.asset(artwork.ground),
+            asset: assetFor(artwork.ground),
             preview: road && piece.cell == previewCell,
           ));
         }
@@ -1231,7 +1307,7 @@ class _ForestPainter extends CustomPainter {
           submitted.add((
             cell: cinema.cell,
             kind: 'station',
-            asset: theme.asset(cinema.asset),
+            asset: assetFor(cinema.asset),
             preview: false,
           ));
         }
@@ -1273,6 +1349,7 @@ class _ForestPainter extends CustomPainter {
       old.projection != projection ||
       old.perspective != perspective ||
       old.svgPictures != svgPictures ||
+      old.duskSurface != duskSurface ||
       old.basicPieces != basicPieces ||
       old.basicPreviewDecoration != basicPreviewDecoration ||
       old.legacyCinemaGround != legacyCinemaGround ||

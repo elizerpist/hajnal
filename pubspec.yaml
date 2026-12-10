@@ -113,6 +113,10 @@ flutter:
     - assets/artwork/milestones/dusk/legacy/
     - assets/artwork/milestones/dusk/previews/
     - assets/artwork/milestones/dusk/water/
+    - assets/artwork/milestones/dusk/materials/
+    - assets/artwork/milestones/dusk/composition/tiles/
+    - assets/artwork/milestones/dusk/composition/stations/
+    - assets/artwork/milestones/dusk/composition/legacy/
     - assets/artwork/sponsor/
     - assets/fonts/roboto/LICENSE
     - assets/fonts/dejavu/LICENSE

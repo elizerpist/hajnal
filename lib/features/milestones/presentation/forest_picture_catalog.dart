@@ -1,5 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
+import '../../../core/raster_material.dart';
+import 'forest_geometry.dart';
 import 'dart:math' as math;
+
+import 'dusk_materials.dart';
 
 import 'package:flutter/painting.dart' as ui;
 import 'package:flutter/services.dart';
@@ -21,6 +26,75 @@ class ForestPictureCatalog {
   Future<void> _queue = Future<void>.value();
   int _revision = 0;
   bool _disposed = false;
+
+  DuskMaterials? _duskMaterials;
+  DuskMaterials? get duskMaterials => _duskMaterials;
+  Future<void>? _materialRequest;
+
+  Future<void> prepareDuskMaterials() => _materialRequest ??= () async {
+    if (_disposed) throw StateError('ForestPictureCatalog is disposed');
+    try {
+      final materials = await _loadDuskMaterials();
+      if (_disposed) {
+        materials.dispose();
+        return;
+      }
+      _duskMaterials = materials;
+    } catch (_) {
+      _materialRequest = null;
+      rethrow;
+    }
+  }();
+
+  Future<DuskMaterials> _loadDuskMaterials() async {
+    const root = 'assets/artwork/milestones/dusk/';
+    final metadata =
+        jsonDecode(
+              await _bundle.loadString('${root}materials/composition_map.json'),
+            )
+            as Map<String, dynamic>;
+    final meadow = metadata['meadow'] as Map<String, dynamic>;
+    final shore = metadata['shore'] as Map<String, dynamic>;
+    final period = meadow['period_world_units'] as List;
+    final images = <RasterMaterial>[];
+    try {
+      Future<RasterMaterial> image(String asset) async {
+        final bytes = await _bundle.load('$root$asset');
+        final result = await RasterMaterial.decode(
+          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+        );
+        images.add(result);
+        return result;
+      }
+
+      final loaded = await Future.wait([
+        image(meadow['asset'] as String),
+        image(shore['asset'] as String),
+        _bundle.loadString('$root${(metadata['basic'] as Map)['mask']}').then((
+          svg,
+        ) {
+          final path = RegExp(r'<path\s+d="([^"]+)"').firstMatch(svg)?.group(1);
+          if (path == null) {
+            throw const FormatException('Missing Basic land mask');
+          }
+          return parseForestPath(path);
+        }),
+      ]);
+      return DuskMaterials(
+        loaded[0] as RasterMaterial,
+        loaded[1] as RasterMaterial,
+        loaded[2] as ui.Path,
+        ui.Size((period[0] as num).toDouble(), (period[1] as num).toDouble()),
+        (shore['repeat_along_world_units'] as num).toDouble(),
+        (shore['rim_2d_depth_world_units'] as num).toDouble(),
+      );
+    } catch (_) {
+      for (final image in images) {
+        image.dispose();
+      }
+      rethrow;
+    }
+  }
 
   int get length => _pictures.length;
   bool contains(String asset) => _pictures.containsKey(asset);
@@ -189,5 +263,7 @@ class ForestPictureCatalog {
       picture.picture.dispose();
     }
     _pictures.clear();
+    _duskMaterials?.dispose();
+    _duskMaterials = null;
   }
 }

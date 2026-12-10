@@ -36,7 +36,10 @@ void main() {
     for (final file in files) {
       final source = file.readAsStringSync();
       if (source.contains('void paintDuskShore(')) definitions.add(file.path);
-      if (source.contains('paintDuskShore(canvas,')) consumers.add(file.path);
+      if (!source.contains('void paintDuskShore(') &&
+          RegExp(r'paintDuskShore\s*\(').hasMatch(source)) {
+        consumers.add(file.path);
+      }
       if (file.path.contains('/domain/') || file.path.contains('/data/')) {
         expect(source, isNot(contains('dusk_shore_painter')));
       }
@@ -46,12 +49,6 @@ void main() {
       definitions.single,
       endsWith('/presentation/dusk_shore_painter.dart'),
     );
-    expect(
-      consumers,
-      containsAll([
-        endsWith('/presentation/forest_terrain.dart'),
-        endsWith('/presentation/water_board_view.dart'),
-      ]),
-    );
+    expect(consumers, [endsWith('/presentation/forest_terrain.dart')]);
   });
 }

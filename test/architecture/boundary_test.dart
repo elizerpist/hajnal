@@ -387,6 +387,8 @@ void main() {
         'map_artwork_theme.dart',
         // Shared Basic/Extended shore painter; remove when this renderer is retired.
         'dusk_shore_painter.dart',
+        'dusk_materials.dart',
+        'dusk_surface.dart',
         // Retained-picture adapter owns engine handles; remove when Flutter exposes them here.
         '../../../core/retained_picture.dart',
         '../../../core/theme/water_visual.dart',
@@ -400,6 +402,11 @@ void main() {
       },
       // The ground picture owner decodes bundled vectors and disposes their handles.
       'lib/features/milestones/presentation/forest_picture_catalog.dart': {
+        // Existing resource owner also prepares and disposes the atomic material set.
+        'dart:convert',
+        '../../../core/raster_material.dart',
+        'forest_geometry.dart',
+        'dusk_materials.dart',
         'dart:async',
         'package:flutter/painting.dart',
         'package:flutter/services.dart',
@@ -433,8 +440,7 @@ void main() {
         'map_artwork_theme.dart',
         'package:flutter/foundation.dart',
         'forest_picture_catalog.dart',
-        // Shared Basic/Extended shore painter; remove when this renderer is retired.
-        'dusk_shore_painter.dart',
+        'board_land_shapes.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
@@ -448,9 +454,27 @@ void main() {
         'water_tile_view.dart',
       },
       'lib/features/milestones/presentation/dusk_shore_painter.dart': {
+        'package:flutter/rendering.dart',
         // Mesh submission owns engine primitives; remove when Flutter exposes Vertices here.
         '../../../core/colored_triangles.dart',
-        '../../../core/theme/water_visual.dart',
+        'board_camera.dart',
+        'dusk_materials.dart',
+        'dusk_surface.dart',
+      },
+      'lib/features/milestones/presentation/board_land_shapes.dart': {
+        'package:flutter/painting.dart',
+      },
+      // Render-only material values; I/O and lifetime remain in ForestPictureCatalog.
+      'lib/features/milestones/presentation/dusk_materials.dart': {
+        'package:flutter/rendering.dart',
+        '../../../core/raster_material.dart',
+      },
+      'lib/features/milestones/presentation/dusk_surface.dart': {
+        'package:flutter/rendering.dart',
+        '../domain/water_view_data.dart',
+        'board_land_shapes.dart',
+        'dusk_materials.dart',
+        'forest_geometry.dart',
       },
     };
     const practiceImports = <String, Set<String>>{

@@ -1,0 +1,10 @@
+{
+  "2d": {
+    "sameSize": true,
+    "identical": true
+  },
+  "3d": {
+    "sameSize": true,
+    "identical": true
+  }
+}

@@ -14,7 +14,7 @@ import 'board_projection.dart';
 import 'board_metrics.dart';
 import 'board_camera.dart';
 import 'board_frame.dart';
-import 'dusk_shore_painter.dart';
+import 'board_land_shapes.dart';
 import 'forest_terrain.dart';
 import 'forest_picture_catalog.dart';
 import 'map_artwork_theme.dart';
@@ -102,6 +102,38 @@ class WaterBoardView extends StatefulWidget {
 
 class _WaterBoardViewState extends State<WaterBoardView> {
   final ForestBlockCache _forestCache = ForestBlockCache();
+  final ForestBlockCache _coastCache = ForestBlockCache();
+  Object? _allPieceInput;
+  List<ForestPiece> _allPieceValue = const [];
+  Object? _coastInput;
+  ForestGeometry? _coastGeometry;
+
+  List<ForestPiece> _allPieces(ForestCatalog catalog, WaterState state) {
+    final input = (catalog, state);
+    if (_allPieceInput == input) return _allPieceValue;
+    _allPieceInput = input;
+    return _allPieceValue = [
+      if (state.extended)
+        for (final tile in state.tiles)
+          if (catalog.artworks.containsKey(tile.variantId))
+            ForestPiece(
+              Cell(tile.column, tile.row),
+              tile.variantId,
+              turns: tile.turns,
+              seed: tile.visualSeed,
+              artVersion: tile.artVersion,
+            ),
+      for (final station in state.stations.values)
+        if (catalog.artworks.containsKey(
+          '${station.key}_${station.size}x${station.size}',
+        ))
+          ForestPiece(
+            station.anchor,
+            '${station.key}_${station.size}x${station.size}',
+          ),
+    ];
+  }
+
   final StationCardLayoutCache _cardLayout = StationCardLayoutCache();
   final Map<String, Widget> _propImages = {};
   AssetBundle? _pictureBundle;
@@ -214,6 +246,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       preview,
       _latestFrame?.camera,
       _latestFrame?.selection,
+      widget.theme,
     );
     void report(bool hit) {
       if (started == null) return;
@@ -299,11 +332,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     return {
       if (state.extended)
         for (final tile in state.tiles)
-          if (_geometryVisible(Cell(tile.column, tile.row), 1) &&
+          if ((widget.theme == MapArtworkTheme.dusk ||
+                  _geometryVisible(Cell(tile.column, tile.row), 1)) &&
               catalog.artworks.containsKey(tile.variantId))
             tile.variantId,
       for (final station in state.stations.values)
-        if (_geometryVisible(station.anchor, station.size) &&
+        if ((widget.theme == MapArtworkTheme.dusk ||
+                _geometryVisible(station.anchor, station.size)) &&
             catalog.artworks.containsKey(
               '${station.key}_${station.size}x${station.size}',
             ))
@@ -366,8 +401,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           if (asset.endsWith('_ground.svg')) asset,
       };
       final wanted = <String>{
-        for (final asset in grounds) widget.theme.asset(asset),
-        for (final asset in grounds) theme.asset(asset),
+        for (final asset in grounds) widget.theme.groundAsset(asset),
+        for (final asset in grounds) theme.groundAsset(asset),
       };
       final extras = forestAssetsFor(catalog, scene.artworks);
       final paletteFuture = theme == MapArtworkTheme.dusk
@@ -382,6 +417,20 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                   ).palette,
                 )
           : Future<Map<String, Color>?>.value(null);
+      if (theme == MapArtworkTheme.dusk) {
+        await catalog.prepareTemplates({
+          ...scene.geometry,
+          for (final piece in _allPieces(
+            catalog,
+            widget.frame?.state ?? widget.controller.state!,
+          ))
+            piece.artworkId,
+        });
+        {
+          await pictures.prepareDuskMaterials();
+        }
+      }
+      if (!mounted || !current()) return;
       final prepared = await Future.wait<Object?>([
         pictures.prepareAvailable(wanted),
         paletteFuture,
@@ -488,10 +537,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               catalog.sprites[mark.sprite]!.asset,
           for (final asset in requested.cinema)
             if (asset.endsWith('_ground.svg')) asset,
-        }.map(widget.theme.asset).toSet();
+        }.map(widget.theme.groundAsset).toSet();
         final hits = operation == null
             ? 0
             : groundAssets.where(pictures.contains).length;
+        if (loadTheme == MapArtworkTheme.dusk) {
+          await pictures.prepareDuskMaterials();
+        }
+        if (!current()) return;
         final failed = await pictures.prepareAvailable(
           groundAssets,
           onTimings: operation == null
@@ -532,22 +585,24 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             final asset = snapshot.state.extended
                 ? catalog.artworks[tile.variantId]?.ground
                 : _basicRoads[tile.type];
-            if (asset != null && failed.contains(widget.theme.asset(asset))) {
+            if (asset != null &&
+                failed.contains(widget.theme.groundAsset(asset))) {
               trace?.assetFailed([
                 tile.column,
                 tile.row,
-              ], widget.theme.asset(asset));
+              ], widget.theme.groundAsset(asset));
             }
           }
           for (final station in snapshot.state.stations.values) {
             final asset = catalog
                 .artworks['${station.key}_${station.size}x${station.size}']
                 ?.ground;
-            if (asset != null && failed.contains(widget.theme.asset(asset))) {
+            if (asset != null &&
+                failed.contains(widget.theme.groundAsset(asset))) {
               trace?.assetFailed([
                 station.anchor.column,
                 station.anchor.row,
-              ], widget.theme.asset(asset));
+              ], widget.theme.groundAsset(asset));
             }
           }
           final selection = snapshot.selection;
@@ -555,11 +610,12 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             final asset = snapshot.state.extended
                 ? catalog.artworks[snapshot.previewVariantId]?.ground
                 : _basicRoads[snapshot.selected];
-            if (asset != null && failed.contains(widget.theme.asset(asset))) {
+            if (asset != null &&
+                failed.contains(widget.theme.groundAsset(asset))) {
               trace?.assetFailed([
                 selection.column,
                 selection.row,
-              ], widget.theme.asset(asset));
+              ], widget.theme.groundAsset(asset));
             }
           }
         }
@@ -914,34 +970,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         _persistentPieces = catalog == null
             ? const []
             : [
-                if (state.extended)
-                  for (final tile in state.tiles)
-                    if ((_geometryVisible(Cell(tile.column, tile.row), 1) ||
-                            retained.contains((
-                              Cell(tile.column, tile.row),
-                              tile.variantId,
-                            ))) &&
-                        catalog.artworks.containsKey(tile.variantId))
-                      ForestPiece(
-                        Cell(tile.column, tile.row),
-                        tile.variantId,
-                        turns: tile.turns,
-                        seed: tile.visualSeed,
-                        artVersion: tile.artVersion,
-                      ),
-                for (final station in state.stations.values)
-                  if ((_geometryVisible(station.anchor, station.size) ||
-                          retained.contains((
-                            station.anchor,
-                            '${station.key}_${station.size}x${station.size}',
-                          ))) &&
-                      catalog.artworks.containsKey(
-                        '${station.key}_${station.size}x${station.size}',
-                      ))
-                    ForestPiece(
-                      station.anchor,
-                      '${station.key}_${station.size}x${station.size}',
-                    ),
+                for (final piece in _allPieces(catalog, state))
+                  if (_geometryVisible(
+                        piece.cell,
+                        catalog.artworks[piece.artworkId]!.extent,
+                      ) ||
+                      retained.contains((piece.cell, piece.artworkId)))
+                    piece,
               ];
       }
       final occupied = _persistentOccupied;
@@ -1038,6 +1073,35 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             frame.selection != null &&
             frame.previewVariantId != null;
         _forestInput = forestInput;
+      }
+      if (catalog != null &&
+          assetsReady &&
+          geometryReady &&
+          widget.theme == MapArtworkTheme.dusk) {
+        final input = (catalog, state);
+        final started = diagnosticOperation == null ? null : diagnostic!.now;
+        final hit = _coastInput == input;
+        if (!hit) {
+          _coastGeometry = _coastCache.resolve(
+            catalog,
+            _allPieces(catalog, state),
+            occupied: occupied,
+            persistentIdentity: state,
+          );
+          _coastInput = input;
+        }
+        if (started != null) {
+          diagnostic!.event(
+            'forest',
+            'coast_prepare',
+            op: diagnosticOperation,
+            data: {
+              'duration_us': diagnostic.now - started,
+              'hit': hit,
+              'worldRevision': state.revision,
+            },
+          );
+        }
       }
       final forest = catalog == null || !assetsReady ? null : _forestGeometry;
       Offset pinFor(Cell c, Offset pin) => point(
@@ -1501,6 +1565,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                     child: ForestGround(
                       key: const Key('forest-ground'),
                       geometry: forest,
+                      shoreGeometry: widget.theme == MapArtworkTheme.dusk
+                          ? _coastGeometry
+                          : null,
                       camera: camera,
                       origin: origin,
                       projection: projection,
@@ -1535,7 +1602,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                                   '$_assets/garden_cinema_${size}x${size}_ground.svg',
                             )
                           : null,
-                      shoreUnderlay: state.perspective
+                      shoreUnderlay:
+                          state.perspective &&
+                              widget.theme == MapArtworkTheme.classic
                           ? _ShorePainter(
                               camera,
                               origin,
@@ -1825,50 +1894,9 @@ class _ShorePainter extends CustomPainter {
   final Set<Cell> skipCells;
   final MapArtworkTheme theme;
   final Map<String, Color>? themePalette;
-  static final _tileSegments = _segments(_tileOutline());
-  static final _cinemaOneSegments = _segments(_cinemaOutline(false));
-  static final _cinemaTwoSegments = _segments(_cinemaOutline(true));
-
-  static Path _tileOutline() {
-    final outline = Path()
-      ..moveTo(23, 0)
-      ..lineTo(105, 0)
-      ..quadraticBezierTo(124, 0, 128, 20)
-      ..lineTo(128, 103)
-      ..quadraticBezierTo(128, 121, 106, 124)
-      ..lineTo(23, 124)
-      ..quadraticBezierTo(4, 124, 0, 105)
-      ..lineTo(0, 23)
-      ..quadraticBezierTo(0, 3, 23, 0)
-      ..close();
-    return outline;
-  }
-
-  static Path _cinemaOutline(bool twoCells) {
-    final outline = twoCells
-        ? (Path()
-            ..moveTo(14, 128)
-            ..cubicTo(12, 100, 23, 71, 42, 50)
-            ..cubicTo(64, 26, 86, 15, 117, 16)
-            ..cubicTo(147, 7, 172, 14, 196, 28)
-            ..cubicTo(223, 42, 237, 65, 235, 90)
-            ..cubicTo(247, 119, 238, 153, 221, 177)
-            ..cubicTo(210, 207, 183, 222, 153, 226)
-            ..cubicTo(124, 237, 93, 227, 70, 219)
-            ..cubicTo(40, 208, 19, 183, 16, 160)
-            ..close())
-        : (Path()
-            ..moveTo(6, 58)
-            ..cubicTo(8, 36, 24, 20, 40, 14)
-            ..cubicTo(58, 6, 80, 9, 93, 14)
-            ..cubicTo(110, 19, 120, 31, 121, 46)
-            ..cubicTo(129, 64, 122, 88, 108, 101)
-            ..cubicTo(95, 114, 80, 118, 62, 116)
-            ..cubicTo(44, 120, 26, 110, 16, 99)
-            ..cubicTo(7, 88, 2, 72, 6, 58)
-            ..close());
-    return outline;
-  }
+  static final _tileSegments = _segments(basicShoreOutline());
+  static final _cinemaOneSegments = _segments(legacyCinemaOutline(false));
+  static final _cinemaTwoSegments = _segments(legacyCinemaOutline(true));
 
   static List<({Offset a, Offset b, Offset middle, Offset outward})> _segments(
     Path outline,
@@ -1896,7 +1924,6 @@ class _ShorePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final walls = Path();
-    final duskEdges = <({Offset a, Offset b})>[];
     final drop = Offset(
       0,
       camera.calibrationSide *
@@ -1904,7 +1931,7 @@ class _ShorePainter extends CustomPainter {
           7 *
           (theme == MapArtworkTheme.dusk ? .14 : .085),
     );
-    if (cinema != null) _paintCinema(walls, drop, duskEdges);
+    if (cinema != null) _paintCinema(walls, drop);
     for (final cell in cells) {
       if (skipCells.contains(cell)) continue;
       if (cinema != null &&
@@ -1928,25 +1955,16 @@ class _ShorePainter extends CustomPainter {
         if (!covered(middle) && outward.dy > 0) {
           final a = project(segment.a), b = project(segment.b);
           walls.addPolygon([a, b, b + drop, a + drop], true);
-          if (theme == MapArtworkTheme.dusk) duskEdges.add((a: a, b: b));
         }
       }
     }
-    if (theme == MapArtworkTheme.dusk && themePalette != null) {
-      paintDuskShore(canvas, walls, duskEdges, drop, themePalette!);
-    } else {
-      canvas.drawPath(
-        walls,
-        Paint()..color = themePalette?['bankShade'] ?? WaterVisual.shoreSide,
-      );
-    }
+    canvas.drawPath(
+      walls,
+      Paint()..color = themePalette?['bankShade'] ?? WaterVisual.shoreSide,
+    );
   }
 
-  void _paintCinema(
-    Path walls,
-    Offset drop,
-    List<({Offset a, Offset b})> duskEdges,
-  ) {
+  void _paintCinema(Path walls, Offset drop) {
     final c = cinema!;
     final far = cinemaSize * 128.0;
     final south = cinemaSize == 1 ? 64.0 : 192.0;
@@ -1973,7 +1991,6 @@ class _ShorePainter extends CustomPainter {
       if (!covered(segment.middle)) {
         final a = project(segment.a), b = project(segment.b);
         walls.addPolygon([a, b, b + drop, a + drop], true);
-        if (theme == MapArtworkTheme.dusk) duskEdges.add((a: a, b: b));
       }
     }
   }

@@ -11,6 +11,7 @@ import 'package:hajnal/features/milestones/presentation/board_projection.dart';
 import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/map_artwork_theme.dart';
+import 'support/board_test_helpers.dart';
 
 void main() {
   testWidgets('Holdsteg internal land fragments reproduce and remove the seam', (
@@ -80,9 +81,11 @@ void main() {
         images[theme] = (await image.toByteData(
           format: ui.ImageByteFormat.rawRgba,
         ))!.buffer.asUint8List().toList();
-        await Directory('evidence/alkony-ii').create(recursive: true);
+        await Directory(
+          'evidence/alkony-iii/regression-ii',
+        ).create(recursive: true);
         await File(
-          'evidence/alkony-ii/holdsteg-land-${theme == MapArtworkTheme.classic ? 'aa-before' : 'after'}.png',
+          'evidence/alkony-iii/regression-ii/holdsteg-land-${theme == MapArtworkTheme.classic ? 'aa-before' : 'after'}.png',
         ).writeAsBytes(
           (await image.toByteData(
             format: ui.ImageByteFormat.png,
@@ -140,8 +143,12 @@ void main() {
       pictures.draw(canvas, station, const Rect.fromLTWH(0, 256, 384, 384));
       final picture = recorder.endRecording();
       final image = await picture.toImage(450, 750);
-      await Directory('evidence/alkony-ii').create(recursive: true);
-      await File('evidence/alkony-ii/svg-only-joined.png').writeAsBytes(
+      await Directory(
+        'evidence/alkony-iii/regression-ii',
+      ).create(recursive: true);
+      await File(
+        'evidence/alkony-iii/regression-ii/svg-only-joined.png',
+      ).writeAsBytes(
         (await image.toByteData(
           format: ui.ImageByteFormat.png,
         ))!.buffer.asUint8List(),
@@ -150,10 +157,10 @@ void main() {
       picture.dispose();
     });
   });
-  for (final perspective in [false, true]) {
-    testWidgets('Alkony II same-camera scene ${perspective ? '3d' : '2d'}', (
-      tester,
-    ) async {
+  testWidgets('Alkony II same-camera scenes share one async zone', (
+    tester,
+  ) async {
+    for (final perspective in [false, true]) {
       tester.view.physicalSize = const Size(700, 700);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -190,14 +197,14 @@ void main() {
             as Map<String, dynamic>,
       );
       final pictures = ForestPictureCatalog();
-      addTearDown(pictures.dispose);
-      final prepared = await tester.runAsync(
-        () => pictures.prepare({
+      final prepared = await finishBoardWork(tester, () async {
+        await pictures.prepareDuskMaterials();
+        return pictures.prepare({
           for (final theme in MapArtworkTheme.values)
             for (final piece in pieces)
-              theme.asset(catalog.artworks[piece.artworkId]!.ground),
-        }),
-      );
+              theme.groundAsset(catalog.artworks[piece.artworkId]!.ground),
+        });
+      }());
       expect(prepared, isTrue);
       final boundary = GlobalKey();
       for (final theme in MapArtworkTheme.values) {
@@ -229,9 +236,11 @@ void main() {
               .renderObject<RenderRepaintBoundary>(find.byKey(boundary))
               .toImage();
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          await Directory('evidence/alkony-ii').create(recursive: true);
+          await Directory(
+            'evidence/alkony-iii/regression-ii',
+          ).create(recursive: true);
           await File(
-            'evidence/alkony-ii/${perspective ? '3d' : '2d'}-${theme.name}.png',
+            'evidence/alkony-iii/regression-ii/${perspective ? '3d' : '2d'}-${theme.name}.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           if (theme == MapArtworkTheme.dusk) {
             final rgba = (await image.toByteData(
@@ -297,6 +306,8 @@ void main() {
           image.dispose();
         });
       }
-    });
-  }
+      await tester.pumpWidget(const SizedBox());
+      pictures.dispose();
+    }
+  });
 }

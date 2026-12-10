@@ -1,71 +1,60 @@
-import 'dart:math' as math;
-
-import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../../core/colored_triangles.dart';
-import '../../../core/theme/water_visual.dart';
+import 'board_camera.dart';
+import 'dusk_materials.dart';
+import 'dusk_surface.dart';
 
-/// Paints only the already-selected open shore faces in screen coordinates.
+/// One textured mesh; UVs come from the uncropped world contour, never the camera.
 void paintDuskShore(
   Canvas canvas,
-  Path walls,
-  List<({Offset a, Offset b})> edges,
-  Offset drop,
-  Map<String, Color> palette,
-) {
-  final light = palette['bankLight']!;
-  final shade = palette['bankShade']!;
-  final cracks = Path();
-  final points = <Offset>[];
-  final colors = <Color>[];
-  final middle = WaterVisual.duskCliffMiddle(light, shade);
-  final base = WaterVisual.duskCliffBase(shade);
-  void band(
-    Offset a,
-    Offset b,
-    double from,
-    double to,
-    Color top,
-    Color bottom,
-  ) {
-    final p = a + drop * from, q = b + drop * from;
-    final r = a + drop * to, s = b + drop * to;
-    points.addAll([p, q, r, q, s, r]);
-    colors.addAll([top, top, bottom, top, bottom, bottom]);
-  }
-
-  canvas.drawPath(walls, Paint()..color = shade);
+  Iterable<DuskShoreEdge> edges,
+  DuskMaterials materials,
+  BoardCamera camera, {
+  required bool perspective,
+}) {
+  final positions = <Offset>[];
+  final uv = <Offset>[];
+  final drop = Offset(0, camera.calibrationSide * camera.zoom / 7 * .14);
   for (final edge in edges) {
-    final a = edge.a, b = edge.b;
-    band(a, b, 0, .55, light, middle);
-    band(a, b, .55, .82, middle, shade);
-    band(a, b, .82, 1, base, base);
-    final length = (b - a).distance;
-    if (length > 2 && ((a.dx * .7 + a.dy * 1.3).floor().abs() % 11 == 0)) {
-      final start = a + (b - a) * .52 + drop * .22;
-      cracks
-        ..moveTo(start.dx, start.dy)
-        ..lineTo(
-          start.dx + math.min(length * .65, 2.2),
-          start.dy + drop.dy * .29,
-        )
-        ..lineTo(
-          start.dx - math.min(length * .42, 1.5),
-          start.dy + drop.dy * .58,
-        );
-    }
+    final a = camera.project(edge.a / 128), b = camera.project(edge.b / 128);
+    final normal =
+        camera.project(((edge.a + edge.b) / 2 + edge.outward * 3) / 128) -
+        camera.project((edge.a + edge.b) / 256);
+    if (perspective && normal.dy < -1e-9) continue;
+    final c = perspective
+        ? b + drop
+        : camera.project((edge.b + edge.outward * materials.rimDepth) / 128);
+    final d = perspective
+        ? a + drop
+        : camera.project((edge.a + edge.outward * materials.rimDepth) / 128);
+    final bounds = Rect.fromPoints(a, c).expandToInclude(Rect.fromPoints(b, d));
+    if (!bounds.overlaps(camera.viewport.inflate(2))) continue;
+    final u0 = edge.start / materials.shoreRepeat * materials.rock.width;
+    final u1 = edge.end / materials.shoreRepeat * materials.rock.width;
+    final v = materials.rock.height.toDouble();
+    positions.addAll([a, b, c, a, c, d]);
+    uv.addAll([
+      Offset(u0, 0),
+      Offset(u1, 0),
+      Offset(u1, v),
+      Offset(u0, 0),
+      Offset(u1, v),
+      Offset(u0, v),
+    ]);
   }
-  if (points.isNotEmpty) {
-    drawColoredTriangles(canvas, points, colors);
-  }
-  canvas.save();
-  canvas.clipPath(walls);
-  canvas.drawPath(
-    cracks,
+  if (positions.isEmpty) return;
+  drawTexturedTriangles(
+    canvas,
+    positions,
+    uv,
     Paint()
-      ..color = WaterVisual.duskCliffCrack(shade)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = .7,
+      ..isAntiAlias = false
+      ..filterQuality = FilterQuality.low
+      ..shader = materials.rock.shader(
+        TileMode.repeated,
+        TileMode.clamp,
+        Matrix4.identity().storage,
+      ),
   );
-  canvas.restore();
 }
