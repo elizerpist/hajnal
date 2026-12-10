@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -13,6 +14,7 @@ import 'board_metrics.dart';
 import 'forest_catalog.dart';
 import 'forest_geometry.dart';
 import 'forest_picture_catalog.dart';
+import 'map_artwork_theme.dart';
 
 export 'forest_catalog.dart';
 export 'forest_geometry.dart';
@@ -106,9 +108,17 @@ class ForestGround extends StatefulWidget {
     this.legacyCinemaGround,
     this.shoreUnderlay,
     this.onDrawn,
+    this.onPaintStats,
+    this.onPictureStats,
     this.previewCell,
+    this.theme = MapArtworkTheme.classic,
+    this.themePalette,
   });
+  final MapArtworkTheme theme;
+  final Map<String, Color>? themePalette;
   final ValueChanged<List<ForestDraw>>? onDrawn;
+  final ValueChanged<Map<String, Object?>>? onPaintStats;
+  final ValueChanged<Map<String, Object?>>? onPictureStats;
   final Cell? previewCell;
   final ForestPictureCatalog? svgPictures;
   final List<({Cell cell, String road, int turns, bool preview})> basicPieces;
@@ -132,10 +142,22 @@ class _ForestGroundState extends State<ForestGround> {
   Widget? _worldLayer;
   final Map<ForestBlock, Widget> _blockLayers = {};
   final Map<Object, RetainedPicture> _blockPictures = {};
+  final _visiblePieces = _VisiblePieceCache();
   Object? _pictureScene;
+  MapArtworkTheme? _pictureTheme;
   Object? _pictureBase;
   Set<ForestLandFragment> _previewPictures = {};
   Set<ForestLandFragment> _baseRemovedPictures = {};
+
+  @override
+  void didUpdateWidget(covariant ForestGround oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.theme != widget.theme) {
+      _worldGeometry = null;
+      _worldLayer = null;
+      _blockLayers.clear();
+    }
+  }
 
   @override
   void dispose() {
@@ -157,19 +179,53 @@ class _ForestGroundState extends State<ForestGround> {
   }
 
   Map<Object, RetainedPicture> _pictures(ForestGeometry geometry) {
+    var created = 0;
+    var disposed = 0;
+    if (_pictureTheme != widget.theme) {
+      for (final picture in _blockPictures.values) {
+        picture.dispose();
+        disposed++;
+      }
+      _blockPictures.clear();
+      _pictureScene = null;
+      _pictureBase = null;
+      _previewPictures = {};
+      _baseRemovedPictures = {};
+      _pictureTheme = widget.theme;
+    }
     final scene = geometry.fragmentSceneIdentity;
-    if (identical(_pictureScene, scene)) return _blockPictures;
+    if (identical(_pictureScene, scene)) {
+      final report = widget.onPictureStats;
+      if (report != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            report({
+              'phase': 'retained',
+              'created': created,
+              'disposed': disposed,
+              'retained': _blockPictures.length,
+            });
+          }
+        });
+      }
+      return _blockPictures;
+    }
 
     void forget(Iterable<Object> items) {
       for (final item in items) {
-        _blockPictures.remove(item)?.dispose();
+        final picture = _blockPictures.remove(item);
+        if (picture != null) {
+          picture.dispose();
+          disposed++;
+        }
       }
     }
 
     void prepare(Object item) {
       _blockPictures.putIfAbsent(item, () {
+        created++;
         return RetainedPicture.record((canvas) {
-          final palette = geometry.catalog.palette;
+          final palette = widget.themePalette ?? geometry.catalog.palette;
           if (item is ForestLandFragment) {
             final fill = Paint()..color = palette['meadow']!;
             for (final part in item.landParts) {
@@ -243,6 +299,20 @@ class _ForestGroundState extends State<ForestGround> {
       }
     }
     _pictureScene = scene;
+    final report = widget.onPictureStats;
+    if (report != null) {
+      final retained = _blockPictures.length;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          report({
+            'phase': 'retained',
+            'created': created,
+            'disposed': disposed,
+            'retained': retained,
+          });
+        }
+      });
+    }
     return _blockPictures;
   }
 
@@ -301,7 +371,11 @@ class _ForestGroundState extends State<ForestGround> {
                   widget.basicPreviewDecoration,
                   widget.legacyCinemaGround,
                   widget.onDrawn,
+                  widget.onPaintStats,
                   widget.previewCell,
+                  _visiblePieces,
+                  widget.theme,
+                  widget.themePalette ?? geometry.catalog.palette,
                 ),
               ),
             ),
@@ -425,7 +499,9 @@ class _ForestGroundState extends State<ForestGround> {
               child: RotatedBox(
                 quarterTurns: piece.turns,
                 child: SvgPicture.asset(
-                  geometry.catalog.artworks[piece.artworkId]!.ground,
+                  widget.theme.asset(
+                    geometry.catalog.artworks[piece.artworkId]!.ground,
+                  ),
                   fit: BoxFit.fill,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
@@ -455,7 +531,7 @@ class _ForestGroundState extends State<ForestGround> {
                   mark.sprite.pin.dy * 2 / mark.sprite.size.height - 1,
                 ),
                 child: SvgPicture.asset(
-                  mark.sprite.asset,
+                  widget.theme.asset(mark.sprite.asset),
                   fit: BoxFit.fill,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
@@ -529,6 +605,125 @@ List<ForestProjectedProp> forestProjectedProps(
   return result;
 }
 
+typedef _BasicPiece = ({Cell cell, String road, int turns, bool preview});
+typedef _GroundKey = (Cell, String, int, int, int);
+
+/// Retains ordered spatial buckets until the scene or coverage window changes.
+class _VisiblePieceCache {
+  ForestGeometry? _geometry;
+  List<_BasicPiece>? _basic;
+  final Map<(int, int), Set<_GroundKey>> _groundBuckets = {};
+  final Map<(int, int), Set<_BasicPiece>> _basicBuckets = {};
+  Map<_GroundKey, List<int>> _groundPositions = {};
+  Map<_BasicPiece, List<int>> _basicPositions = {};
+  Object? _coverage;
+  (List<ForestPiece>, List<_BasicPiece>)? _result;
+
+  (List<ForestPiece>, List<_BasicPiece>) resolve(
+    ForestGeometry geometry,
+    List<_BasicPiece> basic,
+    Rect? bounds,
+  ) {
+    if (!identical(_geometry, geometry) || !listEquals(_basic, basic)) {
+      final oldGeometry = _geometry;
+      if (oldGeometry != null &&
+          !identical(oldGeometry.catalog, geometry.catalog)) {
+        _groundBuckets.clear();
+        _groundPositions = {};
+      }
+      _coverage = null;
+      final groundPositions = <_GroundKey, List<int>>{};
+      for (final (index, piece) in geometry.pieces.indexed) {
+        final key = (
+          piece.cell,
+          piece.artworkId,
+          piece.turns,
+          piece.seed,
+          piece.artVersion,
+        );
+        groundPositions.putIfAbsent(key, () => []).add(index);
+      }
+      void updateGround(_GroundKey key, bool add) {
+        final extent = geometry.catalog.artworks[key.$2]!.extent;
+        for (var y = 0; y < extent; y++) {
+          for (var x = 0; x < extent; x++) {
+            final cell = (key.$1.column + x, key.$1.row + y);
+            if (BoardMetrics.enabled) BoardMetrics.spatialIndexCellsChanged++;
+            if (add) {
+              _groundBuckets.putIfAbsent(cell, () => {}).add(key);
+            } else {
+              final bucket = _groundBuckets[cell];
+              bucket?.remove(key);
+              if (bucket?.isEmpty == true) _groundBuckets.remove(cell);
+            }
+          }
+        }
+      }
+
+      for (final key in _groundPositions.keys) {
+        if (!groundPositions.containsKey(key)) updateGround(key, false);
+      }
+      for (final key in groundPositions.keys) {
+        if (!_groundPositions.containsKey(key)) updateGround(key, true);
+      }
+      final basicPositions = <_BasicPiece, List<int>>{};
+      for (final (index, piece) in basic.indexed) {
+        basicPositions.putIfAbsent(piece, () => []).add(index);
+      }
+      for (final piece in _basicPositions.keys) {
+        if (!basicPositions.containsKey(piece)) {
+          final cell = (piece.cell.column, piece.cell.row);
+          if (BoardMetrics.enabled) BoardMetrics.spatialIndexCellsChanged++;
+          final bucket = _basicBuckets[cell];
+          bucket?.remove(piece);
+          if (bucket?.isEmpty == true) _basicBuckets.remove(cell);
+        }
+      }
+      for (final piece in basicPositions.keys) {
+        if (!_basicPositions.containsKey(piece)) {
+          if (BoardMetrics.enabled) BoardMetrics.spatialIndexCellsChanged++;
+          _basicBuckets
+              .putIfAbsent((piece.cell.column, piece.cell.row), () => {})
+              .add(piece);
+        }
+      }
+      _geometry = geometry;
+      _basic = basic;
+      _groundPositions = groundPositions;
+      _basicPositions = basicPositions;
+    }
+    if (bounds == null) return (const [], const []);
+    // The projected bounds already include the wall drop and screen AA margin.
+    final expanded = bounds.inflate(.15);
+    final coverage = (
+      expanded.left.floor(),
+      expanded.top.floor(),
+      expanded.right.ceil() - 1,
+      expanded.bottom.ceil() - 1,
+    );
+    if (_coverage == coverage && _result != null) return _result!;
+    final grounds = <int>{};
+    final basics = <int>{};
+    for (var y = coverage.$2; y <= coverage.$4; y++) {
+      for (var x = coverage.$1; x <= coverage.$3; x++) {
+        for (final key in _groundBuckets[(x, y)] ?? const <_GroundKey>{}) {
+          grounds.addAll(_groundPositions[key]!);
+        }
+        for (final key in _basicBuckets[(x, y)] ?? const <_BasicPiece>{}) {
+          basics.addAll(_basicPositions[key]!);
+        }
+      }
+    }
+    final groundOrder = grounds.toList()..sort();
+    final basicOrder = basics.toList()..sort();
+    _coverage = coverage;
+    return _result = (
+      [for (final index in groundOrder) geometry.pieces[index]],
+      [for (final index in basicOrder) basic[index]],
+    );
+  }
+}
+
 class _ForestPainter extends CustomPainter {
   _ForestPainter(
     this.geometry,
@@ -542,12 +737,20 @@ class _ForestPainter extends CustomPainter {
     this.basicPreviewDecoration,
     this.legacyCinemaGround,
     this.onDrawn,
+    this.onPaintStats,
     this.previewCell,
+    this.visiblePieces,
+    this.theme,
+    this.palette,
   );
   final BoxDecoration? basicPreviewDecoration;
   final ({Cell cell, int extent, String asset})? legacyCinemaGround;
   final ValueChanged<List<ForestDraw>>? onDrawn;
+  final ValueChanged<Map<String, Object?>>? onPaintStats;
   final Cell? previewCell;
+  final _VisiblePieceCache visiblePieces;
+  final MapArtworkTheme theme;
+  final Map<String, Color> palette;
   final ForestPictureCatalog? svgPictures;
   final List<({Cell cell, String road, int turns, bool preview})> basicPieces;
   final BoardCamera camera;
@@ -613,11 +816,19 @@ class _ForestPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final stopwatch = onPaintStats == null ? null : (Stopwatch()..start());
     final side = camera.calibrationSide;
     final blocks = geometry.blocks;
     final hasFragments = geometry.fragments.isNotEmpty;
-    final drop = perspective ? side * camera.zoom / 7 * .09 : 0.0;
-    final visibleWorld = hasFragments ? _visibleWorldBounds(drop) : null;
+    final drop = perspective
+        ? side * camera.zoom / 7 * (theme == MapArtworkTheme.dusk ? .14 : .09)
+        : 0.0;
+    final visibleWorld = _visibleWorldBounds(drop);
+    final (visibleGroundPieces, visibleBasicPieces) = visiblePieces.resolve(
+      geometry,
+      basicPieces,
+      visibleWorld,
+    );
     final visibleFragments = hasFragments && visibleWorld != null
         ? geometry.fragments
               .where((fragment) => _fragmentVisible(fragment, visibleWorld))
@@ -642,10 +853,11 @@ class _ForestPainter extends CustomPainter {
                 (block.geometry, block.bounds as Rect?, block as ForestBlock?),
           ];
     if (perspective) {
-      final wall = Paint()..color = geometry.catalog.palette['bankShade']!;
-      final highlight = Paint()..color = geometry.catalog.palette['bankLight']!;
+      final wall = Paint()..color = palette['bankShade']!;
+      final highlight = Paint()..color = palette['bankLight']!;
       final wallDrop = Offset(0, drop);
       final walls = Path();
+      final sideWalls = Path();
       final highlights = Path();
       final edges = hasFragments
           ? visibleFragments.expand(
@@ -671,6 +883,9 @@ class _ForestPainter extends CustomPainter {
             _project(midpoint, side);
         if (outer.dy > 0) {
           walls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
+          if (theme == MapArtworkTheme.dusk && outer.dx > 0) {
+            sideWalls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
+          }
           highlights.addPolygon([
             a,
             b,
@@ -680,15 +895,21 @@ class _ForestPainter extends CustomPainter {
         }
       }
       canvas.drawPath(walls, wall);
+      if (theme == MapArtworkTheme.dusk) {
+        canvas.drawPath(
+          sideWalls,
+          Paint()..color = WaterVisual.duskBankSide(palette),
+        );
+      }
       canvas.drawPath(highlights, highlight);
     }
 
     final m = camera.matrix..scaleByDouble(1 / 128, 1 / 128, 1, 1);
     canvas.save();
     canvas.transform(m.storage);
-    final fill = Paint()..color = geometry.catalog.palette['meadow']!;
+    final fill = Paint()..color = palette['meadow']!;
     final stroke = Paint()
-      ..color = geometry.catalog.palette['bankLight']!
+      ..color = palette['bankLight']!
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
     if (hasFragments) {
@@ -711,18 +932,42 @@ class _ForestPainter extends CustomPainter {
     final svg = svgPictures;
     if (svg != null) {
       final submitted = onDrawn == null ? null : <ForestDraw>[];
+      var attempts = 0;
+      var successes = 0;
+      var visiblePieces = 0;
+      var offscreenDrawn = 0;
       bool draw(String asset, Rect rect, {int turns = 0, double opacity = 1}) {
+        if (stopwatch != null) attempts++;
         if (opacity < 1) {
           final paint = Paint();
           paint.color = paint.color.withValues(alpha: opacity);
           canvas.saveLayer(rect, paint);
         }
-        final drawn = svg.draw(canvas, asset, rect, quarterTurns: turns);
+        final drawn = svg.draw(
+          canvas,
+          theme.asset(asset),
+          rect,
+          quarterTurns: turns,
+        );
+        if (stopwatch != null && drawn) successes++;
         if (opacity < 1) canvas.restore();
         return drawn;
       }
 
-      for (final piece in basicPieces) {
+      for (final piece in visibleBasicPieces) {
+        if (stopwatch != null &&
+            camera
+                .clippedWorldPolygon(
+                  Rect.fromLTWH(
+                    piece.cell.column.toDouble(),
+                    piece.cell.row.toDouble(),
+                    1,
+                    1,
+                  ),
+                )
+                .isNotEmpty) {
+          visiblePieces++;
+        }
         final rect = Rect.fromLTWH(
           piece.cell.column * 128.0,
           piece.cell.row * 128.0,
@@ -744,7 +989,7 @@ class _ForestPainter extends CustomPainter {
           opacity: WaterVisual.sandOpacity(piece.preview),
         );
       }
-      for (final piece in basicPieces) {
+      for (final piece in visibleBasicPieces) {
         final rect = Rect.fromLTWH(
           piece.cell.column * 128.0,
           piece.cell.row * 128.0,
@@ -772,13 +1017,26 @@ class _ForestPainter extends CustomPainter {
           submitted.add((
             cell: piece.cell,
             kind: 'road',
-            asset: piece.road,
+            asset: theme.asset(piece.road),
             preview: piece.preview,
           ));
         }
       }
-      for (final piece in geometry.pieces) {
+      for (final piece in visibleGroundPieces) {
         final artwork = geometry.catalog.artworks[piece.artworkId]!;
+        final visible = stopwatch == null
+            ? null
+            : camera
+                  .clippedWorldPolygon(
+                    Rect.fromLTWH(
+                      piece.cell.column.toDouble(),
+                      piece.cell.row.toDouble(),
+                      artwork.extent.toDouble(),
+                      artwork.extent.toDouble(),
+                    ),
+                  )
+                  .isNotEmpty;
+        if (visible == true) visiblePieces++;
         final drawn = draw(
           artwork.ground,
           Rect.fromLTWH(
@@ -789,6 +1047,7 @@ class _ForestPainter extends CustomPainter {
           ),
           turns: piece.turns,
         );
+        if (drawn && visible == false) offscreenDrawn++;
         if (drawn &&
             submitted != null &&
             camera
@@ -808,7 +1067,7 @@ class _ForestPainter extends CustomPainter {
           submitted.add((
             cell: piece.cell,
             kind: road ? 'road' : 'station',
-            asset: artwork.ground,
+            asset: theme.asset(artwork.ground),
             preview: road && piece.cell == previewCell,
           ));
         }
@@ -854,10 +1113,29 @@ class _ForestPainter extends CustomPainter {
           submitted.add((
             cell: cinema.cell,
             kind: 'station',
-            asset: cinema.asset,
+            asset: theme.asset(cinema.asset),
             preview: false,
           ));
         }
+      }
+      if (stopwatch != null) {
+        stopwatch.stop();
+        final stats = <String, Object?>{
+          'paint_us': stopwatch.elapsedMicroseconds,
+          'pieces_visited':
+              visibleGroundPieces.length + visibleBasicPieces.length,
+          'pieces_total': geometry.pieces.length + basicPieces.length,
+          'pieces_visible': visiblePieces,
+          'offscreen_drawn': offscreenDrawn,
+          'pictures_attempted': attempts,
+          'pictures_drawn': successes,
+          'fragments_visited': geometry.fragments.length,
+          'fragments_visible': visibleFragments.length,
+          'shore_visited': geometry.marks.where((mark) => mark.shore).length,
+        };
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => onPaintStats!(stats),
+        );
       }
       if (submitted != null) {
         WidgetsBinding.instance.addPostFrameCallback(
@@ -878,5 +1156,7 @@ class _ForestPainter extends CustomPainter {
       old.svgPictures != svgPictures ||
       old.basicPieces != basicPieces ||
       old.basicPreviewDecoration != basicPreviewDecoration ||
-      old.legacyCinemaGround != legacyCinemaGround;
+      old.legacyCinemaGround != legacyCinemaGround ||
+      old.theme != theme ||
+      old.palette != palette;
 }

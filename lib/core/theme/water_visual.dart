@@ -7,6 +7,8 @@ import 'domain/style_roles.dart';
 const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
+  static Color duskBankSide(Map<String, Color> palette) =>
+      Color.lerp(palette['bankShade'], palette['bankLight'], .25)!;
   static const diagnosticBackground = Color(0xff1e1e2e);
   static const diagnosticText = Color(0xffcdd6f4);
   static const diagnosticAccent = Color(0xff06b6d4);

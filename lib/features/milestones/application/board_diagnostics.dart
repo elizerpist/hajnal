@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// One route-scoped session; does not own or persist game state.
 class BoardDiagnostics extends ChangeNotifier {
   static const capacity = 1000;
-  final Stopwatch _clock = Stopwatch()..start();
+  final Stopwatch _clock = Stopwatch();
   final ListQueue<Map<String, Object?>> _live = ListQueue();
   final ListQueue<Map<String, Object?>> _capture = ListQueue();
   final ListQueue<Map<String, Object?>> _hud = ListQueue();
@@ -29,6 +29,7 @@ class BoardDiagnostics extends ChangeNotifier {
   bool recording = false;
   bool frozen = false;
   bool _automatic = false;
+  bool _placementTrace = false;
   final Set<int> _completed = {};
   final Map<int, Timer> _deadlines = {};
   int _removedOperations = 0;
@@ -73,6 +74,22 @@ class BoardDiagnostics extends ChangeNotifier {
   }
 
   int? get lastOperation => _lastOperation;
+  bool tracesAction(String action) =>
+      recording &&
+      (!_placementTrace || action == 'place' || action == 'deploy_station');
+  int? get activePlacement {
+    final op = _lastOperation;
+    return _placementTrace &&
+            op != null &&
+            !_completed.contains(op) &&
+            _operations.containsKey(op)
+        ? op
+        : null;
+  }
+
+  bool get measuring =>
+      recording && (!_placementTrace || activePlacement != null);
+
   bool get observesUnattributedPaint => !_automatic;
   bool get needsEmptyFrame =>
       _openingOperation != null && !_completed.contains(_openingOperation);
@@ -236,6 +253,11 @@ class BoardDiagnostics extends ChangeNotifier {
     _automatic = true;
   }
 
+  void startPlacementTrace(Map<String, Object?> header) {
+    startAutomatic(header);
+    _placementTrace = true;
+  }
+
   void _complete(int op) {
     _deadlines.remove(op)?.cancel();
     _completed.add(op);
@@ -332,7 +354,13 @@ class BoardDiagnostics extends ChangeNotifier {
           'renderer',
           'draw_submitted',
           op: entry.key,
-          data: {'result': 'rajz beadva', 'asset': matches.first['asset']},
+          data: {
+            'result': 'rajz beadva',
+            'asset': matches.first['asset'],
+            'roads': roads,
+            'stations': stations,
+            'visibleCells': visibleCells?.length,
+          },
         );
       } else if (target is List<int> &&
           visibleCells != null &&
@@ -491,6 +519,92 @@ class BoardDiagnostics extends ChangeNotifier {
       final stock = action == 'add_stock' && stockRequest != null
           ? ' · ${stockRequest['type']}: ${stockRequest['before']} → ${stockLoaded?['selectedStock'] ?? '?'} · ${stockSaved == null ? 'mentés nem igazolt' : 'mentve'}'
           : '';
+      if (_placementTrace) {
+        final snapshot = rows.first;
+        final published = rows
+            .where((row) => row['stage'] == 'published')
+            .lastOrNull;
+        final asset = last['asset'];
+        final paint = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'paint_counts' &&
+                  row['worldRevision'] == published?['worldRevision'],
+            )
+            .lastOrNull;
+        final geometry = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'geometry_cache' &&
+                  row['worldRevision'] == published?['worldRevision'],
+            )
+            .lastOrNull;
+        final readiness = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'ground_ready' &&
+                  row['worldRevision'] == published?['worldRevision'],
+            )
+            .lastOrNull;
+        final decoding = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'decode_timings' &&
+                  row['worldRevision'] == published?['worldRevision'],
+            )
+            .lastOrNull;
+        final retained = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'retained_counts' &&
+                  row['worldRevision'] == published?['worldRevision'],
+            )
+            .lastOrNull;
+        final targetDetails = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'confirm' || row['stage'] == 'station_placed',
+            )
+            .lastOrNull;
+        String interval(String from, String to) {
+          final a = rows.where((row) => row['stage'] == from).firstOrNull;
+          final b = rows.where((row) => row['stage'] == to).firstOrNull;
+          if (a == null || b == null) return '$from→$to=?';
+          return '$from→$to=${((b['us'] as int) - (a['us'] as int)) / 1000}ms';
+        }
+
+        lines.add(
+          '#${entry.key} $label$target · $result$elapsed · '
+          'rev=${published?['worldRevision'] ?? '?'} · '
+          'típus=${targetDetails?['type'] ?? targetDetails?['station'] ?? '?'} '
+          'méret=${targetDetails?['extent'] ?? (action == 'place' ? 1 : '?')} · '
+          'téma=${snapshot['theme'] ?? '?'} · '
+          '${snapshot['board'] ?? '?'} ${snapshot['projection'] ?? '?'} '
+          '${snapshot['shell'] ?? '?'} · '
+          '${interval('pointer_up', 'begin')} · '
+          '${interval('transaction_begin', 'transaction_end')} · '
+          '${interval('published', 'notify_end')} · '
+          'utak=${last['roads'] ?? '?'} állomások=${last['stations'] ?? '?'} '
+          'látható cellák=${last['visibleCells'] ?? '?'} · '
+          'asset=${asset ?? '?'} · '
+          'kamera=${paint?['camera'] ?? '?'} zoom=${paint?['zoom'] ?? '?'} · '
+          'geometria=${geometry?['result'] ?? '?'}:${geometry?['duration_us'] ?? '?'}us · '
+          'részek+/-=${geometry?['addedFragments'] ?? '?'}/${geometry?['removedFragments'] ?? '?'} · '
+          'képek+/-=${retained?['created'] ?? '?'}/${retained?['disposed'] ?? '?'} '
+          'tartott=${retained?['retained'] ?? '?'} · '
+          'cache=${readiness?['hits'] ?? '?'}/${readiness?['misses'] ?? '?'} '
+          'várakozás=${readiness?['wait_us'] ?? '?'}us · '
+          'sor=${decoding?['queue_us'] ?? '?'}us olvasás-max=${decoding?['read_us'] ?? '?'}us '
+          'dekód-max=${decoding?['decode_us'] ?? '?'}us · '
+          'elemek=${paint?['pieces_visited'] ?? '?'}/${paint?['pieces_visible'] ?? '?'} '
+          'kívül beadott=${paint?['offscreen_drawn'] ?? '?'} '
+          'képek=${paint?['pictures_attempted'] ?? '?'}/${paint?['pictures_drawn'] ?? '?'} '
+          'részek=${paint?['fragments_visited'] ?? '?'}/${paint?['fragments_visible'] ?? '?'} '
+          'part=${paint?['shore_visited'] ?? '?'} '
+          'festés=${paint?['paint_us'] ?? '?'}us · UI/raszter=nem párosított',
+        );
+        continue;
+      }
       lines.add(
         '$label$target · $result$assetError$elapsed$surfaceTime$stock$transaction',
       );
@@ -530,12 +644,14 @@ class BoardDiagnostics extends ChangeNotifier {
 
   void start(Map<String, Object?> header) {
     if (recording && !_automatic) return;
+    _clock.start();
     for (final timer in _deadlines.values) {
       timer.cancel();
     }
     _deadlines.clear();
     _completed.clear();
     _automatic = false;
+    _placementTrace = false;
     _openingOperation = null;
     _removedOperations = 0;
     _captureId++;
@@ -575,7 +691,7 @@ class BoardDiagnostics extends ChangeNotifier {
     Duration engineTime,
     Map<String, Object?> state,
   ) {
-    if (!recording) return null;
+    if (!tracesAction(action)) return null;
     final op = ++_nextOp;
     _pointers[pointer] = op;
     _pending[op] = action;
@@ -628,6 +744,12 @@ class BoardDiagnostics extends ChangeNotifier {
 
   int? accept(String action) {
     if (!recording) return null;
+    if (_placementTrace &&
+        (!tracesAction(action) ||
+            _releasedOp == null ||
+            _pending[_releasedOp] != action)) {
+      return null;
+    }
     if (_automatic &&
         {
           'pan',
@@ -713,6 +835,7 @@ class BoardDiagnostics extends ChangeNotifier {
     }
     event('capture', 'stop');
     recording = false;
+    _clock.stop();
     frozen = true;
     _pending.clear();
     _pointers.clear();

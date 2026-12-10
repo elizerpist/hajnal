@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
+import 'map_artwork_theme.dart';
 
 const _assets = 'assets/artwork/milestones/sea';
 const _roads = {
@@ -16,10 +17,12 @@ class WaterTileView extends StatelessWidget {
     required this.type,
     required this.turns,
     this.preview = false,
+    this.theme = MapArtworkTheme.classic,
   });
   final TileType type;
   final int turns;
   final bool preview;
+  final MapArtworkTheme theme;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -27,13 +30,19 @@ class WaterTileView extends StatelessWidget {
     children: [
       Opacity(
         opacity: WaterVisual.sandOpacity(preview),
-        child: SvgPicture.asset('$_assets/sand_base.svg', fit: BoxFit.fill),
+        child: SvgPicture.asset(
+          theme.asset('$_assets/sand_base.svg'),
+          fit: BoxFit.fill,
+        ),
       ),
       Opacity(
         opacity: WaterVisual.roadOpacity(preview),
         child: RotatedBox(
           quarterTurns: turns,
-          child: SvgPicture.asset('$_assets/${_roads[type]}', fit: BoxFit.fill),
+          child: SvgPicture.asset(
+            theme.asset('$_assets/${_roads[type]}'),
+            fit: BoxFit.fill,
+          ),
         ),
       ),
     ],

@@ -18,6 +18,7 @@ import 'board_frame.dart';
 import 'board_projection.dart';
 import 'forest_catalog.dart';
 import 'forest_picture_catalog.dart';
+import 'map_artwork_theme.dart';
 import 'forest_terrain.dart' show ForestDraw;
 import 'reward_page.dart';
 import 'water_board_view.dart';
@@ -232,6 +233,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   bool _dialogOpen = false;
   bool _rewardOpen = false;
   bool _fullscreen = false;
+  MapArtworkTheme _artworkTheme = MapArtworkTheme.classic;
+  MapArtworkTheme _requestedTheme = MapArtworkTheme.classic;
+  Map<String, Color>? _artworkPalette;
   String? _panel;
   Future<ForestCatalog>? _catalog;
   ForestCatalog? _preparedCatalog;
@@ -241,6 +245,41 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   Size? _actionTextMetrics;
 
   Future<ForestCatalog> _loadCatalog() => _catalog ??= ForestCatalog.load();
+
+  Widget _themeControl() => Semantics(
+    label: 'Térképgrafika',
+    child: Material(
+      color: Theme.of(context).colorScheme.surface,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: SegmentedButton<MapArtworkTheme>(
+        segments: const [
+          ButtonSegment(value: MapArtworkTheme.classic, label: Text('Régi')),
+          ButtonSegment(value: MapArtworkTheme.dusk, label: Text('Alkony')),
+        ],
+        selected: {_requestedTheme},
+        showSelectedIcon: false,
+        onSelectionChanged: (value) =>
+            setState(() => _requestedTheme = value.single),
+      ),
+    ),
+  );
+
+  void _themeReady(MapArtworkTheme theme, Map<String, Color>? palette) {
+    if (!mounted || theme != _requestedTheme) return;
+    setState(() {
+      _artworkTheme = theme;
+      _artworkPalette = palette;
+    });
+  }
+
+  void _themeError(String error) {
+    if (!mounted) return;
+    setState(() => _requestedTheme = _artworkTheme);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('A térképgrafika nem tölthető be: $error')),
+    );
+  }
 
   void _invalidateCatalog() {
     ForestCatalog.invalidate();
@@ -288,7 +327,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     if (!identical(bundle, _pictureBundle)) {
       if (widget.pictures == null) _pictures?.dispose();
       _pictureBundle = bundle;
-      _pictures = widget.pictures ?? ForestPictureCatalog(bundle: bundle);
+      _pictures =
+          widget.pictures ??
+          ForestPictureCatalog(bundle: bundle, maximumPictures: 128);
     }
   }
 
@@ -297,7 +338,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     super.initState();
     _diagnostics =
         widget.diagnostics ??
-        (BoardDiagnostics()..startAutomatic({
+        (BoardDiagnostics()..startPlacementTrace({
           'appSha': const String.fromEnvironment(
             'HAJNAL_BUILD_SHA',
             defaultValue: 'ismeretlen',
@@ -338,6 +379,35 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
             'preview': draw.preview,
           },
       ],
+    );
+  }
+
+  void _reportPaintStats(
+    BoardFrame frame,
+    int cameraRevision,
+    int editRevision,
+    Map<String, Object?> stats,
+  ) {
+    final op = _diagnostics.activePlacement;
+    if (!mounted ||
+        op == null ||
+        widget.controller.state?.revision != frame.state.revision ||
+        widget.controller.cameraChanges.value != cameraRevision ||
+        widget.controller.diagnosticState()['editRevision'] != editRevision) {
+      return;
+    }
+    _diagnostics.event(
+      'renderer',
+      stats['phase'] == 'retained' ? 'retained_counts' : 'paint_counts',
+      op: op,
+      data: {
+        ...stats,
+        'worldRevision': frame.state.revision,
+        'camera':
+            '${frame.camera.worldFocus.dx},${frame.camera.worldFocus.dy}'
+            '/${frame.camera.viewport.width}x${frame.camera.viewport.height}',
+        'zoom': frame.camera.zoom,
+      },
     );
   }
 
@@ -723,38 +793,48 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     runSpacing: 4,
     children: [
       for (final size in widget.controller.stationAllowedSizes(key))
-        SizedBox(
-          width: 56,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 72),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-            ),
-            onPressed: () async {
-              await widget.controller.deployStation(key, requestedSize: size);
-              if (mounted &&
-                  widget.controller.state?.stations.containsKey(key) == true) {
-                setState(() => _panel = null);
-              }
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox.square(
-                  dimension: 32,
-                  child: FutureBuilder<ForestCatalog>(
-                    future: _loadCatalog(),
-                    builder: (context, snapshot) {
-                      final art =
-                          snapshot.data?.artworks['${key}_${size}x$size'];
-                      return art == null
-                          ? const SizedBox.shrink()
-                          : Image.asset(art.preview);
-                    },
+        _TracedControl(
+          controller: widget.controller,
+          action: 'deploy_station',
+          child: SizedBox(
+            width: 56,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 72),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              onPressed: () async {
+                await widget.controller.deployStation(key, requestedSize: size);
+                if (mounted &&
+                    widget.controller.state?.stations.containsKey(key) ==
+                        true) {
+                  setState(() => _panel = null);
+                }
+              },
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: 32,
+                    child: FutureBuilder<ForestCatalog>(
+                      future: _loadCatalog(),
+                      builder: (context, snapshot) {
+                        final art =
+                            snapshot.data?.artworks['${key}_${size}x$size'];
+                        final preview = _artworkTheme.stationPreview(
+                          key,
+                          size,
+                          art?.preview,
+                        );
+                        return preview == null
+                            ? const SizedBox.shrink()
+                            : Image.asset(preview);
+                      },
+                    ),
                   ),
-                ),
-                FittedBox(child: Text('$size×$size')),
-              ],
+                  FittedBox(child: Text('$size×$size')),
+                ],
+              ),
             ),
           ),
         ),
@@ -808,11 +888,18 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                   final size = controller.stationSize(entry.key);
                   final art =
                       snapshot.data?.artworks['${entry.key}_${size}x$size'];
-                  return art != null
-                      ? Image.asset(art.preview)
+                  final preview = _artworkTheme.stationPreview(
+                    entry.key,
+                    size,
+                    art?.preview,
+                  );
+                  return preview != null
+                      ? Image.asset(preview)
                       : entry.key == 'garden_cinema'
                       ? SvgPicture.asset(
-                          'assets/artwork/milestones/sea/garden_cinema.svg',
+                          _artworkTheme.asset(
+                            'assets/artwork/milestones/sea/garden_cinema.svg',
+                          ),
                         )
                       : const Icon(Icons.place_outlined);
                 },
@@ -859,10 +946,16 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                   ?.artworks[_forestExamples[type]];
                               return art == null
                                   ? const SizedBox.shrink()
-                                  : Image.asset(art.preview);
+                                  : Image.asset(
+                                      _artworkTheme.asset(art.preview),
+                                    );
                             },
                           )
-                        : WaterTileView(type: type, turns: 0),
+                        : WaterTileView(
+                            type: type,
+                            turns: 0,
+                            theme: _artworkTheme,
+                          ),
                   ),
                   Positioned(
                     right: -5,
@@ -1094,6 +1187,19 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                       onTargetSelected: () => setState(() => _panel = 'road'),
                       preparedCatalog: _preparedCatalog,
                       pictures: _pictures,
+                      theme: _artworkTheme,
+                      requestedTheme: _requestedTheme,
+                      themePalette: _artworkPalette,
+                      onThemeReady: _themeReady,
+                      onThemeError: _themeError,
+                      onPaintStats: _diagnostics.activePlacement == null
+                          ? null
+                          : (painted, stats) => _reportPaintStats(
+                              painted,
+                              frameCameraRevision,
+                              frameEditRevision,
+                              stats,
+                            ),
                       onDrawn: !_diagnostics.needsDrawReport
                           ? null
                           : (painted, draws) => _reportDraws(
@@ -1145,6 +1251,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                               : 'Képkártyák mutatása',
                           controller.toggleStationCards,
                         ),
+                        _themeControl(),
                         const Spacer(),
                         _fullscreenIcon(
                           context,
@@ -1307,6 +1414,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     final controller = widget.controller;
     final style = HajnalStyle.of(context);
     _diagnostics.environment = {
+      'theme': _artworkTheme.label,
       'shell': _fullscreen ? 'fullscreen' : 'compact',
       if (controller.state != null)
         'projection': controller.state!.perspective ? '3D' : '2D',
@@ -1475,6 +1583,10 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                 );
                               },
                             ),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: _themeControl(),
+                            ),
                             Wrap(
                               spacing: 12,
                               crossAxisAlignment: WrapCrossAlignment.center,
@@ -1592,6 +1704,26 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                   preparedCatalog:
                                                       _preparedCatalog,
                                                   pictures: _pictures,
+                                                  theme: _artworkTheme,
+                                                  requestedTheme:
+                                                      _requestedTheme,
+                                                  themePalette: _artworkPalette,
+                                                  onThemeReady: _themeReady,
+                                                  onThemeError: _themeError,
+                                                  onPaintStats:
+                                                      _diagnostics
+                                                              .activePlacement ==
+                                                          null
+                                                      ? null
+                                                      : (
+                                                          painted,
+                                                          stats,
+                                                        ) => _reportPaintStats(
+                                                          painted,
+                                                          frameCameraRevision,
+                                                          frameEditRevision,
+                                                          stats,
+                                                        ),
                                                   onDrawn:
                                                       !_diagnostics
                                                           .needsDrawReport
@@ -1747,13 +1879,17 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                                             .turns
                                                                       : 0,
                                                                   child: Image.asset(
-                                                                    art.preview,
+                                                                    _artworkTheme
+                                                                        .asset(
+                                                                          art.preview,
+                                                                        ),
                                                                   ),
                                                                 );
                                                         },
                                                       )
                                                     : WaterTileView(
                                                         type: type,
+                                                        theme: _artworkTheme,
                                                         turns: type == selected
                                                             ? controller.turns
                                                             : 0,
@@ -1902,7 +2038,7 @@ class _TracedControl extends StatelessWidget {
   Widget build(BuildContext context) => Listener(
     onPointerDown: (event) {
       final trace = controller.diagnostics;
-      if (trace?.recording == true) {
+      if (trace?.tracesAction(action) == true) {
         trace!.pointerDown(
           action,
           event.pointer,

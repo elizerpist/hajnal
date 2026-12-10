@@ -106,6 +106,13 @@ flutter:
     - assets/artwork/milestones/forest/props/
     - assets/artwork/milestones/forest/stations/
     - assets/artwork/milestones/forest/previews/
+    - assets/artwork/milestones/dusk/
+    - assets/artwork/milestones/dusk/tiles/
+    - assets/artwork/milestones/dusk/stations/
+    - assets/artwork/milestones/dusk/props/
+    - assets/artwork/milestones/dusk/legacy/
+    - assets/artwork/milestones/dusk/previews/
+    - assets/artwork/milestones/dusk/water/
     - assets/artwork/sponsor/
     - assets/fonts/roboto/LICENSE
     - assets/fonts/dejavu/LICENSE

@@ -283,10 +283,13 @@ class _BootstrapState extends State<_Bootstrap> {
     if (!identical(_waterBundle, bundle)) {
       _waterPictures?.dispose();
       _waterBundle = bundle;
-      _waterPictures = ForestPictureCatalog(bundle: bundle);
+      _waterPictures = ForestPictureCatalog(
+        bundle: bundle,
+        maximumPictures: 128,
+      );
     }
     final diagnostics = BoardDiagnostics()
-      ..startAutomatic({
+      ..startPlacementTrace({
         'appSha': const String.fromEnvironment(
           'HAJNAL_BUILD_SHA',
           defaultValue: 'ismeretlen',

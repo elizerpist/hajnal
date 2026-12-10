@@ -1,0 +1,12 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_ab_render_test.dart
+00:00 +0: same fullscreen camera and state for both artwork sets 3D=false
+unhandled element <defs/>; Picture key: Svg loader
+00:09 +1: same fullscreen camera and state for both artwork sets 3D=true
+00:12 +2: a cancelled slow theme request keeps the old visible board
+00:14 +3: a missing theme asset leaves the old board visible
+00:16 +4: dusk survives changing shell and projection
+00:19 +5: All tests passed!

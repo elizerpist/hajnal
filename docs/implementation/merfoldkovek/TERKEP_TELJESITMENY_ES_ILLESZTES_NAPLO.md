@@ -205,6 +205,35 @@ Az emulátorban a tényleges `+1 lapka` vezérlő egyszeri koppintása az Egyene
 
 A natív `+1 lapka` átvételi út a tényleges kattintható vezérlőt, a választott típust és az adatbázis-változást együtt vizsgálja; a korábbi hiba okát enélkül nem tekintjük bizonyítottnak. A fizikai teszt a tulajdonos visszajelzésére vár.
 
+## 2026. december 10. – Alkony: klasszikus alapmérés és jelölt
+
+A kiinduló telefonos R04-minta a `92c634181057ee912954422b25dac54be18e9b48` alkalmazásból származott: hat út beadásáig 125,739–358,195 ms, három állomásnál 560,823 / 647,380 / 843,627 ms telt el. A hat út adatbázis-tranzakciója 19,882–43,265 ms volt. A sorokhoz nem tartozott terhelés- vagy láthatóelemszám; ebből a növekedés oka nem dönthető el. A beadás nem képernyőn történő fizikai megjelenés.
+
+A régi grafikával, a szűrés beépítése **előtt** futtatott determinisztikus Flutter-widgetes próba 0/20/50 utat, nulla vagy két állomást és azonos méretű 2D/3D kamerát használt. Az öt meleg festés mediánja és tartománya ezredmásodpercben:
+
+| Vetítés | Utak | Állomás nélkül | Két állomással |
+| --- | ---: | ---: | ---: |
+| 2D | 0 | 0,121 (0,085–1,187) | 0,785 (0,591–3,493) |
+| 2D | 20 | 0,636 (0,558–1,013) | 1,873 (0,667–7,017) |
+| 2D | 50 | 3,487 (2,347–7,472) | 0,865 (0,665–1,275) |
+| 3D | 0 | 0,080 (0,072–0,110) | 2,720 (1,664–11,848) |
+| 3D | 20 | 16,570 (9,444–57,658) | 7,284 (2,554–10,976) |
+| 3D | 50 | 19,609 (12,276–41,994) | 16,621 (7,430–27,968) |
+
+A külön párok kamerája és látható útjainak száma azonos volt: 2D-ben 24, 3D-ben 31 út, plusz két állomás. A 2D pár 26/42 elemet járt be és 0/16 képernyőn kívülit is beadott; festésének mediánja 0,850/0,706 ms. A 3D pár 33/48 elemet járt be és 0/13 képernyőn kívülit is beadott; mediánja 5,638/12,681 ms, tartománya 5,487–11,272/7,501–32,088 ms. A távoli utak a terep szomszédságát is módosították, ezért a látható képpontok teljes azonossága nem állítható. A szóró 2D eredmény ellenbizonyíték arra, hogy e mintából önmagában általános CPU-szűk keresztmetszetet vagy telefonos gyorsulást lehessen levezetni.
+
+A H1 annyiban igazolódott, hogy a festő ténylegesen adott be képernyőn kívüli elemeket. Ezért a meglevő világgeometrián és kamera-lefedettségen alapuló, rajz/szűrőréteg előtti, ráhagyásos indexelt szűrés került be, a sorrend és a többcellás állomás metszése megmarad. A 2D 50 utas párban az elemek bejárása 42-ről 26-ra, a kívül beadottaké 16-ról 0-ra csökkent; 3D-ben 48-ról 42-re és 13-ról 9-re, a konzervatív ráhagyás miatt. Ez nem igazolja a teljes telefonos késés okát. A pontos minták: [előtte](../../../evidence/alkony-classic-baseline.log), [utána](../../../evidence/alkony-classic-filtered.log).
+
+A H2 vizsgálatára a tényleges csomagolt klasszikus út- és állomás-SVG helyi kép-cache-ét külön öt hideg és öt meleg előkészítésben mértük. Az első hideg dekódolások jelentősen hosszabbak voltak, a meleg cache-találatnál nem volt újraolvasás vagy dekódolás. Az izolált cache-mérés nem egy azonos viewporton végzett teljes hideg/meleg koppintássor, ezért az alkalmazásszintű H2 nem eldöntött. A H3 UI/raszter képkockái nincsenek bizonyíthatóan a művelethez párosítva, így H3 **ismeretlen**. [Cache-mérés](../../../evidence/alkony-cache-measurement.log)
+
+Az eseményvezérelt Térképnapló csak valódi állomás- és útlerakást követ; a műveletet, revíziót, típust, témát, kamerát, tranzakciót, geometria- és cache-állapotot, képfelkészítést és a ténylegesen beadott célassetet kapcsolja össze. Sikertelen vagy be nem fejezett művelet nem kap sikeres rajzjelzést; tétlenségben nincs új műveleti sor. A Régi/Alkony kapcsoló alapértelmezése Régi, a választás megjelenítési állapot; a régi assetek, mentési séma és geometriaforrás változatlan. Az Alkony a saját SVG-ket és bélyegképeket, statikus vizet és a meglevő partélekből számolt vastagabb partfalat használja. A lassú vagy sikertelen váltás alatt a korábbi pálya látható marad.
+
+A teljes képernyős, azonos állapotú és kamerájú [2D Régi](../../../evidence/alkony-ab/2d-regi.png) / [2D Alkony](../../../evidence/alkony-ab/2d-alkony.png) és [3D Régi](../../../evidence/alkony-ab/3d-regi.png) / [3D Alkony](../../../evidence/alkony-ab/3d-alkony.png) widgetteszt-képek a tényleges renderből készültek; a 3D-s képen összekötött Kilátó és Léghajókikötő, valamint célmezők szerepelnek. A képek nem telefonos átvételi eredmények.
+
+Az összevont helyi Flutter-futtatás 109 próbája és a teljes statikus elemzés sikeres; a végső A/B képeket készítő öt külön widgetpróba is sikerült. A releváns architektúra-, régi útillesztési, reward-kép-, állomás- és kamera/shell-próbák az összevont futásban szerepelnek. [Összevont napló](../../../evidence/alkony-consolidated.log) · [Példa a tényleges felületi nyomra](../../../evidence/alkony-ui-trace.log).
+
+A jelölt Git-commitja a jelen naplóbejegyzést tartalmazó commit; a részletes ellenőrzési státusz az [átvételi jegyzékben](../../../evidence/alkony-acceptance.md) szerepel. Aláírt, rátelepíthető HUMAN és fizikai átvétel csak az engedélyezett kiadási kapu teljesülése után állítható.
+
 ## A következő bejegyzés
 
 1. Új javítás vagy implementációs prompt előtt olvasd el a teljes előzményt. Nevezd meg, melyik korábbi hipotézishez kapcsolódik a feladat, és milyen új bizonyíték vagy eltérő mechanizmus indokolja a következő próbát. Változatlan hipotézis és azonos eredmény esetén zárd le azt a kísérleti irányt.

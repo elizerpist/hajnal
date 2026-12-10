@@ -1,0 +1,9 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-map/test/milestones/alkony_cache_measurement_test.dart
+00:00 +0: classic mounted artwork has separately measured cold and warm cache paths
+Shell: ALKONY_CACHE {"asset":"assets/artwork/milestones/forest/tiles/straight_meadow.svg","cold":[{"queue_us":8984,"read_us":52144,"decode_us":878266,"hits":0,"misses":1},{"queue_us":93,"read_us":13142,"decode_us":5307,"hits":0,"misses":1},{"queue_us":471,"read_us":14607,"decode_us":8419,"hits":0,"misses":1},{"queue_us":53,"read_us":5832,"decode_us":6898,"hits":0,"misses":1},{"queue_us":1275,"read_us":5272,"decode_us":6366,"hits":0,"misses":1}],"warm":[{"queue_us":174,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":343,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":100,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":102,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":132,"read_us":0,"decode_us":0,"hits":1,"misses":0}]}
+Shell: ALKONY_CACHE {"asset":"assets/artwork/milestones/forest/stations/lookout_1x1_ground.svg","cold":[{"queue_us":102,"read_us":13110,"decode_us":364718,"hits":0,"misses":1},{"queue_us":140,"read_us":5026,"decode_us":9003,"hits":0,"misses":1},{"queue_us":61,"read_us":9809,"decode_us":16004,"hits":0,"misses":1},{"queue_us":82,"read_us":5965,"decode_us":15902,"hits":0,"misses":1},{"queue_us":250,"read_us":8587,"decode_us":7004,"hits":0,"misses":1}],"warm":[{"queue_us":177,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":155,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":111,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":1144,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":1794,"read_us":0,"decode_us":0,"hits":1,"misses":0}]}
+00:02 +1: All tests passed!

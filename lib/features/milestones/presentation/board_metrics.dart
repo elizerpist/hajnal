@@ -9,6 +9,7 @@ abstract final class BoardMetrics {
   static int contourBuilds = 0;
   static int imagePreparations = 0;
   static int templateBuilds = 0;
+  static int spatialIndexCellsChanged = 0;
 
   static void reset() {
     snapshots = 0;
@@ -19,5 +20,6 @@ abstract final class BoardMetrics {
     contourBuilds = 0;
     imagePreparations = 0;
     templateBuilds = 0;
+    spatialIndexCellsChanged = 0;
   }
 }

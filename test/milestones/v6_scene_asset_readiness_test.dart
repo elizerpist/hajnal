@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
+import 'package:hajnal/features/milestones/application/board_diagnostics.dart';
 import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart'
     show ForestGround;
@@ -55,7 +56,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: hajnalTheme(),
-        home: WaterPage(controller: controller),
+        // This legacy readiness assertion observes the existing general trace;
+        // the production placement-only trace intentionally excludes pan.
+        home: WaterPage(
+          controller: controller,
+          diagnostics: BoardDiagnostics()..startAutomatic({'appSha': 'test'}),
+        ),
       ),
     );
     await waitForWaterBoard(tester);

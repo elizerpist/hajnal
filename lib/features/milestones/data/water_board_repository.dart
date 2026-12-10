@@ -332,76 +332,90 @@ class WaterBoardRepository
     TileType? previewType,
     int? previewTurns,
     WaterState? base,
-  }) => _db.transaction(() async {
-    final definition = _definition(stationKey);
-    if (!definition.allowedSizes.contains(size)) {
-      throw ArgumentError.value(size, 'size');
-    }
-    final state = await _commandState(base);
-    if (state == null) return BoardCommit(false, base!.revision, null);
-    final existing = state.stations[stationKey];
-    if (existing != null) {
-      return BoardCommit(true, state.revision, state, cell: existing.anchor);
-    }
-    if (state.legacyRecoveryRequired ||
-        (definition.role != StationRole.root && state.lookout == null)) {
-      return BoardCommit(false, state.revision, null);
-    }
-    if (expectedRevision != null &&
-        state.revision != expectedRevision &&
-        (strictRevision || state.stations.isEmpty)) {
-      throw StateError('The board changed before deployment');
-    }
-    var validPreview = preview;
-    if (preview != null && previewType != null) {
-      final valid = PathRules.targets(
-        state.tiles,
-        previewType,
-        stations: _footprints(state),
-      )[preview];
-      if ((state.counts[previewType] ?? 0) <= 0 ||
-          valid == null ||
-          (previewTurns != null && !valid.contains(previewTurns))) {
-        validPreview = null;
-      }
-    }
-    final options = definition.role == StationRole.root
-        ? PathRules.rootCandidates(
-            state.tiles,
-            size: size,
-            stations: _footprints(state),
-          )
-        : PathRules.cinemaCandidates(
-            state.tiles,
-            preview: validPreview,
-            milestone: definition,
-            size: size,
-            stations: _footprints(state),
+  }) async {
+    final trace = BoardDiagnostics.current;
+    final op = BoardDiagnostics.currentOperation;
+    trace?.event('db', 'transaction_begin', op: op);
+    try {
+      return await _db.transaction(() async {
+        final definition = _definition(stationKey);
+        if (!definition.allowedSizes.contains(size)) {
+          throw ArgumentError.value(size, 'size');
+        }
+        final state = await _commandState(base);
+        if (state == null) return BoardCommit(false, base!.revision, null);
+        final existing = state.stations[stationKey];
+        if (existing != null) {
+          return BoardCommit(
+            true,
+            state.revision,
+            state,
+            cell: existing.anchor,
           );
-    if (options.isEmpty) return BoardCommit(false, state.revision, null);
-    final cell = options[_choose(options.length)];
-    await _db
-        .into(_db.waterMilestones)
-        .insert(
-          WaterMilestonesCompanion.insert(
-            key: definition.key,
-            column: cell.column,
-            row: cell.row,
-            size: Value(size),
+        }
+        if (state.legacyRecoveryRequired ||
+            (definition.role != StationRole.root && state.lookout == null)) {
+          return BoardCommit(false, state.revision, null);
+        }
+        if (expectedRevision != null &&
+            state.revision != expectedRevision &&
+            (strictRevision || state.stations.isEmpty)) {
+          throw StateError('The board changed before deployment');
+        }
+        var validPreview = preview;
+        if (preview != null && previewType != null) {
+          final valid = PathRules.targets(
+            state.tiles,
+            previewType,
+            stations: _footprints(state),
+          )[preview];
+          if ((state.counts[previewType] ?? 0) <= 0 ||
+              valid == null ||
+              (previewTurns != null && !valid.contains(previewTurns))) {
+            validPreview = null;
+          }
+        }
+        final options = definition.role == StationRole.root
+            ? PathRules.rootCandidates(
+                state.tiles,
+                size: size,
+                stations: _footprints(state),
+              )
+            : PathRules.cinemaCandidates(
+                state.tiles,
+                preview: validPreview,
+                milestone: definition,
+                size: size,
+                stations: _footprints(state),
+              );
+        if (options.isEmpty) return BoardCommit(false, state.revision, null);
+        final cell = options[_choose(options.length)];
+        await _db
+            .into(_db.waterMilestones)
+            .insert(
+              WaterMilestonesCompanion.insert(
+                key: definition.key,
+                column: cell.column,
+                row: cell.row,
+                size: Value(size),
+              ),
+            );
+        final next = await _refreshReachability(
+          state.copyWith(
+            stations: {
+              ...state.stations,
+              stationKey: StationState(stationKey, cell, size, false),
+            },
+            revision: state.revision + 1,
           ),
         );
-    final next = await _refreshReachability(
-      state.copyWith(
-        stations: {
-          ...state.stations,
-          stationKey: StationState(stationKey, cell, size, false),
-        },
-        revision: state.revision + 1,
-      ),
-    );
-    await _bump();
-    return BoardCommit(true, state.revision, next, cell: cell);
-  });
+        await _bump();
+        return BoardCommit(true, state.revision, next, cell: cell);
+      });
+    } finally {
+      trace?.event('db', 'transaction_end', op: op);
+    }
+  }
 
   @override
   Future<Cell?> deploy(

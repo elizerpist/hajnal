@@ -46,7 +46,7 @@ class BoardFrame {
     BoardFrameGeometryCache? geometryCache,
   }) {
     final trace = controller.diagnostics;
-    final started = trace?.recording == true ? trace!.now : null;
+    final started = trace?.measuring == true ? trace!.now : null;
     final clipsBefore = BoardMetrics.polygonClips;
     if (BoardMetrics.enabled) BoardMetrics.snapshots++;
     final state = controller.state!;

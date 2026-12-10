@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -15,6 +16,7 @@ import 'board_camera.dart';
 import 'board_frame.dart';
 import 'forest_terrain.dart';
 import 'forest_picture_catalog.dart';
+import 'map_artwork_theme.dart';
 import 'station_card.dart';
 
 const _assets = 'assets/artwork/milestones/sea';
@@ -64,9 +66,21 @@ class WaterBoardView extends StatefulWidget {
     this.occlusions = const [],
     this.frame,
     this.onDrawn,
+    this.onPaintStats,
     this.pictures,
+    this.theme = MapArtworkTheme.classic,
+    this.requestedTheme = MapArtworkTheme.classic,
+    this.themePalette,
+    this.onThemeReady,
+    this.onThemeError,
   });
+  final MapArtworkTheme theme, requestedTheme;
+  final Map<String, Color>? themePalette;
+  final void Function(MapArtworkTheme, Map<String, Color>?)? onThemeReady;
+  final ValueChanged<String>? onThemeError;
   final void Function(BoardFrame frame, List<ForestDraw> draws)? onDrawn;
+  final void Function(BoardFrame frame, Map<String, Object?> stats)?
+  onPaintStats;
   final ForestPictureCatalog? pictures;
   final BoardFrame? frame;
   final bool fullscreen;
@@ -93,6 +107,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   ForestPictureCatalog? _groundPictures;
   bool _ownsPictures = false;
   ForestPreparedScene? _pictureScene;
+  MapArtworkTheme _pictureTheme = MapArtworkTheme.classic;
+  bool _themeLoading = false;
+  int _themeGeneration = 0;
 
   @override
   void didChangeDependencies() {
@@ -101,7 +118,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     if (!identical(bundle, _pictureBundle)) {
       if (_ownsPictures) _groundPictures?.dispose();
       _pictureBundle = bundle;
-      _groundPictures = widget.pictures ?? ForestPictureCatalog(bundle: bundle);
+      _groundPictures =
+          widget.pictures ??
+          ForestPictureCatalog(bundle: bundle, maximumPictures: 128);
       _ownsPictures = widget.pictures == null;
       _pictureScene = null;
       _assetsReady = false;
@@ -118,10 +137,19 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   @override
   void didUpdateWidget(covariant WaterBoardView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.requestedTheme != widget.requestedTheme) {
+      _themeGeneration++;
+      _themeLoading = false;
+    }
+    if (oldWidget.theme != widget.theme) {
+      _catalogLoading = false;
+      _extrasRevision++;
+    }
     if (!identical(oldWidget.pictures, widget.pictures)) {
       if (_ownsPictures) _groundPictures?.dispose();
       _groundPictures =
-          widget.pictures ?? ForestPictureCatalog(bundle: _pictureBundle);
+          widget.pictures ??
+          ForestPictureCatalog(bundle: _pictureBundle, maximumPictures: 128);
       _ownsPictures = widget.pictures == null;
       _pictureScene = null;
       _assetsReady = false;
@@ -135,6 +163,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   Set<Cell> _persistentOccupied = const {};
   List<ForestPiece> _persistentPieces = const [];
   ForestGeometry? _forestGeometry;
+  int? _geometryRevision;
+  bool _geometryHadPreview = false;
   ForestCatalog? _catalog;
   bool _catalogLoading = false;
   int _extrasRevision = 0;
@@ -286,6 +316,82 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     };
   }
 
+  Future<void> _prepareTheme(ForestCatalog catalog) async {
+    await Future<void>.value();
+    if (!mounted) return;
+    final theme = widget.requestedTheme;
+    final generation = ++_themeGeneration;
+    final pictures = _groundPictures;
+    if (pictures == null) return;
+    bool current() =>
+        mounted &&
+        generation == _themeGeneration &&
+        widget.requestedTheme == theme &&
+        identical(pictures, _groundPictures);
+    try {
+      final scene = _scene(catalog);
+      final grounds = <String>{
+        if (scene.roads.isNotEmpty) '$_assets/sand_base.svg',
+        ...scene.roads,
+        for (final id in scene.artworks) catalog.artworks[id]!.ground,
+        for (final id in scene.artworks)
+          for (final mark in catalog.artworks[id]!.shoreSlots)
+            catalog.sprites[mark.sprite]!.asset,
+        for (final asset in scene.cinema)
+          if (asset.endsWith('_ground.svg')) asset,
+      };
+      final wanted = <String>{
+        for (final asset in grounds) widget.theme.asset(asset),
+        for (final asset in grounds) theme.asset(asset),
+      };
+      final extras = forestAssetsFor(catalog, scene.artworks);
+      final paletteFuture = theme == MapArtworkTheme.dusk
+          ? DefaultAssetBundle.of(context)
+                .loadString(
+                  'assets/artwork/milestones/dusk/catalog.json',
+                  cache: false,
+                )
+                .then(
+                  (raw) => ForestCatalog.fromJson(
+                    jsonDecode(raw) as Map<String, dynamic>,
+                  ).palette,
+                )
+          : Future<Map<String, Color>?>.value(null);
+      final prepared = await Future.wait<Object?>([
+        pictures.prepareAvailable(wanted),
+        paletteFuture,
+        if (theme.waterAsset != null)
+          prepareForestSvg(context, theme.waterAsset!),
+        for (final asset in extras.svg)
+          if (!grounds.contains(asset))
+            prepareForestSvg(context, theme.asset(asset)),
+        for (final asset in scene.cinema)
+          if (!asset.endsWith('_ground.svg'))
+            prepareForestSvg(context, theme.asset(asset)),
+      ]);
+      if (!current()) return;
+      if (!_sameScene(scene, _scene(catalog))) {
+        _themeLoading = false;
+        setState(() {});
+        return;
+      }
+      final failed = prepared.first as Set<String>?;
+      if (failed == null) {
+        _themeLoading = false;
+        setState(() {});
+        return;
+      }
+      if (failed.isNotEmpty) throw StateError(failed.first);
+      _pictureTheme = theme;
+      _themeLoading = false;
+      widget.onThemeReady?.call(theme, prepared[1] as Map<String, Color>?);
+    } catch (error) {
+      if (!current()) return;
+      _themeLoading = false;
+      widget.onThemeError?.call(error.toString());
+    }
+  }
+
   Future<void> _loadForest() async {
     // This can be started by LayoutBuilder; defer all state updates until its
     // build and layout have finished, even when the catalog is already ready.
@@ -293,9 +399,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     if (!mounted) return;
     final extrasRevision = ++_extrasRevision;
     final pictures = _groundPictures;
+    final loadTheme = widget.theme;
     if (pictures == null) return;
     widget.controller.diagnostics?.openingStage('erőforrások betöltése');
-    bool current() => mounted && identical(pictures, _groundPictures);
+    bool current() =>
+        mounted &&
+        identical(pictures, _groundPictures) &&
+        widget.theme == loadTheme;
     ForestPreparedScene? requested;
     try {
       final catalog =
@@ -315,7 +425,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         if (!current()) return;
         if (!_sameScene(requested, _scene(catalog))) continue;
         final trace = widget.controller.diagnostics;
-        final assetStart = trace?.recording == true ? trace!.now : null;
+        final operation = trace?.activePlacement;
+        final requestRevision = _latestFrame?.state.revision;
+        final assetStart = operation == null ? null : trace!.now;
         final preparationsBefore = BoardMetrics.imagePreparations;
         final captureToken = trace?.captureId;
         final groundAssets = <String>{
@@ -327,8 +439,37 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               catalog.sprites[mark.sprite]!.asset,
           for (final asset in requested.cinema)
             if (asset.endsWith('_ground.svg')) asset,
-        };
-        final failed = await pictures.prepareAvailable(groundAssets);
+        }.map(widget.theme.asset).toSet();
+        final hits = operation == null
+            ? 0
+            : groundAssets.where(pictures.contains).length;
+        final failed = await pictures.prepareAvailable(
+          groundAssets,
+          onTimings: operation == null
+              ? null
+              : (timings) {
+                  trace!.event(
+                    'assets',
+                    'decode_timings',
+                    op: operation,
+                    data: {...timings, 'worldRevision': requestRevision},
+                  );
+                },
+        );
+        if (operation != null && assetStart != null) {
+          trace!.event(
+            'assets',
+            'ground_ready',
+            op: operation,
+            data: {
+              'wait_us': trace.now - assetStart,
+              'hits': hits,
+              'misses': groundAssets.length - hits,
+              'failed': failed?.length,
+              'worldRevision': requestRevision,
+            },
+          );
+        }
         if (failed == null) return;
         if (!current()) return;
         if (!_sameScene(requested, _scene(catalog))) continue;
@@ -342,19 +483,22 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             final asset = snapshot.state.extended
                 ? catalog.artworks[tile.variantId]?.ground
                 : _basicRoads[tile.type];
-            if (asset != null && failed.contains(asset)) {
-              trace?.assetFailed([tile.column, tile.row], asset);
+            if (asset != null && failed.contains(widget.theme.asset(asset))) {
+              trace?.assetFailed([
+                tile.column,
+                tile.row,
+              ], widget.theme.asset(asset));
             }
           }
           for (final station in snapshot.state.stations.values) {
             final asset = catalog
                 .artworks['${station.key}_${station.size}x${station.size}']
                 ?.ground;
-            if (asset != null && failed.contains(asset)) {
+            if (asset != null && failed.contains(widget.theme.asset(asset))) {
               trace?.assetFailed([
                 station.anchor.column,
                 station.anchor.row,
-              ], asset);
+              ], widget.theme.asset(asset));
             }
           }
           final selection = snapshot.selection;
@@ -362,13 +506,17 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             final asset = snapshot.state.extended
                 ? catalog.artworks[snapshot.previewVariantId]?.ground
                 : _basicRoads[snapshot.selected];
-            if (asset != null && failed.contains(asset)) {
-              trace?.assetFailed([selection.column, selection.row], asset);
+            if (asset != null && failed.contains(widget.theme.asset(asset))) {
+              trace?.assetFailed([
+                selection.column,
+                selection.row,
+              ], widget.theme.asset(asset));
             }
           }
         }
         catalog.preparedScene = requested;
         _pictureScene = requested;
+        _pictureTheme = widget.theme;
         setState(() {
           _assetsReady = true;
           _forestError = failed.isNotEmpty;
@@ -404,7 +552,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         final extrasFuture = Future.wait([
           for (final asset in extras.svg)
             if (!grounds.contains(asset))
-              extra(asset, prepareForestSvg(context, asset)),
+              extra(
+                widget.theme.asset(asset),
+                prepareForestSvg(context, widget.theme.asset(asset)),
+              ),
           for (final asset in extras.images)
             extra(asset, prepareForestImage(context, forestScreenImage(asset))),
           for (final asset in requested.cards)
@@ -417,7 +568,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             ),
           for (final asset in requested.cinema)
             if (!asset.endsWith('_ground.svg'))
-              extra(asset, prepareForestSvg(context, asset)),
+              extra(
+                widget.theme.asset(asset),
+                prepareForestSvg(context, widget.theme.asset(asset)),
+              ),
           if (requested.cinema.isNotEmpty)
             extra(
               _photo,
@@ -507,10 +661,15 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           state.extended ||
           state.stations.isNotEmpty ||
           state.tiles.isNotEmpty ||
-          frame.previewVariantId != null;
+          frame.previewVariantId != null ||
+          widget.requestedTheme != widget.theme;
       final preparedCatalog = _catalog ?? widget.preparedCatalog;
       final catalog = preparedCatalog;
       if (catalog != null && needsCatalog) {
+        if (widget.requestedTheme != widget.theme && !_themeLoading) {
+          _themeLoading = true;
+          _prepareTheme(catalog);
+        }
         final scene = _scene(catalog);
         if (catalog.preparedScene == null && widget.preparedCatalog != null) {
           catalog.preparedScene = scene;
@@ -524,7 +683,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         }
         if (!_catalogLoading &&
             (!_sameScene(catalog.preparedScene, scene) ||
-                !_sameScene(_pictureScene, scene)) &&
+                !_sameScene(_pictureScene, scene) ||
+                _pictureTheme != widget.theme) &&
             !_forestError) {
           _catalogLoading = true;
           _loadForest();
@@ -732,42 +892,68 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         final trace = controller.diagnostics;
         final before = BoardMetrics.worldBuilds;
         final localBefore = BoardMetrics.localBuilds;
-        final started = trace?.recording == true ? trace!.now : null;
-        _forestGeometry = _forestCache.resolve(
-          catalog,
-          _persistentPieces,
-          occupied: occupied,
-          persistentIdentity: state,
-          coverage: camera,
-          preview:
-              state.extended &&
-                  frame.selection != null &&
-                  frame.previewVariantId != null
-              ? ForestPiece(
-                  frame.selection!,
-                  frame.previewVariantId!,
-                  turns: frame.turns,
-                  seed: frame.previewSeed,
-                )
-              : null,
-        );
+        final operation = trace?.activePlacement;
+        final started = operation == null ? null : trace!.now;
+        final previousGeometry = _forestGeometry;
+        final previousRevision = _geometryRevision;
+        final hadPreview = _geometryHadPreview;
+        final previousMetrics = BoardMetrics.enabled;
+        if (operation != null) BoardMetrics.enabled = true;
+        try {
+          _forestGeometry = _forestCache.resolve(
+            catalog,
+            _persistentPieces,
+            occupied: occupied,
+            persistentIdentity: state,
+            coverage: camera,
+            preview:
+                state.extended &&
+                    frame.selection != null &&
+                    frame.previewVariantId != null
+                ? ForestPiece(
+                    frame.selection!,
+                    frame.previewVariantId!,
+                    turns: frame.turns,
+                    seed: frame.previewSeed,
+                  )
+                : null,
+          );
+        } finally {
+          BoardMetrics.enabled = previousMetrics;
+        }
         if (started != null) {
           trace!.event(
             'forest',
             'geometry_cache',
+            op: operation,
             data: {
               'duration_us': trace.now - started,
-              'result': BoardMetrics.worldBuilds > before
+              'result':
+                  hadPreview &&
+                      previousRevision != state.revision &&
+                      identical(previousGeometry, _forestGeometry)
+                  ? 'promoted'
+                  : BoardMetrics.worldBuilds > before
                   ? 'full'
                   : BoardMetrics.localBuilds > localBefore
                   ? 'local'
                   : 'hit',
               'worldBuilds': BoardMetrics.worldBuilds - before,
               'localBuilds': BoardMetrics.localBuilds - localBefore,
+              'worldRevision': state.revision,
+              'pieces': _persistentPieces.length,
+              'visibleCells': frame.visibleCells.length,
+              'addedFragments': _forestGeometry!.addedFragments.length,
+              'removedFragments': _forestGeometry!.removedFragments.length,
               'frameAssociation': 'unknown',
             },
           );
         }
+        _geometryRevision = state.revision;
+        _geometryHadPreview =
+            state.extended &&
+            frame.selection != null &&
+            frame.previewVariantId != null;
         _forestInput = forestInput;
       }
       final forest = catalog == null || !assetsReady ? null : _forestGeometry;
@@ -814,7 +1000,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 ),
       ];
       final cardTrace = controller.diagnostics;
-      final cardStart = cardTrace?.recording == true ? cardTrace!.now : null;
+      final cardStart = cardTrace?.measuring == true ? cardTrace!.now : null;
       final fallbackBefore = BoardMetrics.cardFallbacks;
       final layoutsBefore = _cardLayout.layoutCount;
       final cards = _cardLayout.resolve(
@@ -894,7 +1080,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             width: screenUnit * extent,
             height: screenUnit * extent,
             child: SvgPicture.asset(
-              '$_assets/$asset',
+              widget.theme.asset('$_assets/$asset'),
               fit: BoxFit.fill,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
@@ -909,7 +1095,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           width: extent * 128 * scale,
           height: extent * 128 * scale,
           child: SvgPicture.asset(
-            '$_assets/$asset',
+            widget.theme.asset('$_assets/$asset'),
             fit: BoxFit.fill,
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
@@ -1050,7 +1236,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           side,
           camera: camera,
         );
-        if (controller.diagnostics?.recording == true) {
+        if (controller.diagnostics?.measuring == true) {
           controller.diagnostics!.event(
             'forest',
             'visible_props',
@@ -1068,9 +1254,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             [
               prop.widget(
                 image: _propImages.putIfAbsent(
-                  prop.mark.sprite.asset,
+                  widget.theme.asset(prop.mark.sprite.asset),
                   () => SvgPicture.asset(
-                    prop.mark.sprite.asset,
+                    widget.theme.asset(prop.mark.sprite.asset),
                     fit: BoxFit.fill,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
@@ -1140,6 +1326,16 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 const Positioned.fill(
                   child: DecoratedBox(decoration: WaterVisual.background),
                 ),
+                if (widget.theme.waterAsset case final water?)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: SvgPicture.asset(
+                        water,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topLeft,
+                      ),
+                    ),
+                  ),
                 if (!assetsReady && !_forestError)
                   Positioned(
                     right: 4,
@@ -1194,7 +1390,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                       ),
                     ),
                   ),
-                if (!state.extended || forest == null)
+                if (widget.theme == MapArtworkTheme.classic &&
+                    (!state.extended || forest == null))
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Transform(
@@ -1213,12 +1410,24 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                       origin: origin,
                       projection: projection,
                       perspective: state.perspective,
-                      showBackground: state.extended,
+                      theme: widget.theme,
+                      themePalette: widget.themePalette,
+                      showBackground:
+                          state.extended &&
+                          widget.theme == MapArtworkTheme.classic,
                       svgPictures: _groundPictures,
                       previewCell: state.extended ? frame.selection : null,
                       onDrawn: widget.onDrawn == null || !geometryReady
                           ? null
                           : (draws) => widget.onDrawn!(frame, draws),
+                      onPaintStats:
+                          widget.onPaintStats == null || !geometryReady
+                          ? null
+                          : (stats) => widget.onPaintStats!(frame, stats),
+                      onPictureStats:
+                          widget.onPaintStats == null || !geometryReady
+                          ? null
+                          : (stats) => widget.onPaintStats!(frame, stats),
                       basicPreviewDecoration: WaterVisual.previewFill(style),
                       legacyCinemaGround: cinema != null && legacyCinema
                           ? (
@@ -1249,6 +1458,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                                   for (final tile in state.tiles)
                                     Cell(tile.column, tile.row),
                               },
+                              widget.theme,
+                              widget.themePalette,
                             )
                           : null,
                       basicPieces: [
@@ -1505,6 +1716,8 @@ class _ShorePainter extends CustomPainter {
     this.cinema,
     this.cinemaSize,
     this.skipCells,
+    this.theme,
+    this.themePalette,
   );
   final BoardCamera camera;
   final Cell origin;
@@ -1512,6 +1725,8 @@ class _ShorePainter extends CustomPainter {
   final Cell? cinema;
   final int cinemaSize;
   final Set<Cell> skipCells;
+  final MapArtworkTheme theme;
+  final Map<String, Color>? themePalette;
   static final _tileSegments = _segments(_tileOutline());
   static final _cinemaOneSegments = _segments(_cinemaOutline(false));
   static final _cinemaTwoSegments = _segments(_cinemaOutline(true));
@@ -1583,7 +1798,13 @@ class _ShorePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final walls = Path();
-    final drop = Offset(0, camera.calibrationSide * camera.zoom / 7 * .085);
+    final drop = Offset(
+      0,
+      camera.calibrationSide *
+          camera.zoom /
+          7 *
+          (theme == MapArtworkTheme.dusk ? .14 : .085),
+    );
     if (cinema != null) _paintCinema(walls, drop);
     for (final cell in cells) {
       if (skipCells.contains(cell)) continue;
@@ -1611,7 +1832,10 @@ class _ShorePainter extends CustomPainter {
         }
       }
     }
-    canvas.drawPath(walls, Paint()..color = WaterVisual.shoreSide);
+    canvas.drawPath(
+      walls,
+      Paint()..color = themePalette?['bankShade'] ?? WaterVisual.shoreSide,
+    );
   }
 
   void _paintCinema(Path walls, Offset drop) {
@@ -1651,6 +1875,8 @@ class _ShorePainter extends CustomPainter {
       origin != old.origin ||
       cinema != old.cinema ||
       cinemaSize != old.cinemaSize ||
+      theme != old.theme ||
+      themePalette != old.themePalette ||
       !setEquals(cells, old.cells) ||
       !setEquals(skipCells, old.skipCells);
 }

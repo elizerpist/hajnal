@@ -68,7 +68,7 @@ class WaterController extends ChangeNotifier {
   bool get canZoomIn => _zoomIndex < zoomLevels.length - 1;
   bool get canZoomOut => _zoomIndex > 0;
   void zoomIn() {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('zoom');
     if (!canZoomIn) {
       trace?.event('camera', 'rejected', op: op);
@@ -81,7 +81,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void zoomOut() {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('zoom');
     if (!canZoomOut) {
       trace?.event('camera', 'rejected', op: op);
@@ -150,7 +150,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void move(int dx, int dy) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('pan');
     if (!canMove(dx, dy)) {
       trace?.event('camera', 'rejected', op: op);
@@ -476,7 +476,7 @@ class WaterController extends ChangeNotifier {
   }
 
   Future<WaterState> _loadAuthoritative() {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     return trace == null
         ? _store.load()
         : trace.trace(BoardDiagnostics.currentOperation, _store.load);
@@ -487,7 +487,7 @@ class WaterController extends ChangeNotifier {
     void Function()? afterLoad,
     int? diagnosticOp,
   }) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     if (diagnosticOp != null) trace?.event('queue', 'queued', op: diagnosticOp);
     final next = _pending.then((_) async {
       if (diagnosticOp != null) {
@@ -546,7 +546,7 @@ class WaterController extends ChangeNotifier {
     _message = null;
   });
   Future<void> add([TileType? type]) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('add_stock');
     final chosen = type ?? _selected;
     trace?.event(
@@ -575,7 +575,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void selectType(TileType type) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('select_type');
     if (_saving) {
       trace?.event('controller', 'rejected', op: op);
@@ -604,7 +604,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void select(Cell cell) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('select_target');
     trace?.event('controller', 'before', op: op, data: diagnosticState());
     _ensureRules();
@@ -641,7 +641,7 @@ class WaterController extends ChangeNotifier {
   }
 
   void rotate() {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('rotate');
     trace?.event('controller', 'before', op: op, data: diagnosticState());
     final options = targets[_target];
@@ -656,7 +656,7 @@ class WaterController extends ChangeNotifier {
   }
 
   Future<void> confirm() {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('place');
     if (!canPlace) {
       trace?.event('controller', 'rejected', op: op);
@@ -745,6 +745,12 @@ class WaterController extends ChangeNotifier {
           );
         } else {
           // Reconcile on a rejected or stale base; never apply a partial delta.
+          trace?.event(
+            'controller',
+            'rejected',
+            op: op,
+            data: {'result': 'elutasítva vagy elavult revízió'},
+          );
           _state = await _loadAuthoritative();
           _message = 'A kiválasztott útvég megváltozott. Válassz újra.';
           if (_target != null && !geometricTargets.containsKey(_target)) {
@@ -754,6 +760,12 @@ class WaterController extends ChangeNotifier {
         }
       } catch (_) {
         _message = 'Nem sikerült menteni. Próbáld újra.';
+        trace?.event(
+          'controller',
+          'rejected',
+          op: op,
+          data: {'result': 'mentési hiba'},
+        );
         try {
           final authoritative = await _loadAuthoritative();
           _state = authoritative;
@@ -798,7 +810,7 @@ class WaterController extends ChangeNotifier {
     void Function(BoardCommit)? onCommit,
     int? diagnosticOp,
   }) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final next = _pending.then((_) async {
       try {
         final result = diagnosticOp == null || trace == null
@@ -861,7 +873,11 @@ class WaterController extends ChangeNotifier {
         }
       }
       _saving = false;
-      if (!_closed) notifyListeners();
+      if (!_closed) {
+        trace?.event('controller', 'notify_begin', op: diagnosticOp);
+        notifyListeners();
+        trace?.event('controller', 'notify_end', op: diagnosticOp);
+      }
     });
     _pending = next;
     return next;
@@ -870,7 +886,7 @@ class WaterController extends ChangeNotifier {
   Future<void> deploy() => deployStation(gardenCinema.key);
 
   Future<void> deployStation(String key, {int? requestedSize}) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('deploy_station');
     trace?.event(
       'controller',
@@ -1049,7 +1065,7 @@ class WaterController extends ChangeNotifier {
       markNamedRewardShown(gardenCinema.rewardKey!);
 
   void selectPlaced(Cell cell) {
-    final trace = diagnostics?.recording == true ? diagnostics : null;
+    final trace = diagnostics?.measuring == true ? diagnostics : null;
     final op = trace?.accept('select_placed');
     trace?.event('controller', 'before', op: op, data: diagnosticState());
     if (_saving || _state == null) {

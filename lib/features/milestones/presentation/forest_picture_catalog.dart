@@ -33,12 +33,15 @@ class ForestPictureCatalog {
 
   /// Publishes successfully decoded pictures even when another asset fails.
   /// A null result means the scene was superseded or disposed.
-  Future<Set<String>?> prepareAvailable(Iterable<String> assets) =>
-      _request(assets, partial: true);
+  Future<Set<String>?> prepareAvailable(
+    Iterable<String> assets, {
+    void Function(Map<String, int>)? onTimings,
+  }) => _request(assets, partial: true, onTimings: onTimings);
 
   Future<Set<String>?> _request(
     Iterable<String> assets, {
     required bool partial,
+    void Function(Map<String, int>)? onTimings,
   }) {
     if (_disposed) throw StateError('ForestPictureCatalog is disposed');
     final wanted = assets.toSet();
@@ -46,7 +49,16 @@ class ForestPictureCatalog {
       throw ArgumentError('Forest scene exceeds the picture cache limit');
     }
     final revision = ++_revision;
-    final result = _queue.then((_) => _prepare(wanted, revision, partial));
+    final stopwatch = onTimings == null ? null : (Stopwatch()..start());
+    final result = _queue.then(
+      (_) => _prepare(
+        wanted,
+        revision,
+        partial,
+        onTimings: onTimings,
+        stopwatch: stopwatch,
+      ),
+    );
     _queue = result.then<void>(
       (_) {},
       onError: (Object error, StackTrace stack) {},
@@ -57,9 +69,17 @@ class ForestPictureCatalog {
   Future<Set<String>?> _prepare(
     Set<String> wanted,
     int revision,
-    bool partial,
-  ) async {
+    bool partial, {
+    void Function(Map<String, int>)? onTimings,
+    Stopwatch? stopwatch,
+  }) async {
     if (_disposed || revision != _revision) return null;
+    final queueUs = stopwatch?.elapsedMicroseconds ?? 0;
+    final hits = onTimings == null
+        ? 0
+        : wanted.where(_pictures.containsKey).length;
+    var maxReadUs = 0;
+    var maxDecodeUs = 0;
     final loaded = <String, PictureInfo>{};
     final failed = <String>{};
     Object? firstError;
@@ -71,11 +91,20 @@ class ForestPictureCatalog {
             () async {
               try {
                 // Only SVG text may cross the decoder isolate, not the bundle.
+                final readStart = stopwatch?.elapsedMicroseconds;
                 final svg = await _bundle.loadString(asset, cache: false);
+                final decodeStart = stopwatch?.elapsedMicroseconds;
                 loaded[asset] = await vg.loadPicture(
                   SvgStringLoader(svg),
                   null,
                 );
+                if (readStart != null && decodeStart != null) {
+                  maxReadUs = math.max(maxReadUs, decodeStart - readStart);
+                  maxDecodeUs = math.max(
+                    maxDecodeUs,
+                    stopwatch!.elapsedMicroseconds - decodeStart,
+                  );
+                }
               } catch (error, stack) {
                 failed.add(asset);
                 firstError ??= error;
@@ -86,6 +115,13 @@ class ForestPictureCatalog {
       if (firstError != null && !partial) {
         Error.throwWithStackTrace(firstError!, firstStack!);
       }
+      onTimings?.call({
+        'queue_us': queueUs,
+        'read_us': maxReadUs,
+        'decode_us': maxDecodeUs,
+        'hits': hits,
+        'misses': wanted.length - hits,
+      });
     } catch (_) {
       for (final picture in loaded.values) {
         picture.picture.dispose();

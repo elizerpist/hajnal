@@ -26,6 +26,30 @@ class _SvgBundle extends CachingAssetBundle {
 
 void main() {
   testWidgets(
+    'measured cold and warm preparation separates queue, read and decode',
+    (tester) async {
+      await tester.runAsync(() async {
+        final catalog = ForestPictureCatalog(bundle: _SvgBundle());
+        final measurements = <Map<String, int>>[];
+        await catalog.prepareAvailable([
+          'road.svg',
+        ], onTimings: measurements.add);
+        await catalog.prepareAvailable([
+          'road.svg',
+        ], onTimings: measurements.add);
+        expect(measurements, hasLength(2));
+        expect(measurements.first['misses'], 1);
+        expect(measurements.first['hits'], 0);
+        expect(measurements.first['decode_us'], greaterThan(0));
+        expect(measurements.first['queue_us'], greaterThanOrEqualTo(0));
+        expect(measurements.last['hits'], 1);
+        expect(measurements.last['misses'], 0);
+        expect(measurements.last['decode_us'], 0);
+        catalog.dispose();
+      });
+    },
+  );
+  testWidgets(
     'one unavailable asset leaves other pictures drawable and can be retried',
     (tester) async {
       await tester.runAsync(() async {

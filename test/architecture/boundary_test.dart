@@ -324,6 +324,7 @@ void main() {
         // WaterPage owns the route-scoped picture handles and renderer reports.
         'forest_picture_catalog.dart',
         'forest_terrain.dart',
+        'map_artwork_theme.dart',
         'reward_page.dart',
         'water_board_view.dart',
         'water_tile_view.dart',
@@ -382,6 +383,8 @@ void main() {
         'forest_catalog.dart',
       },
       'lib/features/milestones/presentation/forest_terrain.dart': {
+        'package:flutter/foundation.dart',
+        'map_artwork_theme.dart',
         // Retained-picture adapter owns engine handles; remove when Flutter exposes them here.
         '../../../core/retained_picture.dart',
         '../../../core/theme/water_visual.dart',
@@ -417,12 +420,15 @@ void main() {
         '../domain/water_view_data.dart',
       },
       'lib/features/milestones/presentation/water_tile_view.dart': {
+        'map_artwork_theme.dart',
         '../../../core/theme/water_visual.dart',
         '../application/water_board_store.dart',
       },
       'lib/features/milestones/presentation/water_board_view.dart': {
         // The scene owner observes optional preparations without blocking a new scene.
         'dart:async',
+        'dart:convert',
+        'map_artwork_theme.dart',
         'package:flutter/foundation.dart',
         'forest_picture_catalog.dart',
         '../../../core/theme/hajnal_theme.dart',
