@@ -1,0 +1,23 @@
+diff --git a/lib/features/milestones/presentation/dusk_surface.dart b/lib/features/milestones/presentation/dusk_surface.dart
+index 46f6fff..3aaf77b 100644
+--- a/lib/features/milestones/presentation/dusk_surface.dart
++++ b/lib/features/milestones/presentation/dusk_surface.dart
+@@ -168,6 +168,7 @@ class DuskSurface {
+     // Extract the complete world contour once, before projection or culling.
+     for (final metric in land.computeMetrics()) {
+       var distance = 0.0;
++      double? outwardSign;
+       var a = metric.getTangentForOffset(0)!.position;
+       while (distance < metric.length) {
+         final end = math.min(distance + 5, metric.length);
+@@ -176,7 +177,9 @@ class DuskSurface {
+         if (direction.distance > 1e-6) {
+           var outward =
+               Offset(-direction.dy, direction.dx) / direction.distance;
+-          if (land.contains((a + b) / 2 + outward)) outward = -outward;
++          // A closed union contour has one dry side, invariant along its length.
++          outwardSign ??= land.contains((a + b) / 2 + outward) ? -1 : 1;
++          outward *= outwardSign;
+           edges.add((a: a, b: b, outward: outward, start: distance, end: end));
+         }
+         a = b;

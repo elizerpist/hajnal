@@ -196,4 +196,35 @@ void main() {
       expect(trace.shortReport, contains('next-frame=100us'));
     },
   );
+  test('operation export sums preparations before a final cache hit', () {
+    final trace = BoardDiagnostics();
+    addTearDown(trace.dispose);
+    trace.startLagCapture({});
+    final op = trace.accept('deploy_station');
+    for (final (duration, surface, created, hit) in [
+      (100, 80, 25, false),
+      (5, 2, 0, true),
+    ]) {
+      trace.event(
+        'renderer',
+        'retained_counts',
+        op: op,
+        data: {
+          'duration_us': duration,
+          'surface_us': surface,
+          'surface_hit': hit,
+          'hit': hit,
+          'created': created,
+          'retained': 25,
+        },
+      );
+    }
+    trace.stop();
+    expect(trace.shortReport, contains('surface=82us hit/miss=1/1'));
+    expect(
+      trace.shortReport,
+      contains('retained=105us hit/miss=1/1 +/keep=25/25'),
+    );
+    expect(trace.capture.any((r) => r['stage'] == 'draw_submitted'), isFalse);
+  });
 }

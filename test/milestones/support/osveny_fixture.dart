@@ -34,3 +34,15 @@ class OsvenyMemoryStore implements WaterBoardStore {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// The same loaded board, reserving Fenyszovo for repeatable deployment.
+WaterState osvenyStationFixture(int roads) {
+  final base = osvenyFixture(roads);
+  return base.copyWith(
+    stations: {
+      for (final entry in base.stations.entries)
+        if (entry.key != 'fenyszovo') entry.key: entry.value,
+      'viharkertesz': const StationState('viharkertesz', Cell(7, 2), 1, true),
+    },
+  );
+}

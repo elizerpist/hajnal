@@ -571,7 +571,8 @@ class BoardDiagnostics extends ChangeNotifier {
       final stock = action == 'add_stock' && stockRequest != null
           ? ' · ${stockRequest['type']}: ${stockRequest['before']} → ${stockLoaded?['selectedStock'] ?? '?'} · ${stockSaved == null ? 'mentés nem igazolt' : 'mentve'}'
           : '';
-      if (_lagCapture && const {'pan', 'zoom', 'place'}.contains(action)) {
+      if (_lagCapture &&
+          const {'pan', 'zoom', 'place', 'deploy_station'}.contains(action)) {
         Map<String, Object?>? stage(String name) =>
             rows.where((row) => row['stage'] == name).lastOrNull;
         String elapsedStage(String a, String b) {
@@ -580,6 +581,18 @@ class BoardDiagnostics extends ChangeNotifier {
           return '${(second['us'] as int) - (first['us'] as int)}';
         }
 
+        List<Map<String, Object?>> all(String name) =>
+            rows.where((row) => row['stage'] == name).toList();
+        int? total(Iterable<Map<String, Object?>> samples, String field) {
+          final values = samples.map((row) => row[field]).whereType<int>();
+          return values.isEmpty ? null : values.fold<int>(0, (a, b) => a + b);
+        }
+
+        String hits(Iterable<Map<String, Object?>> samples, String field) =>
+            '${samples.where((row) => row[field] == true).length}/${samples.where((row) => row[field] == false).length}';
+        final retained = all('retained_counts');
+        final coast = all('coast_prepare');
+        final geometry = all('geometry_cache');
         final applied = stage('published') ?? stage('applied');
         final frame = rows
             .where(
@@ -617,12 +630,26 @@ class BoardDiagnostics extends ChangeNotifier {
           if (cache == null) 'geometry-cache',
           if (stage('retained_counts') == null) 'retained',
           if (stage('draw_submitted') == null) 'draw',
-          if (action == 'place' && txEnd == null) 'DB',
-          if (action == 'place' && stage('published') == null) 'publish',
+          if ((action == 'place' || action == 'deploy_station') &&
+              txEnd == null)
+            'DB',
+          if ((action == 'place' || action == 'deploy_station') &&
+              stage('published') == null)
+            'publish',
         ];
         final wait = applied == null || frame == null
             ? '?'
             : '${(frame['us'] as int) - (applied['us'] as int)}';
+        final transactionPhases = action == 'deploy_station'
+            ? 'queue=${elapsedStage('queued', 'execution_begin')}us '
+                  'tx-read=${elapsedStage('command_read_begin', 'command_read_end')}us '
+                  'tx-wait=${elapsedStage('transaction_begin', 'transaction_enter')}us '
+                  'target=${elapsedStage('target_validation_begin', 'target_validation_end')}us '
+                  'candidates=${elapsedStage('candidates_begin', 'candidates_end')}us '
+                  'reach-cpu=${elapsedStage('reachability_compute_begin', 'reachability_compute_end')}us '
+                  'writes(station/reach/rev)=${elapsedStage('station_write_begin', 'station_write_end')}/${elapsedStage('reachability_writes_begin', 'reachability_writes_end')}/${elapsedStage('revision_write_begin', 'revision_write_end')}us '
+                  'commit-tail=${elapsedStage('transaction_body_end', 'transaction_end')}us '
+            : '';
         lines.add(
           '#${entry.key} $label · $result · rev=${applied?['worldRevision']}/${applied?['cameraRevision']} '
           'tap→draw=${tapToDraw}us '
@@ -631,13 +658,17 @@ class BoardDiagnostics extends ChangeNotifier {
           'scene=${sceneUs}us hit=${scene.where((r) => r['hit'] == true).length}/${scene.length} '
           'prep(frame/board/persistent)=${stage('frame_capture')?['duration_us'] ?? '?'}/${stage('board_prepare')?['duration_us'] ?? '?'}/${stage('persistent_prepare')?['duration_us'] ?? '?'}us '
           'persistent-hit=${stage('persistent_prepare')?['hit'] ?? '?'} '
-          'cache=${cache?['result'] ?? '?'}:${cache?['duration_us'] ?? '?'}us '
+          'cache=${cache?['result'] ?? '?'}:${total(geometry, 'duration_us') ?? '?'}us '
           'assets=${ready?['ready'] ?? '?'} svg-wait=${stage('ground_ready')?['wait_us'] ?? (ready?['ready'] == true ? 0 : '?')}us '
           'catalog-loading=${ready?['loading'] ?? '?'} templates=${stage('templates_ready')?['duration_us'] ?? '?'}us '
           'request→ready=${elapsedStage('asset_request', 'ground_ready')}us hit/miss=${stage('ground_ready')?['hits'] ?? 0}/${stage('ground_ready')?['misses'] ?? 0} '
           'pictures=${paint?['pictures_drawn'] ?? '?'}/${paint?['pictures_attempted'] ?? '?'} '
-          'retained=${stage('retained_counts')?['duration_us'] ?? '?'}us hit=${stage('retained_counts')?['hit'] ?? '?'} +/keep=${stage('retained_counts')?['created'] ?? '?'}/${stage('retained_counts')?['retained'] ?? '?'} '
-          'DB=${elapsedStage('transaction_begin', 'transaction_end')}us publish→notify=${elapsedStage('published', 'notify_end')}us '
+          'coast=${total(coast, 'duration_us') ?? '?'}us hit/miss=${hits(coast, 'hit')} '
+          'surface=${total(retained, 'surface_us') ?? '?'}us hit/miss=${hits(retained, 'surface_hit')} '
+          'retained=${total(retained, 'duration_us') ?? '?'}us hit/miss=${hits(retained, 'hit')} +/keep=${total(retained, 'created') ?? '?'}/${stage('retained_counts')?['retained'] ?? '?'} '
+          '$transactionPhases'
+          'transaction=${elapsedStage('transaction_begin', 'transaction_end')}us '
+          'state-publish=${elapsedStage('state_publish_begin', 'published')}us publish→notify=${elapsedStage('published', 'notify_end')}us '
           'paint=${paint?['paint_us'] ?? '?'}us draw=${last['draw_us'] ?? '?'}us '
           'cells=${stage('frame_capture')?['visibleCells'] ?? '?'} hiányzik=${missing.isEmpty ? '-' : missing.join(',')}',
         );

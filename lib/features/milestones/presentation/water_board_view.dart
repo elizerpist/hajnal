@@ -509,25 +509,37 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       while (true) {
         if (!mounted || !current()) return;
         requested = _scene(catalog);
-        final templateStart = requestOp == null ? null : requestTrace!.now;
+        // A running loader may have started before this operation or scene.
+        final trace = widget.controller.diagnostics;
+        final operation = trace?.activeMeasurement;
+        final captureToken = trace?.captureId;
+        final requestRevision = _latestFrame?.state.revision;
+        final templateStart = operation == null ? null : trace!.now;
+        if (operation != null) {
+          trace!.event(
+            'assets',
+            'asset_request',
+            op: operation,
+            captureToken: captureToken,
+          );
+        }
         await catalog.prepareTemplates(requested.geometry);
         if (templateStart != null) {
-          requestTrace!.event(
+          trace!.event(
             'assets',
             'templates_ready',
-            op: requestOp,
-            captureToken: requestCapture,
-            data: {'duration_us': requestTrace.now - templateStart},
+            op: operation,
+            captureToken: captureToken,
+            data: {
+              'duration_us': trace.now - templateStart,
+              'worldRevision': requestRevision,
+            },
           );
         }
         if (!current()) return;
         if (!_sameScene(requested, _scene(catalog))) continue;
-        final trace = widget.controller.diagnostics;
-        final operation = trace?.activeMeasurement;
-        final requestRevision = _latestFrame?.state.revision;
         final assetStart = operation == null ? null : trace!.now;
         final preparationsBefore = BoardMetrics.imagePreparations;
-        final captureToken = trace?.captureId;
         final groundAssets = <String>{
           if (requested.roads.isNotEmpty) '$_assets/sand_base.svg',
           ...requested.roads,

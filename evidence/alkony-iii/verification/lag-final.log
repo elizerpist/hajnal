@@ -1,0 +1,59 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_transaction_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_transaction_test.dart: station transaction separates SQLite reads, CPU rules, writes and commit
+00:01 +1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_lag_diagnostics_test.dart
+00:11 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_lag_diagnostics_test.dart: manual lag window is silent idle and stops at 20 seconds
+00:11 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_lag_diagnostics_test.dart: camera operation keeps its revision, stages, gaps and unpaired frames
+00:11 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_lag_diagnostics_test.dart: accepting a camera tap never supersedes its own pointer operation
+00:11 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_lag_diagnostics_test.dart: manual window preserves stock and station acceptance witnesses
+00:11 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_lag_diagnostics_test.dart: submit time excludes callback delay and frame wait matches revisions
+00:12 +6: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_surface_performance_test.dart
+00:22 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+00:27 +7: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_candidates_test.dart
+00:40 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_candidates_test.dart: ordered candidate parity and warm single-command CPU control
+00:48 +8: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_lag_measurement_test.dart
+00:56 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-classic-1.0-pan valid-draw
+Shell: ALKONY_III 8-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 8-classic-2.0-pan valid-draw
+Shell: ALKONY_III 8-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 8-station-cold valid-draw
+Shell: ALKONY_III 8-station-1 valid-draw
+Shell: ALKONY_III 8-station-2 valid-draw
+Shell: ALKONY_III 8-station-3 valid-draw
+Shell: ALKONY_III 8-station-4 valid-draw
+Shell: ALKONY_III 8-station-5 valid-draw
+Shell: ALKONY_III 8-station-6 valid-draw
+Shell: ALKONY_III 8-station-7 valid-draw
+Shell: ALKONY_III 8-station-8 valid-draw
+Shell: ALKONY_III 8-station-9 valid-draw
+Shell: ALKONY_III 8-station-10 valid-draw
+Shell: ALKONY_III 50-classic-1.0-pan valid-draw
+Shell: ALKONY_III 50-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 50-classic-2.0-pan valid-draw
+Shell: ALKONY_III 50-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 50-station-cold valid-draw
+Shell: ALKONY_III 50-station-1 valid-draw
+Shell: ALKONY_III 50-station-2 valid-draw
+Shell: ALKONY_III 50-station-3 valid-draw
+Shell: ALKONY_III 50-station-4 valid-draw
+Shell: ALKONY_III 50-station-5 valid-draw
+Shell: ALKONY_III 50-station-6 valid-draw
+Shell: ALKONY_III 50-station-7 valid-draw
+Shell: ALKONY_III 50-station-8 valid-draw
+Shell: ALKONY_III 50-station-9 valid-draw
+Shell: ALKONY_III 50-station-10 valid-draw
+02:11 +9: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_scene_coverage_test.dart
+02:18 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/osveny_scene_coverage_test.dart: same vs changed coverage: Classic/Alkony shared resource zone
+02:46 +10: All tests passed!

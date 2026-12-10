@@ -20,14 +20,16 @@ Forrás: a felhasználó aktuális megbízása és `docs/implementation/merfoldk
 | A04 | A3 | Basic/legacy cinema | Kertmozi 1/2 páros valódi kapuinál teljes száraz váll, 3-as kontroll, üres/víz/fa érintetlen | kapumátrix + appkivágások | DONE |
 | A05 | A4 | app render | azonos seed/kamera Basic+Extended, 2D+3D, távoli és közeli appképek a megnevezett csatlakozásokról | teljes képek + nagyított kivágások | DONE |
 | A06 | A4 / user | classic / domain | Régi képe azonos, mentés/geometria/érintés nem regresszál | pixelkontroll + meglévő regressziók | DONE |
-| B01 | B állomás | repository / diagnostics | queue/read/candidates/reachability/write/commit külön, op ID; egyetlen 20 mp-os recorder | tranzakció- és exportteszt | NOT DONE |
-| B02 | B kontroll | measurement tests | 10 meleg azonos 3×3 Fényszövő kontroll, hideg/meleg asset; pontos környezet/n | nyers megosztható mérés | NOT DONE |
-| B03 | B javítás | csak igazolt szakasz | legfeljebb egy körülhatárolt igazolt javítás vagy őszinte ellenbizonyíték/nyitott ok | ugyanaz előtte/utána + szabályparitás | NOT DONE |
-| B04 | B kamera | meglévő console/recorder | tényleges indítás→bezárás→zoom/pan→másolás: fejléc, műveletsorok, rev, UI/raster külön; same/changed cellák | app widget route, nyers exportok 1×/2× Régi/Alkony | NOT DONE |
-| D01 | átadás | shared journal | alap/jelölt SHA, képek, nyers mérés, n, eredmény/nyitott pont, telefonos lépések commitolva és pusholva | commitra mutató journal | NOT DONE |
+| B01 | B állomás | repository / diagnostics | queue/read/candidates/reachability/write/commit külön, op ID; egyetlen 20 mp-os recorder | tranzakció- és exportteszt | DONE |
+| B02 | B kontroll | measurement tests | 10 meleg azonos 3×3 Fényszövő kontroll, hideg/meleg asset; pontos környezet/n | nyers megosztható mérés | DONE |
+| B03 | B javítás | csak igazolt szakasz | legfeljebb egy körülhatárolt igazolt javítás vagy őszinte ellenbizonyíték/nyitott ok | ugyanaz előtte/utána + szabályparitás | DONE |
+| B04 | B kamera | meglévő console/recorder | tényleges indítás→bezárás→zoom/pan→másolás: fejléc, műveletsorok, rev, UI/raster külön; same/changed cellák | app widget route, nyers exportok 1×/2× Régi/Alkony | DONE |
+| D01 | átadás | shared journal | alap/jelölt SHA, képek, nyers mérés, n, eredmény/nyitott pont, telefonos lépések commitolva és pusholva | commitra mutató journal | PARTIAL |
 | D02 | átadás | normál build/starter | aláírt lib/main.dart HUMAN, közvetlen tesztletöltés és fluvi helyi fájl, pontos SHA/hash; csomag/aláíró/versionCode ellenőrzés | normál Actions kapuk + APK metadata/hash | NOT DONE |
 | D03 | user | fizikai telefon | tulajdonosi telefonos átvétel | a tulajdonos tesztje; nem helyettesíti helyi próba | BLOCKED |
 
 A D03 a felhasználó által kifejezetten későbbre vállalt fizikai elfogadás. A kamera gyorsulása szoftveres helyi környezetből INCONCLUSIVE maradhat; az APK átadását nem blokkolja.
 
 A grafikai ellenőrzés: 12 valódi app-jelenet × 6 kép, 36 képkivágás, 180 világpontminta; 32 páros/nem páros moziváll-eset; teljes part újrahasználása kamerafeltárás és preview/forgatás mellett; hideg UI témaváltás egy addig be nem töltött, képen kívüli állomássablonnal. A régi 2D/3D repóbeli pixelbaseline is azonos. A renderer és a board view meglévő nagy állományai a renderkompozíció és annak életciklusának tulajdonosai; a hozzáadott erőforrás-handle adapter és a száraz felszín külön egység. Tárolási vagy domén-workflow nem került a UI-ba; általános renderrefaktor nem része ennek a körnek.
+
+B végső ellenőrzés: 95 összevont teszt, 7 végső exportteszt és külön 10 mérési/paritásteszt sikeres; teljes analyze tiszta, 437 fájl formátuma változatlan. Az egyetlen gyorsítási próba elutasítva és visszavonva (14/33 ellenpélda, 772 megváltozott partnormál); megtartott lagoptimalizálás nincs, kamera INCONCLUSIVE. A nyers helyi mérés a `alkony-iii/lag/README.md` jegyzékből elérhető.

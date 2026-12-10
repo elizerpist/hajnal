@@ -811,11 +811,14 @@ class WaterController extends ChangeNotifier {
     int? diagnosticOp,
   }) {
     final trace = diagnostics?.measuring == true ? diagnostics : null;
+    trace?.event('queue', 'queued', op: diagnosticOp);
     final next = _pending.then((_) async {
+      trace?.event('queue', 'execution_begin', op: diagnosticOp);
       try {
         final result = diagnosticOp == null || trace == null
             ? await operation()
             : await trace.trace(diagnosticOp, operation);
+        trace?.event('controller', 'state_publish_begin', op: diagnosticOp);
         if (result.applied &&
             result.state != null &&
             _state?.revision == result.previousRevision) {

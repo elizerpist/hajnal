@@ -1,0 +1,3 @@
+Hajnal R04 · unknown · 3D · Extended · fullscreen · kimaradt: 0
+UI/raster unpaired · UI n=0 median/p95=? · raster n=0 median/p95=? · frame-minta-kimaradt=0 · vsync-keret=16667us
+#5 Léptetés · rajz beadva · rev=42/14 tap→draw=70454us input→begin=3253us next-frame=1043us frame→board=43681us visibility=394us hit=false scene=90us hit=1/2 prep(frame/board/persistent)=809/1370/63us persistent-hit=false cache=hit:23us assets=true svg-wait=0us catalog-loading=false templates=?us request→ready=?us hit/miss=0/0 pictures=21/21 coast=5us hit/miss=1/0 surface=15us hit/miss=1/0 retained=19us hit/miss=1/0 +/keep=0/12 transaction=?us state-publish=?us publish→notify=?us paint=1520us draw=3782864us cells=108 hiányzik=-

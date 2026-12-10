@@ -1,0 +1,103 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:03 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:04 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:04 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:05 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:05 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:06 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:08 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:08 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:08 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:08 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:08 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:15 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:17 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:17 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:17 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:19 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:19 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:19 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+00:19 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:19 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:21 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/meetings_boundary_test.dart: meeting UI and application do not depend on storage adapters
+00:22 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/meetings_boundary_test.dart: voice has one shared panel, typed owners and platform adapter
+00:22 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/meetings_boundary_test.dart: meeting route teardown drains operations before service closure
+00:22 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/meetings_boundary_test.dart: meetings and sponsor planning use the same calendar and view switch owner
+00:30 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:30 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:30 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+00:30 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+00:30 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+00:30 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+00:31 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:31 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:31 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:31 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:31 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:32 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:37 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:41 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:45 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:50 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:50 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:50 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:53 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:53 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+00:58 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:00 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+01:00 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:00 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:00 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:07 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:07 +52: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/alkony_iii_boundary_test.dart
+01:07 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:08 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:09 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:14 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+01:18 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:27 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:40 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:46 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:46 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:46 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:46 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:46 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:46 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:47 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:47 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:47 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:56 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:56 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:56 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:56 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+unhandled element <defs/>; Picture key: Svg loader
+01:56 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+01:56 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:03 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:03 +75: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:03 +76: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:03 +77: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +78: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +79: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +80: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +81: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +82: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +83: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +84: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:04 +85: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:05 +86: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:05 +87: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:05 +88: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:06 +89: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:13 +90: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:13 +91: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:13 +92: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:13 +93: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:21 +94: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+02:23 +95: All tests passed!

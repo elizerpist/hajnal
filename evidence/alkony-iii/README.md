@@ -24,3 +24,5 @@ Kontroll: a Holdstég 3×3 nyílt vize/stégnyílásai a távoli képeken; a ví
 A forest sablonok csak a közös SVG-parser publikus nevének forrásujjlenyomata miatt regenerálódtak; mind a 31 geometriai payload SHA-256-a változatlan: [jegyzék](template-payloads.json).
 
 A korábban commitolt Alkony II kontroll Régi 2D és 3D képe is byte-azonos RGBA eredményt ad: [baseline-összevetés](classic-baseline.json).
+
+A külön B commit [mérési jegyzéke és nyers exportjai](lag/README.md), valamint a [végső helyi ellenőrzés](verification/technical-final.log) itt érhetők el. Kamera: INCONCLUSIVE; fizikai elfogadás: PENDING, USER ONLY.

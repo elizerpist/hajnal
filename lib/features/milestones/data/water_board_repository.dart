@@ -335,14 +335,18 @@ class WaterBoardRepository
   }) async {
     final trace = BoardDiagnostics.current;
     final op = BoardDiagnostics.currentOperation;
-    trace?.event('db', 'transaction_begin', op: op);
+    void stage(String name) => trace?.event('db', name, op: op);
+    stage('transaction_begin');
     try {
       return await _db.transaction(() async {
+        stage('transaction_enter');
         final definition = _definition(stationKey);
         if (!definition.allowedSizes.contains(size)) {
           throw ArgumentError.value(size, 'size');
         }
+        stage('command_read_begin');
         final state = await _commandState(base);
+        stage('command_read_end');
         if (state == null) return BoardCommit(false, base!.revision, null);
         final existing = state.stations[stationKey];
         if (existing != null) {
@@ -362,6 +366,7 @@ class WaterBoardRepository
             (strictRevision || state.stations.isEmpty)) {
           throw StateError('The board changed before deployment');
         }
+        stage('target_validation_begin');
         var validPreview = preview;
         if (preview != null && previewType != null) {
           final valid = PathRules.targets(
@@ -375,6 +380,8 @@ class WaterBoardRepository
             validPreview = null;
           }
         }
+        stage('target_validation_end');
+        stage('candidates_begin');
         final options = definition.role == StationRole.root
             ? PathRules.rootCandidates(
                 state.tiles,
@@ -388,8 +395,15 @@ class WaterBoardRepository
                 size: size,
                 stations: _footprints(state),
               );
+        trace?.event(
+          'db',
+          'candidates_end',
+          op: op,
+          data: {'count': options.length},
+        );
         if (options.isEmpty) return BoardCommit(false, state.revision, null);
         final cell = options[_choose(options.length)];
+        stage('station_write_begin');
         await _db
             .into(_db.waterMilestones)
             .insert(
@@ -400,6 +414,7 @@ class WaterBoardRepository
                 size: Value(size),
               ),
             );
+        stage('station_write_end');
         final next = await _refreshReachability(
           state.copyWith(
             stations: {
@@ -409,7 +424,10 @@ class WaterBoardRepository
             revision: state.revision + 1,
           ),
         );
+        stage('revision_write_begin');
         await _bump();
+        stage('revision_write_end');
+        stage('transaction_body_end');
         return BoardCommit(true, state.revision, next, cell: cell);
       });
     } finally {
@@ -507,10 +525,15 @@ class WaterBoardRepository
   });
 
   Future<WaterState> _refreshReachability(WaterState state) async {
+    final trace = BoardDiagnostics.current;
+    final op = BoardDiagnostics.currentOperation;
+    trace?.event('db', 'reachability_compute_begin', op: op);
     final reached = PathRules.network(
       state.tiles,
       stations: _footprints(state),
     ).reachedStationKeys;
+    trace?.event('db', 'reachability_compute_end', op: op);
+    trace?.event('db', 'reachability_writes_begin', op: op);
     final stations = {...state.stations};
     final rewards = {...state.earnedRewards};
     for (final station in state.stations.values) {
@@ -539,6 +562,7 @@ class WaterBoardRepository
         }
       }
     }
+    trace?.event('db', 'reachability_writes_end', op: op);
     return state.copyWith(stations: stations, earnedRewards: rewards);
   }
 
