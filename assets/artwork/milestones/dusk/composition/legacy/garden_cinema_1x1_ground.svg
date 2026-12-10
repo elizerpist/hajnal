@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" width="128" height="128" viewBox="0 0 128 128" data-edition="hajnal-alkony-v2">
+  <title>Kertmozi 1×1 · Part és nézőtér</title>
+  <defs>
+    <linearGradient id="gc-sand" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f8dfc2" />
+      <stop offset="1" stop-color="#e5b78b" />
+    </linearGradient>
+    <linearGradient id="gc-lawn" x2=".65" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#c8be76" />
+      <stop offset=".58" stop-color="#5295aa" />
+      <stop offset="1" stop-color="#4b7b8e" />
+    </linearGradient>
+    <linearGradient id="gc-deck" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f5d1ab" />
+      <stop offset="1" stop-color="#e1b187" />
+    </linearGradient>
+    <linearGradient id="material-3c677c" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#4e7c93" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#3c677c" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#33505e" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-c4a37b" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#e1bd92" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#c4a37b" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#8e785d" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="material-64598c" x1="14%" y1="0%" x2="79%" y2="100%">
+      <stop offset="0.0" stop-color="#796da4" stop-opacity="1" />
+      <stop offset="0.5" stop-color="#64598c" stop-opacity="1" />
+      <stop offset="1.0" stop-color="#4e4769" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+  <g id="gc-entrances" ns1:groupmode="layer" ns1:label="Négy ösvénybejárat" fill="none" stroke-linecap="butt">
+    <path d="M0 64H26M128 64H102M64 0V28M64 128V100" stroke="#9f6254" stroke-width="24" />
+    <path d="M0 64H26M128 64H102M64 0V28M64 128V100" stroke="#dfaa70" stroke-width="21" />
+    <path d="M0 64H27M128 64H101M64 0V29M64 128V99" stroke="#ffdc9a" stroke-width="18" />
+    <path d="M23 60q3-14 17-28M104 60q-6-20-17-27M21 70q11 23 37 33M106 68q-7 21-35 33" stroke="#e2cca5" stroke-width="7" />
+  </g>
+  <g id="gc-seating-deck" ns1:groupmode="layer" ns1:label="Nézőtér">
+    <path d="M32 63q28-6 59-.5l10 28q-32 12-71 2Z" fill="url(#material-64598c)" opacity=".27" />
+    <path d="M33 62.5q28-5.8 57 .4L99 89q-32 10-66 3Z" fill="url(#gc-deck)" />
+    <path d="M31.8 70q31-3 60.7-.2M32 78q34-1.1 62.8-.3M32.8 86.4q32 .4 64-2" stroke="#d0a077" fill="none" stroke-width=".8" />
+  </g>
+</svg>
