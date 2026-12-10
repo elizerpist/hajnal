@@ -256,6 +256,12 @@ A Régi artwork, mentési út, pályageometria, naplózás, culling és betölt�
 
 Utólagos HUMAN-build: a `7c6fb30c923d239dba249768be1b46abd223fbdc` jelölt verify kapuja elavult ujjlenyomatú generált erdősablonokon megállt (Actions 48540164919). A hivatalos generátor frissítette a 31 archívum forrás-ujjlenyomatát; a fejlécek többi része és a teljes geometriai adattartalom bájtról bájtra változatlan, a 2480 bejegyzést vizsgáló frissességellenőrzés átment. A módosítás nem rajzolja át az asseteket, és nem változtat pályageometriát.
 
+## 2026. december 10. – Alkony II telefonos visszajelzés, talaj/part és lag
+
+Tesztelt alkalmazás: `63ee2f9610516f5ac19112e2e62a657bb784eaa6`. A telefonos képeken a korábbiaknál kidolgozottabb állomások mellett három külön eltérés látszik: a nyílt part inkább lekerekített, mint sziklás; a Kertmozihoz látszólag csak az út ér oda; összekötött lapkáknál külön sötét ovális fűréteg és világos összekötő talaj jelenik meg. A korábbi Alkony II mintapontos út- és belsővarrat-átvétel ezeket nem fedte le. A kódban az izolált festett földmaszk és a szélesebb kapcsolt terep külön réteg; a legacy mozi 1×1/2×2 szintén külön szigetalapot használ. [Assetekből komponált anyagpróba](HAJNAL_ALKONY_TALAJ_ANYAGPROBA.jpg) és [integrációs, diagnosztikai prompt](HAJNAL_ALKONY_FOLYTONOS_TALAJ_ES_LAG_PROMPT.md). A 33 átlátszó fedőrajz helyi izolált renderje megvan; az új anyagok bekötése és a közös talaj tényleges appbeli pixel-átvétele még nem történt meg.
+
+A három Régi, Extended, 3D, fullscreen lerakás ujjfelengedéstől a célhoz kötött draw beadásáig 273,339 / 107,674 / 53,771 ms; DB-tranzakció 30,748 / 20,606 / 20,555 ms; előnézet-átvétel 0,131 / 0,071 / 0,075 ms. Az első mintánál 1× zoom, 140 látható cella; az utóbbi kettőnél 2×, 73. A festő saját mért ideje 6,715 / 3,294 / 3,391 ms, a UI/raszter nincs párosítva. Kamera- vagy scroll-művelet ebből az exportból nem mérhető, és a három minta terhelésfüggést önmagában nem igazol. Következő: a kamera és a lerakás külön, kontrollált mérési útja; csak a méréssel azonosított szakasz javítható. Új appkód, APK és fizikai átvétel nincs ebben a commitban.
+
 ## A következő bejegyzés
 
 1. Új javítás vagy implementációs prompt előtt olvasd el a teljes előzményt. Nevezd meg, melyik korábbi hipotézishez kapcsolódik a feladat, és milyen új bizonyíték vagy eltérő mechanizmus indokolja a következő próbát. Változatlan hipotézis és azonos eredmény esetén zárd le azt a kísérleti irányt.
