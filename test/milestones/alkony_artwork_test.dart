@@ -103,7 +103,19 @@ void main() {
           path.startsWith('assets/artwork/milestones/dusk/') &&
           path.endsWith('.svg'),
     );
-    expect(vectors, hasLength(84));
+    expect(vectors, hasLength(118));
+    expect(
+      vectors.where(
+        (path) =>
+            !path.contains('/composition/') && !path.contains('/materials/'),
+      ),
+      hasLength(84),
+    );
+    expect(
+      vectors.where((path) => path.contains('/composition/')),
+      hasLength(33),
+    );
+    expect(vectors.where((path) => path.contains('/materials/')), hasLength(1));
     for (final path in vectors) {
       final picture = await vg.loadPicture(
         SvgStringLoader(await rootBundle.loadString(path)),
@@ -123,6 +135,7 @@ void main() {
             path.endsWith('.svg'),
       );
       var tested = 0;
+      var original = 0;
       for (final path in vectors) {
         final source = await rootBundle.loadString(path);
         final withoutImages = source.replaceAll(
@@ -162,8 +175,11 @@ void main() {
           reason: 'embedded image must change the rendered pixels: $path',
         );
         tested++;
+        if (!path.contains('/composition/')) original++;
       }
-      expect(tested, 77);
+      expect(original, 77);
+      expect(tested - original, 4);
+      expect(tested, 81);
     },
   );
   test('all 33 dusk chooser previews contain visible pixels', () async {

@@ -7,8 +7,43 @@ import 'package:hajnal/features/milestones/presentation/dusk_surface.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'support/osveny_fixture.dart';
 
+// ARM/x86 Skia path sampling differs by float32 rounding (observed 0.000030
+// world units). Keep subpixel tolerance; normal direction and edge order matter.
+bool _sameEdge(List<dynamic> a, List<dynamic> b) =>
+    a.length == 8 &&
+    b.length == 8 &&
+    List.generate(8, (i) => i).every(
+      (i) =>
+          ((a[i] as num) - (b[i] as num)).abs() <=
+          (i == 4 || i == 5 ? 100 : 200),
+    );
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'parity tolerance rejects every saved inverted-normal counterexample',
+    () {
+      final rejected =
+          jsonDecode(
+                File(
+                  'evidence/alkony-iii/lag/surface-parity-rejected-trial.json',
+                ).readAsStringSync(),
+              )
+              as Map;
+      expect(rejected, hasLength(14));
+      for (final entry in rejected.entries) {
+        final first = (entry.value as Map)['first'] as Map;
+        expect(
+          _sameEdge(first['actual'] as List, first['expected'] as List),
+          isFalse,
+          reason: entry.key as String,
+        );
+      }
+      final edge = [0, 0, 0, 0, 1000000, 0, 0, 0];
+      expect(_sameEdge(edge, [30, 0, 0, 0, 1000000, 0, 0, 0]), isTrue);
+      expect(_sameEdge(edge, [201, 0, 0, 0, 1000000, 0, 0, 0]), isFalse);
+    },
+  );
   test(
     'warm full contour preparation and complete edge/UV/normal parity',
     () async {
@@ -108,7 +143,7 @@ void main() {
           final mismatches = [
             for (var i = 0; i < rows.length; i++)
               if (i >= previous.length ||
-                  jsonEncode(rows[i]) != jsonEncode(previous[i]))
+                  !_sameEdge(rows[i] as List, previous[i] as List))
                 i,
           ];
           if (mismatches.isNotEmpty || rows.length != previous.length) {
@@ -132,7 +167,7 @@ void main() {
           differences,
           isEmpty,
           reason:
-              'complete pre-change world-contour coordinates, UVs and outward normals',
+              'complete pre-change edge order/count, coordinates/UV (0.0002), normals (0.0001)',
         );
       }
     },

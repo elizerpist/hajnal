@@ -52,8 +52,13 @@ class _DelayedWaterBundle extends CachingAssetBundle {
 }
 
 void main() {
+  // Production image/template futures outlive a board. Keep their callbacks in
+  // one FakeAsync zone across these scenarios, as in the Alkony III app matrix.
+  final cases = <(String, WidgetTesterCallback)>[];
+  void scenario(String name, WidgetTesterCallback body) =>
+      cases.add((name, body));
   for (final perspective in [false, true]) {
-    testWidgets(
+    scenario(
       'same fullscreen camera and state for both artwork sets 3D=$perspective',
       (tester) async {
         tester.view.physicalSize = const Size(412, 892);
@@ -208,7 +213,7 @@ void main() {
       },
     );
   }
-  testWidgets('a cancelled slow theme request keeps the old visible board', (
+  scenario('a cancelled slow theme request keeps the old visible board', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 892);
@@ -261,7 +266,7 @@ void main() {
     await controller.close();
     controller.dispose();
   });
-  testWidgets('a missing theme asset leaves the old board visible', (
+  scenario('a missing theme asset leaves the old board visible', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(412, 892);
@@ -314,7 +319,7 @@ void main() {
     await controller.close();
     controller.dispose();
   });
-  testWidgets('dusk survives changing shell and projection', (tester) async {
+  scenario('dusk survives changing shell and projection', (tester) async {
     tester.view.physicalSize = const Size(412, 892);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -368,5 +373,13 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();
+  });
+  testWidgets('Alkony A/B and theme lifecycle: shared async resource zone', (
+    tester,
+  ) async {
+    for (final (name, body) in cases) {
+      debugPrint('ALKONY_AB $name');
+      await body(tester);
+    }
   });
 }

@@ -24,7 +24,7 @@ Forrás: a felhasználó aktuális megbízása és `docs/implementation/merfoldk
 | B02 | B kontroll | measurement tests | 10 meleg azonos 3×3 Fényszövő kontroll, hideg/meleg asset; pontos környezet/n | nyers megosztható mérés | DONE |
 | B03 | B javítás | csak igazolt szakasz | legfeljebb egy körülhatárolt igazolt javítás vagy őszinte ellenbizonyíték/nyitott ok | ugyanaz előtte/utána + szabályparitás | DONE |
 | B04 | B kamera | meglévő console/recorder | tényleges indítás→bezárás→zoom/pan→másolás: fejléc, műveletsorok, rev, UI/raster külön; same/changed cellák | app widget route, nyers exportok 1×/2× Régi/Alkony | DONE |
-| D01 | átadás | shared journal | alap/jelölt SHA, képek, nyers mérés, n, eredmény/nyitott pont, telefonos lépések commitolva és pusholva | commitra mutató journal | PARTIAL |
+| D01 | átadás | shared journal | alap/jelölt SHA, képek, nyers mérés, n, eredmény/nyitott pont, telefonos lépések commitolva és pusholva | commitra mutató journal | DONE |
 | D02 | átadás | normál build/starter | aláírt lib/main.dart HUMAN, közvetlen tesztletöltés és fluvi helyi fájl, pontos SHA/hash; csomag/aláíró/versionCode ellenőrzés | normál Actions kapuk + APK metadata/hash | NOT DONE |
 | D03 | user | fizikai telefon | tulajdonosi telefonos átvétel | a tulajdonos tesztje; nem helyettesíti helyi próba | BLOCKED |
 
@@ -33,3 +33,5 @@ A D03 a felhasználó által kifejezetten későbbre vállalt fizikai elfogadás
 A grafikai ellenőrzés: 12 valódi app-jelenet × 6 kép, 36 képkivágás, 180 világpontminta; 32 páros/nem páros moziváll-eset; teljes part újrahasználása kamerafeltárás és preview/forgatás mellett; hideg UI témaváltás egy addig be nem töltött, képen kívüli állomássablonnal. A régi 2D/3D repóbeli pixelbaseline is azonos. A renderer és a board view meglévő nagy állományai a renderkompozíció és annak életciklusának tulajdonosai; a hozzáadott erőforrás-handle adapter és a száraz felszín külön egység. Tárolási vagy domén-workflow nem került a UI-ba; általános renderrefaktor nem része ennek a körnek.
 
 B végső ellenőrzés: 95 összevont teszt, 7 végső exportteszt és külön 10 mérési/paritásteszt sikeres; teljes analyze tiszta, 437 fájl formátuma változatlan. Az egyetlen gyorsítási próba elutasítva és visszavonva (14/33 ellenpélda, 772 megváltozott partnormál); megtartott lagoptimalizálás nincs, kamera INCONCLUSIVE. A nyers helyi mérés a `alkony-iii/lag/README.md` jegyzékből elérhető.
+
+Az első CI-kapu 1009 sikeres / 5 sikertelen tesztjének célzott korrekciója: 118 SVG = 84 eredeti + 33 overlay + 1 maszk; 81 képes SVG = 77 eredeti + 4 overlay; közös FakeAsync környezet a meglévő öt A/B forgatókönyvhöz; szűk ARM/x86 numerikus tűrés a teljes kontúr-oracle-ben, a 14 korábbi hibás ellenpélda változatlan elutasításával. 11 célzott teszt és a teljes analyze zöld; production-kód változatlan.

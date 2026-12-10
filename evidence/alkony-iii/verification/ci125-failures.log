@@ -1,0 +1,199 @@
+Run: https://github.com/elizerpist/hajnal/actions/runs/48632231861
+SHA: 263cbbdf599a5c11a022f2bdcaa79502199923a5
+Result: 1009 tests passed, 5 failed; all HUMAN jobs skipped. Failure extracts follow; full log in Actions.
+
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:20.8128277Z 01:29 +327: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.2755023Z 01:29 +328: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3143237Z 01:29 +329: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3305518Z 01:29 +330: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3459438Z 01:29 +330 -1: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3832432Z 01:29 +330 -1: /home/runner/work/hajnal/hajnal/test/milestones/alkony_artwork_test.dart: dusk vector pack decodes through the production SVG loader [E]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3858931Z   Expected: an object with length of <84>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3885968Z     Actual: WhereIterable<String>:[
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3902212Z               'assets/artwork/milestones/dusk/composition/legacy/garden_cinema_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3903124Z               'assets/artwork/milestones/dusk/composition/legacy/garden_cinema_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3903912Z               'assets/artwork/milestones/dusk/composition/stations/fenyszovo_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3904560Z               'assets/artwork/milestones/dusk/composition/stations/fenyszovo_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3905170Z               'assets/artwork/milestones/dusk/composition/stations/fenyszovo_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3905853Z               'assets/artwork/milestones/dusk/composition/stations/garden_cinema_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3906492Z               'assets/artwork/milestones/dusk/composition/stations/holdsteg_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3907112Z               'assets/artwork/milestones/dusk/composition/stations/holdsteg_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3907884Z               'assets/artwork/milestones/dusk/composition/stations/holdsteg_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3908528Z               'assets/artwork/milestones/dusk/composition/stations/kockavolgy_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3909204Z               'assets/artwork/milestones/dusk/composition/stations/kockavolgy_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3909794Z               'assets/artwork/milestones/dusk/composition/stations/kockavolgy_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3910434Z               'assets/artwork/milestones/dusk/composition/stations/leghajokikoto_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3911130Z               'assets/artwork/milestones/dusk/composition/stations/leghajokikoto_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3912145Z               'assets/artwork/milestones/dusk/composition/stations/leghajokikoto_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3912884Z               'assets/artwork/milestones/dusk/composition/stations/lookout_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3913543Z               'assets/artwork/milestones/dusk/composition/stations/lookout_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3914151Z               'assets/artwork/milestones/dusk/composition/stations/lookout_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3914740Z               'assets/artwork/milestones/dusk/composition/stations/vampirkastely_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3915422Z               'assets/artwork/milestones/dusk/composition/stations/vampirkastely_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3916046Z               'assets/artwork/milestones/dusk/composition/stations/vampirkastely_3x3_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3916692Z               'assets/artwork/milestones/dusk/composition/stations/viharkertesz_1x1_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3917326Z               'assets/artwork/milestones/dusk/composition/stations/viharkertesz_2x2_ground.svg',
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3993893Z   package:matcher                                     expect
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3994425Z   package:flutter_test/src/widget_tester.dart 473:18  expect
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3994998Z   test/milestones/alkony_artwork_test.dart 106:5      main.<fn>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:21.3995438Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4104189Z 01:30 +330 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4124414Z 01:30 +330 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_artwork_test.dart: embedded SVG images contribute painted pixels across the pack [E]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4125215Z   Expected: <77>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4125612Z     Actual: <81>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4125843Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4126157Z   package:matcher                                     expect
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4126517Z   package:flutter_test/src/widget_tester.dart 473:18  expect
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4126882Z   test/milestones/alkony_artwork_test.dart 166:7      main.<fn>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4127260Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4583812Z 01:30 +331 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.4901886Z 01:30 +332 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:22.5222041Z 01:30 +333 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:23.0539043Z 01:31 +334 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:23.1409853Z 01:31 +335 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:27.0655251Z 01:35 +336 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:28.6133616Z 01:36 +337 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.2198176Z 01:37 +338 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.2854757Z 01:37 +339 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.3041289Z 01:37 +340 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.8935538Z 01:38 +341 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.9000377Z 01:38 +342 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.9115733Z 01:38 +343 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:29.9187596Z 01:38 +344 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:30.4555032Z 01:38 +345 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:30.5639029Z 01:38 +346 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:30.6061848Z 01:38 +347 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:30.6292515Z 01:38 +348 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:51.8453314Z 02:00 +378 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:51.8454344Z unhandled element <defs/>; Picture key: Svg loader
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5097445Z 02:00 +378 -2: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5099667Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5101027Z The following TestFailure was thrown running a test:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5101766Z Expected: MapArtworkTheme:<MapArtworkTheme.dusk>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5102617Z   Actual: MapArtworkTheme:<MapArtworkTheme.classic>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5103547Z requested=MapArtworkTheme.dusk; texts=Léghajókikötő | Kilátó | Régi | Alkony | 4 | 4 | 4
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5104083Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5104399Z When the exception was thrown, this was the stack:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5105353Z #4      main.<anonymous closure> (file:///home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart:177:9)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5106430Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5107258Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5108247Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5108978Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5109704Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5110148Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5110649Z (elided one frame from package:stack_trace)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5111017Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5111310Z This was caught by the test expectation on the following line:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5112116Z   file:///home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart line 177
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5112749Z The test description was:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5113344Z   same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5114251Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5115395Z 02:00 +378 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5116615Z 02:00 +378 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: same fullscreen camera and state for both artwork sets 3D=true [E]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5117551Z   Test failed. See exception logs above.
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5118493Z   The test description was: same fullscreen camera and state for both artwork sets 3D=true
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:52.5119161Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:53.5431721Z 02:01 +379 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:50:53.9853115Z 02:02 +380 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:00.3325024Z 02:08 +381 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:02.9320143Z 02:11 +382 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:03.4431065Z 02:11 +383 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:04.9430420Z 02:13 +384 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4793300Z 02:13 +385 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4821449Z 02:13 +386 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4854190Z 02:13 +387 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4871183Z 02:13 +388 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4895589Z 02:13 +389 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4911665Z 02:13 +390 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.4979370Z 02:13 +391 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.5011227Z 02:13 +392 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.9683245Z 02:14 +393 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.9711466Z 02:14 +394 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.9777088Z 02:14 +395 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.9837400Z 02:14 +396 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:05.9926273Z 02:14 +397 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:06.0873239Z 02:14 +398 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:06.0999058Z 02:14 +399 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:06.1167058Z 02:14 +400 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:16.2196876Z 02:24 +436 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:20.9775872Z 02:29 +437 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:23.3402173Z 02:31 +438 -3: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5264750Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5266024Z The following TestFailure was thrown running a test:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5266860Z Expected: MapArtworkTheme:<MapArtworkTheme.dusk>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5267428Z   Actual: MapArtworkTheme:<MapArtworkTheme.classic>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5268019Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5268280Z When the exception was thrown, this was the stack:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5269094Z #4      main.<anonymous closure> (file:///home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart:340:5)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5269863Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5270879Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5271544Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5272198Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5272982Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5273464Z <asynchronous suspension>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5274005Z (elided one frame from package:stack_trace)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5274405Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5274776Z This was caught by the test expectation on the following line:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5275652Z   file:///home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart line 340
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5276362Z The test description was:
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5276907Z   dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5278127Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5279208Z 02:35 +438 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 1 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5280432Z 02:35 +438 -4: /home/runner/work/hajnal/hajnal/test/milestones/alkony_ab_render_test.dart: dusk survives changing shell and projection [E]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5281342Z   Test failed. See exception logs above.
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5282007Z   The test description was: dusk survives changing shell and projection
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:27.5282668Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:28.0698976Z 02:36 +439 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 1 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:28.0721490Z 02:36 +440 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 1 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:28.0737897Z 02:36 +441 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 1 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:29.8183409Z 02:38 +442 -4: /home/runner/work/hajnal/hajnal/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:34.5269885Z 02:42 +443 -4: /home/runner/work/hajnal/hajnal/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(360.0, 740.0) text=1.0
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:35.4021141Z 02:43 +444 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 2 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:39.0653413Z 02:47 +445 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 2 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:39.0758496Z 02:47 +446 -4: /home/runner/work/hajnal/hajnal/test/milestones/v6_zoom_shell_matrix_test.dart: camera shell/mode/zoom matrix Size(320.0, 740.0) text=2.0
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:42.3144344Z 02:50 +447 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 2 3D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:43.0992076Z 02:51 +448 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 2 3D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:43.1108463Z 02:51 +449 -4: /home/runner/work/hajnal/hajnal/test/milestones/v4_visual_capture_test.dart: capture V4 2 3D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:43.6729714Z 02:52 +450 -4: /home/runner/work/hajnal/hajnal/test/milestones/v8_holdsteg_test.dart: 3x3 dock has approved shore and the south gate has a neighboring road
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:43.7591453Z 02:52 +451 -4: /home/runner/work/hajnal/hajnal/test/milestones/v8_holdsteg_test.dart: south bend and connected tile render in 2D
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:44.5468908Z 02:52 +452 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:44.7517633Z 02:53 +453 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.3402965Z 02:53 +454 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.3818507Z 02:53 +455 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.4177136Z 02:53 +456 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.4602107Z 02:53 +457 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.4914286Z 02:53 +458 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.5349440Z 02:53 +459 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:51:45.5688999Z 02:53 +460 -4: /home/runner/work/hajnal/hajnal/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.1422502Z 03:18 +516 -4: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.2423601Z 03:18 +517 -4: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.2658195Z 03:18 +518 -4: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.3126083Z 03:18 +519 -4: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.3204751Z 03:18 +520 -4: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5410613Z 03:18 +520 -5: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity [E]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5463365Z   Expected: empty
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5463964Z     Actual: {
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5488530Z               '8': {
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5518668Z                 'edgeCount': 1106,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5519149Z                 'changed': 16,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5550911Z                 'first': {
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5578800Z                   'index': 6,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5598726Z                   'actual': [
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5599262Z                     461540680,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5609502Z                     264195190,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5610179Z                     461641235,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5610625Z                     269194153,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5610985Z                     999798,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5611454Z                     -20111,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5611837Z                     30000000,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5612219Z                     35000000
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5612622Z                   ],
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5613018Z                   'expected': [
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5613444Z                     461540680,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5613801Z                     264195190,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5614211Z                     461641235,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5614567Z                     269194183,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5614975Z                     999798,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5615371Z                     -20111,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5615732Z                     30000000,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T19:52:10.5616159Z                     35000000
