@@ -31,8 +31,8 @@ Elolvasva az AGENTS.md, a Flutter-specifikáció és a részletes alkalmazásspe
 | M01 | B első pont | production route | egy másolt ablakban place/pan/zoom/photo open/close; auto→manual, idle/expired/cold/warm/empty/superseded is | app belépési ponton clipboard | DONE |
 | M02 | B kontroll | fixture/hám | 8/50 út, azonos 4 állomás/seed, Régi/Alkony, 1×/2×, same/changed cellák, 0,5×/196 kontroll; cél n=10, tényleges n/környezet leírva | nyers szintetikus mérések és összesítés | DONE |
 | P01 | B javítás | csak igazolt tulajdonos | egy igazolt kis változás külön commitban vagy INCONCLUSIVE mérős jelölt; valódi topológia invalidál, paritás kötelező | azonos előtte/utána + 33 oracle/14 negatív/2D3D | DONE |
-| D01 | B átadás | meglévő journal | exact alap/jelölt, eredmény/n/nyers adatok/nyitott ok/telefonos lépések commitolva és pusholva | commitra mutató journal | PARTIAL |
-| D02 | B átadás / home AGENTS | HUMAN | normál aláírt main.dart APK az aktuális SHA-ból, rátelepítési metadata/hash, közvetlen link és fluvi fájl | rendes online kapuk + helyi APK vizsgálat | NOT DONE |
+| D01 | B átadás | meglévő journal | exact alap/jelölt, eredmény/n/nyers adatok/nyitott ok/telefonos lépések commitolva és pusholva | commitra mutató journal | DONE |
+| D02 | B átadás / home AGENTS | HUMAN | normál aláírt main.dart APK az aktuális SHA-ból, rátelepítési metadata/hash, közvetlen link és fluvi fájl | rendes online kapuk + helyi APK vizsgálat | PARTIAL |
 | D03 | user | fizikai telefon | tulajdonosi telefonos átvétel | kifejezetten későbbi felhasználói teszt | BLOCKED |
 
 D03 felhasználó által vállalt későbbi elfogadás. Igazolatlan gyorsulás nem blokkolja a kész mérős HUMAN átadását; nem készül általános renderrefaktor.
@@ -43,5 +43,5 @@ D03 felhasználó által vállalt későbbi elfogadás. Igazolatlan gyorsulás n
 - T04: a teljes út-DB/frame/surface trace igazolt; a végső state-publication kezdőhatár külön [piros](trace-v2-publication-red.log) → [14 zöld teszt](trace-v2-publication-green.log) kontrollal igazolt.
 - T09: nincs asset/Android/workflow/dependency/séma változás; 33 oracle +14 negatív példa, diagnosztika be/ki paritás, 180 világpont. A végső 72 appkép bájtra egyezik az alappal; a korábbi hideg 71/72-es helyi jegyzék megmaradt.
 - M02/P01: 320 UI +160 lefedettségi kontroll, kombinációnként n=10; részletek és korlátok: [mérési jegyzék](osveny-trace-v2/README.md). Nincs optimalizálási próba/bent hagyott változás; telefonos gyorsulás INCONCLUSIVE. Optimalizálás utáni n=0, ez a terv szerinti mérős átadás.
-- D01: a journal és nyers megosztható adatok elkészültek, a pontos alkalmazás-SHA és távoli commit még folyamatban.
-- D02: a normál online HUMAN-kapu és a fluvi-letöltés még hátravan. D03 a felhasználó által kifejezetten későbbre vállalt fizikai elfogadás.
+- D01: a journal és nyers megosztható adatok commitolva és pusholva: `1ffb29bfce0b43f710885cb4112259b2427990b6`; alkalmazás `f2ab0667701df38602af282b5568d8afbf13b145`.
+- D02: a normál HUMAN-kapu [128. futása](https://github.com/elizerpist/hajnal/actions/runs/48666820109) 1020 sikeres / két elavult túlcsordulási teszttel megállt. A kapacitásfüggő teszthám-korrekció 12/12 helyi tesztje és elemzése zöld; production-kód változatlan. A következő build és a fluvi-letöltés még hátravan. D03 a felhasználó által kifejezetten későbbre vállalt fizikai elfogadás.

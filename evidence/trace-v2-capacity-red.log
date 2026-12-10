@@ -1,0 +1,27 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-trace-v2/test/milestones/v8_diagnostics_test.dart
+00:00 +0: world paint is paired only with matching observed revisions
+00:00 +1: operations preserve pointer identity and a stopped capture is frozen
+00:00 +2: bounded capture counts evicted records
+00:00 +2 -1: bounded capture counts evicted records [E]
+  Expected: <4096>
+    Actual: <1102>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v8_diagnostics_test.dart 78:5       main.<fn>
+
+00:00 +2 -1: HUD floods do not evict completed operation summaries
+00:00 +2 -2: HUD floods do not evict completed operation summaries [E]
+  Expected: a value greater than <0>
+    Actual: <0>
+     Which: is not a value greater than <0>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/v8_diagnostics_test.dart 108:5      main.<fn>
+
+00:00 +2 -2: Some tests failed.

@@ -71,7 +71,7 @@ void main() {
     final trace = BoardDiagnostics();
     addTearDown(trace.dispose);
     trace.start({});
-    for (var i = 0; i < 1100; i++) {
+    for (var i = 0; i < BoardDiagnostics.capacity + 100; i++) {
       trace.event('test', 'record');
     }
     trace.stop();
@@ -94,7 +94,7 @@ void main() {
       'world_boundary',
       data: {'worldRevision': 2, 'cameraRevision': 1, 'editRevision': 3},
     );
-    for (var i = 0; i < 1500; i++) {
+    for (var i = 0; i < BoardDiagnostics.capacity + 100; i++) {
       trace.event('paint', 'hud_boundary');
     }
     trace.stop();

@@ -1,0 +1,30 @@
+2026-12-10T22:56:44.6124263Z 02:22 +559 -1: /home/runner/work/hajnal/hajnal/test/milestones/v6_actual_hud_occlusion_test.dart: all station controls are visible without scrolling at Size(412.0, 892.0)
+2026-12-10T22:56:44.6530058Z 02:22 +559 -1: /home/runner/work/hajnal/hajnal/test/milestones/v8_diagnostics_test.dart: bounded capture counts evicted records [E]
+2026-12-10T22:56:44.6531391Z   Expected: <4096>
+2026-12-10T22:56:44.6531586Z     Actual: <1102>
+2026-12-10T22:56:44.6531764Z
+2026-12-10T22:56:44.6544433Z   package:matcher                                     expect
+2026-12-10T22:56:44.6545138Z   package:flutter_test/src/widget_tester.dart 473:18  expect
+2026-12-10T22:56:44.6545620Z   test/milestones/v8_diagnostics_test.dart 78:5       main.<fn>
+2026-12-10T22:56:44.6546140Z
+2026-12-10T22:56:44.6558504Z 02:22 +560 -1: /home/runner/work/hajnal/hajnal/test/milestones/v8_diagnostics_test.dart: HUD floods do not evict completed operation summaries
+2026-12-10T22:56:44.6946742Z 02:22 +560 -2: /home/runner/work/hajnal/hajnal/test/milestones/v6_actual_hud_occlusion_test.dart: actual fullscreen action buttons are occluded at Size(320.0, 740.0) text scale 1.0 3D=false
+2026-12-10T22:56:44.6988645Z 02:22 +560 -2: /home/runner/work/hajnal/hajnal/test/milestones/v8_diagnostics_test.dart: HUD floods do not evict completed operation summaries [E]
+2026-12-10T22:56:44.6989403Z   Expected: a value greater than <0>
+2026-12-10T22:56:44.6990019Z     Actual: <0>
+2026-12-10T22:56:44.6990868Z      Which: is not a value greater than <0>
+2026-12-10T22:56:44.6994083Z
+2026-12-10T22:56:44.6994772Z   package:matcher                                     expect
+2026-12-10T22:56:44.6995146Z   package:flutter_test/src/widget_tester.dart 473:18  expect
+2026-12-10T22:56:44.6995514Z   test/milestones/v8_diagnostics_test.dart 108:5      main.<fn>
+2026-12-10T22:56:44.6995816Z
+2026-12-10T22:56:45.3755230Z 02:23 +561 -2: /home/runner/work/hajnal/hajnal/test/milestones/v6_actual_hud_occlusion_test.dart: actual fullscreen action buttons are occluded at Size(320.0, 740.0) text scale 2.0 3D=false
+2026-12-10T22:59:20.3977024Z 04:58 +1019 -2: /home/runner/work/hajnal/hajnal/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+2026-12-10T22:59:20.6483909Z 04:58 +1020 -2: Some tests failed.
+2026-12-10T22:59:20.7696568Z ##[error]Process completed with exit code 1.
+2026-12-10T22:59:20.7791587Z Post job cleanup.
+2026-12-10T22:59:20.7795156Z ##[start-action display=Cache pub dependencies;id=__2c41f698-f62c-4649-89fb-313c40b1d3c1.cache-pub]
+2026-12-10T22:59:20.7796909Z ##[end-action id=__2c41f698-f62c-4649-89fb-313c40b1d3c1.cache-pub;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-10T22:59:20.7798164Z ##[start-action display=Cache Flutter;id=__2c41f698-f62c-4649-89fb-313c40b1d3c1.cache-flutter]
+2026-12-10T22:59:20.7799225Z ##[end-action id=__2c41f698-f62c-4649-89fb-313c40b1d3c1.cache-flutter;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-10T22:59:20.7838721Z Post job cleanup.
