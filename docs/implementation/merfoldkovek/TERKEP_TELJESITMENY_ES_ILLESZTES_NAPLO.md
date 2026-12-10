@@ -252,7 +252,9 @@ A 3D partfalon külön rés oka az volt, hogy egy oldalirányú nyitott partél 
 
 Az összevont Ubuntu/proot ellenőrzésben a teljes `flutter analyze` tiszta és 141 teszt sikeres, a belsővarrat-kontrollal együtt. A 96 kombináció a három állomás 2×2 és 3×3 méretét, Basic/Extended utat, 2D/3D-t, 1×/2× DPR-t és 1×/1,17× zoomot fogja át. A kilenc Extended és három Basic út négy-négy forgatásának kapupixelei, 84 SVG dekódolása, a 77 beágyazott képet használó SVG tényleges képi hozzájárulása és 33 preview is ellenőrzött. Az alfa és a belső élek vizsgálata mintapontokra épül. A Régi mód két korábbi alkalmazásképe a mostani képekkel bájtról bájtra egyezik. [Ellenőrzési napló](../../../evidence/alkony-ii-consolidated.log) · [átvételi jegyzék](../../../evidence/alkony-ii-acceptance.md) · [2D Régi](../../../evidence/alkony-ii/app-ab/2d-regi.png) / [Alkony II](../../../evidence/alkony-ii/app-ab/2d-alkony.png) · [3D Régi](../../../evidence/alkony-ii/app-ab/3d-regi.png) / [Alkony II](../../../evidence/alkony-ii/app-ab/3d-alkony.png).
 
-A Régi artwork, mentési út, pályageometria, naplózás, culling és betöltési policy nem módosult. Nem készült APK, és nem indult kiadás. A helyi képek és widgetpróbák nem jelentik a fizikai telefonos átvételt.
+A Régi artwork, mentési út, pályageometria, naplózás, culling és betöltési policy nem módosult. A helyi képek és widgetpróbák nem jelentik a fizikai telefonos átvételt.
+
+Utólagos HUMAN-build: a `7c6fb30c923d239dba249768be1b46abd223fbdc` jelölt verify kapuja elavult ujjlenyomatú generált erdősablonokon megállt (Actions 48540164919). A hivatalos generátor frissítette a 31 archívum forrás-ujjlenyomatát; a fejlécek többi része és a teljes geometriai adattartalom bájtról bájtra változatlan, a 2480 bejegyzést vizsgáló frissességellenőrzés átment. A módosítás nem rajzolja át az asseteket, és nem változtat pályageometriát.
 
 ## A következő bejegyzés
 

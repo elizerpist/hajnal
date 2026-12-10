@@ -14,3 +14,5 @@ A mentett világ és annak kizárólagos írási útja a meglévő store/control
 | AII-06 | Átadó A4 | evidence és engineering journal | Egy összevont teszteredmény és visszakereshető bizonyíték; nincs APK-build vagy kiadás | proot Flutter analyze, 141 teszt a belsővarrat-kontrollal, napló és képek | DONE |
 
 A mátrix a három állomás minden méretének egy földút-portját és a hozzá kapcsolt két utat vizsgálja; a négy forgatás az útassetek teljes készletén is külön ellenőrzött. Az alfa- és belsőél-vizsgálat mintapontokra támaszkodik, nem minden eszköz minden képpontjára. A Holdstég keleti fakapuján a víz megőrzését a meglévő geometriai és klasszikus renderpróba ellenőrzi; a portmaszk csak földút–földút kapcsolatra készül. Fizikai telefonos átvétel és APK ebben a körben nem történt.
+
+A HUMAN build kapuja utóbb a katalógus megváltozott forrás-ujjlenyomata miatt elavultnak találta a generált erdősablonokat. A hivatalos generálás után mind a 31 archívumban bájtszinten azonos a geometriai adattartalom és minden fejlécmező, kivéve az ujjlenyomatot; a frissességellenőrzés 2480 bejegyzéssel átment. A Régi rajzolt assetjei és a geometria változatlanok.
