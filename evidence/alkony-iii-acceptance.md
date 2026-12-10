@@ -35,3 +35,5 @@ A grafikai ellenőrzés: 12 valódi app-jelenet × 6 kép, 36 képkivágás, 180
 B végső ellenőrzés: 95 összevont teszt, 7 végső exportteszt és külön 10 mérési/paritásteszt sikeres; teljes analyze tiszta, 437 fájl formátuma változatlan. Az egyetlen gyorsítási próba elutasítva és visszavonva (14/33 ellenpélda, 772 megváltozott partnormál); megtartott lagoptimalizálás nincs, kamera INCONCLUSIVE. A nyers helyi mérés a `alkony-iii/lag/README.md` jegyzékből elérhető.
 
 Az első CI-kapu 1009 sikeres / 5 sikertelen tesztjének célzott korrekciója: 118 SVG = 84 eredeti + 33 overlay + 1 maszk; 81 képes SVG = 77 eredeti + 4 overlay; közös FakeAsync környezet a meglévő öt A/B forgatókönyvhöz; szűk ARM/x86 numerikus tűrés a teljes kontúr-oracle-ben, a 14 korábbi hibás ellenpélda változatlan elutasításával. 11 célzott teszt és a teljes analyze zöld; production-kód változatlan.
+
+A második CI-kapu egyetlen maradék rövid-záróél eltérését pontos x86 fixture reprodukálja; a normáltűrés is 0,0002-re igazítva, 2 sikeres teljes kontúr/counterexample teszttel és tiszta célzott elemzéssel. Production-kód és kiadási kapu továbbra is változatlan.

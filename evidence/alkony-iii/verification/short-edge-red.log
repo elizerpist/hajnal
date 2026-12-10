@@ -1,0 +1,15 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-iii/test/milestones/alkony_iii_surface_performance_test.dart
+00:00 +0: parity tolerance rejects every saved inverted-normal counterexample
+00:00 +0 -1: parity tolerance rejects every saved inverted-normal counterexample [E]
+  Expected: true
+    Actual: <false>
+
+  package:matcher                                                expect
+  package:flutter_test/src/widget_tester.dart 473:18             expect
+  test/milestones/alkony_iii_surface_performance_test.dart 43:7  main.<fn>
+
+00:00 +0 -1: Some tests failed.

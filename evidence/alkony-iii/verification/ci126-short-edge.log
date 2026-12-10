@@ -1,0 +1,43 @@
+Run: https://github.com/elizerpist/hajnal/actions/runs/48635397107
+SHA: 8c8da641507d89e55cb5c2d13d3569b3848a7a1e
+Result: 1010 passed / 1 failed. Only the short-edge numeric oracle failed; no APK built.
+
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0099405Z 02:28 +428 -1: /home/runner/work/hajnal/hajnal/test/milestones/v6_station_controls_test.dart: station controls in both shells at Size(320.0, 740.0), text scale 2.0
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0676404Z 02:28 +428 -1: /home/runner/work/hajnal/hajnal/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity [E]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0682013Z   Expected: empty
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0682881Z     Actual: {
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0683490Z               'vampirkastely_2x2': {
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0684178Z                 'edgeCount': 207,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0684838Z                 'changed': 1,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0685459Z                 'first': {
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0686068Z                   'index': 206,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0686716Z                   'actual': [
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0740212Z                     286202301,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0740865Z                     266391968,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0741380Z                     286279266,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0741853Z                     266432617,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0742745Z                     467018,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0743235Z                     -884248,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0743706Z                     1030000000,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0744231Z                     1030087036
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0744712Z                   ],
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0745178Z                   'expected': [
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0745684Z                     286202209,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0746166Z                     266391907,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0746647Z                     286279266,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0747120Z                     266432617,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0747596Z                     467131,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0748065Z                     -884188,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0748533Z                     1030000000,
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0749011Z                     1030087158
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0779861Z                   ]
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0780771Z                 }
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0809909Z               }
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0839876Z             }
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0870080Z   complete pre-change edge order/count, coordinates/UV (0.0002), normals (0.0001)
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0870930Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0871424Z   package:matcher                                                 expect
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0872332Z   package:flutter_test/src/widget_tester.dart 473:18              expect
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0873251Z   test/milestones/alkony_iii_surface_performance_test.dart 166:9  main.<fn>
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:16.0873982Z
+verify	Run bash scripts/ci_verify.sh	2026-12-10T20:08:17.2155371Z 02:29 +429 -1: /home/runner/work/hajnal/hajnal/test/milestones/v6_station_controls_test.dart: station controls in both shells at Size(320.0, 740.0), text scale 2.0
