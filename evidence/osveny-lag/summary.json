@@ -1,0 +1,3782 @@
+[
+  {
+    "source": "evidence/osveny-lag/baseline.json",
+    "groups": [
+      {
+        "roads": 8,
+        "zoom": 1,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 109317.5,
+            "p95_us": 319735
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 4314.5,
+            "p95_us": 12347
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1423.5,
+            "p95_us": 4474
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 60714.0,
+            "p95_us": 129643
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 721.0,
+            "p95_us": 2933
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 1044.0,
+            "p95_us": 5651
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 116.0,
+            "p95_us": 1128
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 134.0,
+            "p95_us": 511
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 31.0,
+            "p95_us": 892
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 2309.5,
+            "p95_us": 15656
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 9.0,
+            "p95_us": 19
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 3254.5,
+            "p95_us": 11124
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 40457.0,
+            "p95_us": 115374
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 1,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 111846.5,
+            "p95_us": 205608
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 1532.5,
+            "p95_us": 2127
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 3632.5,
+            "p95_us": 6468
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 72631.0,
+            "p95_us": 125691
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 341.0,
+            "p95_us": 454
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 791.0,
+            "p95_us": 2650
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 97.5,
+            "p95_us": 966
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 79.5,
+            "p95_us": 317
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 233.0,
+            "p95_us": 3846
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1757.5,
+            "p95_us": 5291
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.5,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 6645.5,
+            "p95_us": 51635
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 64.5,
+            "p95_us": 240
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 3235.5,
+            "p95_us": 23949
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 18775.5,
+            "p95_us": 44149
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 1,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 88061.0,
+            "p95_us": 143977
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3442.0,
+            "p95_us": 9532
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1326.5,
+            "p95_us": 22321
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 45257.0,
+            "p95_us": 111493
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 306.0,
+            "p95_us": 1772
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 731.5,
+            "p95_us": 2070
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 111.0,
+            "p95_us": 378
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 101.5,
+            "p95_us": 677
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 27.0,
+            "p95_us": 132
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 2176.0,
+            "p95_us": 8402
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.0,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1793.5,
+            "p95_us": 7414
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 19454.0,
+            "p95_us": 29076
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 62262.0,
+            "p95_us": 203625
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 4181.5,
+            "p95_us": 11670
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1021.0,
+            "p95_us": 7045
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 40604.5,
+            "p95_us": 145528
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 197.5,
+            "p95_us": 1874
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 458.0,
+            "p95_us": 2950
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 94.5,
+            "p95_us": 286
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 88.5,
+            "p95_us": 933
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 30.5,
+            "p95_us": 169
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1458.0,
+            "p95_us": 3732
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.0,
+            "p95_us": 15
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1409.5,
+            "p95_us": 4332
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 10848.0,
+            "p95_us": 37086
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 76491.5,
+            "p95_us": 179470
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 1462.0,
+            "p95_us": 3276
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 2786.0,
+            "p95_us": 20051
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 51751.5,
+            "p95_us": 119100
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 276.0,
+            "p95_us": 655
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 631.0,
+            "p95_us": 1701
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 89.5,
+            "p95_us": 119
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 57.5,
+            "p95_us": 66
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 212.0,
+            "p95_us": 517
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1151.5,
+            "p95_us": 2415
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.5,
+            "p95_us": 8
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 6359.0,
+            "p95_us": 23802
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 70.5,
+            "p95_us": 145
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1483.0,
+            "p95_us": 2035
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 20606.5,
+            "p95_us": 32731
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 75922.0,
+            "p95_us": 159694
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3962.0,
+            "p95_us": 12508
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1143.5,
+            "p95_us": 4709
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 38321.0,
+            "p95_us": 75004
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 364.0,
+            "p95_us": 1550
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 728.0,
+            "p95_us": 2732
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 92.0,
+            "p95_us": 231
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 71.5,
+            "p95_us": 572
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 26.5,
+            "p95_us": 471
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1326.5,
+            "p95_us": 3886
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.5,
+            "p95_us": 11
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1738.5,
+            "p95_us": 16151
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 13012.0,
+            "p95_us": 25413
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 59321.0,
+            "p95_us": 422997
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3226.0,
+            "p95_us": 8822
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1272.0,
+            "p95_us": 4977
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 26158.0,
+            "p95_us": 258854
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 208.0,
+            "p95_us": 1241
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 464.5,
+            "p95_us": 1787
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 207.5,
+            "p95_us": 1338
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 130.5,
+            "p95_us": 894
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 38.0,
+            "p95_us": 150
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1422.5,
+            "p95_us": 18995
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.5,
+            "p95_us": 18
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 12663.5,
+            "p95_us": 46205
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 12239.0,
+            "p95_us": 55923
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 79820.5,
+            "p95_us": 172883
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 951.0,
+            "p95_us": 2994
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 3194.0,
+            "p95_us": 4841
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 37426.0,
+            "p95_us": 102284
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 219.5,
+            "p95_us": 790
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 515.5,
+            "p95_us": 1214
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 189.0,
+            "p95_us": 730
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 150.0,
+            "p95_us": 932
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 259.0,
+            "p95_us": 2500
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1667.0,
+            "p95_us": 10193
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 14
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 5606.5,
+            "p95_us": 38759
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 62.5,
+            "p95_us": 126
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 13277.5,
+            "p95_us": 30883
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 17270.0,
+            "p95_us": 35501
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 60788.5,
+            "p95_us": 131530
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 2217.0,
+            "p95_us": 3421
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 969.5,
+            "p95_us": 5211
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 28773.0,
+            "p95_us": 67126
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 214.0,
+            "p95_us": 246
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 445.0,
+            "p95_us": 786
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 202.5,
+            "p95_us": 751
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 129.5,
+            "p95_us": 496
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 37.5,
+            "p95_us": 185
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1562.0,
+            "p95_us": 4760
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.5,
+            "p95_us": 23
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 7317.5,
+            "p95_us": 18053
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 11736.5,
+            "p95_us": 25735
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 40292.5,
+            "p95_us": 64809
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 2430.0,
+            "p95_us": 7107
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 841.0,
+            "p95_us": 1110
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 18052.0,
+            "p95_us": 38186
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 228.5,
+            "p95_us": 454
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 624.0,
+            "p95_us": 1029
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 156.0,
+            "p95_us": 1410
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 112.0,
+            "p95_us": 519
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 25.0,
+            "p95_us": 398
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1440.5,
+            "p95_us": 3146
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.0,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 3883.5,
+            "p95_us": 4931
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 10081.0,
+            "p95_us": 18017
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 66448.5,
+            "p95_us": 231345
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 1057.0,
+            "p95_us": 4036
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 2355.5,
+            "p95_us": 6691
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 36296.0,
+            "p95_us": 124850
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 248.0,
+            "p95_us": 29038
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 520.0,
+            "p95_us": 30727
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 175.5,
+            "p95_us": 1233
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 294.0,
+            "p95_us": 1771
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 242.5,
+            "p95_us": 1544
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1574.0,
+            "p95_us": 6723
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 10
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 5147.5,
+            "p95_us": 9142
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 64.5,
+            "p95_us": 121
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6296.5,
+            "p95_us": 14873
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 11266.0,
+            "p95_us": 29822
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 55059.0,
+            "p95_us": 107537
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 2283.0,
+            "p95_us": 8060
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 982.0,
+            "p95_us": 2369
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 24000.0,
+            "p95_us": 54140
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 219.5,
+            "p95_us": 1075
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 459.0,
+            "p95_us": 3111
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 261.5,
+            "p95_us": 551
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 115.5,
+            "p95_us": 751
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 24.5,
+            "p95_us": 74
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1218.0,
+            "p95_us": 3312
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.0,
+            "p95_us": 12
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6272.5,
+            "p95_us": 9080
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 11319.0,
+            "p95_us": 37103
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      }
+    ]
+  },
+  {
+    "source": "evidence/osveny-lag/confirmation.json",
+    "groups": [
+      {
+        "roads": 8,
+        "zoom": 1,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 99064.5,
+            "p95_us": 217217
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3304.5,
+            "p95_us": 13203
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1476.5,
+            "p95_us": 11508
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 55456.5,
+            "p95_us": 138869
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 843.5,
+            "p95_us": 2395
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 1293.5,
+            "p95_us": 11328
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 115.5,
+            "p95_us": 1016
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 122.5,
+            "p95_us": 1203
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 30.5,
+            "p95_us": 1164
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 2577.5,
+            "p95_us": 6419
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 1800
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 3777.5,
+            "p95_us": 25492
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 39779.0,
+            "p95_us": 143293
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 1,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 140064.0,
+            "p95_us": 191922
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 1793.5,
+            "p95_us": 5370
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 4120.0,
+            "p95_us": 9912
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 97310.5,
+            "p95_us": 126266
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 443.5,
+            "p95_us": 2836
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 857.0,
+            "p95_us": 3541
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 90.5,
+            "p95_us": 253
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 76.5,
+            "p95_us": 780
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 187.5,
+            "p95_us": 7317
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1488.0,
+            "p95_us": 10150
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 10307.0,
+            "p95_us": 48298
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 90.5,
+            "p95_us": 390
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 3058.5,
+            "p95_us": 10977
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 18346.0,
+            "p95_us": 53456
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 1,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 87627.5,
+            "p95_us": 103606
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3176.0,
+            "p95_us": 20669
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1216.5,
+            "p95_us": 5247
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 51688.0,
+            "p95_us": 79336
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 359.5,
+            "p95_us": 1491
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 804.5,
+            "p95_us": 2209
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 96.5,
+            "p95_us": 153
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 72.5,
+            "p95_us": 1144
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 26.0,
+            "p95_us": 796
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1775.5,
+            "p95_us": 20184
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1769.5,
+            "p95_us": 4104
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 18327.5,
+            "p95_us": 36129
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 57446.0,
+            "p95_us": 133669
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 4043.5,
+            "p95_us": 14039
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1151.0,
+            "p95_us": 2538
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 38762.0,
+            "p95_us": 94967
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 232.5,
+            "p95_us": 30209
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 652.5,
+            "p95_us": 30816
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 80.0,
+            "p95_us": 1811
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 65.5,
+            "p95_us": 203
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 21.0,
+            "p95_us": 49
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1109.0,
+            "p95_us": 3188
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 15
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1060.0,
+            "p95_us": 7967
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 10487.0,
+            "p95_us": 26633
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 84853.0,
+            "p95_us": 266986
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 1414.0,
+            "p95_us": 4788
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 2996.5,
+            "p95_us": 5160
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 59353.5,
+            "p95_us": 232934
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 433.0,
+            "p95_us": 1917
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 701.5,
+            "p95_us": 2180
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 78.0,
+            "p95_us": 211
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 54.5,
+            "p95_us": 868
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 349.5,
+            "p95_us": 739
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1180.5,
+            "p95_us": 3108
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 11
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 5873.5,
+            "p95_us": 11685
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 60.5,
+            "p95_us": 448
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1505.5,
+            "p95_us": 3387
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 16642.0,
+            "p95_us": 25419
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 74035.5,
+            "p95_us": 91797
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3874.0,
+            "p95_us": 12785
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1385.5,
+            "p95_us": 3725
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 37385.0,
+            "p95_us": 49335
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 254.5,
+            "p95_us": 481
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 555.0,
+            "p95_us": 733
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 83.5,
+            "p95_us": 91
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 64.0,
+            "p95_us": 617
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 20.0,
+            "p95_us": 31
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1055.0,
+            "p95_us": 1653
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 8
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1524.0,
+            "p95_us": 3637
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 11637.5,
+            "p95_us": 45903
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 66342.0,
+            "p95_us": 243042
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 2516.0,
+            "p95_us": 8909
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 1058.0,
+            "p95_us": 6337
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 34538.0,
+            "p95_us": 103940
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 278.0,
+            "p95_us": 11655
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 566.5,
+            "p95_us": 12054
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 282.5,
+            "p95_us": 2674
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 135.0,
+            "p95_us": 3904
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 55.0,
+            "p95_us": 118
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1326.0,
+            "p95_us": 8704
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.5,
+            "p95_us": 15
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 10769.5,
+            "p95_us": 54645
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 12493.5,
+            "p95_us": 41910
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 76155.0,
+            "p95_us": 144715
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 899.0,
+            "p95_us": 2958
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 3161.0,
+            "p95_us": 16070
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 47766.0,
+            "p95_us": 83466
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 238.0,
+            "p95_us": 324
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 535.5,
+            "p95_us": 666
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 173.5,
+            "p95_us": 235
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 154.5,
+            "p95_us": 217
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 253.0,
+            "p95_us": 563
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1466.0,
+            "p95_us": 4187
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 7
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 7677.5,
+            "p95_us": 30005
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 61.5,
+            "p95_us": 220
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 10131.5,
+            "p95_us": 18127
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 26677.5,
+            "p95_us": 52918
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 70690.0,
+            "p95_us": 140183
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 2503.0,
+            "p95_us": 5357
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 951.0,
+            "p95_us": 12319
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 29372.0,
+            "p95_us": 61996
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 283.0,
+            "p95_us": 1008
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 648.0,
+            "p95_us": 2783
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 178.0,
+            "p95_us": 1371
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 138.0,
+            "p95_us": 360
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 40.5,
+            "p95_us": 1504
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1651.5,
+            "p95_us": 14522
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.5,
+            "p95_us": 17
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 8162.0,
+            "p95_us": 23315
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 11976.0,
+            "p95_us": 38705
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2,
+        "action": "pan",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 43151.0,
+            "p95_us": 72034
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 2817.0,
+            "p95_us": 5378
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 949.0,
+            "p95_us": 2937
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 19323.5,
+            "p95_us": 20947
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 312.0,
+            "p95_us": 1483
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 637.5,
+            "p95_us": 2794
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 146.0,
+            "p95_us": 453
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 110.5,
+            "p95_us": 278
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 21.5,
+            "p95_us": 23
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1080.5,
+            "p95_us": 1595
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.5,
+            "p95_us": 11
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 4486.0,
+            "p95_us": 17988
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 9266.5,
+            "p95_us": 22103
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2,
+        "action": "place",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 73423.5,
+            "p95_us": 92045
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 897.0,
+            "p95_us": 2672
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 2441.0,
+            "p95_us": 3705
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 36002.0,
+            "p95_us": 57798
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 279.5,
+            "p95_us": 1364
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 509.5,
+            "p95_us": 3427
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 139.5,
+            "p95_us": 191
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 131.5,
+            "p95_us": 167
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 237.5,
+            "p95_us": 728
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1259.0,
+            "p95_us": 2888
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 11
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "db_us": {
+            "n": 10,
+            "median_us": 4924.5,
+            "p95_us": 8593
+          },
+          "publish_notify_us": {
+            "n": 10,
+            "median_us": 66.5,
+            "p95_us": 175
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6870.0,
+            "p95_us": 28105
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 10236.0,
+            "p95_us": 40436
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2,
+        "action": "zoom",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 58297.5,
+            "p95_us": 153922
+          },
+          "input_begin_us": {
+            "n": 10,
+            "median_us": 3571.5,
+            "p95_us": 7434
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 933.5,
+            "p95_us": 2347
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 22393.5,
+            "p95_us": 49851
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 240.5,
+            "p95_us": 504
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 461.5,
+            "p95_us": 1052
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 260.5,
+            "p95_us": 1284
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 137.0,
+            "p95_us": 641
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 26.0,
+            "p95_us": 74
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1308.5,
+            "p95_us": 4487
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 17
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6404.5,
+            "p95_us": 32808
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 13969.0,
+            "p95_us": 36977
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      }
+    ]
+  },
+  {
+    "source": "evidence/osveny-lag/baseline-coverage.json",
+    "groups": [
+      {
+        "roads": 8,
+        "zoom": 1.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 45995.0,
+            "p95_us": 102993
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 81.0,
+            "p95_us": 1616
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 8848.0,
+            "p95_us": 13622
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 302.0,
+            "p95_us": 1156
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 586.5,
+            "p95_us": 1633
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 119.5,
+            "p95_us": 429
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 76.5,
+            "p95_us": 133
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 31.5,
+            "p95_us": 642
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1715.5,
+            "p95_us": 7337
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 18
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 2545.0,
+            "p95_us": 16587
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 11102.5,
+            "p95_us": 48387
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 1.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 71498.5,
+            "p95_us": 137031
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 128.0,
+            "p95_us": 430
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 12724.5,
+            "p95_us": 25098
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 874.0,
+            "p95_us": 2552
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 1606.5,
+            "p95_us": 3519
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 184.0,
+            "p95_us": 1531
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 110.0,
+            "p95_us": 1363
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 31.5,
+            "p95_us": 3938
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1838.0,
+            "p95_us": 22273
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 26
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6589.0,
+            "p95_us": 16573
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 35093.5,
+            "p95_us": 53561
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 24825.0,
+            "p95_us": 43910
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 55.0,
+            "p95_us": 438
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 4377.0,
+            "p95_us": 10850
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 234.5,
+            "p95_us": 950
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 465.0,
+            "p95_us": 1376
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 85.5,
+            "p95_us": 427
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 65.5,
+            "p95_us": 129
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 22.0,
+            "p95_us": 48
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1257.5,
+            "p95_us": 11332
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.5,
+            "p95_us": 8
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 1606.0,
+            "p95_us": 3489
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 4880.0,
+            "p95_us": 11705
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 22561.0,
+            "p95_us": 97082
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 84.0,
+            "p95_us": 152
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 7777.0,
+            "p95_us": 17532
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 397.5,
+            "p95_us": 1986
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 506.0,
+            "p95_us": 2129
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 95.5,
+            "p95_us": 2064
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 79.5,
+            "p95_us": 218
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 27.0,
+            "p95_us": 36
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1808.0,
+            "p95_us": 11135
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 19
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 2642.5,
+            "p95_us": 20557
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 7718.0,
+            "p95_us": 25963
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 43162.0,
+            "p95_us": 96227
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 72.0,
+            "p95_us": 543
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 9083.5,
+            "p95_us": 30924
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 419.0,
+            "p95_us": 1144
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 871.0,
+            "p95_us": 1612
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 280.0,
+            "p95_us": 1333
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 142.5,
+            "p95_us": 944
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 52.5,
+            "p95_us": 1884
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 3735.5,
+            "p95_us": 6791
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.5,
+            "p95_us": 15
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 12856.0,
+            "p95_us": 26256
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 7333.5,
+            "p95_us": 14212
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 43744.5,
+            "p95_us": 75128
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 66.0,
+            "p95_us": 444
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 5188.0,
+            "p95_us": 9515
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 407.0,
+            "p95_us": 2300
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 703.5,
+            "p95_us": 5545
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 204.5,
+            "p95_us": 1797
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 175.5,
+            "p95_us": 824
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 41.5,
+            "p95_us": 409
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1962.5,
+            "p95_us": 6521
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 8.0,
+            "p95_us": 10
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 16184.5,
+            "p95_us": 60960
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 6369.0,
+            "p95_us": 30615
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 27996.0,
+            "p95_us": 45193
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 49.0,
+            "p95_us": 95
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 3943.5,
+            "p95_us": 6517
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 250.0,
+            "p95_us": 1262
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 477.0,
+            "p95_us": 1696
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 137.0,
+            "p95_us": 450
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 127.0,
+            "p95_us": 175
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 39.5,
+            "p95_us": 7103
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1467.5,
+            "p95_us": 8714
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 2378
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 5324.0,
+            "p95_us": 27384
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 4690.0,
+            "p95_us": 31180
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 9,
+            "False": 1
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 18137.0,
+            "p95_us": 46560
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 56.0,
+            "p95_us": 101
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 3742.0,
+            "p95_us": 9504
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 305.5,
+            "p95_us": 821
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 386.5,
+            "p95_us": 1256
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 149.0,
+            "p95_us": 600
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 121.5,
+            "p95_us": 1239
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 38.0,
+            "p95_us": 119
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1357.5,
+            "p95_us": 3757
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 10
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 5198.5,
+            "p95_us": 7375
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 3398.5,
+            "p95_us": 6170
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      }
+    ]
+  },
+  {
+    "source": "evidence/osveny-lag/confirmation-coverage.json",
+    "groups": [
+      {
+        "roads": 8,
+        "zoom": 1.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 50368.5,
+            "p95_us": 198481
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 76.5,
+            "p95_us": 97
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 6444.0,
+            "p95_us": 60578
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 423.5,
+            "p95_us": 6677
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 751.0,
+            "p95_us": 6943
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 107.5,
+            "p95_us": 1176
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 90.0,
+            "p95_us": 3261
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 23.0,
+            "p95_us": 1888
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1502.5,
+            "p95_us": 50223
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 3420.0,
+            "p95_us": 14119
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 17750.5,
+            "p95_us": 48992
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 1.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 78970.5,
+            "p95_us": 104973
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 101.0,
+            "p95_us": 1443
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 11113.5,
+            "p95_us": 30102
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 853.0,
+            "p95_us": 9891
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 1191.5,
+            "p95_us": 13990
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 125.0,
+            "p95_us": 391
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 87.0,
+            "p95_us": 1578
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 28.0,
+            "p95_us": 1357
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 2269.5,
+            "p95_us": 11966
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 19
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6284.5,
+            "p95_us": 16683
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 20081.0,
+            "p95_us": 40972
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 27044.5,
+            "p95_us": 65024
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 61.5,
+            "p95_us": 616
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 5021.5,
+            "p95_us": 14070
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 278.0,
+            "p95_us": 1964
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 512.0,
+            "p95_us": 2213
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 96.5,
+            "p95_us": 141
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 68.0,
+            "p95_us": 138
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 22.5,
+            "p95_us": 38
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1315.0,
+            "p95_us": 2410
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.5,
+            "p95_us": 10
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 2069.0,
+            "p95_us": 18305
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 5739.5,
+            "p95_us": 12780
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 8,
+        "zoom": 2.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 26187.5,
+            "p95_us": 40510
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 84.5,
+            "p95_us": 1129
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 7617.5,
+            "p95_us": 20959
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 887.5,
+            "p95_us": 3265
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 1050.5,
+            "p95_us": 4042
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 89.5,
+            "p95_us": 1280
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 76.0,
+            "p95_us": 114
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 25.0,
+            "p95_us": 91
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1389.0,
+            "p95_us": 2818
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 7
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 4048.0,
+            "p95_us": 15579
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 5805.0,
+            "p95_us": 23636
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 47317.0,
+            "p95_us": 91427
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 71.0,
+            "p95_us": 1374
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 6903.5,
+            "p95_us": 15133
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 375.0,
+            "p95_us": 863
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 761.5,
+            "p95_us": 1678
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 259.0,
+            "p95_us": 1496
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 146.0,
+            "p95_us": 18005
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 56.5,
+            "p95_us": 186
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 3154.0,
+            "p95_us": 24375
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 7.0,
+            "p95_us": 10
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 14084.5,
+            "p95_us": 25697
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 7111.0,
+            "p95_us": 26717
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 1.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 49675.5,
+            "p95_us": 111270
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 64.0,
+            "p95_us": 886
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 5793.5,
+            "p95_us": 11088
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 480.0,
+            "p95_us": 25246
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 863.0,
+            "p95_us": 25593
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 208.5,
+            "p95_us": 319
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 162.5,
+            "p95_us": 933
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 54.0,
+            "p95_us": 172
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 2002.5,
+            "p95_us": 4999
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.5,
+            "p95_us": 9
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 17379.5,
+            "p95_us": 78526
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 6842.0,
+            "p95_us": 26886
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2.0,
+        "action": "changed",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 28585.0,
+            "p95_us": 53709
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 51.5,
+            "p95_us": 311
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 5012.0,
+            "p95_us": 22161
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 268.0,
+            "p95_us": 604
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 504.5,
+            "p95_us": 824
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 159.5,
+            "p95_us": 759
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 138.0,
+            "p95_us": 544
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 36.5,
+            "p95_us": 11381
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1586.0,
+            "p95_us": 14232
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 4033
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 6737.5,
+            "p95_us": 22363
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 4914.5,
+            "p95_us": 30236
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 9,
+            "False": 1
+          }
+        },
+        "unpaired_frames": 0
+      },
+      {
+        "roads": 50,
+        "zoom": 2.0,
+        "action": "same",
+        "n": 10,
+        "submitted": 10,
+        "stages": {
+          "tap_draw_us": {
+            "n": 10,
+            "median_us": 18363.5,
+            "p95_us": 48129
+          },
+          "next_frame_us": {
+            "n": 10,
+            "median_us": 51.5,
+            "p95_us": 375
+          },
+          "frame_board_gap_us": {
+            "n": 10,
+            "median_us": 4159.0,
+            "p95_us": 10797
+          },
+          "visibility_us": {
+            "n": 10,
+            "median_us": 242.0,
+            "p95_us": 640
+          },
+          "frame_prepare_us": {
+            "n": 10,
+            "median_us": 313.0,
+            "p95_us": 784
+          },
+          "scene_us": {
+            "n": 10,
+            "median_us": 143.5,
+            "p95_us": 447
+          },
+          "persistent_us": {
+            "n": 10,
+            "median_us": 122.5,
+            "p95_us": 407
+          },
+          "geometry_us": {
+            "n": 10,
+            "median_us": 35.0,
+            "p95_us": 226
+          },
+          "board_prepare_us": {
+            "n": 10,
+            "median_us": 1204.5,
+            "p95_us": 3892
+          },
+          "retained_us": {
+            "n": 10,
+            "median_us": 6.0,
+            "p95_us": 10
+          },
+          "asset_wait_us": {
+            "n": 10,
+            "median_us": 0.0,
+            "p95_us": 0
+          },
+          "paint_us": {
+            "n": 10,
+            "median_us": 5731.0,
+            "p95_us": 19851
+          },
+          "submit_callback_us": {
+            "n": 10,
+            "median_us": 4387.0,
+            "p95_us": 28252
+          }
+        },
+        "cache": {
+          "scene_prepare": {
+            "True": 10,
+            "False": 10
+          },
+          "persistent_prepare": {
+            "True": 0,
+            "False": 10
+          },
+          "retained_counts": {
+            "True": 10,
+            "False": 0
+          }
+        },
+        "unpaired_frames": 0
+      }
+    ]
+  }
+]

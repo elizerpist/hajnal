@@ -151,7 +151,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   void _startCapture() {
     if (_diagnostics.recording) return;
     final size = MediaQuery.sizeOf(context);
-    _diagnostics.start({
+    _diagnostics.startLagCapture({
       'appSha': const String.fromEnvironment(
         'HAJNAL_BUILD_SHA',
         defaultValue: 'unknown',
@@ -164,11 +164,13 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       'platform': defaultTargetPlatform.name,
       'model': 'unknown',
       'osVersion': 'unknown',
-      'refreshRate': 'unknown',
+      'refreshRate': View.of(context).display.refreshRate,
+      'vsyncBudget_us': (1000000 / View.of(context).display.refreshRate)
+          .round(),
       'screenDp': [size.width, size.height],
       'shell': _fullscreen ? 'fullscreen' : 'compact',
       'mapState': widget.controller.diagnosticState(),
-    });
+    }, onStopped: _endCaptureResources);
     _oldMetrics = BoardMetrics.enabled;
     BoardMetrics.enabled = true;
     _frameTimings.start();
@@ -177,6 +179,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   void _stopCapture() {
     if (!_diagnostics.recording) return;
     _diagnostics.stop();
+  }
+
+  void _endCaptureResources() {
     _frameTimings.stop();
     BoardMetrics.enabled = _oldMetrics;
   }
@@ -343,14 +348,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _diagnostics =
-        widget.diagnostics ??
-        (BoardDiagnostics()..startPlacementTrace({
-          'appSha': const String.fromEnvironment(
-            'HAJNAL_BUILD_SHA',
-            defaultValue: 'ismeretlen',
-          ),
-        }));
+    _diagnostics = widget.diagnostics ?? BoardDiagnostics();
     WidgetsBinding.instance.addObserver(this);
     widget.controller.diagnostics = _diagnostics;
     widget.controller.addListener(_syncPanel);
@@ -395,7 +393,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     int editRevision,
     Map<String, Object?> stats,
   ) {
-    final op = _diagnostics.activePlacement;
+    final op = _diagnostics.activeMeasurement;
     if (!mounted ||
         op == null ||
         widget.controller.state?.revision != frame.state.revision ||
@@ -1199,7 +1197,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                       themePalette: _artworkPalette,
                       onThemeReady: _themeReady,
                       onThemeError: _themeError,
-                      onPaintStats: _diagnostics.activePlacement == null
+                      onPaintStats: _diagnostics.activeMeasurement == null
                           ? null
                           : (painted, stats) => _reportPaintStats(
                               painted,
@@ -1720,7 +1718,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                   onThemeError: _themeError,
                                                   onPaintStats:
                                                       _diagnostics
-                                                              .activePlacement ==
+                                                              .activeMeasurement ==
                                                           null
                                                       ? null
                                                       : (

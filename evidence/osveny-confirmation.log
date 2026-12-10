@@ -1,0 +1,135 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_lag_measurement_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=8 zoom=1
+Shell: OSVENY 8/1/pan/0 draw=true
+Shell: OSVENY 8/1/pan/1 draw=true
+Shell: OSVENY 8/1/pan/2 draw=true
+Shell: OSVENY 8/1/pan/3 draw=true
+Shell: OSVENY 8/1/pan/4 draw=true
+Shell: OSVENY 8/1/pan/5 draw=true
+Shell: OSVENY 8/1/pan/6 draw=true
+Shell: OSVENY 8/1/pan/7 draw=true
+Shell: OSVENY 8/1/pan/8 draw=true
+Shell: OSVENY 8/1/pan/9 draw=true
+Shell: OSVENY 8/1/zoom/0 draw=true
+Shell: OSVENY 8/1/zoom/1 draw=true
+Shell: OSVENY 8/1/zoom/2 draw=true
+Shell: OSVENY 8/1/zoom/3 draw=true
+Shell: OSVENY 8/1/zoom/4 draw=true
+Shell: OSVENY 8/1/zoom/5 draw=true
+Shell: OSVENY 8/1/zoom/6 draw=true
+Shell: OSVENY 8/1/zoom/7 draw=true
+Shell: OSVENY 8/1/zoom/8 draw=true
+Shell: OSVENY 8/1/zoom/9 draw=true
+Shell: OSVENY 8/1/place/0 draw=true
+Shell: OSVENY 8/1/place/1 draw=true
+Shell: OSVENY 8/1/place/2 draw=true
+Shell: OSVENY 8/1/place/3 draw=true
+Shell: OSVENY 8/1/place/4 draw=true
+Shell: OSVENY 8/1/place/5 draw=true
+Shell: OSVENY 8/1/place/6 draw=true
+Shell: OSVENY 8/1/place/7 draw=true
+Shell: OSVENY 8/1/place/8 draw=true
+Shell: OSVENY 8/1/place/9 draw=true
+00:23 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=8 zoom=2
+Shell: OSVENY 8/2/pan/0 draw=true
+Shell: OSVENY 8/2/pan/1 draw=true
+Shell: OSVENY 8/2/pan/2 draw=true
+Shell: OSVENY 8/2/pan/3 draw=true
+Shell: OSVENY 8/2/pan/4 draw=true
+Shell: OSVENY 8/2/pan/5 draw=true
+Shell: OSVENY 8/2/pan/6 draw=true
+Shell: OSVENY 8/2/pan/7 draw=true
+Shell: OSVENY 8/2/pan/8 draw=true
+Shell: OSVENY 8/2/pan/9 draw=true
+Shell: OSVENY 8/2/zoom/0 draw=true
+Shell: OSVENY 8/2/zoom/1 draw=true
+Shell: OSVENY 8/2/zoom/2 draw=true
+Shell: OSVENY 8/2/zoom/3 draw=true
+Shell: OSVENY 8/2/zoom/4 draw=true
+Shell: OSVENY 8/2/zoom/5 draw=true
+Shell: OSVENY 8/2/zoom/6 draw=true
+Shell: OSVENY 8/2/zoom/7 draw=true
+Shell: OSVENY 8/2/zoom/8 draw=true
+Shell: OSVENY 8/2/zoom/9 draw=true
+Shell: OSVENY 8/2/place/0 draw=true
+Shell: OSVENY 8/2/place/1 draw=true
+Shell: OSVENY 8/2/place/2 draw=true
+Shell: OSVENY 8/2/place/3 draw=true
+Shell: OSVENY 8/2/place/4 draw=true
+Shell: OSVENY 8/2/place/5 draw=true
+Shell: OSVENY 8/2/place/6 draw=true
+Shell: OSVENY 8/2/place/7 draw=true
+Shell: OSVENY 8/2/place/8 draw=true
+Shell: OSVENY 8/2/place/9 draw=true
+00:33 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+Shell: OSVENY 50/1/pan/0 draw=true
+Shell: OSVENY 50/1/pan/1 draw=true
+Shell: OSVENY 50/1/pan/2 draw=true
+Shell: OSVENY 50/1/pan/3 draw=true
+Shell: OSVENY 50/1/pan/4 draw=true
+Shell: OSVENY 50/1/pan/5 draw=true
+Shell: OSVENY 50/1/pan/6 draw=true
+Shell: OSVENY 50/1/pan/7 draw=true
+Shell: OSVENY 50/1/pan/8 draw=true
+Shell: OSVENY 50/1/pan/9 draw=true
+Shell: OSVENY 50/1/zoom/0 draw=true
+Shell: OSVENY 50/1/zoom/1 draw=true
+Shell: OSVENY 50/1/zoom/2 draw=true
+Shell: OSVENY 50/1/zoom/3 draw=true
+Shell: OSVENY 50/1/zoom/4 draw=true
+Shell: OSVENY 50/1/zoom/5 draw=true
+Shell: OSVENY 50/1/zoom/6 draw=true
+Shell: OSVENY 50/1/zoom/7 draw=true
+Shell: OSVENY 50/1/zoom/8 draw=true
+Shell: OSVENY 50/1/zoom/9 draw=true
+Shell: OSVENY 50/1/place/0 draw=true
+Shell: OSVENY 50/1/place/1 draw=true
+Shell: OSVENY 50/1/place/2 draw=true
+Shell: OSVENY 50/1/place/3 draw=true
+Shell: OSVENY 50/1/place/4 draw=true
+Shell: OSVENY 50/1/place/5 draw=true
+Shell: OSVENY 50/1/place/6 draw=true
+Shell: OSVENY 50/1/place/7 draw=true
+Shell: OSVENY 50/1/place/8 draw=true
+Shell: OSVENY 50/1/place/9 draw=true
+00:45 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=2
+Shell: OSVENY 50/2/pan/0 draw=true
+Shell: OSVENY 50/2/pan/1 draw=true
+Shell: OSVENY 50/2/pan/2 draw=true
+Shell: OSVENY 50/2/pan/3 draw=true
+Shell: OSVENY 50/2/pan/4 draw=true
+Shell: OSVENY 50/2/pan/5 draw=true
+Shell: OSVENY 50/2/pan/6 draw=true
+Shell: OSVENY 50/2/pan/7 draw=true
+Shell: OSVENY 50/2/pan/8 draw=true
+Shell: OSVENY 50/2/pan/9 draw=true
+Shell: OSVENY 50/2/zoom/0 draw=true
+Shell: OSVENY 50/2/zoom/1 draw=true
+Shell: OSVENY 50/2/zoom/2 draw=true
+Shell: OSVENY 50/2/zoom/3 draw=true
+Shell: OSVENY 50/2/zoom/4 draw=true
+Shell: OSVENY 50/2/zoom/5 draw=true
+Shell: OSVENY 50/2/zoom/6 draw=true
+Shell: OSVENY 50/2/zoom/7 draw=true
+Shell: OSVENY 50/2/zoom/8 draw=true
+Shell: OSVENY 50/2/zoom/9 draw=true
+Shell: OSVENY 50/2/place/0 draw=true
+Shell: OSVENY 50/2/place/1 draw=true
+Shell: OSVENY 50/2/place/2 draw=true
+Shell: OSVENY 50/2/place/3 draw=true
+Shell: OSVENY 50/2/place/4 draw=true
+Shell: OSVENY 50/2/place/5 draw=true
+Shell: OSVENY 50/2/place/6 draw=true
+Shell: OSVENY 50/2/place/7 draw=true
+Shell: OSVENY 50/2/place/8 draw=true
+Shell: OSVENY 50/2/place/9 draw=true
+00:54 +4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_scene_coverage_test.dart
+01:05 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_scene_coverage_test.dart: same vs changed coverage roads=8 zoom=1.0
+01:14 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_scene_coverage_test.dart: same vs changed coverage roads=8 zoom=2.0
+01:16 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_scene_coverage_test.dart: same vs changed coverage roads=50 zoom=1.0
+01:21 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-lag/test/milestones/osveny_scene_coverage_test.dart: same vs changed coverage roads=50 zoom=2.0
+01:23 +8: All tests passed!

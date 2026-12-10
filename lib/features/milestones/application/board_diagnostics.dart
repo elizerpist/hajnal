@@ -30,6 +30,12 @@ class BoardDiagnostics extends ChangeNotifier {
   bool frozen = false;
   bool _automatic = false;
   bool _placementTrace = false;
+  bool _lagCapture = false;
+  Timer? _window;
+  void Function()? _windowStopped;
+  final ListQueue<Map<String, Object?>> _frameSamples = ListQueue();
+  int _frameSamplesDropped = 0;
+  bool get lagCapture => _lagCapture;
   final Set<int> _completed = {};
   final Map<int, Timer> _deadlines = {};
   int _removedOperations = 0;
@@ -76,7 +82,22 @@ class BoardDiagnostics extends ChangeNotifier {
   int? get lastOperation => _lastOperation;
   bool tracesAction(String action) =>
       recording &&
+      (!_lagCapture ||
+          const {
+            'pan',
+            'zoom',
+            'place',
+            'add_stock',
+            'deploy_station',
+          }.contains(action)) &&
       (!_placementTrace || action == 'place' || action == 'deploy_station');
+  int? get activeMeasurement {
+    final op = _lastOperation;
+    return _lagCapture && recording && op != null && !_completed.contains(op)
+        ? op
+        : activePlacement;
+  }
+
   int? get activePlacement {
     final op = _lastOperation;
     return _placementTrace &&
@@ -88,7 +109,10 @@ class BoardDiagnostics extends ChangeNotifier {
   }
 
   bool get measuring =>
-      recording && (!_placementTrace || activePlacement != null);
+      recording &&
+      (_lagCapture
+          ? activeMeasurement != null
+          : (!_placementTrace || activePlacement != null));
 
   bool get observesUnattributedPaint => !_automatic;
   bool get needsEmptyFrame =>
@@ -140,6 +164,16 @@ class BoardDiagnostics extends ChangeNotifier {
     int? captureToken,
     Map<String, Object?> data = const {},
   }) {
+    if (_lagCapture && recording && stage == 'timing_unpaired') {
+      if (_lastOperation != null) {
+        if (_frameSamples.length == 240) {
+          _frameSamples.removeFirst();
+          _frameSamplesDropped++;
+        }
+        _frameSamples.addLast(Map.of(data));
+      }
+      return;
+    }
     if (!recording ||
         (captureToken != null && captureToken != _captureId) ||
         (op != null && op < _firstCaptureOp) ||
@@ -258,6 +292,19 @@ class BoardDiagnostics extends ChangeNotifier {
     _placementTrace = true;
   }
 
+  /// One explicit, bounded capture; idle paints never create operations.
+  void startLagCapture(
+    Map<String, Object?> header, {
+    void Function()? onStopped,
+  }) {
+    stop();
+    startAutomatic(header);
+    _lagCapture = true;
+    _capture.clear();
+    _windowStopped = onStopped;
+    _window = Timer(const Duration(seconds: 20), stop);
+  }
+
   void _complete(int op) {
     _deadlines.remove(op)?.cancel();
     _completed.add(op);
@@ -350,6 +397,9 @@ class BoardDiagnostics extends ChangeNotifier {
           )
           .toList();
       if (matches.isNotEmpty) {
+        final paint = rows
+            .where((row) => row['stage'] == 'paint_counts')
+            .lastOrNull;
         event(
           'renderer',
           'draw_submitted',
@@ -360,6 +410,8 @@ class BoardDiagnostics extends ChangeNotifier {
             'roads': roads,
             'stations': stations,
             'visibleCells': visibleCells?.length,
+            if (paint?['draw_submit_us'] != null)
+              'draw_us': paint!['draw_submit_us'],
           },
         );
       } else if (target is List<int> &&
@@ -519,6 +571,78 @@ class BoardDiagnostics extends ChangeNotifier {
       final stock = action == 'add_stock' && stockRequest != null
           ? ' · ${stockRequest['type']}: ${stockRequest['before']} → ${stockLoaded?['selectedStock'] ?? '?'} · ${stockSaved == null ? 'mentés nem igazolt' : 'mentve'}'
           : '';
+      if (_lagCapture && const {'pan', 'zoom', 'place'}.contains(action)) {
+        Map<String, Object?>? stage(String name) =>
+            rows.where((row) => row['stage'] == name).lastOrNull;
+        String elapsedStage(String a, String b) {
+          final first = stage(a), second = stage(b);
+          if (first == null || second == null) return '?';
+          return '${(second['us'] as int) - (first['us'] as int)}';
+        }
+
+        final applied = stage('published') ?? stage('applied');
+        final frame = rows
+            .where(
+              (row) =>
+                  row['stage'] == 'frame_begin' &&
+                  applied != null &&
+                  (row['us'] as int) >= (applied['us'] as int) &&
+                  row['worldRevision'] == applied['worldRevision'] &&
+                  row['cameraRevision'] == applied['cameraRevision'],
+            )
+            .firstOrNull;
+        final scene = rows
+            .where((row) => row['stage'] == 'scene_prepare')
+            .toList();
+        final sceneUs = scene.fold<int>(
+          0,
+          (n, row) => n + (row['duration_us'] as int? ?? 0),
+        );
+        final cache = stage('geometry_cache');
+        final ready = stage('asset_readiness');
+        final paint = stage('paint_counts');
+        final snapshot = stage('frame_capture');
+        final board = stage('board_prepare');
+        final frameToBoard = snapshot == null || board == null
+            ? '?'
+            : '${(board['us'] as int) - (board['duration_us'] as int) - (snapshot['us'] as int)}';
+        final draw = stage('draw_submitted')?['draw_us'] as int?;
+        final tapToDraw = start == null || draw == null
+            ? '?'
+            : '${draw - (start['us'] as int)}';
+        final missing = [
+          if (frame == null) 'frame',
+          if (scene.isEmpty) 'scene',
+          if (ready?['ready'] != true) 'assets',
+          if (cache == null) 'geometry-cache',
+          if (stage('retained_counts') == null) 'retained',
+          if (stage('draw_submitted') == null) 'draw',
+          if (action == 'place' && txEnd == null) 'DB',
+          if (action == 'place' && stage('published') == null) 'publish',
+        ];
+        final wait = applied == null || frame == null
+            ? '?'
+            : '${(frame['us'] as int) - (applied['us'] as int)}';
+        lines.add(
+          '#${entry.key} $label · $result · rev=${applied?['worldRevision']}/${applied?['cameraRevision']} '
+          'tap→draw=${tapToDraw}us '
+          'input→begin=${elapsedStage('pointer_up', 'begin')}us next-frame=${wait}us '
+          'frame→board=${frameToBoard}us visibility=${snapshot?['visibility_us'] ?? '?'}us hit=${snapshot?['visibility_hit'] ?? '?'} '
+          'scene=${sceneUs}us hit=${scene.where((r) => r['hit'] == true).length}/${scene.length} '
+          'prep(frame/board/persistent)=${stage('frame_capture')?['duration_us'] ?? '?'}/${stage('board_prepare')?['duration_us'] ?? '?'}/${stage('persistent_prepare')?['duration_us'] ?? '?'}us '
+          'persistent-hit=${stage('persistent_prepare')?['hit'] ?? '?'} '
+          'cache=${cache?['result'] ?? '?'}:${cache?['duration_us'] ?? '?'}us '
+          'assets=${ready?['ready'] ?? '?'} svg-wait=${stage('ground_ready')?['wait_us'] ?? (ready?['ready'] == true ? 0 : '?')}us '
+          'catalog-loading=${ready?['loading'] ?? '?'} templates=${stage('templates_ready')?['duration_us'] ?? '?'}us '
+          'request→ready=${elapsedStage('asset_request', 'ground_ready')}us hit/miss=${stage('ground_ready')?['hits'] ?? 0}/${stage('ground_ready')?['misses'] ?? 0} '
+          'pictures=${paint?['pictures_drawn'] ?? '?'}/${paint?['pictures_attempted'] ?? '?'} '
+          'retained=${stage('retained_counts')?['duration_us'] ?? '?'}us hit=${stage('retained_counts')?['hit'] ?? '?'} +/keep=${stage('retained_counts')?['created'] ?? '?'}/${stage('retained_counts')?['retained'] ?? '?'} '
+          'DB=${elapsedStage('transaction_begin', 'transaction_end')}us publish→notify=${elapsedStage('published', 'notify_end')}us '
+          'paint=${paint?['paint_us'] ?? '?'}us draw=${last['draw_us'] ?? '?'}us '
+          'cells=${stage('frame_capture')?['visibleCells'] ?? '?'} hiányzik=${missing.isEmpty ? '-' : missing.join(',')}',
+        );
+        continue;
+      }
       if (_placementTrace) {
         final snapshot = rows.first;
         final published = rows
@@ -616,7 +740,7 @@ class BoardDiagnostics extends ChangeNotifier {
     final rows = _allOperationLines();
     var omitted = _removedOperations;
     String output() =>
-        'Hajnal R04 · $_shortSha · $_mode · kimaradt: $omitted\n${rows.join('\n')}';
+        'Hajnal R04 · $_shortSha · $_mode · kimaradt: $omitted\n$_frameSummary${rows.join('\n')}';
     while (utf8.encode(output()).length > 8192 && rows.isNotEmpty) {
       rows.removeAt(rows.length > 1 && _openingOperation != null ? 1 : 0);
       omitted++;
@@ -639,7 +763,23 @@ class BoardDiagnostics extends ChangeNotifier {
 
   String get shortReport {
     final snapshot = _visibleRows;
-    return 'Hajnal R04 · $_shortSha · $_mode · kimaradt: ${snapshot.omitted}\n${snapshot.lines.join('\n')}';
+    return 'Hajnal R04 · $_shortSha · $_mode · kimaradt: ${snapshot.omitted}\n$_frameSummary${snapshot.lines.join('\n')}';
+  }
+
+  String get _frameSummary {
+    if (!_lagCapture) return '';
+    String distribution(String key) {
+      final values = _frameSamples.map((s) => s[key]).whereType<int>().toList()
+        ..sort();
+      if (values.isEmpty) return 'n=0 median/p95=?';
+      final middle = values.length ~/ 2;
+      final median = values.length.isOdd
+          ? values[middle]
+          : (values[middle - 1] + values[middle]) / 2;
+      return 'n=${values.length} median=${median}us p95=${values[(values.length * .95).ceil() - 1]}us';
+    }
+
+    return 'UI/raster unpaired · UI ${distribution('build_us')} · raster ${distribution('raster_us')} · frame-minta-kimaradt=$_frameSamplesDropped · vsync-keret=${_header['vsyncBudget_us'] ?? '?'}us\n';
   }
 
   void start(Map<String, Object?> header) {
@@ -652,6 +792,11 @@ class BoardDiagnostics extends ChangeNotifier {
     _completed.clear();
     _automatic = false;
     _placementTrace = false;
+    _lagCapture = false;
+    _window?.cancel();
+    _windowStopped = null;
+    _frameSamples.clear();
+    _frameSamplesDropped = 0;
     _openingOperation = null;
     _removedOperations = 0;
     _captureId++;
@@ -744,6 +889,7 @@ class BoardDiagnostics extends ChangeNotifier {
 
   int? accept(String action) {
     if (!recording) return null;
+    if (_lagCapture && !tracesAction(action)) return null;
     if (_placementTrace &&
         (!tracesAction(action) ||
             _releasedOp == null ||
@@ -760,6 +906,7 @@ class BoardDiagnostics extends ChangeNotifier {
           'place',
         }.contains(action)) {
       for (final entry in _operations.entries.toList()) {
+        if (entry.key == _releasedOp) continue;
         if (_completed.contains(entry.key)) continue;
         final previous = entry.value
             .where((row) => row['action'] != null)
@@ -822,6 +969,10 @@ class BoardDiagnostics extends ChangeNotifier {
 
   void stop() {
     if (!recording) return;
+    _window?.cancel();
+    for (final deadline in _deadlines.values) {
+      deadline.cancel();
+    }
     for (final entry in _pending.entries) {
       event(
         'input',
@@ -841,6 +992,9 @@ class BoardDiagnostics extends ChangeNotifier {
     _pointers.clear();
     _inflight.clear();
     _releasedOp = null;
+    final stopped = _windowStopped;
+    _windowStopped = null;
+    stopped?.call();
     notifyListeners();
   }
 
@@ -881,6 +1035,9 @@ class BoardDiagnostics extends ChangeNotifier {
     },
     'hudEvents': [for (final row in _hud) _copyJson(row)],
     'events': [for (final row in _capture) _copyJson(row)],
+    if (_lagCapture)
+      'unpairedFrames': [for (final row in _frameSamples) _copyJson(row)],
+    if (_lagCapture) 'unpairedFramesDropped': _frameSamplesDropped,
   };
 
   /// Preserved for synchronous callers; the console uses [exportReport].
@@ -901,6 +1058,7 @@ class BoardDiagnostics extends ChangeNotifier {
 
   @override
   void dispose() {
+    _window?.cancel();
     _publish?.cancel();
     for (final timer in _deadlines.values) {
       timer.cancel();

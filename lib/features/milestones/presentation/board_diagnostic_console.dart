@@ -115,6 +115,17 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole> {
                   ],
                 ),
                 const SizedBox(height: 8),
+                FilledButton.tonal(
+                  onPressed: widget.session.recording
+                      ? widget.stop
+                      : widget.start,
+                  child: Text(
+                    widget.session.recording
+                        ? 'Mérés leállítása'
+                        : '20 mp mérés indítása',
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Text(
                   '${rows.length} művelet',
                   style: WaterVisual.diagnosticBodyStyle,

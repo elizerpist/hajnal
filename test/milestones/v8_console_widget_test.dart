@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart' hide WaterTile;
 import 'package:hajnal/features/milestones/application/water_controller.dart';
@@ -14,12 +15,20 @@ import 'support/board_test_helpers.dart';
 
 void main() {
   testWidgets(
-    'capture survives closing console and records placement but never pan or zoom',
+    'manual capture survives closing console and records pan zoom and placement',
     (tester) async {
       tester.view.physicalSize = const Size(412, 892);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.runAsync(() async {
+        await (FontLoader(
+          'Roboto',
+        )..addFont(rootBundle.load('assets/fonts/roboto/Roboto.ttf'))).load();
+        await (FontLoader(
+          'MaterialIcons',
+        )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+      });
       final db = HajnalDatabase(NativeDatabase.memory());
       final repo = WaterBoardRepository(db);
       await repo.load();
@@ -44,8 +53,9 @@ void main() {
                   as RenderRepaintBoundary;
           final image = await box.toImage(pixelRatio: 1);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await Directory('evidence/osveny-lag').create(recursive: true);
           await File(
-            'evidence/r04-v8-$name.png',
+            'evidence/osveny-lag/console-$name.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           image.dispose();
         });
@@ -89,6 +99,9 @@ void main() {
       await capture('console');
       expect(find.text('Térképnapló'), findsOneWidget);
       expect(find.text('Másolás a vágólapra'), findsOneWidget);
+      expect(c.diagnostics!.recording, isFalse);
+      await tester.tap(find.text('20 mp mérés indítása'));
+      await tester.pump();
       await tester.tap(find.byTooltip('Bezárás').last);
       await tester.pumpAndSettle();
       expect(c.diagnostics!.recording, isTrue);
@@ -128,7 +141,7 @@ void main() {
           .where((r) => r['stage'] == 'pointer_down')
           .map((r) => r['action'])
           .toSet();
-      expect(actions, {'place'});
+      expect(actions, {'pan', 'zoom', 'place'});
       final ids = records
           .where((r) => r['stage'] == 'pointer_down' && r['action'] == 'place')
           .map((r) => r['op'])

@@ -201,6 +201,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   }
 
   ForestPreparedScene _scene(ForestCatalog catalog) {
+    final trace = widget.controller.diagnostics;
+    final operation = trace?.activeMeasurement;
+    final started = operation == null ? null : trace!.now;
     final state = widget.frame?.state ?? widget.controller.state!;
     final preview = widget.frame != null
         ? widget.frame!.previewVariantId
@@ -212,9 +215,28 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       _latestFrame?.camera,
       _latestFrame?.selection,
     );
-    if (_sceneInput == input) return _sceneValue!;
+    void report(bool hit) {
+      if (started == null) return;
+      trace!.event(
+        'board',
+        'scene_prepare',
+        op: operation,
+        data: {
+          'duration_us': trace.now - started,
+          'hit': hit,
+          'worldRevision': state.revision,
+          'cameraRevision': widget.controller.cameraChanges.value,
+          'visibleCells': _latestFrame?.visibleCells.length,
+        },
+      );
+    }
+
+    if (_sceneInput == input) {
+      report(true);
+      return _sceneValue!;
+    }
     _sceneInput = input;
-    return _sceneValue = (
+    _sceneValue = (
       artworks: _sceneArtworkIds(catalog),
       geometry: _geometryArtworkIds(catalog),
       roads: {
@@ -231,6 +253,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       cards: _sceneCardAssets(),
       cinema: _legacyCinemaAssets(),
     );
+    report(false);
+    return _sceneValue!;
   }
 
   bool _sameScene(ForestPreparedScene? a, ForestPreparedScene b) =>
@@ -408,12 +432,26 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         identical(pictures, _groundPictures) &&
         widget.theme == loadTheme;
     ForestPreparedScene? requested;
+    final requestTrace = widget.controller.diagnostics;
+    final requestOp = requestTrace?.activeMeasurement;
+    final requestCapture = requestTrace?.captureId;
+    if (requestOp != null) {
+      requestTrace!.event('assets', 'asset_request', op: requestOp);
+    }
     try {
       final catalog =
           _catalog ??
           widget.preparedCatalog ??
           await (widget.loadCatalog?.call() ?? ForestCatalog.load());
       if (!current()) return;
+      if (requestOp != null) {
+        requestTrace!.event(
+          'assets',
+          'catalog_ready',
+          op: requestOp,
+          captureToken: requestCapture,
+        );
+      }
       await WidgetsBinding.instance.endOfFrame;
       if (!current()) return;
       ForestBlockCache.prepare(catalog);
@@ -422,11 +460,21 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       while (true) {
         if (!mounted || !current()) return;
         requested = _scene(catalog);
+        final templateStart = requestOp == null ? null : requestTrace!.now;
         await catalog.prepareTemplates(requested.geometry);
+        if (templateStart != null) {
+          requestTrace!.event(
+            'assets',
+            'templates_ready',
+            op: requestOp,
+            captureToken: requestCapture,
+            data: {'duration_us': requestTrace.now - templateStart},
+          );
+        }
         if (!current()) return;
         if (!_sameScene(requested, _scene(catalog))) continue;
         final trace = widget.controller.diagnostics;
-        final operation = trace?.activePlacement;
+        final operation = trace?.activeMeasurement;
         final requestRevision = _latestFrame?.state.revision;
         final assetStart = operation == null ? null : trace!.now;
         final preparationsBefore = BoardMetrics.imagePreparations;
@@ -625,6 +673,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final controller = widget.controller;
+      final diagnostic = controller.diagnostics;
+      final diagnosticOperation = diagnostic?.activeMeasurement;
+      final buildStarted = diagnosticOperation == null ? null : diagnostic!.now;
       final onOpenCinema = widget.onOpenCinema;
       final side =
           widget.frame?.camera.calibrationSide ??
@@ -702,6 +753,19 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           catalog == null ||
           catalog.templateArchives == null ||
           _scene(catalog).geometry.every(catalog.templateArchives!.containsKey);
+      if (diagnosticOperation != null) {
+        diagnostic!.event(
+          'assets',
+          'asset_readiness',
+          op: diagnosticOperation,
+          data: {
+            'ready': assetsReady && geometryReady,
+            'worldRevision': state.revision,
+            'cameraRevision': controller.cameraChanges.value,
+            'loading': _catalogLoading,
+          },
+        );
+      }
       final projection = frame.projection;
       final style = HajnalStyle.of(context);
       final targets = frame.targets;
@@ -831,6 +895,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         ..translateByDouble(origin.column * unit, origin.row * unit, 0, 1);
       final activeTargets = frame.visibleTargets;
       final persistentForestInput = (state, catalog, camera);
+      final persistentStarted = diagnosticOperation == null
+          ? null
+          : diagnostic!.now;
+      final persistentHit = _persistentForestInput == persistentForestInput;
       if (_persistentForestInput != persistentForestInput) {
         _persistentForestInput = persistentForestInput;
         final retained = {
@@ -877,6 +945,20 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               ];
       }
       final occupied = _persistentOccupied;
+      if (persistentStarted != null) {
+        diagnostic!.event(
+          'forest',
+          'persistent_prepare',
+          op: diagnosticOperation,
+          data: {
+            'duration_us': diagnostic.now - persistentStarted,
+            'hit': persistentHit,
+            'pieces': _persistentPieces.length,
+            'worldRevision': state.revision,
+            'cameraRevision': controller.cameraChanges.value,
+          },
+        );
+      }
       final forestInput = (
         state,
         catalog,
@@ -893,7 +975,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         final trace = controller.diagnostics;
         final before = BoardMetrics.worldBuilds;
         final localBefore = BoardMetrics.localBuilds;
-        final operation = trace?.activePlacement;
+        final operation = trace?.activeMeasurement;
         final started = operation == null ? null : trace!.now;
         final previousGeometry = _forestGeometry;
         final previousRevision = _geometryRevision;
@@ -1311,6 +1393,18 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         if (cell != null) controller.selectPlaced(cell);
       }
 
+      if (buildStarted != null) {
+        diagnostic!.event(
+          'board',
+          'board_prepare',
+          op: diagnosticOperation,
+          data: {
+            'duration_us': diagnostic.now - buildStarted,
+            'worldRevision': state.revision,
+            'cameraRevision': controller.cameraChanges.value,
+          },
+        );
+      }
       return ClipRRect(
         borderRadius: radius,
         child: GestureDetector(
@@ -1417,6 +1511,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                           state.extended &&
                           widget.theme == MapArtworkTheme.classic,
                       svgPictures: _groundPictures,
+                      diagnosticNow: diagnosticOperation == null
+                          ? null
+                          : () => diagnostic!.now,
                       previewCell: state.extended ? frame.selection : null,
                       onDrawn: widget.onDrawn == null || !geometryReady
                           ? null

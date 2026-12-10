@@ -47,6 +47,18 @@ class BoardFrame {
   }) {
     final trace = controller.diagnostics;
     final started = trace?.measuring == true ? trace!.now : null;
+    final operation = trace?.activeMeasurement;
+    if (started != null && operation != null) {
+      trace!.event(
+        'board',
+        'frame_begin',
+        op: operation,
+        data: {
+          'worldRevision': controller.state!.revision,
+          'cameraRevision': controller.cameraChanges.value,
+        },
+      );
+    }
     final clipsBefore = BoardMetrics.polygonClips;
     if (BoardMetrics.enabled) BoardMetrics.snapshots++;
     final state = controller.state!;
@@ -72,6 +84,7 @@ class BoardFrame {
     );
     final cached =
         geometryCache?._camera == camera && geometryCache?._path != null;
+    final visibilityStarted = started == null ? null : trace!.now;
     late final Path worldPath;
     late final List<Cell> visibleCells;
     if (cached) {
@@ -112,6 +125,9 @@ class BoardFrame {
         geometryCache._cells = List.unmodifiable(visibleCells);
       }
     }
+    final visibilityUs = visibilityStarted == null
+        ? null
+        : trace!.now - visibilityStarted;
     final preview = controller.previewChoice;
     final targetCells = targets.keys.toSet();
     final targetCacheHit =
@@ -162,8 +178,12 @@ class BoardFrame {
       trace!.event(
         'board',
         'frame_capture',
+        op: operation,
         data: {
           'duration_us': trace.now - started,
+          'visibility_us': visibilityUs,
+          'visibility_hit': cached,
+          'target_hit': targetCacheHit,
           'worldRevision': state.revision,
           'cameraRevision': controller.cameraChanges.value,
           'visibleCells': visibleCells.length,

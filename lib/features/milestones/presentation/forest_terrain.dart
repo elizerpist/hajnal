@@ -114,7 +114,9 @@ class ForestGround extends StatefulWidget {
     this.previewCell,
     this.theme = MapArtworkTheme.classic,
     this.themePalette,
+    this.diagnosticNow,
   });
+  final ValueGetter<int>? diagnosticNow;
   final MapArtworkTheme theme;
   final Map<String, Color>? themePalette;
   final ValueChanged<List<ForestDraw>>? onDrawn;
@@ -180,6 +182,7 @@ class _ForestGroundState extends State<ForestGround> {
   }
 
   Map<Object, RetainedPicture> _pictures(ForestGeometry geometry) {
+    final started = widget.diagnosticNow?.call();
     var created = 0;
     var disposed = 0;
     if (_pictureTheme != widget.theme) {
@@ -198,13 +201,18 @@ class _ForestGroundState extends State<ForestGround> {
     if (identical(_pictureScene, scene)) {
       final report = widget.onPictureStats;
       if (report != null) {
+        final duration = started == null
+            ? null
+            : widget.diagnosticNow!() - started;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             report({
               'phase': 'retained',
+              'hit': true,
               'created': created,
               'disposed': disposed,
               'retained': _blockPictures.length,
+              'duration_us': ?duration,
             });
           }
         });
@@ -310,13 +318,18 @@ class _ForestGroundState extends State<ForestGround> {
     final report = widget.onPictureStats;
     if (report != null) {
       final retained = _blockPictures.length;
+      final duration = started == null
+          ? null
+          : widget.diagnosticNow!() - started;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           report({
             'phase': 'retained',
+            'hit': false,
             'created': created,
             'disposed': disposed,
             'retained': retained,
+            'duration_us': ?duration,
           });
         }
       });
@@ -384,6 +397,7 @@ class _ForestGroundState extends State<ForestGround> {
                   _visiblePieces,
                   widget.theme,
                   widget.themePalette ?? geometry.catalog.palette,
+                  widget.diagnosticNow,
                 ),
               ),
             ),
@@ -750,7 +764,9 @@ class _ForestPainter extends CustomPainter {
     this.visiblePieces,
     this.theme,
     this.palette,
+    this.diagnosticNow,
   );
+  final ValueGetter<int>? diagnosticNow;
   final BoxDecoration? basicPreviewDecoration;
   final ({Cell cell, int extent, String asset})? legacyCinemaGround;
   final ValueChanged<List<ForestDraw>>? onDrawn;
@@ -1223,6 +1239,7 @@ class _ForestPainter extends CustomPainter {
       if (stopwatch != null) {
         stopwatch.stop();
         final stats = <String, Object?>{
+          if (diagnosticNow != null) 'draw_submit_us': diagnosticNow!(),
           'paint_us': stopwatch.elapsedMicroseconds,
           'pieces_visited':
               visibleGroundPieces.length + visibleBasicPieces.length,

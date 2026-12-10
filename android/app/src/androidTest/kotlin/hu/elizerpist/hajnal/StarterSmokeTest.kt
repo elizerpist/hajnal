@@ -246,6 +246,15 @@ class StarterSmokeTest {
         }
     }
 
+    private fun startMapCapture() {
+        clickEnabledScrolling("Diagnosztikai terminál", exact = true)
+        val stop = device.findObject(By.textContains("Mérés leállítása"))
+            ?: device.findObject(By.descContains("Mérés leállítása"))
+        stop?.click()
+        click("20 mp mérés indítása")
+        click("Bezárás")
+    }
+
     private fun copyMapReport(label: String, result: String): String {
         clickEnabledScrolling("Diagnosztikai terminál", exact = true)
         val deadline = android.os.SystemClock.elapsedRealtime() + 20000
@@ -1301,6 +1310,7 @@ class StarterSmokeTest {
         awaitDatabase("SELECT legacy_recovery_required FROM water_game WHERE id=1", 1)
         val expectedRefundStock = databaseInt("SELECT COALESCE(SUM(count),0) FROM water_inventory") + 2
         click("Mérföldkövek"); reclaimLegacyBoard(expectedRefundStock)
+        startMapCapture()
         deployWaterStation("Kilátó", "lookout", 1)
         val (exitColumn, exitRow) = rootExit()
         File(context.filesDir, "upgrade-root-exit.txt").writeText("$exitColumn,$exitRow")
@@ -1313,6 +1323,7 @@ class StarterSmokeTest {
                 assertTrue(cursor.moveToFirst()); assertEquals("Preview must not persist a tile", 0, cursor.getInt(0))
             }
         }
+        startMapCapture()
         clickEnabledScrolling("Lerakom a lapkát", placementEvidence = true)
         awaitDatabase("SELECT COUNT(*) FROM water_tiles WHERE \"column\"=$exitColumn AND \"row\"=$exitRow", 1)
         boardVisible()

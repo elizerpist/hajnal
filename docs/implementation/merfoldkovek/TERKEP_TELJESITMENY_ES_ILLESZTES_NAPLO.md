@@ -256,6 +256,42 @@ A Régi artwork, mentési út, pályageometria, naplózás, culling és betölt�
 
 Utólagos HUMAN-build: a `7c6fb30c923d239dba249768be1b46abd223fbdc` jelölt verify kapuja elavult ujjlenyomatú generált erdősablonokon megállt (Actions 48540164919). A hivatalos generátor frissítette a 31 archívum forrás-ujjlenyomatát; a fejlécek többi része és a teljes geometriai adattartalom bájtról bájtra változatlan, a 2480 bejegyzést vizsgáló frissességellenőrzés átment. A módosítás nem rajzolja át az asseteket, és nem változtat pályageometriát.
 
+## 2026. december 10. – Ösvény: célzott lagkör, mérős HUMAN-jelölt
+
+Alap: `63ee2f9610516f5ac19112e2e62a657bb784eaa6`, a telefonon tesztelt verzió. A `build/starter` távoli HEAD-je a kezdéskor is ez volt. A `.worktrees/alkony-map` munkafa `ca09fa30c3ac847b94b348044a1bc325ca3fede6` alapján félkész grafikai változásokat tartalmazott; érintetlen maradt. Nem találtam külön kész, ellenőrzött új grafikai commitot. Új, kezdetben tiszta munkafa: `.worktrees/osveny-lag`, ág: `feat/osveny-lag-20261210`. A korábbi körből csak a `ca09fa3` releváns lagterve és telefonos journalrésze szolgált bemenetként. A teljes alkalmazásjelölt SHA-ja és a HUMAN-átadás adatai az átadási kiegészítésben szerepelnek.
+
+A H1 kérdése az ismétlődő, változatlan lefedettségű scene-előkészítés volt; H2 a frame-várás/egyéb UI-munka/asset/raster szakasz. Az ismert telefonos leglassabb lerakás 273,339 ms, DB 30,748 ms, festés 6,715 ms; a korábbi 22,5 ms-os festőpróba ezt nem magyarázza meg. Ezeket nem kevertem a mostani helyi mintákba. A mérésben nincs személyes telefonadat.
+
+A meglévő `BoardDiagnostics` kapott kézzel indított, automatikusan legfeljebb 20 másodperces ablakot. Alapállapotban nincs automatikus felvétel, tétlen állapotban nem keletkezik műveletsor. A Térképnapló egy start/stop vezérlőt, a meglévő görgethető listát és az egyetlen „Másolás a vágólapra” gombot használja; a szöveg továbbra is legfeljebb 32 lezárt művelet és 8 KiB. Műveletazonosító és world/camera revízió mellett külön látszik a pointer/handler, publikálás→első megfelelő frame, visibility-találat/hiány, scene, persistent, geometria-cache, asset- és template-kérés, retained-képek, DB, publish→notify, festés és a tényleges draw-submit. A frame-felvétel és a board-előkészítés közötti rés is külön adat. A hiányzó szakasz kérdőjel vagy „hiányzik” jelzés, nem feltételezett siker. A háttérben futó katalóguskérés külön jelzés: attól még lehet sikeres, kész képekből történő rajz. A draw és az utána érkező callback ideje különbözik.
+
+Az egyetlen recorder gazdája az application rétegben maradt. A UI csak intentet ad; a route indítja/leállítja a meglévő frame-adaptert. A renderer csak mérési pontokat kapott. A mentési út, kamera, geometria, cache-kulcs, culling, assetek, függőségek, workflow és aláírási kapuk változatlanok. A pointert elfogadó recorder önmagát felülíró hibáját a kamerakontroll reprodukálta és regressziós teszt védi. A korábbi készlet- és állomásnapló tanúi kézi ablakban megmaradtak; a natív smoke-hám a valódi új startgombot nyomja meg a meglévő DB-, készlet- és rajzassertjei előtt. Nem lett törölt vagy fellazított elfogadási assert.
+
+Környezet: Ubuntu proot, Android ARM64, Flutter 3.41.4 / Dart 3.11.1 debug szoftveres widget-engine; 412×892 dp, DPR1. ADB-eszköz nincs; nem vártam rá. Fixture: `osveny-v1`, seed 466, azonos négy 1×1-es állomás, 8 vagy 50 straight_meadow út, Régi/Extended/3D/fullscreen, 1× vagy 2× induló zoom. A tényleges léptetés-, zoom- és Lerakás-gombot nyomó körökben konfigurációnként és műveletenként 10 meleg ismétlés történt. A (11,7) lerakás és készlet memóriabeli SQLite-ban, mérésen kívül áll vissza. Külön kontroll a dx=0,000001 kameramozgás változatlan cellalistával és a dx=1 mozgatás eltérővel; a változatlan világ és cellalista a kétcellás szomszédságot is megtartja. A kontroll közvetlen kamera-beállítás, nem valódi pointer-késésmérés.
+
+Körönként **120 gombművelet + 80 kamerakontroll**, majd ugyanazzal a renderelővel ugyanennyi megerősítő ismétlés: összesen **400 sikeres draw-submit**. A két végleges futás külön-külön 8/8 tesztje zöld. Lerakási mediánok ms-ban (előtte/ismétlés; ez nem optimalizálás utáni mérés):
+
+| Út | Zoom | n | Koppintás→draw | DB | Scene |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 1 | 10/10 | 111.847/140.064 | 6.646/10.307 | 0.098/0.090 |
+| 8 | 2 | 10/10 | 76.492/84.853 | 6.359/5.873 | 0.089/0.078 |
+| 50 | 1 | 10/10 | 79.820/76.155 | 5.606/7.678 | 0.189/0.173 |
+| 50 | 2 | 10/10 | 66.448/73.424 | 5.147/4.925 | 0.175/0.140 |
+
+A többi művelet mediánja, p95-je, az összes szakasz és cache-találat a [teljes mérési jegyzékben](../../../evidence/osveny-lag/README.md) és [gépi összesítésben](../../../evidence/osveny-lag/summary.json) van. A változatlan lefedettségű scene-mediánok mindkét körben jóval 1 ms alatt maradtak. A scene ismétlődése látszik, de fő okként nem erősödött meg. A nagyobb helyi rés a frame_capture és board_prepare között van; a debug widgethám/proot/JIT mellett ennek telefonos oka nem dönthető el. A szakaszok egymásba ágyazódnak, időiket tilos összeadni. A meleg gombkontrollok mind a 240 mintájánál minden megkísérelt kép beadásra került. UI/raster mintaszám helyben **0**, telefonos engine-idő nincs. Az APK az ablak engine-mintáit külön, „unpaired” medián/p95 és tényleges mintaszám mellett közli; a 240 elemű pufferből kihullott mintákat külön számolja. Ez nem frame-drop mérés és nem bizonyít művelethez párosítást.
+
+**Döntés: nincs optimalizálási próbálkozás vagy bent hagyott cache-javítás.** Nem volt bizonyított, körülhatárolt telefonos ok és reprodukálható nyereség. A scene/retained irány ebben a körben lezárt; a frame→board rés, a tényleges telefonos ütemezés és UI/raster továbbra is nyitott. A diagnózis és a javítási döntés a 13:19:42 UTC-kor indított, legkésőbb 14:19:42 UTC-ig tartó kereten belül lezárult; új mérési irány vagy renderrefaktor nem indul.
+
+Megosztható nyers adat: [gombok előtte](../../../evidence/osveny-lag/baseline.json), [gombok ismétlés](../../../evidence/osveny-lag/confirmation.json), [lefedettség előtte](../../../evidence/osveny-lag/baseline-coverage.json), [lefedettség ismétlés](../../../evidence/osveny-lag/confirmation-coverage.json). Az [összesítő script](../../../scripts/summarize_osveny_lag.py) beépített önellenőrzéssel újrafuttatható. A korai sikertelen hámpróbák helyi naplói és az előző grafikai kör bizonyítékai megmaradtak. A nyers helyi adatok nem fizikai telefonos elfogadási bizonyítékok.
+
+Telefonon pontosan ezt kell megnyomni:
+
+1. Mérföldkövek → **Régi**, **Extended**, **3D** → **Teljes képernyős térkép**. Várd meg a pályát. A saját mentésed marad használatban.
+2. **Diagnosztikai terminál** → **20 mp mérés indítása** → **Bezárás**.
+3. Egy ablakban egy műveletfajtát próbálj néhányszor: **Nézet jobbra/balra**, vagy **Nagyítás/Kicsinyítés**, vagy egy engedélyezett célmező és **Lerakás**. A lerakás rendes játékállapot-változás, a mérés nem állítja vissza a mentést.
+4. Legfeljebb 20 mp után újra **Diagnosztikai terminál** → **Másolás a vágólapra**. Ha még fut, a **Mérés leállítása** is lezárja. Következő műveletfajtához új ablakot indíts; az új ablak törli az előző mérési listát, ezért előbb másold ki. Tétlenül nem kell logot gyűjteni.
+
+Fizikai elfogadás: **a tulajdonos tesztjére és logjára vár**. Az aláírt mérős APK átadását nem tartja fel az, hogy a lag oka helyben nyitva maradt. A végleges helyi ellenőrzés: [106/106 célzott regressziós és boundary-teszt](../../../evidence/osveny-regression-final.log), külön 2×8 mérési teszt, [tiszta teljes analyze](../../../evidence/osveny-analyze-final.log), 433 fájl formátumellenőrzése és 2480 sablonbejegyzés frissessége rendben. A 2D/3D pixel-, port-, út-, célpont- és asset-hibakontrollok sikeresek; a [valós betűs konzolkép](../../../evidence/osveny-lag/console-console.png) ellenőrzött. A natív Android-próbák helyben ADB nélkül nem futottak, a rendes HUMAN-kapu feladatai maradtak. A build/telepíthetőség végleges adatai az átadási kiegészítésben következnek.
+
 ## A következő bejegyzés
 
 1. Új javítás vagy implementációs prompt előtt olvasd el a teljes előzményt. Nevezd meg, melyik korábbi hipotézishez kapcsolódik a feladat, és milyen új bizonyíték vagy eltérő mechanizmus indokolja a következő próbát. Változatlan hipotézis és azonos eredmény esetén zárd le azt a kísérleti irányt.
