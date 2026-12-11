@@ -16,6 +16,7 @@ import 'package:hajnal/features/milestones/presentation/water_page.dart';
 import 'support/board_test_helpers.dart';
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await waitForWaterBoard(tester);
   expect(finder, findsOneWidget);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -138,6 +139,7 @@ void main() {
         expect(node.label, contains('Pálya visszaállítása'));
         await _tap(tester, find.text('Mégse'));
         expect((await repo.load()).lookout, isNotNull);
+        await waitForWaterBoard(tester, complete: true);
         await tester.pumpWidget(const SizedBox());
         await controller.close();
         controller.dispose();

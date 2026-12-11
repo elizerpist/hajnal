@@ -10,11 +10,10 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
+import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/board_frame.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
-import 'package:hajnal/features/milestones/presentation/forest_terrain.dart'
-    show ForestGround;
 
 class _ColdStore implements WaterBoardStore {
   @override
@@ -170,11 +169,13 @@ void main() {
             ? _ColdStore()
             : _CinemaStore(kind == 'legacy screen' ? 1 : 3),
       );
+      final pictures = ForestPictureCatalog(maximumPictures: 128);
+      addTearDown(pictures.dispose);
       await controller.refresh();
       await tester.pumpWidget(
         MaterialApp(
           theme: hajnalTheme(),
-          home: WaterPage(controller: controller),
+          home: WaterPage(controller: controller, pictures: pictures),
         ),
       );
       for (var i = 0; i < 200; i++) {
@@ -193,18 +194,13 @@ void main() {
         find.textContaining('A pálya grafikája nem tölthető be'),
         findsOneWidget,
       );
-      final ground = tester.widget<ForestGround>(
-        find.byType(ForestGround).first,
-      );
       expect(
-        ground.svgPictures!.contains(catalog.artworks['lookout_1x1']!.ground),
+        pictures.contains(catalog.artworks['lookout_1x1']!.ground),
         isTrue,
       );
       if (kind != 'card') {
         expect(
-          ground.svgPictures!.contains(
-            'assets/artwork/milestones/sea/road_straight.svg',
-          ),
+          pictures.contains('assets/artwork/milestones/sea/road_straight.svg'),
           isTrue,
         );
       }
@@ -503,6 +499,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
     final catalogBytes = ByteData.sublistView(
       File(forestCatalogAsset).readAsBytesSync(),
     );
@@ -532,6 +529,11 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('water-board-loading')), findsOneWidget);
     expect(find.byKey(const Key('water-board-pending')), findsOneWidget);
+    final loading = tester.getSemantics(
+      find.byKey(const Key('water-board-loading')),
+    );
+    expect(loading.label, 'Pálya betöltése');
+    expect(loading.flagsCollection.isLiveRegion, isTrue);
     expect(_button(tester, 'Nézet jobbra').onPressed, isNotNull);
     expect(_button(tester, 'Nagyítás').onPressed, isNotNull);
     final before = controller.origin;
@@ -557,6 +559,7 @@ void main() {
 
     pending.complete(catalogBytes);
     await tester.pumpWidget(const SizedBox());
+    semantics.dispose();
     controller.dispose();
   });
 }

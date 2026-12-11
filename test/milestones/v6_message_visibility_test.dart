@@ -114,6 +114,7 @@ void main() {
         await controller.confirm();
         await tester.pumpAndSettle();
         expect(find.textContaining('útvég megváltozott'), findsOneWidget);
+        await waitForWaterBoard(tester);
 
         final reset = fullscreen
             ? find.byTooltip('Pálya visszaállítása')
@@ -123,6 +124,7 @@ void main() {
         expect(find.text('Visszaállítod a pályát?'), findsOneWidget);
         await tester.tap(find.text('Mégse'));
         await tester.pumpAndSettle();
+        await waitForWaterBoard(tester, complete: true);
         semantics.dispose();
         await tester.pumpWidget(const SizedBox());
         await controller.close();

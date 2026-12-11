@@ -109,7 +109,7 @@ void main() {
           child: MaterialApp(home: WaterPage(controller: controller)),
         ),
       );
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       final card = find.byKey(
         const ValueKey(('station-card', 'vampirkastely')),
       );
@@ -123,6 +123,7 @@ void main() {
       controller.select(const Cell(5, 7));
       await controller.confirm();
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester, complete: true);
       expect(cardArt().card.spec.active, isTrue);
       final unlockedPixels = await _cardColors(tester, boundary, card);
       expect(unlockedPixels.$2, greaterThan(20));
@@ -168,6 +169,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(delete);
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester, complete: true);
       expect(
         (await repo.load()).tiles.any(
           (tile) => tile.column == 4 && tile.row == 7,
@@ -187,6 +189,7 @@ void main() {
       final oldCardCenter = tester.getCenter(card);
       await controller.toggleStationCards();
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester, complete: true);
       expect(card, findsNothing);
       await tester.tapAt(oldCardCenter);
       await tester.pumpAndSettle();
@@ -230,6 +233,7 @@ void main() {
       controller.select(const Cell(4, 7));
       await controller.confirm();
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester, complete: true);
       expect(cardArt().card.spec.active, isTrue);
       await tester.ensureVisible(card);
       await tester.pumpAndSettle();
@@ -279,7 +283,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: WaterPage(controller: controller)),
       );
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       final seen = <String>{};
       for (final media in station.media) {
         final target = find.byKey(

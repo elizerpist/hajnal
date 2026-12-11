@@ -32,7 +32,7 @@ Future<void> _waitForBoard(WidgetTester tester) async {
   for (
     var attempt = 0;
     attempt < 1500 &&
-        find.byKey(const Key('water-board-loading')).evaluate().isNotEmpty;
+        find.byKey(const Key('water-world-complete')).evaluate().isEmpty;
     attempt++
   ) {
     await tester.runAsync(
@@ -40,6 +40,7 @@ Future<void> _waitForBoard(WidgetTester tester) async {
     );
     await tester.pump();
   }
+  expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
   expect(find.byKey(const Key('water-board-loading')), findsNothing);
   expect(find.byKey(const Key('water-board')), findsOneWidget);
 }
@@ -79,6 +80,7 @@ void main() {
     expect((await store.load()).rewardEarned, isFalse);
     await controller.confirm();
     await tester.pumpAndSettle();
+    await _waitForBoard(tester);
     expect(find.byTooltip('Vissza'), findsNothing);
     expect((await store.load()).rewardShown, isFalse);
     await tester.tap(find.bySemanticsLabel('Kertmozi, Rambópanda megnyitása'));

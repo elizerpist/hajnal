@@ -8,6 +8,7 @@ import 'package:hajnal/app/bootstrap_controller.dart';
 import 'package:hajnal/app/hajnal_app.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
 import 'package:hajnal/features/milestones/data/water_board_repository.dart';
+import 'package:hajnal/features/milestones/application/water_entry_diagnostics.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
 import 'package:hajnal/features/milestones/presentation/reward_page.dart';
 import 'package:hajnal/features/recovery/application/recovery_store.dart';
@@ -16,7 +17,7 @@ import 'support/board_test_helpers.dart';
 
 void main() {
   testWidgets(
-    'production dashboard auto trace leads to a real manual clipboard capture',
+    'armed legacy trace on production entry leads to a real manual clipboard capture',
     (tester) async {
       tester.view.physicalSize = const Size(412, 892);
       tester.view.devicePixelRatio = 1;
@@ -74,25 +75,29 @@ void main() {
       );
       final recovery = Store();
       final bootstrap = BootstrapController(recovery, DateTime.now);
+      final entryDiagnostics = WaterEntryDiagnostics();
       await tester.pumpWidget(
         HajnalApp(
           controller: bootstrap,
           picker: Picker(),
           waterBoard: repository,
+          waterEntryDiagnostics: entryDiagnostics,
         ),
       );
       recovery.stream.add(ActiveRecovery(1, DateTime(2026, 1, 1)));
       await tester.pumpAndSettle();
+      final automatic = entryDiagnostics.arm({'appSha': 'trace-v2-legacy'});
+      automatic.startPlacementTrace({'appSha': 'trace-v2-legacy'});
       await tester.tap(find.text('Mérföldkövek'));
       await tester.pumpAndSettle();
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       final controller = tester
           .widget<WaterBoardView>(find.byType(WaterBoardView).first)
           .controller;
       expect(
         controller.diagnostics!.recording,
         isTrue,
-        reason: 'real production entry enables the automatic trace',
+        reason: 'the real entry carries the explicitly armed legacy trace',
       );
       await tester.tap(find.byTooltip('Diagnosztikai terminál').first);
       await tester.pumpAndSettle();
@@ -100,6 +105,7 @@ void main() {
       expect(find.text('Mérés leállítása'), findsNothing);
       await tester.tap(find.text('Másolás a vágólapra'));
       await tester.pumpAndSettle();
+      await until(() => copied != null);
       expect(copied, contains('Nincs kézi felvétel'));
       await tester.pump(const Duration(seconds: 4));
       await tester.tap(find.text('20 mp mérés indítása'));
@@ -115,7 +121,8 @@ void main() {
       await tester.tapAt(
         tester.getTopLeft(find.byType(WaterBoardView).first) + target.center,
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await waitForWaterBoard(tester, complete: true);
       await tester.ensureVisible(find.text('Lerakom a lapkát'));
       await tester.tap(find.text('Lerakom a lapkát'));
       await until(
@@ -125,6 +132,7 @@ void main() {
               r['op'] == controller.diagnostics!.lastOperation,
         ),
       );
+      await waitForWaterBoard(tester, complete: true);
       await tester.ensureVisible(find.byTooltip('Nézet jobbra'));
       await tester.tap(find.byTooltip('Nézet jobbra'));
       await tester.pumpAndSettle();

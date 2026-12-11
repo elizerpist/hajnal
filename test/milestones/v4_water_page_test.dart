@@ -35,6 +35,7 @@ void main() {
       await waitForWaterBoard(tester);
       controller.select(const Cell(5, 6));
       await tester.pump();
+      await waitForWaterBoard(tester);
       expect(controller.target, const Cell(5, 6));
       expect(
         tester
@@ -44,6 +45,7 @@ void main() {
       );
       await tester.tap(find.text('Basic'));
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(controller.state!.extended, isFalse);
       expect(controller.target, const Cell(5, 6));
       final dock = find.text('Holdstég lerakása');
@@ -55,10 +57,12 @@ void main() {
       await tester.ensureVisible(find.text('2×2'));
       await tester.tap(find.text('2×2'));
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(controller.state!.stations['holdsteg']?.size, 2);
       expect(controller.stationSize('garden_cinema'), 1);
       expect(find.text('Kertmozi lerakása'), findsOneWidget);
       expect(find.text('Holdstég mutatása'), findsOneWidget);
+      await waitForWaterBoard(tester, complete: true);
       await tester.pumpWidget(const SizedBox());
       await controller.close();
       controller.dispose();
@@ -119,6 +123,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     final size = find.text('Holdstég lerakása');
     await tester.ensureVisible(size);
     await tester.tap(size);
@@ -128,6 +133,7 @@ void main() {
     await tester.ensureVisible(deploy);
     expect(tester.getRect(deploy).bottom, lessThanOrEqualTo(740));
     expect(tester.takeException(), isNull);
+    await waitForWaterBoard(tester, complete: true);
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

@@ -1,4 +1,5 @@
 import 'historical_board_fixture.dart';
+import 'support/board_test_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -252,8 +253,10 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: WaterPage(controller: c)));
       await tester.pumpAndSettle();
       await waitForBoard(tester);
+      await waitForWaterBoard(tester);
       await tester.tap(find.text('Kanyar ×2'));
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(c.targets.keys.toSet(), {const Cell(7, 6), const Cell(6, 7)});
       final board = tester.getRect(find.byKey(const Key('water-board')));
       await tester.tapAt(
@@ -264,6 +267,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(c.target, const Cell(6, 7));
+      await waitForWaterBoard(tester);
       expect(store.tiles, hasLength(2));
       expect(store.counts[TileType.curve], 2);
       final alternate = find.semantics.byLabel(
@@ -271,16 +275,19 @@ void main() {
       );
       tester.semantics.tap(alternate);
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(c.target, const Cell(7, 6));
       final lower = find.semantics.byLabel(
         '8. sor, 7. oszlop, választható útvég',
       );
       tester.semantics.tap(lower);
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(c.target, const Cell(6, 7));
       await tester.ensureVisible(find.text('Forgatás'));
       await tester.tap(find.text('Forgatás'));
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester);
       expect(c.turns, 1);
       await tester.tap(find.text('Lerakom a lapkát'));
       await tester.pumpAndSettle();
@@ -288,6 +295,7 @@ void main() {
       expect(store.counts[TileType.curve], 1);
       expect(c.target, isNull);
       expect(c.targets.containsKey(const Cell(7, 6)), isTrue);
+      await waitForWaterBoard(tester, complete: true);
       semantics.dispose();
       await tester.pumpWidget(const SizedBox());
       await c.close();
@@ -308,15 +316,18 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: WaterPage(controller: c)));
     await tester.pumpAndSettle();
     await waitForBoard(tester);
+    await waitForWaterBoard(tester);
     expect(find.bySemanticsLabel('7. sor, 5. oszlop, kilátó'), findsOneWidget);
     await tester.tap(find.text('+1 lapka'));
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     expect(
       find.bySemanticsLabel('7. sor, 6. oszlop, előnézet'),
       findsOneWidget,
     );
     tester.semantics.tap(find.semantics.byLabel('7. sor, 6. oszlop, előnézet'));
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     expect(store.tiles, isEmpty);
     await tester.ensureVisible(find.text('Lerakom a lapkát'));
     await tester.tap(find.text('Lerakom a lapkát'));
@@ -324,6 +335,7 @@ void main() {
     expect(store.tiles.single.column, 5);
     expect(store.tiles.single.row, 6);
     expect(store.counts[TileType.straight], 0);
+    await waitForWaterBoard(tester, complete: true);
     semantics.dispose();
     await tester.pumpWidget(const SizedBox());
     await c.close();
@@ -338,6 +350,7 @@ void main() {
     await tester.tap(find.text('Újra'));
     await tester.pumpAndSettle();
     expect(find.text('+1 lapka'), findsOneWidget);
+    await waitForWaterBoard(tester, complete: true);
     await tester.pumpWidget(const SizedBox());
     await c.close();
     c.dispose();

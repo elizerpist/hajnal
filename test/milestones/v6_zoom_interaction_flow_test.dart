@@ -34,6 +34,7 @@ Future<void> _boardCell(
     cell.row - 3 - controller.origin.row,
   );
   await tester.pumpAndSettle();
+  await waitForWaterBoard(tester, complete: true);
   final board = find.byType(WaterBoardView);
   final camera = tester.widget<WaterBoardView>(board).frame!.camera;
   final point = camera.project(Offset(cell.column + .5, cell.row + .5));
@@ -44,6 +45,7 @@ Future<void> _boardCell(
   );
   await tester.tapAt(tester.getTopLeft(board) + point);
   await tester.pumpAndSettle();
+  await waitForWaterBoard(tester, complete: true);
 }
 
 void main() {
@@ -82,8 +84,9 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(home: WaterPage(controller: controller)),
           );
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           await _tap(tester, find.byTooltip('Teljes képernyős térkép'));
+          await waitForWaterBoard(tester, complete: true);
           if (perspective) {
             await _tap(tester, find.byTooltip('2D, váltás 3D-re'));
           }
@@ -91,6 +94,7 @@ void main() {
             await _tap(tester, find.byTooltip('Nagyítás'));
           }
           await _tap(tester, find.byTooltip('Képkártyák elrejtése'));
+          await waitForWaterBoard(tester, complete: true);
           controller.move(-10, -10);
           await tester.pumpAndSettle();
           final unfocused = controller.origin;
@@ -103,6 +107,7 @@ void main() {
           expect(controller.zoom, zoom);
           await _tap(tester, find.byTooltip('Kertmozi'));
           await _tap(tester, find.widgetWithText(OutlinedButton, '1×1'));
+          await waitForWaterBoard(tester, complete: true);
           expect(
             (await repo.load()).stations['garden_cinema']?.anchor,
             const Cell(8, 6),
@@ -114,6 +119,7 @@ void main() {
             await _boardCell(tester, controller, cell);
             expect(controller.target, cell);
             await _tap(tester, find.text('Lerakás'));
+            await waitForWaterBoard(tester, complete: true);
             expect(
               (await repo.load()).tiles.any(
                 (t) => t.column == cell.column && t.row == cell.row,
@@ -133,6 +139,7 @@ void main() {
           await _boardCell(tester, controller, const Cell(6, 6));
           expect(controller.placedSelection?.cell, const Cell(6, 6));
           await _tap(tester, find.text('Törlés'));
+          await waitForWaterBoard(tester, complete: true);
           expect(
             (await repo.load()).tiles.any((t) => t.column == 6 && t.row == 6),
             isFalse,
@@ -144,6 +151,7 @@ void main() {
           await _boardCell(tester, controller, const Cell(6, 6));
           expect(controller.target, const Cell(6, 6));
           await _tap(tester, find.text('Lerakás'));
+          await waitForWaterBoard(tester, complete: true);
           expect(
             (await repo.load()).stations['garden_cinema']!.reached,
             isTrue,

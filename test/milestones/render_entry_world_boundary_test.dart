@@ -121,4 +121,51 @@ void main() {
       );
     }
   });
+  test('publication owns matching state but never controller intent or UI', () {
+    final source = File(
+      'lib/features/milestones/presentation/forest_world_preparer.dart',
+    ).readAsStringSync();
+    for (final forbidden in [
+      'BuildContext',
+      'package:flutter/widgets.dart',
+      'package:flutter/material.dart',
+      'controller.select(',
+      'controller.place(',
+      'setState(',
+    ]) {
+      expect(source, isNot(contains(forbidden)));
+    }
+    final page = File(
+      'lib/features/milestones/presentation/water_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('_worldPreparer.matches('));
+    expect(page, isNot(matches(RegExp(r'WorldPreparationStatus\s+_'))));
+  });
+  test(
+    'readiness render selector cannot become a second preparation owner',
+    () {
+      final selector = File(
+        'lib/features/milestones/presentation/world_readiness_builder.dart',
+      ).readAsStringSync();
+      final imports = RegExp(
+        r"""import\s+['"]([^'"]+)['"]""",
+      ).allMatches(selector).map((match) => match.group(1)).toList();
+      expect(imports, ['package:flutter/widgets.dart']);
+      for (final forbidden in [
+        'ForestCatalog',
+        'WaterController',
+        'WorldPreparationStatus',
+        'Repository',
+        'Future<',
+        'publish(',
+      ]) {
+        expect(selector, isNot(contains(forbidden)));
+      }
+      final page = File(
+        'lib/features/milestones/presentation/water_page.dart',
+      ).readAsStringSync();
+      expect(page, contains('WorldReadinessBuilder('));
+      expect(page, isNot(contains('_onWorldPublication')));
+    },
+  );
 }

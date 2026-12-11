@@ -1,3 +1,4 @@
+import 'world_readiness_builder.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -62,9 +63,6 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       !widget.usePreparedTerrain ||
       (_requestedTheme == _artworkTheme &&
           _worldPreparer.matches(widget.controller, _artworkTheme));
-  void _onWorldPublication() {
-    if (mounted) setState(() {});
-  }
 
   final GlobalKey _compactBodyKey = GlobalKey();
   final GlobalKey _compactZoomKey = GlobalKey();
@@ -502,7 +500,6 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _worldPreparer.addListener(_onWorldPublication);
     _diagnostics = widget.diagnostics ?? BoardDiagnostics();
     if (!widget.usePreparedTerrain && widget.openingOperation != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -609,7 +606,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
             (_panel == 'road' && controller.target == null)
         ? null
         : _panel;
-    if (mounted && next != _panel) setState(() => _panel = next);
+    if (mounted) setState(() => _panel = next);
   }
 
   @override
@@ -629,7 +626,6 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     _stopCapture();
-    _worldPreparer.removeListener(_onWorldPublication);
     _worldPreparer.cancel();
     _worldPreparer.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -1665,39 +1661,47 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (controller.placedSelection != null)
-                    actionPair(
-                      actionButton('Bezárás', controller.closeSelection),
-                      actionButton(
-                        'Törlés',
-                        _editingReady ? controller.deleteSelection : null,
-                        primary: true,
-                      ),
-                    )
-                  else if (_panel == 'road')
-                    actionPair(
-                      _TracedControl(
-                        controller: controller,
-                        action: 'rotate',
-                        child: actionButton(
-                          'Forgatás',
-                          _editingReady && controller.canRotate
-                              ? controller.rotate
-                              : null,
-                        ),
-                      ),
-                      _TracedControl(
-                        controller: controller,
-                        action: 'place',
-                        child: actionButton(
-                          'Lerakás',
-                          _editingReady && controller.canPlace
-                              ? controller.confirm
-                              : null,
-                          primary: true,
-                        ),
-                      ),
-                    ),
+                  ListenableBuilder(
+                    listenable: _worldPreparer,
+                    builder: (context, _) {
+                      if (controller.placedSelection != null) {
+                        return actionPair(
+                          actionButton('Bezárás', controller.closeSelection),
+                          actionButton(
+                            'Törlés',
+                            _editingReady ? controller.deleteSelection : null,
+                            primary: true,
+                          ),
+                        );
+                      }
+                      if (_panel == 'road') {
+                        return actionPair(
+                          _TracedControl(
+                            controller: controller,
+                            action: 'rotate',
+                            child: actionButton(
+                              'Forgatás',
+                              _editingReady && controller.canRotate
+                                  ? controller.rotate
+                                  : null,
+                            ),
+                          ),
+                          _TracedControl(
+                            controller: controller,
+                            action: 'place',
+                            child: actionButton(
+                              'Lerakás',
+                              _editingReady && controller.canPlace
+                                  ? controller.confirm
+                                  : null,
+                              primary: true,
+                            ),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
                   stockControls,
                 ],
               ),
@@ -1709,7 +1713,13 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => WorldReadinessBuilder(
+    changes: _worldPreparer,
+    isReady: () => _editingReady,
+    builder: _buildReadyPage,
+  );
+
+  Widget _buildReadyPage(BuildContext context) {
     final controller = widget.controller;
     final style = HajnalStyle.of(context);
     _diagnostics.environment = {

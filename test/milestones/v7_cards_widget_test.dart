@@ -87,7 +87,7 @@ void main() {
               ),
             ),
           );
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           final hits = <Rect>[];
           for (final media in vampireCastle.media) {
             final finder = find.byKey(
@@ -115,6 +115,7 @@ void main() {
           );
           await controller.refresh();
           await tester.pump();
+          await waitForWaterBoard(tester, complete: true);
           for (final media in vampireCastle.media.skip(1)) {
             final finder = find.byKey(
               ValueKey((
@@ -129,6 +130,7 @@ void main() {
           store.state = _state(size, perspective, cards: false);
           await controller.refresh();
           await tester.pump();
+          await waitForWaterBoard(tester, complete: true);
           for (final media in vampireCastle.media) {
             expect(
               find.byKey(
@@ -192,7 +194,7 @@ void main() {
               ),
             ),
           );
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           final boardTopLeft = tester.getTopLeft(find.byType(WaterBoardView));
           final hits = <Rect>[];
           for (final media in vampireCastle.media) {
@@ -256,7 +258,7 @@ void main() {
             ),
           ),
         );
-        await waitForWaterBoard(tester);
+        await waitForWaterBoard(tester, complete: true);
         await tester.runAsync(() async {
           final ctx = tester.element(find.byType(WaterBoardView));
           await prepareForestAssets(
@@ -297,6 +299,7 @@ void main() {
         store.state = _state(size, false, station: cubeValley, cards: false);
         await controller.refresh();
         await tester.pump();
+        await waitForWaterBoard(tester, complete: true);
         for (final media in cubeValley.media) {
           expect(
             find.byKey(

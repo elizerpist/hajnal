@@ -66,6 +66,7 @@ class ForestWorldPreparer extends ChangeNotifier {
           old.previewVariantId == frame.previewVariantId &&
           _publishedTheme == theme &&
           _publishedCameraRevision == cameraRevision &&
+          old.camera == frame.camera &&
           _publishedEditRevision == editRevision) {
         return;
       }

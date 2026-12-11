@@ -1084,8 +1084,27 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           usable: interactiveReady && !preparation.hasError,
         );
       });
+      bool selectTarget(Offset p) {
+        // A visible target owns its ground polygon even below an overhanging prop.
+        for (final target in activeTargets) {
+          if (polygon(target.polygon).contains(p)) {
+            controller.select(target.cell);
+            widget.onTargetSelected?.call();
+            return true;
+          }
+        }
+        return false;
+      }
+
       void tap(Offset p) {
+        if (!radius.toRRect(camera.viewport).contains(p) ||
+            camera.occlusions.any((r) => r.contains(p))) {
+          return;
+        }
         if (!interactiveReady) {
+          // Initial target outlines already use this immutable camera/frame;
+          // selecting one needs no artwork. Retained old worlds stay gated.
+          if (_retainedBoard == null && selectTarget(p)) return;
           _pendingBoardTaps.add((
             p,
             frame,
@@ -1096,18 +1115,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           ));
           return;
         }
-        if (!radius.toRRect(camera.viewport).contains(p) ||
-            camera.occlusions.any((r) => r.contains(p))) {
-          return;
-        }
-        // A visible target always owns its own ground polygon, even when a prop overlaps it.
-        for (final target in activeTargets) {
-          if (polygon(target.polygon).contains(p)) {
-            controller.select(target.cell);
-            widget.onTargetSelected?.call();
-            return;
-          }
-        }
+        if (selectTarget(p)) return;
         for (final card in cards) {
           if (card.hit.contains(p)) {
             if (card.spec.active) openStation(card.spec);
@@ -1214,6 +1222,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                       child: IgnorePointer(
                         child: Semantics(
                           key: const Key('water-board-loading'),
+                          container: true,
                           liveRegion: true,
                           label: 'Pálya betöltése',
                           child: const Icon(Icons.hourglass_empty),
@@ -1625,6 +1634,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 top: 4,
                 child: Semantics(
                   key: const Key('water-board-loading'),
+                  container: true,
                   liveRegion: true,
                   label: 'Pálya betöltése',
                   child: const Icon(Icons.hourglass_empty),

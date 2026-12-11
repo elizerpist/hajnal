@@ -332,6 +332,9 @@ void main() {
         '../domain/water_view_data.dart',
         'forest_catalog.dart',
       },
+      'lib/features/milestones/presentation/world_readiness_builder.dart': {
+        'package:flutter/widgets.dart',
+      },
       'lib/features/milestones/presentation/forest_world_preparer.dart': {
         'package:flutter/foundation.dart',
         '../application/water_controller.dart',
@@ -364,6 +367,7 @@ void main() {
             'world_scene.dart',
           },
       'lib/features/milestones/presentation/water_page.dart': {
+        'world_readiness_builder.dart',
         'board_capture_resources.dart',
         'forest_world_preparer.dart',
         'dart:async',

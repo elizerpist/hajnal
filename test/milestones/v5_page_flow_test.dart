@@ -107,10 +107,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await waitForWaterBoard(tester);
+    await waitForWaterBoard(tester, complete: true);
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pumpAndSettle();
-    await waitForWaterBoard(tester);
+    await waitForWaterBoard(tester, complete: true);
     expect(find.byTooltip('Kompakt térkép'), findsOneWidget);
     for (final entry in [
       ('lookout', 0, 'kilato_hajnal'),
@@ -205,10 +205,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     if (const bool.fromEnvironment('V5_CAPTURE')) {
       for (
         var i = 0;
-        i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+        i < 200 &&
+            find.byKey(const Key('water-world-complete')).evaluate().isEmpty;
         i++
       ) {
         await tester.runAsync(
@@ -231,7 +233,8 @@ void main() {
     expect(controller.state!.lookout?.size, 2);
     for (
       var i = 0;
-      i < 200 && find.byKey(const Key('water-board')).evaluate().isEmpty;
+      i < 200 &&
+          find.byKey(const Key('water-world-complete')).evaluate().isEmpty;
       i++
     ) {
       await tester.runAsync(
@@ -240,6 +243,7 @@ void main() {
       await tester.pump();
     }
     expect(find.byKey(const Key('water-board')), findsOneWidget);
+    expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
     await tester.ensureVisible(find.text('Víztábla  14 × 14'));
     await tester.pumpAndSettle();
     if (const bool.fromEnvironment('V5_CAPTURE')) {
@@ -253,6 +257,7 @@ void main() {
     await tester.ensureVisible(find.byTooltip('Teljes képernyős térkép'));
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pump();
+    await waitForWaterBoard(tester, complete: true);
     expect(find.byKey(const Key('water-board')), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Kompakt térkép'), findsOneWidget);
@@ -265,6 +270,7 @@ void main() {
     await capturePage(tester, key, 'lookout-fullscreen');
     await tester.tap(find.byTooltip('Képkártyák elrejtése'));
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester, complete: true);
     expect(controller.state!.showStationCards, isFalse);
     expect((await store.load()).showStationCards, isFalse);
     expect(controller.state!.lookout!.anchor, placed);
@@ -274,12 +280,14 @@ void main() {
     final focus = controller.origin;
     await tester.tap(find.byTooltip('Kompakt térkép'));
     await tester.pump();
+    await waitForWaterBoard(tester, complete: true);
     expect(find.byKey(const Key('water-board')), findsOneWidget);
     await tester.pumpAndSettle();
     expect(controller.origin, focus);
     expect(find.byTooltip('Teljes képernyős térkép'), findsOneWidget);
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pump();
+    await waitForWaterBoard(tester, complete: true);
     expect(find.byKey(const Key('water-board')), findsOneWidget);
     await tester.pumpAndSettle();
     expect(controller.origin, focus);
@@ -294,6 +302,7 @@ void main() {
     await tester.ensureVisible(find.byTooltip('Teljes képernyős térkép'));
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester, complete: true);
     controller.selectPlaced(placed);
     await tester.pump();
     expect(find.text('Törlés'), findsOneWidget);
@@ -313,6 +322,7 @@ void main() {
     await controller.add();
     await tester.pumpAndSettle();
     expect(find.text('Lerakás'), findsNothing);
+    await waitForWaterBoard(tester, complete: true);
     final target = controller.target!;
     final board = tester.widget<WaterBoardView>(find.byType(WaterBoardView));
     final point = board.frame!.camera.project(
@@ -320,6 +330,7 @@ void main() {
     );
     await tester.tapAt(point);
     await tester.pump();
+    await waitForWaterBoard(tester, complete: true);
     expect(find.text('Lerakás'), findsOneWidget);
     await tester.tap(find.byTooltip('Fényszövő'));
     await tester.pump();
@@ -337,15 +348,18 @@ void main() {
     expect(liveCamera.cellAt(livePoint), target);
     await tester.tapAt(tester.getTopLeft(liveBoard) + livePoint);
     await tester.pump();
+    await waitForWaterBoard(tester, complete: true);
     expect(find.text('2×2'), findsNothing);
     expect(find.text('Lerakás'), findsOneWidget);
     await tester.tap(find.text('Lerakás'));
     await tester.pumpAndSettle();
     expect(find.text('Lerakás'), findsNothing);
+    await waitForWaterBoard(tester, complete: true);
     final roadLabel =
         '${target.row + 1}. sor, ${target.column + 1}. oszlop, foglalt';
     tester.semantics.tap(find.semantics.byLabel(roadLabel));
     await tester.pump();
+    await waitForWaterBoard(tester, complete: true);
     expect(find.text('Törlés'), findsOneWidget);
     tester.semantics.tap(find.semantics.byLabel('Törlés'));
     await tester.pumpAndSettle();

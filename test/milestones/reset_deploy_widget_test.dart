@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
+import 'support/board_test_helpers.dart';
 import 'water_page_test.dart' show MemoryBoard;
 
 class DelayedResetBoard extends MemoryBoard {
@@ -41,6 +42,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pálya visszaállítása'));
@@ -52,6 +54,7 @@ void main() {
     expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
     store.afterReset.complete();
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
     final root = find.widgetWithText(OutlinedButton, 'Kilátó lerakása');
     expect(tester.widget<OutlinedButton>(root).onPressed, isNotNull);
@@ -60,6 +63,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('1×1'));
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
     await tester.ensureVisible(button);
     await tester.tap(button);
@@ -67,6 +71,7 @@ void main() {
     await tester.tap(find.text('1×1'));
     await tester.pumpAndSettle();
     expect(store.cinema, isNotNull);
+    await waitForWaterBoard(tester, complete: true);
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

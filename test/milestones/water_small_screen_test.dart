@@ -44,11 +44,13 @@ void main() {
     await tester.ensureVisible(find.text('+1 lapka'));
     await tester.tap(find.text('+1 lapka'));
     await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
     expect(store.counts.values.reduce((a, b) => a + b), 1);
     await tester.ensureVisible(find.text('Lerakom a lapkát'));
     await tester.tap(find.text('Lerakom a lapkát'));
     await tester.pumpAndSettle();
     expect(store.tiles, hasLength(1));
+    await waitForWaterBoard(tester, complete: true);
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

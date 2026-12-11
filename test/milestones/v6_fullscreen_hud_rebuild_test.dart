@@ -39,10 +39,10 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(home: WaterPage(controller: controller)),
           );
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           await tester.tap(find.byTooltip('Teljes képernyős térkép'));
           await tester.pumpAndSettle();
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 200)),
           );

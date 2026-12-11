@@ -17,6 +17,7 @@ import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/water_page.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
+import 'support/board_test_helpers.dart';
 
 void main() {
   for (final size in [1, 2]) {
@@ -106,17 +107,10 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(seconds: 2)),
-        );
-        await tester.pumpAndSettle();
+        await waitForWaterBoard(tester, complete: true);
         controller.move(3, 2);
-        await tester.pumpAndSettle();
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(seconds: 2)),
-        );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await waitForWaterBoard(tester, complete: true);
         Future<void> capture(String state) async {
           if (!saveImages) return;
           await tester.runAsync(() async {
@@ -167,7 +161,8 @@ void main() {
         if (controller.turns != 1) controller.rotate();
         expect(controller.canPlace, isTrue);
         await controller.confirm();
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await waitForWaterBoard(tester, complete: true);
         expect(
           find.bySemanticsLabel('Holdstég jutalomkártya, megnyitás'),
           findsOneWidget,

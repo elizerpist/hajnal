@@ -39,10 +39,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: WaterPage(controller: controller)),
       );
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       await tester.tap(find.byTooltip('Teljes képernyős térkép'));
       await tester.pumpAndSettle();
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       for (var y = 5; y < 8; y++) {
         for (var x = 5; x < 8; x++) {
           final board = find.byType(WaterBoardView);
@@ -76,6 +76,7 @@ void main() {
             await putStation();
             await controller.refresh();
             await tester.pumpAndSettle();
+            await waitForWaterBoard(tester, complete: true);
           }
         }
       }

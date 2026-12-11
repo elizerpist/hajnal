@@ -26,6 +26,7 @@ const _unwanted = [
 ];
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await waitForWaterBoard(tester);
   expect(finder, findsOneWidget);
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
@@ -79,6 +80,7 @@ Future<void> _tapBoardCell(WidgetTester tester, Cell cell) async {
   final board = find.byType(WaterBoardView);
   await tester.ensureVisible(board);
   await tester.pumpAndSettle();
+  await waitForWaterBoard(tester);
   final camera = tester.widget<WaterBoardView>(board).frame!.camera;
   final point = camera.project(Offset(cell.column + .5, cell.row + .5));
   expect(
@@ -181,6 +183,7 @@ void main() {
           (await repo.load()).earnedRewards,
           vampireCastle.rewardKeys.toSet(),
         );
+        await waitForWaterBoard(tester, complete: true);
         await tester.pumpWidget(const SizedBox());
         await controller.close();
         controller.dispose();
