@@ -24,3 +24,7 @@ A tényleges telefonos csíkreferencia közvetlenül megtekintve: `/storage/emul
 | RR-14 | U/P§4 | handoff | fizikai elfogadás PENDING USER ONLY; build után csak artifact és STOP | végső átadás | NOT DONE |
 
 2026-12-11 integrációs pillanatkép: RR-02/03/04/07 célzott route/session/stale/preview/camera kontrollok sikeresek; RR-10 147 domain/repository/szabálypróba és változatlan schema-v18. RR-05/06/08/09 végleges frame/seam és A/B integráció még folyamatban. RR-01/11 n=10 teljes azonos pályás A/B még függő. RR-12 az exact-SHA online teljes CI a manuális workflow build előtti kapuja; RR-13/14 a későbbi artifactellenőrzéssel és átadással zárható, utólagos source/journal commit nélkül. A fizikai elfogadás a P§4 szerinti kifejezett tulajdonosi fázis, nem szoftveres sikerállítás.
+
+Az első teljes n=10 A/B regressziót igazolt: 50 utas útlerakás medián331→1669ms, állomás477→3231ms, tartalmas belépés1038→2113ms. Ez még nem végleges jelölt; RR-01/03/06/11 teljesítmény-integráció PARTIAL, build előtt a két igazolt többletköltség javítása és újramérése következik.
+
+A full n=1 smoke igazolta a station resource/terrain többlet csökkenését, de a hideg entry szoftveres ideje még nyitott. RR-03/11 új kompakt architecture gate: meglévő serial_preparation engine stateless, egyetlen soros write path; extra callback-policy legfeljebb4job/4ms két root yield között, picture/template default1. Fókusz: batch/time/cancellation unit és teljes session/v6/boundary, utána változatlan teljes n=10 A/B.

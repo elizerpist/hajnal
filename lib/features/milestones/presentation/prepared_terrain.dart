@@ -93,7 +93,7 @@ class _CachedChunk {
 }
 
 class PreparedTerrainCache {
-  PreparedTerrainCache({this.trialSampleLimit = 30000})
+  PreparedTerrainCache({this.trialSampleLimit = 3000})
     : assert(trialSampleLimit > 0);
 
   final int trialSampleLimit;
@@ -152,7 +152,7 @@ class PreparedTerrainCache {
         if (budget != null) {
           if (budget <= 0) {
             throw StateError(
-              'Terrain chunk trial exceeded 30000 curve samples',
+              'Terrain chunk trial exceeded $trialSampleLimit curve samples',
             );
           }
           _trialBudget = budget - 1;

@@ -64,12 +64,14 @@ class ForestWorldPreparationView {
 class _Publication {
   const _Publication(
     this.state,
+    this.catalog,
     this.theme,
     this.requested,
     this.scene, {
     this.partial = false,
   });
   final WaterState state;
+  final ForestCatalog catalog;
   final MapArtworkTheme theme;
   final ForestPreparedScene requested, scene;
   final bool partial;
@@ -80,10 +82,25 @@ class _Publication {
       ForestWorldPreparationSession._sameScene(requested, requestedScene);
 }
 
+enum _ExtraKind { svg, image, card }
+
+typedef _ExtraKey = (_ExtraKind, String);
+
+class _ExtraJob {
+  const _ExtraJob(this.kind, this.asset, this.load);
+  final _ExtraKind kind;
+  final String asset;
+  final Future<void> Function() load;
+  _ExtraKey get key => (kind, asset);
+}
+
 class _LoadTicket {
-  _LoadTicket(this.input, this.pictures);
+  _LoadTicket(this.input, this.pictures, this.previousComplete);
   final ForestWorldRequest input;
   final ForestPictureCatalog pictures;
+  final _Publication? previousComplete;
+  // A bounded proof for this ticket's jobs, never a platform resource cache.
+  final Set<_ExtraKey> completedExtras = {};
   ForestPreparedScene? scene;
 }
 
@@ -263,6 +280,7 @@ class ForestWorldPreparationSession extends ChangeNotifier {
           input.requestedTheme == input.theme &&
           publication != null &&
           !publication.partial &&
+          identical(publication.catalog, catalog) &&
           publication.theme == input.theme &&
           _sameScene(publication.requested, scene) &&
           !publication.matches(input, scene)) {
@@ -272,6 +290,7 @@ class ForestWorldPreparationSession extends ChangeNotifier {
         // use this path and resource replacement clears the publication.
         _publication = _Publication(
           input.frame.state,
+          catalog,
           input.theme,
           scene,
           scene,
@@ -314,7 +333,18 @@ class ForestWorldPreparationSession extends ChangeNotifier {
   void _startLoad() {
     final input = _input, pictures = _pictures;
     if (input == null || pictures == null) return;
-    final ticket = _LoadTicket(input, pictures);
+    final publication = _publication;
+    final previousComplete =
+        input.scheduled &&
+            _status == WorldPreparationStatus.complete &&
+            _themeTicket == null &&
+            input.requestedTheme == input.theme &&
+            publication != null &&
+            !publication.partial &&
+            publication.theme == input.theme
+        ? publication
+        : null;
+    final ticket = _LoadTicket(input, pictures, previousComplete);
     _load = ticket;
     _status = WorldPreparationStatus.loading;
     unawaited(_loadForest(ticket));
@@ -641,6 +671,25 @@ class ForestWorldPreparationSession extends ChangeNotifier {
           sameWorldInputs(requestState, _input?.frame.state) &&
           requestRevision == _input?.frame.state.revision &&
           _sameScene(readyScene, _scene(catalog));
+      final previousComplete = ticket.previousComplete;
+      if (scheduled &&
+          previousComplete != null &&
+          identical(previousComplete.catalog, catalog)) {
+        final wanted = {
+          for (final job in [
+            ..._extraJobs(catalog, readyScene, theme),
+            ..._cardJobs(readyScene),
+          ])
+            job.key,
+        };
+        ticket.completedExtras.addAll([
+          for (final job in [
+            ..._extraJobs(catalog, previousComplete.requested, theme),
+            ..._cardJobs(previousComplete.requested),
+          ])
+            if (wanted.contains(job.key)) job.key,
+        ]);
+      }
       final trace = _input!.diagnostics;
       final operation = trace?.activeMeasurement;
       final captureToken = trace?.captureId;
@@ -677,7 +726,13 @@ class ForestWorldPreparationSession extends ChangeNotifier {
         scheduled: scheduled,
         current: sceneCurrent,
         prepareInitialExtras: () => preparer.prepareExtras(
-          _extraJobs(catalog, initialScene, theme),
+          [
+            for (final job in _pendingExtras(
+              ticket,
+              _extraJobs(catalog, initialScene, theme),
+            ))
+              () => _prepareExtra(ticket, job, sceneCurrent),
+          ],
           scheduled: true,
           current: sceneCurrent,
         ),
@@ -686,6 +741,7 @@ class ForestWorldPreparationSession extends ChangeNotifier {
           if (_publication != null) return;
           _publication = _Publication(
             requestState,
+            catalog,
             theme,
             readyScene,
             initialScene,
@@ -762,6 +818,7 @@ class ForestWorldPreparationSession extends ChangeNotifier {
       if (!scheduled) {
         _publication = _Publication(
           requestState,
+          catalog,
           theme,
           readyScene,
           readyScene,
@@ -771,23 +828,29 @@ class ForestWorldPreparationSession extends ChangeNotifier {
       if (preparedCatalog?.call() == null) {
         onCatalogReady?.call(catalog);
       }
-      Future<void> extra(String asset, Future<void> Function() load) async {
+      Future<void> extra(_ExtraJob job) async {
         try {
-          await load();
+          if (scheduled) {
+            await _prepareExtra(ticket, job, sceneCurrent);
+          } else {
+            await job.load();
+          }
         } catch (_) {
           if (!sceneCurrent()) return;
-          preparer.fail(preparationKey, StateError(asset));
+          preparer.fail(preparationKey, StateError(job.asset));
           _status = WorldPreparationStatus.error;
-          _failure ??= _Failure(input, readyScene, asset);
+          _failure ??= _Failure(input, readyScene, job.asset);
           _changed();
         }
       }
 
-      final extraJobs = _extraJobs(catalog, readyScene, theme, extra: extra);
-      final cardJobs = [
-        for (final asset in readyScene.cards)
-          () => extra(asset, () => loadCard(asset)),
+      List<Future<void> Function()> jobs(List<_ExtraJob> requested) => [
+        for (final job
+            in scheduled ? _pendingExtras(ticket, requested) : requested)
+          () => extra(job),
       ];
+      final extraJobs = jobs(_extraJobs(catalog, readyScene, theme));
+      final cardJobs = jobs(_cardJobs(readyScene));
       if (!scheduled) extraJobs.addAll(cardJobs);
       await preparer.prepareExtras(
         extraJobs,
@@ -803,6 +866,7 @@ class ForestWorldPreparationSession extends ChangeNotifier {
       if (scheduled) {
         _publication = _Publication(
           requestState,
+          catalog,
           theme,
           readyScene,
           readyScene,
@@ -849,28 +913,57 @@ class ForestWorldPreparationSession extends ChangeNotifier {
     }
   }
 
-  List<Future<void> Function()> _extraJobs(
+  List<_ExtraJob> _pendingExtras(_LoadTicket ticket, List<_ExtraJob> jobs) {
+    final seen = <_ExtraKey>{};
+    return [
+      for (final job in jobs)
+        if (!ticket.completedExtras.contains(job.key) && seen.add(job.key)) job,
+    ];
+  }
+
+  Future<void> _prepareExtra(
+    _LoadTicket ticket,
+    _ExtraJob job,
+    bool Function() current,
+  ) async {
+    if (!current() || ticket.completedExtras.contains(job.key)) return;
+    await job.load();
+    if (current()) ticket.completedExtras.add(job.key);
+  }
+
+  List<_ExtraJob> _cardJobs(ForestPreparedScene scene) => [
+    for (final asset in scene.cards)
+      _ExtraJob(_ExtraKind.card, asset, () => loadCard(asset)),
+  ];
+
+  List<_ExtraJob> _extraJobs(
     ForestCatalog catalog,
     ForestPreparedScene scene,
-    MapArtworkTheme theme, {
-    Future<void> Function(String, Future<void> Function())? extra,
-  }) {
+    MapArtworkTheme theme,
+  ) {
     final extras = forestAssetsFor(catalog, scene.artworks);
     final grounds = {
       for (final id in scene.artworks) catalog.artworks[id]!.ground,
     };
-    Future<void> run(String asset, Future<void> Function() load) =>
-        extra == null ? load() : extra(asset, load);
     return [
       for (final asset in extras.svg)
         if (!grounds.contains(asset))
-          () => run(theme.asset(asset), () => loadSvg(theme.asset(asset))),
+          _ExtraJob(
+            _ExtraKind.svg,
+            theme.asset(asset),
+            () => loadSvg(theme.asset(asset)),
+          ),
       for (final asset in extras.images)
-        () => run(asset, () => loadImage(asset)),
+        _ExtraJob(_ExtraKind.image, asset, () => loadImage(asset)),
       for (final asset in scene.cinema)
         if (!asset.endsWith('_ground.svg'))
-          () => run(theme.asset(asset), () => loadSvg(theme.asset(asset))),
-      if (scene.cinema.isNotEmpty) () => run(_photo, () => loadImage(_photo)),
+          _ExtraJob(
+            _ExtraKind.svg,
+            theme.asset(asset),
+            () => loadSvg(theme.asset(asset)),
+          ),
+      if (scene.cinema.isNotEmpty)
+        _ExtraJob(_ExtraKind.image, _photo, () => loadImage(_photo)),
     ];
   }
 

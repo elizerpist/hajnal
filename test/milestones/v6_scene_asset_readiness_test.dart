@@ -183,6 +183,7 @@ void main() {
     );
     expect(pending.isCompleted, isFalse);
     pending.complete(bytes);
+    await waitForWaterBoard(tester, complete: true);
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();
@@ -225,6 +226,7 @@ void main() {
       }
       expect(catalog.preparedScene!.artworks, contains('lookout_1x1'));
       expect(tester.takeException(), isNull);
+      await waitForWaterBoard(tester, complete: true);
       await tester.pumpWidget(const SizedBox());
       await controller.close();
       controller.dispose();

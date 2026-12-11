@@ -641,8 +641,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             op: operation,
             data: {
               'duration_us': trace.now - started,
-              if (sharedCoastPrepareUs != null)
-                'persistent_geometry_us': sharedCoastPrepareUs,
+              'persistent_geometry_us': ?sharedCoastPrepareUs,
               'includes_persistent_coast': widget.usePreparedTerrain,
               'result':
                   hadPreview &&

@@ -121,6 +121,7 @@ void main() {
       await controller.refresh();
       final pictures = _ObservedPictures();
       final preparer = ForestWorldPreparer();
+      ForestPictureCatalog? replacement;
       var frameWaits = 0;
       final extras = <String>[];
       final session = ForestWorldPreparationSession(
@@ -167,6 +168,7 @@ void main() {
         final oldFrameWaits = frameWaits;
         final oldExtras = extras.length;
         expect(oldExtras, greaterThan(0));
+        final initialUniqueExtras = extras.toSet().length;
         store.value = store.value.copyWith(
           revision: 1,
           tiles: [
@@ -210,11 +212,48 @@ void main() {
         await complete();
         expect(pictures.requests, greaterThan(oldRequests));
         expect(extras.length, greaterThan(oldExtras));
+        expect(
+          {'initial/full': oldExtras, 'changed intent': extras.length},
+          {
+            'initial/full': initialUniqueExtras,
+            'changed intent': extras.toSet().length,
+          },
+          reason:
+              'each keyed extra is prepared once across ready scene intents',
+        );
         expect(session.view.scene!.artworks, contains('viharkertesz_1x1'));
+        final completeExtras = extras.toSet();
+        for (final reset in ['retry', 'cancel', 'resources']) {
+          final before = extras.length;
+          switch (reset) {
+            case 'retry':
+              session.retry();
+            case 'cancel':
+              session.cancel();
+              session.update(request(), needsCatalog: true);
+            case 'resources':
+              replacement = _ObservedPictures();
+              session.replaceResources(replacement);
+              session.update(request(), needsCatalog: true);
+          }
+          await complete();
+          final preparedAgain = extras.skip(before).toList();
+          expect(
+            preparedAgain.toSet(),
+            completeExtras,
+            reason: '$reset invalidates the prior resource proof',
+          );
+          expect(
+            preparedAgain.length,
+            completeExtras.length,
+            reason: '$reset still prepares each keyed job only once',
+          );
+        }
       } finally {
         session.dispose();
         preparer.dispose();
         pictures.dispose();
+        replacement?.dispose();
         await controller.close();
         controller.dispose();
       }

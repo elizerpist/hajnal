@@ -42,6 +42,16 @@ void main() {
     expect(imports, everyElement(startsWith('dart:')));
     expect(lifecycle, isNot(contains('BuildContext')));
     expect(lifecycle, isNot(contains('Widget')));
+    final scheduling = File(
+      'lib/features/milestones/application/serial_preparation.dart',
+    ).readAsStringSync();
+    final schedulingImports = RegExp(
+      r"""(?:import|export)\s+['"]([^'"]+)['"]""",
+    ).allMatches(scheduling).map((match) => match.group(1)!).toList();
+    expect(schedulingImports, everyElement(startsWith('dart:')));
+    for (final forbidden in ['BuildContext', 'Widget', 'Repository']) {
+      expect(scheduling, isNot(contains(forbidden)));
+    }
     final screen = File(
       'lib/features/milestones/presentation/water_board_view.dart',
     ).readAsStringSync();

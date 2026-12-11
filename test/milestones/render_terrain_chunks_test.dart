@@ -17,7 +17,16 @@ void main() {
       final left = rect('left', const Rect.fromLTWH(0, 0, 100, 100));
       final right = rect('right', const Rect.fromLTWH(512, 0, 100, 100));
       final cache = PreparedTerrainCache(trialSampleLimit: 100);
-      expect(() => cache.prepareStitched([left, right]), throwsStateError);
+      expect(
+        () => cache.prepareStitched([left, right]),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'reported trial budget',
+            contains('100 curve samples'),
+          ),
+        ),
+      );
       expect(cache.lastStats, isNull);
       final complete = cache.prepare([left, right]);
       expect(complete.stats.reusedChunks, 1);

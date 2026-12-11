@@ -106,7 +106,9 @@ class ForestWorldPreparer extends ChangeNotifier {
     required bool Function() current,
   }) async {
     if (scheduled) {
-      await prepareSerially(jobs, (job) => job(), current);
+      // Cached SVG/prop adapters can finish in microseconds. Keep a bounded
+      // batch instead of spending a separate event turn for every cache hit.
+      await prepareSerially(jobs, (job) => job(), current, maxTasksPerTurn: 4);
     } else {
       await Future.wait(jobs.map((job) => job()));
     }
