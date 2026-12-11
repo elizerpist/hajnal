@@ -1,0 +1,728 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/bootstrap_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/bootstrap_test.dart: duplicate correction is refused while one save is pending
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/bootstrap_test.dart: bootstrap waits for storage and preserves errors instead of empty data
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/bootstrap_test.dart: an empty store and saved date are distinct
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/bootstrap_test.dart: save failure stays distinct from database loading error
+00:07 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: closing an idle lock does not request biometric cancellation
+00:08 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: closing the lock cancels active biometric authentication
+00:08 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: close joins biometric cancellation already started on background
+00:08 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: bootstrap waits for a started write and rejects new writes
+00:08 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: practice waits for its write and refuses a late write
+00:08 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: style waits for pending save and refuses later writes
+00:09 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: lock waits for secure write and refuses later changes
+00:09 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app/controller_quiesce_test.dart: panic waits for restart and refuses another after close
+00:11 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/backup_configuration_test.dart: backup keeps application data while excluding only secure storage
+00:18 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_controller_test.dart: changing active settings requires full current authentication
+00:18 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_controller_test.dart: cancelled and locked biometrics cannot unlock
+00:18 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_controller_test.dart: failed secure read never permits dashboard
+00:18 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_controller_test.dart: combined mode requires both factors and transient inactive does not relock
+00:18 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_controller_test.dart: late biometric success after background cannot unlock new session
+00:18 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_controller_test.dart: unavailable biometrics never enables the combined mode
+00:23 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_migration_test.dart: v1 upgrade preserves period and artwork and starts lock off
+00:27 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_navigation_test.dart: lock prevents Back bypass and preserves the open route
+00:31 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_navigation_test.dart: lock prevents Back bypass and preserves the open route
+00:31 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_navigation_test.dart: lock prevents Back bypass and preserves the open route
+00:31 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_navigation_test.dart: lock prevents Back bypass and preserves the open route
+00:31 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_navigation_test.dart: lock prevents Back bypass and preserves the open route
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+00:39 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: PIN change invalidates the old PIN and rejects short input
+00:39 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: interrupted DB switch keeps the original verified credential
+00:39 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: secure write failure preserves old active setting and PIN
+00:39 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: switching active policies keeps the same PIN and protected mode
+00:39 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: corrupt active mode cannot weaken an existing policy
+00:39 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: corrupt mode cannot silently switch an active lock off
+00:39 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: authorized disable clears the credential pointer
+00:40 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: missing or corrupt active secret fails closed
+00:40 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: failed attempt delay persists when the database is closed and reopened
+00:42 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_repository_test.dart: rate limiting survives controller recreation and reboot
+00:48 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_settings_coordinator_test.dart: cancel and unavailable biometric never change settings
+00:48 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_settings_coordinator_test.dart: combined activation requires warning and successful biometric
+00:53 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: PIN reference geometry keeps the keyboard and action visible
+00:55 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/logo_test.dart: official SVG actually paints visible logo pixels
+00:55 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/logo_test.dart: official SVG actually paints visible logo pixels
+00:56 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: biometric screen remains scrollable with enlarged text
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+00:56 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/logo_test.dart: official SVG actually paints visible logo pixels
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+00:57 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: reference sized settings and PIN retain their controls
+00:57 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: settings remain accessible on a narrow screen with large text
+00:58 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: PIN screen supports small viewport and large text
+00:58 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: PIN requires explicit submission and keeps a leading zero
+00:59 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/lock_widget_test.dart: confirmation mismatch does not return a PIN
+01:04 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/pin_hasher_test.dart: salted PIN hashes verify leading zero and reject the prior PIN
+01:05 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/app_lock/pin_hasher_test.dart: salted PIN hashes verify leading zero and reject the prior PIN
+01:15 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+01:16 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+01:18 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+01:26 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: reflection writes have one repository owner
+01:27 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: reflection session state is exposed read only
+01:27 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: practice persistence has one repository owner
+01:28 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+01:28 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+01:30 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+01:32 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+01:32 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+01:32 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: day count is derived and has no public write path
+01:32 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+01:32 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+01:38 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+01:41 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+01:41 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+01:41 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+01:44 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+01:44 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+01:44 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+01:44 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+01:44 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+01:47 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+01:47 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+01:47 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+01:47 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+01:57 +75: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+01:57 +76: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+01:59 +77: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+01:59 +78: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+01:59 +79: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+01:59 +80: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+02:00 +81: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+02:00 +82: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+02:01 +83: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+02:01 +84: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+02:01 +85: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+02:01 +86: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+02:12 +87: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+02:15 +88: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+02:21 +89: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+02:24 +90: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+02:24 +91: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+02:25 +92: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+02:30 +93: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+02:30 +94: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+02:34 +95: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+02:37 +96: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+02:37 +97: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+02:45 +98: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+02:45 +99: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+02:45 +100: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+02:54 +101: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+02:54 +102: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+02:57 +103: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+02:58 +104: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+02:58 +105: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+03:07 +106: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+03:10 +107: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/surface_hotpath_boundary_test.dart: surface preparation stays derived and cache ownership stays local
+03:15 +108: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: clear during a delayed write cannot resurrect the selection
+03:18 +109: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: overlapping installs publish the last accepted selection
+03:18 +110: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: DB failure removes new file and preserves previous selection
+03:18 +111: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: restart cleanup removes interrupted files and is repeatable
+03:18 +112: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: old displayed file survives replacement until released
+03:18 +113: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: cleanup waits for in-flight write and keeps its selected file
+03:18 +114: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: post-commit DB error never removes the referenced file
+03:19 +115: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: invalid image leaves prior descriptor and missing file falls back
+03:19 +116: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: invalid image leaves prior descriptor and missing file falls back
+03:19 +117: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: invalid image leaves prior descriptor and missing file falls back
+03:19 +118: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: close waits for pre-write validation and rejects new operations
+03:19 +119: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: newer installation wins when older validation finishes later
+03:19 +120: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_concurrency_test.dart: close waits for an in-flight image resolution
+03:20 +121: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: real codec accepts PNG and rejects corrupt bytes
+03:20 +122: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: artwork descriptor survives database close and reopen
+03:21 +123: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: image dimensions are checked before full decoding
+03:21 +124: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_service_test.dart: oversized files are rejected and cleanup only removes temporary files
+03:26 +125: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_view_test.dart: older load cannot replace a newer decoded artwork
+03:29 +126: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_view_test.dart: older load cannot replace a newer decoded artwork
+03:29 +127: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_view_test.dart: older load cannot replace a newer decoded artwork
+03:29 +128: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/artwork/artwork_view_test.dart: visible file remains retained until replacement decodes
+03:37 +129: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/core/reset/platform_reset_marker_test.dart: uses the native durable marker and can be created or cleared repeatedly
+03:37 +130: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/core/reset/platform_reset_marker_test.dart: propagates platform errors and rejects unknown marker state
+03:40 +131: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+03:42 +132: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+03:42 +133: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+03:43 +134: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/application_reset_widget_test.dart: only confirmed application reset triggers the intent
+03:46 +135: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+03:48 +136: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+03:48 +137: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+03:48 +138: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+03:48 +139: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+03:48 +140: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+03:49 +141: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(412.0, 892.0) with large text and supports drag and back
+03:50 +142: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(390.0, 844.0) with large text and supports drag and back
+03:50 +143: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(360.0, 800.0) with large text and supports drag and back
+03:51 +144: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(220.0, 320.0) with large text and supports drag and back
+03:51 +145: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: cancelled drag settles and subsequent tap works
+03:52 +146: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: semantic action opens the panel with reduced motion
+03:52 +147: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: onboarding starts without overflow on a small screen
+03:53 +148: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: onboarding starts without overflow on a small screen
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+03:53 +149: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: panel fades in 180ms while card still moves for 300ms
+03:53 +150: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: card and panel share position progress during drag
+03:54 +151: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: sheet animation keeps the static dashboard and artwork intact
+03:54 +152: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: back interrupts opening animation and returns to closed state
+03:54 +153: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/dashboard/dashboard_layout_test.dart: large text and bottom system inset keep the card visible
+03:58 +154: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/draft_saver_test.dart: coalesces revisions and serializes writes
+03:58 +155: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/draft_saver_test.dart: failed latest revision stays available for retry
+04:02 +156: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_document_test.dart: preserves delta, formatting and plain text as one snapshot
+04:02 +157: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_document_test.dart: legacy plain text opens without changing or writing it
+04:02 +158: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_document_test.dart: corrupt or newer content is protected and exposed as fallback
+04:02 +159: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_document_test.dart: unsupported embeds and attributes cannot be edited or overwritten
+04:02 +160: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_document_test.dart: empty delta operations are rejected before reaching the editor
+04:06 +161: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_persistence_test.dart: reflection and panic save text and documents in their records
+04:07 +162: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_persistence_test.dart: unreadable document survives an unrelated draft update
+04:07 +163: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_persistence_test.dart: a stale draft cannot overwrite a completed reflection
+04:07 +164: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_persistence_test.dart: saving the same panic session again updates its existing timeline note
+04:08 +165: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_persistence_test.dart: formatted reflection and panic session survive database reopen
+04:09 +166: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_schema_test.dart: v8 migration preserves old reflection and panic text
+04:10 +167: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_schema_test.dart: v8 migration preserves old reflection and panic text
+04:12 +168: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_schema_test.dart: editor documents have additive nullable storage columns
+04:17 +169: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: dock tracks each measured inset without double padding
+04:19 +170: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: dock tracks each measured inset without double padding
+04:19 +171: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: dock tracks each measured inset without double padding
+04:19 +172: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: dock tracks each measured inset without double padding
+04:19 +173: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: dock tracks each measured inset without double padding
+04:19 +174: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: dock tracks each measured inset without double padding
+04:21 +175: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: typing after bold stores formatted text and keeps focus
+04:22 +176: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: a selection ending at the next paragraph excludes that paragraph
+04:22 +177: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: Android progress overrides metrics only while subscribed
+04:23 +178: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: list hierarchy is stored for every selected paragraph
+04:24 +179: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: selection color and size survive reopening
+04:25 +180: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: selection color and size survive reopening
+04:25 +181: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: selection color and size survive reopening
+04:25 +182: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: selection color and size survive reopening
+04:25 +183: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: selection color and size survive reopening
+04:25 +184: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: selection color and size survive reopening
+04:25 +185: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_test.dart: period delete resolves only due memories of that period inside the transaction
+04:26 +186: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: inline formatting preserves selection and paragraph alignment
+04:26 +187: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: caret remains visible when keyboard reduces the viewport
+04:26 +188: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: rail remains usable with large system text
+04:27 +189: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/editor/editor_widget_test.dart: history reader restores formatting and cannot be edited
+04:34 +190: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_widget_test.dart: capture sponsor history event and its detail when requested
+04:35 +191: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_widget_test.dart: capture closed chapter trash and event deletion confirmation when requested
+04:35 +192: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+04:37 +193: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+04:42 +194: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_widget_test.dart: closed chapter controls fit a narrow screen at enlarged text
+04:43 +195: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+04:43 +196: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database.
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart:62:26)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+04:44 +197: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+04:45 +198: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+04:48 +199: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart: v5 migration retains unlinked notes and links new notes to the active period
+04:48 +200: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart: one live snapshot observes notes and the atomic restart
+04:48 +201: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_repository_test.dart: no period means note save fails without inserting an orphan
+04:49 +202: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_sponsor_integration_test.dart: discussion reacts once, and both deletion paths preserve other topics
+04:52 +203: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+04:56 +204: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+04:59 +205: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: history remains usable on a small screen with enlarged text
+05:01 +206: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: history remains usable on a small screen with enlarged text
+05:01 +207: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/meetings/meeting_repository_test.dart: editing a series updates or drops only unrecorded occurrences
+05:01 +208: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+05:01 +209: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+05:01 +210: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+05:01 +211: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+05:01 +212: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+05:02 +213: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+05:02 +214: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: committed note updates both views and statistics without reopening
+05:05 +215: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: timeline, calendar, full note popup, stats and chapter swipe share live data
+05:06 +216: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: timeline, calendar, full note popup, stats and chapter swipe share live data
+05:06 +217: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: timeline, calendar, full note popup, stats and chapter swipe share live data
+05:07 +218: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: timeline, calendar, full note popup, stats and chapter swipe share live data
+05:07 +219: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/history/history_widget_test.dart: timeline, calendar, full note popup, stats and chapter swipe share live data
+05:12 +220: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/meetings/meetings_widget_test.dart: (setUpAll)
+05:12 +220: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/meetings/meetings_widget_test.dart: capture meetings reference states when requested
+05:13 +221: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/meetings/meetings_widget_test.dart: calendar and list preserve selected month and day through detail
+05:14 +221: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+ALKONY_AB same fullscreen camera and state for both artwork sets 3D=false
+05:20 +222: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:23 +223: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:23 +224: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+ALKONY_AB same fullscreen camera and state for both artwork sets 3D=true
+05:24 +225: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:26 +226: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+ALKONY_AB a cancelled slow theme request keeps the old visible board
+05:30 +227: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:30 +228: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+ALKONY_AB a missing theme asset leaves the old board visible
+05:31 +229: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:33 +229: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_artwork_test.dart: dusk vector pack decodes through the production SVG loader
+unhandled element <defs/>; Picture key: Svg loader
+05:33 +229: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+ALKONY_AB dusk survives changing shell and projection
+05:35 +230: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:39 +231: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ab_render_test.dart: Alkony A/B and theme lifecycle: shared async resource zone
+05:39 +232: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_artwork_test.dart: all 33 dusk chooser previews contain visible pixels
+05:39 +233: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_artwork_test.dart: station SVG alpha has no isolated transparent row at internal cell edges
+05:39 +234: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_artwork_test.dart: embedded painting contributes pixels to the decoded Holdsteg SVG
+05:44 +235: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: a local placement updates only its spatial index cells
+Shell: ALKONY_CACHE {"asset":"assets/artwork/milestones/forest/tiles/straight_meadow.svg","cold":[{"queue_us":2291,"read_us":19711,"decode_us":525026,"hits":0,"misses":1},{"queue_us":86,"read_us":5848,"decode_us":4235,"hits":0,"misses":1},{"queue_us":48,"read_us":3544,"decode_us":2245,"hits":0,"misses":1},{"queue_us":53,"read_us":3962,"decode_us":3148,"hits":0,"misses":1},{"queue_us":87,"read_us":5355,"decode_us":6584,"hits":0,"misses":1}],"warm":[{"queue_us":212,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":104,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":102,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":725,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":267,"read_us":0,"decode_us":0,"hits":1,"misses":0}]}
+Shell: ALKONY_CACHE {"asset":"assets/artwork/milestones/forest/stations/lookout_1x1_ground.svg","cold":[{"queue_us":92,"read_us":5931,"decode_us":344396,"hits":0,"misses":1},{"queue_us":135,"read_us":6354,"decode_us":9217,"hits":0,"misses":1},{"queue_us":3871,"read_us":10958,"decode_us":2525,"hits":0,"misses":1},{"queue_us":58,"read_us":8143,"decode_us":2642,"hits":0,"misses":1},{"queue_us":117,"read_us":4593,"decode_us":2273,"hits":0,"misses":1}],"warm":[{"queue_us":146,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":94,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":101,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":176,"read_us":0,"decode_us":0,"hits":1,"misses":0},{"queue_us":109,"read_us":0,"decode_us":0,"hits":1,"misses":0}]}
+05:47 +236: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: a local placement updates only its spatial index cells
+05:48 +237: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: classic 0 roads stations=false 3D=false
+Shell: ALKONY_BASELINE {"roads":0,"stations":false,"projection":"2D","samples":[{"paint_us":3141,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":355,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":628,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":560,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":620,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0}]}
+05:49 +238: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: classic 0 roads stations=true 3D=false
+Shell: ALKONY_BASELINE {"roads":0,"stations":true,"projection":"2D","samples":[{"paint_us":1337,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":2228,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":701,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":977,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":718,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7}]}
+05:50 +239: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: classic 20 roads stations=false 3D=false
+Shell: ALKONY_BASELINE {"roads":20,"stations":false,"projection":"2D","samples":[{"paint_us":1124,"pieces_visited":14,"pieces_total":16,"pieces_visible":14,"offscreen_drawn":0,"pictures_attempted":17,"pictures_drawn":17,"fragments_visited":22,"fragments_visible":19,"shore_visited":3},{"paint_us":905,"pieces_visited":14,"pieces_total":16,"pieces_visible":14,"offscreen_drawn":0,"pictures_attempted":17,"pictures_drawn":17,"fragments_visited":22,"fragments_visible":19,"shore_visited":3},{"paint_us":2753,"pieces_visited":14,"pieces_total":16,"pieces_visible":14,"offscreen_drawn":0,"pictures_attempted":17,"pictures_drawn":17,"fragments_visited":22,"fragments_visible":19,"shore_visited":3},{"paint_us":595,"pieces_visited":14,"pieces_total":16,"pieces_visible":14,"offscreen_drawn":0,"pictures_attempted":17,"pictures_drawn":17,"fragments_visited":22,"fragments_visible":19,"shore_visited":3},{"paint_us":497,"pieces_visited":14,"pieces_total":16,"pieces_visible":14,"offscreen_drawn":0,"pictures_attempted":17,"pictures_drawn":17,"fragments_visited":22,"fragments_visible":19,"shore_visited":3}]}
+05:51 +240: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: classic 20 roads stations=true 3D=false
+Shell: ALKONY_BASELINE {"roads":20,"stations":true,"projection":"2D","samples":[{"paint_us":3822,"pieces_visited":16,"pieces_total":18,"pieces_visible":16,"offscreen_drawn":0,"pictures_attempted":23,"pictures_drawn":23,"fragments_visited":28,"fragments_visible":25,"shore_visited":7},{"paint_us":2221,"pieces_visited":16,"pieces_total":18,"pieces_visible":16,"offscreen_drawn":0,"pictures_attempted":23,"pictures_drawn":23,"fragments_visited":28,"fragments_visible":25,"shore_visited":7},{"paint_us":903,"pieces_visited":16,"pieces_total":18,"pieces_visible":16,"offscreen_drawn":0,"pictures_attempted":23,"pictures_drawn":23,"fragments_visited":28,"fragments_visible":25,"shore_visited":7},{"paint_us":2040,"pieces_visited":16,"pieces_total":18,"pieces_visible":16,"offscreen_drawn":0,"pictures_attempted":23,"pictures_drawn":23,"fragments_visited":28,"fragments_visible":25,"shore_visited":7},{"paint_us":787,"pieces_visited":16,"pieces_total":18,"pieces_visible":16,"offscreen_drawn":0,"pictures_attempted":23,"pictures_drawn":23,"fragments_visited":28,"fragments_visible":25,"shore_visited":7}]}
+05:51 +241: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_baseline_measurement_test.dart: classic 50 roads stations=false 3D=false
+Shell: ALKONY_BASELINE {"roads":50,"stations":false,"projection":"2D","samples":[{"paint_us":1367,"pieces_visited":24,"pieces_total":40,"pieces_visible":24,"offscreen_drawn":0,"pictures_attempted":26,"pictures_drawn":26,"fragments_visited":66,"fragments_visible":38,"shore_visited":2},{"paint_us":3070,"pieces_visited":24,"pieces_total":40,"pieces_visible":24,"offscreen_drawn":0,"pictures_attempted":26,"pictures_drawn":26,"fragments_visited":66,"fragments_visible":38,"shore_visited":2},{"paint_us":7065,"pieces_visited":24,"pieces_total":40,"pieces_visible":24,"offscreen_drawn":0,"pictures_attempted":26,"pictures_drawn":26,"fragments_visited":66,"fragments_visible":38,"shore_visited":2},{"paint_us":1204,"pieces_visited":24,"pieces_total":40,"pieces_visible":24,"offscreen_drawn":0,"pictures_attempted":26,"pictures_drawn":26,"fragments_visited":66,"fragments_visible":38,"shore_visited":2},{"paint_us":924,"pieces_visited":24,"pieces_total":40,"pieces_visible":24,"offscreen_drawn":0,"pictures_attempted":26,"pictures_drawn":26,"fragments_visited":66,"fragments_visible":38,"shore_visited":2}]}
+05:52 +242: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_BASELINE {"roads":50,"stations":true,"projection":"2D","samples":[{"paint_us":1767,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":2106,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":3134,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":1483,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":785,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6}]}
+05:52 +243: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_BASELINE {"roads":0,"stations":false,"projection":"3D","samples":[{"paint_us":224,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":265,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":220,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":268,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0},{"paint_us":323,"pieces_visited":0,"pieces_total":0,"pieces_visible":0,"offscreen_drawn":0,"pictures_attempted":0,"pictures_drawn":0,"fragments_visited":0,"fragments_visible":0,"shore_visited":0}]}
+05:53 +244: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+unhandled element <defs/>; Picture key: Svg loader
+Shell: ALKONY_BASELINE {"roads":0,"stations":true,"projection":"3D","samples":[{"paint_us":2665,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":12357,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":3566,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":7240,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7},{"paint_us":4141,"pieces_visited":2,"pieces_total":2,"pieces_visible":2,"offscreen_drawn":0,"pictures_attempted":9,"pictures_drawn":9,"fragments_visited":6,"fragments_visible":6,"shore_visited":7}]}
+05:53 +245: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_BASELINE {"roads":20,"stations":false,"projection":"3D","samples":[{"paint_us":4772,"pieces_visited":16,"pieces_total":18,"pieces_visible":14,"offscreen_drawn":2,"pictures_attempted":19,"pictures_drawn":19,"fragments_visited":25,"fragments_visible":25,"shore_visited":3},{"paint_us":10152,"pieces_visited":16,"pieces_total":18,"pieces_visible":14,"offscreen_drawn":2,"pictures_attempted":19,"pictures_drawn":19,"fragments_visited":25,"fragments_visible":25,"shore_visited":3},{"paint_us":5688,"pieces_visited":16,"pieces_total":18,"pieces_visible":14,"offscreen_drawn":2,"pictures_attempted":19,"pictures_drawn":19,"fragments_visited":25,"fragments_visible":25,"shore_visited":3},{"paint_us":5938,"pieces_visited":16,"pieces_total":18,"pieces_visible":14,"offscreen_drawn":2,"pictures_attempted":19,"pictures_drawn":19,"fragments_visited":25,"fragments_visible":25,"shore_visited":3},{"paint_us":14775,"pieces_visited":16,"pieces_total":18,"pieces_visible":14,"offscreen_drawn":2,"pictures_attempted":19,"pictures_drawn":19,"fragments_visited":25,"fragments_visible":25,"shore_visited":3}]}
+05:54 +246: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_BASELINE {"roads":20,"stations":true,"projection":"3D","samples":[{"paint_us":5999,"pieces_visited":18,"pieces_total":20,"pieces_visible":16,"offscreen_drawn":2,"pictures_attempted":25,"pictures_drawn":25,"fragments_visited":31,"fragments_visible":31,"shore_visited":7},{"paint_us":10184,"pieces_visited":18,"pieces_total":20,"pieces_visible":16,"offscreen_drawn":2,"pictures_attempted":25,"pictures_drawn":25,"fragments_visited":31,"fragments_visible":31,"shore_visited":7},{"paint_us":15164,"pieces_visited":18,"pieces_total":20,"pieces_visible":16,"offscreen_drawn":2,"pictures_attempted":25,"pictures_drawn":25,"fragments_visited":31,"fragments_visible":31,"shore_visited":7},{"paint_us":8627,"pieces_visited":18,"pieces_total":20,"pieces_visible":16,"offscreen_drawn":2,"pictures_attempted":25,"pictures_drawn":25,"fragments_visited":31,"fragments_visible":31,"shore_visited":7},{"paint_us":3518,"pieces_visited":18,"pieces_total":20,"pieces_visible":16,"offscreen_drawn":2,"pictures_attempted":25,"pictures_drawn":25,"fragments_visited":31,"fragments_visible":31,"shore_visited":7}]}
+05:55 +247: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_BASELINE {"roads":50,"stations":false,"projection":"3D","samples":[{"paint_us":11208,"pieces_visited":40,"pieces_total":46,"pieces_visible":31,"offscreen_drawn":9,"pictures_attempted":44,"pictures_drawn":44,"fragments_visited":76,"fragments_visible":76,"shore_visited":4},{"paint_us":12597,"pieces_visited":40,"pieces_total":46,"pieces_visible":31,"offscreen_drawn":9,"pictures_attempted":44,"pictures_drawn":44,"fragments_visited":76,"fragments_visible":76,"shore_visited":4},{"paint_us":8903,"pieces_visited":40,"pieces_total":46,"pieces_visible":31,"offscreen_drawn":9,"pictures_attempted":44,"pictures_drawn":44,"fragments_visited":76,"fragments_visible":76,"shore_visited":4},{"paint_us":13671,"pieces_visited":40,"pieces_total":46,"pieces_visible":31,"offscreen_drawn":9,"pictures_attempted":44,"pictures_drawn":44,"fragments_visited":76,"fragments_visible":76,"shore_visited":4},{"paint_us":15418,"pieces_visited":40,"pieces_total":46,"pieces_visible":31,"offscreen_drawn":9,"pictures_attempted":44,"pictures_drawn":44,"fragments_visited":76,"fragments_visible":76,"shore_visited":4}]}
+05:55 +248: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_BASELINE {"roads":50,"stations":true,"projection":"3D","samples":[{"paint_us":45050,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":44920,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":18483,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":13829,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":12525,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8}]}
+05:56 +249: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_PAIR {"roads":24,"visible_roads":24,"projection":"2D","samples":[{"paint_us":972,"pieces_visited":26,"pieces_total":26,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":34,"pictures_drawn":34,"fragments_visited":43,"fragments_visible":43,"shore_visited":8},{"paint_us":771,"pieces_visited":26,"pieces_total":26,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":34,"pictures_drawn":34,"fragments_visited":43,"fragments_visible":43,"shore_visited":8},{"paint_us":813,"pieces_visited":26,"pieces_total":26,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":34,"pictures_drawn":34,"fragments_visited":43,"fragments_visible":43,"shore_visited":8},{"paint_us":740,"pieces_visited":26,"pieces_total":26,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":34,"pictures_drawn":34,"fragments_visited":43,"fragments_visible":43,"shore_visited":8},{"paint_us":656,"pieces_visited":26,"pieces_total":26,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":34,"pictures_drawn":34,"fragments_visited":43,"fragments_visible":43,"shore_visited":8}]}
+Shell: ALKONY_PAIR {"roads":50,"visible_roads":24,"projection":"2D","samples":[{"paint_us":974,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":1491,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":1347,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":1373,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6},{"paint_us":2381,"pieces_visited":26,"pieces_total":42,"pieces_visible":26,"offscreen_drawn":0,"pictures_attempted":32,"pictures_drawn":32,"fragments_visited":72,"fragments_visible":44,"shore_visited":6}]}
+05:57 +250: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+Shell: ALKONY_PAIR {"roads":31,"visible_roads":31,"projection":"3D","samples":[{"paint_us":7888,"pieces_visited":33,"pieces_total":33,"pieces_visible":33,"offscreen_drawn":0,"pictures_attempted":43,"pictures_drawn":43,"fragments_visited":56,"fragments_visible":56,"shore_visited":10},{"paint_us":15600,"pieces_visited":33,"pieces_total":33,"pieces_visible":33,"offscreen_drawn":0,"pictures_attempted":43,"pictures_drawn":43,"fragments_visited":56,"fragments_visible":56,"shore_visited":10},{"paint_us":18302,"pieces_visited":33,"pieces_total":33,"pieces_visible":33,"offscreen_drawn":0,"pictures_attempted":43,"pictures_drawn":43,"fragments_visited":56,"fragments_visible":56,"shore_visited":10},{"paint_us":13788,"pieces_visited":33,"pieces_total":33,"pieces_visible":33,"offscreen_drawn":0,"pictures_attempted":43,"pictures_drawn":43,"fragments_visited":56,"fragments_visible":56,"shore_visited":10},{"paint_us":9930,"pieces_visited":33,"pieces_total":33,"pieces_visible":33,"offscreen_drawn":0,"pictures_attempted":43,"pictures_drawn":43,"fragments_visited":56,"fragments_visible":56,"shore_visited":10}]}
+Shell: ALKONY_PAIR {"roads":50,"visible_roads":31,"projection":"3D","samples":[{"paint_us":16876,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":23735,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":14453,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":21604,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8},{"paint_us":16220,"pieces_visited":42,"pieces_total":48,"pieces_visible":33,"offscreen_drawn":9,"pictures_attempted":50,"pictures_drawn":50,"fragments_visited":82,"fragments_visible":82,"shore_visited":8}]}
+05:58 +251: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_matrix_test.dart: station and connected road pixels across projection, DPR, zoom and modes
+06:03 +252: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_road_assets_test.dart: all Extended and Basic dusk roads reach ports in four rotations
+unhandled element <defs/>; Picture key: Svg loader
+06:06 +253: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_scene_test.dart: Holdsteg internal land fragments reproduce and remove the seam
+06:08 +254: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_scene_test.dart: adjacent SVG pictures without retained terrain
+06:09 +255: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_ii_scene_test.dart: Alkony II same-camera scenes share one async zone
+06:12 +256: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+06:21 +257: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+06:32 +258: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+unhandled element <defs/>; Picture key: Svg loader
+06:43 +259: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+Shell: ALKONY_III 8-classic-1.0-pan valid-draw
+Shell: ALKONY_III 8-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 8-classic-2.0-pan valid-draw
+Shell: ALKONY_III 8-classic-2.0-zoom valid-draw
+07:07 +260: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-1.0-zoom valid-draw
+07:12 +261: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-2.0-zoom valid-draw
+07:15 +262: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-station-cold valid-draw
+07:21 +263: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-station-1 valid-draw
+Shell: ALKONY_III 8-station-2 valid-draw
+Shell: ALKONY_III 8-station-3 valid-draw
+07:28 +264: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-station-4 valid-draw
+Shell: ALKONY_III 8-station-5 valid-draw
+Shell: ALKONY_III 8-station-6 valid-draw
+07:34 +265: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+07:35 +266: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+07:35 +267: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-station-7 valid-draw
+Shell: ALKONY_III 8-station-8 valid-draw
+Shell: ALKONY_III 8-station-9 valid-draw
+07:41 +268: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-station-10 valid-draw
+Shell: ALKONY_III 50-classic-1.0-pan valid-draw
+Shell: ALKONY_III 50-classic-1.0-zoom valid-draw
+07:45 +269: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+07:45 +270: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 50-classic-2.0-pan valid-draw
+Shell: ALKONY_III 50-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 50-station-cold valid-draw
+Shell: ALKONY_III 50-station-1 valid-draw
+Shell: ALKONY_III 50-station-2 valid-draw
+Shell: ALKONY_UI_TRACE
+Shell: Hajnal R04 · trace-test · 3D · Extended · fullscreen · kimaradt: 0
+Shell: #1 Állomás [4, 6] · rajz beadva · 1622.108 ms · rev=1 · típus=lookout méret=1 · téma=Régi · Extended 3D fullscreen · pointer_up→begin=8.961ms · transaction_begin→transaction_end=242.526ms · published→notify_end=0.107ms · utak=0 állomások=1 látható cellák=140 · asset=assets/artwork/milestones/forest/stations/lookout_1x1_ground.svg · kamera=6.5,6.5/412.0x892.0 zoom=1.0 · geometria=hit:28769us · részek+/-=1/0 · képek+/-=1/0 tartott=1 · cache=0/4 várakozás=256974us · sor=523us olvasás-max=203443us dekód-max=211930us · elemek=1/1 kívül beadott=0 képek=4/4 részek=1/1 part=3 festés=9450us · UI/raszter=nem párosított
+Shell: #2 Lerakás [5, 6] · rajz beadva · 304.542 ms · rev=2 · típus=straight méret=1 · téma=Régi · Extended 3D fullscreen · pointer_up→begin=2.47ms · transaction_begin→transaction_end=18.355ms · published→notify_end=0.363ms · utak=1 állomások=1 látható cellák=140 · asset=assets/artwork/milestones/forest/tiles/straight_gorge.svg · kamera=6.5,6.5/412.0x892.0 zoom=1.0 · geometria=promoted:7090us · részek+/-=2/1 · képek+/-=0/0 tartott=3 · cache=?/? várakozás=?us · sor=?us olvasás-max=?us dekód-max=?us · elemek=2/2 kívül beadott=0 képek=7/7 részek=2/2 part=5 festés=2892us · UI/raszter=nem párosított
+08:01 +271: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 50-station-3 valid-draw
+Shell: ALKONY_III 50-station-4 valid-draw
+08:05 +272: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 50-station-5 valid-draw
+Shell: ALKONY_III 50-station-6 valid-draw
+Shell: ALKONY_III 50-station-7 valid-draw
+Shell: ALKONY_III 50-station-8 valid-draw
+Shell: ALKONY_III 50-station-9 valid-draw
+Shell: ALKONY_III 50-station-10 valid-draw
+08:19 +273: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/camera_test.dart: all camera positions expose exactly 49 world-labelled cells
+08:24 +274: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/camera_test.dart: V5 pan preserves the selected valid preview and local action
+08:25 +275: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/camera_test.dart: V5 pan preserves the selected valid preview and local action
+08:25 +276: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/camera_test.dart: camera arrows step once and clipped board corners reject taps
+08:30 +277: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: v13 collision-safe coordinate migration runs exactly once
+08:31 +278: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: deploy and reset preserve inventory and earned rewards
+08:32 +279: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: deploy and reset preserve inventory and earned rewards
+08:32 +280: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_rules_test.dart: bounded search agrees with independent exhaustive legal builds
+08:32 +281: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: arrival saves reward atomically and reset keeps the earned image
+08:32 +282: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_rules_test.dart: a dense joined network still starts from every open branch
+08:32 +283: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_rules_test.dart: a dense joined network still starts from every open branch
+08:33 +284: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: failed reward insertion rolls back the connecting road and inventory
+08:33 +285: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: failed reward insertion rolls back the connecting road and inventory
+08:33 +286: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: failed reward insertion rolls back the connecting road and inventory
+08:33 +287: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: failed reward insertion rolls back the connecting road and inventory
+08:33 +288: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: concurrent deployment creates one island without spending tiles
+08:33 +289: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: every sorted candidate is selectable with an injected choice
+08:34 +290: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: a deployment from a board before reset cannot land afterwards
+08:34 +291: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: reference reset refunds the two roads by type
+08:38 +292: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:40 +293: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:40 +294: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:40 +295: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:40 +296: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:45 +297: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:45 +298: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/closing_test.dart: closing the converged branch warns before confirmation
+08:50 +299: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: (setUpAll)
+08:50 +299: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: catalog retains typed variants and all station artwork
+08:50 +300: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: land joins side neighbors once, diagonal alone stays water
+08:50 +301: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: gorge cuts water under bridge and rotates with tile
+08:50 +302: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: shore decorations disappear for a world neighbor outside viewport
+08:51 +303: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: open gorge water closes only when the world neighbor arrives
+08:51 +304: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: the dock timber gate remains water when an east neighbor arrives
+08:51 +305: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: upright tree pin follows tile rotation and both camera projections
+08:51 +306: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: world edge variation is deterministic and depends on saved seed
+08:51 +307: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: geometry cache ignores camera but includes seed, art and occupancy
+08:56 +308: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: geometry cache ignores camera but includes seed, art and occupancy
+08:56 +309: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: geometry cache ignores camera but includes seed, art and occupancy
+08:57 +310: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: geometry cache ignores camera but includes seed, art and occupancy
+08:57 +311: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: geometry cache ignores camera but includes seed, art and occupancy
+08:58 +312: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: all catalog road variants keep the canonical gate mask in all rotations
+08:58 +313: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: large dock decorations use the nearest affected edge cell
+08:58 +314: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: four dry quadrants fill the corner and the reeds bay remains water
+08:58 +315: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: failed cache refresh never serves an older world for a bad key
+08:58 +316: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: preview replaces local shore and keeps the stored blocks
+08:58 +317: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: a multi-cell station invalidates its footprint across block edges
+08:58 +318: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: neighbouring blocks use the same world seam for a long shoreline
+08:58 +319: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: a matching committed preview retains the prepared fragments
+08:58 +320: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: successive commits apply bounded local deltas to indexed scenes
+08:58 +321: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: first unseen preview and rotation reuse prepared local contours
+08:58 +322: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: local cells retain the dock water and open gorge water cuts
+08:58 +323: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/forest_geometry_test.dart: (tearDownAll)
+09:03 +323: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/legacy_dialog_test.dart: legacy decision may be deferred, then explicitly reclaimed
+09:06 +324: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/legacy_dialog_test.dart: legacy decision may be deferred, then explicitly reclaimed
+09:07 +325: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/legacy_dialog_test.dart: legacy decision may be deferred, then explicitly reclaimed
+09:12 +326: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/migration_atomicity_test.dart: interrupted v13 migration rolls back and can safely retry
+09:16 +327: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:17 +328: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:17 +329: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:17 +330: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:17 +331: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:17 +332: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:17 +333: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+09:26 +334: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=8 zoom=1
+Shell: OSVENY 8/1/pan/0 draw=true
+Shell: OSVENY 8/1/pan/1 draw=true
+Shell: OSVENY 8/1/pan/2 draw=true
+Shell: OSVENY 8/1/pan/3 draw=true
+Shell: OSVENY 8/1/pan/4 draw=true
+Shell: OSVENY 8/1/pan/5 draw=true
+Shell: OSVENY 8/1/pan/6 draw=true
+Shell: OSVENY 8/1/pan/7 draw=true
+Shell: OSVENY 8/1/pan/8 draw=true
+Shell: OSVENY 8/1/pan/9 draw=true
+Shell: OSVENY 8/1/zoom/0 draw=true
+Shell: OSVENY 8/1/zoom/1 draw=true
+Shell: OSVENY 8/1/zoom/2 draw=true
+Shell: OSVENY 8/1/zoom/3 draw=true
+Shell: OSVENY 8/1/zoom/4 draw=true
+Shell: OSVENY 8/1/zoom/5 draw=true
+Shell: OSVENY 8/1/zoom/6 draw=true
+Shell: OSVENY 8/1/zoom/7 draw=true
+Shell: OSVENY 8/1/zoom/8 draw=true
+Shell: OSVENY 8/1/zoom/9 draw=true
+Shell: OSVENY 8/1/place/0 draw=true
+Shell: OSVENY 8/1/place/1 draw=true
+Shell: OSVENY 8/1/place/2 draw=true
+Shell: OSVENY 8/1/place/3 draw=true
+Shell: OSVENY 8/1/place/4 draw=true
+Shell: OSVENY 8/1/place/5 draw=true
+Shell: OSVENY 8/1/place/6 draw=true
+Shell: OSVENY 8/1/place/7 draw=true
+Shell: OSVENY 8/1/place/8 draw=true
+Shell: OSVENY 8/1/place/9 draw=true
+09:53 +335: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_scene_coverage_test.dart: same vs changed coverage: Classic/Alkony shared resource zone
+Shell: OSVENY 8/2/pan/0 draw=true
+Shell: OSVENY 8/2/pan/1 draw=true
+Shell: OSVENY 8/2/pan/2 draw=true
+Shell: OSVENY 8/2/pan/3 draw=true
+Shell: OSVENY 8/2/pan/4 draw=true
+Shell: OSVENY 8/2/pan/5 draw=true
+Shell: OSVENY 8/2/pan/6 draw=true
+Shell: OSVENY 8/2/pan/7 draw=true
+Shell: OSVENY 8/2/pan/8 draw=true
+Shell: OSVENY 8/2/pan/9 draw=true
+Shell: OSVENY 8/2/zoom/0 draw=true
+Shell: OSVENY 8/2/zoom/1 draw=true
+Shell: OSVENY 8/2/zoom/2 draw=true
+Shell: OSVENY 8/2/zoom/3 draw=true
+Shell: OSVENY 8/2/zoom/4 draw=true
+Shell: OSVENY 8/2/zoom/5 draw=true
+Shell: OSVENY 8/2/zoom/6 draw=true
+Shell: OSVENY 8/2/zoom/7 draw=true
+Shell: OSVENY 8/2/zoom/8 draw=true
+Shell: OSVENY 8/2/zoom/9 draw=true
+Shell: OSVENY 8/2/place/0 draw=true
+Shell: OSVENY 8/2/place/1 draw=true
+10:04 +336: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=8 zoom=2
+Shell: OSVENY 8/2/place/2 draw=true
+Shell: OSVENY 8/2/place/3 draw=true
+Shell: OSVENY 8/2/place/4 draw=true
+Shell: OSVENY 8/2/place/5 draw=true
+Shell: OSVENY 8/2/place/6 draw=true
+Shell: OSVENY 8/2/place/7 draw=true
+Shell: OSVENY 8/2/place/8 draw=true
+Shell: OSVENY 8/2/place/9 draw=true
+10:07 +337: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+10:08 +338: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+10:08 +339: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+10:08 +340: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+10:08 +341: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+10:08 +342: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+Shell: OSVENY 50/1/pan/0 draw=true
+Shell: OSVENY 50/1/pan/1 draw=true
+Shell: OSVENY 50/1/pan/2 draw=true
+Shell: OSVENY 50/1/pan/3 draw=true
+Shell: OSVENY 50/1/pan/4 draw=true
+Shell: OSVENY 50/1/pan/5 draw=true
+Shell: OSVENY 50/1/pan/6 draw=true
+Shell: OSVENY 50/1/pan/7 draw=true
+Shell: OSVENY 50/1/pan/8 draw=true
+Shell: OSVENY 50/1/pan/9 draw=true
+Shell: OSVENY 50/1/zoom/0 draw=true
+Shell: OSVENY 50/1/zoom/1 draw=true
+Shell: OSVENY 50/1/zoom/2 draw=true
+Shell: OSVENY 50/1/zoom/3 draw=true
+Shell: OSVENY 50/1/zoom/4 draw=true
+Shell: OSVENY 50/1/zoom/5 draw=true
+Shell: OSVENY 50/1/zoom/6 draw=true
+Shell: OSVENY 50/1/zoom/7 draw=true
+Shell: OSVENY 50/1/zoom/8 draw=true
+Shell: OSVENY 50/1/zoom/9 draw=true
+Shell: OSVENY 50/1/place/0 draw=true
+Shell: OSVENY 50/1/place/1 draw=true
+Shell: OSVENY 50/1/place/2 draw=true
+Shell: OSVENY 50/1/place/3 draw=true
+Shell: OSVENY 50/1/place/4 draw=true
+Shell: OSVENY 50/1/place/5 draw=true
+Shell: OSVENY 50/1/place/6 draw=true
+Shell: OSVENY 50/1/place/7 draw=true
+Shell: OSVENY 50/1/place/8 draw=true
+10:19 +343: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=1
+Shell: OSVENY 50/1/place/9 draw=true
+10:20 +344: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r01_world_repaint_test.dart: world isolates external HUD paints, fullscreen=false recording=true
+10:21 +345: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=2
+Shell: OSVENY 50/2/pan/0 draw=true
+Shell: OSVENY 50/2/pan/1 draw=true
+Shell: OSVENY 50/2/pan/2 draw=true
+Shell: OSVENY 50/2/pan/3 draw=true
+Shell: OSVENY 50/2/pan/4 draw=true
+Shell: OSVENY 50/2/pan/5 draw=true
+Shell: OSVENY 50/2/pan/6 draw=true
+Shell: OSVENY 50/2/pan/7 draw=true
+10:24 +346: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=2
+Shell: OSVENY 50/2/pan/8 draw=true
+Shell: OSVENY 50/2/pan/9 draw=true
+Shell: OSVENY 50/2/zoom/0 draw=true
+Shell: OSVENY 50/2/zoom/1 draw=true
+Shell: OSVENY 50/2/zoom/2 draw=true
+Shell: OSVENY 50/2/zoom/3 draw=true
+Shell: OSVENY 50/2/zoom/4 draw=true
+Shell: OSVENY 50/2/zoom/5 draw=true
+Shell: OSVENY 50/2/zoom/6 draw=true
+10:27 +347: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=2
+Shell: OSVENY 50/2/zoom/7 draw=true
+Shell: OSVENY 50/2/zoom/8 draw=true
+Shell: OSVENY 50/2/zoom/9 draw=true
+Shell: OSVENY 50/2/place/0 draw=true
+Shell: OSVENY 50/2/place/1 draw=true
+Shell: OSVENY 50/2/place/2 draw=true
+Shell: OSVENY 50/2/place/3 draw=true
+Shell: OSVENY 50/2/place/4 draw=true
+Shell: OSVENY 50/2/place/5 draw=true
+Shell: OSVENY 50/2/place/6 draw=true
+Shell: OSVENY 50/2/place/7 draw=true
+Shell: OSVENY 50/2/place/8 draw=true
+Shell: OSVENY 50/2/place/9 draw=true
+10:32 +348: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=2
+10:32 +349: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_measurement_test.dart: lag controls roads=50 zoom=2
+10:32 +350: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r02_atomic_placement_test.dart: station placement, deletion and reset publish without reload
+10:38 +351: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r02_camera_value_test.dart: camera equality follows projection, focus and HUD occlusion values
+10:39 +352: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r02_reward_close_test.dart: closing reward with button reports once
+10:43 +353: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r02_reward_close_test.dart: closing reward with button reports once
+10:43 +354: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r02_reward_close_test.dart: closing reward with button reports once
+10:43 +355: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r02_reward_close_test.dart: closing reward with system back reports once
+10:47 +356: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_catalog_gate_pixels_test.dart: all nine rendered SVG road variants reach their rotated edges
+10:49 +357: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_cold_preview_integration_test.dart: cold 4x4-edge preview is rendered without stable rebuilds or contour work
+10:49 +358: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_cold_preview_integration_test.dart: cold 4x4-edge preview is rendered without stable rebuilds or contour work
+10:56 +359: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_cold_preview_integration_test.dart: cold 4x4-edge preview is rendered without stable rebuilds or contour work
+11:01 +360: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_forest_picture_catalog_test.dart: measured cold and warm preparation separates queue, read and decode
+11:02 +361: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_forest_picture_catalog_test.dart: one unavailable asset leaves other pictures drawable and can be retried
+11:02 +362: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_forest_picture_catalog_test.dart: SVG ground shares one world transform and rotates at its centre
+11:02 +363: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_forest_picture_catalog_test.dart: the cache is bounded and retains overlapping scene assets
+11:06 +364: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_frame_cache_test.dart: stationary camera reuses target geometry through edits
+11:08 +365: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_photo_diagnostics_test.dart: photo outcomes terminate and distinguish visible, early, error and unknown map
+11:08 +366: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_photo_diagnostics_test.dart: photo completion survives a saturated operation detail buffer
+11:11 +367: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_reward_loading_test.dart: bundled image dimensions match every reward PNG variant
+11:11 +368: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_reward_loading_test.dart: one cold fetch, warm reopen and exact variant
+11:13 +369: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_reward_loading_test.dart: one cold fetch, warm reopen and exact variant
+11:15 +370: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_reward_loading_test.dart: bundle and density variant changes use their own image key
+11:17 +371: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_reward_loading_test.dart: system back before image loads cannot mark it presented
+11:18 +372: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_reward_loading_test.dart: invalid image reports an error without a presented callback
+11:19 +373: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=false
+11:24 +374: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=false
+11:24 +375: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=false
+11:24 +376: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=true
+11:25 +377: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=false
+11:27 +378: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+11:28 +379: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+11:28 +380: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+11:28 +381: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+11:28 +382: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+11:33 +383: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: only requested artwork templates are loaded and warm requests reuse them
+11:33 +384: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: the first scene does not load a distant station template
+11:35 +385: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: the first scene does not load a distant station template
+11:35 +386: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: the first scene does not load a distant station template
+11:36 +387: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: the first scene does not load a distant station template
+11:37 +388: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: the first scene does not load a distant station template
+11:37 +389: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/r04_template_loading_test.dart: the first scene does not load a distant station template
+11:42 +390: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/reset_deploy_widget_test.dart: deployment waits for the reset state to finish loading
+11:53 +391: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/reward_widget_test.dart: earned reward opens, survives reset and opens again
+
+Warning: A call to tap() with finder "Found 1 widget with element matching predicate: [
+  Semantics(container: false, properties: SemanticsProperties, label: "Kertmozi, Rambópanda megnyitása", dependencies: [Directionality], renderObject: RenderSemanticsAnnotations#e2b2e),
+]" derived an Offset (Offset(259.4, 383.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#e2b2e
+The hit test result at that offset is: HitTestResult(RenderPictureVectorGraphic#98fcb@Offset(61.9, 44.9), RenderConstrainedBox#86bcb@Offset(61.9, 44.9), RenderFittedBox#a3ecf@Offset(26.3, 19.0), RenderSemanticsAnnotations#7b099@Offset(26.3, 19.0), RenderStack#76655@Offset(243.4, 181.9), RenderConstrainedBox#760bd@Offset(243.4, 181.9), RenderPointerListener#6f935@Offset(243.4, 181.9), RenderClipRRect#ddaa2@Offset(243.4, 181.9), _RenderLayoutBuilder#2a0ac@Offset(243.4, 181.9), _Probe#31291@Offset(243.4, 181.9), RenderRepaintBoundary#b03ad@Offset(243.4, 181.9), RenderPointerListener#3a4e0@Offset(243.4, 181.9), RenderConstrainedBox#338f9@Offset(243.4, 181.9), RenderPositionedBox#72b91@Offset(243.4, 181.9), RenderFlex#32899@Offset(243.4, 181.9), _RenderLayoutBuilder#2d423@Offset(243.4, 181.9), RenderFlex#84d1a@Offset(243.4, 327.9), RenderPadding#6263e@Offset(259.4, 327.9), _Probe#f86f9@Offset(259.4, 327.9), _RenderSingleChildViewport#f3792@Offset(259.4, 327.9), RenderIgnorePointer#3cf15@Offset(259.4, 327.9), RenderSemanticsAnnotations#389d3@Offset(259.4, 327.9), RenderPointerListener#5a8e2@Offset(259.4, 327.9), RenderSemanticsGestureHandler#6da47@Offset(259.4, 327.9), RenderPointerListener#7b326@Offset(259.4, 327.9), _RenderScrollSemantics#fd57f@Offset(259.4, 327.9), RenderClipRect#9f8fa@Offset(259.4, 327.9), RenderStack#70081@Offset(259.4, 327.9), RenderCustomMultiChildLayoutBox#9d17e@Offset(259.4, 383.9), _RenderInkFeatures#9a18e@Offset(259.4, 383.9), RenderPhysicalModel#4eef6@Offset(259.4, 383.9), RenderSemanticsAnnotations#7f638@Offset(259.4, 383.9), RenderRepaintBoundary#f86c9@Offset(259.4, 383.9), RenderIgnorePointer#5239b@Offset(259.4, 383.9), RenderAnimatedOpacity#5b544@Offset(259.4, 383.9), RenderAnimatedOpacity#e8825@Offset(259.4, 383.9), _RenderColoredBox#8e46d@Offset(259.4, 383.9), RenderAnimatedOpacity#c4410@Offset(259.4, 383.9), RenderIgnorePointer#b75b9@Offset(259.4, 383.9), RenderAnimatedOpacity#00d15@Offset(259.4, 383.9), RenderRepaintBoundary#6e790@Offset(259.4, 383.9), RenderSemanticsAnnotations#9cb06@Offset(259.4, 383.9), RenderOffstage#9e269@Offset(259.4, 383.9), RenderSemanticsAnnotations#ce6ea@Offset(259.4, 383.9), _RenderTheater#69edc@Offset(259.4, 383.9), RenderAbsorbPointer#a5643@Offset(259.4, 383.9), RenderPointerListener#34268@Offset(259.4, 383.9), RenderSemanticsAnnotations#afe5e@Offset(259.4, 383.9), RenderCustomPaint#33bc4@Offset(259.4, 383.9), RenderSemanticsAnnotations#b981f@Offset(259.4, 383.9), RenderSemanticsAnnotations#ae81e@Offset(259.4, 383.9), RenderSemanticsAnnotations#90946@Offset(259.4, 383.9), RenderTapRegionSurface#6eeeb@Offset(259.4, 383.9), RenderSemanticsAnnotations#2a01f@Offset(259.4, 383.9), RenderSemanticsAnnotations#0ec43@Offset(259.4, 383.9), HitTestEntry<HitTestTarget>#a307c(_ReusableRenderView#ea986), HitTestEntry<HitTestTarget>#acdb2(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/reward_widget_test.dart:84:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+11:59 +392: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+12:03 +392: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/reward_widget_test.dart: a pending reward waits for an explicit screen tap
+
+Warning: A call to tap() with finder "Found 1 widget with element matching predicate: [
+  Semantics(container: false, properties: SemanticsProperties, label: "Kertmozi, Rambópanda megnyitása", dependencies: [Directionality], renderObject: RenderSemanticsAnnotations#02d8a),
+]" derived an Offset (Offset(561.0, 419.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#02d8a
+The hit test result at that offset is: HitTestResult(RenderPictureVectorGraphic#1f416@Offset(61.9, 35.5), RenderConstrainedBox#251cc@Offset(61.9, 35.5), RenderFittedBox#ea632@Offset(39.3, 22.5), RenderSemanticsAnnotations#3dd08@Offset(39.3, 22.5), RenderStack#6263a@Offset(445.0, 265.9), RenderConstrainedBox#bb3b3@Offset(445.0, 265.9), RenderPointerListener#8867b@Offset(445.0, 265.9), RenderClipRRect#04a45@Offset(445.0, 265.9), _RenderLayoutBuilder#e6b8c@Offset(445.0, 265.9), _Probe#033b6@Offset(445.0, 265.9), RenderRepaintBoundary#4f0d7@Offset(445.0, 265.9), RenderPointerListener#f75ec@Offset(445.0, 265.9), RenderConstrainedBox#f87db@Offset(445.0, 265.9), RenderPositionedBox#75465@Offset(545.0, 265.9), RenderFlex#f631b@Offset(545.0, 265.9), _RenderLayoutBuilder#5c322@Offset(545.0, 265.9), RenderFlex#74694@Offset(545.0, 363.9), RenderPadding#d87c6@Offset(561.0, 363.9), _Probe#0471d@Offset(561.0, 363.9), _RenderSingleChildViewport#a22f9@Offset(561.0, 363.9), RenderIgnorePointer#67e48@Offset(561.0, 363.9), RenderSemanticsAnnotations#1342d@Offset(561.0, 363.9), RenderPointerListener#c8d41@Offset(561.0, 363.9), RenderSemanticsGestureHandler#af2d0@Offset(561.0, 363.9), RenderPointerListener#7aa39@Offset(561.0, 363.9), _RenderScrollSemantics#3307a@Offset(561.0, 363.9), RenderClipRect#df596@Offset(561.0, 363.9), RenderStack#ac23c@Offset(561.0, 363.9), RenderCustomMultiChildLayoutBox#d5565@Offset(561.0, 419.9), _RenderInkFeatures#e4588@Offset(561.0, 419.9), RenderPhysicalModel#370af@Offset(561.0, 419.9), RenderSemanticsAnnotations#a9e4c@Offset(561.0, 419.9), RenderRepaintBoundary#1f862@Offset(561.0, 419.9), RenderIgnorePointer#3df18@Offset(561.0, 419.9), RenderAnimatedOpacity#c90a0@Offset(561.0, 419.9), RenderAnimatedOpacity#f0fb6@Offset(561.0, 419.9), _RenderColoredBox#bd7cc@Offset(561.0, 419.9), RenderAnimatedOpacity#93d5f@Offset(561.0, 419.9), RenderIgnorePointer#84347@Offset(561.0, 419.9), RenderAnimatedOpacity#b6593@Offset(561.0, 419.9), RenderRepaintBoundary#0aabb@Offset(561.0, 419.9), RenderSemanticsAnnotations#1316c@Offset(561.0, 419.9), RenderOffstage#e45ae@Offset(561.0, 419.9), RenderSemanticsAnnotations#1ba0e@Offset(561.0, 419.9), _RenderTheater#79a22@Offset(561.0, 419.9), RenderAbsorbPointer#2041a@Offset(561.0, 419.9), RenderPointerListener#f3d6c@Offset(561.0, 419.9), RenderSemanticsAnnotations#a2f8f@Offset(561.0, 419.9), RenderCustomPaint#11f4b@Offset(561.0, 419.9), RenderSemanticsAnnotations#be535@Offset(561.0, 419.9), RenderSemanticsAnnotations#61343@Offset(561.0, 419.9), RenderSemanticsAnnotations#d32d9@Offset(561.0, 419.9), RenderTapRegionSurface#a0b1b@Offset(561.0, 419.9), RenderSemanticsAnnotations#54e35@Offset(561.0, 419.9), RenderSemanticsAnnotations#0ac32@Offset(561.0, 419.9), HitTestEntry<HitTestTarget>#6fc07(_ReusableRenderView#ea986), HitTestEntry<HitTestTarget>#d1c46(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/reward_widget_test.dart:141:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+12:05 +393: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_clipboard_test.dart: production dashboard auto trace leads to a real manual clipboard capture
+Shell: PHOTO 0 manual=true
+Shell: PHOTO 1 manual=true
+12:17 +394: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:21 +395: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:21 +396: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:21 +397: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:22 +398: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:23 +399: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:23 +400: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:24 +401: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:24 +402: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/classic/1.0/pan n=10
+12:35 +403: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:36 +404: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:37 +405: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:37 +406: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/classic/1.0/zoom n=10
+12:42 +407: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:42 +408: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:42 +409: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:42 +410: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:43 +411: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:43 +412: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:48 +413: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:49 +414: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/classic/1.0/place n=10
+12:50 +415: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:51 +416: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:52 +417: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:54 +418: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+12:54 +419: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/classic/2.0/pan n=10
+Shell: TRACE_V2 8/classic/2.0/zoom n=10
+13:01 +420: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:01 +421: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:02 +422: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:07 +423: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:07 +424: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:07 +425: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:07 +426: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:07 +427: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:07 +428: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/classic/2.0/place n=10
+Shell: TRACE_V2 8/classic/0.5/pan n=10
+13:11 +429: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:11 +430: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:11 +431: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+13:11 +432: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/classic/0.5/zoom n=10
+Shell: TRACE_V2 8/dusk/1.0/pan n=10
+13:21 +433: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/dusk/1.0/zoom n=10
+13:34 +434: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart: trace v2 warm camera and road-placement controls
+Shell: TRACE_V2 8/dusk/1.0/place n=10
+Shell: TRACE_V2 8/dusk/2.0/pan n=10
+Shell: TRACE_V2 8/dusk/2.0/zoom n=10
+13:49 +434 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_frame_sequence_test.dart [E]
+  Bad state: Cannot close sink while adding stream.
+  package:stream_channel/src/guarantee_channel.dart 180:7      _GuaranteeSink.close
+  package:flutter_tools/src/test/flutter_platform.dart 766:43  FlutterPlatform._startTest
+
+13:49 +434 -2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/trace_v2_measurement_test.dart [E]
+  Bad state: Cannot close sink while adding stream.
+  package:stream_channel/src/guarantee_channel.dart 180:7      _GuaranteeSink.close
+  package:flutter_tools/src/test/flutter_platform.dart 766:43  FlutterPlatform._startTest
+
+One or more uncaught errors occurred shutting down:
+  Bad state: Cannot add event while adding stream.
+  Bad state: Cannot add event while adding stream.

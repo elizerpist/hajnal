@@ -1,0 +1,17 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/dusk_surface_hotpath_test.dart
+00:00 +0: placement surface separates all suspected preparation phases
+00:01 +0 -1: placement surface separates all suspected preparation phases [E]
+  Expected: <Instance of 'int'>
+    Actual: <null>
+     Which: is not an instance of 'int'
+  surface_geometry_land_us
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test/milestones/dusk_surface_hotpath_test.dart 55:13  main.<fn>
+
+00:01 +0 -1: Some tests failed.

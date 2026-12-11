@@ -1,0 +1,82 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart
+00:00 +0: stale expected revision never writes on either typed API, revisioned=false
+00:00 +0 -1: stale expected revision never writes on either typed API, revisioned=false [E]
+  SqliteException(1299): while executing statement, NOT NULL constraint failed: water_tiles.variant_id, constraint failed (code 1299)
+    Causing statement: INSERT INTO water_tiles ("column","row",type,turns) VALUES (?,?,?,?), parameters: 13, 7, straight, 0
+  package:sqlite3/src/implementation/exception.dart 95:3          throwException
+  package:sqlite3/src/implementation/statement.dart 109:7         StatementImplementation._execute
+  package:sqlite3/src/implementation/statement.dart 309:5         StatementImplementation.executeWith
+  package:sqlite3/src/statement.dart 81:12                        CommonPreparedStatement.execute
+  package:drift/src/sqlite3/database.dart 149:14                  Sqlite3Delegate.runWithArgsSync
+  package:drift/native.dart 425:30                                _NativeDelegate.runCustom.<fn>
+  dart:async                                                      new Future.sync
+  package:drift/native.dart 425:19                                _NativeDelegate.runCustom
+  package:drift/src/runtime/executor/helpers/engines.dart 116:19  _BaseExecutor.runCustom.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 62:20   _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 112:12  _BaseExecutor.runCustom
+  package:drift/src/runtime/api/connection_user.dart 427:23       DatabaseConnectionUser.customStatement.<fn>
+  package:drift/src/runtime/api/connection_user.dart 171:16       DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                      new Future.sync
+  package:drift/native.dart 425:19                                _NativeDelegate.runCustom
+  package:drift/src/runtime/executor/helpers/engines.dart 116:19  _BaseExecutor.runCustom.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 62:20   _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 112:12  _BaseExecutor.runCustom
+  package:drift/src/runtime/api/connection_user.dart 427:23       DatabaseConnectionUser.customStatement.<fn>
+  package:drift/src/runtime/api/connection_user.dart 171:16       DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                      Future.then
+  package:drift/src/runtime/api/connection_user.dart 169:50       DatabaseConnectionUser.doWhenOpened
+  package:drift/src/runtime/api/connection_user.dart 426:19       DatabaseConnectionUser.customStatement
+  test/milestones/station_deployment_contract_test.dart 50:14     installStationFixture
+  ===== asynchronous gap ===========================
+  dart:async                                                      _CustomZone.registerUnaryCallback
+  test/milestones/station_deployment_contract_test.dart 44:5      installStationFixture
+  test/milestones/station_deployment_contract_test.dart 367:15    main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                      _CustomZone.registerUnaryCallback
+  test/milestones/station_deployment_contract_test.dart 366:9     main.<fn>
+
+00:00 +0 -1: stale expected revision never writes on either typed API, revisioned=true
+00:01 +0 -2: stale expected revision never writes on either typed API, revisioned=true [E]
+  SqliteException(1299): while executing statement, NOT NULL constraint failed: water_tiles.variant_id, constraint failed (code 1299)
+    Causing statement: INSERT INTO water_tiles ("column","row",type,turns) VALUES (?,?,?,?), parameters: 13, 7, straight, 0
+  package:sqlite3/src/implementation/exception.dart 95:3          throwException
+  package:sqlite3/src/implementation/statement.dart 109:7         StatementImplementation._execute
+  package:sqlite3/src/implementation/statement.dart 309:5         StatementImplementation.executeWith
+  package:sqlite3/src/statement.dart 81:12                        CommonPreparedStatement.execute
+  package:drift/src/sqlite3/database.dart 149:14                  Sqlite3Delegate.runWithArgsSync
+  package:drift/native.dart 425:30                                _NativeDelegate.runCustom.<fn>
+  dart:async                                                      new Future.sync
+  package:drift/native.dart 425:19                                _NativeDelegate.runCustom
+  package:drift/src/runtime/executor/helpers/engines.dart 116:19  _BaseExecutor.runCustom.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 62:20   _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 112:12  _BaseExecutor.runCustom
+  package:drift/src/runtime/api/connection_user.dart 427:23       DatabaseConnectionUser.customStatement.<fn>
+  package:drift/src/runtime/api/connection_user.dart 171:16       DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                      new Future.sync
+  package:drift/native.dart 425:19                                _NativeDelegate.runCustom
+  package:drift/src/runtime/executor/helpers/engines.dart 116:19  _BaseExecutor.runCustom.<fn>
+  package:drift/src/runtime/executor/helpers/engines.dart 62:20   _BaseExecutor._synchronized
+  package:drift/src/runtime/executor/helpers/engines.dart 112:12  _BaseExecutor.runCustom
+  package:drift/src/runtime/api/connection_user.dart 427:23       DatabaseConnectionUser.customStatement.<fn>
+  package:drift/src/runtime/api/connection_user.dart 171:16       DatabaseConnectionUser.doWhenOpened.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                      Future.then
+  package:drift/src/runtime/api/connection_user.dart 169:50       DatabaseConnectionUser.doWhenOpened
+  package:drift/src/runtime/api/connection_user.dart 426:19       DatabaseConnectionUser.customStatement
+  test/milestones/station_deployment_contract_test.dart 50:14     installStationFixture
+  ===== asynchronous gap ===========================
+  dart:async                                                      _CustomZone.registerUnaryCallback
+  test/milestones/station_deployment_contract_test.dart 44:5      installStationFixture
+  test/milestones/station_deployment_contract_test.dart 367:15    main.<fn>
+  ===== asynchronous gap ===========================
+  dart:async                                                      _CustomZone.registerUnaryCallback
+  test/milestones/station_deployment_contract_test.dart 366:9     main.<fn>
+
+00:01 +0 -2: Some tests failed.

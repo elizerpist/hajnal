@@ -1,0 +1,48 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart: publish/frame pairs require time and all three revisions (false)
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart: publish/frame pairs require time and all three revisions (true)
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart: target draw uses only a matching post-publish paint, preparation=false valid=false
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart: target draw uses only a matching post-publish paint, preparation=false valid=true
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart: target draw uses only a matching post-publish paint, preparation=true valid=false
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart: target draw uses only a matching post-publish paint, preparation=true valid=true
+00:00 +6: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart
+00:12 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart: manual lag window is silent idle and stops at 20 seconds
+00:12 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart: camera operation keeps its revision, stages, gaps and unpaired frames
+00:12 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart: accepting a camera tap never supersedes its own pointer operation
+00:12 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart: manual window preserves stock and station acceptance witnesses
+00:12 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart: submit time excludes callback delay and frame wait matches revisions
+00:12 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/osveny_lag_diagnostics_test.dart: operation export sums preparations before a final cache hit
+00:12 +12: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart
+00:26 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.0
+00:36 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.8
+00:40 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.0
+00:47 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<A RenderFlex overflowed by 13 pixels on the bottom.>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart:76:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart line 76
+The test description was:
+  fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:55 +15 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8 [E]
+  Test failed. See exception logs above.
+  The test description was: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+
+00:55 +15 -1: Some tests failed.

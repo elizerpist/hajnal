@@ -1,0 +1,15 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/fragment_land_cache_test.dart
+00:00 +0: only identical immutable path and clip reuse the local intersection
+00:00 +0 -1: only identical immutable path and clip reuse the local intersection [E]
+  Expected: <1>
+    Actual: <2>
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/milestones/fragment_land_cache_test.dart 20:5  main.<fn>
+
+00:00 +0 -1: Some tests failed.

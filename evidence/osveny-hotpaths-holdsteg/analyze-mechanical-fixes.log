@@ -1,0 +1,32 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Computing fixes in osveny-hotpaths-holdsteg...
+Applying fixes...
+
+lib/features/milestones/application/water_controller.dart
+  curly_braces_in_flow_control_structures - 1 fix
+
+lib/features/milestones/data/water_board_repository.dart
+  curly_braces_in_flow_control_structures - 2 fixes
+
+lib/features/milestones/domain/path_rules.dart
+  curly_braces_in_flow_control_structures - 5 fixes
+
+test/milestones/card_layout_camera_control_test.dart
+  curly_braces_in_flow_control_structures - 1 fix
+
+test/milestones/card_layout_timeline_test.dart
+  curly_braces_in_flow_control_structures - 4 fixes
+
+test/milestones/publish_frame_pairing_test.dart
+  use_null_aware_elements - 2 fixes
+
+test/milestones/station_deployment_contract_test.dart
+  curly_braces_in_flow_control_structures - 4 fixes
+
+test/milestones/support/card_layout_cases.dart
+  curly_braces_in_flow_control_structures - 1 fix
+
+20 fixes made in 8 files.

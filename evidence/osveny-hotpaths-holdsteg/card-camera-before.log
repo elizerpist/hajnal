@@ -1,0 +1,7 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/card_layout_camera_control_test.dart
+00:00 +0: same camera route: cards on/off, Classic/Dusk, 8/50 roads
+00:36 +1: All tests passed!

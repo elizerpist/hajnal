@@ -414,3 +414,86 @@ Telefonon pontosan: **Mérföldkövek → Térképnapló → „20 mp mérés in
 ### Trace-v2 online kapu: túlcsordulási tesztek mintaszáma
 
 Az első [128. normál HUMAN-futás](https://github.com/elizerpist/hajnal/actions/runs/48666820109), `f2ab0667701df38602af282b5568d8afbf13b145`: tiszta format/analyze, **1020 sikeres / 2 sikertelen teszt**, APK nem készült. [Pontos CI-hibakivonat](../../../evidence/trace-v2-ci128-failures.log). A két régi `v8_diagnostics_test` fixen 1100, illetve 1500 eseménnyel próbált túlcsordulást előidézni; a trace-v2 4096-os pufferét ezek már nem töltik meg. Helyben ugyanaz a két hiba reprodukálható. A próba most a publikus `BoardDiagnostics.capacity + 100` eseményt küldi; az összes eredeti pufferhossz-, eldobás-, rajzpárosítás- és megőrzött műveleti összegzés assertion megmaradt. Nincs skip, limitcsökkentés, kivétel vagy kapugyengítés, és production-kód/asset/workflow sem változott. Ez a kiadási teszthám lezárása, nem új lagdiagnózis vagy mérési kör. [Helyi piros](../../../evidence/trace-v2-capacity-red.log) → [zöld](../../../evidence/trace-v2-capacity-green.log), [célzott statikus elemzés](../../../evidence/trace-v2-capacity-analysis.log), [formátumellenőrzés](../../../evidence/trace-v2-capacity-format.log). A következő pontos build SHA és a HUMAN-kapu eredménye az átadási záradékba kerül.
+
+
+## 2026-12-11 – Ösvény hotpaths és Holdstég: aláírt tesztjelölt
+
+Pontos tervezési alap: `89bb545fd88e2a2fe2a9ef8b15302a9eb2ce51e8`, az `origin/design/hajnal-osveny-hotpaths-holdsteg` frissített promptja. A benne hivatkozott telefonos alkalmazásalap `cbe94db126ad7f4f45ae08dea9181193241b8a63`. Az Android által megszakított session meglévő `.worktrees/osveny-hotpaths-holdsteg` munkafájában folytatva, `feat/osveny-hotpaths-holdsteg` ágon; a régi munkafák, bizonyítékok és APK-k megmaradtak. A [jóváhagyott szerződés](HAJNAL_OSVENY_KAMERA_LERAKAS_HOLDSTEG_PROMPT.md) új 5. szakasza az irányadó: minden forrásellenőrzés és ez a journal a build előtt, egyetlen aláírt tesztjelölt, átadás után stop. Fizikai rátelepítés és telefonos gyorsulás: **PENDING, USER ONLY**.
+
+Alkalmazáscommitok: **A:** `df0a8aecb85ac90831d6fa846965c8432b6936b4`, **B:** `49f4ff2eacd0e315a74b7922bd05bc58f74c1f85`, **C:** `283a400eef0d25b367d4f75257148b25e1157f3e`. A build teljes forrás-SHA-ja a journal commitját is tartalmazó végleges HEAD; az átadási válasz ezt és a journal commitra mutató linkjét közli. Nyers telefonos privát log nem került a változtatásba; az alábbi nyers adatok ismételhető szoftveres tesztkontrollok.
+
+### A – hit-only kártyapróbák, változatlan kimenet
+
+A meglévő StationCardLayoutCache / placer csak a nyertes jelöltnél hoz létre teljes placementet és visual téglalapot; az elutasított jelöltek hit-téglalappal vizsgálhatók. Candidate sorrend, fallback- és road-preferencia, pixel- és hit-téglalap pontosan megmarad. A 40 független eager és 20 fagyasztott régi cache-kimenet paritása sikeres. A térbeli index nehéz közvetlen CPU-eseteken nyert, az apphám több kombinációjában lassított, ezért teljesen elvetve; nincs indexwrapper vagy throttling.
+
+A/B appkontroll: 8/50 út × Régi/Alkony × kártyák ki/be × 10 azonos pan/zoom út, **160 minta/fázis**. Műveletenként aggregált card_layout, nem a zoom plusz cache-hit buildjeinek független mintaként számolása. Kártyás pan+zoom kombinációnként **10108→90 ideiglenes placement**, a két reprezentatív 50 utas PNG bájtra egyezik az alappal. A szintetikus időeredmény **vegyes**, nem általános kamera- vagy telefonos gyorsulási bizonyíték.
+
+Kártyás card_layout medián/p95 µs, n=10/sor/fázis:
+
+| Eset | Előtte | Utána |
+| --- | ---: | ---: |
+| 8 út, Régi, pan | 406,5 / 27690 | 466 / 15843 |
+| 8 út, Régi, zoom | 2826,5 / 28886 | 1851 / 20716 |
+| 8 út, Alkony, pan | 270 / 52911 | 263,5 / 2574 |
+| 8 út, Alkony, zoom | 861 / 7366 | 1192,5 / 3690 |
+| 50 út, Régi, pan | 568,5 / 4209 | 548 / 2300 |
+| 50 út, Régi, zoom | 1025 / 2354 | 1405,5 / 17235 |
+| 50 út, Alkony, pan | 344,5 / 1238 | 409 / 888 |
+| 50 út, Alkony, zoom | 974,5 / 2467 | 1154 / 5822 |
+
+A nehéz, azonos processzű interleaved próbában case-5 medián 7,256→3,114 ms, case-17 23,805→21,902 ms, case-29 14,421→15,536 ms; 20 warmup/változat/eset és 10 váltott pár/eset. Minden n/medián/nearest-rank p95, kártyák ki kontroll és elvetett index-adat: [A riport](../../../evidence/osveny-hotpaths-holdsteg/task-a-report.md), [összesítés](../../../evidence/osveny-hotpaths-holdsteg/summary.json). A külön szintetikus Flutter timeline 20 mp-es ablaka 12675 eseményt tartalmaz: 57 input–következő callback és 212 render/post-frame jelölőpár maradt az ablakban; a teljes futás 585 szintetikus scheduler callbacket adott. Az input→callback medián/p95 2,277/25,268 ms, n=57. A külön 7 engine UI/raster minta nincs frame-azonosítóval párosítva; az alkalmazás és motor órája nem lett összekötve. Ez nem igazolja az eredeti telefonos 121/93 ms várakozás kiváltó okát. [Timeline-összesítés](../../../evidence/osveny-hotpaths-holdsteg/timeline-summary.json).
+
+### B – azonos lokális metszetek újrahasználata, friss teljes part
+
+A mérés különválasztja a geometry.land/clip összeállítást, artwork parse/water cut maszkot, portépítést, extra maszkot, uniont és contour-t. A jelentős ismétlődő geometry.land rész az immutable lokális Path+clip metszete volt. A ForestLandPart meglévő gazdájánál gyenge Path-identitás + érték szerinti Rect cache tárolja ezt a részeredményt; a fragmentum új assemblyt kap. Világorigó, forgatás, előnézet, új/szomszédos fragmentum, katalógus és az új teljes part friss marad. Megosztott Path nem mutálódik. Normál/UV/geometriai/Alkony asset képlet nem változott, nincs régi végső teljes part reuse vagy katalógus-preload.
+
+Azonos 8/50 utas, négyállomásos fixture; új út vagy Fényszövő 3×3, tényleges topológiaváltás; 1 warmup + **10 minta/sor/fázis**. Ubuntu proot ARM64 debug/JIT szoftveres Flutter, CPU-előkészítés, nem telefonos profil. Medián/p95 ms:
+
+| Utak / művelet | geometry.land előtte | geometry.land utána | teljes surface előtte | teljes surface utána |
+| --- | ---: | ---: | ---: | ---: |
+| 8 / út | 24,062 / 33,460 | 0,699 / 3,887 | 47,072 / 71,695 | 32,920 / 62,384 |
+| 8 / állomás | 45,540 / 51,273 | 0,516 / 1,376 | 78,121 / 82,567 | 45,691 / 62,924 |
+| 50 / út | 123,598 / 138,175 | 1,201 / 5,630 | 387,378 / 444,690 | 289,028 / 361,353 |
+| 50 / állomás | 136,995 / 155,263 | 0,999 / 3,108 | 458,402 / 502,886 | 292,484 / 300,247 |
+
+A union/contains beágyazott részidőket nem adjuk újra a teljes időkhöz. A valós appbeli mentési út előtte/utána kontrollja és a teljes 33 geometriai oracle / 14 negatív példa / 2D–3D pixelmátrix eredménye a végső záradékba kerül. [B riport](../../../evidence/osveny-hotpaths-holdsteg/task-b-report.md), [előtte](../../../evidence/osveny-hotpaths-holdsteg/surface/before.json), [utána](../../../evidence/osveny-hotpaths-holdsteg/surface/after.json).
+
+A publish_to_board csak időben és world/camera/edit revízióban helyes frame-et párosít, különben null. A független review új, reprodukált problémát is talált: egy saját művelethez tartozó köztes paint időbélyege megelőzhette a más előkészítési műveletben végül megjelenő célállomás rajzát. Négy meaningful RED után a saját és az előkészítési művelet legújabb, három revízióban és időben helyes **nyers draw_submit_us** ideje kerül a célrajz mellé; hiányzó párnál nincs kitalált idő. Hat pairing és hat meglévő diagnosztikai próba frissen sikeres; a reviewer lezárta a findingot. A draw submit továbbra sem fizikai kijelzés vagy engine raster.
+
+Valódi WaterPage→repository appkontroll: **320 út/kamera minta/fázis és további 38 állomás/kamera minta/fázis**; 8/50 út, azonos négy állomás, SQLite NativeDatabase.memory, ugyanaz a resetelt fixture és mentési út, hideg/meleg station. Minden célcella egyezik, veszteség nulla. Mindkét fázis 280 elfogadott út/kamera és 38 station/kamera nyers célrajz-időbélyege egyezik a megfelelő három revíziós, alkalmazás utáni painttel; a 40 elutasított 0.5× pan nem lagminta. Alkony, n=10 meleg/sor/fázis; medián/p95 ms:
+
+| Eset | Surface előtte → utána | pointer_up→célrajz előtte → utána |
+| --- | --- | --- |
+| 8 út, új út | 49,441/152,000 → 26,039/61,852 | 153,803/488,348 → 113,919/648,147 |
+| 50 út, új út | 421,192/455,412 → 274,371/397,265 | 495,704/694,071 → 393,779/789,630 |
+| 8 út, új állomás | 91,674/317,257 → 31,472/50,075 | 461,133/1192,406 → 343,256/757,948 |
+| 50 út, új állomás | 503,224/535,608 → 312,029/393,728 | 800,397/989,863 → 581,584/1078,620 |
+
+A részszámítás nyeresége igazolt, a teljes késés p95-je nem egyöntetű. A kamera vegyes: az 50 utas Alkony 1× zoom mediánja például 50,007→157,757 ms, tehát ebből nem állítunk kamerajavulást. Hideg station n=1/méret/fázis, nem statisztikai gyorsulás. Minden tranzakció/frame-várás n/medián/p95 és nyers helyi kontroll: [B riport](../../../evidence/osveny-hotpaths-holdsteg/task-b-report.md), [teljes aggregátum](../../../evidence/osveny-hotpaths-holdsteg/summary.json). Nincs további renderrefaktor vagy új mérőmenü.
+
+### C – Holdstég 3×3, pontos távolság mint preferencia
+
+Egyetlen teljes táblás PathRules-passz gyűjti a szabad/kompatibilis footprintokat és a régi korlátos távolságkeresés exact találatait. Exact esetben a régi lista/sorrend/RNG-választás marad. Exact hiányában az első korlátosan igazoltan kapcsolható, utána determinisztikus szabad-portos fallback választható a kért méretben. A még le nem rakott preview csak az utolsó szabályos hely sikeres, atomikus lerakásával együtt vethető el, költség nélkül. Mentett tile/station/készlet/seed nem mozdul, jutalom csak tényleges összekötéskor nyílik; nincs korlátlan új keresés.
+
+Full csak minden játszható cella foglaltsága esetén; töredezett terület, kompatibilis port hiánya, gyökér/helyreállítás, méret és stale revízió külön typed ok. A méretválasztó előzetesen mutatja az elférő méreteket, alkalmatlan gomb inaktív, nincs automatikus méretváltás. Mindkét tárolási út ugyanazt az atomikus revízióellenőrzést és egy közös, legfeljebb egyszer frissítő/retry controller-mechanizmust használja. A trace a tényleges számlálókat és typed okot exportálja; korai elutasításnál a le nem futott keresés számlálói null értékűek.
+
+A szélközeli Kilátó+EW út fixture-ben **194 szabad cella / 138 szabad 3×3 / 135 kompatibilis / nulla exact-3** mellett mindkét valódi repository-úton sikeres a Holdstég 3×3 lerakása, készletköltés nélkül. Exact, preview, pan/zoom/offscreen, fragmented/full/port/root/recovery/size, stale és atomikus rollback/reward kontrollok: [C végrehajtási riport](../../../evidence/osveny-hotpaths-holdsteg/task-c-finish-report.md). A normál/teljes képernyős méretválasztó 1.0/1.8 szövegnagyítással **4/4 sikeres**. A valódi font betöltése 1.8-nál 13px paneloverflowt igazolt; a meglévő panelmagasság-képlet most mindkét szövegsorral számol. [Végső panelkép](../../../evidence/osveny-hotpaths-holdsteg/holdsteg-fragmented-picker.png) közvetlenül ellenőrizve. A helyi célzott és teljes boundary-kapu sikeres; az exact-SHA online teljes CI és az APK-átadás még függő.
+
+### Telefonos teszt a jelölt átadása után
+
+1. A megadott HUMAN APK rátelepítése a korábbi változatra; meglévő pálya, készlet, állomások és megszerzett képek megőrzésének ellenőrzése.
+2. Mérföldkövek → Térképnapló → **20 mp mérés indítása** → Bezárás. Meleg állapotban útelőnézet, forgatás és lerakás; nyilas léptetés, +/- zoom; elért állomás képének megnyitása és Vissza. Mérés leállítása vagy lejárat → Másolás a vágólapra. Az új kézi ablakban tétlenül ne keletkezzen művelet. A másolatban schema=2, build SHA, műveleti/revíziós út és külön UI/raster unpaired rész legyen.
+3. Ha a Holdstég még nincs lerakva: 3×3 kiválasztása. Szabályos szabad területen a pontos távolság hiánya ne eredményezzen „megtelt” elutasítást. Töredezett táblán a méretválasztó mutassa, mi fér el. Nem kapcsolt állomás jutalma maradjon zárva a valódi útösszekötésig.
+4. A logot és a telefonos megfigyelést a tulajdonos küldi. A kártyás időadat és az app-frame várakozás oka vegyes/nyitott; csak a szoftveres kontrollban igazolt részszámítási nyereséget nevezzük igazoltnak.
+
+### Végső technikai és átadási záradék
+
+**Helyi alkalmazáskapu lezárva; az online CI és az APK-átadás még függő.** A célzott A/B 11 próba, a C 68 domain/repository/controller és négy méretválasztó esete, valamint a hat új frame-pairing és hat meglévő diagnosztikai próba sikeres. A teljes független architecture/boundary-csomag **60/60 PASS, 20 fájl**. Teljes statikus elemzés: nincs jelzés; formátum rendben. A build_runner sikeres, a generált adatbáziskód diffje üres; a kiírt schema-v18 és a mentett séma pontosan egyezik. A Budapest DST-kontroll sikeres. [Helyi ellenőrzési jegyzék](../../../evidence/osveny-hotpaths-holdsteg/verification-local-final.json), [boundary](../../../evidence/osveny-hotpaths-holdsteg/boundary-final.log), [analyze](../../../evidence/osveny-hotpaths-holdsteg/analyze-final.log), [séma](../../../evidence/osveny-hotpaths-holdsteg/schema-final.log).
+
+A teljes 33 koordináta/UV/normál oracle és 14 hibásnormál-ellenpélda sikeres. A végső **72/72 appkép bájtra egyezik** a változatlan trace-v2 referenciával; négy reprezentatív teljes/közeli kép közvetlenül ellenőrizve. Az első 70/72 futás két SVG-háttere még dekódolódott; a teszt a csomag meglévő pending-decode API-jával várja a valódi hátteret, referenciát nem írt felül. [Végleges hash-jegyzék](../../../evidence/osveny-hotpaths-holdsteg/artwork-parity-final.json). A forrásujjlenyomat miatt ténylegesen újragenerált **31 r04 / 2480 bejegyzés** minden payloadbájtja és fingerprinten kívüli fejlécadata azonos; geometria- vagy assetképlet nem változott. [Sablonparitás](../../../evidence/osveny-hotpaths-holdsteg/templates-parity.json).
+
+Tooling: 25 release, 3 release-candidate, 7 human-candidate, 1 failed-evidence, 3 Android-evidence és 3 SVG próba sikeres; shell/YAML kapuk rendben. A külön candidate ugyanazt a normál signer- és main.dart buildscriptet használja, immutable SHA/run foglalással és előzetes, jogosult private drafttal; a publikus release gate megmarad. [Működtetési runbook és bizonyíték](../../../evidence/osveny-hotpaths-holdsteg/workflow-finish-report.md).
+
+A helyi, minden feature-re kiterjedő széles Flutter-kört **434 sikeres eset után szándékosan megszakítottam**, hogy a teljes regresszió a végleges SHA online pre-build kapujában fusson le. A leállás két sink/shutdown hibája a megszakítás következménye; ez **nem teljes sikeres tesztkör**. [Megőrzött részleges napló](../../../evidence/osveny-hotpaths-holdsteg/local-broad-interrupted.log). A célzott alkalmazás-, paritás-, oracle- és teljes boundary-bizonyíték ettől külön teljesült.
+
+E journal commitja után egyetlen kézi candidate kör következik: a végleges HEAD pontos SHA-ja, versionCode **130**, ugyanazon SHA teljes forrás- és séma-CI-je egyszer, **az egyetlen aláírt build előtt**. Csak sikeres CI enged APK-t. Az online eredményt és a journal commitját az átadási válasz/Actions azonosítja; a build előtti journal nem állít előre sikert. A build után kizárólag signer/package/version/hash és tulajdonosi draftletöltés ellenőrzése, majd átadás. Nincs forrásteszt, emulátor, install, utólagos javítás/journal-commit vagy publikus release. Fizikai rátelepítés és telefonos elfogadás: **PENDING, USER ONLY**.

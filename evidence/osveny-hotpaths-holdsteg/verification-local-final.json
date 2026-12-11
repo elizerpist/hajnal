@@ -1,0 +1,44 @@
+{
+  "localFullAnalyze": "PASS",
+  "boundary": {
+    "files": 20,
+    "passed": 60,
+    "failed": 0
+  },
+  "artwork": {
+    "identicalPngs": 72,
+    "total": 72,
+    "oracleCases": 33,
+    "negativeExamplesRejected": 14
+  },
+  "templates": {
+    "archives": 31,
+    "entries": 2480,
+    "onlyFingerprintChanged": true
+  },
+  "databaseGeneratedCodeUnchanged": true,
+  "schemaV18Unchanged": true,
+  "dstCheck": "PASS",
+  "localBroadFlutter": {
+    "status": "INTENTIONALLY_INTERRUPTED",
+    "passedBeforeStop": 434,
+    "shutdownErrors": 2,
+    "fullRegression": "exact final SHA online before APK"
+  },
+  "pythonSuitesPassed": {
+    "releaseTools": 25,
+    "releaseCandidate": 3,
+    "humanCandidate": 7,
+    "failedEvidence": 1,
+    "androidFailureEvidence": 3,
+    "welcomeSvg": 3
+  },
+  "phoneAcceptance": "PENDING, USER ONLY",
+  "applicationCommits": {
+    "A": "df0a8aecb85ac90831d6fa846965c8432b6936b4",
+    "B": "49f4ff2eacd0e315a74b7922bd05bc58f74c1f85",
+    "C": "283a400eef0d25b367d4f75257148b25e1157f3e",
+    "Tooling": "1ce0bb33ba9377d9930206c8b6202e02dc7a37f8"
+  },
+  "evidenceLogFormatting": "Trailing spaces removed only; event data/PNG/hash manifests unchanged"
+}

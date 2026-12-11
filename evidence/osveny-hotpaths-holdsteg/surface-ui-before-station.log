@@ -1,0 +1,45 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_lag_measurement_test.dart
+00:00 +0: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-classic-1.0-pan valid-draw
+Shell: ALKONY_III 8-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 8-classic-2.0-pan valid-draw
+Shell: ALKONY_III 8-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 8-station-cold valid-draw
+Shell: ALKONY_III 8-station-1 valid-draw
+Shell: ALKONY_III 8-station-2 valid-draw
+Shell: ALKONY_III 8-station-3 valid-draw
+Shell: ALKONY_III 8-station-4 valid-draw
+Shell: ALKONY_III 8-station-5 valid-draw
+Shell: ALKONY_III 8-station-6 valid-draw
+Shell: ALKONY_III 8-station-7 valid-draw
+Shell: ALKONY_III 8-station-8 valid-draw
+Shell: ALKONY_III 8-station-9 valid-draw
+Shell: ALKONY_III 8-station-10 valid-draw
+Shell: ALKONY_III 50-classic-1.0-pan valid-draw
+Shell: ALKONY_III 50-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 50-classic-2.0-pan valid-draw
+Shell: ALKONY_III 50-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 50-station-cold valid-draw
+Shell: ALKONY_III 50-station-1 valid-draw
+Shell: ALKONY_III 50-station-2 valid-draw
+Shell: ALKONY_III 50-station-3 valid-draw
+Shell: ALKONY_III 50-station-4 valid-draw
+Shell: ALKONY_III 50-station-5 valid-draw
+Shell: ALKONY_III 50-station-6 valid-draw
+Shell: ALKONY_III 50-station-7 valid-draw
+Shell: ALKONY_III 50-station-8 valid-draw
+Shell: ALKONY_III 50-station-9 valid-draw
+Shell: ALKONY_III 50-station-10 valid-draw
+02:11 +1: All tests passed!

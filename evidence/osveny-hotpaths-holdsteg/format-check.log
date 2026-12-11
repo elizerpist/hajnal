@@ -1,0 +1,18 @@
+Formatted lib/features/milestones/data/water_board_repository.dart
+Formatted lib/features/milestones/presentation/station_card.dart
+Formatted test/milestones/card_layout_camera_control_test.dart
+Formatted test/milestones/card_layout_hotpath_test.dart
+Formatted test/milestones/card_layout_timeline_test.dart
+Formatted test/milestones/fragment_land_cache_test.dart
+Formatted test/milestones/holdsteg_deployment_test.dart
+Formatted test/milestones/holdsteg_size_picker_test.dart
+Formatted test/milestones/station_candidate_scan_test.dart
+Formatted test/milestones/station_deployment_contract_test.dart
+Formatted test/milestones/support/card_layout_cases.dart
+Formatted test/milestones/v3_board_view_test.dart
+Formatted test/milestones/v4_station_card_widget_test.dart
+Formatted test/milestones/v6_station_controls_test.dart
+Formatted test/milestones/v7_frontier_test.dart
+Formatted test/milestones/water_page_test.dart
+Formatted test/architecture/station_deployment_boundary_test.dart
+Formatted 210 files (17 changed) in 4.23 seconds.

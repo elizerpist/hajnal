@@ -1,0 +1,29 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart
+00:00 +0: controller rejection records repository reason, revisioned=false stale=false
+00:00 +1: controller rejection records repository reason, revisioned=false stale=true
+00:01 +1 -1: controller rejection records repository reason, revisioned=false stale=true [E]
+  Expected: <2>
+    Actual: <1>
+  at most one retry
+
+  package:matcher                                               expect
+  package:flutter_test/src/widget_tester.dart 473:18            expect
+  test/milestones/station_deployment_contract_test.dart 291:11  main.<fn>
+
+00:01 +1 -1: controller rejection records repository reason, revisioned=true stale=false
+00:01 +2 -1: controller rejection records repository reason, revisioned=true stale=true
+00:01 +3 -1: both controller paths refresh and retry one stale deployment, revisioned=false
+00:01 +3 -2: both controller paths refresh and retry one stale deployment, revisioned=false [E]
+  Expected: true
+    Actual: <false>
+
+  package:matcher                                              expect
+  package:flutter_test/src/widget_tester.dart 473:18           expect
+  test/milestones/station_deployment_contract_test.dart 556:9  main.<fn>
+
+00:01 +3 -2: both controller paths refresh and retry one stale deployment, revisioned=true
+00:01 +4 -2: Some tests failed.

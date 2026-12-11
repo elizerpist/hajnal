@@ -1,0 +1,436 @@
+{
+  "images": [
+    {
+      "file": "basic-2d-cinema1-alkony.png",
+      "sha256": "1a01cd8c471488e8af97cd006b6c8e2d5f63ee835fdc56e735dcfac49a607d19",
+      "referenceSha256": "1a01cd8c471488e8af97cd006b6c8e2d5f63ee835fdc56e735dcfac49a607d19",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema1-bridge-close.png",
+      "sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "referenceSha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema1-cinema-close.png",
+      "sha256": "7de16f61cbb27fea16b772cf4e1b5c3792dd0518316679e3856c8f5b814858da",
+      "referenceSha256": "7de16f61cbb27fea16b772cf4e1b5c3792dd0518316679e3856c8f5b814858da",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema1-regi-restored.png",
+      "sha256": "d9417646b1157b7a34b0931032b110f03fb1ce25368b71df0c469c027653c278",
+      "referenceSha256": "d9417646b1157b7a34b0931032b110f03fb1ce25368b71df0c469c027653c278",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema1-regi.png",
+      "sha256": "d9417646b1157b7a34b0931032b110f03fb1ce25368b71df0c469c027653c278",
+      "referenceSha256": "d9417646b1157b7a34b0931032b110f03fb1ce25368b71df0c469c027653c278",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema1-roads-close.png",
+      "sha256": "7dfdb05ecd389c532233740512428cad75d6d85de9413b1f3cb34e489ce20782",
+      "referenceSha256": "7dfdb05ecd389c532233740512428cad75d6d85de9413b1f3cb34e489ce20782",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema2-alkony.png",
+      "sha256": "757014db0b0388e9368a445dfafce7d63d81000d7adcc1cb0c85e6c12034dad8",
+      "referenceSha256": "757014db0b0388e9368a445dfafce7d63d81000d7adcc1cb0c85e6c12034dad8",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema2-bridge-close.png",
+      "sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "referenceSha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema2-cinema-close.png",
+      "sha256": "f87dbe3ee9492b4e1f03158e6d9dc8266381382a3d3d3ca87aaf3e5cdb50a659",
+      "referenceSha256": "f87dbe3ee9492b4e1f03158e6d9dc8266381382a3d3d3ca87aaf3e5cdb50a659",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema2-regi-restored.png",
+      "sha256": "6374adec1b219e6fa1a2f62a11c074b4df91f5607a550e809e0db51a93944737",
+      "referenceSha256": "6374adec1b219e6fa1a2f62a11c074b4df91f5607a550e809e0db51a93944737",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema2-regi.png",
+      "sha256": "6374adec1b219e6fa1a2f62a11c074b4df91f5607a550e809e0db51a93944737",
+      "referenceSha256": "6374adec1b219e6fa1a2f62a11c074b4df91f5607a550e809e0db51a93944737",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema2-roads-close.png",
+      "sha256": "7dfdb05ecd389c532233740512428cad75d6d85de9413b1f3cb34e489ce20782",
+      "referenceSha256": "7dfdb05ecd389c532233740512428cad75d6d85de9413b1f3cb34e489ce20782",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema3-alkony.png",
+      "sha256": "9411926f4e78da6376c4d9303152b6aa9475706bd516102c0915ecad8288a79d",
+      "referenceSha256": "9411926f4e78da6376c4d9303152b6aa9475706bd516102c0915ecad8288a79d",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema3-bridge-close.png",
+      "sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "referenceSha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema3-cinema-close.png",
+      "sha256": "9fb466f126f7c68f698dae10cff6fe262a7b4ae9bcd6a7257691212ae3794c81",
+      "referenceSha256": "9fb466f126f7c68f698dae10cff6fe262a7b4ae9bcd6a7257691212ae3794c81",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema3-regi-restored.png",
+      "sha256": "75c02244b47a73ab9f5f225158ffe41437b0e52378d6e3ea714026ae50406833",
+      "referenceSha256": "75c02244b47a73ab9f5f225158ffe41437b0e52378d6e3ea714026ae50406833",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema3-regi.png",
+      "sha256": "75c02244b47a73ab9f5f225158ffe41437b0e52378d6e3ea714026ae50406833",
+      "referenceSha256": "75c02244b47a73ab9f5f225158ffe41437b0e52378d6e3ea714026ae50406833",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-2d-cinema3-roads-close.png",
+      "sha256": "a6213ced74fedc17a046332df817a9cf32643aa2e4f36356ba11b1de5898019b",
+      "referenceSha256": "a6213ced74fedc17a046332df817a9cf32643aa2e4f36356ba11b1de5898019b",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema1-alkony.png",
+      "sha256": "4695f292d9ea2450135fafb194d82b94679ee042dde072d18f0430f22a5d23ed",
+      "referenceSha256": "4695f292d9ea2450135fafb194d82b94679ee042dde072d18f0430f22a5d23ed",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema1-bridge-close.png",
+      "sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "referenceSha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema1-cinema-close.png",
+      "sha256": "1b7e4b84401f8b80466f07254ae3fe1b79af4efbee5a7f0b5c3d44505f80cd3d",
+      "referenceSha256": "1b7e4b84401f8b80466f07254ae3fe1b79af4efbee5a7f0b5c3d44505f80cd3d",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema1-regi-restored.png",
+      "sha256": "ae3021f201049e533b5294b15c7f1cc93bc1fea3f47454cd0475592367433237",
+      "referenceSha256": "ae3021f201049e533b5294b15c7f1cc93bc1fea3f47454cd0475592367433237",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema1-regi.png",
+      "sha256": "ae3021f201049e533b5294b15c7f1cc93bc1fea3f47454cd0475592367433237",
+      "referenceSha256": "ae3021f201049e533b5294b15c7f1cc93bc1fea3f47454cd0475592367433237",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema1-roads-close.png",
+      "sha256": "37a0c36b334576686663035402ff3809ec370370a90b203eef5e3f7b6e1f1d95",
+      "referenceSha256": "37a0c36b334576686663035402ff3809ec370370a90b203eef5e3f7b6e1f1d95",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema2-alkony.png",
+      "sha256": "4fd0c38def34b8fba2a587b97b4fcd47af69d638040fec958f4c3beba8cfe8c2",
+      "referenceSha256": "4fd0c38def34b8fba2a587b97b4fcd47af69d638040fec958f4c3beba8cfe8c2",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema2-bridge-close.png",
+      "sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "referenceSha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema2-cinema-close.png",
+      "sha256": "dc0b35f08b0c0a5db8618f1c3e5f8817eefffea5bcc4900a97806e3725be58d2",
+      "referenceSha256": "dc0b35f08b0c0a5db8618f1c3e5f8817eefffea5bcc4900a97806e3725be58d2",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema2-regi-restored.png",
+      "sha256": "0f88dc02149c49712ee4ca2f004d97f2f0b64f1ff7b0b25bd57c0a1b4559a3c8",
+      "referenceSha256": "0f88dc02149c49712ee4ca2f004d97f2f0b64f1ff7b0b25bd57c0a1b4559a3c8",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema2-regi.png",
+      "sha256": "0f88dc02149c49712ee4ca2f004d97f2f0b64f1ff7b0b25bd57c0a1b4559a3c8",
+      "referenceSha256": "0f88dc02149c49712ee4ca2f004d97f2f0b64f1ff7b0b25bd57c0a1b4559a3c8",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema2-roads-close.png",
+      "sha256": "37a0c36b334576686663035402ff3809ec370370a90b203eef5e3f7b6e1f1d95",
+      "referenceSha256": "37a0c36b334576686663035402ff3809ec370370a90b203eef5e3f7b6e1f1d95",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema3-alkony.png",
+      "sha256": "229a7b2400ee2463f090348e0e5d864666ac74e0552e070465b0116f1924fda8",
+      "referenceSha256": "229a7b2400ee2463f090348e0e5d864666ac74e0552e070465b0116f1924fda8",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema3-bridge-close.png",
+      "sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "referenceSha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema3-cinema-close.png",
+      "sha256": "71b11b3ca47d252957caef25f9573c6e1416985d77d59eb62b61678bf369cd49",
+      "referenceSha256": "71b11b3ca47d252957caef25f9573c6e1416985d77d59eb62b61678bf369cd49",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema3-regi-restored.png",
+      "sha256": "60fa533be7c1b5e9dfddcf929dda35aef92de3ffc80a00ba378373077712428e",
+      "referenceSha256": "60fa533be7c1b5e9dfddcf929dda35aef92de3ffc80a00ba378373077712428e",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema3-regi.png",
+      "sha256": "60fa533be7c1b5e9dfddcf929dda35aef92de3ffc80a00ba378373077712428e",
+      "referenceSha256": "60fa533be7c1b5e9dfddcf929dda35aef92de3ffc80a00ba378373077712428e",
+      "identicalBytes": true
+    },
+    {
+      "file": "basic-3d-cinema3-roads-close.png",
+      "sha256": "f9be4419bdb14e3141976afda26fa821241376dacfac0964e5a1a3a938073a67",
+      "referenceSha256": "f9be4419bdb14e3141976afda26fa821241376dacfac0964e5a1a3a938073a67",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema1-alkony.png",
+      "sha256": "4d05e982437249576973e8762f4e4863253013de3935f772ed4f26935823eda6",
+      "referenceSha256": "8471b435f3c1e0ebb6b41f8e1877ab0b6ab34a0a45ce43bcc08693ed36fb0852",
+      "identicalBytes": false
+    },
+    {
+      "file": "extended-2d-cinema1-bridge-close.png",
+      "sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "referenceSha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema1-cinema-close.png",
+      "sha256": "914ca55fbe31813179ce7d5f262b83e5f42df34667c322941cae94c5fc66aca5",
+      "referenceSha256": "914ca55fbe31813179ce7d5f262b83e5f42df34667c322941cae94c5fc66aca5",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema1-regi-restored.png",
+      "sha256": "6f1939a2160069e919a1a2d1ae3b98f6e889dba4284a3b2b347e7f182b2ee791",
+      "referenceSha256": "6f1939a2160069e919a1a2d1ae3b98f6e889dba4284a3b2b347e7f182b2ee791",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema1-regi.png",
+      "sha256": "6f1939a2160069e919a1a2d1ae3b98f6e889dba4284a3b2b347e7f182b2ee791",
+      "referenceSha256": "6f1939a2160069e919a1a2d1ae3b98f6e889dba4284a3b2b347e7f182b2ee791",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema1-roads-close.png",
+      "sha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc",
+      "referenceSha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema2-alkony.png",
+      "sha256": "2c0860a343982f5178bbf8def6d26e13aa343626477f39d454e8cc71f00b3066",
+      "referenceSha256": "aaecb696e3c3ae873aa0c0150a9b889c7854cde59248e10bc0e54e398fe0129f",
+      "identicalBytes": false
+    },
+    {
+      "file": "extended-2d-cinema2-bridge-close.png",
+      "sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "referenceSha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema2-cinema-close.png",
+      "sha256": "0431c0781df87e157182e210c1449e097dc010b8e6aab17518d98096df32709c",
+      "referenceSha256": "0431c0781df87e157182e210c1449e097dc010b8e6aab17518d98096df32709c",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema2-regi-restored.png",
+      "sha256": "5593bed3f1d39bf2bf01dd27d4d00389cba3dc08335510241825ad617f51fd06",
+      "referenceSha256": "5593bed3f1d39bf2bf01dd27d4d00389cba3dc08335510241825ad617f51fd06",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema2-regi.png",
+      "sha256": "5593bed3f1d39bf2bf01dd27d4d00389cba3dc08335510241825ad617f51fd06",
+      "referenceSha256": "5593bed3f1d39bf2bf01dd27d4d00389cba3dc08335510241825ad617f51fd06",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema2-roads-close.png",
+      "sha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc",
+      "referenceSha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema3-alkony.png",
+      "sha256": "af793c7daaefa7cae68a1673d4f774a4d1c1e2526924f0cd5546aa2a8945c97d",
+      "referenceSha256": "af793c7daaefa7cae68a1673d4f774a4d1c1e2526924f0cd5546aa2a8945c97d",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema3-bridge-close.png",
+      "sha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "referenceSha256": "e1d273e75ad31e6d7b3b4fdd7a3475fcadc0f8df2650e8346c83d4bffce3c7a5",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema3-cinema-close.png",
+      "sha256": "53834d56d76a0bc1be0866171bf8f74532f3023dd00a4642c56beaf5baa2e786",
+      "referenceSha256": "53834d56d76a0bc1be0866171bf8f74532f3023dd00a4642c56beaf5baa2e786",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema3-regi-restored.png",
+      "sha256": "311a194daf32cc4f4fa1fd6754281051dd7d7b2394789c27985b49a9623bcc80",
+      "referenceSha256": "311a194daf32cc4f4fa1fd6754281051dd7d7b2394789c27985b49a9623bcc80",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema3-regi.png",
+      "sha256": "311a194daf32cc4f4fa1fd6754281051dd7d7b2394789c27985b49a9623bcc80",
+      "referenceSha256": "311a194daf32cc4f4fa1fd6754281051dd7d7b2394789c27985b49a9623bcc80",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-2d-cinema3-roads-close.png",
+      "sha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc",
+      "referenceSha256": "1411b4ee155d4d57d580f226a01be680079b456357d60f071687e1f36ebf79bc",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema1-alkony.png",
+      "sha256": "8db911dd2353295f91073686fcf7759bf7f4865489783f7d8827b55673c90f0e",
+      "referenceSha256": "8db911dd2353295f91073686fcf7759bf7f4865489783f7d8827b55673c90f0e",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema1-bridge-close.png",
+      "sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "referenceSha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema1-cinema-close.png",
+      "sha256": "3dc01e60ccbd6cd2c6b731a3cc12d81ca45a070f74276e53586d5ecf8ff80ec2",
+      "referenceSha256": "3dc01e60ccbd6cd2c6b731a3cc12d81ca45a070f74276e53586d5ecf8ff80ec2",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema1-regi-restored.png",
+      "sha256": "b69e83672c2bd5ec11cdbabf6275877cfa693b17b145f3ca7fc0a214d42f7994",
+      "referenceSha256": "b69e83672c2bd5ec11cdbabf6275877cfa693b17b145f3ca7fc0a214d42f7994",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema1-regi.png",
+      "sha256": "b69e83672c2bd5ec11cdbabf6275877cfa693b17b145f3ca7fc0a214d42f7994",
+      "referenceSha256": "b69e83672c2bd5ec11cdbabf6275877cfa693b17b145f3ca7fc0a214d42f7994",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema1-roads-close.png",
+      "sha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4",
+      "referenceSha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema2-alkony.png",
+      "sha256": "6bcd1f27994725e87a90658d175cfeb98d14ca08c5fe12401f45b7a8ced0e190",
+      "referenceSha256": "6bcd1f27994725e87a90658d175cfeb98d14ca08c5fe12401f45b7a8ced0e190",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema2-bridge-close.png",
+      "sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "referenceSha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema2-cinema-close.png",
+      "sha256": "379a830da9260a12b0e2240e906b2736fa3e855432b98c15ca6ebae42b89ed59",
+      "referenceSha256": "379a830da9260a12b0e2240e906b2736fa3e855432b98c15ca6ebae42b89ed59",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema2-regi-restored.png",
+      "sha256": "362a10ce317e19f8308973c265510b6e6bd125bfbeb71a31cec63294eb98110e",
+      "referenceSha256": "362a10ce317e19f8308973c265510b6e6bd125bfbeb71a31cec63294eb98110e",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema2-regi.png",
+      "sha256": "362a10ce317e19f8308973c265510b6e6bd125bfbeb71a31cec63294eb98110e",
+      "referenceSha256": "362a10ce317e19f8308973c265510b6e6bd125bfbeb71a31cec63294eb98110e",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema2-roads-close.png",
+      "sha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4",
+      "referenceSha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema3-alkony.png",
+      "sha256": "8019684feb1e480e22c03ca279eb632e3027120e1cb6f2d1fd76708d50db00ca",
+      "referenceSha256": "8019684feb1e480e22c03ca279eb632e3027120e1cb6f2d1fd76708d50db00ca",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema3-bridge-close.png",
+      "sha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "referenceSha256": "e658b0adf0d9ed9483288278d1848af44fe49da99c3c8ee75d9e6b79b3ad83dc",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema3-cinema-close.png",
+      "sha256": "d206b3ff6b3080d639a52803d240a03cd47ff8f75dcca64ff868ffab45379b1e",
+      "referenceSha256": "d206b3ff6b3080d639a52803d240a03cd47ff8f75dcca64ff868ffab45379b1e",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema3-regi-restored.png",
+      "sha256": "60ba39173329f094a44f7dc99ed91b6fe032980c5da8513958ea2ddb8064c586",
+      "referenceSha256": "60ba39173329f094a44f7dc99ed91b6fe032980c5da8513958ea2ddb8064c586",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema3-regi.png",
+      "sha256": "60ba39173329f094a44f7dc99ed91b6fe032980c5da8513958ea2ddb8064c586",
+      "referenceSha256": "60ba39173329f094a44f7dc99ed91b6fe032980c5da8513958ea2ddb8064c586",
+      "identicalBytes": true
+    },
+    {
+      "file": "extended-3d-cinema3-roads-close.png",
+      "sha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4",
+      "referenceSha256": "1cd90c2272a9f318cfad57da294d502c7d89ac75d9887cb82d0c2bd353b599c4",
+      "identicalBytes": true
+    }
+  ]
+}

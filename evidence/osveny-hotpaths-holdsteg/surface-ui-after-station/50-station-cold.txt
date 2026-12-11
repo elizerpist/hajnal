@@ -1,0 +1,80 @@
+Hajnal Ösvény schema=2 capture=9 state=FROZEN sha=unknown mode=debug
+header {"appSha":"unknown","buildMode":"debug","platform":"android","model":"unknown","osVersion":"unknown","refreshRate":60.0,"vsyncBudget_us":16667,"screenDp":[412.0,892.0],"shell":"fullscreen","mapState":{"origin":[7,4],"zoom":0.5,"cameraRevision":27,"editRevision":0,"worldRevision":42,"perspective":true,"extended":true,"cardsEnabled":false,"roads":50,"stations":4,"target":null,"selected":"straight","selectedStock":10},"captureId":9,"captureStarted_us":15415468,"environmentAtStart":{"theme":"Alkony","shell":"fullscreen","projection":"3D","board":"Extended"},"timeUnit":"microseconds","clock":"application monotonic","eventTimestamp":"callback/report arrival; start_us/end_us describe measured spans where supplied","layoutProbe":"manual ancestor pass on active world widget updates; descendants may relayout as separate roots","physicalDisplay":"unknown","framePairing":"unknown unless explicitly identified","windowLimit_us":20000000,"captureStopped_us":17086053,"theme":"Alkony","projection":"3D","board":"Extended","eventCount":72,"operationCount":1}
+UI/raster unpaired · engine epochs are separate; physical display unknown
+engineStats {"pairing":"unpaired","budget_us":16667,"ui":{"n":0,"median_us":null,"p95_us":null,"overBudget":0},"raster":{"n":0,"median_us":null,"p95_us":null,"overBudget":0}}
+#9 Állomás · rajz beadva · rev=43/28 tap→draw=1322111us input→begin=2267us next-frame=4299us frame→board=1190314us visibility=280us hit=false scene=1615us hit=8/9 prep(frame/board/persistent)=784/1691/16us persistent-hit=true cache=hit:26413us assets=true svg-wait=3513us catalog-loading=false templates=4657us request→ready=8254us hit/miss=8/1 pictures=74/74 coast=21099us hit/miss=1/1 surface=291867us hit/miss=1/1 retained=300356us hit/miss=1/1 +/keep=93/93 queue=421us tx-read=3949us tx-wait=912us target=4us candidates=85646us reach-cpu=130us writes(station/reach/rev)=1698/1838/867us commit-tail=675us transaction=98437us state-publish=7039us publish→notify=77us paint=3293us draw=16840430us cells=196 hiányzik=-
+losses {"events":0,"operations":0,"details":0,"identified":[],"olderLossRange":null,"lossesDropped":0}
+summary {"op":9,"input_action":"deploy_station","action":"deploy_station","result":"rajz beadva","worldRevision":43,"cameraRevision":28,"editRevision":0,"asset":"assets/artwork/milestones/dusk/composition/stations/fenyszovo_3x3_ground.svg","cache":null,"pointer_down_to_up_us":1496,"handler_to_camera_us":null,"camera_notifier_us":null,"queue_wait_us":421,"transaction_us":98437,"reachability_nested_us":null,"reload_us":null,"notify_us":32,"frame_wait_us":357,"publish_to_board_us":4299,"board_frame_us":784,"board_widget_build_us":1859,"child_layout_us":387783,"surface_us":291867,"paint_us":3293,"route_to_image_us":null,"panel_open_to_first_frame_us":null,"close_to_map_usable_us":null,"close_to_map_frame_unknown_us":null,"hud_visibility":"unknown","hud_paint_us":null,"world_paint_pairing":"matching_boundary_revision","world_paint_us":16759444,"raster_pairing":"unknown","terminal_stage":"draw_submitted","physical_display_time":"unknown"}
+event {"us":15516823,"seq":2,"source":"input","stage":"pointer_down","action":"deploy_station","pointer":240,"engine_us":0,"theme":"Alkony","shell":"fullscreen","projection":"3D","board":"Extended","origin":[7,4],"zoom":0.5,"cameraRevision":27,"editRevision":0,"worldRevision":42,"perspective":true,"extended":true,"cardsEnabled":false,"roads":50,"stations":4,"target":null,"selected":"straight","selectedStock":10,"op":9}
+event {"us":15518319,"seq":3,"source":"input","stage":"pointer_up","pointer":240,"engine_us":0,"op":9}
+event {"us":15520586,"seq":4,"source":"handler","stage":"begin","action":"deploy_station","theme":"Alkony","shell":"fullscreen","projection":"3D","board":"Extended","op":9}
+event {"us":15520657,"seq":5,"source":"controller","stage":"station_requested","station":"fenyszovo","op":9}
+event {"us":15520772,"seq":6,"source":"queue","stage":"queued","op":9}
+event {"us":15521193,"seq":7,"source":"queue","stage":"execution_begin","op":9}
+event {"us":15521233,"seq":8,"source":"db","stage":"transaction_begin","op":9}
+event {"us":15522145,"seq":9,"source":"db","stage":"transaction_enter","op":9}
+event {"us":15522161,"seq":10,"source":"db","stage":"command_read_begin","op":9}
+event {"us":15526110,"seq":11,"source":"db","stage":"command_read_end","op":9}
+event {"us":15526134,"seq":12,"source":"db","stage":"target_validation_begin","op":9}
+event {"us":15526138,"seq":13,"source":"db","stage":"target_validation_end","op":9}
+event {"us":15526141,"seq":14,"source":"db","stage":"candidates_begin","op":9}
+event {"us":15611787,"seq":15,"source":"db","stage":"candidates_end","count":2,"freeCells":142,"freeFootprints":36,"inBoardPorts":131,"geometryCompatible":11,"distanceMatched":2,"fallback":"none","rejectedReason":null,"op":9}
+event {"us":15611817,"seq":16,"source":"db","stage":"station_write_begin","op":9}
+event {"us":15613515,"seq":17,"source":"db","stage":"station_write_end","op":9}
+event {"us":15616081,"seq":18,"source":"db","stage":"reachability_compute_begin","op":9}
+event {"us":15616211,"seq":19,"source":"db","stage":"reachability_compute_end","op":9}
+event {"us":15616220,"seq":20,"source":"db","stage":"reachability_writes_begin","op":9}
+event {"us":15618058,"seq":21,"source":"db","stage":"reachability_writes_end","op":9}
+event {"us":15618107,"seq":22,"source":"db","stage":"revision_write_begin","op":9}
+event {"us":15618974,"seq":23,"source":"db","stage":"revision_write_end","op":9}
+event {"us":15618995,"seq":24,"source":"db","stage":"transaction_body_end","op":9}
+event {"us":15619670,"seq":25,"source":"db","stage":"transaction_end","op":9}
+event {"us":15619699,"seq":26,"source":"controller","stage":"state_publish_begin","op":9}
+event {"us":15619717,"seq":27,"source":"controller","stage":"station_placed","cell":[8,3],"station":"fenyszovo","extent":3,"op":9}
+event {"us":15626738,"seq":28,"source":"controller","stage":"published","origin":[7,4],"zoom":0.5,"cameraRevision":28,"editRevision":0,"worldRevision":43,"perspective":true,"extended":true,"cardsEnabled":false,"roads":50,"stations":5,"target":null,"selected":"straight","selectedStock":10,"op":9}
+event {"us":15626783,"seq":29,"source":"controller","stage":"notify_begin","op":9}
+event {"us":15626815,"seq":30,"source":"controller","stage":"notify_end","op":9}
+event {"us":15626838,"seq":31,"source":"frame","stage":"frame_requested","op":9}
+event {"us":15627195,"seq":32,"source":"frame","stage":"next_frame_begin","wait_us":350,"pairing":"application_scheduler_callback","op":9}
+event {"us":15631037,"seq":33,"source":"board","stage":"frame_begin","worldRevision":43,"cameraRevision":28,"editRevision":0,"op":9}
+event {"us":15632513,"seq":34,"source":"board","stage":"frame_capture","duration_us":784,"visibility_us":280,"visibility_hit":false,"target_hit":false,"worldRevision":43,"cameraRevision":28,"editRevision":0,"visibleCells":196,"visibleTargets":1,"totalTargets":1,"totalRoads":50,"visibleRoads":50,"stationCount":5,"snapshots":1,"polygonClips":6,"counters":{"snapshots":28,"polygonClips":10882,"cardFallbacks":0,"worldBuilds":0,"localBuilds":0,"contourBuilds":286,"imagePreparations":0},"frameAssociation":"unknown","op":9}
+event {"us":16064855,"seq":35,"source":"board","stage":"scene_prepare","duration_us":1521,"hit":false,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16066838,"seq":36,"source":"board","stage":"scene_prepare","duration_us":26,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16066932,"seq":37,"source":"assets","stage":"asset_readiness","ready":true,"worldRevision":43,"cameraRevision":28,"loading":true,"op":9}
+event {"us":16069324,"seq":38,"source":"forest","stage":"persistent_prepare","duration_us":2012,"hit":false,"pieces":55,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16096027,"seq":39,"source":"forest","stage":"geometry_cache","duration_us":26413,"result":"hit","worldBuilds":0,"localBuilds":0,"worldRevision":43,"pieces":55,"visibleCells":196,"addedFragments":93,"removedFragments":0,"frameAssociation":"unknown","op":9}
+event {"us":16117241,"seq":40,"source":"forest","stage":"coast_prepare","duration_us":21096,"hit":false,"worldRevision":43,"op":9}
+event {"us":16121896,"seq":41,"source":"board","stage":"card_layout","duration_us":4489,"cards":0,"cardFallbacks":0,"layouts":1,"cacheHits":0,"resolvedGroups":0,"retainedGroups":0,"nearbyCandidates":0,"fallbackCandidates":0,"layoutAttempts":0,"trialHitRects":0,"trialVisualRects":0,"trialPlacements":0,"insideTests":0,"obstacleTests":0,"roadTests":0,"frameAssociation":"unknown","op":9}
+event {"us":16123743,"seq":42,"source":"forest","stage":"visible_props","count":25,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16127192,"seq":43,"source":"board","stage":"board_prepare","duration_us":64014,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16127953,"seq":44,"source":"board","stage":"board_widget_build","duration_us":64782,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16450756,"seq":45,"source":"paint","stage":"world_boundary_child_layout","duration_us":387783,"start_us":16062941,"end_us":16450724,"scope":"observed boundary layout pass; descendants can run as separate layout roots; not exclusive layout","boundary":"manual ancestor layout pass","op":9}
+event {"us":16759444,"seq":46,"source":"paint","stage":"world_boundary","worldRevision":43,"cameraRevision":28,"editRevision":0,"visibleCells":196,"shell":"fullscreen","contentAssociation":"boundary_revision","target":null,"child_paint_us":4394,"frameAssociation":"unknown","physicalVisibility":"unknown","op":9}
+event {"us":16793518,"seq":47,"source":"renderer","stage":"retained_counts","phase":"retained","hit":false,"created":93,"disposed":80,"retained":93,"duration_us":300331,"surface_us":291847,"surface_hit":false,"surface_start_us":16451642,"surface_end_us":16743489,"retained_start_us":16451642,"retained_end_us":16751973,"surface_miss_causes":["coast_scene"],"surface_total_us":291761,"surface_geometry_land_us":5411,"surface_artwork_mask_us":4901,"surface_port_build_us":3412,"surface_extra_mask_us":60,"surface_union_us":79130,"surface_union_count":1,"surface_contour_us":198358,"surface_contains_us":187738,"surface_contains_count":3854,"surface_edges":3854,"surface_measurement":"phase costs; union/contains are nested; includes diagnostic overhead","fragment_record_us":8484,"worldRevision":43,"cameraRevision":28,"editRevision":0,"camera":"7.0,7.0/412.0x892.0","zoom":0.5,"op":9}
+event {"us":16793604,"seq":48,"source":"renderer","stage":"paint_counts","draw_submit_us":16758640,"paint_us":3422,"shore_mesh_us":1259,"shore_edges_visited":3854,"shore_vertices":12228,"shore_submit_us":458,"pieces_visited":55,"pieces_total":55,"pieces_visible":55,"offscreen_drawn":0,"pictures_attempted":74,"pictures_drawn":71,"fragments_visited":93,"fragments_visible":93,"shore_visited":19,"worldRevision":43,"cameraRevision":28,"editRevision":0,"camera":"7.0,7.0/412.0x892.0","zoom":0.5,"op":9}
+event {"us":16793626,"seq":49,"source":"frame","stage":"post_frame_report","worldRevision":43,"cameraRevision":28,"editRevision":0,"op":9}
+event {"us":16807951,"seq":50,"source":"board","stage":"scene_prepare","duration_us":24,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16808094,"seq":51,"source":"board","stage":"scene_prepare","duration_us":9,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16808165,"seq":52,"source":"assets","stage":"asset_request","op":9}
+event {"us":16812824,"seq":53,"source":"assets","stage":"templates_ready","duration_us":4657,"worldRevision":43,"op":9}
+event {"us":16812883,"seq":54,"source":"board","stage":"scene_prepare","duration_us":9,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16816369,"seq":55,"source":"assets","stage":"decode_timings","queue_us":68,"read_us":2087,"decode_us":1113,"hits":8,"misses":1,"worldRevision":43,"op":9}
+event {"us":16816419,"seq":56,"source":"assets","stage":"ground_ready","wait_us":3513,"hits":8,"misses":1,"failed":0,"worldRevision":43,"op":9}
+event {"us":16816450,"seq":57,"source":"board","stage":"scene_prepare","duration_us":8,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16820226,"seq":58,"source":"board","stage":"scene_prepare","duration_us":7,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16820269,"seq":59,"source":"assets","stage":"ready","duration_us":7362,"imagePreparations":0,"artworks":6,"cards":0,"cinema":0,"op":9}
+event {"us":16822880,"seq":60,"source":"board","stage":"scene_prepare","duration_us":8,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16822920,"seq":61,"source":"board","stage":"scene_prepare","duration_us":3,"hit":true,"worldRevision":43,"cameraRevision":28,"visibleCells":196,"op":9}
+event {"us":16822937,"seq":62,"source":"assets","stage":"asset_readiness","ready":true,"worldRevision":43,"cameraRevision":28,"loading":false,"op":9}
+event {"us":16823101,"seq":63,"source":"forest","stage":"persistent_prepare","duration_us":16,"hit":true,"pieces":55,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16823130,"seq":64,"source":"forest","stage":"coast_prepare","duration_us":3,"hit":true,"worldRevision":43,"op":9}
+event {"us":16823740,"seq":65,"source":"board","stage":"card_layout","duration_us":459,"cards":0,"cardFallbacks":0,"layouts":0,"cacheHits":1,"resolvedGroups":0,"retainedGroups":0,"nearbyCandidates":0,"fallbackCandidates":0,"layoutAttempts":0,"trialHitRects":0,"trialVisualRects":0,"trialPlacements":0,"insideTests":0,"obstacleTests":0,"roadTests":0,"frameAssociation":"unknown","op":9}
+event {"us":16824015,"seq":66,"source":"forest","stage":"visible_props","count":25,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16824518,"seq":67,"source":"board","stage":"board_prepare","duration_us":1691,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16824686,"seq":68,"source":"board","stage":"board_widget_build","duration_us":1859,"worldRevision":43,"cameraRevision":28,"op":9}
+event {"us":16841412,"seq":69,"source":"paint","stage":"world_boundary","worldRevision":43,"cameraRevision":28,"editRevision":0,"visibleCells":196,"shell":"fullscreen","contentAssociation":"boundary_revision","target":null,"child_paint_us":4529,"frameAssociation":"unknown","physicalVisibility":"unknown","op":9}
+event {"us":16855235,"seq":70,"source":"renderer","stage":"retained_counts","phase":"retained","hit":true,"created":0,"disposed":0,"retained":93,"duration_us":25,"surface_us":20,"surface_hit":true,"surface_start_us":16836229,"surface_end_us":16836249,"retained_start_us":16836229,"retained_end_us":16836254,"fragment_record_us":5,"worldRevision":43,"cameraRevision":28,"editRevision":0,"camera":"7.0,7.0/412.0x892.0","zoom":0.5,"op":9}
+event {"us":16855289,"seq":71,"source":"renderer","stage":"paint_counts","draw_submit_us":16840430,"paint_us":3293,"shore_mesh_us":932,"shore_edges_visited":3854,"shore_vertices":12228,"shore_submit_us":307,"pieces_visited":55,"pieces_total":55,"pieces_visible":55,"offscreen_drawn":0,"pictures_attempted":74,"pictures_drawn":74,"fragments_visited":93,"fragments_visible":93,"shore_visited":19,"worldRevision":43,"cameraRevision":28,"editRevision":0,"camera":"7.0,7.0/412.0x892.0","zoom":0.5,"op":9}
+event {"us":16855311,"seq":72,"source":"frame","stage":"post_frame_report","worldRevision":43,"cameraRevision":28,"editRevision":0,"op":9}
+event {"us":16855693,"seq":73,"source":"renderer","stage":"draw_submitted","result":"rajz beadva","preparationOperation":9,"asset":"assets/artwork/milestones/dusk/composition/stations/fenyszovo_3x3_ground.svg","roads":50,"stations":5,"visibleCells":196,"draw_us":16840430,"op":9}
+export_limit bytes=262144 omitted=0 omitted_ranges=[] older_omitted_range=null engineDropped=0 engineLoss=null

@@ -1,0 +1,44 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart
+00:00 +0: publish/frame pairs require time and all three revisions (false)
+00:00 +1: publish/frame pairs require time and all three revisions (true)
+00:00 +2: target draw uses only a matching post-publish paint, preparation=false valid=false
+00:00 +2 -1: target draw uses only a matching post-publish paint, preparation=false valid=false [E]
+  Expected: <null>
+    Actual: <1700>
+
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/milestones/publish_frame_pairing_test.dart 87:11  main.<fn>
+
+00:00 +2 -1: target draw uses only a matching post-publish paint, preparation=false valid=true
+00:00 +2 -2: target draw uses only a matching post-publish paint, preparation=false valid=true [E]
+  Expected: <1500>
+    Actual: <1700>
+
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/milestones/publish_frame_pairing_test.dart 87:11  main.<fn>
+
+00:00 +2 -2: target draw uses only a matching post-publish paint, preparation=true valid=false
+00:00 +2 -3: target draw uses only a matching post-publish paint, preparation=true valid=false [E]
+  Expected: <null>
+    Actual: <1700>
+
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/milestones/publish_frame_pairing_test.dart 87:11  main.<fn>
+
+00:00 +2 -3: target draw uses only a matching post-publish paint, preparation=true valid=true
+00:00 +2 -4: target draw uses only a matching post-publish paint, preparation=true valid=true [E]
+  Expected: <1500>
+    Actual: <1700>
+
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/milestones/publish_frame_pairing_test.dart 87:11  main.<fn>
+
+00:01 +2 -4: Some tests failed.

@@ -1,0 +1,24 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/publish_frame_pairing_test.dart
+00:00 +0: publish/frame pairs require time and all three revisions (false)
+00:00 +0 -1: publish/frame pairs require time and all three revisions (false) [E]
+  Expected: <null>
+    Actual: <-500>
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test/milestones/publish_frame_pairing_test.dart 34:9  main.<fn>
+
+00:00 +0 -1: publish/frame pairs require time and all three revisions (true)
+00:00 +0 -2: publish/frame pairs require time and all three revisions (true) [E]
+  Expected: <320>
+    Actual: <-500>
+
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test/milestones/publish_frame_pairing_test.dart 34:9  main.<fn>
+
+00:00 +0 -2: Some tests failed.

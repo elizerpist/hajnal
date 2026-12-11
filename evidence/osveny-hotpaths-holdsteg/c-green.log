@@ -1,0 +1,165 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/station_deployment_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+00:00 +1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart
+00:10 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: native edge fixture counts and deterministic disconnected fallback
+00:11 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: fragmented is not full and available sizes have separate reasons
+00:11 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: full and incompatible ports are different outcomes
+00:11 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: invalid size, missing root and corrupt geometry are explicit
+00:11 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: a trapped saved root permits free-port fallback while new roots keep an in-board exit
+00:11 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: exact wrapper preserves its filtered ordered list and RNG candidates
+00:12 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_candidate_scan_test.dart: last compatible footprint uses bounded connected fallback and may sacrifice preview
+00:12 +8: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart
+00:23 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed fragmented is atomic on both repository paths, revisioned=false
+00:25 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed fragmented is atomic on both repository paths, revisioned=true
+00:25 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed full is atomic on both repository paths, revisioned=false
+00:26 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed full is atomic on both repository paths, revisioned=true
+00:26 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed port is atomic on both repository paths, revisioned=false
+00:27 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed port is atomic on both repository paths, revisioned=true
+00:27 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed root is atomic on both repository paths, revisioned=false
+00:27 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed root is atomic on both repository paths, revisioned=true
+00:27 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed recovery is atomic on both repository paths, revisioned=false
+00:27 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed recovery is atomic on both repository paths, revisioned=true
+00:27 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed size is atomic on both repository paths, revisioned=false
+00:27 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed size is atomic on both repository paths, revisioned=true
+00:27 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed geometry is atomic on both repository paths, revisioned=false
+00:27 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: typed geometry is atomic on both repository paths, revisioned=true
+00:27 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: early rejection trace keeps its typed reason, revisioned=false stale=false
+00:27 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: early rejection trace keeps its typed reason, revisioned=false stale=true
+00:28 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: controller rejection records repository reason, revisioned=false stale=false
+00:28 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: controller rejection records repository reason, revisioned=false stale=true
+00:28 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: controller exposes the same typed reason and keeps size fit independent of camera, revisioned=false
+00:28 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: stale rejection refreshes the size picker without switching size, revisioned=false
+00:29 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: camera and offscreen anchor do not change fallback, revisioned=false
+00:29 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: valid last-place preview changes only with successful commit, revisioned=false fail=false
+00:30 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: valid last-place preview changes only with successful commit, revisioned=false fail=true
+00:30 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: early rejection trace keeps its typed reason, revisioned=true stale=false
+00:30 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: early rejection trace keeps its typed reason, revisioned=true stale=true
+00:30 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: controller rejection records repository reason, revisioned=true stale=false
+00:30 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: controller rejection records repository reason, revisioned=true stale=true
+00:30 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: controller exposes the same typed reason and keeps size fit independent of camera, revisioned=true
+00:31 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: stale rejection refreshes the size picker without switching size, revisioned=true
+00:31 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: camera and offscreen anchor do not change fallback, revisioned=true
+00:32 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: valid last-place preview changes only with successful commit, revisioned=true fail=false
+00:32 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: valid last-place preview changes only with successful commit, revisioned=true fail=true
+00:33 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: concurrent same station deploy is idempotent and stale revision is explicit
+00:33 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: stale expected revision never writes on either typed API, revisioned=false
+00:34 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: existing station is idempotent only for a current or unspecified revision, revisioned=false
+00:34 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: both controller paths refresh and retry one stale deployment, revisioned=false
+00:34 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: stale expected revision never writes on either typed API, revisioned=true
+00:34 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: existing station is idempotent only for a current or unspecified revision, revisioned=true
+00:34 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: both controller paths refresh and retry one stale deployment, revisioned=true
+00:35 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/station_deployment_contract_test.dart: failed fallback station insert rolls back every persisted value
+00:35 +48: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_deployment_test.dart
+00:45 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_deployment_test.dart: edge root zero-exact3 deploys without spending stock, revisioned=false
+00:46 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_deployment_test.dart: edge root zero-exact3 deploys without spending stock, revisioned=true
+00:46 +50: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart
+00:58 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.0
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1074:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1063:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1698:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.0
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:11 +50 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.0 [E]
+  Test failed. See exception logs above.
+  The test description was: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.0
+
+01:11 +50 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.8
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1074:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1063:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1698:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.8
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:15 +50 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.8 [E]
+  Test failed. See exception logs above.
+  The test description was: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.8
+
+01:15 +50 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.0
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1074:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1063:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1698:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.0
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:21 +50 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.0 [E]
+  Test failed. See exception logs above.
+  The test description was: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.0
+
+01:21 +50 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1074:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1063:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1698:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:23 +50 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8 [E]
+  Test failed. See exception logs above.
+  The test description was: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+
+01:24 +50 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart
+01:32 +50 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: IT-2: cinema and 1×1 dock persist, connect, and reset
+01:35 +51 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: IT-2: cinema and 2×2 dock persist, connect, and reset
+01:36 +52 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: concurrent deploy commits once; stale requests need a fresh revision
+01:37 +53 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: visual identity is fixed on commit and survives preference change
+01:37 +54 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: all nine seeded appearances are stored by real placements
+01:38 +55 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: two controllers deploy on fresh state and keep size choices separate
+01:39 +56 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: engine switch keeps the legal ghost and its committed identity
+01:39 +57 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/v4_station_repository_test.dart: one confirmed tee awards both stations in the same transaction
+01:40 +58 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart
+01:49 +58 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: v13 collision-safe coordinate migration runs exactly once
+01:52 +59 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: deploy and reset preserve inventory and earned rewards
+01:54 +60 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: arrival saves reward atomically and reset keeps the earned image
+01:54 +61 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: reset rolls back failed refunds and rejects stale placement
+01:54 +62 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: failed reward insertion rolls back the connecting road and inventory
+01:55 +63 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: concurrent deployment creates one island without spending tiles
+01:55 +64 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: every sorted candidate is selectable with an injected choice
+01:56 +65 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: a deployment from a board before reset cannot land afterwards
+01:57 +66 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/cinema_repository_test.dart: reference reset refunds the two roads by type
+01:57 +67 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_candidates_test.dart
+02:07 +67 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_candidates_test.dart: ordered candidate parity and warm single-command CPU control
+02:13 +68 -4: Some tests failed.

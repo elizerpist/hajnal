@@ -1,0 +1,19 @@
+{
+  "window_us": 20000000,
+  "input_to_next_synthetic_callback_us": {
+    "n": 57,
+    "median": 2277,
+    "p95": 25268
+  },
+  "engine_ui_us_unpaired": {
+    "n": 7,
+    "median": 9,
+    "p95": 30
+  },
+  "engine_raster_us_unpaired": {
+    "n": 7,
+    "median": 1,
+    "p95": 4
+  },
+  "interpretation": "Synthetic WidgetTest scheduler work only; no phone vsync or frame-id pairing or causal attribution. Retained window covers only last20s of this separate run."
+}

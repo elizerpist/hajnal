@@ -1,0 +1,11 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_app_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_app_test.dart: Alkony III app matrix: shared async resource zone
+unhandled element <defs/>; Picture key: Svg loader
+01:18 +1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_surface_performance_test.dart
+01:31 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_surface_performance_test.dart: parity tolerance rejects every saved inverted-normal counterexample
+01:31 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-hotpaths-holdsteg/test/milestones/alkony_iii_surface_performance_test.dart: warm full contour preparation and complete edge/UV/normal parity
+01:37 +3: All tests passed!
