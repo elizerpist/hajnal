@@ -84,6 +84,11 @@ void main() {
     final first = await paint(3.5);
     expect(first.shoreGeometry!.pieces, hasLength(54));
     expect(first.geometry.pieces, hasLength(54));
+    expect(
+      first.shoreGeometry,
+      same(first.geometry),
+      reason: 'persistent coast and ground have one geometry owner',
+    );
     BoardMetrics.enabled = true;
     addTearDown(() => BoardMetrics.enabled = false);
     BoardMetrics.reset();
@@ -128,6 +133,11 @@ void main() {
     expect(identical(first.shoreGeometry, preview.shoreGeometry), isTrue);
     expect(identical(first.geometry, preview.geometry), isFalse);
     expect(preview.geometry.pieces, hasLength(55));
+    expect(
+      preview.geometry.fragmentBaseIdentity,
+      same(preview.shoreGeometry!.fragmentSceneIdentity),
+      reason: 'preview delta must retain its actual persistent coast base',
+    );
     expect(
       preview.geometry.pieces
           .singleWhere((piece) => piece.cell == const Cell(11, 7))

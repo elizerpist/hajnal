@@ -8,6 +8,58 @@ import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.d
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'unchanged connector cross sections reuse positive and negative results',
+    () async {
+      final catalog = await ForestCatalog.load();
+      final pictures = ForestPictureCatalog();
+      addTearDown(pictures.dispose);
+      await pictures.prepareDuskMaterials();
+      final geometry = ForestGeometry(catalog, []);
+      final basic = [
+        for (var x = 0; x < 2; x++)
+          (
+            cell: Cell(x, 0),
+            road: 'road_straight.svg',
+            turns: 0,
+            preview: false,
+          ),
+      ];
+      for (final allowLand in [true, false]) {
+        final cache = DuskExtraLandCache();
+        var probes = 0;
+        DuskExtraLand resolve() => DuskExtraLand(
+          geometry,
+          basic,
+          null,
+          pictures.duskMaterials!,
+          cache: cache,
+          combine: false,
+          contains: (path, point) {
+            probes++;
+            return allowLand && path.contains(point);
+          },
+        );
+        final first = resolve();
+        expect(probes, greaterThan(0));
+        expect(first.sources.length, allowLand ? greaterThan(2) : 2);
+        final before = probes;
+        final second = resolve();
+        expect(
+          probes,
+          before,
+          reason: 'cached connector must not repeat contains',
+        );
+        expect(second.sources, hasLength(first.sources.length));
+        for (var i = 0; i < first.sources.length; i++) {
+          expect(
+            identical(first.sources[i].path, second.sources[i].path),
+            isTrue,
+          );
+        }
+      }
+    },
+  );
   test('shared extra land preserves baseline basic mask', () async {
     final catalog = await ForestCatalog.load();
     final pictures = ForestPictureCatalog();

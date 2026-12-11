@@ -2,6 +2,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('prepared coast and preview share one geometry cache owner', () {
+    final source = File(
+      'lib/features/milestones/presentation/water_board_view.dart',
+    ).readAsStringSync();
+    expect(source, contains('if (widget.usePreparedTerrain)'));
+    expect(source, contains('_coastGeometry = resolve(null)'));
+    expect(source, contains('persistent_scene; nested in geometry_cache'));
+    expect(source, contains('if (!hit && !widget.usePreparedTerrain)'));
+  });
+
   test('terrain and shore use the same immutable world bounds index', () {
     final helper = File('lib/core/world_bounds_index.dart');
     expect(helper.existsSync(), isTrue);

@@ -56,3 +56,11 @@ integrál és futtatja a teljes csomagot; push/build továbbra is kizárólag ro
 ## Közös változatlan világindex (végső gate)
 
 A fragment/mark/block és a végső partél ugyanazt az immutable, sorrendtartó, 256 világpixel-grid lekérdezést használja. A `lib/core/world_bounds_index.dart` egyetlen tulajdonos lesz; a renderer és a komponensadapter csak a saját konzervatív bounds-függvényét adja. Az inkrementális, tile-kulcsú `_VisiblePieceCache` külön felelősség: mutálható deltaindex és stabil piece-azonosság, ezért nem ugyanennek másolata. Állapot/írás továbbra is a két meglévő cache tulajdonosáé, az új core csak immutable geometriai részlistát ad. Forrás-szintű centralizációs szerződés és negatív/pozitív grid-minták előzik meg a kivonást; utána a teljes boundary és a változatlan képi/part oracle ellenőrzi a paritást.
+
+## Az első teljes A/B regressziójának javítása
+
+Az `82c1eb0` n=10 A/B-je szerint shell javult, de a sűrű pálya tartalmas képe és lerakása lassult. Két független tulajdonosi határ vizsgálható: (A) picture catalog/session már kész erőforrások soros újravárása, (B) DuskExtraLand változatlan connector-keresztmetszetek ismételt contains munkája. A dolgozó csak catalog/session és saját regressziótesztjeit birtokolja, root csak dusk_surface/extra-land és terrain tesztjeit. WBV/ForestGround integráció és végső A/B rooté; közös fájlt nem szerkesztünk párhuzamosan. RED→GREEN után ugyanaz a n=10 mátrix újra fut, és az első regressziós adatok megmaradnak. APK továbbra sem készült.
+
+### Egy tulajdonosú tartós/preview geometria
+
+A forrásellenőrzés szerint a külön `_coastCache` által épített tartós scene sosem azonos a `_forestCache` promoted preview scene-jével, ezért az exact-identity terrain promotion a valós WBV-nél nem működhetett. Az új mód egyetlen `_forestCache.resolve` adapteren keresztül előbb a tartós, majd a preview jelenetet kéri; a meglévő `_coastGeometry` csak a tartós eredmény referenciája. A régi kontroll külön cache-e változatlan. Nincs új state owner vagy write path, domain/store nem változik. A boundary-szerződés és a valódi WBV coast/preview objektumazonosság RED előzi meg a javítást; a commit/promotion, képi és part-oracle kontroll utána fut. Ez a root inline, szorosan kapcsolt integrációja.

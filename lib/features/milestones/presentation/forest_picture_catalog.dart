@@ -196,7 +196,13 @@ class ForestPictureCatalog {
       }
 
       if (scheduled) {
-        await prepareSerially(wanted, prepareOne, valid);
+        // A cache hit is not a preparation job: yielding for every retained
+        // picture would delay warm edits even though no decode is needed.
+        await prepareSerially(
+          wanted.where((asset) => !_pictures.containsKey(asset)),
+          prepareOne,
+          valid,
+        );
       } else {
         await Future.wait(wanted.map(prepareOne));
       }

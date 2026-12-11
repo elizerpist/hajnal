@@ -573,6 +573,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           },
         );
       }
+      int? sharedCoastPrepareUs;
       final forestInput = (
         state,
         catalog,
@@ -598,7 +599,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         final previousMetrics = BoardMetrics.enabled;
         if (operation != null) BoardMetrics.enabled = true;
         try {
-          _forestGeometry = _forestCache.resolve(
+          ForestGeometry resolve(ForestPiece? preview) => _forestCache.resolve(
             catalog,
             _persistentPieces,
             occupied: occupied,
@@ -606,8 +607,20 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             coverage: widget.usePreparedTerrain
                 ? (usingPartial ? preparation.scene : null)
                 : camera,
-            preview:
-                state.extended &&
+            preview: preview,
+          );
+          // One cache owns both the persistent scene and its preview delta.
+          // Resolve the base first so a committed preview keeps its identity
+          // when it becomes the coast; the terrain cache can promote it too.
+          if (widget.usePreparedTerrain) {
+            final coastStarted = started == null ? null : trace!.now;
+            _coastGeometry = resolve(null);
+            sharedCoastPrepareUs = coastStarted == null
+                ? null
+                : trace!.now - coastStarted;
+          }
+          _forestGeometry = resolve(
+            state.extended &&
                     frame.selection != null &&
                     frame.previewVariantId != null
                 ? ForestPiece(
@@ -628,6 +641,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             op: operation,
             data: {
               'duration_us': trace.now - started,
+              if (sharedCoastPrepareUs != null)
+                'persistent_geometry_us': sharedCoastPrepareUs,
+              'includes_persistent_coast': widget.usePreparedTerrain,
               'result':
                   hadPreview &&
                       previousRevision != state.revision &&
@@ -664,7 +680,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         final input = (catalog, state, usingPartial);
         final started = diagnosticOperation == null ? null : diagnostic!.now;
         final hit = _coastInput == input;
-        if (!hit) {
+        if (!hit && !widget.usePreparedTerrain) {
           _coastGeometry = _coastCache.resolve(
             catalog,
             [
@@ -678,15 +694,21 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 ? preparation.scene
                 : null,
           );
-          _coastInput = input;
         }
+        _coastInput = input;
         if (started != null) {
           diagnostic!.event(
             'forest',
             'coast_prepare',
             op: diagnosticOperation,
             data: {
-              'duration_us': diagnostic.now - started,
+              'duration_us': widget.usePreparedTerrain
+                  ? sharedCoastPrepareUs ?? 0
+                  : diagnostic.now - started,
+              if (widget.usePreparedTerrain) ...{
+                'owner': 'shared_forest_cache',
+                'duration_scope': 'persistent_scene; nested in geometry_cache',
+              },
               'hit': hit,
               'worldRevision': state.revision,
             },

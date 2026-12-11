@@ -89,8 +89,9 @@ class ForestWorldPreparer extends ChangeNotifier {
     required bool Function() current,
   }) async {
     if (scheduled) {
+      final archives = catalog.templateArchives;
       await prepareSerially(
-        ids,
+        ids.where((id) => archives != null && !archives.containsKey(id)),
         (id) => catalog.prepareTemplates({id}),
         current,
       );

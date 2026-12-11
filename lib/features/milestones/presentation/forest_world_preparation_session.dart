@@ -255,6 +255,28 @@ class ForestWorldPreparationSession extends ChangeNotifier {
         _status = WorldPreparationStatus.shell;
         _failure = null;
       }
+      final publication = _publication;
+      if (input.scheduled &&
+          _load == null &&
+          _themeTicket == null &&
+          _status == WorldPreparationStatus.complete &&
+          input.requestedTheme == input.theme &&
+          publication != null &&
+          !publication.partial &&
+          publication.theme == input.theme &&
+          _sameScene(publication.requested, scene) &&
+          !publication.matches(input, scene)) {
+        // The world changed, but its complete resource intent did not. Rebind
+        // readiness to this immutable revision; terrain still prepares from
+        // the new frame before paint. Pending/error/theme transitions cannot
+        // use this path and resource replacement clears the publication.
+        _publication = _Publication(
+          input.frame.state,
+          input.theme,
+          scene,
+          scene,
+        );
+      }
       if (input.requestedTheme != input.theme && _themeTicket == null) {
         _status = WorldPreparationStatus.loading;
         final ticket = Object();

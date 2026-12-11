@@ -92,7 +92,7 @@ class DuskSurface {
 class DuskExtraLandCache {
   Object? _material;
   Object? _catalog;
-  final Map<Object, Path> _paths = {};
+  final Map<Object, Path?> _paths = {};
 }
 
 /// Shared dry additions for basic roads, cinema and matched earth ports.
@@ -117,10 +117,13 @@ class DuskExtraLand {
       cache._catalog = geometry.catalog;
     }
     final used = <Object>{};
-    Path remember(Object key, Path Function() build) {
+    Path? rememberOptional(Object key, Path? Function() build) {
       used.add(key);
       return cache == null ? build() : cache._paths.putIfAbsent(key, build);
     }
+
+    Path remember(Object key, Path Function() build) =>
+        rememberOptional(key, build)!;
 
     final additions = <PreparedTerrainSource>[];
     final containsPath = contains ?? (path, point) => path.contains(point);
@@ -283,20 +286,19 @@ class DuskExtraLand {
           return (width: 0, depth: 0);
         }
 
-        final first = crossSection(a.land, -normal);
-        final second = crossSection(b.land, normal);
-        if (first.width == 0 || second.width == 0) continue;
         final key = ('connector', entry.key, side, a.key, b.key);
-        final shoulder = remember(
-          key,
-          () => Path()
-            ..addPolygon([
-              entry.key - normal * first.depth - tangent * first.width,
-              entry.key - normal * first.depth + tangent * first.width,
-              entry.key + normal * second.depth + tangent * second.width,
-              entry.key + normal * second.depth - tangent * second.width,
-            ], true),
-        );
+        final shoulder = rememberOptional(key, () {
+          final first = crossSection(a.land, -normal);
+          final second = crossSection(b.land, normal);
+          if (first.width == 0 || second.width == 0) return null;
+          return Path()..addPolygon([
+            entry.key - normal * first.depth - tangent * first.width,
+            entry.key - normal * first.depth + tangent * first.width,
+            entry.key + normal * second.depth + tangent * second.width,
+            entry.key + normal * second.depth - tangent * second.width,
+          ], true);
+        });
+        if (shoulder == null) continue;
         additions.add(
           PreparedTerrainSource(
             key: key,
