@@ -54,29 +54,11 @@ jobs:
           HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
           HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
           HAJNAL_BUILD_SHA: ${{ github.sha }}
-        run: |
-          test -n "$HAJNAL_KEYSTORE_BASE64" && test -n "$HAJNAL_KEYSTORE_PASSWORD" && test -n "$HAJNAL_KEY_ALIAS"
-          umask 077
-          printf '%s' "$HAJNAL_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hajnal.jks"
-          export HAJNAL_KEYSTORE_PATH="$RUNNER_TEMP/hajnal.jks"
-          flutter build apk --profile --target lib/main.dart --build-number "$GITHUB_RUN_NUMBER" --dart-define=HAJNAL_VOICE_DIAGNOSTICS=true --dart-define=HAJNAL_HISTORY_SCROLL_FIXTURE=true --dart-define="HAJNAL_BUILD_SHA=$GITHUB_SHA"
-          date -u '+%Y-%m-%dT%H:%M:%SZ' > "$RUNNER_TEMP/hajnal-build-time"
-          tools_dir="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          "$tools_dir/apksigner" verify --verbose --print-certs build/app/outputs/flutter-apk/app-profile.apk > "$RUNNER_TEMP/hajnal-signature.txt"
-          python3 scripts/signing_certificate.py "$RUNNER_TEMP/hajnal-signature.txt" scripts/hajnal_signer.sha256
-          rm -f "$RUNNER_TEMP/hajnal.jks"
+        run: bash scripts/build_signed_human.sh
       - name: Create candidate draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="hajnal-s0-${GITHUB_SHA:0:12}"
-          if ! gh release view "$tag" --json tagName >/dev/null 2>&1; then
-            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Hajnal S0 ${GITHUB_SHA:0:12}" --notes "Candidate for commit $GITHUB_SHA. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          fi
-          test "$(gh release view "$tag" --json isDraft --jq '.isDraft')" = true
-          target="$(gh release view "$tag" --json targetCommitish --jq '.targetCommitish')"
-          tag_sha="$(git ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" | awk '/\^\{\}$/{peeled=$1} !/\^\{\}$/{tag=$1} END {print peeled ? peeled : tag}')"
-          if [ -n "$tag_sha" ]; then test "$tag_sha" = "$GITHUB_SHA"; else test "$target" = "$GITHUB_SHA"; fi
+        run: bash scripts/prepare_human_draft.sh
       - name: Reuse immutable APK on a repeated commit
         env:
           GH_TOKEN: ${{ github.token }}

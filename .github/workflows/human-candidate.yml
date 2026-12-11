@@ -1,0 +1,89 @@
+name: Hajnal manual HUMAN candidate
+on:
+  push:
+    branches: [feat/osveny-hotpaths-holdsteg]
+    paths: [.github/workflows/human-candidate.yml]
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact final source commit SHA (40 lowercase hex digits)
+        required: true
+        type: string
+      version_code:
+        description: Installable candidate versionCode (last phone version 129)
+        required: true
+        default: '130'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: hajnal-human-candidate-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  human-candidate:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/osveny-hotpaths-holdsteg'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write
+    env:
+      HAJNAL_SOURCE_SHA: ${{ inputs.source_sha }}
+      HAJNAL_HUMAN_VERSION_CODE: ${{ inputs.version_code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require exact final SHA, authorized ref and installable version
+        run: bash scripts/validate_human_candidate.sh
+      - name: Reserve immutable candidate draft before verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "hajnal-s0-${GITHUB_SHA:0:12}" --json tagName >/dev/null; then
+            echo 'Precreate the exact-SHA draft with the authorized operator credential before dispatch.' >&2
+            exit 1
+          fi
+          bash scripts/prepare_human_draft.sh
+          existing="$(gh release view "hajnal-s0-${GITHUB_SHA:0:12}" --json assets --jq '.assets[].name')"
+          if printf '%s\n' "$existing" | grep -Fxq "hajnal_S0_HUMAN_${GITHUB_SHA:0:12}.apk"; then
+            echo 'This commit already has a HUMAN APK; no second verification/build.' >&2
+            exit 1
+          fi
+          printf 'commit=%s\nrun=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/hajnal-human-reservation.txt"
+          if printf '%s\n' "$existing" | grep -Fxq hajnal-human-reservation.txt; then
+            gh release download "hajnal-s0-${GITHUB_SHA:0:12}" --pattern hajnal-human-reservation.txt --dir "$RUNNER_TEMP/hajnal-reservation"
+            if ! cmp "$RUNNER_TEMP/hajnal-human-reservation.txt" "$RUNNER_TEMP/hajnal-reservation/hajnal-human-reservation.txt"; then
+              echo 'This commit is reserved by another run; do not repeat verification/build.' >&2
+              exit 1
+            fi
+          else
+            gh release upload "hajnal-s0-${GITHUB_SHA:0:12}" "$RUNNER_TEMP/hajnal-human-reservation.txt"
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Verify final source and schema once before the build
+        run: bash scripts/ci_verify.sh
+      - name: Build signed HUMAN APK
+        env:
+          HAJNAL_KEYSTORE_BASE64: ${{ secrets.HAJNAL_KEYSTORE_BASE64 }}
+          HAJNAL_KEYSTORE_PASSWORD: ${{ secrets.HAJNAL_KEYSTORE_PASSWORD }}
+          HAJNAL_KEY_ALIAS: ${{ secrets.HAJNAL_KEY_ALIAS }}
+        run: bash scripts/build_signed_human.sh
+      - name: Check built artifact identity, version, signer and hash
+        run: bash scripts/inspect_human_candidate.sh
+      - name: Stage signed HUMAN candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/stage_human.sh
+          gh release upload "hajnal-s0-${GITHUB_SHA:0:12}" "$RUNNER_TEMP/hajnal-human-artifact.json"
