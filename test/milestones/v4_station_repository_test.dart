@@ -104,7 +104,7 @@ void main() {
   }
 
   test(
-    'concurrent same type deploys once; stale other type is re-evaluated',
+    'concurrent deploy commits once; stale requests need a fresh revision',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
       await installHistoricalRoot(db);
@@ -122,12 +122,20 @@ void main() {
           expectedRevision: before.revision,
         ),
       ]);
-      expect(same[0], same[1]);
-      expect(same[0], isNotNull);
-      final dock = await store.deployStation(
+      final cinema = same.whereType<Cell>().single;
+      expect(same.where((cell) => cell == null), hasLength(1));
+      final afterCinema = await store.load();
+      final staleDock = await store.deployStation(
         moonDock.key,
         null,
         expectedRevision: before.revision,
+      );
+      expect(staleDock, isNull);
+      expect((await store.load()).revision, afterCinema.revision);
+      final dock = await store.deployStation(
+        moonDock.key,
+        null,
+        expectedRevision: afterCinema.revision,
       );
       expect(dock, isNotNull);
       final state = await store.load();
@@ -138,7 +146,7 @@ void main() {
       expect(state.revision, before.revision + 2);
       expect(
         CinemaFootprint(
-          same[0]!,
+          cinema,
           1,
         ).cells.intersection(CinemaFootprint(dock!, 1).cells),
         isEmpty,

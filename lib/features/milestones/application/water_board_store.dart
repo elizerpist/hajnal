@@ -6,6 +6,10 @@ export '../domain/water_view_data.dart'
         PlaceResult,
         PlacementCommit,
         BoardCommit,
+        StationDeploymentResult,
+        StationDeploymentFailure,
+        StationSizeAvailability,
+        StationFallback,
         WaterTile,
         WaterState,
         StationState,
@@ -23,6 +27,11 @@ abstract interface class WaterBoardStore {
   });
   Future<bool> reclaim(List<WaterTile> expected);
   Future<Cell?> deploy(Cell? preview, {int? expectedRevision, int size = 1});
+  Future<StationDeploymentResult> deployResult(
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+  });
   Future<void> setPerspective(bool perspective);
   Future<bool> reset(int expectedRevision);
   Future<void> markRewardShown();
@@ -40,7 +49,7 @@ abstract interface class RevisionedPlacementStore {
 }
 
 abstract interface class RevisionedBoardMutationStore {
-  Future<BoardCommit> deployRevisioned(
+  Future<StationDeploymentResult> deployRevisioned(
     String key,
     Cell? preview, {
     required WaterState base,
@@ -58,6 +67,14 @@ abstract interface class RevisionedBoardMutationStore {
 abstract interface class MultiStationWaterBoardStore
     implements WaterBoardStore {
   Future<Cell?> deployStation(
+    String stationKey,
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+    TileType? previewType,
+    int? previewTurns,
+  });
+  Future<StationDeploymentResult> deployStationResult(
     String stationKey,
     Cell? preview, {
     int? expectedRevision,

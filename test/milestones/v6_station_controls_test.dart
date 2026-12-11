@@ -54,6 +54,31 @@ class _RecordingBoard implements MultiStationWaterBoardStore {
   }
 
   @override
+  Future<StationDeploymentResult> deployStationResult(
+    String key,
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+    TileType? previewType,
+    int? previewTurns,
+  }) async {
+    final cell = await deployStation(
+      key,
+      preview,
+      expectedRevision: expectedRevision,
+      size: size,
+      previewType: previewType,
+      previewTurns: previewTurns,
+    );
+    return StationDeploymentResult(
+      true,
+      expectedRevision ?? revision - 1,
+      await load(),
+      cell: cell,
+    );
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

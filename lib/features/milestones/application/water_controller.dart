@@ -262,6 +262,80 @@ class WaterController extends ChangeNotifier {
       _state?.stations[key]?.size ??
       _stationSizes[key] ??
       (key == moonDock.key ? _dockSize : _cinemaSize);
+  WaterState? _stationFitState;
+  final Map<String, Map<int, StationSizeAvailability>> _stationFits = {};
+  StationDeploymentResult? _lastStationDeployment;
+  StationDeploymentResult? get lastStationDeployment => _lastStationDeployment;
+
+  Map<int, StationSizeAvailability> stationAvailability(String key) {
+    final state = _state;
+    final definition = stationDefinitions[key];
+    if (state == null || definition == null) return const {};
+    if (_stationFitState == null ||
+        !_sameRules(_stationFitState!, state) ||
+        _stationFitState!.legacyRecoveryRequired !=
+            state.legacyRecoveryRequired) {
+      _stationFits.clear();
+    }
+    _stationFitState = state;
+    return _stationFits.putIfAbsent(
+      key,
+      () => state.legacyRecoveryRequired
+          ? Map.unmodifiable({
+              for (final size in definition.allowedSizes)
+                size: StationSizeAvailability(
+                  size: size,
+                  freeCells: 0,
+                  failure: StationDeploymentFailure.recoveryRequired,
+                ),
+            })
+          : PathRules.stationAvailability(
+              state.tiles,
+              milestone: definition,
+              stations: _stations,
+            ),
+    );
+  }
+
+  String stationSizeStatus(String key, int size) =>
+      switch (stationAvailability(key)[size]?.failure) {
+        null => 'Elfér',
+        StationDeploymentFailure.boardFull => 'Tele a pálya',
+        StationDeploymentFailure.noFootprint => 'Nem fér el',
+        StationDeploymentFailure.noCompatiblePort => 'Kapuhiba',
+        StationDeploymentFailure.missingRoot => 'Kilátó kell',
+        StationDeploymentFailure.recoveryRequired ||
+        StationDeploymentFailure.invalidGeometry => 'Helyreállítás',
+        _ => 'Nem elérhető',
+      };
+
+  String _deploymentMessage(
+    String key,
+    int size,
+    StationDeploymentFailure? failure,
+  ) {
+    final name = stationDefinitions[key]?.label ?? key;
+    return switch (failure) {
+      StationDeploymentFailure.boardFull =>
+        'A pálya minden játszható cellája foglalt.',
+      StationDeploymentFailure.noFootprint =>
+        'A $name számára nincs összefüggő $size×$size hely. Válassz az elférő méretek közül.',
+      StationDeploymentFailure.noCompatiblePort =>
+        'A $name számára van szabad $size×$size hely, de az útportok nem illeszthetők.',
+      StationDeploymentFailure.missingRoot => 'Előbb helyezd el a Kilátót.',
+      StationDeploymentFailure.recoveryRequired ||
+      StationDeploymentFailure.invalidGeometry =>
+        'A pályát előbb helyre kell állítani.',
+      StationDeploymentFailure.staleRevision =>
+        'A pálya megváltozott. Válassz újra.',
+      StationDeploymentFailure.invalidSize =>
+        'A $name számára érvénytelen a $size×$size méret.',
+      StationDeploymentFailure.unknownStation => 'Ismeretlen állomás.',
+      StationDeploymentFailure.busy => 'A pálya mentése folyamatban van.',
+      null => 'A $name lerakása most nem sikerült.',
+    };
+  }
+
   bool get canOpenCinema => canOpenStation(gardenCinema.key);
   bool canOpenStation(String key) {
     final station = _state?.stations[key];
@@ -822,6 +896,8 @@ class WaterController extends ChangeNotifier {
   Future<void> _commitBoardMutation(
     Future<BoardCommit> Function() operation, {
     required String rejectedMessage,
+    String Function(BoardCommit)? failureMessage,
+    void Function(BoardCommit)? onResult,
     void Function(BoardCommit)? onCommit,
     int? diagnosticOp,
   }) {
@@ -833,6 +909,7 @@ class WaterController extends ChangeNotifier {
         final result = diagnosticOp == null || trace == null
             ? await operation()
             : await trace.trace(diagnosticOp, operation);
+        onResult?.call(result);
         trace?.event('controller', 'state_publish_begin', op: diagnosticOp);
         if (result.applied &&
             result.state != null &&
@@ -852,7 +929,7 @@ class WaterController extends ChangeNotifier {
           );
         } else {
           _state = await _loadAuthoritative();
-          _message = rejectedMessage;
+          _message = failureMessage?.call(result) ?? rejectedMessage;
           if (_target != null && !geometricTargets.containsKey(_target)) {
             _target = null;
             _editRevision++;
@@ -865,7 +942,11 @@ class WaterController extends ChangeNotifier {
             'controller',
             'rejected',
             op: diagnosticOp,
-            data: diagnosticState(),
+            data: {
+              ...diagnosticState(),
+              if (result is StationDeploymentResult)
+                'rejectedReason': result.failure?.name,
+            },
           );
         }
       } catch (_) {
@@ -914,13 +995,37 @@ class WaterController extends ChangeNotifier {
       op: op,
       data: {'station': key},
     );
-    if (_saving ||
-        _state == null ||
-        incompatible ||
-        !stationDefinitions.containsKey(key)) {
-      trace?.event('controller', 'rejected', op: op);
+    final definition = stationDefinitions[key];
+    final size = requestedSize ?? stationSize(key);
+    final failure = _saving
+        ? StationDeploymentFailure.busy
+        : definition == null
+        ? StationDeploymentFailure.unknownStation
+        : !definition.allowedSizes.contains(size)
+        ? StationDeploymentFailure.invalidSize
+        : _state?.legacyRecoveryRequired == true
+        ? StationDeploymentFailure.recoveryRequired
+        : _state == null
+        ? StationDeploymentFailure.busy
+        : null;
+    if (failure != null) {
+      _lastStationDeployment = StationDeploymentResult(
+        false,
+        _state?.revision ?? 0,
+        null,
+        failure: failure,
+      );
+      _message = _deploymentMessage(key, size, failure);
+      trace?.event(
+        'controller',
+        'rejected',
+        op: op,
+        data: {'rejectedReason': failure.name},
+      );
+      if (!_saving) notifyListeners();
       return Future.value();
     }
+    _lastStationDeployment = null;
     final existing = _state!.stations[key];
     if (existing != null) {
       showFootprint(existing.anchor, existing.size, key: key);
@@ -932,8 +1037,6 @@ class WaterController extends ChangeNotifier {
       );
       return Future.value();
     }
-    final revision = _state!.revision;
-    final size = requestedSize ?? stationSize(key);
     _stationSizes[key] = size;
     final preview = _target;
     final previewType = _selected;
@@ -943,9 +1046,22 @@ class WaterController extends ChangeNotifier {
     notifyListeners();
     final store = _store;
     final base = _state!;
+    Future<StationDeploymentResult> deployWithFreshRevision(
+      Future<StationDeploymentResult> Function(WaterState) deployOn,
+    ) async {
+      final result = await deployOn(base);
+      if (result.failure != StationDeploymentFailure.staleRevision) {
+        return result;
+      }
+      final fresh = await _loadAuthoritative();
+      if (fresh.revision == base.revision) return result;
+      _state = fresh;
+      return deployOn(fresh);
+    }
+
     if (store is RevisionedBoardMutationStore) {
       final revisioned = store as RevisionedBoardMutationStore;
-      Future<BoardCommit> deployOn(WaterState state) =>
+      Future<StationDeploymentResult> deployOn(WaterState state) =>
           revisioned.deployRevisioned(
             key,
             preview,
@@ -955,17 +1071,21 @@ class WaterController extends ChangeNotifier {
             previewTurns: previewTurns,
           );
       return _commitBoardMutation(
-        () async {
-          final result = await deployOn(base);
-          if (result.applied || result.state != null) return result;
-          final fresh = await _loadAuthoritative();
-          if (fresh.revision == base.revision) return result;
-          _state = fresh;
-          return deployOn(fresh);
-        },
-        rejectedMessage:
-            'Ehhez a pályához most nincs elérhető hely a ${stationDefinitions[key]!.label} számára $size×$size méretben.',
+        () => deployWithFreshRevision(deployOn),
+        rejectedMessage: _deploymentMessage(key, size, null),
+        onResult: (result) =>
+            _lastStationDeployment = result as StationDeploymentResult,
+        failureMessage: (result) => _deploymentMessage(
+          key,
+          size,
+          (result as StationDeploymentResult).failure,
+        ),
         onCommit: (result) {
+          if ((result as StationDeploymentResult).discardPreview &&
+              _target != null) {
+            _target = null;
+            _editRevision++;
+          }
           final cell = result.cell;
           if (cell != null) {
             trace?.event(
@@ -986,33 +1106,46 @@ class WaterController extends ChangeNotifier {
     }
     return _enqueue(
       () async {
-        final store = _store;
-        final cell = store is MultiStationWaterBoardStore
-            ? await store.deployStation(
-                key,
-                preview,
-                expectedRevision: revision,
-                size: size,
-                previewType: previewType,
-                previewTurns: previewTurns,
-              )
-            : key == gardenCinema.key
-            ? await store.deploy(
-                preview,
-                expectedRevision: revision,
-                size: size,
-              )
-            : null;
-        final name = stationDefinitions[key]!.label;
-        if (cell == null) {
-          _message =
-              'Ehhez a pályához most nincs elérhető hely a $name számára $size×$size méretben.';
+        final result = await deployWithFreshRevision(
+          (state) => store is MultiStationWaterBoardStore
+              ? store.deployStationResult(
+                  key,
+                  preview,
+                  expectedRevision: state.revision,
+                  size: size,
+                  previewType: previewType,
+                  previewTurns: previewTurns,
+                )
+              : key == gardenCinema.key
+              ? store.deployResult(
+                  preview,
+                  expectedRevision: state.revision,
+                  size: size,
+                )
+              : Future.value(
+                  StationDeploymentResult(
+                    false,
+                    state.revision,
+                    null,
+                    failure: StationDeploymentFailure.unknownStation,
+                  ),
+                ),
+        );
+        _lastStationDeployment = result;
+        if (!result.applied) {
+          _message = _deploymentMessage(key, size, result.failure);
         } else {
           _message = null;
-          deployed = cell;
+          deployed = result.cell;
         }
       },
       afterLoad: () {
+        if (deployed != null &&
+            _lastStationDeployment?.discardPreview == true &&
+            _target != null) {
+          _target = null;
+          _editRevision++;
+        }
         final station = _state?.stations[key];
         if (deployed != null &&
             station?.anchor == deployed &&
@@ -1035,7 +1168,12 @@ class WaterController extends ChangeNotifier {
             data: diagnosticState(),
           );
         } else {
-          trace?.event('controller', 'rejected', op: op);
+          trace?.event(
+            'controller',
+            'rejected',
+            op: op,
+            data: {'rejectedReason': _lastStationDeployment?.failure?.name},
+          );
         }
       },
       diagnosticOp: op,

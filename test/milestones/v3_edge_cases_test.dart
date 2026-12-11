@@ -37,7 +37,7 @@ List<WaterTile> denseClosedBoard() => [
 
 void main() {
   test(
-    'full compatible board cannot deploy 2x2 and changes no persisted data',
+    'closed but spacious board deploys a disconnected fallback without spending tiles',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
       await installHistoricalRoot(db);
@@ -71,10 +71,11 @@ void main() {
       final before = await store.load();
       expect(
         await store.deploy(null, size: 2, expectedRevision: before.revision),
-        isNull,
+        isNotNull,
       );
       final after = await store.load();
-      expect(after.cinema, isNull);
+      expect(after.cinema, isNotNull);
+      expect(after.reached, isFalse);
       expect(after.tiles.length, before.tiles.length);
       expect(
         after.tiles
@@ -85,7 +86,7 @@ void main() {
             .toSet(),
       );
       expect(after.counts, before.counts);
-      expect(after.revision, before.revision);
+      expect(after.revision, before.revision + 1);
       await db.close();
     },
   );

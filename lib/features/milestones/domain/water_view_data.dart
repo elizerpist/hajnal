@@ -56,6 +56,52 @@ class BoardCommit {
   final Cell? cell;
 }
 
+enum StationDeploymentFailure {
+  boardFull,
+  noFootprint,
+  noCompatiblePort,
+  missingRoot,
+  recoveryRequired,
+  invalidGeometry,
+  staleRevision,
+  invalidSize,
+  unknownStation,
+  busy,
+}
+
+enum StationFallback { none, connectable, freePort }
+
+class StationSizeAvailability {
+  const StationSizeAvailability({
+    required this.size,
+    required this.freeCells,
+    this.freeFootprints = 0,
+    this.inBoardPorts = 0,
+    this.geometryCompatible = 0,
+    this.failure,
+  });
+  final int size, freeCells, freeFootprints, inBoardPorts, geometryCompatible;
+  final StationDeploymentFailure? failure;
+  bool get fits => failure == null;
+}
+
+class StationDeploymentResult extends BoardCommit {
+  const StationDeploymentResult(
+    super.applied,
+    super.previousRevision,
+    super.state, {
+    super.cell,
+    this.failure,
+    this.availability,
+    this.fallback = StationFallback.none,
+    this.discardPreview = false,
+  });
+  final StationDeploymentFailure? failure;
+  final StationSizeAvailability? availability;
+  final StationFallback fallback;
+  final bool discardPreview;
+}
+
 class WaterTile {
   const WaterTile(
     this.column,

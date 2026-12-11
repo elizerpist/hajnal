@@ -28,6 +28,44 @@ class MemoryBoard implements MultiStationWaterBoardStore {
   }
 
   @override
+  Future<StationDeploymentResult> deployStationResult(
+    String key,
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+    TileType? previewType,
+    int? previewTurns,
+  }) async {
+    final cell = await deployStation(
+      key,
+      preview,
+      expectedRevision: expectedRevision,
+      size: size,
+      previewType: previewType,
+      previewTurns: previewTurns,
+    );
+    return StationDeploymentResult(
+      cell != null,
+      expectedRevision ?? revision,
+      cell == null ? null : await load(),
+      cell: cell,
+      failure: cell == null ? StationDeploymentFailure.noFootprint : null,
+    );
+  }
+
+  @override
+  Future<StationDeploymentResult> deployResult(
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+  }) => deployStationResult(
+    'garden_cinema',
+    preview,
+    expectedRevision: expectedRevision,
+    size: size,
+  );
+
+  @override
   Future<void> markNamedRewardShown(String? key) => markRewardShown();
   @override
   Future<bool> deletePlaced(

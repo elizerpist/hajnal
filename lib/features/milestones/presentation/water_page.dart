@@ -1035,58 +1035,74 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     setState(() => _panel = _panel == key ? null : key);
   }
 
-  Widget _sizeButtons(String key) => Wrap(
-    spacing: 4,
-    runSpacing: 4,
-    children: [
-      for (final size in widget.controller.stationAllowedSizes(key))
-        _TracedControl(
-          controller: widget.controller,
-          action: 'deploy_station',
-          child: SizedBox(
-            width: 56,
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 72),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-              ),
-              onPressed: () async {
-                await widget.controller.deployStation(key, requestedSize: size);
-                if (mounted &&
-                    widget.controller.state?.stations.containsKey(key) ==
-                        true) {
-                  setState(() => _panel = null);
-                }
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox.square(
-                    dimension: 32,
-                    child: FutureBuilder<ForestCatalog>(
-                      future: _loadCatalog(),
-                      builder: (context, snapshot) {
-                        final art =
-                            snapshot.data?.artworks['${key}_${size}x$size'];
-                        final preview = _artworkTheme.stationPreview(
+  Widget _sizeButtons(String key) {
+    final availability = widget.controller.stationAvailability(key);
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (final size in widget.controller.stationAllowedSizes(key))
+          _TracedControl(
+            controller: widget.controller,
+            action: 'deploy_station',
+            child: SizedBox(
+              width: 56,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 72),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                ),
+                onPressed:
+                    availability[size]?.fits != true || widget.controller.saving
+                    ? null
+                    : () async {
+                        await widget.controller.deployStation(
                           key,
-                          size,
-                          art?.preview,
+                          requestedSize: size,
                         );
-                        return preview == null
-                            ? const SizedBox.shrink()
-                            : Image.asset(preview);
+                        if (mounted &&
+                            widget.controller.state?.stations.containsKey(
+                                  key,
+                                ) ==
+                                true) {
+                          setState(() => _panel = null);
+                        }
                       },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox.square(
+                      dimension: 32,
+                      child: FutureBuilder<ForestCatalog>(
+                        future: _loadCatalog(),
+                        builder: (context, snapshot) {
+                          final art =
+                              snapshot.data?.artworks['${key}_${size}x$size'];
+                          final preview = _artworkTheme.stationPreview(
+                            key,
+                            size,
+                            art?.preview,
+                          );
+                          return preview == null
+                              ? const SizedBox.shrink()
+                              : Image.asset(preview);
+                        },
+                      ),
                     ),
-                  ),
-                  FittedBox(child: Text('$size×$size')),
-                ],
+                    FittedBox(child: Text('$size×$size')),
+                    FittedBox(
+                      child: Text(
+                        widget.controller.stationSizeStatus(key, size),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _fullscreenIcon(
     BuildContext context,
@@ -1253,7 +1269,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         final panelIndex = controller.stationNames.keys.toList().indexOf(
           _panel ?? '',
         );
-        final panelHeight = (MediaQuery.textScalerOf(context).scale(24) + 104)
+        // The size and fit status occupy two scaled text rows below the preview.
+        final panelHeight = (MediaQuery.textScalerOf(context).scale(48) + 104)
             .clamp(132.0, height - inset.top - inset.bottom);
         final panelWidth = (MediaQuery.textScalerOf(context).scale(108) + 16)
             .clamp(

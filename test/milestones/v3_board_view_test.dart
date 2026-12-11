@@ -37,6 +37,17 @@ class _Store implements WaterBoardStore {
   @override
   Future<void> add(TileType type) async {}
   @override
+  Future<StationDeploymentResult> deployResult(
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+  }) async => StationDeploymentResult(
+    false,
+    expectedRevision ?? 0,
+    null,
+    failure: StationDeploymentFailure.noFootprint,
+  );
+  @override
   Future<Cell?> deploy(
     Cell? preview, {
     int? expectedRevision,

@@ -233,27 +233,12 @@ abstract final class PathRules {
     List<WaterTile> tiles, {
     int size = 1,
     Iterable<CinemaFootprint> stations = const [],
-  }) {
-    final all = stations.toList();
-    if (!lookoutStation.allowedSizes.contains(size) ||
-        all.any((s) => s.key == lookoutStation.key)) {
-      return [];
-    }
-    final result = <Cell>[];
-    for (var y = 0; y <= WaterBoard.size - size; y++) {
-      for (var x = 0; x < WaterBoard.size - size; x++) {
-        final candidate = CinemaFootprint(
-          Cell(x, y),
-          size,
-          key: lookoutStation.key,
-        );
-        if (geometryValid(tiles, stations: [...all, candidate])) {
-          result.add(candidate.anchor);
-        }
-      }
-    }
-    return result;
-  }
+  }) => stationCandidates(
+    tiles,
+    size: size,
+    milestone: lookoutStation,
+    stations: stations,
+  ).exact;
 
   static Set<Cell> _frontier(
     Map<Cell, int> grid,
@@ -404,12 +389,139 @@ abstract final class PathRules {
     int size = 1,
     MilestoneDefinition milestone = gardenCinema,
     Iterable<CinemaFootprint> stations = const [],
+  }) => stationCandidates(
+    tiles,
+    preview: preview,
+    size: size,
+    milestone: milestone,
+    stations: stations,
+  ).exact;
+
+  static Map<int, StationSizeAvailability> stationAvailability(
+    List<WaterTile> tiles, {
+    MilestoneDefinition milestone = gardenCinema,
+    Iterable<CinemaFootprint> stations = const [],
+  }) => _stationGeometry(
+    tiles,
+    stations.toList(),
+    milestone,
+    milestone.allowedSizes,
+  ).availability;
+
+  static ({
+    Map<int, List<Cell>> candidates,
+    Map<int, StationSizeAvailability> availability,
+  })
+  _stationGeometry(
+    List<WaterTile> tiles,
+    List<CinemaFootprint> existing,
+    MilestoneDefinition milestone,
+    List<int> sizes,
+  ) {
+    final occupied = <Cell>{
+      for (final t in tiles) Cell(t.column, t.row),
+      for (final s in existing) ...s.cells,
+    };
+    final freeCells =
+        WaterBoard.size * WaterBoard.size - occupied.where(_inside).length;
+    final candidates = {for (final size in sizes) size: <Cell>[]};
+    final free = {for (final size in sizes) size: 0};
+    final ports = {for (final size in sizes) size: 0};
+    final failure = !geometryValid(tiles, stations: existing)
+        ? StationDeploymentFailure.invalidGeometry
+        : milestone.role != StationRole.root &&
+              !existing.any((s) => s.key == lookoutStation.key)
+        ? StationDeploymentFailure.missingRoot
+        : null;
+    if (failure == null) {
+      for (var y = 0; y < WaterBoard.size; y++) {
+        for (var x = 0; x < WaterBoard.size; x++) {
+          for (final size in sizes) {
+            if (!milestone.allowedSizes.contains(size) ||
+                x + size > WaterBoard.size ||
+                y + size > WaterBoard.size) {
+              continue;
+            }
+            final candidate = CinemaFootprint(
+              Cell(x, y),
+              size,
+              key: milestone.key,
+            );
+            if (candidate.cells.any(occupied.contains)) continue;
+            free[size] = free[size]! + 1;
+            final inBoard = candidate.gates
+                .where((g) => _inside(g.neighbor))
+                .length;
+            ports[size] = ports[size]! + inBoard;
+            if (inBoard == 0 ||
+                !geometryValid(tiles, stations: [...existing, candidate])) {
+              continue;
+            }
+            candidates[size]!.add(candidate.anchor);
+          }
+        }
+      }
+    }
+    return (
+      candidates: candidates,
+      availability: Map.unmodifiable({
+        for (final size in sizes)
+          size: StationSizeAvailability(
+            size: size,
+            freeCells: freeCells,
+            freeFootprints: free[size]!,
+            inBoardPorts: ports[size]!,
+            geometryCompatible: candidates[size]!.length,
+            failure: !milestone.allowedSizes.contains(size)
+                ? StationDeploymentFailure.invalidSize
+                : failure ??
+                      (freeCells == 0
+                          ? StationDeploymentFailure.boardFull
+                          : free[size] == 0
+                          ? StationDeploymentFailure.noFootprint
+                          : candidates[size]!.isEmpty
+                          ? StationDeploymentFailure.noCompatiblePort
+                          : null),
+          ),
+      }),
+    );
+  }
+
+  static StationCandidates stationCandidates(
+    List<WaterTile> tiles, {
+    Cell? preview,
+    int size = 1,
+    MilestoneDefinition milestone = gardenCinema,
+    Iterable<CinemaFootprint> stations = const [],
   }) {
     final existing = stations.toList();
-    if (!milestone.allowedSizes.contains(size) ||
-        !existing.any((s) => s.key == lookoutStation.key) ||
-        !compatible(tiles, stations: existing)) {
-      return [];
+    final geometry = _stationGeometry(tiles, existing, milestone, [size]);
+    final availability = geometry.availability[size]!;
+    final exact = <Cell>[], connected = <Cell>[], compatible = <Cell>[];
+    final previewExact = <Cell>[],
+        previewConnected = <Cell>[],
+        previewCompatible = <Cell>[];
+    if (!availability.fits) {
+      return StationCandidates(
+        exact,
+        connected,
+        compatible,
+        previewExact,
+        previewConnected,
+        previewCompatible,
+        availability,
+      );
+    }
+    if (milestone.role == StationRole.root) {
+      return StationCandidates(
+        geometry.candidates[size]!,
+        [],
+        [],
+        [],
+        [],
+        [],
+        availability,
+      );
     }
     final grid = _grid(tiles, existing);
     final connectedRoads = _reachable(grid, existing).roads;
@@ -448,133 +560,130 @@ abstract final class PathRules {
                       gateToDetached,
             ].reduce((a, b) => a < b ? a : b),
     };
-    final occupied = <Cell>{
-      ...grid.keys,
-      for (final station in existing) ...station.cells,
-    };
     final orientations = <int>{
       for (final type in TileType.values)
         for (var turn = 0; turn < 4; turn++) mask(type, turn),
     };
-    final result = <Cell>[];
-    for (var y = 0; y <= WaterBoard.size - size; y++) {
-      for (var x = 0; x <= WaterBoard.size - size; x++) {
-        final anchor = Cell(x, y);
-        final candidate = CinemaFootprint(anchor, size, key: milestone.key);
-        if (candidate.cells.contains(preview) ||
-            candidate.cells.any(occupied.contains)) {
-          continue;
-        }
-        final gates = candidate.gates
-            .where((gate) => _inside(gate.neighbor))
-            .toList();
-        if (gates.isEmpty) continue;
-        final all = [...existing, candidate];
-        if (!geometryValid(tiles, stations: all)) continue;
-        final candidateGrid = _grid([], [candidate]);
-        grid.addAll(candidateGrid);
-        final blocked = <Cell>{for (final station in all) ...station.cells};
-        // Optimistic distances permit teleportation through every existing station.
-        // They only prune paths that cannot possibly reach a gate in time.
-        final gatePoints = <Cell>{
-          for (final gate in gates) gate.neighbor,
-          for (final station in existing)
-            for (final gate in station.gates)
-              if (_inside(gate.neighbor)) gate.neighbor,
-        };
-        final lower = <Cell, int>{
-          for (final point in gatePoints)
-            point: gates
-                .map(
-                  (g) =>
-                      (g.neighbor.column - point.column).abs() +
-                      (g.neighbor.row - point.row).abs(),
-                )
-                .reduce((a, b) => a < b ? a : b),
-        };
-        for (var pass = 0; pass <= existing.length; pass++) {
-          for (final station in existing) {
-            final points = station.gates
-                .map((g) => g.neighbor)
-                .where(lower.containsKey)
-                .toList();
-            if (points.isEmpty) continue;
-            final best = points
-                .map((p) => lower[p]!)
-                .reduce((a, b) => a < b ? a : b);
-            for (final p in points) {
-              if (best < lower[p]!) lower[p] = best;
-            }
-          }
-          for (final p in gatePoints) {
-            for (final q in gatePoints) {
-              final d =
-                  (p.column - q.column).abs() +
-                  (p.row - q.row).abs() +
-                  lower[q]!;
-              if (d < lower[p]!) lower[p] = d;
-            }
+    for (final anchor in geometry.candidates[size]!) {
+      final candidate = CinemaFootprint(anchor, size, key: milestone.key);
+      final overlapsPreview = candidate.cells.contains(preview);
+      (overlapsPreview ? previewCompatible : compatible).add(anchor);
+      final gates = candidate.gates
+          .where((gate) => _inside(gate.neighbor))
+          .toList();
+      final all = [...existing, candidate];
+      final candidateGrid = _grid([], [candidate]);
+      grid.addAll(candidateGrid);
+      final blocked = <Cell>{for (final station in all) ...station.cells};
+      // Optimistic distances permit teleportation through every existing station.
+      // They only prune paths that cannot possibly reach a gate in time.
+      final gatePoints = <Cell>{
+        for (final gate in gates) gate.neighbor,
+        for (final station in existing)
+          for (final gate in station.gates)
+            if (_inside(gate.neighbor)) gate.neighbor,
+      };
+      final lower = <Cell, int>{
+        for (final point in gatePoints)
+          point: gates
+              .map(
+                (g) =>
+                    (g.neighbor.column - point.column).abs() +
+                    (g.neighbor.row - point.row).abs(),
+              )
+              .reduce((a, b) => a < b ? a : b),
+      };
+      for (var pass = 0; pass <= existing.length; pass++) {
+        for (final station in existing) {
+          final points = station.gates
+              .map((g) => g.neighbor)
+              .where(lower.containsKey)
+              .toList();
+          if (points.isEmpty) continue;
+          final best = points
+              .map((p) => lower[p]!)
+              .reduce((a, b) => a < b ? a : b);
+          for (final p in points) {
+            if (best < lower[p]!) lower[p] = best;
           }
         }
-        int directBound(Cell c) => gatePoints
-            .map((p) => distance(p, c) + lower[p]!)
-            .reduce((a, b) => a < b ? a : b);
-        // After the first detached road, relax all old roads and station gates
-        // into one free hub. The final step may itself be an occupied cell.
-        final shortcutToTarget = detachedRoads.isEmpty
-            ? 0
-            : [
-                    for (final tile in tiles) Cell(tile.column, tile.row),
-                    ...oldGates,
-                  ]
-                  .expand(
-                    (point) => gates.map(
-                      (gate) => (distance(point, gate.neighbor) - 1).clamp(
-                        0,
-                        WaterBoard.size * 2,
-                      ),
-                    ),
-                  )
-                  .reduce((a, b) => a < b ? a : b);
-        int optimistic(Cell c) {
-          var best = directBound(c);
-          final detached = detachedBounds[c];
-          if (detached != null && detached + shortcutToTarget < best) {
-            best = detached + shortcutToTarget;
+        for (final p in gatePoints) {
+          for (final q in gatePoints) {
+            final d =
+                (p.column - q.column).abs() + (p.row - q.row).abs() + lower[q]!;
+            if (d < lower[p]!) lower[p] = d;
           }
-          return best;
-        }
-
-        int? search(int cost) {
-          final network = _reachable(grid, all);
-          if (network.stations.contains(all.length - 1)) return cost;
-          if (cost == milestone.distance) return null;
-          final frontier = _frontier(grid, network, all, blocked);
-          int? best;
-          for (final cell in frontier) {
-            if (optimistic(cell) > milestone.distance - cost - 1) continue;
-            for (final value in orientations) {
-              if (!_matches(grid, cell, value) ||
-                  !_connected(grid, network, all, cell, value)) {
-                continue;
-              }
-              grid[cell] = value;
-              final found = search(cost + 1);
-              grid.remove(cell);
-              if (found != null && (best == null || found < best)) best = found;
-              if (best == cost + 1) return best;
-            }
-          }
-          return best;
-        }
-
-        if (search(0) == milestone.distance) result.add(anchor);
-        for (final cell in candidateGrid.keys) {
-          grid.remove(cell);
         }
       }
+      int directBound(Cell c) => gatePoints
+          .map((p) => distance(p, c) + lower[p]!)
+          .reduce((a, b) => a < b ? a : b);
+      // After the first detached road, relax all old roads and station gates
+      // into one free hub. The final step may itself be an occupied cell.
+      final shortcutToTarget = detachedRoads.isEmpty
+          ? 0
+          : [for (final tile in tiles) Cell(tile.column, tile.row), ...oldGates]
+                .expand(
+                  (point) => gates.map(
+                    (gate) => (distance(point, gate.neighbor) - 1).clamp(
+                      0,
+                      WaterBoard.size * 2,
+                    ),
+                  ),
+                )
+                .reduce((a, b) => a < b ? a : b);
+      int optimistic(Cell c) {
+        var best = directBound(c);
+        final detached = detachedBounds[c];
+        if (detached != null && detached + shortcutToTarget < best) {
+          best = detached + shortcutToTarget;
+        }
+        return best;
+      }
+
+      int? search(int cost) {
+        final network = _reachable(grid, all);
+        if (network.stations.contains(all.length - 1)) return cost;
+        if (cost == milestone.distance) return null;
+        final frontier = _frontier(grid, network, all, blocked);
+        int? best;
+        for (final cell in frontier) {
+          if (optimistic(cell) > milestone.distance - cost - 1) continue;
+          for (final value in orientations) {
+            if (!_matches(grid, cell, value) ||
+                !_connected(grid, network, all, cell, value)) {
+              continue;
+            }
+            grid[cell] = value;
+            final found = search(cost + 1);
+            grid.remove(cell);
+            if (found != null && (best == null || found < best)) best = found;
+            if (best == cost + 1) return best;
+          }
+        }
+        return best;
+      }
+
+      final minimum = search(0);
+      if (minimum != null) {
+        (overlapsPreview ? previewConnected : connected).add(anchor);
+      }
+      if (minimum == milestone.distance) {
+        (overlapsPreview ? previewExact : exact).add(anchor);
+      }
+      for (final cell in candidateGrid.keys) {
+        grid.remove(cell);
+      }
     }
-    return result;
+    return StationCandidates(
+      exact,
+      connected,
+      compatible,
+      previewExact,
+      previewConnected,
+      previewCompatible,
+      availability,
+    );
   }
 
   static bool arrives(
@@ -618,4 +727,41 @@ class PathNetwork {
       frontier = Set.unmodifiable(frontier);
   final Set<Cell> reachableRoads, frontier;
   final Set<String> reachedStationKeys;
+}
+
+/// One bounded scan; preview is sacrificed only when no other footprint fits.
+class StationCandidates {
+  StationCandidates(
+    List<Cell> exact,
+    List<Cell> connected,
+    List<Cell> compatible,
+    List<Cell> previewExact,
+    List<Cell> previewConnected,
+    List<Cell> previewCompatible,
+    this.availability,
+  ) : exact = List.unmodifiable(exact) {
+    final preserving =
+        exact.isNotEmpty || connected.isNotEmpty || compatible.isNotEmpty;
+    final e = preserving ? exact : previewExact;
+    final c = preserving ? connected : previewConnected;
+    final f = preserving ? compatible : previewCompatible;
+    options = List.unmodifiable(
+      e.isNotEmpty
+          ? e
+          : c.isNotEmpty
+          ? c
+          : f,
+    );
+    fallback = e.isNotEmpty
+        ? StationFallback.none
+        : c.isNotEmpty
+        ? StationFallback.connectable
+        : StationFallback.freePort;
+    discardPreview = !preserving && options.isNotEmpty;
+  }
+  final List<Cell> exact;
+  late final List<Cell> options;
+  final StationSizeAvailability availability;
+  late final StationFallback fallback;
+  late final bool discardPreview;
 }

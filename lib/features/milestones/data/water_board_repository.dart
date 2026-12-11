@@ -335,12 +335,11 @@ class WaterBoardRepository
     return true;
   });
 
-  Future<BoardCommit> _deploy(
+  Future<StationDeploymentResult> _deploy(
     String stationKey,
     Cell? preview, {
     int? expectedRevision,
     int size = 1,
-    bool strictRevision = false,
     TileType? previewType,
     int? previewTurns,
     WaterState? base,
@@ -348,21 +347,56 @@ class WaterBoardRepository
     final trace = BoardDiagnostics.current;
     final op = BoardDiagnostics.currentOperation;
     void stage(String name) => trace?.event('db', name, op: op);
+    StationDeploymentResult reject(
+      StationDeploymentFailure reason, {
+      WaterState? state,
+    }) {
+      trace?.event(
+        'db',
+        'deployment_rejected',
+        op: op,
+        data: {
+          'freeCells': null,
+          'freeFootprints': null,
+          'inBoardPorts': null,
+          'geometryCompatible': null,
+          'distanceMatched': null,
+          'fallback': null,
+          'rejectedReason': reason.name,
+        },
+      );
+      return StationDeploymentResult(
+        false,
+        state?.revision ?? base?.revision ?? expectedRevision ?? 0,
+        null,
+        failure: reason,
+      );
+    }
+
     stage('transaction_begin');
     try {
       return await _db.transaction(() async {
         stage('transaction_enter');
-        final definition = _definition(stationKey);
-        if (!definition.allowedSizes.contains(size)) {
-          throw ArgumentError.value(size, 'size');
+        final definition = stationDefinitions[stationKey];
+        if (definition == null || !definition.allowedSizes.contains(size)) {
+          return reject(
+            definition == null
+                ? StationDeploymentFailure.unknownStation
+                : StationDeploymentFailure.invalidSize,
+          );
         }
         stage('command_read_begin');
         final state = await _commandState(base);
         stage('command_read_end');
-        if (state == null) return BoardCommit(false, base!.revision, null);
+        if (state == null) {
+          return reject(StationDeploymentFailure.staleRevision);
+        }
+        if (expectedRevision != null && state.revision != expectedRevision) {
+          return reject(StationDeploymentFailure.staleRevision, state: state);
+        }
         final existing = state.stations[stationKey];
         if (existing != null) {
-          return BoardCommit(
+          return StationDeploymentResult(
             true,
             state.revision,
             state,
@@ -371,12 +405,12 @@ class WaterBoardRepository
         }
         if (state.legacyRecoveryRequired ||
             (definition.role != StationRole.root && state.lookout == null)) {
-          return BoardCommit(false, state.revision, null);
-        }
-        if (expectedRevision != null &&
-            state.revision != expectedRevision &&
-            (strictRevision || state.stations.isEmpty)) {
-          throw StateError('The board changed before deployment');
+          return reject(
+            state.legacyRecoveryRequired
+                ? StationDeploymentFailure.recoveryRequired
+                : StationDeploymentFailure.missingRoot,
+            state: state,
+          );
         }
         stage('target_validation_begin');
         var validPreview = preview;
@@ -394,27 +428,41 @@ class WaterBoardRepository
         }
         stage('target_validation_end');
         stage('candidates_begin');
-        final options = definition.role == StationRole.root
-            ? PathRules.rootCandidates(
-                state.tiles,
-                size: size,
-                stations: _footprints(state),
-              )
-            : PathRules.cinemaCandidates(
-                state.tiles,
-                preview: validPreview,
-                milestone: definition,
-                size: size,
-                stations: _footprints(state),
-              );
+        final scan = PathRules.stationCandidates(
+          state.tiles,
+          preview: validPreview,
+          milestone: definition,
+          size: size,
+          stations: _footprints(state),
+        );
+        final fit = scan.availability;
         trace?.event(
           'db',
           'candidates_end',
           op: op,
-          data: {'count': options.length},
+          data: {
+            'count': scan.options.length,
+            'freeCells': fit.freeCells,
+            'freeFootprints': fit.freeFootprints,
+            'inBoardPorts': fit.inBoardPorts,
+            'geometryCompatible': fit.geometryCompatible,
+            'distanceMatched': scan.exact.length,
+            'fallback': scan.fallback.name,
+            'rejectedReason': fit.failure?.name,
+          },
         );
-        if (options.isEmpty) return BoardCommit(false, state.revision, null);
-        final cell = options[_choose(options.length)];
+        if (scan.options.isEmpty) {
+          return StationDeploymentResult(
+            false,
+            state.revision,
+            null,
+            failure: fit.failure,
+            availability: fit,
+          );
+        }
+        final cell = scan.fallback == StationFallback.none
+            ? scan.options[_choose(scan.options.length)]
+            : scan.options.first;
         stage('station_write_begin');
         await _db
             .into(_db.waterMilestones)
@@ -440,7 +488,15 @@ class WaterBoardRepository
         await _bump();
         stage('revision_write_end');
         stage('transaction_body_end');
-        return BoardCommit(true, state.revision, next, cell: cell);
+        return StationDeploymentResult(
+          true,
+          state.revision,
+          next,
+          cell: cell,
+          availability: fit,
+          fallback: scan.fallback,
+          discardPreview: scan.discardPreview,
+        );
       });
     } finally {
       trace?.event('db', 'transaction_end', op: op);
@@ -452,13 +508,23 @@ class WaterBoardRepository
     Cell? preview, {
     int? expectedRevision,
     int size = 1,
-  }) async => (await _deploy(
+  }) async => (await deployResult(
+    preview,
+    expectedRevision: expectedRevision,
+    size: size,
+  )).cell;
+
+  @override
+  Future<StationDeploymentResult> deployResult(
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+  }) => _deploy(
     gardenCinema.key,
     preview,
     expectedRevision: expectedRevision,
     size: size,
-    strictRevision: true,
-  )).cell;
+  );
 
   @override
   Future<Cell?> deployStation(
@@ -468,7 +534,7 @@ class WaterBoardRepository
     int size = 1,
     TileType? previewType,
     int? previewTurns,
-  }) async => (await _deploy(
+  }) async => (await deployStationResult(
     stationKey,
     preview,
     expectedRevision: expectedRevision,
@@ -478,7 +544,24 @@ class WaterBoardRepository
   )).cell;
 
   @override
-  Future<BoardCommit> deployRevisioned(
+  Future<StationDeploymentResult> deployStationResult(
+    String stationKey,
+    Cell? preview, {
+    int? expectedRevision,
+    int size = 1,
+    TileType? previewType,
+    int? previewTurns,
+  }) => _deploy(
+    stationKey,
+    preview,
+    expectedRevision: expectedRevision,
+    size: size,
+    previewType: previewType,
+    previewTurns: previewTurns,
+  );
+
+  @override
+  Future<StationDeploymentResult> deployRevisioned(
     String key,
     Cell? preview, {
     required WaterState base,
@@ -490,7 +573,6 @@ class WaterBoardRepository
     preview,
     expectedRevision: base.revision,
     size: size,
-    strictRevision: true,
     previewType: previewType,
     previewTurns: previewTurns,
     base: base,
