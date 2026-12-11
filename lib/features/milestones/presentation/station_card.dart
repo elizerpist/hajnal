@@ -27,6 +27,48 @@ class StationCardPlacement {
   final Rect visual, hit;
 }
 
+/// Per-call opt-in work counters; no timing, persistence or global state.
+class StationCardLayoutMetrics {
+  int cacheHits = 0, layouts = 0, resolvedGroups = 0, retainedGroups = 0;
+  int nearbyCandidates = 0, fallbackCandidates = 0, layoutAttempts = 0;
+  int trialHitRects = 0, trialVisualRects = 0, trialPlacements = 0;
+  int insideTests = 0, obstacleTests = 0, roadTests = 0;
+
+  Map<String, int> toMap() => {
+    'cacheHits': cacheHits,
+    'layouts': layouts,
+    'resolvedGroups': resolvedGroups,
+    'retainedGroups': retainedGroups,
+    'nearbyCandidates': nearbyCandidates,
+    'fallbackCandidates': fallbackCandidates,
+    'layoutAttempts': layoutAttempts,
+    'trialHitRects': trialHitRects,
+    'trialVisualRects': trialVisualRects,
+    'trialPlacements': trialPlacements,
+    'insideTests': insideTests,
+    'obstacleTests': obstacleTests,
+    'roadTests': roadTests,
+  };
+}
+
+bool _cardOverlaps(
+  Rect hit,
+  Iterable<Rect> rectangles,
+  StationCardLayoutMetrics? metrics, {
+  bool road = false,
+}) {
+  if (metrics == null) return rectangles.any(hit.overlaps);
+  for (final rectangle in rectangles) {
+    if (road) {
+      metrics.roadTests++;
+    } else {
+      metrics.obstacleTests++;
+    }
+    if (hit.overlaps(rectangle)) return true;
+  }
+  return false;
+}
+
 /// Retains geometry independently of reward availability and artwork state.
 class StationCardLayoutCache {
   int layoutCount = 0;
@@ -43,6 +85,7 @@ class StationCardLayoutCache {
     required List<Rect> obstacles,
     required List<Rect> roads,
     required List<StationCardSpec> specs,
+    StationCardLayoutMetrics? metrics,
   }) {
     final boundsKey = (side, viewport, radius);
     final identities = [
@@ -53,14 +96,19 @@ class StationCardLayoutCache {
         !listEquals(_roads, roads) ||
         !listEquals(_identities, identities)) {
       layoutCount++;
+      if (metrics != null) metrics.layouts++;
       final bounds = viewport ?? Offset.zero & Size.square(side);
       final clip = radius.toRRect(bounds);
-      bool inside(Rect rect) => [
-        rect.topLeft,
-        rect.topRight,
-        rect.bottomLeft,
-        rect.bottomRight,
-      ].every(clip.contains);
+      bool inside(Rect rect) {
+        if (metrics != null) metrics.insideTests++;
+        return [
+          rect.topLeft,
+          rect.topRight,
+          rect.bottomLeft,
+          rect.bottomRight,
+        ].every(clip.contains);
+      }
+
       final groups = <String, List<StationCardSpec>>{};
       final oldGroups = <String, List<StationCardPlacement>>{};
       for (final spec in specs) {
@@ -86,29 +134,44 @@ class StationCardLayoutCache {
           }
           final delta = group.first.pin - old.first.spec.pin;
           if ((delta != Offset.zero) != moved) continue;
-          final candidate = [
-            for (var i = 0; i < group.length; i++)
-              StationCardPlacement(
-                group[i],
-                old[i].visual.shift(delta),
-                old[i].hit.shift(delta),
-              ),
+          final hits = [
+            for (var i = 0; i < group.length; i++) old[i].hit.shift(delta),
           ];
-          final invalid = candidate.asMap().entries.any((item) {
-            final card = item.value;
-            final previouslyOnRoad = _roads.any(old[item.key].hit.overlaps);
-            return !inside(card.hit) ||
-                obstacles.any(card.hit.overlaps) ||
-                retained.any((other) => card.hit.overlaps(other.hit)) ||
-                (!previouslyOnRoad && roads.any(card.hit.overlaps));
+          final invalid = hits.indexed.any((item) {
+            final (index, hit) = item;
+            final previouslyOnRoad = _cardOverlaps(
+              old[index].hit,
+              _roads,
+              metrics,
+              road: true,
+            );
+            return !inside(hit) ||
+                _cardOverlaps(hit, obstacles, metrics) ||
+                _cardOverlaps(
+                  hit,
+                  retained.map((other) => other.hit),
+                  metrics,
+                ) ||
+                (!previouslyOnRoad &&
+                    _cardOverlaps(hit, roads, metrics, road: true));
           });
           if (!invalid) {
-            retained.addAll(candidate);
+            retained.addAll([
+              for (var i = 0; i < group.length; i++)
+                StationCardPlacement(
+                  group[i],
+                  old[i].visual.shift(delta),
+                  hits[i],
+                ),
+            ]);
+            if (metrics != null) metrics.trialPlacements += group.length;
             needsLayout.remove(entry.key);
+            if (metrics != null) metrics.retainedGroups++;
           }
         }
       }
       resolvedGroups += needsLayout.length;
+      if (metrics != null) metrics.resolvedGroups += needsLayout.length;
       final changed = _placeStationCards(
         side: side,
         viewport: viewport,
@@ -120,6 +183,7 @@ class StationCardLayoutCache {
             if (needsLayout.contains(spec.key)) spec,
         ],
         reserved: [for (final card in retained) card.hit],
+        metrics: metrics,
       );
       final byIdentity = {
         for (final card in [...retained, ...changed]) card.spec.identity: card,
@@ -129,6 +193,8 @@ class StationCardLayoutCache {
       _roads = List.of(roads);
       _identities = identities;
       _placements = [for (final spec in specs) ?byIdentity[spec.identity]];
+    } else {
+      if (metrics != null) metrics.cacheHits++;
     }
     final byIdentity = {
       for (final card in _placements) card.spec.identity: card,
@@ -238,6 +304,7 @@ List<StationCardPlacement> placeStationCards({
   required List<Rect> obstacles,
   required List<Rect> roads,
   required List<StationCardSpec> specs,
+  StationCardLayoutMetrics? metrics,
 }) => _placeStationCards(
   side: side,
   viewport: viewport,
@@ -246,6 +313,7 @@ List<StationCardPlacement> placeStationCards({
   roads: roads,
   specs: specs,
   reserved: const [],
+  metrics: metrics,
 );
 
 List<StationCardPlacement> _placeStationCards({
@@ -256,17 +324,22 @@ List<StationCardPlacement> _placeStationCards({
   required List<Rect> roads,
   required List<StationCardSpec> specs,
   required List<Rect> reserved,
+  StationCardLayoutMetrics? metrics,
 }) {
   final result = <StationCardPlacement>[];
   final used = [...obstacles, ...reserved];
   final bounds = viewport ?? Offset.zero & Size.square(side);
   final clip = radius.toRRect(bounds);
-  bool inside(Rect rect) => [
-    rect.topLeft,
-    rect.topRight,
-    rect.bottomLeft,
-    rect.bottomRight,
-  ].every(clip.contains);
+  bool inside(Rect rect) {
+    if (metrics != null) metrics.insideTests++;
+    return [
+      rect.topLeft,
+      rect.topRight,
+      rect.bottomLeft,
+      rect.bottomRight,
+    ].every(clip.contains);
+  }
+
   final groups = <String, List<StationCardSpec>>{};
   for (final spec in specs) {
     groups.putIfAbsent(spec.key, () => []).add(spec);
@@ -292,16 +365,46 @@ List<StationCardPlacement> _placeStationCards({
       pin + const Offset(-27, 27),
     ];
     Iterable<Offset> candidates() sync* {
-      yield* nearby;
+      for (final point in nearby) {
+        if (metrics != null) metrics.nearbyCandidates++;
+        yield point;
+      }
       if (BoardMetrics.enabled) BoardMetrics.cardFallbacks++;
-      yield* _fallbackCandidates(bounds, pin);
+      for (final point in _fallbackCandidates(bounds, pin)) {
+        if (metrics != null) metrics.fallbackCandidates++;
+        yield point;
+      }
     }
 
     List<StationCardPlacement>? selected;
     for (final avoidRoads in [true, false]) {
       for (final center in candidates()) {
         for (final layout in layouts) {
-          final placements = [
+          if (metrics != null) {
+            metrics.layoutAttempts++;
+            metrics.trialHitRects += count;
+          }
+          final hits = [
+            for (var i = 0; i < count; i++)
+              Rect.fromCenter(
+                center: center + layout[i],
+                width: 48,
+                height: 48,
+              ),
+          ];
+          if (hits.any(
+            (hit) =>
+                !inside(hit) ||
+                _cardOverlaps(hit, used, metrics) ||
+                (avoidRoads && _cardOverlaps(hit, roads, metrics, road: true)),
+          )) {
+            continue;
+          }
+          if (metrics != null) {
+            metrics.trialVisualRects += count;
+            metrics.trialPlacements += count;
+          }
+          selected = [
             for (var i = 0; i < count; i++)
               StationCardPlacement(
                 group[i],
@@ -310,22 +413,9 @@ List<StationCardPlacement> _placeStationCards({
                   width: 32,
                   height: 32,
                 ),
-                Rect.fromCenter(
-                  center: center + layout[i],
-                  width: 48,
-                  height: 48,
-                ),
+                hits[i],
               ),
           ];
-          if (placements.any(
-            (card) =>
-                !inside(card.hit) ||
-                used.any(card.hit.overlaps) ||
-                (avoidRoads && roads.any(card.hit.overlaps)),
-          )) {
-            continue;
-          }
-          selected = placements;
           break;
         }
         if (selected != null) break;

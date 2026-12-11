@@ -1165,6 +1165,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       final cardStart = cardTrace?.measuring == true ? cardTrace!.now : null;
       final fallbackBefore = BoardMetrics.cardFallbacks;
       final layoutsBefore = _cardLayout.layoutCount;
+      final cardMetrics = cardStart == null ? null : StationCardLayoutMetrics();
       final cards = _cardLayout.resolve(
         side: side,
         viewport: camera.viewport,
@@ -1191,6 +1192,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
               labelBounds(station.anchor, station.size),
         ],
         specs: cardSpecs,
+        metrics: cardMetrics,
       );
       if (cardStart != null) {
         cardTrace!.event(
@@ -1202,6 +1204,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             'cards': cards.length,
             'cardFallbacks': BoardMetrics.cardFallbacks - fallbackBefore,
             'layouts': _cardLayout.layoutCount - layoutsBefore,
+            ...cardMetrics!.toMap(),
             'frameAssociation': 'unknown',
           },
         );
