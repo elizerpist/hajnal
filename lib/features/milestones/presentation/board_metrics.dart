@@ -10,6 +10,7 @@ abstract final class BoardMetrics {
   static int imagePreparations = 0;
   static int templateBuilds = 0;
   static int spatialIndexCellsChanged = 0;
+  static int landClipBuilds = 0, landClipHits = 0;
 
   static void reset() {
     snapshots = 0;
@@ -21,5 +22,6 @@ abstract final class BoardMetrics {
     imagePreparations = 0;
     templateBuilds = 0;
     spatialIndexCellsChanged = 0;
+    landClipBuilds = landClipHits = 0;
   }
 }

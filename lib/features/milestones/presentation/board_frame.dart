@@ -56,6 +56,7 @@ class BoardFrame {
         data: {
           'worldRevision': controller.state!.revision,
           'cameraRevision': controller.cameraChanges.value,
+          'editRevision': controller.diagnosticState()['editRevision'],
         },
       );
     }
@@ -207,6 +208,7 @@ class BoardFrame {
           'target_hit': targetCacheHit,
           'worldRevision': state.revision,
           'cameraRevision': controller.cameraChanges.value,
+          'editRevision': controller.diagnosticState()['editRevision'],
           'visibleCells': visibleCells.length,
           'visibleTargets': visible.length,
           'totalTargets': targets.length,

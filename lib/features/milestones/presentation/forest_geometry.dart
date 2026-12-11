@@ -1031,14 +1031,7 @@ class ForestLandFragment {
     }
     final combined = Path();
     for (final part in landParts) {
-      combined.addPath(
-        Path.combine(
-          PathOperation.intersect,
-          part.path,
-          Path()..addRect(part.clip),
-        ),
-        Offset.zero,
-      );
+      combined.addPath(part._clippedLand, Offset.zero);
     }
     return combined;
   }
@@ -1066,6 +1059,23 @@ class ForestLandPart {
   const ForestLandPart(this.path, this.clip);
   final Path path;
   final Rect clip;
+
+  // Weak path identity spans fresh fragments; only immutable local inputs share.
+  static final _clips = Expando<Map<Rect, Path>>('forest-land-clips');
+  Path get _clippedLand {
+    final clips = _clips[path] ??= {};
+    final cached = clips[clip];
+    if (cached != null) {
+      if (BoardMetrics.enabled) BoardMetrics.landClipHits++;
+      return cached;
+    }
+    if (BoardMetrics.enabled) BoardMetrics.landClipBuilds++;
+    return clips[clip] = Path.combine(
+      PathOperation.intersect,
+      path,
+      Path()..addRect(clip),
+    );
+  }
 }
 
 class _LocalPoint {

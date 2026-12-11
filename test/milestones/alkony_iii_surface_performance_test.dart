@@ -69,149 +69,142 @@ void main() {
       expect(_sameEdge(edge, [201, 0, 0, 0, 1000000, 0, 0, 0]), isFalse);
     },
   );
-  test(
-    'warm full contour preparation and complete edge/UV/normal parity',
-    () async {
-      final directory = Directory('evidence/osveny-trace-v2/surface')
-        ..createSync(recursive: true);
-      final catalog = await ForestCatalog.load();
-      final pictures = ForestPictureCatalog();
-      addTearDown(pictures.dispose);
-      await pictures.prepareDuskMaterials();
-      final actual = <String, Object>{};
-      final samples = <String, List<int>>{};
-      for (final roads in [8, 50]) {
-        final state = osvenyStationFixture(roads);
-        final pieces = [
-          for (final tile in state.tiles)
-            ForestPiece(
-              Cell(tile.column, tile.row),
-              tile.variantId,
-              turns: tile.turns,
-              seed: tile.visualSeed,
-            ),
-          for (final station in state.stations.values)
-            ForestPiece(
-              station.anchor,
-              '${station.key}_${station.size}x${station.size}',
-            ),
-          const ForestPiece(Cell(8, 3), 'fenyszovo_3x3'),
-        ];
-        await catalog.prepareTemplates(pieces.map((p) => p.artworkId).toSet());
-        final geometry = ForestBlockCache().resolve(catalog, pieces);
-        DuskSurface surface() =>
-            DuskSurface(geometry, [], null, pictures.duskMaterials!);
-        final warm = surface();
-        final diagnosticClock = Stopwatch()..start();
-        Map<String, Object?>? diagnostic;
-        final measured = DuskSurface(
-          geometry,
-          [],
-          null,
-          pictures.duskMaterials!,
-          diagnosticNow: () => diagnosticClock.elapsedMicroseconds,
-          onPrepared: (stats) => diagnostic = stats,
-        );
-        expect(
-          measured.shore,
-          warm.shore,
-          reason: 'instrumentation preserves every coordinate, UV and normal',
-        );
-        expect(diagnostic!['surface_contains_count'], greaterThan(0));
-        expect(diagnostic!['surface_union_count'], greaterThan(0));
-        actual['$roads'] = [
-          for (final edge in warm.shore)
-            [
-              edge.a.dx,
-              edge.a.dy,
-              edge.b.dx,
-              edge.b.dy,
-              edge.outward.dx,
-              edge.outward.dy,
-              edge.start,
-              edge.end,
-            ].map((v) => (v * 1000000).round()).toList(),
-        ];
-        samples['$roads'] = [];
-        for (var i = 0; i < 10; i++) {
-          final clock = Stopwatch()..start();
-          final result = surface();
-          samples['$roads']!.add(clock.elapsedMicroseconds);
-          expect(result.shore.length, warm.shore.length);
-        }
-      }
-      await catalog.prepareTemplates(catalog.artworks.keys.toSet());
-      for (final art in catalog.artworks.values) {
-        final geometry = ForestGeometry(catalog, [
-          ForestPiece(const Cell(2, 2), art.id),
-        ]);
-        final surface = DuskSurface(
-          geometry,
-          [],
-          null,
-          pictures.duskMaterials!,
-        );
-        actual[art.id] = [
-          for (final edge in surface.shore)
-            [
-              edge.a.dx,
-              edge.a.dy,
-              edge.b.dx,
-              edge.b.dy,
-              edge.outward.dx,
-              edge.outward.dy,
-              edge.start,
-              edge.end,
-            ].map((v) => (v * 1000000).round()).toList(),
-        ];
-      }
-      final label = Platform.environment['ALKONY_III_LABEL'] ?? 'ci-control';
-      File('${directory.path}/surface-$label.json').writeAsStringSync(
-        jsonEncode({
-          'environment':
-              'Ubuntu proot ARM64 software Flutter test debug JIT; fixed full persistent geometry/materials; CPU preparation only',
-          'samples_us': samples,
-        }),
+  test('warm full contour preparation and complete edge/UV/normal parity', () async {
+    final directory = Directory(
+      '${Platform.environment['OSVENY_EVIDENCE_ROOT'] ?? 'evidence/osveny-trace-v2'}/surface',
+    )..createSync(recursive: true);
+    final catalog = await ForestCatalog.load();
+    final pictures = ForestPictureCatalog();
+    addTearDown(pictures.dispose);
+    await pictures.prepareDuskMaterials();
+    final actual = <String, Object>{};
+    final samples = <String, List<int>>{};
+    for (final roads in [8, 50]) {
+      final state = osvenyStationFixture(roads);
+      final pieces = [
+        for (final tile in state.tiles)
+          ForestPiece(
+            Cell(tile.column, tile.row),
+            tile.variantId,
+            turns: tile.turns,
+            seed: tile.visualSeed,
+          ),
+        for (final station in state.stations.values)
+          ForestPiece(
+            station.anchor,
+            '${station.key}_${station.size}x${station.size}',
+          ),
+        const ForestPiece(Cell(8, 3), 'fenyszovo_3x3'),
+      ];
+      await catalog.prepareTemplates(pieces.map((p) => p.artworkId).toSet());
+      final geometry = ForestBlockCache().resolve(catalog, pieces);
+      DuskSurface surface() =>
+          DuskSurface(geometry, [], null, pictures.duskMaterials!);
+      final warm = surface();
+      final diagnosticClock = Stopwatch()..start();
+      Map<String, Object?>? diagnostic;
+      final measured = DuskSurface(
+        geometry,
+        [],
+        null,
+        pictures.duskMaterials!,
+        diagnosticNow: () => diagnosticClock.elapsedMicroseconds,
+        onPrepared: (stats) => diagnostic = stats,
       );
-      final oracle = File('evidence/alkony-iii/lag/surface-parity.json');
-      if (Platform.environment['RECORD_ALKONY_III_SURFACE'] == '1') {
-        oracle.writeAsStringSync(jsonEncode(actual));
-      } else {
-        final expected = jsonDecode(oracle.readAsStringSync()) as Map;
-        final differences = <String, Object>{};
-        for (final entry in actual.entries) {
-          final rows = entry.value as List;
-          final previous = expected[entry.key] as List;
-          final mismatches = [
-            for (var i = 0; i < rows.length; i++)
-              if (i >= previous.length ||
-                  !_sameEdge(rows[i] as List, previous[i] as List))
-                i,
-          ];
-          if (mismatches.isNotEmpty || rows.length != previous.length) {
-            final first = mismatches.firstOrNull;
-            differences[entry.key] = {
-              'edgeCount': rows.length,
-              'changed': mismatches.length,
-              if (first != null)
-                'first': {
-                  'index': first,
-                  'actual': rows[first],
-                  'expected': previous[first],
-                },
-            };
-          }
-        }
-        File(
-          '${directory.path}/surface-parity-$label.json',
-        ).writeAsStringSync(jsonEncode(differences));
-        expect(
-          differences,
-          isEmpty,
-          reason:
-              'complete pre-change edge order/count, coordinates/UV (0.0002), normals (0.0002)',
-        );
+      expect(
+        measured.shore,
+        warm.shore,
+        reason: 'instrumentation preserves every coordinate, UV and normal',
+      );
+      expect(diagnostic!['surface_contains_count'], greaterThan(0));
+      expect(diagnostic!['surface_union_count'], greaterThan(0));
+      actual['$roads'] = [
+        for (final edge in warm.shore)
+          [
+            edge.a.dx,
+            edge.a.dy,
+            edge.b.dx,
+            edge.b.dy,
+            edge.outward.dx,
+            edge.outward.dy,
+            edge.start,
+            edge.end,
+          ].map((v) => (v * 1000000).round()).toList(),
+      ];
+      samples['$roads'] = [];
+      for (var i = 0; i < 10; i++) {
+        final clock = Stopwatch()..start();
+        final result = surface();
+        samples['$roads']!.add(clock.elapsedMicroseconds);
+        expect(result.shore.length, warm.shore.length);
       }
-    },
-  );
+    }
+    await catalog.prepareTemplates(catalog.artworks.keys.toSet());
+    for (final art in catalog.artworks.values) {
+      final geometry = ForestGeometry(catalog, [
+        ForestPiece(const Cell(2, 2), art.id),
+      ]);
+      final surface = DuskSurface(geometry, [], null, pictures.duskMaterials!);
+      actual[art.id] = [
+        for (final edge in surface.shore)
+          [
+            edge.a.dx,
+            edge.a.dy,
+            edge.b.dx,
+            edge.b.dy,
+            edge.outward.dx,
+            edge.outward.dy,
+            edge.start,
+            edge.end,
+          ].map((v) => (v * 1000000).round()).toList(),
+      ];
+    }
+    final label = Platform.environment['ALKONY_III_LABEL'] ?? 'ci-control';
+    File('${directory.path}/surface-$label.json').writeAsStringSync(
+      jsonEncode({
+        'environment':
+            'Ubuntu proot ARM64 software Flutter test debug JIT; fixed full persistent geometry/materials; CPU preparation only',
+        'samples_us': samples,
+      }),
+    );
+    final oracle = File('evidence/alkony-iii/lag/surface-parity.json');
+    if (Platform.environment['RECORD_ALKONY_III_SURFACE'] == '1') {
+      oracle.writeAsStringSync(jsonEncode(actual));
+    } else {
+      final expected = jsonDecode(oracle.readAsStringSync()) as Map;
+      final differences = <String, Object>{};
+      for (final entry in actual.entries) {
+        final rows = entry.value as List;
+        final previous = expected[entry.key] as List;
+        final mismatches = [
+          for (var i = 0; i < rows.length; i++)
+            if (i >= previous.length ||
+                !_sameEdge(rows[i] as List, previous[i] as List))
+              i,
+        ];
+        if (mismatches.isNotEmpty || rows.length != previous.length) {
+          final first = mismatches.firstOrNull;
+          differences[entry.key] = {
+            'edgeCount': rows.length,
+            'changed': mismatches.length,
+            if (first != null)
+              'first': {
+                'index': first,
+                'actual': rows[first],
+                'expected': previous[first],
+              },
+          };
+        }
+      }
+      File(
+        '${directory.path}/surface-parity-$label.json',
+      ).writeAsStringSync(jsonEncode(differences));
+      expect(
+        differences,
+        isEmpty,
+        reason:
+            'complete pre-change edge order/count, coordinates/UV (0.0002), normals (0.0002)',
+      );
+    }
+  });
 }

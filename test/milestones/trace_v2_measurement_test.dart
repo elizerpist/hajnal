@@ -23,8 +23,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final directory = Directory('evidence/osveny-trace-v2')
-        ..createSync(recursive: true);
+      final directory = Directory(
+        Platform.environment['OSVENY_EVIDENCE_ROOT'] ??
+            'evidence/osveny-trace-v2',
+      )..createSync(recursive: true);
       final samples = <Map<String, Object?>>[];
       final label = Platform.environment['TRACE_V2_LABEL'] ?? 'candidate';
       addTearDown(

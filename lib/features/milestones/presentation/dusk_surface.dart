@@ -29,6 +29,7 @@ class DuskSurface {
   }) {
     final started = diagnosticNow?.call();
     var unionUs = 0, unionCount = 0, containsUs = 0, containsCount = 0;
+    var artworkMaskUs = 0, portBuildUs = 0;
     bool contains(Path path, Offset point) {
       if (diagnosticNow == null) return path.contains(point);
       final begin = diagnosticNow();
@@ -88,6 +89,7 @@ class DuskSurface {
       (piece) => piece.cell != previewCell,
     )) {
       final art = geometry.catalog.artworks[piece.artworkId]!;
+      final maskStarted = diagnosticNow?.call();
       var local = parseForestPath(art.land);
       for (final cut in art.waterCuts) {
         local = Path.combine(
@@ -96,6 +98,8 @@ class DuskSurface {
           parseForestPath(cut),
         );
       }
+      if (maskStarted != null) artworkMaskUs += diagnosticNow!() - maskStarted;
+      final portStarted = diagnosticNow?.call();
       addPorts(
         world(local, piece.cell, art.extent, piece.turns),
         piece.cell,
@@ -104,7 +108,9 @@ class DuskSurface {
         art.ports,
         false,
       );
+      if (portStarted != null) portBuildUs += diagnosticNow!() - portStarted;
     }
+    final extraStarted = diagnosticNow?.call();
     var extra = Path();
     Path? cinemaLand;
     for (final piece in basic.where((piece) => !piece.preview)) {
@@ -185,7 +191,15 @@ class DuskSurface {
       }
     }
     extraLand = extra;
-    final land = unite(geometry.land, extra);
+    final extraUs = extraStarted == null
+        ? null
+        : diagnosticNow!() - extraStarted;
+    final geometryStarted = diagnosticNow?.call();
+    final geometryLand = geometry.land;
+    final geometryUs = geometryStarted == null
+        ? null
+        : diagnosticNow!() - geometryStarted;
+    final land = unite(geometryLand, extra);
     final edges = <DuskShoreEdge>[];
     final contourStarted = diagnosticNow?.call();
     // Extract the complete world contour once, before projection or culling.
@@ -210,6 +224,10 @@ class DuskSurface {
     if (started != null) {
       onPrepared?.call({
         'surface_total_us': diagnosticNow!() - started,
+        'surface_geometry_land_us': geometryUs,
+        'surface_artwork_mask_us': artworkMaskUs,
+        'surface_port_build_us': portBuildUs,
+        'surface_extra_mask_us': extraUs,
         'surface_union_us': unionUs,
         'surface_union_count': unionCount,
         'surface_contour_us': diagnosticNow() - contourStarted!,
@@ -217,7 +235,7 @@ class DuskSurface {
         'surface_contains_count': containsCount,
         'surface_edges': edges.length,
         'surface_measurement':
-            'nested contains/union costs; includes diagnostic overhead',
+            'phase costs; union/contains are nested; includes diagnostic overhead',
       });
     }
   }

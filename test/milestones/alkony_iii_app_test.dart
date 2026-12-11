@@ -15,6 +15,7 @@ import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/map_artwork_theme.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
+import 'package:vector_graphics/vector_graphics.dart' show vg;
 import 'support/board_test_helpers.dart';
 import 'support/osveny_fixture.dart';
 
@@ -22,6 +23,9 @@ void main() {
   testWidgets('Alkony III app matrix: shared async resource zone', (
     tester,
   ) async {
+    final evidenceRoot =
+        Platform.environment['OSVENY_EVIDENCE_ROOT'] ??
+        'evidence/osveny-trace-v2';
     tester.view.physicalSize = const Size(1008, 1260);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -222,6 +226,8 @@ void main() {
               );
             }
 
+            await tester.runAsync(vg.waitForPendingDecodes);
+            await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
           }
 
@@ -238,11 +244,9 @@ void main() {
             final rgba = (await image.toByteData(
               format: ui.ImageByteFormat.rawRgba,
             ))!.buffer.asUint8List();
-            await Directory(
-              'evidence/osveny-trace-v2/parity',
-            ).create(recursive: true);
+            await Directory('$evidenceRoot/parity').create(recursive: true);
             await File(
-              'evidence/osveny-trace-v2/parity/$name-$suffix.png',
+              '$evidenceRoot/parity/$name-$suffix.png',
             ).writeAsBytes(png);
             if (suffix == 'alkony') {
               final material = tester
@@ -318,7 +322,7 @@ void main() {
                 );
               }
               await File(
-                'evidence/osveny-trace-v2/parity/$name-world-samples.json',
+                '$evidenceRoot/parity/$name-world-samples.json',
               ).writeAsString(jsonEncode(samples));
               expectedImage.dispose();
               picture.dispose();

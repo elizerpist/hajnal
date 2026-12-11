@@ -466,17 +466,24 @@ class BoardDiagnostics extends ChangeNotifier {
           )
           .toList();
       if (matches.isNotEmpty) {
-        final paint =
-            rows.where((row) => row['stage'] == 'paint_counts').lastOrNull ??
-            _operations[preparationOperation]
-                ?.where(
-                  (row) =>
-                      row['stage'] == 'paint_counts' &&
-                      row['worldRevision'] == worldRevision &&
-                      row['cameraRevision'] == cameraRevision &&
-                      row['editRevision'] == editRevision,
-                )
-                .lastOrNull;
+        Map<String, Object?>? paint;
+        final preparations = preparationOperation == entry.key
+            ? const <Map<String, Object?>>[]
+            : _operations[preparationOperation] ??
+                  const <Map<String, Object?>>[];
+        for (final row in rows.followedBy(preparations)) {
+          final submitted = row['draw_submit_us'];
+          if (row['stage'] == 'paint_counts' &&
+              row['worldRevision'] == worldRevision &&
+              row['cameraRevision'] == cameraRevision &&
+              row['editRevision'] == editRevision &&
+              submitted is int &&
+              submitted >= (applied['us'] as int) &&
+              submitted <= (row['us'] as int) &&
+              (paint == null || submitted > (paint['draw_submit_us'] as int))) {
+            paint = row;
+          }
+        }
         event(
           'renderer',
           'draw_submitted',
@@ -1411,6 +1418,21 @@ List<Map<String, Object?>> _operationSummaries(
   Object? lastValue(List<Map<String, Object?>> rows, String key) =>
       rows.where((row) => row[key] != null).lastOrNull?[key];
 
+  int? publishedToBoard(List<Map<String, Object?>> rows) {
+    final published = rows.where((r) => r['stage'] == 'published').lastOrNull;
+    if (published == null) return null;
+    const revisions = ['worldRevision', 'cameraRevision', 'editRevision'];
+    if (revisions.any((key) => published[key] is! int)) return null;
+    for (final row in rows) {
+      if (row['stage'] == 'frame_begin' &&
+          (row['us'] as int) >= (published['us'] as int) &&
+          revisions.every((key) => row[key] == published[key])) {
+        return (row['us'] as int) - (published['us'] as int);
+      }
+    }
+    return null;
+  }
+
   Object result(List<Map<String, Object?>> rows) {
     final terminal = _terminalRow(rows);
     if (terminal != null && _terminalStages.contains(terminal['stage'])) {
@@ -1517,7 +1539,7 @@ List<Map<String, Object?>> _operationSummaries(
           'frame_requested',
           'next_frame_begin',
         ),
-        'publish_to_board_us': elapsed(entry.value, 'published', 'frame_begin'),
+        'publish_to_board_us': publishedToBoard(entry.value),
         'board_frame_us': entry.value
             .where((r) => r['stage'] == 'frame_capture')
             .lastOrNull?['duration_us'],

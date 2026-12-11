@@ -174,6 +174,9 @@ void main() {
           'us': begin + 900,
           'draw_submit_us': begin + 400,
           'paint_us': 20,
+          'worldRevision': 1,
+          'cameraRevision': 2,
+          'editRevision': 0,
         },
       );
       trace.submittedFrame(
