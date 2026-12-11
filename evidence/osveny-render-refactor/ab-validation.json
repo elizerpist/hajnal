@@ -1,6 +1,6 @@
 {
-  "codeCommit": "84ada91da6692103cd5fcd78fcda0177b4879fea",
-  "productionFingerprint": "45c9fccb6d2d7d5826bdfcf7c01636e03b1ec45cfa8c1f40db403a8eb1465102",
+  "codeCommit": "7e9862b2b05dc3bb891d3a0f1daf5253a31760b7",
+  "productionFingerprint": "b4387da71fcd1c54066e5d6d9e8c12b0382808cb4023057afbbe07289e17c2ec",
   "groups": 82,
   "repetitionsPerGroupPerMode": 10,
   "rowsPerMode": 820,
@@ -12,5 +12,9 @@
   "matchingCameraSurfaceHit": true,
   "matchingCameraFreshTerrainPrepareOrFallback": 0,
   "environment": "Ubuntu proot ARM64; Flutter3.41.4/Dart3.11.1 debug/JIT software Skia; 412x892 DPR1; SQLite memory; physical acceptance PENDING USER ONLY",
-  "physicalAcceptance": "PENDING USER ONLY"
+  "physicalAcceptance": "PENDING USER ONLY",
+  "newCameraBoundsRejected": 140,
+  "newCameraEmptyBoardOperations": 80,
+  "newCameraContentOperations": 430,
+  "everyContentCameraOperationHasMatchingRetainedReport": true
 }

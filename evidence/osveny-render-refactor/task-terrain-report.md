@@ -1,6 +1,6 @@
 # Ösvény terrain — implementáció és ellenőrzés
 
-Forrás: `84ada91da6692103cd5fcd78fcda0177b4879fea`, bázis `b68be8a3531a86ac4967f2e5fc992f86b9d42e79`, prompt §§2–3, RR-05–09. A funkcionális szoftveres kontrollok sikeresek. A telefonos teljesítmény- és csíkelfogadás **PENDING, USER ONLY**; a szoftveres időkből nem állítunk 25%-os fizikai gyorsulást.
+Forrás: `7e9862b2b05dc3bb891d3a0f1daf5253a31760b7`, bázis `b68be8a3531a86ac4967f2e5fc992f86b9d42e79`, prompt §§2–3, RR-05–09. A funkcionális szoftveres kontrollok sikeresek. A telefonos teljesítmény- és csíkelfogadás **PENDING, USER ONLY**; a szoftveres időkből nem állítunk 25%-os fizikai gyorsulást.
 
 ## Egyetlen geometriai és fedettségi tulajdonos
 
@@ -33,3 +33,7 @@ A cold, görbés hatállomásos fixture-ben a trial fallback gyakori. A második
 A DuskExtraLand meglévő bounded, aktív kulcsokra prune-olt cache-e már a csatlakozó teljes keresztmetszet-számítását tárolja, a hiányzó csatlakozás null eredményét is. Változatlan esetben a második kérés nem ismétli meg a contains vizsgálatot. A [RED](connector-cache-red.log) 228→456 ismétlődést mutatott; a [12 GREEN](connector-cache-green.log) a pozitív/negatív cache és a változatlan maszk/UV oracle együttese. A képlet és a cache nélküli régi kontroll változatlan.
 
 Az új WBV-ben egyetlen ForestBlockCache szolgáltatja a tartós jelenetet és a preview-deltát. A korábbi külön coast cache miatt a végső part nem tudta átvenni az egyező preview identitását. A base-first feloldás a tartós scene referenciáját adja a partnak, majd ugyanazon owner készíti a preview-t. A [kettős RED](shared-coast-red.log) után [8 GREEN](shared-coast-green.log) és a végső75 integráció igazolja a valós coast/preview base azonosságát, kamera-nullmunkát, forgatást és a commitkori promotion/készlet/mentés kontrollt. A diagnosztikai `coast_prepare` ideje új módban a `geometry_cache` részideje (`duration_scope`), nem összeadható független CPU-költség.
+
+## CI-zárókör forrása
+
+A négy legutolsó alkalmazásfájl csak publikáció/HUD/input/loading-szemantika gazdáit változtatja; terrain, assets és domain/store változatlanok. A [23/23 lezáró próba](ci-owner-closure.log) újra lefuttatta a hatnézetes fedettség/víz kontrollt és a valódi entry-képeket; az új kivágások közvetlenül megtekintve. A végleges forrás új n=10 A/B-je ugyanazt a hámot használja, a három korábbi kör változatlan nyers adatai megmaradnak.

@@ -1,0 +1,558 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:00 +2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_iii_boundary_test.dart
+00:10 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:10 +3: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart
+00:20 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:21 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:21 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:23 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:24 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:24 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:26 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:27 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:27 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:27 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:27 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:29 +14: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/card_layout_boundary_test.dart
+00:39 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:43 +15: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart
+01:00 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+01:04 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+01:04 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+01:04 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+01:04 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+01:04 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+01:06 +21: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/history_boundary_test.dart
+01:17 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/history_boundary_test.dart: history keeps persistence out of UI and state
+01:18 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/history_boundary_test.dart: deletion goes through an application contract and one adapter
+01:18 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/history_boundary_test.dart: timeline has one bounded list and one filter owner
+01:18 +24: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/meetings_boundary_test.dart
+01:28 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/meetings_boundary_test.dart: meeting UI and application do not depend on storage adapters
+01:29 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/meetings_boundary_test.dart: voice has one shared panel, typed owners and platform adapter
+01:29 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/meetings_boundary_test.dart: meeting route teardown drains operations before service closure
+01:29 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/meetings_boundary_test.dart: meetings and sponsor planning use the same calendar and view switch owner
+01:29 +28: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart
+01:37 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+01:37 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+01:37 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+01:37 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+01:37 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+01:38 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+01:38 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+01:39 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+01:40 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+01:40 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+01:40 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+01:40 +39: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/onboarding_boundary_test.dart
+01:49 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+01:50 +40: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/osveny_lag_boundary_test.dart
+02:00 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+02:00 +41: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/panic_boundary_test.dart
+02:10 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+02:10 +42: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/r04_boundary_test.dart
+02:21 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+02:22 +43: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart
+02:33 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+02:33 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+02:33 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+02:33 +46: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/sponsor_boundary_test.dart
+02:44 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+02:44 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+02:45 +48: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/station_deployment_boundary_test.dart
+02:55 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+02:56 +49: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart
+03:06 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+03:07 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+03:11 +51: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/surface_hotpath_boundary_test.dart
+03:21 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/surface_hotpath_boundary_test.dart: surface preparation stays derived and cache ownership stays local
+03:21 +52: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/trace_v2_boundary_test.dart
+03:31 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/trace_v2_boundary_test.dart: manual clipboard uses the application export owner, never the legacy summary
+03:32 +53: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart
+03:41 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+03:41 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+03:41 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+03:41 +56: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart
+03:50 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+03:50 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+03:51 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+03:52 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+03:52 +60: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_publication_test.dart
+04:03 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_publication_test.dart: camera publication updates matching frame without notifying HUD
+04:04 +61: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart
+04:14 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: prepared world keys are independent of camera in the new renderer
+04:14 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: asset publication checks the requested world revision
+04:14 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: world lifecycle is a single UI-independent owner
+04:15 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: the board widget does not own the preparation lifecycle
+04:15 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: publication owns matching state but never controller intent or UI
+04:15 +66: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_camera_test.dart
+04:26 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_camera_test.dart: camera movement does not rebuild a prepared world
+04:36 +67: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart
+04:46 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart: the session publishes initial and full scenes without a widget tree
+04:47 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart: a requested theme suspends old-theme work in the real picture catalog
+04:51 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart: a moved viewport retains its published board until remote resources finish
+04:55 +70: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart
+05:05 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=false 3D=false
+05:18 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=false 3D=true
+05:23 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=true 3D=false
+05:29 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=true 3D=true
+05:33 +74: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart
+05:44 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: empty Basic does not start an unused catalog load
+05:52 +75: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed card image is reported and camera remains usable
+06:01 +76: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed legacy screen image is reported and camera remains usable
+06:08 +77: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed 3×3 screen image is reported and camera remains usable
+06:14 +78: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed scene SVG is reported without disabling the camera
+06:17 +79: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: catalog failure is visible and camera remains usable
+A pálya grafikájának betöltése sikertelen: Unable to load asset: "assets/artwork/milestones/forest/catalog.json".
+The asset does not exist or has empty data.
+#0      PlatformAssetBundle.load.<anonymous closure> (package:flutter/src/services/asset_bundle.dart:332:13)
+#1      StackZoneSpecification._registerUnaryCallback.<anonymous closure>.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:36)
+#2      StackZoneSpecification._run (package:stack_trace/src/stack_zone_specification.dart:207:15)
+#3      StackZoneSpecification._registerUnaryCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:24)
+#4      _rootRunUnary (dart:async/zone_root.dart:48:47)
+#5      _CustomZone.runUnary (dart:async/zone.dart:733:19)
+<asynchronous suspension>
+#6      AssetBundle.loadString (package:flutter/src/services/asset_bundle.dart:92:27)
+<asynchronous suspension>
+#7      ForestCatalog.load (package:hajnal/features/milestones/presentation/forest_catalog.dart:112:18)
+<asynchronous suspension>
+#8      _FutureBuilderState._subscribe.<anonymous closure> (package:flutter/src/widgets/async.dart:641:7)
+<asynchronous suspension>
+
+06:24 +80: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: 3×3 cinema has no guessed screen before its catalog loads
+06:24 +81: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once while a scene asset is still loading
+06:26 +82: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once before cold catalog loading finishes
+06:28 +83: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r04_template_loading_test.dart
+06:40 +83: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r04_template_loading_test.dart: only requested artwork templates are loaded and warm requests reuse them
+06:41 +84: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r04_template_loading_test.dart: the first scene is usable before a distant template loads
+06:57 +85: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart
+07:09 +85: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 1 2D
+07:27 +86: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 1 3D
+07:34 +87: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 2 2D
+07:40 +88: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 2 3D
+07:46 +89: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart
+08:03 +89: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart: armed legacy trace on production entry leads to a real manual clipboard capture
+Shell: PHOTO 0 manual=true
+Shell: PHOTO 1 manual=true
+08:27 +90: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_water_page_test.dart
+08:37 +90: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_water_page_test.dart: station sizes are independent and engine switch keeps the ghost
+08:55 +91: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_water_page_test.dart: image viewer preserves aspect ratio and supports the start SVG
+08:55 +92: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_water_page_test.dart: station controls remain reachable at 320 dp with large text
+08:59 +93: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_water_page_test.dart: archive rewards are separate and do not unlock a new station
+09:06 +94: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/water_page_test.dart
+09:17 +94: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/water_page_test.dart: preview requires explicit confirmation, both branches remain selectable
+09:33 +95: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/water_page_test.dart: first tile auto previews, semantics and tap do not persist
+09:40 +96: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/water_page_test.dart: load failure offers retry
+09:43 +97: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/water_small_screen_test.dart
+09:54 +97: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/water_small_screen_test.dart: small screen scrolls to actions without placing a tile
+10:08 +98: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart
+10:18 +98: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart: routine gameplay is silent in compact
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: WhereIterable<String>:[
+            'Kilátó\n'
+              'Vámpírkastély\n'
+              'Vámpírkastély, A gróf tükre jutalomkártya, zárolva\n'
+              'Vámpírkastély, Befőzött hajnal jutalomkártya, zárolva\n'
+              'Vámpírkastély, Bástyalépés jutalomkártya, zárolva\n'
+              'Pálya betöltése'
+          ]
+road 3 has no success live region
+
+When the exception was thrown, this was the stack:
+#4      _silent (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart:72:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart:173:11)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart line 72
+The test description was:
+  routine gameplay is silent in compact
+════════════════════════════════════════════════════════════════════════════════════════════════════
+10:40 +98 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart: routine gameplay is silent in compact [E]
+  Test failed. See exception logs above.
+  The test description was: routine gameplay is silent in compact
+  
+10:40 +98 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart: routine gameplay is silent in fullscreen
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart:106:20)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+10:51 +99 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_db_error_semantics_test.dart
+11:02 +99 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_db_error_semantics_test.dart: real database errors and stale revision are accessible: fullscreen=false
+11:19 +100 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_db_error_semantics_test.dart: real database errors and stale revision are accessible: fullscreen=true
+11:28 +101 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_message_visibility_test.dart
+11:39 +101 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_message_visibility_test.dart: errors remain visible and routine play stays quiet in fullscreen=false
+11:52 +102 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_message_visibility_test.dart: errors remain visible and routine play stays quiet in fullscreen=true
+12:00 +103 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reset_deploy_widget_test.dart
+12:11 +103 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reset_deploy_widget_test.dart: deployment waits for the reset state to finish loading
+12:27 +104 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart
+12:38 +104 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 1 × 1 castle cards select their own media in 2D
+12:47 +105 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 1 × 1 castle cards select their own media in 3D
+12:52 +106 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2 × 2 castle cards select their own media in 2D
+12:54 +107 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2 × 2 castle cards select their own media in 3D
+12:57 +108 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 3 × 3 castle cards select their own media in 2D
+13:00 +109 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 3 × 3 castle cards select their own media in 3D
+13:03 +110 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2× castle at rail edge keeps all three targets in 2D, size 1
+13:04 +111 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2× castle at rail edge keeps all three targets in 3D, size 1
+13:05 +112 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2× castle at rail edge keeps all three targets in 2D, size 2
+13:06 +113 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2× castle at rail edge keeps all three targets in 3D, size 2
+13:08 +114 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2× castle at rail edge keeps all three targets in 2D, size 3
+13:09 +115 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: 2× castle at rail edge keeps all three targets in 3D, size 3
+13:10 +116 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: Kockavölgy 1 exposes three distinct connected cards and hides them
+13:13 +117 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: Kockavölgy 2 exposes three distinct connected cards and hides them
+13:15 +118 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v7_cards_widget_test.dart: Kockavölgy 3 exposes three distinct connected cards and hides them
+13:17 +119 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_castle_archive_flow_test.dart
+13:27 +119 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_castle_archive_flow_test.dart: castle card and all archive photos follow actual persistent reward state
+13:51 +120 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_castle_archive_flow_test.dart: Léghajókikötő opens each separate map photo
+13:57 +121 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_castle_archive_flow_test.dart: Viharkertész opens each separate map photo
+14:02 +122 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reward_widget_test.dart
+14:13 +122 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reward_widget_test.dart: earned reward opens, survives reset and opens again
+
+Warning: A call to tap() with finder "Found 1 widget with element matching predicate: [
+  Semantics(container: false, properties: SemanticsProperties, label: "Kertmozi, Rambópanda megnyitása", dependencies: [Directionality], renderObject: RenderSemanticsAnnotations#517e0),
+]" derived an Offset (Offset(259.4, 383.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#517e0
+The hit test result at that offset is: HitTestResult(RenderPictureVectorGraphic#99db5@Offset(61.9, 44.9), RenderConstrainedBox#0b671@Offset(61.9, 44.9), RenderFittedBox#9eb21@Offset(26.3, 19.0), RenderSemanticsAnnotations#344b5@Offset(26.3, 19.0), RenderStack#be379@Offset(243.4, 181.9), RenderConstrainedBox#71ffb@Offset(243.4, 181.9), RenderIgnorePointer#fa8f0@Offset(243.4, 181.9), RenderPointerListener#2662f@Offset(243.4, 181.9), RenderClipRRect#d4f04@Offset(243.4, 181.9), _RenderLayoutBuilder#2be6f@Offset(243.4, 181.9), _Probe#2f9af@Offset(243.4, 181.9), RenderRepaintBoundary#342eb@Offset(243.4, 181.9), RenderPointerListener#06954@Offset(243.4, 181.9), RenderConstrainedBox#890c0@Offset(243.4, 181.9), RenderPositionedBox#2b8c4@Offset(243.4, 181.9), RenderFlex#36334@Offset(243.4, 181.9), _RenderLayoutBuilder#1897d@Offset(243.4, 181.9), RenderFlex#fd9c3@Offset(243.4, 327.9), RenderPadding#00a25@Offset(259.4, 327.9), _Probe#2202e@Offset(259.4, 327.9), _RenderSingleChildViewport#74bbc@Offset(259.4, 327.9), RenderIgnorePointer#7d13d@Offset(259.4, 327.9), RenderSemanticsAnnotations#e7465@Offset(259.4, 327.9), RenderPointerListener#aea0a@Offset(259.4, 327.9), RenderSemanticsGestureHandler#38586@Offset(259.4, 327.9), RenderPointerListener#e9ca4@Offset(259.4, 327.9), _RenderScrollSemantics#2b298@Offset(259.4, 327.9), RenderClipRect#c6f54@Offset(259.4, 327.9), RenderStack#b0cd6@Offset(259.4, 327.9), RenderCustomMultiChildLayoutBox#e32b0@Offset(259.4, 383.9), _RenderInkFeatures#75e90@Offset(259.4, 383.9), RenderPhysicalModel#f8c34@Offset(259.4, 383.9), RenderSemanticsAnnotations#cd84f@Offset(259.4, 383.9), RenderRepaintBoundary#baea6@Offset(259.4, 383.9), RenderIgnorePointer#00630@Offset(259.4, 383.9), RenderAnimatedOpacity#06149@Offset(259.4, 383.9), RenderAnimatedOpacity#cfa4e@Offset(259.4, 383.9), _RenderColoredBox#2e112@Offset(259.4, 383.9), RenderAnimatedOpacity#853ef@Offset(259.4, 383.9), RenderIgnorePointer#e92d8@Offset(259.4, 383.9), RenderAnimatedOpacity#60b32@Offset(259.4, 383.9), RenderRepaintBoundary#c7048@Offset(259.4, 383.9), RenderSemanticsAnnotations#a4bae@Offset(259.4, 383.9), RenderOffstage#727c6@Offset(259.4, 383.9), RenderSemanticsAnnotations#8eed8@Offset(259.4, 383.9), _RenderTheater#59332@Offset(259.4, 383.9), RenderAbsorbPointer#c3f44@Offset(259.4, 383.9), RenderPointerListener#55466@Offset(259.4, 383.9), RenderSemanticsAnnotations#a0a7b@Offset(259.4, 383.9), RenderCustomPaint#d9b7e@Offset(259.4, 383.9), RenderSemanticsAnnotations#4e56a@Offset(259.4, 383.9), RenderSemanticsAnnotations#718d0@Offset(259.4, 383.9), RenderSemanticsAnnotations#66007@Offset(259.4, 383.9), RenderTapRegionSurface#058cc@Offset(259.4, 383.9), RenderSemanticsAnnotations#99806@Offset(259.4, 383.9), RenderSemanticsAnnotations#20e83@Offset(259.4, 383.9), HitTestEntry<HitTestTarget>#99277(_ReusableRenderView#daf26), HitTestEntry<HitTestTarget>#4c93b(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reward_widget_test.dart:86:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+14:31 +123 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reward_widget_test.dart: a pending reward waits for an explicit screen tap
+
+Warning: A call to tap() with finder "Found 1 widget with element matching predicate: [
+  Semantics(container: false, properties: SemanticsProperties, label: "Kertmozi, Rambópanda megnyitása", dependencies: [Directionality], renderObject: RenderSemanticsAnnotations#35935),
+]" derived an Offset (Offset(561.0, 419.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#35935
+The hit test result at that offset is: HitTestResult(RenderPictureVectorGraphic#6bc57@Offset(61.9, 35.5), RenderConstrainedBox#65656@Offset(61.9, 35.5), RenderFittedBox#c9b95@Offset(39.3, 22.5), RenderSemanticsAnnotations#4e2eb@Offset(39.3, 22.5), RenderStack#5282c@Offset(445.0, 265.9), RenderConstrainedBox#a461a@Offset(445.0, 265.9), RenderIgnorePointer#1d411@Offset(445.0, 265.9), RenderPointerListener#1145f@Offset(445.0, 265.9), RenderClipRRect#44dae@Offset(445.0, 265.9), _RenderLayoutBuilder#aa324@Offset(445.0, 265.9), _Probe#4ad61@Offset(445.0, 265.9), RenderRepaintBoundary#3ce7c@Offset(445.0, 265.9), RenderPointerListener#f69f8@Offset(445.0, 265.9), RenderConstrainedBox#022b9@Offset(445.0, 265.9), RenderPositionedBox#4fff1@Offset(545.0, 265.9), RenderFlex#7472b@Offset(545.0, 265.9), _RenderLayoutBuilder#67ccd@Offset(545.0, 265.9), RenderFlex#61c10@Offset(545.0, 363.9), RenderPadding#cb350@Offset(561.0, 363.9), _Probe#8160f@Offset(561.0, 363.9), _RenderSingleChildViewport#6b849@Offset(561.0, 363.9), RenderIgnorePointer#8f27c@Offset(561.0, 363.9), RenderSemanticsAnnotations#c1e46@Offset(561.0, 363.9), RenderPointerListener#1f91b@Offset(561.0, 363.9), RenderSemanticsGestureHandler#16739@Offset(561.0, 363.9), RenderPointerListener#79daa@Offset(561.0, 363.9), _RenderScrollSemantics#e1471@Offset(561.0, 363.9), RenderClipRect#cdafc@Offset(561.0, 363.9), RenderStack#576c8@Offset(561.0, 363.9), RenderCustomMultiChildLayoutBox#51178@Offset(561.0, 419.9), _RenderInkFeatures#0a46a@Offset(561.0, 419.9), RenderPhysicalModel#b9370@Offset(561.0, 419.9), RenderSemanticsAnnotations#5204e@Offset(561.0, 419.9), RenderRepaintBoundary#0cb31@Offset(561.0, 419.9), RenderIgnorePointer#f352a@Offset(561.0, 419.9), RenderAnimatedOpacity#13c89@Offset(561.0, 419.9), RenderAnimatedOpacity#326d2@Offset(561.0, 419.9), _RenderColoredBox#f955b@Offset(561.0, 419.9), RenderAnimatedOpacity#92250@Offset(561.0, 419.9), RenderIgnorePointer#b413e@Offset(561.0, 419.9), RenderAnimatedOpacity#d4fb9@Offset(561.0, 419.9), RenderRepaintBoundary#412ee@Offset(561.0, 419.9), RenderSemanticsAnnotations#6fc82@Offset(561.0, 419.9), RenderOffstage#e512a@Offset(561.0, 419.9), RenderSemanticsAnnotations#76b1e@Offset(561.0, 419.9), _RenderTheater#7518c@Offset(561.0, 419.9), RenderAbsorbPointer#264f7@Offset(561.0, 419.9), RenderPointerListener#2df14@Offset(561.0, 419.9), RenderSemanticsAnnotations#bec47@Offset(561.0, 419.9), RenderCustomPaint#51c4c@Offset(561.0, 419.9), RenderSemanticsAnnotations#4db20@Offset(561.0, 419.9), RenderSemanticsAnnotations#c2fb1@Offset(561.0, 419.9), RenderSemanticsAnnotations#e8d42@Offset(561.0, 419.9), RenderTapRegionSurface#7d2a1@Offset(561.0, 419.9), RenderSemanticsAnnotations#15a7f@Offset(561.0, 419.9), RenderSemanticsAnnotations#c2502@Offset(561.0, 419.9), HitTestEntry<HitTestTarget>#d1385(_ReusableRenderView#daf26), HitTestEntry<HitTestTarget>#aba1b(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/reward_widget_test.dart:143:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+14:39 +124 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v5_page_flow_test.dart
+14:50 +124 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v5_page_flow_test.dart: all four connected station cards open their own photo
+15:11 +125 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: The given node does not support SemanticsAction.tap. If the action is implicitly
+supported or an unsupported action is being tested for this node, set `checkForAction` to false.
+Node: SemanticsNode#826(Rect.fromLTRB(273.0, 788.0, 404.0, 836.0), flags: [isButton,
+hasEnabledState], label: "Törlés", textDirection: ltr)
+
+When the exception was thrown, this was the stack:
+#0      SemanticsController.performAction (package:flutter_test/src/controller.dart:396:7)
+#1      SemanticsController.tap (package:flutter_test/src/controller.dart:415:5)
+#2      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v5_page_flow_test.dart:363:22)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  empty board, first station, fullscreen and card preference
+════════════════════════════════════════════════════════════════════════════════════════════════════
+15:28 +125 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference [E]
+  Test failed. See exception logs above.
+  The test description was: empty board, first station, fullscreen and card preference
+  
+15:28 +125 -2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart
+15:39 +125 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _AncestorWidgetFinder:<Found 0 widgets with type "OutlinedButton" that are ancestors of
+widgets with text "1×1": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _tap (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:19:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:109:17)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart line 19
+The test description was:
+  full UI build, delete and open cinema at 1.0× 3D=false
+════════════════════════════════════════════════════════════════════════════════════════════════════
+15:57 +125 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false [E]
+  Test failed. See exception logs above.
+  The test description was: full UI build, delete and open cinema at 1.0× 3D=false
+  
+15:57 +125 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=false
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:62:22)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _AncestorWidgetFinder:<Found 0 widgets with type "OutlinedButton" that are ancestors of
+widgets with text "1×1": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _tap (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:19:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:109:17)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart line 19
+The test description was:
+  full UI build, delete and open cinema at 1.5× 3D=false
+════════════════════════════════════════════════════════════════════════════════════════════════════
+16:05 +125 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=false [E]
+  Test failed. See exception logs above.
+  The test description was: full UI build, delete and open cinema at 1.5× 3D=false
+  
+16:05 +125 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 2.0× 3D=false
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:62:22)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _AncestorWidgetFinder:<Found 0 widgets with type "OutlinedButton" that are ancestors of
+widgets with text "1×1": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _tap (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:19:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:109:17)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart line 19
+The test description was:
+  full UI build, delete and open cinema at 2.0× 3D=false
+════════════════════════════════════════════════════════════════════════════════════════════════════
+16:10 +125 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 2.0× 3D=false [E]
+  Test failed. See exception logs above.
+  The test description was: full UI build, delete and open cinema at 2.0× 3D=false
+  
+16:10 +125 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=true
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:62:22)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _AncestorWidgetFinder:<Found 0 widgets with type "OutlinedButton" that are ancestors of
+widgets with text "1×1": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _tap (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:19:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:109:17)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart line 19
+The test description was:
+  full UI build, delete and open cinema at 1.0× 3D=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+16:18 +125 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=true [E]
+  Test failed. See exception logs above.
+  The test description was: full UI build, delete and open cinema at 1.0× 3D=true
+  
+16:18 +125 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=true
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:62:22)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _AncestorWidgetFinder:<Found 0 widgets with type "OutlinedButton" that are ancestors of
+widgets with text "1×1": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _tap (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:19:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:109:17)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart line 19
+The test description was:
+  full UI build, delete and open cinema at 1.5× 3D=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+16:23 +125 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=true [E]
+  Test failed. See exception logs above.
+  The test description was: full UI build, delete and open cinema at 1.5× 3D=true
+  
+16:24 +125 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 2.0× 3D=true
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:62:22)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#8      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _AncestorWidgetFinder:<Found 0 widgets with type "OutlinedButton" that are ancestors of
+widgets with text "1×1": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      _tap (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:19:3)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart:109:17)
+<asynchronous suspension>
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart line 19
+The test description was:
+  full UI build, delete and open cinema at 2.0× 3D=true
+════════════════════════════════════════════════════════════════════════════════════════════════════
+16:29 +125 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 2.0× 3D=true [E]
+  Test failed. See exception logs above.
+  The test description was: full UI build, delete and open cinema at 2.0× 3D=true
+  
+16:29 +125 -8: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_station_footprint_ui_test.dart
+16:39 +125 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_station_footprint_ui_test.dart: all nine cells select and delete the same 3x3 station through the board
+17:13 +126 -8: Some tests failed.

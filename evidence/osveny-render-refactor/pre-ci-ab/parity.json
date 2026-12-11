@@ -1,0 +1,10 @@
+{
+  "ab-old.json": true,
+  "ab-old.log": true,
+  "ab-new.json": true,
+  "ab-new.log": true,
+  "ab-summary.json": true,
+  "ab-validation.json": true,
+  "measurement-provenance.json": true,
+  "ab-results.md": true
+}

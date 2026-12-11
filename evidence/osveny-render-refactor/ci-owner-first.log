@@ -1,0 +1,85 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_fullscreen_actions_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_fullscreen_actions_test.dart: fullscreen placement controls remain enabled after camera publication
+00:02 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_fullscreen_actions_test.dart: fullscreen placement controls remain enabled after camera publication
+00:09 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_fullscreen_actions_test.dart: fullscreen placement controls remain enabled after camera publication
+00:16 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=false 3D=false
+00:22 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=false 3D=false
+00:25 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed card image is reported and camera remains usable
+00:28 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=false 3D=true
+00:30 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed legacy screen image is reported and camera remains usable
+00:32 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=true 3D=false
+00:34 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed 3×3 screen image is reported and camera remains usable
+00:36 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=true 3D=true
+00:37 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_fullscreen_hud_rebuild_test.dart: camera changes do not rebuild fullscreen station or stock controls: extended=true 3D=true
+00:38 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: catalog failure is visible and camera remains usable
+A pálya grafikájának betöltése sikertelen: Unable to load asset: "assets/artwork/milestones/forest/catalog.json".
+The asset does not exist or has empty data.
+#0      PlatformAssetBundle.load.<anonymous closure> (package:flutter/src/services/asset_bundle.dart:332:13)
+#1      StackZoneSpecification._registerUnaryCallback.<anonymous closure>.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:36)
+#2      StackZoneSpecification._run (package:stack_trace/src/stack_zone_specification.dart:207:15)
+#3      StackZoneSpecification._registerUnaryCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:24)
+#4      _rootRunUnary (dart:async/zone_root.dart:48:47)
+#5      _CustomZone.runUnary (dart:async/zone.dart:733:19)
+<asynchronous suspension>
+#6      AssetBundle.loadString (package:flutter/src/services/asset_bundle.dart:92:27)
+<asynchronous suspension>
+#7      ForestCatalog.load (package:hajnal/features/milestones/presentation/forest_catalog.dart:112:18)
+<asynchronous suspension>
+#8      _FutureBuilderState._subscribe.<anonymous closure> (package:flutter/src/widgets/async.dart:641:7)
+<asynchronous suspension>
+
+00:42 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: 3×3 cinema has no guessed screen before its catalog loads
+00:42 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once while a scene asset is still loading
+00:43 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once before cold catalog loading finishes
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1074:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1063:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1698:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  camera responds once before cold catalog loading finishes
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:44 +15 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once before cold catalog loading finishes [E]
+  Test failed. See exception logs above.
+  The test description was: camera responds once before cold catalog loading finishes
+  
+00:45 +15 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart: routine gameplay is silent in compact
+01:06 +16 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart: routine gameplay is silent in compact
+01:11 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference
+01:17 +18 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_silent_gameplay_test.dart: routine gameplay is silent in fullscreen
+01:23 +19 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:26 +20 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:26 +21 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:26 +22 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:26 +23 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:26 +24 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:26 +25 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:32 +26 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:32 +27 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:34 +28 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:34 +29 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:35 +30 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:37 +31 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:37 +32 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:37 +33 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:37 +34 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:37 +35 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:38 +36 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=false
+01:52 +37 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=false
+02:04 +38 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 2.0× 3D=false
+02:15 +39 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.0× 3D=true
+02:25 +40 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=true
+02:35 +41 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 2.0× 3D=true
+02:44 +42 -1: Some tests failed.

@@ -1,0 +1,16 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_publication_test.dart
+00:00 +0: camera publication updates matching frame without notifying HUD
+00:00 +0 -1: camera publication updates matching frame without notifying HUD [E]
+  Expected: <1>
+    Actual: <2>
+  camera does not change HUD readiness
+  
+  package:matcher                                          expect
+  package:flutter_test/src/widget_tester.dart 473:18       expect
+  test/milestones/render_entry_publication_test.dart 32:5  main.<fn>
+  
+00:00 +0 -1: Some tests failed.

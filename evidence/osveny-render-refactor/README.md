@@ -4,7 +4,7 @@ Bázis: `b68be8a3531a86ac4967f2e5fc992f86b9d42e79`.
 Követelmények: [elfogadási jegyzék](../osveny-render-refactor-acceptance.md).
 A fizikai elfogadás **PENDING, USER ONLY**.
 
-[Végső A/B, minden regresszióval](ab-results.md): útlerakás és shell javult, a tartalmas belépés és több állomás/p95 romlott. A refaktor funkcionális kontrolljai sikeresek; általános teljesítménysiker nincs igazolva. [Forrásmanifest](measurement-provenance.json), [veszteség/kamera ellenőrzés](ab-validation.json).
+[Végső A/B, minden regresszióval](ab-results.md), forrás7e9862b: sűrű út335→130ms,shell299→17ms,hideg tartalmas1159→1877ms,8 utas állomás249→500ms.82 csoport/áganként820 export/n=10,veszteség0. A refaktor funkcionális kontrolljai sikeresek; általános teljesítménysiker nincs igazolva. [Forrásmanifest](measurement-provenance.json), [veszteség/kamera ellenőrzés](ab-validation.json).
 
 A helyi mérés Ubuntu/proot ARM64, Flutter test debug/JIT, software Skia,
 412×892 logikai pixel, DPR 1 és SQLite-memóriaadatbázis. A rögzített seed,

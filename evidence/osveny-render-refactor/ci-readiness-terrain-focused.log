@@ -1,0 +1,90 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: empty Basic does not start an unused catalog load
+00:07 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed card image is reported and camera remains usable
+00:16 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed legacy screen image is reported and camera remains usable
+00:21 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed 3×3 screen image is reported and camera remains usable
+00:27 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: a failed scene SVG is reported without disabling the camera
+00:29 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: catalog failure is visible and camera remains usable
+A pálya grafikájának betöltése sikertelen: Unable to load asset: "assets/artwork/milestones/forest/catalog.json".
+The asset does not exist or has empty data.
+#0      PlatformAssetBundle.load.<anonymous closure> (package:flutter/src/services/asset_bundle.dart:332:13)
+#1      StackZoneSpecification._registerUnaryCallback.<anonymous closure>.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:36)
+#2      StackZoneSpecification._run (package:stack_trace/src/stack_zone_specification.dart:207:15)
+#3      StackZoneSpecification._registerUnaryCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:127:24)
+#4      _rootRunUnary (dart:async/zone_root.dart:48:47)
+#5      _CustomZone.runUnary (dart:async/zone.dart:733:19)
+<asynchronous suspension>
+#6      AssetBundle.loadString (package:flutter/src/services/asset_bundle.dart:92:27)
+<asynchronous suspension>
+#7      ForestCatalog.load (package:hajnal/features/milestones/presentation/forest_catalog.dart:112:18)
+<asynchronous suspension>
+#8      _FutureBuilderState._subscribe.<anonymous closure> (package:flutter/src/widgets/async.dart:641:7)
+<asynchronous suspension>
+
+00:35 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: 3×3 cinema has no guessed screen before its catalog loads
+00:35 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once while a scene asset is still loading
+00:37 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once before cold catalog loading finishes
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <Instance of 'Cell'>
+  Actual: <null>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart:544:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart line 544
+The test description was:
+  camera responds once before cold catalog loading finishes
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:39 +8 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_board_readiness_test.dart: camera responds once before cold catalog loading finishes [E]
+  Test failed. See exception logs above.
+  The test description was: camera responds once before cold catalog loading finishes
+  
+00:39 +8 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r04_template_loading_test.dart
+00:50 +8 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r04_template_loading_test.dart: only requested artwork templates are loaded and warm requests reuse them
+00:51 +9 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r04_template_loading_test.dart: the first scene is usable before a distant template loads
+01:07 +10 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart
+01:19 +10 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 1 2D
+01:36 +11 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 1 3D
+01:43 +12 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 2 2D
+01:49 +13 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v4_visual_capture_test.dart: capture V4 2 3D
+01:54 +14 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart
+02:10 +14 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart: armed legacy trace on production entry leads to a real manual clipboard capture
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'Nincs kézi felvétel'
+  Actual: <null>
+   Which: is not a string, map or iterable
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart:109:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart line 109
+The test description was:
+  armed legacy trace on production entry leads to a real manual clipboard capture
+════════════════════════════════════════════════════════════════════════════════════════════════════
+02:27 +14 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart: armed legacy trace on production entry leads to a real manual clipboard capture [E]
+  Test failed. See exception logs above.
+  The test description was: armed legacy trace on production entry leads to a real manual clipboard capture
+  
+02:27 +14 -2: Some tests failed.

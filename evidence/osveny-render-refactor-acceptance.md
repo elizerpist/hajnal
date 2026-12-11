@@ -8,7 +8,7 @@ A tényleges telefonos csíkreferencia közvetlenül megtekintve: `/storage/emul
 
 | ID | Forrás | Kódterület | Elfogadási feltétel | Ellenőrzés | Státusz |
 |---|---|---|---|---|---|
-| RR-01 | U/P§1 | hám/fixture | azonos seed/board/assets/stock, 0/8/50 út és több állomás, régi/új n>=10 | nyers A/B és összesítés | PARTIAL |
+| RR-01 | U/P§1 | hám/fixture | azonos seed/board/assets/stock, 0/8/50 út és több állomás, régi/új n>=10 | nyers A/B és összesítés | DONE |
 | RR-02 | P§1 | főmenü/entry/diagnostics | capture input előtt armed, route/shell/DB/assets/scene/content/interactivity ugyanazon op/token | valódi route teszt, schema2 | DONE |
 | RR-03 | P§2 entry | koordinátor/picture catalog | shell előbb, dedup és bounded/scheduled kezdőnézet; régi ticket nem publikál exit/theme/revision után; loading/error őszinte | fake delayed/stale + route teszt | DONE |
 | RR-04 | P§2 scene | world scene/BoardFrame | kamera-only 0 world/union/decode/retained record; egy matching kamera hit-test/render | számláló/revízió teszt | DONE |
@@ -31,8 +31,8 @@ A CI-zárókör négy alkalmazásfájlt érint: a publication owner minden friss
 
 Az első teljes online kapu7abe618-on1133PASS/43FAIL-lel megállt, APK nem készült. A18 adapterfájl őrzi az összes eredeti állítást, negatív kontrollt és időkorlátot. A126PASS/8FAIL közös kör bizonyította a fennmaradó szemantikai és publikációs hibát; a végső owner-kör42PASS/1FAIL-jében már csak az új teszt SemanticsHandle-lezárása hibázott. Ennek javítása után a lezáró23/23 sikeres, benne mind9 pending/error/cold, mind12 scene-asset, a hatnézetes seam és a valódi main-menu képi próba. A teljes analyze tiszta115,2s; lib/test504 fájl formátuma0 változás. A forráskapu naplói a [CI-zárójelentésben](osveny-render-refactor/ci-closure.md).
 
-RR-01 PARTIAL: a végső production-forrás új n=10 A/B-je a kódcommit után következik. A84ada91 kör változatlan történeti adatként a [pre-ci-ab](osveny-render-refactor/pre-ci-ab/README.md) alatt marad, az előző két kör mellett. A korábbi szoftveres eredmény vegyes; nem állítunk általános vagy25%-os fizikai gyorsulást.
+RR-01 DONE: végleges alkalmazásforrás7e9862b2b05dc3bb891d3a0f1daf5253a31760b7, production-ujjlenyomatb4387da71fcd1c54066e5d6d9e8c12b0382808cb4023057afbbe07289e17c2ec. A [végső A/B](osveny-render-refactor/ab-results.md)82 csoport/áganként820 export/n=10,veszteség0;581 production-fájl változatlan.430 tartalmas kameraművelet mind matching surface-hit/friss terrain0/picture0; további140 elutasított és80 üres kameraállapot külön, közös10. Az eredmény vegyes: sűrű út335→130ms,shell299→17ms; hideg tartalmas1159→1877ms,8 utas állomás249→500ms,üres cold hám1257→1521ms. Nincs általános vagy25%-os fizikai sikerállítás. Mindhárom történeti n=10 kör megmarad.
 
-Ez build előtti pillanatkép. RR-12 PARTIAL: új A/B és közös journal commit/push, majd exact-SHA online teljes source/schema/test CI kötelező az APK előtt. RR-13/14 NOT DONE: csak az aláírt normál HUMAN131 elkészülése, signer/package/version/hash ellenőrzése és tulajdonosi letöltése után zárhatók. E három delivery-sor lezárásának bizonyítéka az adott SHA Actions-futása, artifact-metadata és végső átadás; a felhasználó utasítása szerint utólagos source/journal commit nem készül.
+Ez build előtti pillanatkép. RR-12 PARTIAL: a közös journal/evidence commit/push és az azt követő exact-SHA online teljes source/schema/test CI kötelező az APK előtt. RR-13/14 NOT DONE: csak az aláírt normál HUMAN131 elkészülése, signer/package/version/hash ellenőrzése és tulajdonosi letöltése után zárhatók. E három delivery-sor lezárásának bizonyítéka az adott SHA Actions-futása, artifact-metadata és végső átadás; a felhasználó utasítása szerint utólagos source/journal commit nem készül.
 
 RR-15 kifejezetten a felhasználó által magának fenntartott, átadás utáni fázis: „a fizikai tesztet én végzem”. A software kontroll és a build nem zárja le a telefonos csík/performance elfogadást. **PENDING, USER ONLY**.
