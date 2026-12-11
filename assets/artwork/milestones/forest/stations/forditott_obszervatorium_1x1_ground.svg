@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Fordított Obszervatórium 1×1</title>
+  <defs>
+    <clipPath id="island-contour">
+      <path d="M14 14Q14 14 19 12.07Q24 10.15 32.5 8.57Q41 7 44.5 5Q48 3 50 1.5Q52 0 53.5 0Q55 0 64 0Q73 0 74.5 0Q76 0 78 1.5Q80 3 83.5 5Q87 7 91.5 7.97Q96 8.94 102 13.16Q108 17.38 111.5 15.69Q115 14 114.5 14Q114 14 116.81 19Q119.63 24 120.31 32.5Q121 41 123 44.5Q125 48 126.5 50Q128 52 128 53.5Q128 55 128 64Q128 73 128 74.5Q128 76 126.5 78Q125 80 123 83.5Q121 87 116.31 91.5Q111.63 96 112.07 102Q112.52 108 113.26 111.5Q114 115 114.5 114.5Q115 114 111.5 112.42Q108 110.85 102 110.62Q96 110.38 91.5 115.69Q87 121 83.5 123Q80 125 78 126.5Q76 128 74.5 128Q73 128 64 128Q55 128 53.5 128Q52 128 50 126.5Q48 125 44.5 123Q41 121 32.5 119.03Q24 117.07 19 115.53Q14 114 14 114.5Q14 115 13.94 111.5Q13.88 108 10.53 102Q7.18 96 7.09 91.5Q7 87 5 83.5Q3 80 1.5 78Q0 76 0 74.5Q0 73 0 64Q0 55 0 53.5Q0 52 1.5 50Q3 48 5 44.5Q7 41 11.27 32.5Q15.54 24 14.77 19Q14 14 14 14Z" fill="#fff" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#island-contour)">
+    <g id="meadow-texture">
+      <path d="M40.48 27.8q2.41 -1.6 4.82 -.25q-2.41 1.6 -4.82 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M43.48 26.8l-1.6 -2.6m2.8 2.2l1.5 -2.2" fill="none" stroke="#8eaa78" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M40.63 31.42q1.84 -1.6 3.67 -.25q-1.84 1.6 -3.67 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M94.45 9.83q1.9 -1.6 3.8 -.25q-1.9 1.6 -3.8 .25Z" fill="#9faf77" opacity=".70" />
+      <path d="M10.9 21.67q1.35 -1.6 2.7 -.25q-1.35 1.6 -2.7 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M92.44 78.18q1.81 -1.6 3.61 -.25q-1.81 1.6 -3.61 .25Z" fill="#9faf77" opacity=".70" />
+      <path d="M64.99 102.32q1.97 -1.6 3.95 -.25q-1.97 1.6 -3.95 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M74.28 61.64q1.72 -1.6 3.44 -.25q-1.72 1.6 -3.44 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M95.88 63.14q0.99 -1.6 1.98 -.25q-0.99 1.6 -1.98 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M98.88 62.14l-1.6 -2.6m2.8 2.2l1.5 -2.2" fill="none" stroke="#8eaa78" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M111.33 20.21q2.27 -1.6 4.55 -.25q-2.27 1.6 -4.55 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M47.56 18.66q1.35 -1.6 2.7 -.25q-1.35 1.6 -2.7 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M11.76 26.03q2.29 -1.6 4.59 -.25q-2.29 1.6 -4.59 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M87.69 19.15q1.34 -1.6 2.68 -.25q-1.34 1.6 -2.68 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M90.39 90.77q2.15 -1.6 4.31 -.25q-2.15 1.6 -4.31 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M51.96 117.43q2.34 -1.6 4.69 -.25q-2.34 1.6 -4.69 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M61.71 114.16q1.46 -1.6 2.92 -.25q-1.46 1.6 -2.92 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M64.71 113.16l-1.6 -2.6m2.8 2.2l1.5 -2.2" fill="none" stroke="#8eaa78" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M29.65 84.11q1.43 -1.6 2.87 -.25q-1.43 1.6 -2.87 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M99.14 61.97q2.18 -1.6 4.36 -.25q-2.18 1.6 -4.36 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M10.75 63.04q1.34 -1.6 2.69 -.25q-1.34 1.6 -2.69 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M50.5 103.79q2.46 -1.6 4.93 -.25q-2.46 1.6 -4.93 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M62.78 16.79q1.98 -1.6 3.97 -.25q-1.98 1.6 -3.97 .25Z" fill="#c5cc92" opacity=".70" />
+      <path d="M100.81 83.36q2.45 -1.6 4.9 -.25q-2.45 1.6 -4.9 .25Z" fill="#9faf77" opacity=".70" />
+      <path d="M101.82 14.4q2.11 -1.6 4.22 -.25q-2.11 1.6 -4.22 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M104.82 13.4l-1.6 -2.6m2.8 2.2l1.5 -2.2" fill="none" stroke="#8eaa78" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M63.02 103.18q1.96 -1.6 3.92 -.25q-1.96 1.6 -3.92 .25Z" fill="#9faf77" opacity=".70" />
+      <path d="M66.72 86.36q1.19 -1.6 2.38 -.25q-1.19 1.6 -2.38 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M53.98 50.19q1.78 -1.6 3.57 -.25q-1.78 1.6 -3.57 .25Z" fill="#a3b57a" opacity=".70" />
+      <path d="M43.56 74.74q1.46 -1.6 2.92 -.25q-1.46 1.6 -2.92 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M91.26 30.56q1.46 -1.6 2.91 -.25q-1.46 1.6 -2.91 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M94.99 79.04q1.79 -1.6 3.58 -.25q-1.79 1.6 -3.58 .25Z" fill="#9faf77" opacity=".70" />
+      <path d="M53.94 73.36q1.13 -1.6 2.25 -.25q-1.13 1.6 -2.25 .25Z" fill="#b9c68a" opacity=".70" />
+      <path d="M56.94 72.36l-1.6 -2.6m2.8 2.2l1.5 -2.2" fill="none" stroke="#8eaa78" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="walkable-paths">
+      <path d="M64 -14V15.36C64 43.52 31 48 65 82 M142 64H112.64C87.04 64 107 70 65 82 M64 142V113.92C64 92.16 77 115 65 82 M-14 64H15.36C42.24 64 40 95 65 82" fill="none" stroke="#a49872" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M64 -14V15.36C64 43.52 31 48 65 82 M142 64H112.64C87.04 64 107 70 65 82 M64 142V113.92C64 92.16 77 115 65 82 M-14 64H15.36C42.24 64 40 95 65 82" fill="none" stroke="#d5c293" stroke-width="21" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M64 -14V15.36C64 43.52 31 48 65 82 M142 64H112.64C87.04 64 107 70 65 82 M64 142V113.92C64 92.16 77 115 65 82 M-14 64H15.36C42.24 64 40 95 65 82" fill="none" stroke="#f3dfb2" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>
