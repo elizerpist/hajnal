@@ -1,0 +1,32 @@
+Run: https://github.com/elizerpist/hajnal/actions/runs/48694211889
+Source: 18ca967eebb76ad5baf504e532fa7da6d77a3edb
+Result: 1092 passed, 1 failed. Signed APK build skipped; no APK produced.
+
+2026-12-11T02:02:48.4413580Z ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+2026-12-11T02:02:48.4452744Z The following TestFailure was thrown running a test:
+2026-12-11T02:02:48.4453816Z Expected: no matching candidates
+2026-12-11T02:02:48.4482908Z   Actual: _TextWidgetFinder:<Found 1 widget with text "2×2": [
+2026-12-11T02:02:48.4489024Z             Text("2×2", dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+2026-12-11T02:02:48.4490019Z           ]>
+2026-12-11T02:02:48.4490539Z    Which: means one was found but none were expected
+2026-12-11T02:02:48.4490939Z
+2026-12-11T02:02:48.4491176Z When the exception was thrown, this was the stack:
+2026-12-11T02:02:48.4492266Z #4      main.<anonymous closure> (file:///home/runner/work/***/***/test/milestones/v5_page_flow_test.dart:329:5)
+2026-12-11T02:02:48.4492948Z <asynchronous suspension>
+2026-12-11T02:02:48.4493612Z #5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+2026-12-11T02:02:48.4494370Z <asynchronous suspension>
+2026-12-11T02:02:48.4494976Z #6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+2026-12-11T02:02:48.4495982Z <asynchronous suspension>
+2026-12-11T02:02:48.4496408Z <asynchronous suspension>
+2026-12-11T02:02:48.4496866Z (elided one frame from package:stack_trace)
+2026-12-11T02:02:48.4497267Z
+2026-12-11T02:02:48.4497609Z This was caught by the test expectation on the following line:
+2026-12-11T02:02:48.4498329Z   file:///home/runner/work/***/***/test/milestones/v5_page_flow_test.dart line 329
+2026-12-11T02:02:48.4499120Z The test description was:
+2026-12-11T02:02:48.4499646Z   empty board, first station, fullscreen and card preference
+2026-12-11T02:02:48.4500563Z ════════════════════════════════════════════════════════════════════════════════════════════════════
+2026-12-11T02:02:48.4502027Z 03:36 +606 -1: /home/runner/work/***/***/test/milestones/v6_zoom_interaction_flow_test.dart: full UI build, delete and open cinema at 1.5× 3D=false
+2026-12-11T02:02:48.4503237Z 03:36 +606 -1: /home/runner/work/***/***/test/milestones/v5_page_flow_test.dart: empty board, first station, fullscreen and card preference [E]
+2026-12-11T02:02:48.4504010Z   Test failed. See exception logs above.
+2026-12-11T02:02:48.4504879Z   The test description was: empty board, first station, fullscreen and card preference
+2026-12-11T02:02:48.4506888Z

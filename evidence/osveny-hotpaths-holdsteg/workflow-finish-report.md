@@ -75,3 +75,9 @@ Az átadás: közvetlen asset link, pontos fájlnév, teljes forrás SHA, APK SH
 - `python3 scripts/test_release_candidate.py`: 3/3 PASS.
 - Mind a négy új shell helper és `ci_verify.sh`: `bash -n` PASS; `git diff --check` PASS. A két workflow YAML feldolgozása Ubuntu meglévő Python/YAML környezetében PASS.
 - A teljes `test_release_tools.py` Ubuntu/proot futtatása: 25/25 PASS, a három JVM-próbával együtt (202,961 s). A tooling review nem indította a teljes `ci_verify.sh`-t; ez a végleges jelölt egyszeri online pre-build köre.
+
+## Parent online tapasztalat a build előtt
+
+A feature push18ca967 regisztrációja ténylegesen létrejött: run48694080212, megfelelő SHA, kihagyott job. A fájlnév szerinti GET workflow404-et adhat, mert a default main ágon nincs workflow; az aktív regisztráció workflow_id értéke a run API-jából kiolvasható. A numerikus449213307 GET aktív, helyes pathot ad, és a kézi feature dispatch ténylegesen működött. Ez nem igényelt defaultbranch-módosítást.
+
+Az első source-only kapu run48694211889 eredménye1092 PASS/1 v5 UI-teszt hiba; a build/aláírás/feltöltés kimaradt. A magasabb méretpanel a teszt korábban eltett preview-közepét takarta. A test-only javítás a meglévő kameranyilat és az aktuális BoardCamera.project/cellAt szerződést használja, minden eredeti bezárás/lerakás/törlés assertion megtartásával. A helyi célzott RED után a javított forgatókönyv GREEN. Az első SHA nem kap rerunt, foglalása megmarad; a korrigált új forrás-SHA egyszer kapja a pre-build CI-t, az első és egyetlen aláírt APK előtt.

@@ -40,5 +40,21 @@
     "C": "283a400eef0d25b367d4f75257148b25e1157f3e",
     "Tooling": "1ce0bb33ba9377d9930206c8b6202e02dc7a37f8"
   },
-  "evidenceLogFormatting": "Trailing spaces removed only; event data/PNG/hash manifests unchanged"
+  "evidenceLogFormatting": "Trailing spaces removed only; event data/PNG/hash manifests unchanged",
+  "preBuildTestCorrection": {
+    "firstSourceSha": "18ca967eebb76ad5baf504e532fa7da6d77a3edb",
+    "firstRun": 48694211889,
+    "firstCiPassed": 1092,
+    "firstCiFailed": 1,
+    "apkBuildSkipped": true,
+    "test": "v5_page_flow_test.dart",
+    "localRed": "same failure reproduced",
+    "localGreen": {
+      "passed": 1,
+      "failed": 0
+    },
+    "focusedAnalyze": "PASS",
+    "productionCodeChanged": false,
+    "newSourceCi": "pending; once before first signed APK"
+  }
 }

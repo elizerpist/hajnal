@@ -324,7 +324,18 @@ void main() {
     await tester.tap(find.byTooltip('Fényszövő'));
     await tester.pump();
     expect(find.text('2×2'), findsOneWidget);
-    await tester.tapAt(point);
+    // The fit-status row can cover the old preview centre. Expose the cell
+    // through the existing camera control, then tap its current projection.
+    await tester.tap(find.byTooltip('Nézet felfelé'));
+    await tester.pump();
+    expect(find.text('2×2'), findsOneWidget);
+    final liveBoard = find.byType(WaterBoardView);
+    final liveCamera = tester.widget<WaterBoardView>(liveBoard).frame!.camera;
+    final livePoint = liveCamera.project(
+      Offset(target.column + .5, target.row + .5),
+    );
+    expect(liveCamera.cellAt(livePoint), target);
+    await tester.tapAt(tester.getTopLeft(liveBoard) + livePoint);
     await tester.pump();
     expect(find.text('2×2'), findsNothing);
     expect(find.text('Lerakás'), findsOneWidget);
