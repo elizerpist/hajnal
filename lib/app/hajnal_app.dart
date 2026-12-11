@@ -1,6 +1,8 @@
 import '../features/milestones/application/water_board_store.dart';
 import '../features/milestones/application/water_controller.dart';
 import '../features/milestones/application/board_diagnostics.dart';
+import '../features/milestones/application/water_entry_diagnostics.dart';
+import '../features/milestones/application/water_entry_coordinator.dart';
 import '../features/milestones/presentation/water_page.dart';
 import '../features/milestones/presentation/forest_picture_catalog.dart';
 import '../features/sponsor/application/time_picker.dart';
@@ -71,6 +73,7 @@ class HajnalApp extends StatefulWidget {
     this.reflection,
     this.voice,
     this.waterBoard,
+    this.waterEntryDiagnostics,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -94,6 +97,7 @@ class HajnalApp extends StatefulWidget {
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
   final WaterBoardStore? waterBoard;
+  final WaterEntryDiagnostics? waterEntryDiagnostics;
   @override
   State<HajnalApp> createState() => _HajnalAppState();
 }
@@ -209,6 +213,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       reflection: widget.reflection,
       voice: widget.voice,
       waterBoard: widget.waterBoard,
+      waterEntryDiagnostics: widget.waterEntryDiagnostics,
     ),
   );
 }
@@ -237,6 +242,7 @@ class _Bootstrap extends StatefulWidget {
     this.reflection,
     this.voice,
     this.waterBoard,
+    this.waterEntryDiagnostics,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -260,17 +266,22 @@ class _Bootstrap extends StatefulWidget {
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
   final WaterBoardStore? waterBoard;
+  final WaterEntryDiagnostics? waterEntryDiagnostics;
   @override
   State<_Bootstrap> createState() => _BootstrapState();
 }
 
 class _BootstrapState extends State<_Bootstrap> {
   bool _waterOpen = false;
+  late final WaterEntryDiagnostics _entryDiagnostics =
+      widget.waterEntryDiagnostics ?? WaterEntryDiagnostics();
   AssetBundle? _waterBundle;
+  bool? _waterPicturesScheduled;
   ForestPictureCatalog? _waterPictures;
 
   @override
   void dispose() {
+    _entryDiagnostics.dispose();
     _waterPictures?.dispose();
     super.dispose();
   }
@@ -280,42 +291,50 @@ class _BootstrapState extends State<_Bootstrap> {
     if (_waterOpen || store == null) return;
     _waterOpen = true;
     final bundle = DefaultAssetBundle.of(context);
-    if (!identical(_waterBundle, bundle)) {
+    if (!identical(_waterBundle, bundle) ||
+        _waterPicturesScheduled != _entryDiagnostics.usePreparedTerrain) {
       _waterPictures?.dispose();
       _waterBundle = bundle;
+      _waterPicturesScheduled = _entryDiagnostics.usePreparedTerrain;
       _waterPictures = ForestPictureCatalog(
         bundle: bundle,
         maximumPictures: 128,
+        scheduled: _entryDiagnostics.usePreparedTerrain,
       );
     }
-    final diagnostics = BoardDiagnostics()
-      ..startPlacementTrace({
-        'appSha': const String.fromEnvironment(
-          'HAJNAL_BUILD_SHA',
-          defaultValue: 'ismeretlen',
-        ),
-      });
+    final diagnostics = _entryDiagnostics.takeArmed() ?? BoardDiagnostics();
     final openingOperation = diagnostics.accept('open');
     diagnostics.event('navigation', 'route_start', op: openingOperation);
-    final controller = WaterController(
+    final coordinator = WaterEntryCoordinator(
       store,
-      diagnostics: diagnostics,
-      openingOperation: openingOperation,
+      diagnostics,
+      openingOperation,
     );
+    final legacyController = _entryDiagnostics.usePreparedTerrain
+        ? null
+        : coordinator.start();
     final route = Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
-            builder: (_) => WaterPage(
-              controller: controller,
-              diagnostics: diagnostics,
-              openingOperation: openingOperation,
-              pictures: _waterPictures,
-            ),
+            builder: (_) => legacyController != null
+                ? WaterPage(
+                    controller: legacyController,
+                    diagnostics: diagnostics,
+                    openingOperation: openingOperation,
+                    pictures: _waterPictures,
+                    usePreparedTerrain: false,
+                  )
+                : _WaterEntryShell(
+                    coordinator: coordinator,
+                    diagnostics: diagnostics,
+                    openingOperation: openingOperation,
+                    pictures: _waterPictures,
+                    usePreparedTerrain: _entryDiagnostics.usePreparedTerrain,
+                  ),
           ),
         )
         .whenComplete(() async {
-          await controller.close();
-          controller.dispose();
+          await coordinator.close();
           _waterOpen = false;
         });
     widget.trackRoute?.call(route);
@@ -571,7 +590,7 @@ class _BootstrapState extends State<_Bootstrap> {
           });
         }
       }
-      return Dashboard(
+      final dashboard = Dashboard(
         controller: controller,
         onOnboarding: _openOnboarding,
         modules: widget.onboardingStore?.watchModules(),
@@ -588,10 +607,131 @@ class _BootstrapState extends State<_Bootstrap> {
         practice: widget.practice,
         reflection: widget.reflection,
         onMilestones: widget.waterBoard == null ? null : _openWater,
+        onMilestonesPointerDown: (event) => _entryDiagnostics.armed
+            ?.pointerDown('open', event.pointer, event.timeStamp, const {}),
+        onMilestonesPointerUp: (event) =>
+            _entryDiagnostics.armed?.pointerUp(event.pointer, event.timeStamp),
+        onMilestonesPointerCancel: (event) => _entryDiagnostics.armed
+            ?.pointerUp(event.pointer, event.timeStamp, cancelled: true),
         onReflection: widget.reflection == null
             ? null
             : () => _openReflection(),
       );
+      if (widget.waterBoard == null) return dashboard;
+      return Stack(
+        children: [
+          dashboard,
+          Positioned(
+            top: MediaQuery.paddingOf(context).top,
+            right: 80,
+            child: Material(
+              color: Theme.of(context).colorScheme.surface,
+              shape: const CircleBorder(),
+              child: PopupMenuButton<String>(
+                tooltip: 'Térképdiagnosztika',
+                icon: const Icon(Icons.bug_report_outlined),
+                onSelected: (choice) {
+                  if (choice == 'arm') {
+                    _entryDiagnostics.arm({
+                      'appSha': const String.fromEnvironment(
+                        'HAJNAL_BUILD_SHA',
+                        defaultValue: 'ismeretlen',
+                      ),
+                    });
+                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                      const SnackBar(
+                        content: Text('A mérés 20 másodpercre élesítve.'),
+                      ),
+                    );
+                  } else {
+                    setState(
+                      () => _entryDiagnostics.usePreparedTerrain =
+                          choice == 'new',
+                    );
+                  }
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'arm',
+                    child: Text('Mérés élesítése'),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: 'old',
+                    checked: !_entryDiagnostics.usePreparedTerrain,
+                    child: const Text('Régi renderer'),
+                  ),
+                  CheckedPopupMenuItem(
+                    value: 'new',
+                    checked: _entryDiagnostics.usePreparedTerrain,
+                    child: const Text('Új renderer'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     },
   );
+}
+
+class _WaterEntryShell extends StatefulWidget {
+  const _WaterEntryShell({
+    required this.coordinator,
+    required this.diagnostics,
+    required this.openingOperation,
+    required this.pictures,
+    required this.usePreparedTerrain,
+  });
+  final WaterEntryCoordinator coordinator;
+  final BoardDiagnostics diagnostics;
+  final int? openingOperation;
+  final ForestPictureCatalog? pictures;
+  final bool usePreparedTerrain;
+
+  @override
+  State<_WaterEntryShell> createState() => _WaterEntryShellState();
+}
+
+class _WaterEntryShellState extends State<_WaterEntryShell> {
+  WaterController? _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.diagnostics.event(
+        'navigation',
+        'shell_ready',
+        op: widget.openingOperation,
+      );
+      WidgetsBinding.instance.scheduleFrameCallback((_) {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        setState(() => _controller = widget.coordinator.start());
+      });
+      WidgetsBinding.instance.scheduleFrame();
+    });
+  }
+
+  @override
+  void dispose() {
+    if (_controller == null) widget.diagnostics.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _controller == null
+      ? Scaffold(
+          key: Key('water-entry-shell'),
+          appBar: AppBar(title: const Text('Mérföldkövek')),
+          body: const Center(child: CircularProgressIndicator()),
+        )
+      : WaterPage(
+          controller: _controller!,
+          diagnostics: widget.diagnostics,
+          openingOperation: widget.openingOperation,
+          pictures: widget.pictures,
+          usePreparedTerrain: widget.usePreparedTerrain,
+        );
 }

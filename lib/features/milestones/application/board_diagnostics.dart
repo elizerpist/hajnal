@@ -102,6 +102,7 @@ class BoardDiagnostics extends ChangeNotifier {
       recording &&
       (!_lagCapture ||
           const {
+            'open',
             'pan',
             'zoom',
             'place',

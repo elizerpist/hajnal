@@ -43,11 +43,13 @@ class WaterPage extends StatefulWidget {
     this.diagnostics,
     this.openingOperation,
     this.pictures,
+    this.usePreparedTerrain = true,
   });
   final WaterController controller;
   final BoardDiagnostics? diagnostics;
   final int? openingOperation;
   final ForestPictureCatalog? pictures;
+  final bool usePreparedTerrain;
   @override
   State<WaterPage> createState() => _WaterPageState();
 }
@@ -493,7 +495,11 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       _pictureBundle = bundle;
       _pictures =
           widget.pictures ??
-          ForestPictureCatalog(bundle: bundle, maximumPictures: 128);
+          ForestPictureCatalog(
+            bundle: bundle,
+            maximumPictures: 128,
+            scheduled: widget.usePreparedTerrain,
+          );
     }
   }
 
@@ -1449,6 +1455,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                       captureToken: frameToken,
                     ),
                     child: WaterBoardView(
+                      usePreparedTerrain: widget.usePreparedTerrain,
                       controller: controller,
                       onOpenCinema: () => _openStation('garden_cinema'),
                       onOpenStation: (station, media) =>
@@ -1970,6 +1977,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                             frameToken,
                                                       ),
                                                   child: WaterBoardView(
+                                                    usePreparedTerrain: widget
+                                                        .usePreparedTerrain,
                                                     controller: controller,
                                                     onOpenCinema: () =>
                                                         _openStation(

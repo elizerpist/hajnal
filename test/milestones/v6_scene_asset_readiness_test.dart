@@ -214,6 +214,34 @@ void main() {
     store.weaver = true;
     await controller.refresh();
     await tester.pump();
+    expect(
+      find.byKey(const ValueKey(('station-card', 'fenyszovo'))),
+      findsNothing,
+      reason: 'the old image remains until the new scene is usable',
+    );
+    final pendingBoard = find.byType(WaterBoardView);
+    final pendingFrame = tester.widget<WaterBoardView>(pendingBoard).frame!;
+    const queuedCell = Cell(5, 6);
+    expect(find.byKey(const ValueKey(('target', queuedCell))), findsOneWidget);
+    expect(
+      pendingFrame.visibleTargets.map((target) => target.cell),
+      contains(queuedCell),
+    );
+    final queuedCenter = pendingFrame.camera.project(const Offset(5.5, 6.5));
+    await tester.tapAt(tester.getTopLeft(pendingBoard) + queuedCenter);
+    expect(
+      controller.target,
+      isNull,
+      reason: 'input waits for the matching image',
+    );
+    await waitForWaterBoard(tester);
+    expect(
+      controller.target,
+      queuedCell,
+      reason: 'the compatible queued tap is replayed',
+    );
+    expect(pending.isCompleted, isFalse);
+    expect(find.byKey(const Key('water-world-complete')), findsNothing);
     final card = find.byKey(const ValueKey(('station-card', 'fenyszovo')));
     expect(card, findsOneWidget);
     final image = find.descendant(of: card, matching: find.byType(Image));
@@ -267,6 +295,69 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final completeDeadline = Stopwatch()..start();
+    while (find.byKey(const Key('water-world-complete')).evaluate().isEmpty &&
+        completeDeadline.elapsed < const Duration(seconds: 45)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump();
+    }
+    expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+  });
+  testWidgets('a queued target is discarded after the camera changes', (
+    tester,
+  ) async {
+    rootBundle.evict(forestCatalogAsset);
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _GrowingBoard();
+    final controller = WaterController(store);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: WaterPage(controller: controller),
+      ),
+    );
+    await waitForWaterBoard(tester);
+    final bytes = (await tester.runAsync(() => rootBundle.load(_card)))!;
+    final pending = Completer<ByteData?>();
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMessageHandler('flutter/assets', (message) async {
+      final path = utf8.decode(message!.buffer.asUint8List());
+      if (path == _card) return pending.future;
+      final file = File(path);
+      if (!await file.exists()) return null;
+      return ByteData.sublistView(await file.readAsBytes());
+    });
+    addTearDown(() {
+      if (!pending.isCompleted) pending.complete(bytes);
+      messenger.setMockMessageHandler('flutter/assets', null);
+    });
+    store.weaver = true;
+    await controller.refresh();
+    await tester.pump();
+    final board = find.byType(WaterBoardView);
+    final frame = tester.widget<WaterBoardView>(board).frame!;
+    expect(find.byKey(const Key('water-board-pending')), findsOneWidget);
+    await tester.tapAt(
+      tester.getTopLeft(board) + frame.camera.project(const Offset(5.5, 6.5)),
+    );
+    expect(controller.target, isNull);
+    await controller.togglePerspective();
+    await tester.pump();
+    await waitForWaterBoard(tester);
+    expect(
+      controller.target,
+      isNull,
+      reason: 'a tap from another camera cannot select a new target',
+    );
+    pending.complete(bytes);
     await tester.pumpWidget(const SizedBox());
     await controller.close();
     controller.dispose();

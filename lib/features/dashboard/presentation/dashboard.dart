@@ -34,6 +34,9 @@ class Dashboard extends StatefulWidget {
     this.reflection,
     this.onReflection,
     this.onMilestones,
+    this.onMilestonesPointerDown,
+    this.onMilestonesPointerUp,
+    this.onMilestonesPointerCancel,
     this.onApplicationReset,
   });
   final BootstrapController controller;
@@ -50,6 +53,9 @@ class Dashboard extends StatefulWidget {
   final ReflectionStore? reflection;
   final VoidCallback? onReflection;
   final VoidCallback? onMilestones;
+  final PointerDownEventListener? onMilestonesPointerDown;
+  final PointerUpEventListener? onMilestonesPointerUp;
+  final PointerCancelEventListener? onMilestonesPointerCancel;
   final VoidCallback? onApplicationReset;
   @override
   State<Dashboard> createState() => _DashboardState();
@@ -491,24 +497,29 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                         ignoring: progress.value > .1,
                         child: Opacity(
                           opacity: 1 - progress.value,
-                          child: OutlinedButton(
-                            onPressed: widget.onMilestones,
-                            style: HajnalStyle.of(context)
-                                .button(ButtonRole.compact)
-                                .copyWith(
-                                  side: const WidgetStatePropertyAll(
-                                    BorderSide.none,
+                          child: Listener(
+                            onPointerDown: widget.onMilestonesPointerDown,
+                            onPointerUp: widget.onMilestonesPointerUp,
+                            onPointerCancel: widget.onMilestonesPointerCancel,
+                            child: OutlinedButton(
+                              onPressed: widget.onMilestones,
+                              style: HajnalStyle.of(context)
+                                  .button(ButtonRole.compact)
+                                  .copyWith(
+                                    side: const WidgetStatePropertyAll(
+                                      BorderSide.none,
+                                    ),
                                   ),
-                                ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.map_outlined),
-                                SizedBox(width: 8),
-                                Text('Mérföldkövek'),
-                                SizedBox(width: 8),
-                                Icon(Icons.chevron_right),
-                              ],
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.map_outlined),
+                                  SizedBox(width: 8),
+                                  Text('Mérföldkövek'),
+                                  SizedBox(width: 8),
+                                  Icon(Icons.chevron_right),
+                                ],
+                              ),
                             ),
                           ),
                         ),

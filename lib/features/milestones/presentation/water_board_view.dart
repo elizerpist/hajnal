@@ -19,13 +19,10 @@ import 'forest_terrain.dart';
 import 'forest_picture_catalog.dart';
 import 'map_artwork_theme.dart';
 import 'station_card.dart';
+import 'world_scene.dart';
+import 'forest_world_preparer.dart';
 
 const _assets = 'assets/artwork/milestones/sea';
-const _basicRoads = {
-  TileType.straight: '$_assets/road_straight.svg',
-  TileType.curve: '$_assets/road_curve.svg',
-  TileType.tee: '$_assets/road_tee.svg',
-};
 const _photo = 'assets/artwork/milestones/rewards/rambo_panda_preview.webp';
 const _gray = ColorFilter.matrix(<double>[
   .2126,
@@ -74,7 +71,9 @@ class WaterBoardView extends StatefulWidget {
     this.themePalette,
     this.onThemeReady,
     this.onThemeError,
+    this.usePreparedTerrain = true,
   });
+  final bool usePreparedTerrain;
   final MapArtworkTheme theme, requestedTheme;
   final Map<String, Color>? themePalette;
   final void Function(MapArtworkTheme, Map<String, Color>?)? onThemeReady;
@@ -101,8 +100,13 @@ class WaterBoardView extends StatefulWidget {
 }
 
 class _WaterBoardViewState extends State<WaterBoardView> {
-  final ForestBlockCache _forestCache = ForestBlockCache();
-  final ForestBlockCache _coastCache = ForestBlockCache();
+  final ForestWorldPreparer _worldPreparer = ForestWorldPreparer();
+  late ForestBlockCache _forestCache = ForestBlockCache(
+    incremental: widget.usePreparedTerrain,
+  );
+  late ForestBlockCache _coastCache = ForestBlockCache(
+    incremental: widget.usePreparedTerrain,
+  );
   Object? _allPieceInput;
   List<ForestPiece> _allPieceValue = const [];
   Object? _coastInput;
@@ -143,6 +147,10 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   MapArtworkTheme _pictureTheme = MapArtworkTheme.classic;
   bool _themeLoading = false;
   int _themeGeneration = 0;
+  int? _themeRevision;
+  int? _preparingRevision;
+  WaterState? _preparingState;
+  ForestPreparedScene? _preparingScene;
 
   @override
   void didChangeDependencies() {
@@ -153,7 +161,11 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       _pictureBundle = bundle;
       _groundPictures =
           widget.pictures ??
-          ForestPictureCatalog(bundle: bundle, maximumPictures: 128);
+          ForestPictureCatalog(
+            bundle: bundle,
+            maximumPictures: 128,
+            scheduled: widget.usePreparedTerrain,
+          );
       _ownsPictures = widget.pictures == null;
       _pictureScene = null;
       _assetsReady = false;
@@ -163,6 +175,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
 
   @override
   void dispose() {
+    _worldPreparer.cancel();
     if (_ownsPictures) _groundPictures?.dispose();
     super.dispose();
   }
@@ -170,11 +183,34 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   @override
   void didUpdateWidget(covariant WaterBoardView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.usePreparedTerrain != widget.usePreparedTerrain) {
+      _worldPreparer.cancel();
+      if (_ownsPictures) {
+        _groundPictures?.dispose();
+        _groundPictures = ForestPictureCatalog(
+          bundle: _pictureBundle,
+          maximumPictures: 128,
+          scheduled: widget.usePreparedTerrain,
+        );
+        _pictureScene = null;
+        _assetsReady = false;
+        _catalogLoading = false;
+      }
+      _forestCache = ForestBlockCache(incremental: widget.usePreparedTerrain);
+      _coastCache = ForestBlockCache(incremental: widget.usePreparedTerrain);
+      _forestInput = null;
+      _persistentForestInput = null;
+      _forestGeometry = null;
+      _coastInput = null;
+      _coastGeometry = null;
+      _sceneInput = null;
+    }
     if (oldWidget.requestedTheme != widget.requestedTheme) {
       _themeGeneration++;
       _themeLoading = false;
     }
     if (oldWidget.theme != widget.theme) {
+      _worldPreparer.cancel();
       _catalogLoading = false;
       _extrasRevision++;
     }
@@ -182,7 +218,11 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       if (_ownsPictures) _groundPictures?.dispose();
       _groundPictures =
           widget.pictures ??
-          ForestPictureCatalog(bundle: _pictureBundle, maximumPictures: 128);
+          ForestPictureCatalog(
+            bundle: _pictureBundle,
+            maximumPictures: 128,
+            scheduled: widget.usePreparedTerrain,
+          );
       _ownsPictures = widget.pictures == null;
       _pictureScene = null;
       _assetsReady = false;
@@ -207,7 +247,20 @@ class _WaterBoardViewState extends State<WaterBoardView> {
   ForestPreparedScene? _failedScene;
   Object? _sceneInput;
   ForestPreparedScene? _sceneValue;
+  WorldScene? _worldSceneValue;
+  ForestPreparedScene? _partialScene;
+  int? _partialRevision;
+  int? _completeRevision;
+  WaterState? _partialState;
+  WaterState? _completeState;
+  WaterState? _geometryState;
+  bool _worldComplete = false;
+  bool _worldResourcesComplete = false;
   BoardFrame? _latestFrame;
+  Widget? _retainedBoard;
+  BoardFrame? _retainedFrame;
+  final List<(Offset, BoardFrame, MapArtworkTheme, Cell?)> _pendingBoardTaps =
+      [];
 
   bool _sceneVisible(Cell cell, int extent) {
     final visible = _latestFrame?.visibleCells;
@@ -244,7 +297,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       state,
       catalog,
       preview,
-      _latestFrame?.camera,
+      widget.usePreparedTerrain ? null : _latestFrame?.camera,
       _latestFrame?.selection,
       widget.theme,
     );
@@ -269,23 +322,45 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       return _sceneValue!;
     }
     _sceneInput = input;
-    _sceneValue = (
-      artworks: _sceneArtworkIds(catalog),
-      geometry: _geometryArtworkIds(catalog),
-      roads: {
-        if (!state.extended)
-          for (final tile in state.tiles)
-            if (_sceneVisible(Cell(tile.column, tile.row), 1))
-              _basicRoads[tile.type]!,
-        if (!state.extended &&
-            preview != null &&
-            _latestFrame?.selection != null &&
-            _sceneVisible(_latestFrame!.selection!, 1))
-          _basicRoads[_latestFrame!.selected]!,
-      },
-      cards: _sceneCardAssets(),
-      cinema: _legacyCinemaAssets(),
-    );
+    if (widget.usePreparedTerrain) {
+      _worldSceneValue = WorldScene(
+        state: state,
+        catalog: catalog,
+        preview: preview,
+        selection: _latestFrame?.selection,
+        selected: _latestFrame?.selected ?? widget.controller.selected,
+        initiallyVisible: _latestFrame?.visibleCells.toSet() ?? const {},
+        cardAssets: {
+          for (final station in state.stations.values)
+            station.key: [
+              for (final media in widget.controller.stationMedia(station.key))
+                media.cardAsset,
+            ],
+        },
+      );
+      _sceneValue = _worldSceneValue!.resources;
+    } else {
+      _worldSceneValue = null;
+      _sceneValue = (
+        artworks: _sceneArtworkIds(catalog),
+        geometry: _geometryArtworkIds(catalog),
+        roads: {
+          if (!state.extended)
+            for (final tile in state.tiles)
+              if (widget.usePreparedTerrain ||
+                  _sceneVisible(Cell(tile.column, tile.row), 1))
+                basicRoadAssets[tile.type]!,
+          if (!state.extended &&
+              preview != null &&
+              _latestFrame?.selection != null &&
+              (widget.usePreparedTerrain ||
+                  _sceneVisible(_latestFrame!.selection!, 1)))
+            basicRoadAssets[_latestFrame!.selected]!,
+        },
+        cards: _sceneCardAssets(),
+        cinema: _legacyCinemaAssets(),
+      );
+    }
     report(false);
     return _sceneValue!;
   }
@@ -304,13 +379,27 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         ? widget.frame!.previewVariantId
         : widget.controller.previewChoice?.variantId;
     return {
-      if (state.extended)
+      if (widget.usePreparedTerrain && state.extended)
         for (final tile in state.tiles)
           if (_sceneVisible(Cell(tile.column, tile.row), 1) &&
               catalog.artworks.containsKey(tile.variantId))
             tile.variantId,
+      if (widget.usePreparedTerrain)
+        for (final station in state.stations.values)
+          if (_sceneVisible(station.anchor, station.size) &&
+              catalog.artworks.containsKey(
+                '${station.key}_${station.size}x${station.size}',
+              ))
+            '${station.key}_${station.size}x${station.size}',
+      if (state.extended)
+        for (final tile in state.tiles)
+          if ((widget.usePreparedTerrain ||
+                  _sceneVisible(Cell(tile.column, tile.row), 1)) &&
+              catalog.artworks.containsKey(tile.variantId))
+            tile.variantId,
       for (final station in state.stations.values)
-        if (_sceneVisible(station.anchor, station.size) &&
+        if ((widget.usePreparedTerrain ||
+                _sceneVisible(station.anchor, station.size)) &&
             catalog.artworks.containsKey(
               '${station.key}_${station.size}x${station.size}',
             ))
@@ -318,7 +407,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       if (state.extended &&
           preview != null &&
           _latestFrame?.selection != null &&
-          _sceneVisible(_latestFrame!.selection!, 1) &&
+          (widget.usePreparedTerrain ||
+              _sceneVisible(_latestFrame!.selection!, 1)) &&
           catalog.artworks.containsKey(preview))
         preview,
     };
@@ -332,12 +422,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     return {
       if (state.extended)
         for (final tile in state.tiles)
-          if ((widget.theme == MapArtworkTheme.dusk ||
+          if ((widget.usePreparedTerrain ||
+                  widget.theme == MapArtworkTheme.dusk ||
                   _geometryVisible(Cell(tile.column, tile.row), 1)) &&
               catalog.artworks.containsKey(tile.variantId))
             tile.variantId,
       for (final station in state.stations.values)
-        if ((widget.theme == MapArtworkTheme.dusk ||
+        if ((widget.usePreparedTerrain ||
+                widget.theme == MapArtworkTheme.dusk ||
                 _geometryVisible(station.anchor, station.size)) &&
             catalog.artworks.containsKey(
               '${station.key}_${station.size}x${station.size}',
@@ -355,7 +447,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     if (!state.showStationCards) return {};
     return {
       for (final station in state.stations.values)
-        if (_sceneVisible(station.anchor, station.size))
+        if (widget.usePreparedTerrain ||
+            _sceneVisible(station.anchor, station.size))
           for (final media in widget.controller.stationMedia(station.key))
             media.cardAsset,
     };
@@ -365,7 +458,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     final state = widget.frame?.state ?? widget.controller.state!;
     if (state.cinema == null ||
         state.cinemaSize > 2 ||
-        !_sceneVisible(state.cinema!, state.cinemaSize)) {
+        (!widget.usePreparedTerrain &&
+            !_sceneVisible(state.cinema!, state.cinemaSize))) {
       return {};
     }
     final size = state.cinemaSize;
@@ -381,11 +475,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     if (!mounted) return;
     final theme = widget.requestedTheme;
     final generation = ++_themeGeneration;
+    final requestRevision = _latestFrame?.state.revision;
+    _themeRevision = requestRevision;
     final pictures = _groundPictures;
     if (pictures == null) return;
     bool current() =>
         mounted &&
         generation == _themeGeneration &&
+        requestRevision == _latestFrame?.state.revision &&
         widget.requestedTheme == theme &&
         identical(pictures, _groundPictures);
     try {
@@ -418,38 +515,60 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 )
           : Future<Map<String, Color>?>.value(null);
       if (theme == MapArtworkTheme.dusk) {
-        await catalog.prepareTemplates({
-          ...scene.geometry,
-          for (final piece in _allPieces(
-            catalog,
-            widget.frame?.state ?? widget.controller.state!,
-          ))
-            piece.artworkId,
-        });
+        await _worldPreparer.prepareTemplates(
+          catalog,
+          {
+            ...scene.geometry,
+            for (final piece in _allPieces(
+              catalog,
+              widget.frame?.state ?? widget.controller.state!,
+            ))
+              piece.artworkId,
+          },
+          scheduled: widget.usePreparedTerrain,
+          current: current,
+        );
         {
           await pictures.prepareDuskMaterials();
         }
       }
       if (!mounted || !current()) return;
-      final prepared = await Future.wait<Object?>([
-        pictures.prepareAvailable(wanted),
-        paletteFuture,
+      final themeJobs = <Future<void> Function()>[
         if (theme.waterAsset != null)
-          prepareForestSvg(context, theme.waterAsset!),
+          () => prepareForestSvg(context, theme.waterAsset!),
         for (final asset in extras.svg)
           if (!grounds.contains(asset))
-            prepareForestSvg(context, theme.asset(asset)),
+            () => prepareForestSvg(context, theme.asset(asset)),
         for (final asset in scene.cinema)
           if (!asset.endsWith('_ground.svg'))
-            prepareForestSvg(context, theme.asset(asset)),
-      ]);
+            () => prepareForestSvg(context, theme.asset(asset)),
+      ];
+      final Set<String>? failed;
+      final Map<String, Color>? palette;
+      if (widget.usePreparedTerrain) {
+        failed = await pictures.prepareAvailable(wanted);
+        palette = await paletteFuture;
+        if (!current()) return;
+        await _worldPreparer.prepareExtras(
+          themeJobs,
+          scheduled: true,
+          current: current,
+        );
+      } else {
+        final prepared = await Future.wait<Object?>([
+          pictures.prepareAvailable(wanted),
+          paletteFuture,
+          for (final job in themeJobs) job(),
+        ]);
+        failed = prepared.first as Set<String>?;
+        palette = prepared[1] as Map<String, Color>?;
+      }
       if (!current()) return;
       if (!_sameScene(scene, _scene(catalog))) {
         _themeLoading = false;
         setState(() {});
         return;
       }
-      final failed = prepared.first as Set<String>?;
       if (failed == null) {
         _themeLoading = false;
         setState(() {});
@@ -458,7 +577,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       if (failed.isNotEmpty) throw StateError(failed.first);
       _pictureTheme = theme;
       _themeLoading = false;
-      widget.onThemeReady?.call(theme, prepared[1] as Map<String, Color>?);
+      widget.onThemeReady?.call(theme, palette);
     } catch (error) {
       if (!current()) return;
       _themeLoading = false;
@@ -474,11 +593,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
     final extrasRevision = ++_extrasRevision;
     final pictures = _groundPictures;
     final loadTheme = widget.theme;
+    final loadScheduled = widget.usePreparedTerrain;
     if (pictures == null) return;
     widget.controller.diagnostics?.openingStage('erőforrások betöltése');
     bool current() =>
         mounted &&
+        extrasRevision == _extrasRevision &&
         identical(pictures, _groundPictures) &&
+        widget.usePreparedTerrain == loadScheduled &&
         widget.theme == loadTheme;
     ForestPreparedScene? requested;
     final requestTrace = widget.controller.diagnostics;
@@ -514,6 +636,16 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         final operation = trace?.activeMeasurement;
         final captureToken = trace?.captureId;
         final requestRevision = _latestFrame?.state.revision;
+        final requestState = _latestFrame?.state;
+        _preparingRevision = requestRevision;
+        _preparingState = requestState;
+        _preparingScene = requested;
+        _worldResourcesComplete = false;
+        bool sceneCurrent() =>
+            current() &&
+            sameWorldInputs(requestState, _latestFrame?.state) &&
+            requestRevision == _latestFrame?.state.revision &&
+            _sameScene(requested, _scene(catalog));
         final templateStart = operation == null ? null : trace!.now;
         if (operation != null) {
           trace!.event(
@@ -523,54 +655,96 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             captureToken: captureToken,
           );
         }
-        await catalog.prepareTemplates(requested.geometry);
-        if (templateStart != null) {
-          trace!.event(
-            'assets',
-            'templates_ready',
-            op: operation,
-            captureToken: captureToken,
-            data: {
-              'duration_us': trace.now - templateStart,
-              'worldRevision': requestRevision,
-            },
-          );
-        }
-        if (!current()) return;
-        if (!_sameScene(requested, _scene(catalog))) continue;
-        final assetStart = operation == null ? null : trace!.now;
+        int? assetStart;
         final preparationsBefore = BoardMetrics.imagePreparations;
-        final groundAssets = <String>{
-          if (requested.roads.isNotEmpty) '$_assets/sand_base.svg',
-          ...requested.roads,
-          for (final id in requested.artworks) catalog.artworks[id]!.ground,
-          for (final id in requested.artworks)
-            for (final mark in catalog.artworks[id]!.shoreSlots)
-              catalog.sprites[mark.sprite]!.asset,
-          for (final asset in requested.cinema)
-            if (asset.endsWith('_ground.svg')) asset,
-        }.map(widget.theme.groundAsset).toSet();
-        final hits = operation == null
-            ? 0
-            : groundAssets.where(pictures.contains).length;
-        if (loadTheme == MapArtworkTheme.dusk) {
-          await pictures.prepareDuskMaterials();
-        }
-        if (!current()) return;
-        final failed = await pictures.prepareAvailable(
-          groundAssets,
-          onTimings: operation == null
+        final initialScene = _worldSceneValue?.initialResources ?? requested;
+        final preparationKey = (requestRevision, loadTheme, requested);
+        final prepared = await _worldPreparer.prepare(
+          key: preparationKey,
+          catalog: catalog,
+          scene: requested,
+          initialScene: initialScene,
+          pictures: pictures,
+          theme: loadTheme,
+          scheduled: widget.usePreparedTerrain,
+          current: sceneCurrent,
+          prepareInitialExtras: () async {
+            final extras = forestAssetsFor(catalog, initialScene.artworks);
+            final grounds = {
+              for (final id in initialScene.artworks)
+                catalog.artworks[id]!.ground,
+            };
+            final jobs = <Future<void> Function()>[
+              for (final asset in extras.svg)
+                if (!grounds.contains(asset))
+                  () => prepareForestSvg(context, loadTheme.asset(asset)),
+              for (final asset in extras.images)
+                () => prepareForestImage(context, forestScreenImage(asset)),
+              for (final asset in initialScene.cinema)
+                if (!asset.endsWith('_ground.svg'))
+                  () => prepareForestSvg(context, loadTheme.asset(asset)),
+              if (initialScene.cinema.isNotEmpty)
+                () => prepareForestImage(context, forestScreenImage(_photo)),
+            ];
+            await _worldPreparer.prepareExtras(
+              jobs,
+              scheduled: true,
+              current: sceneCurrent,
+            );
+          },
+          onUsable: (initial) async {
+            if (!sceneCurrent()) return;
+            setState(() {
+              _partialScene = initialScene;
+              _partialRevision = requestRevision;
+              _partialState = requestState;
+              _worldComplete = false;
+              _assetsReady = true;
+              _forestError = false;
+            });
+            await WidgetsBinding.instance.endOfFrame;
+          },
+          onTemplatesReady: templateStart == null
               ? null
-              : (timings) {
-                  trace!.event(
+              : () {
+                  assetStart = trace!.now;
+                  trace.event(
                     'assets',
-                    'decode_timings',
+                    'templates_ready',
                     op: operation,
                     captureToken: captureToken,
-                    data: {...timings, 'worldRevision': requestRevision},
+                    data: {
+                      'duration_us': trace.now - templateStart,
+                      'worldRevision': requestRevision,
+                    },
                   );
                 },
+          onTimings: operation == null
+              ? null
+              : (timings) => trace!.event(
+                  'assets',
+                  'decode_timings',
+                  op: operation,
+                  captureToken: captureToken,
+                  data: {...timings, 'worldRevision': requestRevision},
+                ),
         );
+        if (!current()) return;
+        if (!sceneCurrent()) continue;
+        if (prepared == null) {
+          setState(() {
+            _catalogLoading = false;
+            _forestError = true;
+            _failedScene = requested;
+          });
+          return;
+        }
+        final failed = prepared.failed;
+        if (failed.isNotEmpty) {
+          _worldPreparer.fail(preparationKey, StateError(failed.first));
+        }
+        final groundAssets = prepared.assets;
+        final hits = prepared.hits;
         if (operation != null && assetStart != null) {
           trace!.event(
             'assets',
@@ -578,17 +752,16 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             op: operation,
             captureToken: captureToken,
             data: {
-              'wait_us': trace.now - assetStart,
+              'wait_us': trace.now - assetStart!,
               'hits': hits,
               'misses': groundAssets.length - hits,
-              'failed': failed?.length,
+              'failed': failed.length,
               'worldRevision': requestRevision,
             },
           );
         }
-        if (failed == null) return;
         if (!current()) return;
-        if (!_sameScene(requested, _scene(catalog))) continue;
+        if (!sceneCurrent()) continue;
         widget.controller.diagnostics?.openingStage(
           failed.isEmpty ? 'pályaképek készek' : 'pályakép hiányzik',
         );
@@ -598,7 +771,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           for (final tile in snapshot.state.tiles) {
             final asset = snapshot.state.extended
                 ? catalog.artworks[tile.variantId]?.ground
-                : _basicRoads[tile.type];
+                : basicRoadAssets[tile.type];
             if (asset != null &&
                 failed.contains(widget.theme.groundAsset(asset))) {
               trace?.assetFailed([
@@ -623,7 +796,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           if (selection != null) {
             final asset = snapshot.state.extended
                 ? catalog.artworks[snapshot.previewVariantId]?.ground
-                : _basicRoads[snapshot.selected];
+                : basicRoadAssets[snapshot.selected];
             if (asset != null &&
                 failed.contains(widget.theme.groundAsset(asset))) {
               trace?.assetFailed([
@@ -637,6 +810,11 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         _pictureScene = requested;
         _pictureTheme = widget.theme;
         setState(() {
+          _worldComplete = !widget.usePreparedTerrain;
+          if (!widget.usePreparedTerrain) {
+            _completeRevision = requestRevision;
+            _completeState = requestState;
+          }
           _assetsReady = true;
           _forestError = failed.isNotEmpty;
           _failedAsset = failed.isEmpty ? null : failed.first;
@@ -654,11 +832,12 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           try {
             await load;
           } catch (_) {
-            if (!current() ||
+            if (!sceneCurrent() ||
                 extrasRevision != _extrasRevision ||
                 !_sameScene(readyScene, _scene(catalog))) {
               return;
             }
+            _worldPreparer.fail(preparationKey, StateError(asset));
             setState(() {
               _forestError = true;
               _failedAsset ??= asset;
@@ -668,42 +847,89 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         }
 
         if (!mounted) return;
-        final extrasFuture = Future.wait([
+        final extraJobs = <Future<void> Function()>[
           for (final asset in extras.svg)
             if (!grounds.contains(asset))
-              extra(
+              () => extra(
                 widget.theme.asset(asset),
                 prepareForestSvg(context, widget.theme.asset(asset)),
               ),
           for (final asset in extras.images)
-            extra(asset, prepareForestImage(context, forestScreenImage(asset))),
+            () => extra(
+              asset,
+              prepareForestImage(context, forestScreenImage(asset)),
+            ),
+          for (final asset in requested.cinema)
+            if (!asset.endsWith('_ground.svg'))
+              () => extra(
+                widget.theme.asset(asset),
+                prepareForestSvg(context, widget.theme.asset(asset)),
+              ),
+          if (requested.cinema.isNotEmpty)
+            () => extra(
+              _photo,
+              prepareForestImage(context, forestScreenImage(_photo)),
+            ),
+        ];
+        final cardJobs = [
           for (final asset in requested.cards)
-            extra(
+            () => extra(
               asset,
               prepareForestImage(
                 context,
                 ResizeImage.resizeIfNeeded(96, 96, AssetImage(asset)),
               ),
             ),
-          for (final asset in requested.cinema)
-            if (!asset.endsWith('_ground.svg'))
-              extra(
-                widget.theme.asset(asset),
-                prepareForestSvg(context, widget.theme.asset(asset)),
-              ),
-          if (requested.cinema.isNotEmpty)
-            extra(
-              _photo,
-              prepareForestImage(context, forestScreenImage(_photo)),
-            ),
-        ]);
-        setState(() => _catalogLoading = false);
+        ];
+        if (!widget.usePreparedTerrain) extraJobs.addAll(cardJobs);
+        Future<void> prepareRemaining() async {
+          await _worldPreparer.prepareExtras(
+            extraJobs,
+            scheduled: widget.usePreparedTerrain,
+            current: sceneCurrent,
+          );
+          if (!sceneCurrent()) return;
+          if (widget.usePreparedTerrain) {
+            setState(() {
+              _worldComplete = true;
+              _completeRevision = requestRevision;
+              _completeState = requestState;
+            });
+          }
+          if (widget.usePreparedTerrain) {
+            await _worldPreparer.prepareExtras(
+              cardJobs,
+              scheduled: true,
+              current: sceneCurrent,
+            );
+          }
+        }
+
+        final extrasFuture = prepareRemaining();
+        if (!widget.usePreparedTerrain) {
+          setState(() => _catalogLoading = false);
+        }
         unawaited(
           extrasFuture.then((_) {
-            if (!current() ||
+            if (!sceneCurrent() ||
                 extrasRevision != _extrasRevision ||
                 !_sameScene(readyScene, _scene(catalog))) {
+              if (current() && widget.usePreparedTerrain) {
+                setState(() => _catalogLoading = false);
+              }
               return;
+            }
+            if (widget.usePreparedTerrain) {
+              if (!_forestError) _worldPreparer.complete(preparationKey);
+              setState(() {
+                _worldComplete = true;
+                _completeRevision = requestRevision;
+                _completeState = requestState;
+                _catalogLoading = false;
+                _worldResourcesComplete = !_forestError;
+              });
+            } else if (!_forestError) {
+              setState(() => _worldResourcesComplete = true);
             }
             if (assetStart != null) {
               trace!.event(
@@ -712,7 +938,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                 op: operation,
                 captureToken: captureToken,
                 data: {
-                  'duration_us': trace.now - assetStart,
+                  'duration_us': trace.now - assetStart!,
                   'imagePreparations':
                       BoardMetrics.imagePreparations - preparationsBefore,
                   'artworks': readyScene.artworks.length,
@@ -756,6 +982,18 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           widget.frame?.camera.viewport.size ??
           (widget.fullscreen ? constraints.biggest : Size.square(side));
       final state = widget.frame?.state ?? controller.state!;
+      if (_catalogLoading &&
+          _preparingRevision != null &&
+          (_preparingRevision != state.revision ||
+              (widget.usePreparedTerrain &&
+                  !sameWorldInputs(_preparingState, state)))) {
+        _worldPreparer.cancel();
+        _extrasRevision++;
+        _preparingRevision = null;
+        _preparingState = null;
+        _preparingScene = null;
+        _catalogLoading = false;
+      }
       final projectionForCamera = state.perspective
           ? BoardProjection.perspective()
           : BoardProjection.flat();
@@ -789,11 +1027,27 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       final preparedCatalog = _catalog ?? widget.preparedCatalog;
       final catalog = preparedCatalog;
       if (catalog != null && needsCatalog) {
+        if (_themeLoading && _themeRevision != state.revision) {
+          _themeGeneration++;
+          _themeLoading = false;
+        }
         if (widget.requestedTheme != widget.theme && !_themeLoading) {
           _themeLoading = true;
+          _worldResourcesComplete = false;
           _prepareTheme(catalog);
         }
         final scene = _scene(catalog);
+        if (widget.usePreparedTerrain &&
+            _catalogLoading &&
+            _preparingScene != null &&
+            !_sameScene(_preparingScene, scene)) {
+          _worldPreparer.cancel();
+          _extrasRevision++;
+          _preparingRevision = null;
+          _preparingState = null;
+          _preparingScene = null;
+          _catalogLoading = false;
+        }
         if (catalog.preparedScene == null && widget.preparedCatalog != null) {
           catalog.preparedScene = scene;
         }
@@ -820,10 +1074,28 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         }
       }
       final assetsReady = !needsCatalog || _assetsReady;
+      final usingPartial =
+          widget.usePreparedTerrain &&
+          !_worldComplete &&
+          sameWorldInputs(_partialState, state) &&
+          _partialRevision == state.revision &&
+          _partialScene != null;
+      final currentSceneReady =
+          !widget.usePreparedTerrain ||
+          !needsCatalog ||
+          (_completeRevision == state.revision &&
+              sameWorldInputs(_completeState, state)) ||
+          usingPartial;
+      final activeGeometry = catalog == null
+          ? <String>{}
+          : usingPartial
+          ? _partialScene!.geometry
+          : _scene(catalog).geometry;
       final geometryReady =
-          catalog == null ||
-          catalog.templateArchives == null ||
-          _scene(catalog).geometry.every(catalog.templateArchives!.containsKey);
+          currentSceneReady &&
+          (catalog == null ||
+              catalog.templateArchives == null ||
+              activeGeometry.every(catalog.templateArchives!.containsKey));
       if (diagnosticOperation != null) {
         diagnostic!.event(
           'assets',
@@ -965,7 +1237,12 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         ..scaleByDouble(1 / unit, 1 / unit, 1, 1)
         ..translateByDouble(origin.column * unit, origin.row * unit, 0, 1);
       final activeTargets = frame.visibleTargets;
-      final persistentForestInput = (state, catalog, camera);
+      final persistentForestInput = (
+        state,
+        catalog,
+        usingPartial,
+        widget.usePreparedTerrain ? null : camera,
+      );
       final persistentStarted = diagnosticOperation == null
           ? null
           : diagnostic!.now;
@@ -986,11 +1263,14 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             ? const []
             : [
                 for (final piece in _allPieces(catalog, state))
-                  if (_geometryVisible(
-                        piece.cell,
-                        catalog.artworks[piece.artworkId]!.extent,
-                      ) ||
-                      retained.contains((piece.cell, piece.artworkId)))
+                  if (widget.usePreparedTerrain
+                      ? (!usingPartial ||
+                            activeGeometry.contains(piece.artworkId))
+                      : (_geometryVisible(
+                              piece.cell,
+                              catalog.artworks[piece.artworkId]!.extent,
+                            ) ||
+                            retained.contains((piece.cell, piece.artworkId))))
                     piece,
               ];
       }
@@ -1016,7 +1296,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         frame.turns,
         frame.previewVariantId,
         frame.previewSeed,
-        camera,
+        usingPartial,
+        widget.usePreparedTerrain ? null : camera,
       );
       if (catalog != null &&
           assetsReady &&
@@ -1038,7 +1319,9 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             _persistentPieces,
             occupied: occupied,
             persistentIdentity: state,
-            coverage: camera,
+            coverage: widget.usePreparedTerrain
+                ? (usingPartial ? _partialScene : null)
+                : camera,
             preview:
                 state.extended &&
                     frame.selection != null &&
@@ -1083,6 +1366,7 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           );
         }
         _geometryRevision = state.revision;
+        _geometryState = state;
         _geometryHadPreview =
             state.extended &&
             frame.selection != null &&
@@ -1093,15 +1377,22 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           assetsReady &&
           geometryReady &&
           widget.theme == MapArtworkTheme.dusk) {
-        final input = (catalog, state);
+        final input = (catalog, state, usingPartial);
         final started = diagnosticOperation == null ? null : diagnostic!.now;
         final hit = _coastInput == input;
         if (!hit) {
           _coastGeometry = _coastCache.resolve(
             catalog,
-            _allPieces(catalog, state),
+            [
+              for (final piece in _allPieces(catalog, state))
+                if (!usingPartial || activeGeometry.contains(piece.artworkId))
+                  piece,
+            ],
             occupied: occupied,
             persistentIdentity: state,
+            coverage: widget.usePreparedTerrain && usingPartial
+                ? _partialScene
+                : null,
           );
           _coastInput = input;
         }
@@ -1445,7 +1736,21 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         return depth == 0 ? a.$2.compareTo(b.$2) : depth;
       });
 
+      final interactiveReady =
+          !widget.usePreparedTerrain ||
+          !needsCatalog ||
+          (geometryReady &&
+              sameWorldInputs(_geometryState, state) &&
+              (!usingPartial ||
+                  (_worldSceneValue?.initialVisible.containsAll(
+                        frame.visibleCells,
+                      ) ??
+                      false)));
       void tap(Offset p) {
+        if (!interactiveReady) {
+          _pendingBoardTaps.add((p, frame, widget.theme, camera.cellAt(p)));
+          return;
+        }
         if (!radius.toRRect(camera.viewport).contains(p) ||
             camera.occlusions.any((r) => r.contains(p))) {
           return;
@@ -1477,6 +1782,29 @@ class _WaterBoardViewState extends State<WaterBoardView> {
         if (cell != null) controller.selectPlaced(cell);
       }
 
+      if (interactiveReady && _pendingBoardTaps.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !identical(_latestFrame, frame)) return;
+          final pending = List<(Offset, BoardFrame, MapArtworkTheme, Cell?)>.of(
+            _pendingBoardTaps,
+          );
+          _pendingBoardTaps.clear();
+          for (final (position, captured, theme, cell) in pending) {
+            if (captured.camera == frame.camera &&
+                theme == widget.theme &&
+                cell == camera.cellAt(position) &&
+                sameWorldInputs(captured.state, frame.state) &&
+                captured.state.revision == frame.state.revision &&
+                captured.selection == frame.selection &&
+                captured.selected == frame.selected &&
+                captured.turns == frame.turns &&
+                captured.previewVariantId == frame.previewVariantId) {
+              tap(position);
+            }
+          }
+        });
+      }
+
       if (buildStarted != null) {
         diagnostic!.event(
           'board',
@@ -1492,401 +1820,419 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       final result = ClipRRect(
         borderRadius: radius,
         child: GestureDetector(
-          key: Key(assetsReady ? 'water-board' : 'water-board-pending'),
+          key: Key(
+            assetsReady && interactiveReady
+                ? 'water-board'
+                : 'water-board-pending',
+          ),
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
           onTapUp: (details) => tap(details.localPosition),
-          child: SizedBox(
-            width: viewportSize.width,
-            height: viewportSize.height,
-            child: Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                const Positioned.fill(
-                  child: DecoratedBox(decoration: WaterVisual.background),
-                ),
-                if (widget.theme.waterAsset case final water?)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: SvgPicture.asset(
-                        water,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topLeft,
+          child: IgnorePointer(
+            ignoring: !interactiveReady && !_forestError,
+            child: SizedBox(
+              width: viewportSize.width,
+              height: viewportSize.height,
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  const Positioned.fill(
+                    child: DecoratedBox(decoration: WaterVisual.background),
+                  ),
+                  if (widget.theme.waterAsset case final water?)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: SvgPicture.asset(
+                          water,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topLeft,
+                        ),
                       ),
                     ),
-                  ),
-                if (!assetsReady && !_forestError)
-                  Positioned(
-                    right: 4,
-                    top: 4,
-                    child: IgnorePointer(
-                      child: Semantics(
-                        key: const Key('water-board-loading'),
-                        liveRegion: true,
-                        label: 'Pálya betöltése',
-                        child: const Icon(Icons.hourglass_empty),
+                  if ((!assetsReady || !interactiveReady) && !_forestError)
+                    Positioned(
+                      right: 4,
+                      top: 4,
+                      child: IgnorePointer(
+                        child: Semantics(
+                          key: const Key('water-board-loading'),
+                          liveRegion: true,
+                          label: 'Pálya betöltése',
+                          child: const Icon(Icons.hourglass_empty),
+                        ),
                       ),
                     ),
-                  ),
-                if (_forestError && needsCatalog)
-                  Positioned(
-                    left: 8,
-                    right: 8,
-                    top: 8,
-                    child: Material(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'A pálya grafikája nem tölthető be.',
-                                ),
-                                Text(
-                                  _failedAsset?.split('/').last ?? 'katalógus',
-                                ),
-                              ],
+                  if (_forestError && needsCatalog)
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      top: 8,
+                      child: Material(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'A pálya grafikája nem tölthető be.',
+                                  ),
+                                  Text(
+                                    _failedAsset?.split('/').last ??
+                                        'katalógus',
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              final invalidate = widget.invalidateCatalog;
-                              if (invalidate == null) {
-                                ForestCatalog.invalidate();
-                              } else {
-                                invalidate();
-                              }
-                              setState(() {
-                                _forestError = false;
-                                _catalogLoading = true;
-                              });
-                              _loadForest();
-                            },
-                            child: const Text('Újra'),
-                          ),
-                        ],
+                            TextButton(
+                              onPressed: () {
+                                _worldPreparer.cancel();
+                                final invalidate = widget.invalidateCatalog;
+                                if (invalidate == null) {
+                                  ForestCatalog.invalidate();
+                                } else {
+                                  invalidate();
+                                }
+                                setState(() {
+                                  _forestError = false;
+                                  _catalogLoading = true;
+                                });
+                                _loadForest();
+                              },
+                              child: const Text('Újra'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                if (widget.theme == MapArtworkTheme.classic &&
-                    (!state.extended || forest == null))
+                  if (widget.theme == MapArtworkTheme.classic &&
+                      (!state.extended || forest == null))
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Transform(
+                          alignment: Alignment.topLeft,
+                          transform: groundMatrix,
+                          child: const CustomPaint(painter: WaterWaves()),
+                        ),
+                      ),
+                    ),
+                  if (forest != null)
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: ForestGround(
+                          key: const Key('forest-ground'),
+                          usePreparedTerrain: widget.usePreparedTerrain,
+                          geometry: forest,
+                          shoreGeometry: widget.theme == MapArtworkTheme.dusk
+                              ? _coastGeometry
+                              : null,
+                          camera: camera,
+                          origin: origin,
+                          projection: projection,
+                          perspective: state.perspective,
+                          theme: widget.theme,
+                          themePalette: widget.themePalette,
+                          showBackground:
+                              state.extended &&
+                              widget.theme == MapArtworkTheme.classic,
+                          svgPictures: _groundPictures,
+                          diagnosticNow: diagnosticOperation == null
+                              ? null
+                              : () => diagnostic!.now,
+                          previewCell: state.extended ? frame.selection : null,
+                          onDrawn: widget.onDrawn == null || !geometryReady
+                              ? null
+                              : (draws) => widget.onDrawn!(frame, draws),
+                          onPaintStats:
+                              widget.onPaintStats == null || !geometryReady
+                              ? null
+                              : (stats) => widget.onPaintStats!(frame, stats),
+                          onPictureStats:
+                              widget.onPaintStats == null || !geometryReady
+                              ? null
+                              : (stats) => widget.onPaintStats!(frame, stats),
+                          basicPreviewDecoration: WaterVisual.previewFill(
+                            style,
+                          ),
+                          legacyCinemaGround: cinema != null && legacyCinema
+                              ? (
+                                  cell: cinema,
+                                  extent: size,
+                                  asset:
+                                      '$_assets/garden_cinema_${size}x${size}_ground.svg',
+                                )
+                              : null,
+                          shoreUnderlay:
+                              state.perspective &&
+                                  widget.theme == MapArtworkTheme.classic
+                              ? _ShorePainter(
+                                  camera,
+                                  origin,
+                                  occupied,
+                                  legacyCinema ? cinema : null,
+                                  size,
+                                  {
+                                    for (final station in state.stations.values)
+                                      if (station.key != 'garden_cinema' ||
+                                          !legacyCinema)
+                                        for (var y = 0; y < station.size; y++)
+                                          for (var x = 0; x < station.size; x++)
+                                            Cell(
+                                              station.anchor.column + x,
+                                              station.anchor.row + y,
+                                            ),
+                                    if (state.extended)
+                                      for (final tile in state.tiles)
+                                        Cell(tile.column, tile.row),
+                                  },
+                                  widget.theme,
+                                  widget.themePalette,
+                                )
+                              : null,
+                          basicPieces: [
+                            if (!state.extended)
+                              for (final tile in state.tiles)
+                                (
+                                  cell: Cell(tile.column, tile.row),
+                                  road: basicRoadAssets[tile.type]!,
+                                  turns: tile.turns,
+                                  preview: false,
+                                ),
+                            if (!state.extended &&
+                                frame.selection != null &&
+                                frame.previewVariantId != null)
+                              (
+                                cell: frame.selection!,
+                                road: basicRoadAssets[frame.selected]!,
+                                turns: frame.turns,
+                                preview: true,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   Positioned.fill(
                     child: IgnorePointer(
                       child: Transform(
                         alignment: Alignment.topLeft,
                         transform: groundMatrix,
-                        child: const CustomPaint(painter: WaterWaves()),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            for (final target in activeTargets)
+                              if (target.cell == frame.selection &&
+                                  frame.previewVariantId != null)
+                                at(
+                                  target.cell,
+                                  Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      if (state.extended && forest != null)
+                                        DecoratedBox(
+                                          decoration:
+                                              WaterVisual.forestPreviewFill(
+                                                style,
+                                              ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                if (forest != null)
-                  Positioned.fill(
-                    child: ForestGround(
-                      key: const Key('forest-ground'),
-                      geometry: forest,
-                      shoreGeometry: widget.theme == MapArtworkTheme.dusk
-                          ? _coastGeometry
-                          : null,
-                      camera: camera,
-                      origin: origin,
-                      projection: projection,
-                      perspective: state.perspective,
-                      theme: widget.theme,
-                      themePalette: widget.themePalette,
-                      showBackground:
-                          state.extended &&
-                          widget.theme == MapArtworkTheme.classic,
-                      svgPictures: _groundPictures,
-                      diagnosticNow: diagnosticOperation == null
-                          ? null
-                          : () => diagnostic!.now,
-                      previewCell: state.extended ? frame.selection : null,
-                      onDrawn: widget.onDrawn == null || !geometryReady
-                          ? null
-                          : (draws) => widget.onDrawn!(frame, draws),
-                      onPaintStats:
-                          widget.onPaintStats == null || !geometryReady
-                          ? null
-                          : (stats) => widget.onPaintStats!(frame, stats),
-                      onPictureStats:
-                          widget.onPaintStats == null || !geometryReady
-                          ? null
-                          : (stats) => widget.onPaintStats!(frame, stats),
-                      basicPreviewDecoration: WaterVisual.previewFill(style),
-                      legacyCinemaGround: cinema != null && legacyCinema
-                          ? (
-                              cell: cinema,
-                              extent: size,
-                              asset:
-                                  '$_assets/garden_cinema_${size}x${size}_ground.svg',
-                            )
-                          : null,
-                      shoreUnderlay:
-                          state.perspective &&
-                              widget.theme == MapArtworkTheme.classic
-                          ? _ShorePainter(
-                              camera,
-                              origin,
-                              occupied,
-                              legacyCinema ? cinema : null,
-                              size,
-                              {
-                                for (final station in state.stations.values)
-                                  if (station.key != 'garden_cinema' ||
-                                      !legacyCinema)
-                                    for (var y = 0; y < station.size; y++)
-                                      for (var x = 0; x < station.size; x++)
-                                        Cell(
-                                          station.anchor.column + x,
-                                          station.anchor.row + y,
-                                        ),
-                                if (state.extended)
-                                  for (final tile in state.tiles)
-                                    Cell(tile.column, tile.row),
-                              },
-                              widget.theme,
-                              widget.themePalette,
-                            )
-                          : null,
-                      basicPieces: [
-                        if (!state.extended)
-                          for (final tile in state.tiles)
-                            (
-                              cell: Cell(tile.column, tile.row),
-                              road: _basicRoads[tile.type]!,
-                              turns: tile.turns,
-                              preview: false,
-                            ),
-                        if (!state.extended &&
-                            frame.selection != null &&
-                            frame.previewVariantId != null)
-                          (
-                            cell: frame.selection!,
-                            road: _basicRoads[frame.selected]!,
-                            turns: frame.turns,
-                            preview: true,
-                          ),
-                      ],
-                    ),
-                  ),
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Transform(
-                      alignment: Alignment.topLeft,
-                      transform: groundMatrix,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          for (final target in activeTargets)
-                            if (target.cell == frame.selection &&
-                                frame.previewVariantId != null)
-                              at(
-                                target.cell,
-                                Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    if (state.extended && forest != null)
-                                      DecoratedBox(
-                                        decoration:
-                                            WaterVisual.forestPreviewFill(
-                                              style,
-                                            ),
-                                      ),
-                                  ],
+                  for (final object in objects) ...object.$3,
+                  if (frame.placedSelection != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: TargetOutlinePainter(
+                            Path()..addPolygon([
+                              camera.project(
+                                Offset(
+                                  frame.placedSelection!.cell.column.toDouble(),
+                                  frame.placedSelection!.cell.row.toDouble(),
                                 ),
                               ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                for (final object in objects) ...object.$3,
-                if (frame.placedSelection != null)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: TargetOutlinePainter(
-                          Path()..addPolygon([
-                            camera.project(
-                              Offset(
-                                frame.placedSelection!.cell.column.toDouble(),
-                                frame.placedSelection!.cell.row.toDouble(),
+                              camera.project(
+                                Offset(
+                                  frame.placedSelection!.cell.column +
+                                      frame.placedSelection!.size.toDouble(),
+                                  frame.placedSelection!.cell.row.toDouble(),
+                                ),
                               ),
-                            ),
-                            camera.project(
-                              Offset(
-                                frame.placedSelection!.cell.column +
-                                    frame.placedSelection!.size.toDouble(),
-                                frame.placedSelection!.cell.row.toDouble(),
+                              camera.project(
+                                Offset(
+                                  frame.placedSelection!.cell.column +
+                                      frame.placedSelection!.size.toDouble(),
+                                  frame.placedSelection!.cell.row +
+                                      frame.placedSelection!.size.toDouble(),
+                                ),
                               ),
-                            ),
-                            camera.project(
-                              Offset(
-                                frame.placedSelection!.cell.column +
-                                    frame.placedSelection!.size.toDouble(),
-                                frame.placedSelection!.cell.row +
-                                    frame.placedSelection!.size.toDouble(),
+                              camera.project(
+                                Offset(
+                                  frame.placedSelection!.cell.column.toDouble(),
+                                  frame.placedSelection!.cell.row +
+                                      frame.placedSelection!.size.toDouble(),
+                                ),
                               ),
-                            ),
-                            camera.project(
-                              Offset(
-                                frame.placedSelection!.cell.column.toDouble(),
-                                frame.placedSelection!.cell.row +
-                                    frame.placedSelection!.size.toDouble(),
-                              ),
-                            ),
-                          ], true),
-                          style.color('accent'),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                for (final card in cards)
-                  StationCardArt(
-                    key: firstCard(card)
-                        ? ValueKey(('station-card', card.spec.key))
-                        : ValueKey(('station-card', card.spec.identity)),
-                    card: card,
-                    style: style,
-                  ),
-                for (final target in activeTargets)
-                  Positioned.fill(
-                    key: ValueKey(('target', target.cell)),
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: TargetOutlinePainter(
-                          target.dashedOutline,
-                          style.color('accent'),
-                          preDashed: true,
-                        ),
-                      ),
-                    ),
-                  ),
-                for (final target in activeTargets.where(
-                  (target) => target.markerVisible,
-                )) ...[
-                  Builder(
-                    builder: (context) {
-                      final center = target.center;
-                      final selected = target.cell == frame.selection;
-                      return Positioned(
-                        left: center.dx - screenUnit * .19,
-                        top: center.dy - screenUnit * .19,
-                        child: DecoratedBox(
-                          decoration: selected
-                              ? BoxDecoration(
-                                  color: style.color('accent'),
-                                  shape: BoxShape.circle,
-                                )
-                              : WaterVisual.targetMarker(style),
-                          child: Icon(
-                            Icons.add,
-                            size: screenUnit * .38,
-                            color: selected
-                                ? style.color('surface')
-                                : style.color('accent'),
+                            ], true),
+                            style.color('accent'),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ],
-                for (final c in frame.visibleCells)
-                  Builder(
-                    builder: (context) {
-                      final occupied = state.roadOwners.containsKey(c);
-                      final onCinema =
-                          cinema != null &&
-                          c.column >= cinema.column &&
-                          c.column < cinema.column + size &&
-                          c.row >= cinema.row &&
-                          c.row < cinema.row + size;
-                      final station = state.stationOwners[c];
-                      final description = station != null
-                          ? (controller.stationNames[station.key] ?? 'helyszín')
-                                .toLowerCase()
-                          : occupied
-                          ? 'foglalt'
-                          : onCinema
-                          ? 'kertmozi'
-                          : c == frame.selection &&
-                                frame.previewVariantId != null
-                          ? 'előnézet'
-                          : targets.containsKey(c)
-                          ? (controller.targetHasStock(c)
-                                ? 'választható útvég'
-                                : 'útvég, nincs lapka')
-                          : 'üres';
-                      final hitBounds = frame.accessibleBounds(
-                        camera.clippedCellPath(c).getBounds(),
-                      );
-                      if (hitBounds.isEmpty) return const SizedBox.shrink();
-                      return Positioned.fromRect(
-                        rect: hitBounds,
+                      ),
+                    ),
+
+                  for (final card in cards)
+                    StationCardArt(
+                      key: firstCard(card)
+                          ? ValueKey(('station-card', card.spec.key))
+                          : ValueKey(('station-card', card.spec.identity)),
+                      card: card,
+                      style: style,
+                    ),
+                  for (final target in activeTargets)
+                    Positioned.fill(
+                      key: ValueKey(('target', target.cell)),
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: TargetOutlinePainter(
+                            target.dashedOutline,
+                            style.color('accent'),
+                            preDashed: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  for (final target in activeTargets.where(
+                    (target) => target.markerVisible,
+                  )) ...[
+                    Builder(
+                      builder: (context) {
+                        final center = target.center;
+                        final selected = target.cell == frame.selection;
+                        return Positioned(
+                          left: center.dx - screenUnit * .19,
+                          top: center.dy - screenUnit * .19,
+                          child: DecoratedBox(
+                            decoration: selected
+                                ? BoxDecoration(
+                                    color: style.color('accent'),
+                                    shape: BoxShape.circle,
+                                  )
+                                : WaterVisual.targetMarker(style),
+                            child: Icon(
+                              Icons.add,
+                              size: screenUnit * .38,
+                              color: selected
+                                  ? style.color('surface')
+                                  : style.color('accent'),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                  for (final c in frame.visibleCells)
+                    Builder(
+                      builder: (context) {
+                        final occupied = state.roadOwners.containsKey(c);
+                        final onCinema =
+                            cinema != null &&
+                            c.column >= cinema.column &&
+                            c.column < cinema.column + size &&
+                            c.row >= cinema.row &&
+                            c.row < cinema.row + size;
+                        final station = state.stationOwners[c];
+                        final description = station != null
+                            ? (controller.stationNames[station.key] ??
+                                      'helyszín')
+                                  .toLowerCase()
+                            : occupied
+                            ? 'foglalt'
+                            : onCinema
+                            ? 'kertmozi'
+                            : c == frame.selection &&
+                                  frame.previewVariantId != null
+                            ? 'előnézet'
+                            : targets.containsKey(c)
+                            ? (controller.targetHasStock(c)
+                                  ? 'választható útvég'
+                                  : 'útvég, nincs lapka')
+                            : 'üres';
+                        final hitBounds = frame.accessibleBounds(
+                          camera.clippedCellPath(c).getBounds(),
+                        );
+                        if (hitBounds.isEmpty) return const SizedBox.shrink();
+                        return Positioned.fromRect(
+                          rect: hitBounds,
+                          child: Semantics(
+                            container: true,
+                            button: true,
+                            enabled:
+                                !targets.containsKey(c) ||
+                                controller.targetHasStock(c),
+                            label:
+                                '${c.row + 1}. sor, ${c.column + 1}. oszlop, $description${gateDirection(c)}',
+                            onTap:
+                                targets.containsKey(c) &&
+                                    !controller.targetHasStock(c)
+                                ? null
+                                : () {
+                                    if (targets.containsKey(c)) {
+                                      controller.select(c);
+                                      widget.onTargetSelected?.call();
+                                    } else {
+                                      controller.selectPlaced(c);
+                                    }
+                                  },
+                            child: const SizedBox.expand(),
+                          ),
+                        );
+                      },
+                    ),
+                  for (final card in cards)
+                    Positioned.fromRect(
+                      key: ValueKey((
+                        'station-card-semantics',
+                        card.spec.identity,
+                      )),
+                      rect: card.hit,
+                      child: KeyedSubtree(
+                        key: firstCard(card)
+                            ? ValueKey((
+                                'station-card-semantics',
+                                card.spec.key,
+                              ))
+                            : null,
                         child: Semantics(
-                          container: true,
-                          button: true,
-                          enabled:
-                              !targets.containsKey(c) ||
-                              controller.targetHasStock(c),
-                          label:
-                              '${c.row + 1}. sor, ${c.column + 1}. oszlop, $description${gateDirection(c)}',
-                          onTap:
-                              targets.containsKey(c) &&
-                                  !controller.targetHasStock(c)
-                              ? null
-                              : () {
-                                  if (targets.containsKey(c)) {
-                                    controller.select(c);
-                                    widget.onTargetSelected?.call();
-                                  } else {
-                                    controller.selectPlaced(c);
-                                  }
-                                },
+                          label: card.spec.label,
+                          button: card.spec.active,
+                          onTap: card.spec.active
+                              ? () => openStation(card.spec)
+                              : null,
                           child: const SizedBox.expand(),
                         ),
-                      );
-                    },
-                  ),
-                for (final card in cards)
-                  Positioned.fromRect(
-                    key: ValueKey((
-                      'station-card-semantics',
-                      card.spec.identity,
-                    )),
-                    rect: card.hit,
-                    child: KeyedSubtree(
-                      key: firstCard(card)
-                          ? ValueKey(('station-card-semantics', card.spec.key))
-                          : null,
+                      ),
+                    ),
+                  if (cinema != null &&
+                      !photoBounds.isEmpty &&
+                      photoBounds.overlaps(camera.viewport) &&
+                      !frame.accessibleBounds(screenSemanticsBounds).isEmpty)
+                    Positioned.fromRect(
+                      rect: frame.accessibleBounds(screenSemanticsBounds),
                       child: Semantics(
-                        label: card.spec.label,
-                        button: card.spec.active,
-                        onTap: card.spec.active
-                            ? () => openStation(card.spec)
-                            : null,
+                        label: active
+                            ? 'Kertmozi, Rambópanda megnyitása'
+                            : 'Kertmozi, a kép zárolva',
+                        button: active,
+                        onTap: active ? onOpenCinema : null,
                         child: const SizedBox.expand(),
                       ),
                     ),
-                  ),
-                if (cinema != null &&
-                    !photoBounds.isEmpty &&
-                    photoBounds.overlaps(camera.viewport) &&
-                    !frame.accessibleBounds(screenSemanticsBounds).isEmpty)
-                  Positioned.fromRect(
-                    rect: frame.accessibleBounds(screenSemanticsBounds),
-                    child: Semantics(
-                      label: active
-                          ? 'Kertmozi, Rambópanda megnyitása'
-                          : 'Kertmozi, a kép zárolva',
-                      button: active,
-                      onTap: active ? onOpenCinema : null,
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1903,7 +2249,60 @@ class _WaterBoardViewState extends State<WaterBoardView> {
           },
         );
       }
-      return result;
+      if (interactiveReady) {
+        _retainedBoard = ClipRRect(
+          borderRadius: radius,
+          child: (result.child! as GestureDetector).child,
+        );
+        _retainedFrame = frame;
+        return !needsCatalog || _worldResourcesComplete
+            ? KeyedSubtree(
+                key: const Key('water-world-complete'),
+                child: result,
+              )
+            : result;
+      }
+      final retained = _retainedBoard;
+      final retainedFrame = _retainedFrame;
+      if (retained == null || retainedFrame == null) return result;
+      // Keep the entire previously published rendering together while a new
+      // world is prepared. Its controls cannot act on the newer controller.
+      return GestureDetector(
+        key: const Key('water-board-pending'),
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (details) {
+          final position = details.localPosition;
+          final oldTargets = retainedFrame.visibleTargets
+              .where((target) => polygon(target.polygon).contains(position))
+              .map((target) => target.cell)
+              .toSet();
+          final newTargets = frame.visibleTargets
+              .where((target) => polygon(target.polygon).contains(position))
+              .map((target) => target.cell)
+              .toSet();
+          if (retainedFrame.camera == frame.camera &&
+              oldTargets.length == 1 &&
+              newTargets.length == 1 &&
+              oldTargets.single == newTargets.single) {
+            tap(position);
+          }
+        },
+        child: Stack(
+          children: [
+            IgnorePointer(child: retained),
+            Positioned(
+              right: 4,
+              top: 4,
+              child: Semantics(
+                key: Key('water-board-loading'),
+                liveRegion: true,
+                label: 'Pálya betöltése',
+                child: const Icon(Icons.hourglass_empty),
+              ),
+            ),
+          ],
+        ),
+      );
     },
   );
 }

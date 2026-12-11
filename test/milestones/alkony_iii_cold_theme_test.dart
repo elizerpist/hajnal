@@ -35,7 +35,9 @@ void main() {
       controller.zoomIn();
       controller.zoomIn();
       await tester.pumpWidget(
-        MaterialApp(home: WaterPage(controller: controller)),
+        MaterialApp(
+          home: WaterPage(controller: controller, usePreparedTerrain: false),
+        ),
       );
       await waitForWaterBoard(tester);
       final original = tester.widget<ForestGround>(find.byType(ForestGround));

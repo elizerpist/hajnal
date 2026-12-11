@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import '../application/serial_preparation.dart';
 import '../../../core/raster_material.dart';
 import 'forest_geometry.dart';
 import 'dart:math' as math;
@@ -16,12 +17,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// coordinates (128 units per cell). A newer preparation supersedes an older
 /// one. Dispose with the renderer; no UI or game state is stored here.
 class ForestPictureCatalog {
-  ForestPictureCatalog({AssetBundle? bundle, this.maximumPictures = 64})
-    : assert(maximumPictures > 0),
-      _bundle = bundle ?? rootBundle;
+  ForestPictureCatalog({
+    AssetBundle? bundle,
+    this.maximumPictures = 64,
+    this.scheduled = true,
+  }) : assert(maximumPictures > 0),
+       _bundle = bundle ?? rootBundle;
 
   final AssetBundle _bundle;
   final int maximumPictures;
+  final bool scheduled;
   final Map<String, PictureInfo> _pictures = {};
   Future<void> _queue = Future<void>.value();
   int _revision = 0;
@@ -159,43 +164,55 @@ class ForestPictureCatalog {
     Object? firstError;
     StackTrace? firstStack;
     try {
-      await Future.wait([
-        for (final asset in wanted)
-          if (!_pictures.containsKey(asset))
-            () async {
-              try {
-                // Only SVG text may cross the decoder isolate, not the bundle.
-                final readStart = stopwatch?.elapsedMicroseconds;
-                final svg = await _bundle.loadString(asset, cache: false);
-                final decodeStart = stopwatch?.elapsedMicroseconds;
-                loaded[asset] = await vg.loadPicture(
-                  SvgStringLoader(svg),
-                  null,
-                );
-                if (readStart != null && decodeStart != null) {
-                  maxReadUs = math.max(maxReadUs, decodeStart - readStart);
-                  maxDecodeUs = math.max(
-                    maxDecodeUs,
-                    stopwatch!.elapsedMicroseconds - decodeStart,
-                  );
-                }
-              } catch (error, stack) {
-                failed.add(asset);
-                firstError ??= error;
-                firstStack ??= stack;
-              }
-            }(),
-      ]);
-      if (firstError != null && !partial) {
+      Future<void> prepareOne(String asset) async {
+        if (_disposed || revision != _revision || _pictures.containsKey(asset)) {
+          return;
+        }
+        try {
+          // Only SVG text may cross the decoder isolate, not the bundle.
+          final readStart = stopwatch?.elapsedMicroseconds;
+          final svg = await _bundle.loadString(asset, cache: false);
+          if (_disposed || revision != _revision) return;
+          final decodeStart = stopwatch?.elapsedMicroseconds;
+          loaded[asset] = await vg.loadPicture(SvgStringLoader(svg), null);
+          if (readStart != null && decodeStart != null) {
+            maxReadUs = math.max(maxReadUs, decodeStart - readStart);
+            maxDecodeUs = math.max(
+              maxDecodeUs,
+              stopwatch!.elapsedMicroseconds - decodeStart,
+            );
+          }
+        } catch (error, stack) {
+          failed.add(asset);
+          firstError ??= error;
+          firstStack ??= stack;
+        }
+      }
+
+      if (scheduled) {
+        await prepareSerially(
+          wanted,
+          prepareOne,
+          () => !_disposed && revision == _revision,
+        );
+      } else {
+        await Future.wait(wanted.map(prepareOne));
+      }
+      if (firstError != null &&
+          !partial &&
+          !_disposed &&
+          revision == _revision) {
         Error.throwWithStackTrace(firstError!, firstStack!);
       }
-      onTimings?.call({
-        'queue_us': queueUs,
-        'read_us': maxReadUs,
-        'decode_us': maxDecodeUs,
-        'hits': hits,
-        'misses': wanted.length - hits,
-      });
+      if (!_disposed && revision == _revision) {
+        onTimings?.call({
+          'queue_us': queueUs,
+          'read_us': maxReadUs,
+          'decode_us': maxDecodeUs,
+          'hits': hits,
+          'misses': wanted.length - hits,
+        });
+      }
     } catch (_) {
       for (final picture in loaded.values) {
         picture.picture.dispose();
@@ -209,13 +226,8 @@ class ForestPictureCatalog {
       return null;
     }
     if (revision != _revision) {
-      for (final entry in loaded.entries) {
-        if (_pictures.length < maximumPictures &&
-            !_pictures.containsKey(entry.key)) {
-          _pictures[entry.key] = entry.value;
-        } else {
-          entry.value.picture.dispose();
-        }
+      for (final picture in loaded.values) {
+        picture.picture.dispose();
       }
       return null;
     }
