@@ -27,9 +27,38 @@ void drawTexturedTriangles(
   paint,
 );
 
+/// Owns a reusable engine mesh. Construction and disposal happen outside paint.
+class PreparedTexturedTriangles {
+  PreparedTexturedTriangles(
+    List<ui.Offset> points,
+    List<ui.Offset> textureCoordinates,
+  ) : _mesh = ui.Vertices(
+        ui.VertexMode.triangles,
+        points,
+        textureCoordinates: textureCoordinates,
+      );
+
+  final ui.Vertices _mesh;
+  bool _disposed = false;
+
+  void draw(ui.Canvas canvas, ui.Paint paint) {
+    if (_disposed) throw StateError('The prepared triangle mesh is disposed');
+    _submit(canvas, _mesh, paint);
+  }
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _mesh.dispose();
+  }
+}
+
+void _submit(ui.Canvas canvas, ui.Vertices mesh, ui.Paint paint) =>
+    canvas.drawVertices(mesh, ui.BlendMode.srcOver, paint);
+
 void _draw(ui.Canvas canvas, ui.Vertices mesh, ui.Paint paint) {
   try {
-    canvas.drawVertices(mesh, ui.BlendMode.srcOver, paint);
+    _submit(canvas, mesh, paint);
   } finally {
     mesh.dispose();
   }

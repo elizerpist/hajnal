@@ -5,15 +5,13 @@ import 'board_camera.dart';
 import 'dusk_materials.dart';
 import 'dusk_surface.dart';
 
-/// One textured mesh; UVs come from the uncropped world contour, never the camera.
-void paintDuskShore(
-  Canvas canvas,
+/// Projects an already selected edge list before the paint phase.
+PreparedDuskShoreMesh prepareDuskShoreMesh(
   Iterable<DuskShoreEdge> edges,
   DuskMaterials materials,
   BoardCamera camera, {
   required bool perspective,
   int Function()? diagnosticNow,
-  void Function(Map<String, Object?>)? onStats,
 }) {
   final started = diagnosticNow?.call();
   var visited = 0;
@@ -21,7 +19,7 @@ void paintDuskShore(
   final uv = <Offset>[];
   final drop = Offset(0, camera.calibrationSide * camera.zoom / 7 * .14);
   for (final edge in edges) {
-    if (started != null) visited++;
+    visited++;
     final a = camera.project(edge.a / 128), b = camera.project(edge.b / 128);
     final normal =
         camera.project(((edge.a + edge.b) / 2 + edge.outward * 3) / 128) -
@@ -48,31 +46,93 @@ void paintDuskShore(
       Offset(u0, v),
     ]);
   }
-  final meshUs = started == null ? null : diagnosticNow!() - started;
-  void report() => onStats?.call({
-    'shore_mesh_us': meshUs,
-    'shore_edges_visited': visited,
-    'shore_vertices': positions.length,
-    'shore_submit_us': started == null
-        ? null
-        : diagnosticNow!() - started - meshUs!,
-  });
-  if (positions.isEmpty) {
-    report();
-    return;
-  }
-  drawTexturedTriangles(
-    canvas,
-    positions,
-    uv,
-    Paint()
-      ..isAntiAlias = false
-      ..filterQuality = FilterQuality.low
-      ..shader = materials.rock.shader(
-        TileMode.repeated,
-        TileMode.clamp,
-        Matrix4.identity().storage,
-      ),
+  final mesh = positions.isEmpty
+      ? null
+      : PreparedTexturedTriangles(positions, uv);
+  final paint = positions.isEmpty
+      ? null
+      : (Paint()
+          ..isAntiAlias = false
+          ..filterQuality = FilterQuality.low
+          ..shader = materials.rock.shader(
+            TileMode.repeated,
+            TileMode.clamp,
+            Matrix4.identity().storage,
+          ));
+  return PreparedDuskShoreMesh._(
+    mesh,
+    paint,
+    visited,
+    positions.length,
+    started == null ? null : diagnosticNow!() - started,
   );
-  report();
+}
+
+/// Owns camera-specific native vertices and their material until replacement.
+class PreparedDuskShoreMesh {
+  PreparedDuskShoreMesh._(
+    this._mesh,
+    this._paint,
+    this.visitedEdges,
+    this.vertexCount,
+    this.prepareUs,
+  );
+  final PreparedTexturedTriangles? _mesh;
+  final Paint? _paint;
+  final int visitedEdges, vertexCount;
+  final int? prepareUs;
+  bool _disposed = false;
+
+  void paint(
+    Canvas canvas, {
+    int Function()? diagnosticNow,
+    void Function(Map<String, Object?>)? onStats,
+  }) {
+    if (_disposed) throw StateError('The prepared shore mesh is disposed');
+    final started = diagnosticNow?.call();
+    if (_mesh != null) _mesh.draw(canvas, _paint!);
+    onStats?.call({
+      'shore_mesh_us': prepareUs,
+      'shore_mesh_phase': 'before_paint',
+      'shore_edges_visited': visitedEdges,
+      'shore_vertices': vertexCount,
+      'shore_submit_us': started == null ? null : diagnosticNow!() - started,
+    });
+  }
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _mesh?.dispose();
+  }
+}
+
+/// Diagnostic baseline: retain the original eager mesh lifetime and signature.
+void paintDuskShore(
+  Canvas canvas,
+  Iterable<DuskShoreEdge> edges,
+  DuskMaterials materials,
+  BoardCamera camera, {
+  required bool perspective,
+  int Function()? diagnosticNow,
+  void Function(Map<String, Object?>)? onStats,
+}) {
+  final mesh = prepareDuskShoreMesh(
+    edges,
+    materials,
+    camera,
+    perspective: perspective,
+    diagnosticNow: diagnosticNow,
+  );
+  try {
+    mesh.paint(
+      canvas,
+      diagnosticNow: diagnosticNow,
+      onStats: onStats == null
+          ? null
+          : (stats) => onStats({...stats, 'shore_mesh_phase': 'paint'}),
+    );
+  } finally {
+    mesh.dispose();
+  }
 }

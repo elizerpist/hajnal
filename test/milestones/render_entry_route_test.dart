@@ -5,6 +5,7 @@ import 'package:hajnal/app/bootstrap_controller.dart';
 import 'package:hajnal/app/hajnal_app.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_entry_diagnostics.dart';
+import 'package:hajnal/features/milestones/presentation/board_metrics.dart';
 import 'package:hajnal/features/recovery/application/recovery_store.dart';
 import '../dashboard/dashboard_layout_test.dart' show Store, Picker;
 import 'water_page_test.dart' show MemoryBoard;
@@ -38,7 +39,18 @@ void main() {
     );
     recovery.stream.add(ActiveRecovery(1, DateTime(2026, 1, 1)));
     await tester.pumpAndSettle();
+    BoardMetrics.enabled = false;
     final trace = settings.arm({'appSha': 'route-test'});
+    expect(
+      BoardMetrics.enabled,
+      isTrue,
+      reason: 'resources start at explicit arm',
+    );
+    final header = trace.report;
+    expect(header, contains('refreshRate'));
+    expect(header, contains('buildMode'));
+    expect(header, contains('screenDp'));
+    expect(header, contains('renderer'));
     await tester.tap(find.text('Mérföldkövek'));
     await tester.pump();
     expect(trace.capture.any((row) => row['stage'] == 'shell_ready'), isTrue);
@@ -63,6 +75,11 @@ void main() {
     board.release.complete();
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
+    expect(
+      BoardMetrics.enabled,
+      isFalse,
+      reason: 'route exit stops the capture resources',
+    );
     bootstrap.dispose();
     await recovery.stream.close();
   });
@@ -89,4 +106,39 @@ void main() {
     bootstrap.dispose();
     await recovery.stream.close();
   });
+  testWidgets(
+    'legacy route reports its first shell while starting storage eagerly',
+    (tester) async {
+      final recovery = Store();
+      final bootstrap = BootstrapController(recovery, DateTime.now);
+      final board = DelayedBoard();
+      final settings = WaterEntryDiagnostics(usePreparedTerrain: false);
+      await tester.pumpWidget(
+        HajnalApp(
+          controller: bootstrap,
+          picker: Picker(),
+          waterBoard: board,
+          waterEntryDiagnostics: settings,
+        ),
+      );
+      recovery.stream.add(ActiveRecovery(1, DateTime(2026, 1, 1)));
+      await tester.pumpAndSettle();
+      final trace = settings.arm({'appSha': 'legacy-test'});
+      await tester.tap(find.text('Mérföldkövek'));
+      await tester.pump();
+      expect(board.loads, 1);
+      final open = trace.capture.singleWhere(
+        (row) => row['stage'] == 'begin' && row['action'] == 'open',
+      );
+      final shell = trace.capture.singleWhere(
+        (row) => row['stage'] == 'shell_ready',
+      );
+      expect(shell['op'], open['op']);
+      board.release.complete();
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox());
+      bootstrap.dispose();
+      await recovery.stream.close();
+    },
+  );
 }

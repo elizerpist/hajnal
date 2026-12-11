@@ -186,7 +186,7 @@ void main() {
             ),
           ),
         );
-        await waitForWaterBoard(tester);
+        await waitForWaterBoard(tester, complete: true);
         await tester.pump();
         expect(
           reports

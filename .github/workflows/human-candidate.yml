@@ -1,7 +1,7 @@
 name: Hajnal manual HUMAN candidate
 on:
   push:
-    branches: [feat/osveny-hotpaths-holdsteg]
+    branches: [feat/osveny-render-refactor]
     paths: [.github/workflows/human-candidate.yml]
   workflow_dispatch:
     inputs:
@@ -10,9 +10,9 @@ on:
         required: true
         type: string
       version_code:
-        description: Installable candidate versionCode (last phone version 129)
+        description: Installable candidate versionCode (last handed-off version 130)
         required: true
-        default: '130'
+        default: '131'
         type: string
 permissions:
   contents: read
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   human-candidate:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/osveny-hotpaths-holdsteg'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/osveny-render-refactor'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:

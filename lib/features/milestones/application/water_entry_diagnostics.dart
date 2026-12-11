@@ -6,12 +6,22 @@ class WaterEntryDiagnostics {
 
   bool usePreparedTerrain;
   BoardDiagnostics? _armed;
+  Map<String, Object?> Function(Map<String, Object?>)? decorateHeader;
+  void Function(BoardDiagnostics)? onStarted;
+  void Function()? onStopped;
 
   BoardDiagnostics? get armed => _armed;
 
   BoardDiagnostics arm(Map<String, Object?> header) {
     _armed?.dispose();
-    return _armed = BoardDiagnostics()..startLagCapture(header);
+    final diagnostics = BoardDiagnostics();
+    diagnostics.startLagCapture(
+      decorateHeader?.call(header) ?? header,
+      onStopped: onStopped,
+    );
+    _armed = diagnostics;
+    onStarted?.call(diagnostics);
+    return diagnostics;
   }
 
   BoardDiagnostics? takeArmed() {

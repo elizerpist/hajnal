@@ -124,7 +124,7 @@ void main() {
             home: WaterPage(controller: controller, diagnostics: trace),
           ),
         );
-        await waitForWaterBoard(tester);
+        await waitForWaterBoard(tester, complete: true);
         for (final theme in MapArtworkTheme.values) {
           await tap(
             find.text(theme == MapArtworkTheme.classic ? 'Régi' : 'Alkony'),
@@ -136,7 +136,9 @@ void main() {
                     .theme ==
                 theme,
           );
+          await waitForWaterBoard(tester, complete: true);
           await tap(find.byTooltip('Teljes képernyős térkép'));
+          await waitForWaterBoard(tester, complete: true);
           Future<void> begin() async {
             await tap(find.byTooltip('Diagnosztikai terminál'));
             await tap(find.text('20 mp mérés indítása'));
@@ -186,6 +188,7 @@ void main() {
               4 - controller.origin.row,
             );
             await tester.pumpAndSettle();
+            await waitForWaterBoard(tester, complete: true);
             for (final action in ['pan', 'zoom']) {
               final before = tester
                   .widget<WaterBoardView>(find.byType(WaterBoardView))
@@ -240,6 +243,7 @@ void main() {
                 7 - controller.origin.row,
               );
               await tester.pumpAndSettle();
+              await waitForWaterBoard(tester, complete: true);
               expect(controller.state!.revision, 42);
               expect(controller.state!.placementSerial, 8);
               expect(controller.state!.counts, fixture.counts);

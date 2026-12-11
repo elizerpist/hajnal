@@ -62,11 +62,12 @@ void main() {
           home: WaterPage(controller: controller, diagnostics: log),
         ),
       );
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       await _tap(tester, find.byTooltip('Teljes képernyős térkép'));
+      await waitForWaterBoard(tester, complete: true);
       await _tap(tester, find.byTooltip('Kilátó'));
       await _tap(tester, find.widgetWithText(OutlinedButton, '1×1'));
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       Future<void> waitForLine(String text) async {
         final clock = Stopwatch()..start();
         while (!log.operationLines.any((line) => line.contains(text)) &&
@@ -91,6 +92,7 @@ void main() {
         isNot(contains('transaction_begin→transaction_end=?')),
       );
       await _tap(tester, find.byTooltip('+1 lapka'));
+      await waitForWaterBoard(tester, complete: true);
       final board = find.byType(WaterBoardView);
       final camera = tester.widget<WaterBoardView>(board).frame!.camera;
       final target = const Cell(5, 6);
@@ -98,6 +100,7 @@ void main() {
       expect(camera.cellAt(point), target);
       await tester.tapAt(tester.getTopLeft(board) + point);
       await tester.pumpAndSettle();
+      await waitForWaterBoard(tester, complete: true);
       expect(controller.target, target);
       await _tap(tester, find.text('Lerakás'));
       final clock = Stopwatch()..start();

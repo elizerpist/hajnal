@@ -40,9 +40,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(home: WaterPage(controller: controller)),
       );
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       await tester.tap(find.byTooltip('Teljes képernyős térkép'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await waitForWaterBoard(tester, complete: true);
       expect(find.byType(WaterBoardView), findsOneWidget);
       expect(find.byType(ForestGround), findsOneWidget);
       final trace = controller.diagnostics!;
@@ -67,7 +68,10 @@ void main() {
                     event['editRevision'] ==
                         controller.diagnosticState()['editRevision'],
               );
-          if (painted && displayed()) return;
+          if (painted && displayed()) {
+            await waitForWaterBoard(tester, complete: true);
+            return;
+          }
           await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 25)),
           );
@@ -109,6 +113,14 @@ void main() {
 
       final initialTurns = controller.turns;
       final beforeRotate = trace.capture.length;
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.widgetWithText(OutlinedButton, 'Forgatás'),
+            )
+            .onPressed,
+        isNotNull,
+      );
       await tester.tap(find.text('Forgatás'));
       await waitForPaint(beforeRotate, () {
         final frame = tester.widget<WaterBoardView>(board).frame!;
@@ -138,6 +150,12 @@ void main() {
       );
 
       final beforePlace = trace.capture.length;
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Lerakás'))
+            .onPressed,
+        isNotNull,
+      );
       await tester.tap(find.text('Lerakás'));
       await waitForPaint(beforePlace, () {
         final frame = tester.widget<WaterBoardView>(board).frame!;

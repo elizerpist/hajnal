@@ -51,13 +51,18 @@ void main() {
       ),
     );
     await waitForWaterBoard(tester);
+    final terrainState = tester.state(find.byKey(const Key('forest-ground')));
     BoardMetrics.enabled = true;
     BoardMetrics.reset();
     addTearDown(() => BoardMetrics.enabled = false);
     store.state = state(8);
     await controller.refresh();
     await tester.pump();
-    await tester.pumpAndSettle();
+    await waitForWaterBoard(tester);
+    expect(
+      tester.state(find.byKey(const Key('forest-ground'))),
+      same(terrainState),
+    );
     expect(BoardMetrics.spatialIndexCellsChanged, 1);
     await tester.pumpWidget(const SizedBox());
     await controller.close();

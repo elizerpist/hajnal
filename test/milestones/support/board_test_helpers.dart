@@ -1,9 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Pumps real asynchronous asset preparation until the board is rendered.
-Future<void> waitForWaterBoard(WidgetTester tester) async {
-  final board = find.byKey(const Key('water-board'));
+/// Waits for the first usable board, or all world resources when requested.
+Future<void> waitForWaterBoard(
+  WidgetTester tester, {
+  bool complete = false,
+}) async {
+  final board = find.byKey(
+    Key(complete ? 'water-world-complete' : 'water-board'),
+  );
   final stopwatch = Stopwatch()..start();
   while (board.evaluate().isEmpty &&
       stopwatch.elapsed < const Duration(seconds: 45)) {
@@ -15,7 +20,9 @@ Future<void> waitForWaterBoard(WidgetTester tester) async {
   expect(
     board,
     findsOneWidget,
-    reason: 'the water board did not finish loading',
+    reason: complete
+        ? 'the full water world did not finish loading'
+        : 'the water board did not become usable',
   );
   // Readiness is reported in a post-frame callback; let controls receive it.
   await tester.pumpAndSettle();

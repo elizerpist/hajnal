@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../core/diagnostics/frame_timings.dart';
+import 'board_capture_resources.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/water_visual.dart';
 import '../application/water_board_store.dart';
@@ -11,12 +11,12 @@ import '../application/water_controller.dart';
 import '../application/board_diagnostics.dart';
 import 'board_diagnostic_console.dart';
 import 'board_diagnostic_probe.dart';
-import 'board_metrics.dart';
 import 'board_camera.dart';
 import 'board_focus.dart';
 import 'board_frame.dart';
 import 'board_projection.dart';
 import 'forest_catalog.dart';
+import 'forest_world_preparer.dart';
 import 'forest_picture_catalog.dart';
 import 'map_artwork_theme.dart';
 import 'forest_terrain.dart' show ForestDraw;
@@ -57,6 +57,15 @@ class WaterPage extends StatefulWidget {
 class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   late final BoardDiagnostics _diagnostics;
   final BoardFrameGeometryCache _frameGeometry = BoardFrameGeometryCache();
+  final ForestWorldPreparer _worldPreparer = ForestWorldPreparer();
+  bool get _editingReady =>
+      !widget.usePreparedTerrain ||
+      (_requestedTheme == _artworkTheme &&
+          _worldPreparer.matches(widget.controller, _artworkTheme));
+  void _onWorldPublication() {
+    if (mounted) setState(() {});
+  }
+
   final GlobalKey _compactBodyKey = GlobalKey();
   final GlobalKey _compactZoomKey = GlobalKey();
   final GlobalKey _compactBoardKey = GlobalKey();
@@ -68,8 +77,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   Rect? _terminalOnBoard;
   bool _hudScheduled = false;
   bool _surfaceReported = false;
-  bool _oldMetrics = false;
-  DiagnosticFrameTimings? _frameTimings;
+  final BoardCaptureResources _captureResources = BoardCaptureResources();
   final Set<int> _scheduledFrameOps = {};
   void _watchNextFrame(int op) {
     if (!_scheduledFrameOps.add(op)) return;
@@ -305,6 +313,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
           ? 'release'
           : 'debug',
       'platform': defaultTargetPlatform.name,
+      'renderer': widget.usePreparedTerrain ? 'prepared' : 'legacy',
+      'artworkTheme': _artworkTheme.name,
       'model': 'unknown',
       'osVersion': 'unknown',
       'refreshRate': View.of(context).display.refreshRate,
@@ -314,19 +324,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       'shell': _fullscreen ? 'fullscreen' : 'compact',
       'mapState': widget.controller.diagnosticState(),
     }, onStopped: _endCaptureResources);
-    _oldMetrics = BoardMetrics.enabled;
-    BoardMetrics.enabled = true;
-    final token = _diagnostics.captureId;
     _diagnostics.onFrameRequested = _watchNextFrame;
     _scheduledFrameOps.clear();
-    _frameTimings = DiagnosticFrameTimings(
-      (data) => _diagnostics.event(
-        'frame',
-        'timing_unpaired',
-        captureToken: token,
-        data: data,
-      ),
-    )..start();
+    _captureResources.start(_diagnostics);
   }
 
   void _stopCapture() {
@@ -334,11 +334,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     _diagnostics.stop();
   }
 
-  void _endCaptureResources() {
-    _frameTimings?.stop();
-
-    BoardMetrics.enabled = _oldMetrics;
-  }
+  void _endCaptureResources() => _captureResources.stop();
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -506,7 +502,18 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _worldPreparer.addListener(_onWorldPublication);
     _diagnostics = widget.diagnostics ?? BoardDiagnostics();
+    if (!widget.usePreparedTerrain && widget.openingOperation != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _diagnostics.event(
+          'navigation',
+          'shell_ready',
+          op: widget.openingOperation,
+        );
+      });
+    }
     WidgetsBinding.instance.addObserver(this);
     widget.controller.diagnostics = _diagnostics;
     _diagnostics.onFrameRequested = _watchNextFrame;
@@ -622,6 +629,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     _stopCapture();
+    _worldPreparer.removeListener(_onWorldPublication);
+    _worldPreparer.cancel();
+    _worldPreparer.dispose();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.diagnostics = null;
     _diagnostics.dispose();
@@ -1037,6 +1047,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
       await controller.deployStation(key);
       return;
     }
+    if (!_editingReady) return;
     controller.closeSelection();
     setState(() => _panel = _panel == key ? null : key);
   }
@@ -1059,7 +1070,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                 ),
                 onPressed:
-                    availability[size]?.fits != true || widget.controller.saving
+                    !_editingReady ||
+                        availability[size]?.fits != true ||
+                        widget.controller.saving
                     ? null
                     : () async {
                         await widget.controller.deployStation(
@@ -1136,7 +1149,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
               style: WaterVisual.cameraButton(HajnalStyle.of(context)),
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               onPressed:
-                  controller.saving ||
+                  (!_editingReady && !state.stations.containsKey(entry.key)) ||
+                      controller.saving ||
                       controller.incompatible ||
                       (entry.key != 'lookout' && state.lookout == null)
                   ? null
@@ -1192,7 +1206,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
               style: WaterVisual.cameraButton(HajnalStyle.of(context)),
               tooltip: '${_names[type]} ×${state.counts[type] ?? 0}',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              onPressed: state.lookout == null
+              onPressed: !_editingReady || state.lookout == null
                   ? null
                   : () {
                       controller.selectType(type);
@@ -1242,7 +1256,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
             context,
             Icons.add,
             '+1 lapka',
-            () => controller.add(),
+            _editingReady ? () => controller.add() : null,
           ),
         ),
       ],
@@ -1456,6 +1470,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                     ),
                     child: WaterBoardView(
                       usePreparedTerrain: widget.usePreparedTerrain,
+                      worldPreparer: _worldPreparer,
                       controller: controller,
                       onOpenCinema: () => _openStation('garden_cinema'),
                       onOpenStation: (station, media) =>
@@ -1655,7 +1670,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                       actionButton('Bezárás', controller.closeSelection),
                       actionButton(
                         'Törlés',
-                        controller.deleteSelection,
+                        _editingReady ? controller.deleteSelection : null,
                         primary: true,
                       ),
                     )
@@ -1666,7 +1681,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                         action: 'rotate',
                         child: actionButton(
                           'Forgatás',
-                          controller.canRotate ? controller.rotate : null,
+                          _editingReady && controller.canRotate
+                              ? controller.rotate
+                              : null,
                         ),
                       ),
                       _TracedControl(
@@ -1674,7 +1691,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                         action: 'place',
                         child: actionButton(
                           'Lerakás',
-                          controller.canPlace ? controller.confirm : null,
+                          _editingReady && controller.canPlace
+                              ? controller.confirm
+                              : null,
                           primary: true,
                         ),
                       ),
@@ -1695,6 +1714,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     final style = HajnalStyle.of(context);
     _diagnostics.environment = {
       'theme': _artworkTheme.label,
+      'renderer': widget.usePreparedTerrain ? 'prepared' : 'legacy',
       'shell': _fullscreen ? 'fullscreen' : 'compact',
       if (controller.state != null)
         'projection': controller.state!.perspective ? '3D' : '2D',
@@ -1718,7 +1738,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                   Tooltip(
                     message: 'Pálya visszaállítása',
                     child: TextButton.icon(
-                      onPressed: _askReset,
+                      onPressed: _editingReady ? _askReset : null,
                       icon: const Icon(Icons.restart_alt),
                       label: const Text('Reset'),
                       style: TextButton.styleFrom(
@@ -1979,6 +1999,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                   child: WaterBoardView(
                                                     usePreparedTerrain: widget
                                                         .usePreparedTerrain,
+                                                    worldPreparer:
+                                                        _worldPreparer,
                                                     controller: controller,
                                                     onOpenCinema: () =>
                                                         _openStation(
@@ -2116,7 +2138,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                           ),
                                         ),
                                         onPressed:
-                                            controller.saving ||
+                                            !_editingReady ||
+                                                controller.saving ||
                                                 controller.incompatible
                                             ? null
                                             : () => controller.add(),
@@ -2142,7 +2165,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                           action: 'select_type',
                                           child: OutlinedButton(
                                             onPressed:
-                                                controller.saving ||
+                                                !_editingReady ||
+                                                    controller.saving ||
                                                     controller.incompatible
                                                 ? null
                                                 : () => controller.selectType(
@@ -2223,7 +2247,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                       controller: controller,
                                       action: 'rotate',
                                       child: OutlinedButton.icon(
-                                        onPressed: controller.canRotate
+                                        onPressed:
+                                            _editingReady &&
+                                                controller.canRotate
                                             ? controller.rotate
                                             : null,
                                         icon: const Icon(Icons.rotate_left),
@@ -2240,7 +2266,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                       controller: controller,
                                       action: 'place',
                                       child: FilledButton(
-                                        onPressed: controller.canPlace
+                                        onPressed:
+                                            _editingReady && controller.canPlace
                                             ? controller.confirm
                                             : null,
                                         child: const FittedBox(
@@ -2264,7 +2291,9 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: FilledButton(
-                                        onPressed: controller.deleteSelection,
+                                        onPressed: _editingReady
+                                            ? controller.deleteSelection
+                                            : null,
                                         child: const Text('Törlés'),
                                       ),
                                     ),
@@ -2274,7 +2303,11 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                   in controller.stationNames.entries) ...[
                                 OutlinedButton(
                                   onPressed:
-                                      !controller.saving &&
+                                      (_editingReady ||
+                                              state.stations.containsKey(
+                                                key,
+                                              )) &&
+                                          !controller.saving &&
                                           !controller.incompatible &&
                                           (key == 'lookout' ||
                                               state.lookout != null)

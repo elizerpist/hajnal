@@ -303,7 +303,69 @@ void main() {
       '../hajnal_theme.dart',
     };
     const milestoneImports = <String, Set<String>>{
+      // These render adapters own prepared Skia paths and offline resources;
+      // storage and application state remain forbidden by dependency_graph_test.
+      'lib/features/milestones/presentation/prepared_terrain.dart': {'dart:ui'},
+      'lib/features/milestones/presentation/forest_asset_manifest.dart': {
+        'forest_catalog.dart',
+      },
+      'lib/features/milestones/presentation/dusk_shore_geometry.dart': {
+        'dart:ui',
+      },
+      'lib/features/milestones/presentation/prepared_terrain_components.dart': {
+        '../../../core/world_bounds_index.dart',
+        'dart:ui',
+        'prepared_terrain.dart',
+        'dusk_shore_geometry.dart',
+      },
+      'lib/features/milestones/presentation/board_capture_resources.dart': {
+        '../../../core/diagnostics/frame_timings.dart',
+        '../application/board_diagnostics.dart',
+        'board_metrics.dart',
+      },
+      'lib/features/milestones/presentation/prepared_forest_sources.dart': {
+        'dart:ui',
+        'forest_geometry.dart',
+        'prepared_terrain.dart',
+      },
+      'lib/features/milestones/presentation/world_scene.dart': {
+        '../domain/water_view_data.dart',
+        'forest_catalog.dart',
+      },
+      'lib/features/milestones/presentation/forest_world_preparer.dart': {
+        'package:flutter/foundation.dart',
+        '../application/water_controller.dart',
+        'board_frame.dart',
+        'world_scene.dart',
+        '../application/world_preparation_coordinator.dart',
+        '../application/serial_preparation.dart',
+        'forest_catalog.dart',
+        'forest_picture_catalog.dart',
+        'map_artwork_theme.dart',
+      },
+      // Route-scoped resource orchestration; injected platform adapters only.
+      // Remove this adapter when world resources become platform-neutral.
+      'lib/features/milestones/presentation/forest_world_preparation_session.dart':
+          {
+            'dart:async',
+            'dart:ui',
+            'package:flutter/foundation.dart',
+            '../application/board_diagnostics.dart',
+            '../application/world_preparation_coordinator.dart',
+            '../domain/water_view_data.dart',
+            'board_frame.dart',
+            'board_metrics.dart',
+            'forest_catalog.dart',
+            'forest_geometry.dart',
+            'forest_picture_catalog.dart',
+            'forest_asset_manifest.dart',
+            'forest_world_preparer.dart',
+            'map_artwork_theme.dart',
+            'world_scene.dart',
+          },
       'lib/features/milestones/presentation/water_page.dart': {
+        'board_capture_resources.dart',
+        'forest_world_preparer.dart',
         'dart:async',
         'package:flutter/foundation.dart',
         'package:flutter/rendering.dart',
@@ -383,6 +445,11 @@ void main() {
         'forest_catalog.dart',
       },
       'lib/features/milestones/presentation/forest_terrain.dart': {
+        '../../../core/world_bounds_index.dart',
+        'forest_asset_manifest.dart',
+        'prepared_terrain_components.dart',
+        'prepared_terrain.dart',
+        'prepared_forest_sources.dart',
         'package:flutter/foundation.dart',
         'map_artwork_theme.dart',
         // Shared Basic/Extended shore painter; remove when this renderer is retired.
@@ -402,6 +469,7 @@ void main() {
       },
       // The ground picture owner decodes bundled vectors and disposes their handles.
       'lib/features/milestones/presentation/forest_picture_catalog.dart': {
+        '../application/serial_preparation.dart',
         // Existing resource owner also prepares and disposes the atomic material set.
         'dart:convert',
         '../../../core/raster_material.dart',
@@ -434,6 +502,10 @@ void main() {
         '../application/water_board_store.dart',
       },
       'lib/features/milestones/presentation/water_board_view.dart': {
+        'forest_world_preparation_session.dart',
+        'world_scene.dart',
+        'forest_world_preparer.dart',
+        '../application/serial_preparation.dart',
         // The scene owner observes optional preparations without blocking a new scene.
         'dart:async',
         'dart:convert',
@@ -470,6 +542,8 @@ void main() {
         '../../../core/raster_material.dart',
       },
       'lib/features/milestones/presentation/dusk_surface.dart': {
+        'dusk_shore_geometry.dart',
+        'prepared_terrain.dart',
         'package:flutter/rendering.dart',
         '../domain/water_view_data.dart',
         'board_land_shapes.dart',

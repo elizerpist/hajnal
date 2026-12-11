@@ -115,12 +115,14 @@ class ForestPictureCatalog {
   Future<Set<String>?> prepareAvailable(
     Iterable<String> assets, {
     void Function(Map<String, int>)? onTimings,
-  }) => _request(assets, partial: true, onTimings: onTimings);
+    bool Function()? current,
+  }) => _request(assets, partial: true, onTimings: onTimings, current: current);
 
   Future<Set<String>?> _request(
     Iterable<String> assets, {
     required bool partial,
     void Function(Map<String, int>)? onTimings,
+    bool Function()? current,
   }) {
     if (_disposed) throw StateError('ForestPictureCatalog is disposed');
     final wanted = assets.toSet();
@@ -136,6 +138,7 @@ class ForestPictureCatalog {
         partial,
         onTimings: onTimings,
         stopwatch: stopwatch,
+        current: current,
       ),
     );
     _queue = result.then<void>(
@@ -151,8 +154,11 @@ class ForestPictureCatalog {
     bool partial, {
     void Function(Map<String, int>)? onTimings,
     Stopwatch? stopwatch,
+    bool Function()? current,
   }) async {
-    if (_disposed || revision != _revision) return null;
+    bool valid() =>
+        !_disposed && revision == _revision && (current?.call() ?? true);
+    if (!valid()) return null;
     final queueUs = stopwatch?.elapsedMicroseconds ?? 0;
     final hits = onTimings == null
         ? 0
@@ -165,14 +171,14 @@ class ForestPictureCatalog {
     StackTrace? firstStack;
     try {
       Future<void> prepareOne(String asset) async {
-        if (_disposed || revision != _revision || _pictures.containsKey(asset)) {
+        if (!valid() || _pictures.containsKey(asset)) {
           return;
         }
         try {
           // Only SVG text may cross the decoder isolate, not the bundle.
           final readStart = stopwatch?.elapsedMicroseconds;
           final svg = await _bundle.loadString(asset, cache: false);
-          if (_disposed || revision != _revision) return;
+          if (!valid()) return;
           final decodeStart = stopwatch?.elapsedMicroseconds;
           loaded[asset] = await vg.loadPicture(SvgStringLoader(svg), null);
           if (readStart != null && decodeStart != null) {
@@ -190,21 +196,14 @@ class ForestPictureCatalog {
       }
 
       if (scheduled) {
-        await prepareSerially(
-          wanted,
-          prepareOne,
-          () => !_disposed && revision == _revision,
-        );
+        await prepareSerially(wanted, prepareOne, valid);
       } else {
         await Future.wait(wanted.map(prepareOne));
       }
-      if (firstError != null &&
-          !partial &&
-          !_disposed &&
-          revision == _revision) {
+      if (firstError != null && !partial && valid()) {
         Error.throwWithStackTrace(firstError!, firstStack!);
       }
-      if (!_disposed && revision == _revision) {
+      if (valid()) {
         onTimings?.call({
           'queue_us': queueUs,
           'read_us': maxReadUs,
@@ -219,13 +218,7 @@ class ForestPictureCatalog {
       }
       rethrow;
     }
-    if (_disposed) {
-      for (final picture in loaded.values) {
-        picture.picture.dispose();
-      }
-      return null;
-    }
-    if (revision != _revision) {
+    if (!valid()) {
       for (final picture in loaded.values) {
         picture.picture.dispose();
       }

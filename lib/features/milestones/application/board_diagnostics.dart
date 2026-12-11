@@ -1226,6 +1226,7 @@ class BoardDiagnostics extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (recording) stop();
     _window?.cancel();
     _publish?.cancel();
     for (final timer in _deadlines.values) {

@@ -102,6 +102,9 @@ class ForestBlock {
 
 /// The stored and transient worlds share exactly the same local generator.
 class ForestBlockCache {
+  ForestBlockCache({this.incremental = true});
+
+  final bool incremental;
   static final _localCatalogs = Expando<_LocalCatalog>('forest-local-catalog');
   static String? _sharedKey;
   static _LocalCatalog? _sharedCatalog;
@@ -307,9 +310,59 @@ class ForestBlockCache {
             }
           }
         }
-        _world = ForestGeometry._composite(catalog, pieces, next);
-        _localWorld = composer.compose(pieces, occupied);
-        _world!._setLocalScene(_localWorld!);
+        final previousWorld = _world;
+        final previousScene = _localWorld;
+        if (!incremental || previousWorld == null || previousScene == null) {
+          _world = ForestGeometry._composite(catalog, pieces, next);
+          _localWorld = composer.compose(pieces, occupied);
+          _world!._setLocalScene(_localWorld!);
+        } else {
+          final oldPieces = previousWorld.pieces.toList(growable: false);
+          final oldByKey = {
+            for (final piece in oldPieces) _pieceKey(piece): piece,
+          };
+          final canonical = [
+            for (final piece in pieces) oldByKey[_pieceKey(piece)] ?? piece,
+          ];
+          final newKeys = canonical.map(_pieceKey).toSet();
+          final changedPieces = [
+            for (final piece in oldPieces)
+              if (!newKeys.contains(_pieceKey(piece))) piece,
+            for (final piece in canonical)
+              if (!oldByKey.containsKey(_pieceKey(piece))) piece,
+          ];
+          final changedCells = <Cell>{};
+          for (final piece in changedPieces) {
+            final extent = catalog.artworks[piece.artworkId]!.extent;
+            for (var y = 0; y < extent; y++) {
+              for (var x = 0; x < extent; x++) {
+                changedCells.add(
+                  Cell(piece.cell.column + x, piece.cell.row + y),
+                );
+              }
+            }
+          }
+          final oldOccupied = _signatureSnapshotCurrent
+              ? _signatureOccupied!
+              : previousScene.occupied;
+          changedCells.addAll(oldOccupied.difference(occupied));
+          changedCells.addAll(occupied.difference(oldOccupied));
+          final affected = <Cell>{
+            for (final cell in changedCells)
+              for (final delta in [const Cell(0, 0), ..._delta])
+                Cell(cell.column + delta.column, cell.row + delta.row),
+          };
+          _world = ForestGeometry._composite(catalog, canonical, next);
+          _localWorld = composer.compose(
+            canonical,
+            occupied,
+            previous: previousScene,
+            affected: affected,
+          );
+          _world!._setLocalScene(_localWorld!, base: previousWorld);
+          _localWorld!.commit();
+          _world!._commitLocalMarks();
+        }
       }
       _signature = signature;
       _previewSignature = null;
@@ -734,6 +787,11 @@ class ForestGeometry {
       changed.addAll(scene.owners.values);
     }
     for (final piece in changed) {
+      if (scene.previous != null &&
+          !identical(scene.owners[piece.cell], piece)) {
+        groups.remove(piece);
+        continue;
+      }
       final marks = <ForestMark>[];
       final art = catalog.artworks[piece.artworkId]!;
       final matrix = _matrix(piece, art.extent);
@@ -1894,23 +1952,40 @@ class _LocalComposer {
         ? <Cell, ForestPiece>{}
         : _OverlayMap(previous.owners);
     final newPieces = overlay == null ? pieces : [overlay];
-    if (previous == null || overlay != null) {
-      for (final piece in newPieces) {
-        final extent = library.catalog.artworks[piece.artworkId]!.extent;
-        for (var y = 0; y < extent; y++) {
-          for (var x = 0; x < extent; x++) {
-            owners[Cell(piece.cell.column + x, piece.cell.row + y)] = piece;
+    if (previous != null && overlay == null) {
+      for (final cell in affected!) {
+        owners.remove(cell);
+      }
+    }
+    for (final piece in newPieces) {
+      final extent = library.catalog.artworks[piece.artworkId]!.extent;
+      for (var y = 0; y < extent; y++) {
+        for (var x = 0; x < extent; x++) {
+          final cell = Cell(piece.cell.column + x, piece.cell.row + y);
+          if (previous == null || overlay != null || affected!.contains(cell)) {
+            owners[cell] = piece;
           }
         }
       }
     }
-    final Set<Cell> allOccupied = previous == null
-        ? {...occupied, ...owners.keys}
-        : (_OverlaySet(previous.occupied)..addAll(
-            owners is _OverlayMap<Cell, ForestPiece>
-                ? owners.changed.keys
-                : owners.keys,
-          ));
+    final Set<Cell> allOccupied;
+    if (previous == null) {
+      allOccupied = {...occupied, ...owners.keys};
+    } else {
+      final result = _OverlaySet(previous.occupied);
+      if (overlay != null) {
+        result.addAll((owners as _OverlayMap<Cell, ForestPiece>).changed.keys);
+      } else {
+        for (final cell in affected!) {
+          if (occupied.contains(cell) || owners.containsKey(cell)) {
+            result.add(cell);
+          } else {
+            result.remove(cell);
+          }
+        }
+      }
+      allOccupied = result;
+    }
     final Map<Cell, ForestLandFragment> cells = previous == null
         ? {}
         : _OverlayMap(previous.cells);

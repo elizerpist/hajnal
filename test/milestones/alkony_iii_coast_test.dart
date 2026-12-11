@@ -2,10 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/features/milestones/application/board_diagnostics.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/presentation/board_camera.dart';
 import 'package:hajnal/features/milestones/presentation/board_frame.dart';
+import 'package:hajnal/features/milestones/presentation/board_metrics.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
 import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
@@ -22,7 +24,12 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final controller = WaterController(OsvenyMemoryStore(osvenyFixture(50)));
+    final trace = BoardDiagnostics();
+    addTearDown(trace.dispose);
+    final controller = WaterController(
+      OsvenyMemoryStore(osvenyFixture(50)),
+      diagnostics: trace,
+    );
     await controller.refresh();
     final catalog = (await tester.runAsync(() => ForestCatalog.load()))!;
     final pictures = ForestPictureCatalog(maximumPictures: 128);
@@ -69,34 +76,93 @@ void main() {
           ),
         ),
       );
-      await waitForWaterBoard(tester);
+      await waitForWaterBoard(tester, complete: true);
       await tester.pump();
       return tester.widget<ForestGround>(find.byType(ForestGround));
     }
 
     final first = await paint(3.5);
     expect(first.shoreGeometry!.pieces, hasLength(54));
-    final visibleBefore = first.geometry.pieces.length;
+    expect(first.geometry.pieces, hasLength(54));
+    BoardMetrics.enabled = true;
+    addTearDown(() => BoardMetrics.enabled = false);
+    BoardMetrics.reset();
+    trace.startLagCapture({'appSha': 'complete-coast-camera-test'});
+    expect(trace.accept('pan'), isNotNull);
+    final beforeCamera = stats.length;
     final second = await paint(10.5);
+    expect(second.camera, isNot(first.camera));
     expect(identical(first.shoreGeometry, second.shoreGeometry), isTrue);
-    expect(second.geometry.pieces.length, greaterThan(visibleBefore));
+    expect(identical(first.geometry, second.geometry), isTrue);
+    expect(second.geometry.pieces, hasLength(54));
+    expect(BoardMetrics.worldBuilds, 0);
+    expect(BoardMetrics.localBuilds, 0);
+    expect(BoardMetrics.contourBuilds, 0);
+    expect(BoardMetrics.imagePreparations, 0);
+    expect(BoardMetrics.templateBuilds, 0);
     expect(
-      stats.lastWhere((row) => row['phase'] == 'retained')['surface_hit'],
-      isTrue,
+      trace.capture.where((row) => row['stage'] == 'asset_readiness'),
+      isNotEmpty,
     );
+    expect(
+      trace.capture.where(
+        (row) =>
+            row['stage'] == 'asset_request' || row['stage'] == 'decode_timings',
+      ),
+      isEmpty,
+    );
+    final cameraPictures = stats
+        .skip(beforeCamera)
+        .where((row) => row['phase'] == 'retained');
+    expect(cameraPictures, isNotEmpty);
+    for (final row in cameraPictures) {
+      expect(row['surface_hit'], isTrue);
+      expect(row['created'], 0);
+      expect(row['disposed'], 0);
+    }
+    trace.stop();
+    final beforePreview = stats.length;
+    controller.selectType(TileType.tee);
     controller.select(const Cell(11, 7));
     final preview = await paint(10.5);
     expect(identical(first.shoreGeometry, preview.shoreGeometry), isTrue);
+    expect(identical(first.geometry, preview.geometry), isFalse);
+    expect(preview.geometry.pieces, hasLength(55));
     expect(
-      stats.lastWhere((row) => row['phase'] == 'retained')['surface_hit'],
-      isTrue,
+      preview.geometry.pieces
+          .singleWhere((piece) => piece.cell == const Cell(11, 7))
+          .artworkId,
+      controller.previewChoice!.variantId,
     );
+    expect(
+      stats
+          .skip(beforePreview)
+          .where(
+            (row) => row['phase'] == 'retained' && row['surface_hit'] == false,
+          ),
+      isNotEmpty,
+    );
+    expect(controller.canRotate, isTrue);
+    final initialTurns = controller.turns;
+    final beforeRotate = stats.length;
     controller.rotate();
     final rotated = await paint(10.5);
+    expect(controller.turns, isNot(initialTurns));
     expect(identical(first.shoreGeometry, rotated.shoreGeometry), isTrue);
+    expect(rotated.geometry.pieces, hasLength(55));
     expect(
-      stats.lastWhere((row) => row['phase'] == 'retained')['surface_hit'],
-      isTrue,
+      rotated.geometry.pieces
+          .singleWhere((piece) => piece.cell == const Cell(11, 7))
+          .turns,
+      controller.turns,
+    );
+    expect(
+      stats
+          .skip(beforeRotate)
+          .where(
+            (row) => row['phase'] == 'retained' && row['surface_hit'] == false,
+          ),
+      isNotEmpty,
     );
     await tester.pumpWidget(const SizedBox());
     await controller.close();

@@ -4,6 +4,9 @@ import '../features/milestones/application/board_diagnostics.dart';
 import '../features/milestones/application/water_entry_diagnostics.dart';
 import '../features/milestones/application/water_entry_coordinator.dart';
 import '../features/milestones/presentation/water_page.dart';
+import '../features/milestones/presentation/board_capture_resources.dart';
+import 'package:flutter/foundation.dart'
+    show kProfileMode, kReleaseMode, defaultTargetPlatform;
 import '../features/milestones/presentation/forest_picture_catalog.dart';
 import '../features/sponsor/application/time_picker.dart';
 import '../features/sponsor/application/sponsor_store.dart';
@@ -275,6 +278,35 @@ class _BootstrapState extends State<_Bootstrap> {
   bool _waterOpen = false;
   late final WaterEntryDiagnostics _entryDiagnostics =
       widget.waterEntryDiagnostics ?? WaterEntryDiagnostics();
+  final BoardCaptureResources _entryCaptureResources = BoardCaptureResources();
+
+  @override
+  void initState() {
+    super.initState();
+    _entryDiagnostics.decorateHeader = (header) {
+      final size = MediaQuery.sizeOf(context);
+      final refresh = View.of(context).display.refreshRate;
+      return {
+        ...header,
+        'buildMode': kProfileMode
+            ? 'profile'
+            : kReleaseMode
+            ? 'release'
+            : 'debug',
+        'platform': defaultTargetPlatform.name,
+        'refreshRate': refresh,
+        if (refresh > 0) 'vsyncBudget_us': (1000000 / refresh).round(),
+        'screenDp': [size.width, size.height],
+        'renderer': _entryDiagnostics.usePreparedTerrain
+            ? 'prepared'
+            : 'legacy',
+        'artworkTheme': 'classic',
+      };
+    };
+    _entryDiagnostics.onStarted = _entryCaptureResources.start;
+    _entryDiagnostics.onStopped = _entryCaptureResources.stop;
+  }
+
   AssetBundle? _waterBundle;
   bool? _waterPicturesScheduled;
   ForestPictureCatalog? _waterPictures;
@@ -282,6 +314,7 @@ class _BootstrapState extends State<_Bootstrap> {
   @override
   void dispose() {
     _entryDiagnostics.dispose();
+    _entryCaptureResources.stop();
     _waterPictures?.dispose();
     super.dispose();
   }

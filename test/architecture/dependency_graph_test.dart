@@ -101,6 +101,20 @@ List<Dependency> dependencies(String source, String from) {
 }
 
 bool allowed(String source, String target) {
+  // These render-only owners prepare immutable Skia masks and shore data before
+  // paint. The component adapter and sampler share the original normal policy.
+  // Scope: Path/Rect/Offset only, never I/O, widgets or persistent state.
+  // Remove if the preparation engine is migrated to platform-neutral path data.
+  final preparedSkiaPath =
+      const {
+        'lib/features/milestones/presentation/prepared_terrain.dart',
+        'lib/features/milestones/presentation/prepared_forest_sources.dart',
+        'lib/features/milestones/presentation/prepared_terrain_components.dart',
+        'lib/features/milestones/presentation/dusk_shore_geometry.dart',
+        // Only Color resource values; all I/O and widgets are injected adapters.
+        'lib/features/milestones/presentation/forest_world_preparation_session.dart',
+      }.contains(source) &&
+      target == 'dart:ui';
   // Only forest geometry parses the checked-in SVG path data; remove when
   // the platform provides an equivalent public path parser.
   final forestPathParser =
@@ -251,6 +265,7 @@ bool allowed(String source, String target) {
   }
   if ((domain || presentation || application) &&
       target.startsWith('dart:') &&
+      !preparedSkiaPath &&
       !const {
         'dart:core',
         'dart:async',
@@ -271,7 +286,7 @@ bool allowed(String source, String target) {
   }
   if ((presentation || application) &&
       (target == 'dart:io' ||
-          target == 'dart:ui' ||
+          (target == 'dart:ui' && !preparedSkiaPath) ||
           target.startsWith('package:drift/') ||
           target.startsWith('package:sqlite3/') ||
           (target == 'package:flutter/services.dart' &&

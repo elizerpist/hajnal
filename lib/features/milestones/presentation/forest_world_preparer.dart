@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart';
+import '../application/water_controller.dart';
+import 'board_frame.dart';
+import 'world_scene.dart';
 import '../application/world_preparation_coordinator.dart';
 import '../application/serial_preparation.dart';
 import 'forest_catalog.dart';
@@ -13,7 +17,66 @@ class ForestWorldPreparation {
 }
 
 /// Owns the deduplicated template and ground-resource preparation for a scene.
-class ForestWorldPreparer {
+class ForestWorldPreparer extends ChangeNotifier {
+  Object? _viewOwner;
+  void claimView(Object owner) => _viewOwner = owner;
+  void releaseView(Object owner) {
+    if (identical(_viewOwner, owner)) {
+      _viewOwner = null;
+      cancel();
+    }
+  }
+
+  BoardFrame? _publishedFrame;
+  MapArtworkTheme? _publishedTheme;
+  int? _publishedCameraRevision;
+  int? _publishedEditRevision;
+
+  bool matches(WaterController controller, MapArtworkTheme theme) {
+    final frame = _publishedFrame;
+    return frame != null &&
+        _publishedTheme == theme &&
+        _publishedCameraRevision == controller.cameraChanges.value &&
+        _publishedEditRevision ==
+            controller.diagnosticState()['editRevision'] &&
+        sameWorldInputs(frame.state, controller.state) &&
+        frame.selection == controller.target &&
+        frame.selected == controller.selected &&
+        frame.turns == controller.turns &&
+        frame.previewVariantId == controller.previewChoice?.variantId;
+  }
+
+  void publish(
+    BoardFrame frame,
+    MapArtworkTheme theme,
+    int cameraRevision,
+    int editRevision, {
+    required bool usable,
+  }) {
+    final old = _publishedFrame;
+    if (!usable) {
+      if (old == null) return;
+      _publishedFrame = null;
+    } else {
+      if (old != null &&
+          sameWorldInputs(old.state, frame.state) &&
+          old.selection == frame.selection &&
+          old.selected == frame.selected &&
+          old.turns == frame.turns &&
+          old.previewVariantId == frame.previewVariantId &&
+          _publishedTheme == theme &&
+          _publishedCameraRevision == cameraRevision &&
+          _publishedEditRevision == editRevision) {
+        return;
+      }
+      _publishedFrame = frame;
+      _publishedTheme = theme;
+      _publishedCameraRevision = cameraRevision;
+      _publishedEditRevision = editRevision;
+    }
+    notifyListeners();
+  }
+
   final _owner = WorldPreparationCoordinator<Object, ForestWorldPreparation>();
   void cancel() => _owner.cancel();
   void complete(Object key) => _owner.complete(key);
@@ -90,6 +153,7 @@ class ForestWorldPreparer {
       final failed = await pictures.prepareAvailable(
         assets,
         onTimings: report ? onTimings : null,
+        current: current,
       );
       if (failed == null || !current()) throw StateError('superseded');
       return ForestWorldPreparation(failed, assets, hits);

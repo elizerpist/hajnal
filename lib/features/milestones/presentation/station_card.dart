@@ -78,6 +78,10 @@ class StationCardLayoutCache {
   List<(String, String?, Offset)> _identities = const [];
   List<StationCardPlacement> _placements = const [];
 
+  /// Last published visual and hit rectangles, with their projected pins.
+  List<StationCardPlacement> get cachedPlacements =>
+      List.unmodifiable(_placements);
+
   List<StationCardPlacement> resolve({
     required double side,
     Rect? viewport,

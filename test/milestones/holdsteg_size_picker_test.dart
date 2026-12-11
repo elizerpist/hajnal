@@ -51,10 +51,11 @@ void main() {
               ),
             ),
           );
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           if (fullscreen) {
             await tester.tap(find.byTooltip('Teljes képernyős térkép'));
             await tester.pumpAndSettle();
+            await waitForWaterBoard(tester, complete: true);
           }
           final station = fullscreen
               ? find.byTooltip('Holdstég')

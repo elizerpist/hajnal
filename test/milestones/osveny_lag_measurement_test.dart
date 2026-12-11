@@ -110,16 +110,17 @@ void main() {
               home: WaterPage(controller: c, diagnostics: trace),
             ),
           );
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           await tester.tap(find.byTooltip('Teljes képernyős térkép'));
           await tester.pumpAndSettle();
+          await waitForWaterBoard(tester, complete: true);
           c.move(7 - c.origin.column, 4 - c.origin.row);
           if (zoom == 2) {
             c.zoomIn();
             c.zoomIn();
           }
           await tester.pumpAndSettle();
-          await waitForWaterBoard(tester);
+          await waitForWaterBoard(tester, complete: true);
           for (final action in ['pan', 'zoom', 'place']) {
             for (var repetition = 0; repetition < 10; repetition++) {
               if (action == 'place') {
@@ -140,7 +141,7 @@ void main() {
                 await tester.tapAt(topLeft + target!.center);
                 await tester.pumpAndSettle();
                 expect(c.canPlace, isTrue, reason: '${c.diagnosticState()}');
-                await waitForWaterBoard(tester);
+                await waitForWaterBoard(tester, complete: true);
               }
               trace.startLagCapture({'appSha': label});
               if (action == 'pan') {
@@ -214,7 +215,7 @@ void main() {
                 }());
               }
               await tester.pumpAndSettle();
-              await waitForWaterBoard(tester);
+              await waitForWaterBoard(tester, complete: true);
             }
           }
         },

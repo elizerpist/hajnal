@@ -13,7 +13,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 SHA = 'a' * 40
-BRANCH = 'refs/heads/feat/osveny-hotpaths-holdsteg'
+BRANCH = 'refs/heads/feat/osveny-render-refactor'
 
 
 class WorkflowBoundaryTest(unittest.TestCase):
@@ -21,10 +21,10 @@ class WorkflowBoundaryTest(unittest.TestCase):
         path = ROOT / '.github/workflows/human-candidate.yml'
         self.assertTrue(path.exists(), 'dedicated manual candidate workflow is missing')
         source = path.read_text()
-        self.assertIn('branches: [feat/osveny-hotpaths-holdsteg]', source)
+        self.assertIn('branches: [feat/osveny-render-refactor]', source)
         self.assertIn('paths: [.github/workflows/human-candidate.yml]', source)
         self.assertIn("github.event_name == 'workflow_dispatch'", source)
-        self.assertIn("github.ref == 'refs/heads/feat/osveny-hotpaths-holdsteg'", source)
+        self.assertIn("github.ref == 'refs/heads/feat/osveny-render-refactor'", source)
         self.assertEqual(re.findall(r'^  ([a-z][a-z-]*):$', source.split('jobs:', 1)[1], re.M), ['human-candidate'])
         self.assertIn('ref: ${{ inputs.source_sha }}', source)
         self.assertIn('persist-credentials: false', source)
@@ -69,10 +69,10 @@ class CandidateScriptTest(unittest.TestCase):
                         GITHUB_SHA=SHA, GITHUB_RUN_NUMBER='42', GITHUB_RUN_ID='99',
                         GITHUB_RUN_ATTEMPT='1', GITHUB_EVENT_NAME='workflow_dispatch',
                         GITHUB_REF=BRANCH, HAJNAL_SOURCE_SHA=SHA,
-                        HAJNAL_HUMAN_VERSION_CODE='130', HAJNAL_KEYSTORE_PASSWORD='secret',
+                        HAJNAL_HUMAN_VERSION_CODE='131', HAJNAL_KEYSTORE_PASSWORD='secret',
                         HAJNAL_KEY_ALIAS='hajnal', HAJNAL_KEYSTORE_BASE64=base64.b64encode(b'key').decode(),
                         MOCK_CERT=self.cert, MOCK_PACKAGE='hu.elizerpist.hajnal',
-                        MOCK_VERSION='130', MOCK_TARGET=SHA, MOCK_DRAFT='true')
+                        MOCK_VERSION='131', MOCK_TARGET=SHA, MOCK_DRAFT='true')
         self.executable(self.bin / 'git', '#!/bin/sh\ncase "$1" in rev-parse) echo "${MOCK_HEAD:-$GITHUB_SHA}";; ls-remote) if [ -n "${MOCK_TAG:-}" ]; then printf "%s refs/tags/candidate\\n" "$MOCK_TAG"; fi;; *) exit 1;; esac\n')
         self.executable(self.bin / 'flutter', '#!/bin/sh\nprintf "%s\\n" "$@" > "$RUNNER_TEMP/build-args"\n[ -z "${MOCK_BUILD_FAIL:-}" ] || exit 9\nmkdir -p build/app/outputs/flutter-apk\nprintf apk > build/app/outputs/flutter-apk/app-profile.apk\n')
         self.executable(self.tools / 'apksigner', '#!/bin/sh\nprintf "Signer #1 certificate SHA-256 digest: %s\\n" "$MOCK_CERT"\n')
@@ -93,7 +93,7 @@ class CandidateScriptTest(unittest.TestCase):
         for bad in ({'GITHUB_EVENT_NAME': 'push'}, {'GITHUB_REF': 'refs/heads/build/starter'},
                     {'HAJNAL_SOURCE_SHA': 'b' * 40}, {'HAJNAL_SOURCE_SHA': 'HEAD'},
                     {'MOCK_HEAD': 'b' * 40},
-                    {'GITHUB_RUN_ATTEMPT': '2'}, {'HAJNAL_HUMAN_VERSION_CODE': '129'},
+                    {'GITHUB_RUN_ATTEMPT': '2'}, {'HAJNAL_HUMAN_VERSION_CODE': '129'}, {'HAJNAL_HUMAN_VERSION_CODE': '130'},
                     {'HAJNAL_HUMAN_VERSION_CODE': '0130'}, {'HAJNAL_HUMAN_VERSION_CODE': '130; exit 0'},
                     {'HAJNAL_HUMAN_VERSION_CODE': '2100000001'}):
             with self.subTest(bad=bad):
@@ -120,10 +120,10 @@ class CandidateScriptTest(unittest.TestCase):
         metadata = json.loads((self.root / 'hajnal-human-artifact.json').read_text())
         self.assertEqual(metadata['commit'], SHA)
         self.assertEqual(metadata['package'], 'hu.elizerpist.hajnal')
-        self.assertEqual(metadata['versionCode'], 130)
+        self.assertEqual(metadata['versionCode'], 131)
         self.assertEqual(metadata['signingCertificateSha256'], self.cert)
         self.assertEqual(metadata['sha256'], hashlib.sha256(b'apk').hexdigest())
-        for bad in ({'MOCK_PACKAGE': 'wrong.package'}, {'MOCK_VERSION': '129'}, {'MOCK_VERSION': '131'},
+        for bad in ({'MOCK_PACKAGE': 'wrong.package'}, {'MOCK_VERSION': '129'}, {'MOCK_VERSION': '132'},
                     {'MOCK_MANIFEST_SHA': 'b' * 40}):
             self.assertNotEqual(self.run_script('inspect_human_candidate.sh', **bad).returncode, 0)
         (self.root / 'hajnal-signature.txt').write_text('Signer #1 certificate SHA-256 digest: ' + '0' * 64)

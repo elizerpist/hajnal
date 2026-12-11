@@ -35,7 +35,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
-    await waitForWaterBoard(tester);
+    await waitForWaterBoard(tester, complete: true);
     for (var y = 0; y <= 7; y++) {
       for (var x = 0; x <= 7; x++) {
         controller.move(
@@ -104,7 +104,7 @@ void main() {
       MaterialApp(home: WaterPage(controller: controller)),
     );
     await tester.pumpAndSettle();
-    await waitForWaterBoard(tester);
+    await waitForWaterBoard(tester, complete: true);
     final rect = tester.getRect(find.byKey(const Key('water-board')));
     await tester.tapAt(rect.topLeft + const Offset(1, 1));
     await tester.pump();

@@ -5,9 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('both theme versions of every catalog ground fit the route cache', () {
-    final catalog = jsonDecode(
-      File('assets/artwork/milestones/forest/catalog.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
+    final catalog =
+        jsonDecode(
+              File(
+                'assets/artwork/milestones/forest/catalog.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
     final artworks = [
       ...catalog['tiles'] as List<dynamic>,
       ...catalog['stations'] as List<dynamic>,

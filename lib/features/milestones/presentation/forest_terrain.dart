@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/retained_picture.dart';
+import '../../../core/world_bounds_index.dart';
 import '../../../core/theme/water_visual.dart';
 
 import '../domain/water_view_data.dart';
@@ -15,11 +16,15 @@ import 'dusk_shore_painter.dart';
 import 'dusk_materials.dart';
 import 'dusk_surface.dart';
 import 'forest_catalog.dart';
+import 'forest_asset_manifest.dart';
 import 'forest_geometry.dart';
 import 'forest_picture_catalog.dart';
 import 'map_artwork_theme.dart';
+import 'prepared_forest_sources.dart';
+import 'prepared_terrain_components.dart';
 
 export 'forest_catalog.dart';
+export 'forest_asset_manifest.dart';
 export 'forest_geometry.dart';
 
 typedef ForestDraw = ({Cell cell, String kind, String asset, bool preview});
@@ -46,30 +51,6 @@ Future<void> prepareForestImage(
     await image.evict();
     Error.throwWithStackTrace(failure!, failureStack ?? StackTrace.current);
   }
-}
-
-({Set<String> svg, Set<String> images}) forestAssetsFor(
-  ForestCatalog catalog,
-  Iterable<String> artworkIds,
-) {
-  final artwork = artworkIds
-      .map((id) => catalog.artworks[id])
-      .whereType<ForestArtwork>()
-      .toList();
-  return (
-    svg: {
-      for (final art in artwork) art.ground,
-      for (final art in artwork)
-        if (art.actor != null) art.actor!.sprite.asset,
-      for (final art in artwork)
-        for (final prop in [...art.props, ...art.shoreSlots])
-          catalog.sprites[prop.sprite]!.asset,
-    },
-    images: {
-      for (final art in artwork)
-        if (art.screenSurface != null) art.screenSurface!.contentAsset,
-    },
-  );
 }
 
 /// Prepare the current scene before its first frame, reusing SVG/image caches.
@@ -118,7 +99,9 @@ class ForestGround extends StatefulWidget {
     this.theme = MapArtworkTheme.classic,
     this.themePalette,
     this.diagnosticNow,
+    this.usePreparedTerrain = false,
   });
+  final bool usePreparedTerrain;
   final ValueGetter<int>? diagnosticNow;
   final MapArtworkTheme theme;
   final Map<String, Color>? themePalette;
@@ -150,18 +133,187 @@ class _ForestGroundState extends State<ForestGround> {
   final Map<ForestBlock, Widget> _blockLayers = {};
   final Map<Object, RetainedPicture> _blockPictures = {};
   final _visiblePieces = _VisiblePieceCache();
+  ForestGeometry? _visibilityGeometry;
+  _GroundVisibilityIndexes? _visibilityIndexes;
+  _GroundVisibilityIndexes _indexes(ForestGeometry geometry) {
+    if (!identical(_visibilityGeometry, geometry)) {
+      _visibilityGeometry = geometry;
+      _visibilityIndexes = _GroundVisibilityIndexes(geometry);
+    }
+    return _visibilityIndexes!;
+  }
+
+  Object? _shoreMarksScene;
+  _ShoreMarkIndex? _shoreMarkIndex;
+  _ShoreMarkIndex _marks(ForestGeometry geometry) {
+    if (_shoreMarkIndex == null ||
+        !identical(_shoreMarksScene, geometry.fragmentSceneIdentity)) {
+      _shoreMarksScene = geometry.fragmentSceneIdentity;
+      _shoreMarkIndex = _ShoreMarkIndex(geometry.marks);
+    }
+    return _shoreMarkIndex!;
+  }
+
   DuskMaterials? _pictureMaterials;
   Object? _surfaceScene;
   List<BasicLandPiece> _surfaceBasic = const [];
   LegacyCinemaLand? _surfaceCinema;
   DuskSurface? _duskSurface;
   Map<String, Object?> _surfaceStats = const {};
+  final _preparedSources = PreparedForestSources();
+  var _coastExtra = DuskExtraLandCache();
+  var _previewExtra = DuskExtraLandCache();
+  var _coastTerrain = PreparedTerrainComponentCache();
+  var _previewTerrain = PreparedTerrainComponentCache();
+  PreparedTerrainComponents? _preparedGround;
+  PreparedTerrainComponents? _preparedCoast;
+  Object? _preparedScene;
+  Object? _preparedCoastScene;
+  DuskMaterials? _preparedMaterial;
+  List<BasicLandPiece> _preparedBasic = const [];
+  LegacyCinemaLand? _preparedCinema;
+  Cell? _preparedPreviewCell;
+  PreparedDuskShoreMesh? _shoreMesh;
+  PreparedTerrainComponents? _meshCoast;
+  DuskMaterials? _meshMaterial;
+  BoardCamera? _meshCamera;
+  bool? _meshPerspective;
+
+  PreparedDuskShoreMesh? _prepareShoreMesh(BoardCamera camera) {
+    final material = widget.theme == MapArtworkTheme.dusk
+        ? widget.svgPictures?.duskMaterials
+        : null;
+    final coast = widget.usePreparedTerrain ? _preparedCoast : null;
+    if (material == null || coast == null) {
+      _shoreMesh?.dispose();
+      _shoreMesh = null;
+      _meshCoast = null;
+      return null;
+    }
+    if (identical(_meshCoast, coast) &&
+        identical(_meshMaterial, material) &&
+        _meshCamera == camera &&
+        _meshPerspective == widget.perspective &&
+        _shoreMesh != null) {
+      return _shoreMesh;
+    }
+    final drop = widget.perspective
+        ? camera.calibrationSide * camera.zoom / 7 * .14
+        : 0.0;
+    final visible = _visibleWorldBounds(camera, drop);
+    final bounds = visible == null
+        ? Rect.zero
+        : Rect.fromLTRB(
+            visible.left * 128,
+            visible.top * 128,
+            visible.right * 128,
+            visible.bottom * 128,
+          );
+    final old = _shoreMesh;
+    _shoreMesh = prepareDuskShoreMesh(
+      // In 2D the material rim can enter the viewport while its dry component
+      // remains outside the screen-space AA margin (large calibration/zoom).
+      coast.visibleShore(
+        widget.perspective ? bounds : bounds.inflate(material.rimDepth),
+      ),
+      material,
+      camera,
+      perspective: widget.perspective,
+      diagnosticNow: widget.diagnosticNow,
+    );
+    _meshCoast = coast;
+    _meshMaterial = material;
+    _meshCamera = camera;
+    _meshPerspective = widget.perspective;
+    old?.dispose();
+    return _shoreMesh;
+  }
+
+  void _prepareTerrain(ForestGeometry geometry, DuskMaterials material) {
+    final coast = widget.shoreGeometry ?? geometry;
+    final basic = widget.basicPieces.where((piece) => !piece.preview).toList();
+    final changed =
+        !identical(_preparedScene, geometry.fragmentSceneIdentity) ||
+        !identical(_preparedCoastScene, coast.fragmentSceneIdentity) ||
+        !identical(_preparedMaterial, material) ||
+        !listEquals(_preparedBasic, basic) ||
+        _preparedCinema != widget.legacyCinemaGround ||
+        _preparedPreviewCell != widget.previewCell;
+    if (!changed && _preparedGround != null) return;
+    // Promotion reuses a preview cache only if every resulting source is still
+    // identical; prepare() independently checks keys, paths and bounds.
+    if (_preparedGround != null &&
+        !identical(_preparedScene, _preparedCoastScene) &&
+        identical(coast.fragmentSceneIdentity, _preparedScene) &&
+        identical(_preparedMaterial, material)) {
+      final oldTerrain = _coastTerrain;
+      _coastTerrain = _previewTerrain;
+      _previewTerrain = oldTerrain;
+      final oldExtra = _coastExtra;
+      _coastExtra = _previewExtra;
+      _previewExtra = oldExtra;
+    }
+    _preparedScene = geometry.fragmentSceneIdentity;
+    _preparedCoastScene = coast.fragmentSceneIdentity;
+    _preparedMaterial = material;
+    _preparedBasic = basic;
+    _preparedCinema = widget.legacyCinemaGround;
+    _preparedPreviewCell = widget.previewCell;
+    PreparedTerrainComponents prepare(
+      ForestGeometry scene,
+      DuskExtraLandCache extraCache,
+      PreparedTerrainComponentCache terrainCache,
+    ) {
+      final extra = DuskExtraLand(
+        scene,
+        basic,
+        widget.legacyCinemaGround,
+        material,
+        previewCell: widget.previewCell,
+        cache: extraCache,
+        combine: false,
+      );
+      return terrainCache.prepare([
+        ..._preparedSources.resolve(scene),
+        ...extra.sources,
+      ]);
+    }
+
+    _preparedCoast = prepare(coast, _coastExtra, _coastTerrain);
+    _preparedGround =
+        identical(coast.fragmentSceneIdentity, geometry.fragmentSceneIdentity)
+        ? _preparedCoast
+        : prepare(geometry, _previewExtra, _previewTerrain);
+    final result = _preparedGround!;
+    _surfaceStats = {
+      'terrain_mode': 'prepared',
+      'terrain_chunk_counts_complete': result.chunkCountsComplete,
+      'terrain_touched_chunks': result.touchedChunks,
+      'terrain_reused_chunks': result.reusedChunks,
+      'terrain_touched_edges': result.touchedEdges,
+      'terrain_reused_edges': result.reusedEdges,
+      'terrain_prepare_us': result.durationUs,
+      'terrain_rebuilt_components': result.rebuiltComponents,
+      'terrain_fallback_reasons': result.fallbackReasons,
+      'terrain_fallback_us': result.fallbackUs,
+    };
+  }
 
   DuskSurface? _surface(ForestGeometry geometry) {
     final material = widget.theme == MapArtworkTheme.dusk
         ? widget.svgPictures?.duskMaterials
         : null;
-    if (material == null) return _duskSurface = null;
+    if (material == null) {
+      _preparedGround = null;
+      _preparedCoast = null;
+      return _duskSurface = null;
+    }
+    if (widget.usePreparedTerrain) {
+      _prepareTerrain(geometry, material);
+      return _duskSurface = null;
+    }
+    _preparedGround = null;
+    _preparedCoast = null;
     final coast = widget.shoreGeometry ?? geometry;
     final basic = widget.basicPieces.where((piece) => !piece.preview).toList();
     final reasons = <String>[
@@ -202,6 +354,14 @@ class _ForestGroundState extends State<ForestGround> {
   @override
   void didUpdateWidget(covariant ForestGround oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.usePreparedTerrain != widget.usePreparedTerrain) {
+      for (final picture in _blockPictures.values) {
+        picture.dispose();
+      }
+      _blockPictures.clear();
+      _pictureScene = null;
+      _pictureBase = null;
+    }
     if (oldWidget.theme != widget.theme) {
       _worldGeometry = null;
       _worldLayer = null;
@@ -211,6 +371,7 @@ class _ForestGroundState extends State<ForestGround> {
 
   @override
   void dispose() {
+    _shoreMesh?.dispose();
     for (final picture in _blockPictures.values) {
       picture.dispose();
     }
@@ -231,14 +392,42 @@ class _ForestGroundState extends State<ForestGround> {
   Map<Object, RetainedPicture> _pictures(ForestGeometry geometry) {
     final started = widget.diagnosticNow?.call();
     final previousSurface = _duskSurface;
+    final previousPrepared = _preparedGround;
     _surface(geometry);
-    final surfaceHit = identical(previousSurface, _duskSurface);
+    final surfaceHit = widget.usePreparedTerrain
+        ? identical(previousPrepared, _preparedGround)
+        : identical(previousSurface, _duskSurface);
     final surfaceStats = Map<String, Object?>.of(_surfaceStats);
     final surfaceUs = started == null
         ? null
         : widget.diagnosticNow!() - started;
     var created = 0;
     var disposed = 0;
+    if (widget.usePreparedTerrain && _preparedGround != null) {
+      final report = widget.onPictureStats;
+      if (report != null) {
+        final data = {
+          'phase': 'retained',
+          'hit': surfaceHit,
+          'created': 0,
+          'disposed': 0,
+          'retained': _blockPictures.length,
+          'terrain_mode': 'prepared',
+          'duration_us': ?surfaceUs,
+          'surface_us': ?surfaceUs,
+          'surface_hit': surfaceHit,
+          'surface_start_us': ?started,
+          if (started != null && surfaceUs != null)
+            'surface_end_us': started + surfaceUs,
+          'fragment_record_us': 0,
+          if (!surfaceHit) ...surfaceStats,
+        };
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) report(data);
+        });
+      }
+      return const {};
+    }
     final materials = widget.theme == MapArtworkTheme.dusk
         ? widget.svgPictures?.duskMaterials
         : null;
@@ -448,6 +637,8 @@ class _ForestGroundState extends State<ForestGround> {
             projection: projection,
           );
       final transform = view.matrix..scaleByDouble(1 / unit, 1 / unit, 1, 1);
+      final pictures = _pictures(geometry);
+      final shoreMesh = _prepareShoreMesh(view);
       return IgnorePointer(
         child: Stack(
           clipBehavior: Clip.hardEdge,
@@ -476,8 +667,12 @@ class _ForestGroundState extends State<ForestGround> {
                   projection,
                   perspective,
                   view,
-                  _pictures(geometry),
+                  pictures,
                   _duskSurface,
+                  shoreMesh,
+                  widget.usePreparedTerrain ? _preparedGround : null,
+                  widget.usePreparedTerrain ? _preparedCoast : null,
+                  widget.usePreparedTerrain ? _marks(geometry) : null,
                   widget.svgPictures,
                   widget.basicPieces,
                   widget.basicPreviewDecoration,
@@ -489,6 +684,8 @@ class _ForestGroundState extends State<ForestGround> {
                   widget.theme,
                   widget.themePalette ?? geometry.catalog.palette,
                   widget.diagnosticNow,
+                  widget.usePreparedTerrain,
+                  widget.usePreparedTerrain ? _indexes(geometry) : null,
                 ),
               ),
             ),
@@ -837,6 +1034,224 @@ class _VisiblePieceCache {
   }
 }
 
+/// Conservative world-space bounds of everything that could paint into the
+/// viewport. A 3D shore wall extends down in screen space, so include ground
+/// just above the viewport as well. The camera transform itself is unchanged.
+Rect? _visibleWorldBounds(BoardCamera camera, double wallDrop) {
+  const antialiasMargin = 4.0;
+  final viewport = camera.viewport;
+  final expandedCamera = BoardCamera(
+    viewport: Rect.fromLTRB(
+      viewport.left - antialiasMargin,
+      viewport.top - wallDrop - antialiasMargin,
+      viewport.right + antialiasMargin,
+      viewport.bottom + antialiasMargin,
+    ),
+    calibrationSide: camera.calibrationSide,
+    worldFocus: camera.worldFocus,
+    viewportFocus: camera.viewportFocus,
+    projection: camera.projection,
+    zoom: camera.zoom,
+    worldBounds: camera.worldBounds.inflate(2),
+    constrainZoomOut: false,
+  );
+  final polygon = expandedCamera.clippedWorldPolygon(
+    expandedCamera.worldBounds,
+  );
+  if (polygon.isEmpty) return null;
+  var left = polygon.first.dx;
+  var top = polygon.first.dy;
+  var right = left;
+  var bottom = top;
+  for (final point in polygon.skip(1)) {
+    left = math.min(left, point.dx);
+    top = math.min(top, point.dy);
+    right = math.max(right, point.dx);
+    bottom = math.max(bottom, point.dy);
+  }
+  return Rect.fromLTRB(left, top, right, bottom);
+}
+
+class _PortOverlay {
+  _PortOverlay(this.masks, this.clips, this.joins);
+  final Map<Cell, List<Rect>> masks;
+  final Map<(Cell, Rect), Path> clips;
+  final List<(Rect, Color)> joins;
+}
+
+_PortOverlay _preparePortOverlay(
+  ForestGeometry geometry,
+  List<ForestPiece> ground,
+  List<_BasicPiece> basic,
+  ForestPictureCatalog svg,
+  MapArtworkTheme theme,
+  Cell? previewCell,
+  Map<String, Color> palette, {
+  required bool hasMaterials,
+  required bool buildClips,
+}) {
+  String assetFor(String asset) =>
+      hasMaterials ? theme.groundAsset(asset) : theme.asset(asset);
+  final ports = <Offset, Map<int, ({Cell cell, Color color})>>{};
+  void addPorts(ForestArtwork art, Cell cell, int turns, Color color) {
+    final far = art.extent * 128.0;
+    for (final port in art.ports.where((port) => port.surface == 'earth')) {
+      var p = port.point;
+      for (var i = 0; i < turns % 4; i++) {
+        p = Offset(far - p.dy, p.dx);
+      }
+      p += Offset(cell.column * 128.0, cell.row * 128.0);
+      (ports[p] ??= {})[(port.side + turns) % 4] = (cell: cell, color: color);
+    }
+  }
+
+  for (final piece in ground) {
+    final art = geometry.catalog.artworks[piece.artworkId]!;
+    if (piece.cell != previewCell && svg.contains(assetFor(art.ground))) {
+      addPorts(art, piece.cell, piece.turns, palette['trail']!);
+    }
+  }
+  for (final piece in basic) {
+    if (piece.preview || !svg.contains(assetFor(piece.road))) continue;
+    final id = switch (piece.road.split('/').last) {
+      'road_straight.svg' => 'straight_meadow',
+      'road_curve.svg' => 'curve_meadow',
+      'road_tee.svg' => 'tee_glade',
+      _ => null,
+    };
+    if (id != null) {
+      addPorts(
+        geometry.catalog.artworks[id]!,
+        piece.cell,
+        piece.turns,
+        WaterVisual.duskBasicTrail,
+      );
+    }
+  }
+  final masks = <Cell, List<Rect>>{};
+  final joins = <(Rect, Color)>[];
+  for (final entry in ports.entries) {
+    for (final side in [0, 1]) {
+      final first = entry.value[side], second = entry.value[side + 2];
+      if (first == null || second == null || first.cell == second.cell) {
+        continue;
+      }
+      final rect = Rect.fromCenter(
+        center: entry.key,
+        width: side == 0 ? 18 : 4,
+        height: side == 0 ? 4 : 18,
+      );
+      (masks[first.cell] ??= []).add(rect);
+      (masks[second.cell] ??= []).add(rect);
+      joins.add((rect, WaterVisual.duskJoinedTrail(first.color, second.color)));
+    }
+  }
+  final clips = <(Cell, Rect), Path>{};
+  void clip(Cell cell, Rect rect) {
+    final excluded = masks[cell];
+    if (excluded == null) return;
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(rect.inflate(8));
+    for (final area in excluded) {
+      path.addRect(area);
+    }
+    clips[(cell, rect)] = path;
+  }
+
+  if (buildClips) {
+    for (final piece in ground) {
+      final extent = geometry.catalog.artworks[piece.artworkId]!.extent * 128.0;
+      clip(
+        piece.cell,
+        Rect.fromLTWH(
+          piece.cell.column * 128.0,
+          piece.cell.row * 128.0,
+          extent,
+          extent,
+        ),
+      );
+    }
+  }
+  if (buildClips) {
+    for (final piece in basic) {
+      clip(
+        piece.cell,
+        Rect.fromLTWH(
+          piece.cell.column * 128.0,
+          piece.cell.row * 128.0,
+          128,
+          128,
+        ),
+      );
+    }
+  }
+  return _PortOverlay(masks, clips, joins);
+}
+
+class _ShoreMarkIndex extends WorldBoundsIndex<ForestMark> {
+  _ShoreMarkIndex(Iterable<ForestMark> marks)
+    : super(marks.where((mark) => mark.shore), (mark) {
+        final radius =
+            (mark.sprite.size.width.abs() +
+                mark.sprite.size.height.abs() +
+                mark.sprite.pin.dx.abs() +
+                mark.sprite.pin.dy.abs()) *
+            mark.scale.abs();
+        return Rect.fromCircle(center: mark.worldPin, radius: radius);
+      });
+}
+
+class _GroundVisibilityIndexes {
+  _GroundVisibilityIndexes(ForestGeometry geometry)
+    : fragments = WorldBoundsIndex(
+        geometry.fragments,
+        (fragment) => Rect.fromLTRB(
+          fragment.origin.dx - 24,
+          fragment.origin.dy - 24,
+          fragment.origin.dx + 152,
+          fragment.origin.dy + 152,
+        ),
+      ),
+      blocks = WorldBoundsIndex(
+        geometry.blocks,
+        (block) => block.bounds.inflate(128),
+      );
+  final WorldBoundsIndex<ForestLandFragment> fragments;
+  final WorldBoundsIndex<ForestBlock> blocks;
+}
+
+typedef _GroundPart = (ForestGeometry, Rect?, ForestBlock?);
+
+/// One camera's submission inputs; all geometry work precedes paint.
+class _ForestPaintFrame {
+  _ForestPaintFrame(
+    this.ground,
+    this.basic,
+    this.fragments,
+    this.parts,
+    this.walls,
+    this.marks,
+    this.ports,
+    this.fill,
+    this.stroke,
+    this.extraUnderlayFill,
+    this.land,
+    this.prepareUs,
+  );
+  final List<ForestPiece> ground;
+  final List<_BasicPiece> basic;
+  final List<ForestLandFragment> fragments;
+  final List<_GroundPart> parts;
+  final (Path, Path)? walls;
+  final List<ForestMark> marks;
+  final _PortOverlay? ports;
+  final Paint fill, stroke;
+  final Paint? extraUnderlayFill;
+  final Map<ForestGeometry, Path> land;
+  final int prepareUs;
+}
+
 class _ForestPainter extends CustomPainter {
   _ForestPainter(
     this.geometry,
@@ -846,6 +1261,10 @@ class _ForestPainter extends CustomPainter {
     this.camera,
     this.pictures,
     this.duskSurface,
+    this.preparedShoreMesh,
+    this.preparedGround,
+    this.preparedCoast,
+    this.shoreMarkIndex,
     this.svgPictures,
     this.basicPieces,
     this.basicPreviewDecoration,
@@ -857,7 +1276,18 @@ class _ForestPainter extends CustomPainter {
     this.theme,
     this.palette,
     this.diagnosticNow,
-  );
+    this.usePreparedFrame,
+    this.visibilityIndexes,
+  ) {
+    if (usePreparedFrame) _preparedFrame = _prepareFrame();
+  }
+  final bool usePreparedFrame;
+  final _GroundVisibilityIndexes? visibilityIndexes;
+  _ForestPaintFrame? _preparedFrame;
+  final PreparedDuskShoreMesh? preparedShoreMesh;
+  final _ShoreMarkIndex? shoreMarkIndex;
+  final PreparedTerrainComponents? preparedGround;
+  final PreparedTerrainComponents? preparedCoast;
   final ValueGetter<int>? diagnosticNow;
   final BoxDecoration? basicPreviewDecoration;
   final ({Cell cell, int extent, String asset})? legacyCinemaGround;
@@ -879,44 +1309,6 @@ class _ForestPainter extends CustomPainter {
 
   Offset _project(Offset p, double side) => camera.project(p / 128);
 
-  /// Conservative world-space bounds of everything that could paint into the
-  /// viewport. A 3D shore wall extends down in screen space, so include ground
-  /// just above the viewport as well. The camera transform itself is unchanged.
-  Rect? _visibleWorldBounds(double wallDrop) {
-    const antialiasMargin = 4.0;
-    final viewport = camera.viewport;
-    final expandedCamera = BoardCamera(
-      viewport: Rect.fromLTRB(
-        viewport.left - antialiasMargin,
-        viewport.top - wallDrop - antialiasMargin,
-        viewport.right + antialiasMargin,
-        viewport.bottom + antialiasMargin,
-      ),
-      calibrationSide: camera.calibrationSide,
-      worldFocus: camera.worldFocus,
-      viewportFocus: camera.viewportFocus,
-      projection: camera.projection,
-      zoom: camera.zoom,
-      worldBounds: camera.worldBounds.inflate(2),
-      constrainZoomOut: false,
-    );
-    final polygon = expandedCamera.clippedWorldPolygon(
-      expandedCamera.worldBounds,
-    );
-    if (polygon.isEmpty) return null;
-    var left = polygon.first.dx;
-    var top = polygon.first.dy;
-    var right = left;
-    var bottom = top;
-    for (final point in polygon.skip(1)) {
-      left = math.min(left, point.dx);
-      top = math.min(top, point.dy);
-      right = math.max(right, point.dx);
-      bottom = math.max(bottom, point.dy);
-    }
-    return Rect.fromLTRB(left, top, right, bottom);
-  }
-
   bool _fragmentVisible(ForestLandFragment fragment, Rect visible) {
     // Cell fragments occupy [0, 128]²; corner fragments occupy [-21, 21]².
     // The padding covers the shore stroke and both kinds without inspecting
@@ -931,32 +1323,88 @@ class _ForestPainter extends CustomPainter {
     ).overlaps(visible);
   }
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final stopwatch = onPaintStats == null ? null : (Stopwatch()..start());
-    Map<String, Object?> meshStats = const {};
+  (Path, Path) _prepareWalls(
+    List<ForestLandFragment> visibleFragments,
+    List<_GroundPart> parts,
+    double drop,
+  ) {
     final side = camera.calibrationSide;
-    final blocks = geometry.blocks;
     final hasFragments = geometry.fragments.isNotEmpty;
+    final wallDrop = Offset(0, drop);
+    final walls = Path();
+    final highlights = Path();
+    final edges = hasFragments
+        ? visibleFragments.expand(
+            (fragment) =>
+                fragment.boundary.map((edge) => (edge, fragment.origin)),
+          )
+        : parts.expand(
+            (part) => part.$1.boundary
+                .where((edge) {
+                  final bounds = part.$2;
+                  return bounds == null ||
+                      bounds.contains((edge.a + edge.b) / 2);
+                })
+                .map((edge) => (edge, Offset.zero)),
+          );
+    for (final (edge, origin) in edges) {
+      final worldA = edge.a + origin;
+      final worldB = edge.b + origin;
+      final midpoint = (worldA + worldB) / 2;
+      final a = _project(worldA, side), b = _project(worldB, side);
+      final outer =
+          _project(midpoint + edge.outward * 3, side) -
+          _project(midpoint, side);
+      // A side-facing segment may project to exactly zero vertical normal;
+      // excluding it leaves a visible slit between two front-facing faces.
+      if (outer.dy > 0 ||
+          (theme == MapArtworkTheme.dusk && outer.dy.abs() < 1e-9)) {
+        walls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
+        highlights.addPolygon([
+          a,
+          b,
+          b + wallDrop * .5,
+          a + wallDrop * .5,
+        ], true);
+      }
+    }
+    return (walls, highlights);
+  }
+
+  _ForestPaintFrame _prepareFrame() {
+    final stopwatch = onPaintStats == null ? null : (Stopwatch()..start());
     final drop = perspective
-        ? side * camera.zoom / 7 * (theme == MapArtworkTheme.dusk ? .14 : .09)
+        ? camera.calibrationSide *
+              camera.zoom /
+              7 *
+              (theme == MapArtworkTheme.dusk ? .14 : .09)
         : 0.0;
-    final visibleWorld = _visibleWorldBounds(drop);
-    final (visibleGroundPieces, visibleBasicPieces) = visiblePieces.resolve(
-      geometry,
-      basicPieces,
-      visibleWorld,
-    );
-    final visibleFragments = hasFragments && visibleWorld != null
-        ? geometry.fragments
-              .where((fragment) => _fragmentVisible(fragment, visibleWorld))
-              .toList(growable: false)
+    final visible = _visibleWorldBounds(camera, drop);
+    final worldBounds = visible == null
+        ? null
+        : Rect.fromLTRB(
+            visible.left * 128,
+            visible.top * 128,
+            visible.right * 128,
+            visible.bottom * 128,
+          );
+    final selected = visiblePieces.resolve(geometry, basicPieces, visible);
+    final hasFragments = geometry.fragments.isNotEmpty;
+    final fragments = hasFragments && preparedGround == null && visible != null
+        ? usePreparedFrame
+              ? visibilityIndexes!.fragments.visible(worldBounds!, exact: true)
+              : geometry.fragments
+                    .where((fragment) => _fragmentVisible(fragment, visible))
+                    .toList(growable: false)
         : const <ForestLandFragment>[];
-    final parts = hasFragments
-        ? <(ForestGeometry, Rect?, ForestBlock?)>[]
-        : blocks.isEmpty
-        ? [(geometry, null as Rect?, null as ForestBlock?)]
-        : [
+    final blocks = usePreparedFrame && worldBounds != null
+        ? visibilityIndexes!.blocks.visible(worldBounds)
+        : geometry.blocks;
+    final parts = preparedGround != null || hasFragments
+        ? <_GroundPart>[]
+        : geometry.blocks.isEmpty
+        ? <_GroundPart>[(geometry, null, null)]
+        : <_GroundPart>[
             for (final block in blocks)
               if (camera
                   .clippedWorldPolygon(
@@ -968,12 +1416,82 @@ class _ForestPainter extends CustomPainter {
                     ),
                   )
                   .isNotEmpty)
-                (block.geometry, block.bounds as Rect?, block as ForestBlock?),
+                (block.geometry, block.bounds, block),
           ];
     final materials = theme == MapArtworkTheme.dusk
         ? svgPictures?.duskMaterials
         : null;
-    if (materials != null && duskSurface != null) {
+    final walls = perspective && materials == null
+        ? _prepareWalls(fragments, parts, drop)
+        : null;
+    final marks = usePreparedFrame
+        ? worldBounds == null
+              ? const <ForestMark>[]
+              : shoreMarkIndex!.visible(worldBounds)
+        : geometry.marks.where((mark) => mark.shore).toList(growable: false);
+    final svg = svgPictures;
+    final ports = svg != null && theme == MapArtworkTheme.dusk
+        ? _preparePortOverlay(
+            geometry,
+            selected.$1,
+            selected.$2,
+            svg,
+            theme,
+            previewCell,
+            palette,
+            hasMaterials: materials != null,
+            buildClips: usePreparedFrame,
+          )
+        : null;
+    final fill = materials?.meadow() ?? (Paint()..color = palette['meadow']!);
+    final stroke = Paint()
+      ..color = palette['bankLight']!
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    final extraUnderlayFill = duskSurface != null
+        ? materials?.meadow(antiAlias: false)
+        : null;
+    final land = {for (final part in parts) part.$1: part.$1.land};
+    return _ForestPaintFrame(
+      selected.$1,
+      selected.$2,
+      fragments,
+      parts,
+      walls,
+      marks,
+      ports,
+      fill,
+      stroke,
+      extraUnderlayFill,
+      land,
+      stopwatch?.elapsedMicroseconds ?? 0,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stopwatch = onPaintStats == null ? null : (Stopwatch()..start());
+    Map<String, Object?> meshStats = const {};
+    final side = camera.calibrationSide;
+    final hasFragments = geometry.fragments.isNotEmpty;
+    final drop = perspective
+        ? side * camera.zoom / 7 * (theme == MapArtworkTheme.dusk ? .14 : .09)
+        : 0.0;
+    final frame = _preparedFrame ?? _prepareFrame();
+    final visibleGroundPieces = frame.ground;
+    final visibleBasicPieces = frame.basic;
+    final visibleFragments = frame.fragments;
+    final parts = frame.parts;
+    final materials = theme == MapArtworkTheme.dusk
+        ? svgPictures?.duskMaterials
+        : null;
+    if (materials != null && preparedShoreMesh != null) {
+      preparedShoreMesh!.paint(
+        canvas,
+        diagnosticNow: diagnosticNow,
+        onStats: stopwatch == null ? null : (stats) => meshStats = stats,
+      );
+    } else if (materials != null && duskSurface != null) {
       paintDuskShore(
         canvas,
         duskSurface!.shore,
@@ -986,44 +1504,8 @@ class _ForestPainter extends CustomPainter {
     } else if (perspective) {
       final wall = Paint()..color = palette['bankShade']!;
       final highlight = Paint()..color = palette['bankLight']!;
-      final wallDrop = Offset(0, drop);
-      final walls = Path();
-      final highlights = Path();
-      final edges = hasFragments
-          ? visibleFragments.expand(
-              (fragment) =>
-                  fragment.boundary.map((edge) => (edge, fragment.origin)),
-            )
-          : parts.expand(
-              (part) => part.$1.boundary
-                  .where((edge) {
-                    final bounds = part.$2;
-                    return bounds == null ||
-                        bounds.contains((edge.a + edge.b) / 2);
-                  })
-                  .map((edge) => (edge, Offset.zero)),
-            );
-      for (final (edge, origin) in edges) {
-        final worldA = edge.a + origin;
-        final worldB = edge.b + origin;
-        final midpoint = (worldA + worldB) / 2;
-        final a = _project(worldA, side), b = _project(worldB, side);
-        final outer =
-            _project(midpoint + edge.outward * 3, side) -
-            _project(midpoint, side);
-        // A side-facing segment may project to exactly zero vertical normal;
-        // excluding it leaves a visible slit between two front-facing faces.
-        if (outer.dy > 0 ||
-            (theme == MapArtworkTheme.dusk && outer.dy.abs() < 1e-9)) {
-          walls.addPolygon([a, b, b + wallDrop, a + wallDrop], true);
-          highlights.addPolygon([
-            a,
-            b,
-            b + wallDrop * .5,
-            a + wallDrop * .5,
-          ], true);
-        }
-      }
+      final (walls, highlights) =
+          frame.walls ?? _prepareWalls(visibleFragments, parts, drop);
       canvas.drawPath(walls, wall);
       canvas.drawPath(highlights, highlight);
     }
@@ -1031,12 +1513,11 @@ class _ForestPainter extends CustomPainter {
     final m = camera.matrix..scaleByDouble(1 / 128, 1 / 128, 1, 1);
     canvas.save();
     canvas.transform(m.storage);
-    final fill = materials?.meadow() ?? (Paint()..color = palette['meadow']!);
-    final stroke = Paint()
-      ..color = palette['bankLight']!
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-    if (hasFragments) {
+    final fill = frame.fill;
+    final stroke = frame.stroke;
+    if (materials != null && preparedGround != null) {
+      canvas.drawPath(preparedGround!.coverage, fill);
+    } else if (hasFragments) {
       for (final fragment in visibleFragments) {
         pictures[fragment]!.draw(canvas, origin: fragment.origin);
       }
@@ -1047,18 +1528,15 @@ class _ForestPainter extends CustomPainter {
         if (block != null) {
           pictures[block]!.draw(canvas);
         } else {
-          canvas.drawPath(part.land, fill);
-          if (materials == null) canvas.drawPath(part.land, stroke);
+          canvas.drawPath(frame.land[part]!, fill);
+          if (materials == null) canvas.drawPath(frame.land[part]!, stroke);
         }
         canvas.restore();
       }
     }
     if (materials != null && duskSurface != null) {
-      canvas.drawPath(
-        duskSurface!.extraLand,
-        materials.meadow(antiAlias: false),
-      );
-      canvas.drawPath(duskSurface!.extraLand, materials.meadow());
+      canvas.drawPath(duskSurface!.extraLand, frame.extraUnderlayFill!);
+      canvas.drawPath(duskSurface!.extraLand, fill);
     }
     String assetFor(String asset) =>
         materials == null ? theme.asset(asset) : theme.groundAsset(asset);
@@ -1081,11 +1559,16 @@ class _ForestPainter extends CustomPainter {
         final mask = portMasks?[owner];
         if (mask != null) {
           canvas.save();
-          final clip = Path()
-            ..fillType = PathFillType.evenOdd
-            ..addRect(rect.inflate(8));
-          for (final excluded in mask) {
-            clip.addRect(excluded);
+          final Path clip;
+          if (usePreparedFrame) {
+            clip = frame.ports!.clips[(owner!, rect)]!;
+          } else {
+            clip = Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(rect.inflate(8));
+            for (final excluded in mask) {
+              clip.addRect(excluded);
+            }
           }
           canvas.clipPath(clip, doAntiAlias: false);
         }
@@ -1144,75 +1627,12 @@ class _ForestPainter extends CustomPainter {
         }
       }
       if (theme == MapArtworkTheme.dusk) {
-        // Two independently antialiased SVG edges can reveal the ground.
-        // Bridge only matching, loaded earth ports; shore and timber stay open.
-        final ports = <Offset, Map<int, ({Cell cell, Color color})>>{};
-        void addPorts(ForestArtwork art, Cell cell, int turns, Color color) {
-          final far = art.extent * 128.0;
-          for (final port in art.ports.where(
-            (port) => port.surface == 'earth',
-          )) {
-            var p = port.point;
-            for (var i = 0; i < turns % 4; i++) {
-              p = Offset(far - p.dy, p.dx);
-            }
-            p += Offset(cell.column * 128.0, cell.row * 128.0);
-            (ports[p] ??= {})[(port.side + turns) % 4] = (
-              cell: cell,
-              color: color,
-            );
-          }
-        }
-
-        for (final piece in visibleGroundPieces) {
-          final art = geometry.catalog.artworks[piece.artworkId]!;
-          if (piece.cell != previewCell && svg.contains(assetFor(art.ground))) {
-            addPorts(art, piece.cell, piece.turns, palette['trail']!);
-          }
-        }
-        for (final piece in visibleBasicPieces) {
-          if (piece.preview || !svg.contains(assetFor(piece.road))) continue;
-          final artId = switch (piece.road.split('/').last) {
-            'road_straight.svg' => 'straight_meadow',
-            'road_curve.svg' => 'curve_meadow',
-            'road_tee.svg' => 'tee_glade',
-            _ => null,
-          };
-          if (artId == null) continue;
-          addPorts(
-            geometry.catalog.artworks[artId]!,
-            piece.cell,
-            piece.turns,
-            WaterVisual.duskBasicTrail,
-          );
-        }
-        final masks = <Cell, List<Rect>>{};
+        final overlay = frame.ports!;
         final fill = Paint()..isAntiAlias = false;
-        for (final entry in ports.entries) {
-          for (final side in [0, 1]) {
-            final first = entry.value[side];
-            final second = entry.value[side + 2];
-            if (first == null || second == null || first.cell == second.cell) {
-              continue;
-            }
-            final rect = Rect.fromCenter(
-              center: entry.key,
-              width: side == 0 ? 18 : 4,
-              height: side == 0 ? 4 : 18,
-            );
-            (masks[first.cell] ??= []).add(rect);
-            (masks[second.cell] ??= []).add(rect);
-            canvas.drawRect(
-              rect,
-              fill
-                ..color = WaterVisual.duskJoinedTrail(
-                  first.color,
-                  second.color,
-                ),
-            );
-          }
+        for (final (rect, color) in overlay.joins) {
+          canvas.drawRect(rect, fill..color = color);
         }
-        if (masks.isNotEmpty) portMasks = masks;
+        if (overlay.masks.isNotEmpty) portMasks = overlay.masks;
       }
 
       for (final piece in visibleBasicPieces) {
@@ -1301,7 +1721,7 @@ class _ForestPainter extends CustomPainter {
         }
       }
       portMasks = null;
-      for (final mark in geometry.marks.where((mark) => mark.shore)) {
+      for (final mark in frame.marks) {
         canvas.save();
         canvas.translate(mark.worldPin.dx, mark.worldPin.dy);
         canvas.rotate(mark.rotation * math.pi / 180);
@@ -1360,9 +1780,12 @@ class _ForestPainter extends CustomPainter {
           'offscreen_drawn': offscreenDrawn,
           'pictures_attempted': attempts,
           'pictures_drawn': successes,
-          'fragments_visited': geometry.fragments.length,
+          'fragments_total': geometry.fragments.length,
+          'fragments_visited': visibleFragments.length,
           'fragments_visible': visibleFragments.length,
-          'shore_visited': geometry.marks.where((mark) => mark.shore).length,
+          'shore_visited': frame.marks.length,
+          'frame_preparation': usePreparedFrame ? 'before_paint' : 'paint',
+          'frame_prepare_us': frame.prepareUs,
         };
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => onPaintStats!(stats),
@@ -1386,9 +1809,13 @@ class _ForestPainter extends CustomPainter {
       old.perspective != perspective ||
       old.svgPictures != svgPictures ||
       old.duskSurface != duskSurface ||
+      old.preparedShoreMesh != preparedShoreMesh ||
+      old.preparedGround != preparedGround ||
+      old.preparedCoast != preparedCoast ||
       old.basicPieces != basicPieces ||
       old.basicPreviewDecoration != basicPreviewDecoration ||
       old.legacyCinemaGround != legacyCinemaGround ||
       old.theme != theme ||
-      old.palette != palette;
+      old.palette != palette ||
+      old.usePreparedFrame != usePreparedFrame;
 }

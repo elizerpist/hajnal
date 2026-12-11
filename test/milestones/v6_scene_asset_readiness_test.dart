@@ -10,6 +10,7 @@ import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/application/board_diagnostics.dart';
 import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
+import 'package:hajnal/features/milestones/presentation/forest_picture_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/forest_terrain.dart'
     show ForestGround;
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
@@ -19,17 +20,68 @@ import 'support/board_test_helpers.dart';
 
 const _card = 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png';
 
+class _FailingPicturesBundle extends CachingAssetBundle {
+  bool fail = false;
+  @override
+  Future<ByteData> load(String key) {
+    if (fail && key.endsWith('fenyszovo_1x1_ground.svg')) {
+      return Future.error(StateError('test missing ground'));
+    }
+    return rootBundle.load(key);
+  }
+}
+
+class _FailingPropsBundle extends CachingAssetBundle {
+  bool fail = false;
+  @override
+  Future<ByteData> load(String key) {
+    if (fail && key.endsWith('fenyszovo_table_loom.svg')) {
+      return Future.error(StateError('test missing prop'));
+    }
+    return rootBundle.load(key);
+  }
+}
+
+class _GatePreviewBundle extends CachingAssetBundle {
+  bool gate = false;
+  bool requested = false;
+  final pending = Completer<ByteData>();
+  @override
+  Future<ByteData> load(String key) {
+    if (gate && key.endsWith('road_straight.svg')) {
+      requested = true;
+      return pending.future;
+    }
+    return rootBundle.load(key);
+  }
+}
+
+class _ExitPicturesBundle extends CachingAssetBundle {
+  final started = <String>[];
+  final first = Completer<ByteData>();
+  @override
+  Future<ByteData> load(String key) {
+    started.add(key);
+    if (started.length == 1) return first.future;
+    return rootBundle.load(key);
+  }
+}
+
 class _GrowingBoard implements WaterBoardStore {
   bool weaver = false;
   bool farCinema = false;
   bool perspective = false;
+  bool secondStart = false;
+  Cell lookout = const Cell(4, 6);
   @override
   Future<WaterState> load() async => WaterState(
     {TileType.straight: 1},
     [],
     perspective: perspective,
     stations: {
-      'lookout': const StationState('lookout', Cell(4, 6), 1, true),
+      'lookout': StationState('lookout', lookout, 1, true),
+      if (secondStart)
+        'kovacs': const StationState('kovacs', Cell(4, 3), 1, true),
       if (weaver)
         'fenyszovo': const StationState('fenyszovo', Cell(6, 6), 1, false),
       if (farCinema)
@@ -362,4 +414,402 @@ void main() {
     await controller.close();
     controller.dispose();
   });
+  testWidgets('a failed replacement keeps the old board and offers retry', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _GrowingBoard();
+    final controller = WaterController(store);
+    final bundle = _FailingPicturesBundle();
+    final pictures = ForestPictureCatalog(bundle: bundle, maximumPictures: 128);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: WaterPage(controller: controller, pictures: pictures),
+      ),
+    );
+    await waitForWaterBoard(tester);
+    bundle.fail = true;
+    store.weaver = true;
+    await controller.refresh();
+    final timer = Stopwatch()..start();
+    while (find.text('A pálya grafikája nem tölthető be.').evaluate().isEmpty &&
+        timer.elapsed < const Duration(seconds: 20)) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+    }
+    expect(find.text('A pálya grafikája nem tölthető be.'), findsOneWidget);
+    expect(find.byKey(const Key('water-world-complete')), findsNothing);
+    expect(
+      find.byKey(const ValueKey(('station-card', 'fenyszovo'))),
+      findsNothing,
+    );
+    expect(find.text('Újra'), findsOneWidget);
+    bundle.fail = false;
+    await tester.tap(find.text('Újra'));
+    await tester.pump();
+    await waitForWaterBoard(tester);
+    expect(find.text('A pálya grafikája nem tölthető be.'), findsNothing);
+    expect(
+      find.byKey(const ValueKey(('station-card', 'fenyszovo'))),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+    pictures.dispose();
+  });
+  testWidgets('route exit cancels remaining picture work without publishing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = WaterController(_GrowingBoard());
+    final bundle = _ExitPicturesBundle();
+    final pictures = ForestPictureCatalog(bundle: bundle, maximumPictures: 128);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: WaterPage(controller: controller, pictures: pictures),
+      ),
+    );
+    final timer = Stopwatch()..start();
+    while (bundle.started.isEmpty &&
+        timer.elapsed < const Duration(seconds: 20)) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+    }
+    expect(bundle.started, hasLength(1));
+    final firstAsset = bundle.started.single;
+    final bytes = (await tester.runAsync(() => rootBundle.load(firstAsset)))!;
+    await tester.pumpWidget(const SizedBox());
+    bundle.first.complete(bytes);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)),
+    );
+    expect(bundle.started, [firstAsset]);
+    expect(pictures.contains(firstAsset), isFalse);
+    await controller.close();
+    controller.dispose();
+    pictures.dispose();
+  });
+
+  testWidgets('a changed world using the same artwork publishes new geometry', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _GrowingBoard();
+    final controller = WaterController(store);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: hajnalTheme(),
+        home: WaterPage(controller: controller),
+      ),
+    );
+    await waitForWaterBoard(tester);
+    final completed = Stopwatch()..start();
+    while (find.byKey(const Key('water-world-complete')).evaluate().isEmpty &&
+        completed.elapsed < const Duration(seconds: 20)) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+    }
+    expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
+    store.lookout = const Cell(3, 6);
+    await controller.refresh();
+    await tester.pump();
+    final timer = Stopwatch()..start();
+    while (timer.elapsed < const Duration(seconds: 20)) {
+      await tester.pump();
+      final ground = find.byType(ForestGround);
+      if (ground.evaluate().isNotEmpty &&
+          tester
+              .widget<ForestGround>(ground.first)
+              .geometry
+              .pieces
+              .any(
+                (piece) =>
+                    piece.artworkId == 'lookout_1x1' &&
+                    piece.cell == const Cell(3, 6),
+              )) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+    }
+    final ground = tester.widget<ForestGround>(find.byType(ForestGround).first);
+    expect(
+      ground.geometry.pieces.any(
+        (piece) =>
+            piece.artworkId == 'lookout_1x1' && piece.cell == const Cell(3, 6),
+      ),
+      isTrue,
+    );
+    expect(find.byKey(const Key('water-board')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+  });
+
+  testWidgets('a failed replacement prop preserves the board and retries', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final store = _GrowingBoard();
+    final controller = WaterController(store);
+    final bundle = _FailingPropsBundle();
+    final pictures = ForestPictureCatalog(
+      bundle: rootBundle,
+      maximumPictures: 128,
+    );
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: bundle,
+        child: MaterialApp(
+          theme: hajnalTheme(),
+          home: WaterPage(controller: controller, pictures: pictures),
+        ),
+      ),
+    );
+    await waitForWaterBoard(tester);
+    bundle.fail = true;
+    store.weaver = true;
+    await controller.refresh();
+    final timer = Stopwatch()..start();
+    while (find.text('A pálya grafikája nem tölthető be.').evaluate().isEmpty &&
+        timer.elapsed < const Duration(seconds: 20)) {
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+    }
+    expect(find.text('A pálya grafikája nem tölthető be.'), findsOneWidget);
+    expect(find.byKey(const Key('water-world-complete')), findsNothing);
+    expect(
+      find.byKey(const ValueKey(('station-card', 'fenyszovo'))),
+      findsNothing,
+    );
+    bundle.fail = false;
+    await tester.tap(find.text('Újra'));
+    await tester.pump();
+    await waitForWaterBoard(tester);
+    expect(
+      find.byKey(const ValueKey(('station-card', 'fenyszovo'))),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await controller.close();
+    controller.dispose();
+    pictures.dispose();
+  });
+
+  testWidgets(
+    'a station card survives when its ground just leaves the viewport',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = WaterController(_GrowingBoard());
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hajnalTheme(),
+          home: WaterPage(controller: controller),
+        ),
+      );
+      await waitForWaterBoard(tester);
+      final timer = Stopwatch()..start();
+      while (find.byKey(const Key('water-world-complete')).evaluate().isEmpty &&
+          timer.elapsed < const Duration(seconds: 20)) {
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+      }
+      expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
+      final card = find.byKey(const ValueKey(('station-card', 'lookout')));
+      expect(card, findsOneWidget);
+      final beforeRect = tester.getRect(card);
+      final beforeFrame = tester
+          .widget<WaterBoardView>(find.byType(WaterBoardView))
+          .frame!;
+      final beforePin = beforeFrame.camera.project(
+        const Offset(4.859375, 6.109375),
+      );
+      controller.move(2, 0);
+      await tester.pump();
+      final board = tester.widget<WaterBoardView>(find.byType(WaterBoardView));
+      final afterPin = board.frame!.camera.project(
+        const Offset(4.859375, 6.109375),
+      );
+      expect(
+        beforeRect
+            .shift(afterPin - beforePin)
+            .overlaps(tester.getRect(find.byType(WaterBoardView))),
+        isTrue,
+        reason: 'exercise an actually overlapping cached visual rectangle',
+      );
+      expect(board.frame!.visibleCells, isNot(contains(const Cell(4, 6))));
+      expect(
+        find.byKey(const ValueKey(('station-card', 'lookout'))),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await controller.close();
+      controller.dispose();
+    },
+  );
+
+  testWidgets(
+    'a cold preview disables committing until its exact image is usable',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final controller = WaterController(_GrowingBoard());
+      final bundle = _GatePreviewBundle();
+      final pictures = ForestPictureCatalog(
+        bundle: bundle,
+        maximumPictures: 128,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hajnalTheme(),
+          home: WaterPage(controller: controller, pictures: pictures),
+        ),
+      );
+      await waitForWaterBoard(tester);
+      final timer = Stopwatch()..start();
+      while (find.byKey(const Key('water-world-complete')).evaluate().isEmpty &&
+          timer.elapsed < const Duration(seconds: 20)) {
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+      }
+      expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
+      bundle.gate = true;
+      controller.select(const Cell(5, 6));
+      await tester.pump();
+      expect(controller.canPlace, isTrue);
+      final wait = Stopwatch()..start();
+      while (!bundle.requested && wait.elapsed < const Duration(seconds: 10)) {
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+      }
+      expect(bundle.requested, isTrue);
+      expect(find.byKey(const Key('water-board-pending')), findsOneWidget);
+      final button = find.ancestor(
+        of: find.text('Lerakom a lapkát'),
+        matching: find.byType(FilledButton),
+      );
+      expect(
+        tester.widget<FilledButton>(button).onPressed,
+        isNull,
+        reason: 'a preview whose artwork is not published cannot be committed',
+      );
+      final bytes = (await tester.runAsync(
+        () =>
+            rootBundle.load('assets/artwork/milestones/sea/road_straight.svg'),
+      ))!;
+      bundle.pending.complete(bytes);
+      await waitForWaterBoard(tester);
+      expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+      await tester.pumpWidget(const SizedBox());
+      await controller.close();
+      controller.dispose();
+      pictures.dispose();
+    },
+  );
+
+  for (final change in ['edit', 'theme']) {
+    testWidgets(
+      'a queued target is discarded after an intervening $change change',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 892);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final store = _GrowingBoard()..secondStart = change == 'edit';
+        final controller = WaterController(store);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            home: WaterPage(controller: controller),
+          ),
+        );
+        await waitForWaterBoard(tester);
+        final bytes = (await tester.runAsync(() => rootBundle.load(_card)))!;
+        final pending = Completer<ByteData?>();
+        final messenger = tester.binding.defaultBinaryMessenger;
+        messenger.setMockMessageHandler('flutter/assets', (message) async {
+          final path = utf8.decode(message!.buffer.asUint8List());
+          if (path == _card) return pending.future;
+          final file = File(path);
+          if (!await file.exists()) return null;
+          return ByteData.sublistView(await file.readAsBytes());
+        });
+        addTearDown(() {
+          if (!pending.isCompleted) pending.complete(bytes);
+          messenger.setMockMessageHandler('flutter/assets', null);
+        });
+        store.weaver = true;
+        await controller.refresh();
+        await tester.pump();
+        final board = find.byType(WaterBoardView);
+        final frame = tester.widget<WaterBoardView>(board).frame!;
+        expect(find.byKey(const Key('water-board-pending')), findsOneWidget);
+        await tester.tapAt(
+          tester.getTopLeft(board) +
+              frame.camera.project(const Offset(5.5, 6.5)),
+        );
+        if (change == 'edit') {
+          controller.selectType(TileType.curve);
+          controller.selectType(TileType.straight);
+          expect(
+            controller.target,
+            isNull,
+            reason: 'two targets prevent automatic selection',
+          );
+          await tester.pump();
+        } else {
+          await tester.ensureVisible(find.text('Alkony'));
+          await tester.tap(find.text('Alkony'));
+          await tester.pump();
+          await tester.tap(find.text('Régi'));
+          await tester.pump();
+        }
+        await waitForWaterBoard(tester);
+        expect(
+          controller.target,
+          isNull,
+          reason: 'an intervening $change revision invalidates the tap',
+        );
+        pending.complete(bytes);
+        await tester.pumpWidget(const SizedBox());
+        await controller.close();
+        controller.dispose();
+      },
+    );
+  }
 }
