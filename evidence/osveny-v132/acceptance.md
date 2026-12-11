@@ -14,11 +14,11 @@ Forrás: [pontos végrehajtási prompt](../../docs/implementation/merfoldkovek/H
 | T08 | §4 belépés | meglévő prearm/route | input/shell/save/assets/terrain/matching draw/reakcióképes, cold/warm empty/dense protokoll reset nélkül | entry regresszió + telefonos runbook | DONE |
 | T09 | §5 | render | száraz varrat/valódi víz/port/UV/tört offset/zoom/2D/Basic/Régi és negatív pixelkontroll | meglevő oracle/seam regresszió + képek | DONE |
 | T10 | §5/AGENTS | architektúra/tesztek | boundary és releváns teljes regresszió, source/schema CI a build előtt | helyi + exact SHA CI | PARTIAL |
-| T11 | §5 | journal | E/H/D, pontos base/source, A/B és negatív eredmények/raw/útmutató commit/push előbb | git/Actions | PARTIAL |
+| T11 | §5 | journal | E/H/D, pontos base/source, A/B és negatív eredmények/raw/útmutató commit/push előbb | git/Actions | DONE |
 | T12 | §5 | HUMAN átadás | egy signed main/profile v≥132, azonos package/signer; helyi fluvi + link/SHA/hash/journal és STOP | artifact ellenőrzés | NOT DONE |
 
 PHYSICAL VALIDATION: PENDING, USER ONLY. Nem állítunk telefonos teljesítménysikert.
 
-Build előtti snapshot: T01–T09 szoftveres elfogadása DONE. T10: 220+11+seam és n10 helyben zöld, teljes exact-SHA CI a workflow kötelező következő lépése. T11 commit/push a következő lépés. T12 artifact elkészüléséig nem állítható DONE-nak. A végső Actions és átadási válasz adja a külső CI/APK státuszt; a felhasználó tiltja a post-build journal-commitot. Ez a nyitott kiadási lépés nem helyettesít befejezetlen alkalmazásfunkciót.
+Build előtti snapshot: T01–T09 szoftveres elfogadása DONE. T10: 220+11+seam és n10 helyben zöld, teljes exact-SHA CI a workflow kötelező következő lépése. T11: az alkalmazás/teszt/journal commitja 55fbd3fc85d35a215f9dd94fbcb2026d3e7e3348; a végső journal-commit pushja a dispatch előtt történik, GitHubon elérhető forrás nélkül a workflow nem indulhat. T12 artifact elkészüléséig nem állítható DONE-nak. A végső Actions és átadási válasz adja a külső CI/APK státuszt; a felhasználó tiltja a post-build journal-commitot. Ez a nyitott kiadási lépés nem helyettesít befejezetlen alkalmazásfunkciót.
 
 Bizonyítékok: [A/B és regressziók](ab-results.md), [220 regresszió](regression.log), [11 diagnosztika/kép](diagnostic-reward.log), [90 képi hash](verification.json), [telefonos kontroll](phone-controls.md), [közös journal](../../docs/implementation/merfoldkovek/TERKEP_TELJESITMENY_ES_ILLESZTES_NAPLO.md).

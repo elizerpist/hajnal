@@ -1188,5 +1188,7 @@
     "lib/features/milestones/presentation/forest_geometry.dart"
   ],
   "final_analysis_sha256": "7535502baa167513491ffb63b0bd970658f0d9fe31638cc33fd3213fee3fe76d",
-  "analysis_only_change": "After capture: explicit count units and fail closed for omitted component decisions; app and Dart capture harness unchanged."
+  "analysis_only_change": "After capture: explicit count units and fail closed for omitted component decisions; app and Dart capture harness unchanged.",
+  "application_commit": "55fbd3fc85d35a215f9dd94fbcb2026d3e7e3348",
+  "final_build_definition": "final HEAD also includes the subsequent pre-build journal commit; identical 581 production files"
 }
