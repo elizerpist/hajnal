@@ -1,0 +1,15 @@
+diff --git a/lib/features/milestones/presentation/forest_geometry.dart b/lib/features/milestones/presentation/forest_geometry.dart
+index 85ca972..7559911 100644
+--- a/lib/features/milestones/presentation/forest_geometry.dart
++++ b/lib/features/milestones/presentation/forest_geometry.dart
+@@ -1602,6 +1602,10 @@ class _OverlayMap<K, V> extends MapBase<K, V> {
+     for (final key in removed) {
+       base.remove(key);
+     }
++    // Keep the overlay's addPath order when changed entries become persistent.
++    for (final key in changed.keys) {
++      base.remove(key);
++    }
+     base.addAll(changed);
+     return base;
+   }

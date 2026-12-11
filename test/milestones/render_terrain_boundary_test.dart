@@ -12,6 +12,48 @@ void main() {
     expect(source, contains('if (!hit && !widget.usePreparedTerrain)'));
   });
 
+  test('preview promotion stays with the existing ordered source owners', () {
+    final terrain = File(
+      'lib/features/milestones/presentation/forest_terrain.dart',
+    ).readAsStringSync();
+    expect(terrain, contains('_coastTerrain = _previewTerrain'));
+    expect(terrain, contains('_preparedSources.resolve(scene)'));
+    expect(terrain, isNot(contains('TerrainArtifactKey')));
+    final components = File(
+      'lib/features/milestones/presentation/prepared_terrain_components.dart',
+    ).readAsStringSync();
+    expect(
+      components,
+      contains('identical(prior.sources[i].path, group[i].path)'),
+    );
+    expect(components, isNot(contains('WaterController')));
+  });
+
+  test('water control cannot become world, storage or hit-test input', () {
+    for (final name in [
+      'world_scene',
+      'forest_world_preparation_session',
+      'forest_world_preparer',
+      'prepared_terrain',
+      'forest_geometry',
+    ]) {
+      final source = File(
+        'lib/features/milestones/presentation/$name.dart',
+      ).readAsStringSync();
+      expect(source, isNot(contains('decorativeWaterEnabled')), reason: name);
+    }
+    final controller = File(
+      'lib/features/milestones/application/water_controller.dart',
+    ).readAsStringSync();
+    expect(controller, isNot(contains('decorativeWaterEnabled')));
+    final page = File(
+      'lib/features/milestones/presentation/water_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('_worldPreparer.matches('));
+    expect(page, isNot(contains('_worldPreparer.publish(')));
+    expect(page, isNot(contains('TerrainArtifactKey')));
+  });
+
   test('terrain and shore use the same immutable world bounds index', () {
     final helper = File('lib/core/world_bounds_index.dart');
     expect(helper.existsSync(), isTrue);

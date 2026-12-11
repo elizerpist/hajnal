@@ -215,13 +215,16 @@ class BoardDiagnostics extends ChangeNotifier {
                 stage == 'hud_boundary' ||
                 (_completed.contains(op) &&
                     !(_lagCapture &&
-                        const {
-                          'open_animation_end',
-                          'first_route_frame',
-                          'image_presented',
-                          'variant_resolved',
-                          'post_frame_report',
-                        }.contains(stage)))))) {
+                            const {
+                              'open_animation_end',
+                              'first_route_frame',
+                              'image_presented',
+                              'variant_resolved',
+                              'post_frame_report',
+                            }.contains(stage) ||
+                        (_lagCapture &&
+                            op == _openingOperation &&
+                            stage == 'entry_map_reactive')))))) {
       return;
     }
     final row = <String, Object?>{

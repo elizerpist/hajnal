@@ -1,0 +1,51 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart: prearmed cold and warm empty and dense entry marks matching reactive map
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: an object with length of <1>
+  Actual: WhereIterable<Map<String, Object?>>:[]
+   Which: has length of <0>
+true/cold-route
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart:33:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart line 33
+The test description was:
+  prearmed cold and warm empty and dense entry marks matching reactive map
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +0 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart: prearmed cold and warm empty and dense entry marks matching reactive map [E]
+  Test failed. See exception logs above.
+  The test description was: prearmed cold and warm empty and dense entry marks matching reactive map
+  
+00:08 +0 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_preview_commit_test.dart
+00:14 +0 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_preview_commit_test.dart: dense UI preview commits exact ordered terrain without a second fallback
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":0,"selection_harness_us":1060747,"commit_harness_us":649509,"chain_harness_us":1816981,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":0,"selection_harness_us":598683,"commit_harness_us":401803,"chain_harness_us":1015544,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+00:37 +1 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_water_control_test.dart
+00:43 +1 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_water_control_test.dart: water control is session only and retains terrain and game state
+00:56 +2 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_frame_control_test.dart
+01:02 +2 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_frame_control_test.dart: bounded engine adapter exports totalSpan without input pairing
+01:03 +3 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_terrain_identity_test.dart
+01:08 +3 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_terrain_identity_test.dart: component proof rejects order, path, bounds, type and real water changes
+01:09 +4 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart
+01:14 +4 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: prepared coast and preview share one geometry cache owner
+01:14 +5 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: preview promotion stays with the existing ordered source owners
+01:14 +6 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: terrain and shore use the same immutable world bounds index
+01:14 +7 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: terrain preparation owns boolean and contour work outside paint
+01:14 +8 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: prepared paint consumes precomputed visibility, ports and shore
+01:14 +9 -1: Some tests failed.

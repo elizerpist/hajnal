@@ -1,0 +1,73 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_preview_commit_test.dart
+00:00 +0: dense UI preview commits exact ordered terrain without a second fallback
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":0,"selection_harness_us":1314910,"commit_harness_us":627653,"chain_harness_us":2054262,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":1,"selection_harness_us":521704,"commit_harness_us":501821,"chain_harness_us":1042087,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":2,"selection_harness_us":528474,"commit_harness_us":371107,"chain_harness_us":907781,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":3,"selection_harness_us":501316,"commit_harness_us":415233,"chain_harness_us":927348,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":4,"selection_harness_us":564543,"commit_harness_us":393152,"chain_harness_us":965308,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":5,"selection_harness_us":499526,"commit_harness_us":428936,"chain_harness_us":938206,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":6,"selection_harness_us":450470,"commit_harness_us":404541,"chain_harness_us":860290,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":7,"selection_harness_us":504989,"commit_harness_us":413254,"chain_harness_us":924898,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":8,"selection_harness_us":433695,"commit_harness_us":356093,"chain_harness_us":799327,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":9,"selection_harness_us":438715,"commit_harness_us":314298,"chain_harness_us":761324,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":0,"selection_harness_us":457720,"commit_harness_us":366410,"chain_harness_us":830286,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":1,"selection_harness_us":377306,"commit_harness_us":323305,"chain_harness_us":705695,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":2,"selection_harness_us":427399,"commit_harness_us":505815,"chain_harness_us":945135,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":3,"selection_harness_us":523618,"commit_harness_us":404870,"chain_harness_us":933861,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":4,"selection_harness_us":445790,"commit_harness_us":283184,"chain_harness_us":734409,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":5,"selection_harness_us":490465,"commit_harness_us":310359,"chain_harness_us":808266,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":6,"selection_harness_us":469929,"commit_harness_us":411410,"chain_harness_us":886843,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":7,"selection_harness_us":436361,"commit_harness_us":356050,"chain_harness_us":797352,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":8,"selection_harness_us":508181,"commit_harness_us":285933,"chain_harness_us":804669,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":9,"selection_harness_us":403485,"commit_harness_us":448206,"chain_harness_us":875614,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A BoardDiagnostics was used after being disposed.
+Once you have called dispose() on a BoardDiagnostics, it can no longer be used.
+
+When the exception was thrown, this was the stack:
+#0      ChangeNotifier.debugAssertNotDisposed.<anonymous closure> (package:flutter/src/foundation/change_notifier.dart:182:9)
+#1      ChangeNotifier.debugAssertNotDisposed (package:flutter/src/foundation/change_notifier.dart:189:6)
+#2      ChangeNotifier.dispose (package:flutter/src/foundation/change_notifier.dart:374:27)
+#3      BoardDiagnostics.dispose (package:hajnal/features/milestones/application/board_diagnostics.dart:1235:11)
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_preview_commit_test.dart:185:13)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  dense UI preview commits exact ordered terrain without a second fallback
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:52 +0 -1: dense UI preview commits exact ordered terrain without a second fallback [E]
+  Test failed. See exception logs above.
+  The test description was: dense UI preview commits exact ordered terrain without a second fallback
+  
+00:52 +0 -1: Some tests failed.

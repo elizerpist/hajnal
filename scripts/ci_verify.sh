@@ -5,6 +5,7 @@ python3 scripts/test_release_tools.py
 python3 scripts/test_release_candidate.py
 python3 scripts/test_human_candidate_workflow.py
 python3 scripts/summarize_render_refactor.py
+python3 scripts/summarize_v131_handoff.py
 python3 scripts/test_failed_evidence.py
 python3 scripts/test_android_failure_evidence.py
 python3 scripts/test_welcome_svg.py

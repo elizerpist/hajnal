@@ -173,6 +173,7 @@ class _ForestGroundState extends State<ForestGround> {
   List<BasicLandPiece> _preparedBasic = const [];
   LegacyCinemaLand? _preparedCinema;
   Cell? _preparedPreviewCell;
+  int _terrainTicket = 0;
   PreparedDuskShoreMesh? _shoreMesh;
   PreparedTerrainComponents? _meshCoast;
   DuskMaterials? _meshMaterial;
@@ -240,12 +241,30 @@ class _ForestGroundState extends State<ForestGround> {
         _preparedCinema != widget.legacyCinemaGround ||
         _preparedPreviewCell != widget.previewCell;
     if (!changed && _preparedGround != null) return;
+    final decisions = <Map<String, Object?>>[];
+    var omittedDecisions = 0;
+    final oldTicket = _terrainTicket;
+    final hadPreview =
+        _preparedGround != null &&
+        !identical(_preparedScene, _preparedCoastScene);
+    final offered =
+        hadPreview && identical(coast.fragmentSceneIdentity, _preparedScene);
+    final sameMaterial = identical(_preparedMaterial, material);
+    final accepted = offered && sameMaterial;
+    final changes = <String>[
+      if (!identical(_preparedScene, geometry.fragmentSceneIdentity))
+        'fragment_scene',
+      if (!identical(_preparedCoastScene, coast.fragmentSceneIdentity))
+        'coast_scene',
+      if (!identical(_preparedMaterial, material)) 'material',
+      if (!listEquals(_preparedBasic, basic)) 'basic',
+      if (_preparedCinema != widget.legacyCinemaGround) 'kertmozi',
+      if (_preparedPreviewCell != widget.previewCell) 'preview_cell_ports',
+    ];
+    _terrainTicket++;
     // Promotion reuses a preview cache only if every resulting source is still
     // identical; prepare() independently checks keys, paths and bounds.
-    if (_preparedGround != null &&
-        !identical(_preparedScene, _preparedCoastScene) &&
-        identical(coast.fragmentSceneIdentity, _preparedScene) &&
-        identical(_preparedMaterial, material)) {
+    if (accepted) {
       final oldTerrain = _coastTerrain;
       _coastTerrain = _previewTerrain;
       _previewTerrain = oldTerrain;
@@ -273,10 +292,21 @@ class _ForestGroundState extends State<ForestGround> {
         cache: extraCache,
         combine: false,
       );
-      return terrainCache.prepare([
-        ..._preparedSources.resolve(scene),
-        ...extra.sources,
-      ]);
+      return terrainCache.prepare(
+        [..._preparedSources.resolve(scene), ...extra.sources],
+        onDecision: widget.diagnosticNow == null
+            ? null
+            : (data) {
+                if (decisions.length < 16) {
+                  decisions.add({
+                    'role': identical(scene, coast) ? 'coast' : 'preview',
+                    ...data,
+                  });
+                } else {
+                  omittedDecisions++;
+                }
+              },
+      );
     }
 
     _preparedCoast = prepare(coast, _coastExtra, _coastTerrain);
@@ -287,6 +317,29 @@ class _ForestGroundState extends State<ForestGround> {
     final result = _preparedGround!;
     _surfaceStats = {
       'terrain_mode': 'prepared',
+      if (widget.diagnosticNow != null) ...{
+        'terrain_ticket': _terrainTicket,
+        'previous_preview_ticket': hadPreview ? oldTicket : null,
+        'promotion_offered': offered,
+        'promotion_accepted': accepted,
+        'same_fragment_scene': offered,
+        'same_material': sameMaterial,
+        'promotion': !hadPreview
+            ? 'not_offered'
+            : accepted
+            ? 'accepted'
+            : 'rejected',
+        'promotion_reason': !hadPreview
+            ? 'no_previous_preview'
+            : accepted
+            ? 'same_fragment_scene_and_material; component_exact_check_required'
+            : offered
+            ? 'material_changed'
+            : 'different_fragment_scene',
+        'terrain_input_changes': changes,
+        'terrain_component_decisions': decisions,
+        'terrain_component_decisions_omitted': omittedDecisions,
+      },
       'terrain_chunk_counts_complete': result.chunkCountsComplete,
       'terrain_touched_chunks': result.touchedChunks,
       'terrain_reused_chunks': result.reusedChunks,

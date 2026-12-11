@@ -15,6 +15,10 @@ import 'package:hajnal/features/milestones/presentation/forest_terrain.dart';
 import 'package:hajnal/features/milestones/presentation/map_artwork_theme.dart';
 import 'support/board_test_helpers.dart';
 
+final seamOutput =
+    Platform.environment['RENDER_SEAM_OUTPUT'] ??
+    'evidence/osveny-render-refactor/seams';
+
 const basicRoad = 'assets/artwork/milestones/sea/road_straight.svg';
 const basicGround = 'assets/artwork/milestones/sea/sand_base.svg';
 
@@ -89,9 +93,7 @@ Future<void> saveImage(ui.Image image, String name, {Rect? crop}) async {
     picture.dispose();
   }
   final bytes = (await target.toByteData(format: ui.ImageByteFormat.png))!;
-  await File(
-    'evidence/osveny-render-refactor/seams/$name.png',
-  ).writeAsBytes(bytes.buffer.asUint8List());
+  await File('$seamOutput/$name.png').writeAsBytes(bytes.buffer.asUint8List());
   if (crop != null) target.dispose();
 }
 
@@ -218,9 +220,7 @@ void main() {
           )
           as Map<String, dynamic>,
     );
-    Directory(
-      'evidence/osveny-render-refactor/seams',
-    ).createSync(recursive: true);
+    Directory(seamOutput).createSync(recursive: true);
     final key = GlobalKey();
     for (final scenario in [
       (

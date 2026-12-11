@@ -57,6 +57,63 @@ class WaterPage extends StatefulWidget {
 
 class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   late final BoardDiagnostics _diagnostics;
+  bool _decorativeWaterEnabled = true;
+  bool _entryReactiveReported = false;
+  ({
+    int world,
+    int camera,
+    int edit,
+    MapArtworkTheme theme,
+    int capture,
+    bool empty,
+  })?
+  _entryDrawProof;
+
+  void _entryPublicationChanged() {
+    if (_entryReactiveReported ||
+        !_diagnostics.recording ||
+        widget.openingOperation == null ||
+        _entryDrawProof == null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _reportEntryReactive();
+    });
+  }
+
+  void _reportEntryReactive() {
+    final proof = _entryDrawProof;
+    if (_entryReactiveReported ||
+        proof == null ||
+        !_diagnostics.recording ||
+        proof.capture != _diagnostics.captureId ||
+        proof.theme != _artworkTheme ||
+        proof.world != widget.controller.state?.revision ||
+        proof.camera != widget.controller.cameraChanges.value ||
+        proof.edit != widget.controller.diagnosticState()['editRevision'] ||
+        !_editingReady) {
+      return;
+    }
+    final status = _mapUsability(proof.capture);
+    if (status['hitTest'] != true ||
+        status['boardReady'] != true ||
+        status['matchingWorldPaint'] != true) {
+      return;
+    }
+    _entryReactiveReported = true;
+    _diagnostics.event(
+      'navigation',
+      'entry_map_reactive',
+      op: widget.openingOperation,
+      captureToken: proof.capture,
+      data: {
+        ...status,
+        'matchingPublication': true,
+        'content': proof.empty ? 'empty_board' : 'draw_submitted',
+      },
+    );
+  }
+
   final BoardFrameGeometryCache _frameGeometry = BoardFrameGeometryCache();
   final ForestWorldPreparer _worldPreparer = ForestWorldPreparer();
   bool get _editingReady =>
@@ -312,6 +369,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
           : 'debug',
       'platform': defaultTargetPlatform.name,
       'renderer': widget.usePreparedTerrain ? 'prepared' : 'legacy',
+      'decorativeWaterEnabled': _decorativeWaterEnabled,
       'artworkTheme': _artworkTheme.name,
       'model': 'unknown',
       'osVersion': 'unknown',
@@ -349,6 +407,11 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         start: _startCapture,
         stop: _stopCapture,
         openOperation: op,
+        decorativeWaterEnabled: _decorativeWaterEnabled,
+        onDecorativeWaterChanged: (value) => setState(() {
+          _decorativeWaterEnabled = value;
+          _diagnostics.environment['decorativeWaterEnabled'] = value;
+        }),
       ),
     );
   }
@@ -515,6 +578,50 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     widget.controller.diagnostics = _diagnostics;
     _diagnostics.onFrameRequested = _watchNextFrame;
     widget.controller.addListener(_syncPanel);
+    _worldPreparer.addListener(_entryPublicationChanged);
+  }
+
+  Map<String, Object?> _mapUsability(int token) {
+    final box = _worldProbeKey.currentContext?.findRenderObject() as RenderBox?;
+    var hit = false;
+    if (box != null &&
+        box.attached &&
+        box.hasSize &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      final result = HitTestResult();
+      RendererBinding.instance.hitTestInView(
+        result,
+        box.localToGlobal(box.size.center(Offset.zero)),
+        View.of(context).viewId,
+      );
+      hit = result.path.any((entry) => identical(entry.target, box));
+    }
+    var boardReady = false;
+    void checkBoard(Element element) {
+      if (element.widget.key == const Key('water-board')) {
+        boardReady = true;
+      } else if (!boardReady) {
+        element.visitChildElements(checkBoard);
+      }
+    }
+
+    _worldProbeKey.currentContext?.visitChildElements(checkBoard);
+    final state = widget.controller.diagnosticState();
+    final paint = _lastWorldPaint;
+    final matchesPaint =
+        _lastWorldPaintCapture == token &&
+        paint != null &&
+        paint['worldRevision'] == state['worldRevision'] &&
+        paint['cameraRevision'] == state['cameraRevision'] &&
+        paint['editRevision'] == state['editRevision'];
+    return {
+      ...state,
+      'boardReady': boardReady,
+      'hitTest': hit,
+      'matchingWorldPaint': matchesPaint,
+      if (matchesPaint) 'worldPaintNumber': _worldPaintNumber,
+      'physicalVisibility': 'unknown',
+    };
   }
 
   void _reportDraws(
@@ -543,6 +650,20 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         'editRevision': editRevision,
       },
     );
+    if (!_entryReactiveReported &&
+        widget.openingOperation != null &&
+        (draws.isNotEmpty ||
+            (frame.state.tiles.isEmpty && frame.state.stations.isEmpty))) {
+      _entryDrawProof = (
+        world: frame.state.revision,
+        camera: cameraRevision,
+        edit: editRevision,
+        theme: _artworkTheme,
+        capture: captureToken ?? _diagnostics.captureId,
+        empty: draws.isEmpty,
+      );
+      _reportEntryReactive();
+    }
     _diagnostics.submittedFrame(
       preparationOperation: operation,
       worldRevision: frame.state.revision,
@@ -595,6 +716,12 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
             '${frame.camera.worldFocus.dx},${frame.camera.worldFocus.dy}'
             '/${frame.camera.viewport.width}x${frame.camera.viewport.height}',
         'zoom': frame.camera.zoom,
+        'selection': frame.selection == null
+            ? null
+            : [frame.selection!.column, frame.selection!.row],
+        'turns': frame.turns,
+        'previewVariant': frame.previewVariantId,
+        'previewSeed': frame.previewSeed,
       },
     );
   }
@@ -627,6 +754,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
   void dispose() {
     _stopCapture();
     _worldPreparer.cancel();
+    _worldPreparer.removeListener(_entryPublicationChanged);
     _worldPreparer.dispose();
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.diagnostics = null;
@@ -866,54 +994,17 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
         );
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          final box =
-              _worldProbeKey.currentContext?.findRenderObject() as RenderBox?;
-          var hit = false;
-          if (box != null &&
-              box.attached &&
-              box.hasSize &&
-              ModalRoute.of(context)?.isCurrent == true) {
-            final result = HitTestResult();
-            RendererBinding.instance.hitTestInView(
-              result,
-              box.localToGlobal(box.size.center(Offset.zero)),
-              View.of(context).viewId,
-            );
-            hit = result.path.any((entry) => identical(entry.target, box));
-          }
-          var boardReady = false;
-          void checkBoard(Element element) {
-            if (element.widget.key == const Key('water-board')) {
-              boardReady = true;
-            } else if (!boardReady) {
-              element.visitChildElements(checkBoard);
-            }
-          }
-
-          _worldProbeKey.currentContext?.visitChildElements(checkBoard);
-          final state = controller.diagnosticState();
-          final paint = _lastWorldPaint;
-          final matchesPaint =
-              _lastWorldPaintCapture == token &&
-              paint != null &&
-              paint['worldRevision'] == state['worldRevision'] &&
-              paint['cameraRevision'] == state['cameraRevision'] &&
-              paint['editRevision'] == state['editRevision'];
+          final status = _mapUsability(token);
           _diagnostics.event(
             'photo',
-            hit && boardReady && matchesPaint
+            status['hitTest'] == true &&
+                    status['boardReady'] == true &&
+                    status['matchingWorldPaint'] == true
                 ? 'map_usable'
                 : 'map_frame_unknown',
             op: closeOp,
             captureToken: token,
-            data: {
-              ...state,
-              'boardReady': boardReady,
-              'hitTest': hit,
-              'matchingWorldPaint': matchesPaint,
-              if (matchesPaint) 'worldPaintNumber': _worldPaintNumber,
-              'physicalVisibility': 'unknown',
-            },
+            data: status,
           );
         });
         WidgetsBinding.instance.ensureVisualUpdate();
@@ -1465,6 +1556,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                       captureToken: frameToken,
                     ),
                     child: WaterBoardView(
+                      decorativeWaterEnabled: _decorativeWaterEnabled,
                       usePreparedTerrain: widget.usePreparedTerrain,
                       worldPreparer: _worldPreparer,
                       controller: controller,
@@ -1725,6 +1817,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
     _diagnostics.environment = {
       'theme': _artworkTheme.label,
       'renderer': widget.usePreparedTerrain ? 'prepared' : 'legacy',
+      'decorativeWaterEnabled': _decorativeWaterEnabled,
       'shell': _fullscreen ? 'fullscreen' : 'compact',
       if (controller.state != null)
         'projection': controller.state!.perspective ? '3D' : '2D',
@@ -2007,6 +2100,8 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                                                             frameToken,
                                                       ),
                                                   child: WaterBoardView(
+                                                    decorativeWaterEnabled:
+                                                        _decorativeWaterEnabled,
                                                     usePreparedTerrain: widget
                                                         .usePreparedTerrain,
                                                     worldPreparer:

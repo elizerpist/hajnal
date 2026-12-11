@@ -1602,6 +1602,10 @@ class _OverlayMap<K, V> extends MapBase<K, V> {
     for (final key in removed) {
       base.remove(key);
     }
+    // Keep the overlay's addPath order when changed entries become persistent.
+    for (final key in changed.keys) {
+      base.remove(key);
+    }
     base.addAll(changed);
     return base;
   }

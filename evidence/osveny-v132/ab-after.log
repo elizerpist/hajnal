@@ -1,0 +1,27 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_preview_commit_test.dart
+00:00 +0: dense UI preview commits exact ordered terrain without a second fallback
+Shell: V131_RESULT {"type":"Egyenes","i":0,"selection_harness_us":1392729,"commit_harness_us":723989,"chain_harness_us":2351499,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":1,"selection_harness_us":659608,"commit_harness_us":535233,"chain_harness_us":1225995,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":2,"selection_harness_us":757597,"commit_harness_us":645813,"chain_harness_us":1432356,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":3,"selection_harness_us":661071,"commit_harness_us":772419,"chain_harness_us":1454236,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":4,"selection_harness_us":572103,"commit_harness_us":366757,"chain_harness_us":949743,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":5,"selection_harness_us":1194723,"commit_harness_us":608492,"chain_harness_us":1814783,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":6,"selection_harness_us":881904,"commit_harness_us":1341088,"chain_harness_us":2249535,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":7,"selection_harness_us":765326,"commit_harness_us":330001,"chain_harness_us":1103687,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":8,"selection_harness_us":909286,"commit_harness_us":519054,"chain_harness_us":1440197,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Egyenes","i":9,"selection_harness_us":1092157,"commit_harness_us":539465,"chain_harness_us":1640256,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":0,"selection_harness_us":728906,"commit_harness_us":354994,"chain_harness_us":1089549,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":1,"selection_harness_us":481926,"commit_harness_us":407939,"chain_harness_us":899481,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":2,"selection_harness_us":454324,"commit_harness_us":646903,"chain_harness_us":1141820,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":3,"selection_harness_us":940284,"commit_harness_us":436858,"chain_harness_us":1382557,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":4,"selection_harness_us":903451,"commit_harness_us":303001,"chain_harness_us":1211661,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":5,"selection_harness_us":406918,"commit_harness_us":352471,"chain_harness_us":767126,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":6,"selection_harness_us":732876,"commit_harness_us":300941,"chain_harness_us":1038097,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":7,"selection_harness_us":451432,"commit_harness_us":373365,"chain_harness_us":832502,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":8,"selection_harness_us":467360,"commit_harness_us":628623,"chain_harness_us":1130527,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+Shell: V131_RESULT {"type":"Kanyar","i":9,"selection_harness_us":495356,"commit_harness_us":495634,"chain_harness_us":1038645,"same_scene":true,"same_fragment_set":true,"ordered_fragments":true,"ordered_sources":true}
+01:26 +1: All tests passed!

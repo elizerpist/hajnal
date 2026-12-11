@@ -38,6 +38,7 @@ class DiagnosticFrameTimings {
         ),
         'build_us': timing.buildDuration.inMicroseconds,
         'raster_us': timing.rasterDuration.inMicroseconds,
+        'total_span_us': timing.totalSpan.inMicroseconds,
         'operation': 'unknown',
       });
     }

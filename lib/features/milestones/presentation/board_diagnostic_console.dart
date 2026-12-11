@@ -11,17 +11,22 @@ class BoardDiagnosticConsole extends StatefulWidget {
     required this.start,
     required this.stop,
     this.openOperation,
+    this.decorativeWaterEnabled = true,
+    this.onDecorativeWaterChanged,
   });
 
   final BoardDiagnostics session;
   final VoidCallback start, stop;
   final int? openOperation;
+  final bool decorativeWaterEnabled;
+  final ValueChanged<bool>? onDecorativeWaterChanged;
 
   @override
   State<BoardDiagnosticConsole> createState() => _BoardDiagnosticConsoleState();
 }
 
 class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole> {
+  late bool _waterEnabled = widget.decorativeWaterEnabled;
   final ScrollController _scroll = ScrollController();
   int _lastCount = -1;
   @override
@@ -125,6 +130,20 @@ class _BoardDiagnosticConsoleState extends State<BoardDiagnosticConsole> {
                         : '20 mp mérés indítása',
                   ),
                 ),
+                if (widget.onDecorativeWaterChanged != null)
+                  SwitchListTile(
+                    title: const Text(
+                      'Dekoratív vízháttér',
+                      style: WaterVisual.diagnosticBodyStyle,
+                    ),
+                    value: _waterEnabled,
+                    onChanged: widget.session.manualRecording
+                        ? null
+                        : (value) {
+                            setState(() => _waterEnabled = value);
+                            widget.onDecorativeWaterChanged!(value);
+                          },
+                  ),
                 const SizedBox(height: 8),
                 Text(
                   '${rows.length} művelet',

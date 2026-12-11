@@ -1,0 +1,47 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_preview_commit_test.dart
+00:00 +0: dense UI preview commits exact ordered terrain without a second fallback
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":0,"selection_harness_us":1095311,"commit_harness_us":797708,"chain_harness_us":2066079,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":1,"selection_harness_us":533691,"commit_harness_us":440511,"chain_harness_us":984927,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":2,"selection_harness_us":604799,"commit_harness_us":395368,"chain_harness_us":1008295,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":3,"selection_harness_us":421228,"commit_harness_us":541429,"chain_harness_us":972365,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":4,"selection_harness_us":549755,"commit_harness_us":435302,"chain_harness_us":993426,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":5,"selection_harness_us":519330,"commit_harness_us":372624,"chain_harness_us":911673,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":6,"selection_harness_us":442677,"commit_harness_us":484437,"chain_harness_us":934146,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":7,"selection_harness_us":492413,"commit_harness_us":370265,"chain_harness_us":884419,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":8,"selection_harness_us":417997,"commit_harness_us":388406,"chain_harness_us":814907,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Egyenes","i":9,"selection_harness_us":496371,"commit_harness_us":532808,"chain_harness_us":1035442,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":0,"selection_harness_us":782964,"commit_harness_us":331187,"chain_harness_us":1119687,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":1,"selection_harness_us":380750,"commit_harness_us":310725,"chain_harness_us":702901,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":2,"selection_harness_us":603079,"commit_harness_us":345384,"chain_harness_us":953709,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":3,"selection_harness_us":427702,"commit_harness_us":368445,"chain_harness_us":802222,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":4,"selection_harness_us":392448,"commit_harness_us":301648,"chain_harness_us":702699,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":5,"selection_harness_us":511087,"commit_harness_us":343062,"chain_harness_us":859817,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":6,"selection_harness_us":374659,"commit_harness_us":271382,"chain_harness_us":653724,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":7,"selection_harness_us":338657,"commit_harness_us":315053,"chain_harness_us":665938,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":8,"selection_harness_us":436253,"commit_harness_us":315242,"chain_harness_us":759281,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+Shell: V131_TARGETS [Instance of 'Cell', Instance of 'Cell'] visible=[Instance of 'Cell', Instance of 'Cell']
+Shell: V131_RESULT {"type":"Kanyar","i":9,"selection_harness_us":381546,"commit_harness_us":265377,"chain_harness_us":651806,"same_scene":true,"same_fragment_set":true,"ordered_fragments":false,"ordered_sources":false}
+00:52 +1: All tests passed!

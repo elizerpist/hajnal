@@ -1,0 +1,14 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing osveny-render-refactor...                             
+
+   info • Statements in an if should be enclosed in a block • lib/features/milestones/presentation/water_page.dart:77:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/milestones/presentation/water_page.dart:94:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/milestones/presentation/water_page.dart:99:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/milestones/v131_entry_reactive_test.dart:60:13 • curly_braces_in_flow_control_structures
+warning • Unused import: 'package:hajnal/features/milestones/presentation/forest_geometry.dart' • test/milestones/v131_preview_commit_test.dart:12:8 • unused_import
+   info • Statements in an if should be enclosed in a block • test/milestones/v131_terrain_identity_test.dart:52:11 • curly_braces_in_flow_control_structures
+
+6 issues found. (ran in 77.1s)

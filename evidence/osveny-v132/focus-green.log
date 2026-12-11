@@ -1,0 +1,50 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart
+lib/features/milestones/presentation/water_page.dart:553:19: Error: The getter 'controller' isn't defined for the type '_WaterPageState'.
+ - '_WaterPageState' is from 'package:hajnal/features/milestones/presentation/water_page.dart' ('lib/features/milestones/presentation/water_page.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'controller'.
+    final state = controller.diagnosticState();
+                  ^^^^^^^^^^
+00:00 +0 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart: lib/features/milestones/presentation/water_page.dart:553:19: Error: The getter 'controller' isn't defined for the type '_WaterPageState'.
+   - '_WaterPageState' is from 'package:hajnal/features/milestones/presentation/water_page.dart' ('lib/features/milestones/presentation/water_page.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'controller'.
+      final state = controller.diagnosticState();
+                    ^^^^^^^^^^
+  .
+00:00 +0 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_geometry_handoff_test.dart
+00:00 +0 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_entry_reactive_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_geometry_handoff_test.dart: promotion rejects superseded target
+00:04 +1 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_geometry_handoff_test.dart: promotion rejects superseded rotation
+00:04 +2 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_geometry_handoff_test.dart: promotion rejects superseded revision
+00:04 +3 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_geometry_handoff_test.dart: promotion rejects superseded catalog
+00:04 +4 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_terrain_identity_test.dart
+00:09 +4 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_terrain_identity_test.dart: component proof rejects order, path, bounds, type and real water changes
+00:10 +5 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_water_control_test.dart
+00:16 +5 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_water_control_test.dart: water control is session only and retains terrain and game state
+00:29 +6 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_frame_control_test.dart
+00:34 +6 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v131_frame_control_test.dart: bounded engine adapter exports totalSpan without input pairing
+00:35 +7 -1: Some tests failed.

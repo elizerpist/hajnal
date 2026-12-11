@@ -84,7 +84,10 @@ class PreparedTerrainComponentCache {
   final Map<(PreparedTerrainChunk, Offset, Offset), Offset> _legacyNormals = {};
   Map<TerrainDrawKey, DuskShoreEdge> _drawCache = {};
 
-  PreparedTerrainComponents prepare(Iterable<PreparedTerrainSource> input) {
+  PreparedTerrainComponents prepare(
+    Iterable<PreparedTerrainSource> input, {
+    void Function(Map<String, Object?>)? onDecision,
+  }) {
     final timer = Stopwatch()..start();
     final sources = input.toList(growable: false);
     const cellSize = 256.0;
@@ -135,18 +138,32 @@ class PreparedTerrainComponentCache {
       indexes.sort();
       groups.add([for (final index in indexes) sources[index]]);
     }
+    final mismatches = <String>{};
     bool matches(
       PreparedTerrainComponent prior,
       List<PreparedTerrainSource> group,
-    ) =>
-        prior.sources.length == group.length &&
-        List.generate(group.length, (i) => i).every(
-          (i) =>
-              prior.sources[i].key == group[i].key &&
-              identical(prior.sources[i].path, group[i].path) &&
-              prior.sources[i].bounds == group[i].bounds &&
-              prior.sources[i].forest == group[i].forest,
-        );
+    ) {
+      if (prior.sources.length != group.length) {
+        if (onDecision != null) mismatches.add('source_count');
+        return false;
+      }
+      var same = true;
+      for (var i = 0; i < group.length; i++) {
+        final key = prior.sources[i].key == group[i].key;
+        final path = identical(prior.sources[i].path, group[i].path);
+        final bounds = prior.sources[i].bounds == group[i].bounds;
+        final forest = prior.sources[i].forest == group[i].forest;
+        if (key && path && bounds && forest) continue;
+        same = false;
+        if (onDecision == null) return false;
+        if (!key) mismatches.add('source_key_or_order');
+        if (key && !path) mismatches.add('path_identity');
+        if (key && !bounds) mismatches.add('bounds');
+        if (key && !forest) mismatches.add('source_type');
+      }
+      return same;
+    }
+
     final components = <PreparedTerrainComponent>[];
     final nextDraws = <TerrainDrawKey, DuskShoreEdge>{};
     var touched = 0, reused = 0, rebuilt = 0;
@@ -157,6 +174,7 @@ class PreparedTerrainComponentCache {
     // bounds, so their paths can share that fill rule without canceling.
     final coverage = Path()..fillType = PathFillType.evenOdd;
     for (final group in groups) {
+      mismatches.clear();
       PreparedTerrainComponent? component;
       for (final prior in _previous) {
         if (matches(prior, group)) {
@@ -194,7 +212,29 @@ class PreparedTerrainComponentCache {
             prior.fallbackReason != null &&
             relatedGroups == 1 &&
             overlap * 4 >= math.max(prior.sources.length, group.length) * 3;
-        component = _build(group, reuseFallback: reuseFallback);
+        component = _build(
+          group,
+          reuseFallback: reuseFallback,
+          onDecision: onDecision == null
+              ? null
+              : (data) {
+                  onDecision({
+                    'action': 'rebuild',
+                    'sources': group.length,
+                    'comparison': mismatches.toList(growable: false),
+                    'same_source_keys':
+                        prior != null &&
+                        prior.sources.length == group.length &&
+                        overlap == group.length,
+                    'source_order_changed':
+                        mismatches.contains('source_key_or_order') &&
+                        prior != null &&
+                        prior.sources.length == group.length &&
+                        overlap == group.length,
+                    ...data,
+                  });
+                },
+        );
         rebuilt++;
         if (component.fallbackReason != null) {
           fallbackUs += component.prepareUs;
@@ -203,6 +243,13 @@ class PreparedTerrainComponentCache {
         touchedChunks += component.chunkStats?.touchedChunks ?? 0;
         reusedChunks += component.chunkStats?.reusedChunks ?? 0;
       } else {
+        onDecision?.call({
+          'action': 'exact_hit',
+          'sources': group.length,
+          'ordered_keys_paths_bounds_types': true,
+          'fallback_trial': 'none',
+          'edges': component.shore.length,
+        });
         reusedChunks +=
             (component.chunkStats?.touchedChunks ?? 0) +
             (component.chunkStats?.reusedChunks ?? 0);
@@ -242,6 +289,7 @@ class PreparedTerrainComponentCache {
   PreparedTerrainComponent _build(
     List<PreparedTerrainSource> sources, {
     required bool reuseFallback,
+    void Function(Map<String, Object?>)? onDecision,
   }) {
     final timer = Stopwatch()..start();
     var bounds = sources.first.bounds;
@@ -304,6 +352,11 @@ class PreparedTerrainComponentCache {
         for (final region in stitched.regions) region.core: region,
       }, _legacyNormals);
       if (_legacyNormals.length > 50000) _legacyNormals.clear();
+      onDecision?.call({
+        'fallback_trial': 'stitched',
+        'terrain_us': timer.elapsedMicroseconds,
+        'edges': anchored.length,
+      });
       return PreparedTerrainComponent(
         List.unmodifiable(sources),
         stitched.terrain.coverage,
@@ -339,6 +392,17 @@ class PreparedTerrainComponentCache {
         end: edge.end,
       ));
     }
+    onDecision?.call({
+      'fallback_trial': knownFailure
+          ? 'skip_identical_failure'
+          : reuseFallback
+          ? 'skip_predecessor_failure'
+          : 'first_failure',
+      'fallback_reason': fallback,
+      'terrain_us': timer.elapsedMicroseconds,
+      'edges': shore.length,
+      'fallback_builds': 1,
+    });
     return PreparedTerrainComponent(
       List.unmodifiable(sources),
       path,

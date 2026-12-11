@@ -1,0 +1,1878 @@
+{
+  "units": "us except explicitly named counts",
+  "limits": "software proot/JIT, not Android; input_chain_span includes controlled harness gap; active sum excludes gap; surface/terrain/fallback nested, never add them",
+  "groups": {
+    "Egyenes": {
+      "paired_n": 10,
+      "before": {
+        "select_input_draw_us": {
+          "n": 10,
+          "median_us": 428860.5,
+          "p95_us": 1143244
+        },
+        "select_surface_us": {
+          "n": 10,
+          "median_us": 75181.5,
+          "p95_us": 605883
+        },
+        "select_terrain_us": {
+          "n": 10,
+          "median_us": 60818.5,
+          "p95_us": 538576
+        },
+        "select_rebuilt_components": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 8
+        },
+        "select_fallback_builds": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 8
+        },
+        "select_fallback_us": {
+          "n": 10,
+          "median_us": 51653.0,
+          "p95_us": 445452
+        },
+        "select_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_input_draw_us": {
+          "n": 10,
+          "median_us": 253210.0,
+          "p95_us": 647393
+        },
+        "commit_surface_us": {
+          "n": 10,
+          "median_us": 60020.5,
+          "p95_us": 184522
+        },
+        "commit_terrain_us": {
+          "n": 10,
+          "median_us": 59418.0,
+          "p95_us": 179586
+        },
+        "commit_rebuilt_components": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "commit_fallback_builds": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "commit_fallback_us": {
+          "n": 10,
+          "median_us": 49994.5,
+          "p95_us": 99195
+        },
+        "commit_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "input_chain_span_us": {
+          "n": 10,
+          "median_us": 1005267.0,
+          "p95_us": 2303063
+        },
+        "active_input_draw_sum_us": {
+          "n": 10,
+          "median_us": 686905.0,
+          "p95_us": 1790637
+        },
+        "chain_surface_us": {
+          "n": 10,
+          "median_us": 136784.0,
+          "p95_us": 790405
+        }
+      },
+      "after": {
+        "select_input_draw_us": {
+          "n": 10,
+          "median_us": 498841.0,
+          "p95_us": 985188
+        },
+        "select_surface_us": {
+          "n": 10,
+          "median_us": 86465.5,
+          "p95_us": 351208
+        },
+        "select_terrain_us": {
+          "n": 10,
+          "median_us": 62686.0,
+          "p95_us": 302398
+        },
+        "select_rebuilt_components": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 8
+        },
+        "select_fallback_builds": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 8
+        },
+        "select_fallback_us": {
+          "n": 10,
+          "median_us": 52535.0,
+          "p95_us": 287407
+        },
+        "select_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_input_draw_us": {
+          "n": 10,
+          "median_us": 269468.5,
+          "p95_us": 487277
+        },
+        "commit_surface_us": {
+          "n": 10,
+          "median_us": 17445.5,
+          "p95_us": 42090
+        },
+        "commit_terrain_us": {
+          "n": 10,
+          "median_us": 14230.0,
+          "p95_us": 37169
+        },
+        "commit_rebuilt_components": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_fallback_builds": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_fallback_us": {
+          "n": 10,
+          "median_us": 0.0,
+          "p95_us": 0
+        },
+        "commit_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "input_chain_span_us": {
+          "n": 10,
+          "median_us": 1153200.5,
+          "p95_us": 1658159
+        },
+        "active_input_draw_sum_us": {
+          "n": 10,
+          "median_us": 749977.5,
+          "p95_us": 1257787
+        },
+        "chain_surface_us": {
+          "n": 10,
+          "median_us": 108287.5,
+          "p95_us": 369182
+        }
+      },
+      "paired_delta_after_minus_before": {
+        "select_input_draw_us": {
+          "n": 10,
+          "median_us": 6511.5,
+          "p95_us": 487292
+        },
+        "select_surface_us": {
+          "n": 10,
+          "median_us": -6511.0,
+          "p95_us": 87613
+        },
+        "select_terrain_us": {
+          "n": 10,
+          "median_us": 2009.0,
+          "p95_us": 89974
+        },
+        "select_rebuilt_components": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "select_fallback_builds": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "select_fallback_us": {
+          "n": 10,
+          "median_us": -1447.5,
+          "p95_us": 10765
+        },
+        "select_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_input_draw_us": {
+          "n": 10,
+          "median_us": -49600.5,
+          "p95_us": 261366
+        },
+        "commit_surface_us": {
+          "n": 10,
+          "median_us": -43080.0,
+          "p95_us": -18900
+        },
+        "commit_terrain_us": {
+          "n": 10,
+          "median_us": -42415.5,
+          "p95_us": -26730
+        },
+        "commit_rebuilt_components": {
+          "n": 10,
+          "median_count": -1.0,
+          "p95_count": -1
+        },
+        "commit_fallback_builds": {
+          "n": 10,
+          "median_count": -1.0,
+          "p95_count": -1
+        },
+        "commit_fallback_us": {
+          "n": 10,
+          "median_us": -49994.5,
+          "p95_us": -40784
+        },
+        "commit_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "input_chain_span_us": {
+          "n": 10,
+          "median_us": 74369.5,
+          "p95_us": 705202
+        },
+        "active_input_draw_sum_us": {
+          "n": 10,
+          "median_us": 22421.0,
+          "p95_us": 585639
+        },
+        "chain_surface_us": {
+          "n": 10,
+          "median_us": -50264.0,
+          "p95_us": 48765
+        }
+      }
+    },
+    "Kanyar": {
+      "paired_n": 10,
+      "before": {
+        "select_input_draw_us": {
+          "n": 10,
+          "median_us": 294169.0,
+          "p95_us": 474764
+        },
+        "select_surface_us": {
+          "n": 10,
+          "median_us": 75920.0,
+          "p95_us": 100974
+        },
+        "select_terrain_us": {
+          "n": 10,
+          "median_us": 61643.0,
+          "p95_us": 88510
+        },
+        "select_rebuilt_components": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "select_fallback_builds": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "select_fallback_us": {
+          "n": 10,
+          "median_us": 54154.0,
+          "p95_us": 82366
+        },
+        "select_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_input_draw_us": {
+          "n": 10,
+          "median_us": 170395.0,
+          "p95_us": 639023
+        },
+        "commit_surface_us": {
+          "n": 10,
+          "median_us": 58638.5,
+          "p95_us": 150905
+        },
+        "commit_terrain_us": {
+          "n": 10,
+          "median_us": 58008.0,
+          "p95_us": 144760
+        },
+        "commit_rebuilt_components": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "commit_fallback_builds": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "commit_fallback_us": {
+          "n": 10,
+          "median_us": 48463.5,
+          "p95_us": 124219
+        },
+        "commit_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "input_chain_span_us": {
+          "n": 10,
+          "median_us": 690731.5,
+          "p95_us": 1070094
+        },
+        "active_input_draw_sum_us": {
+          "n": 10,
+          "median_us": 478323.0,
+          "p95_us": 875006
+        },
+        "chain_surface_us": {
+          "n": 10,
+          "median_us": 139793.5,
+          "p95_us": 209568
+        }
+      },
+      "after": {
+        "select_input_draw_us": {
+          "n": 10,
+          "median_us": 282052.0,
+          "p95_us": 749543
+        },
+        "select_surface_us": {
+          "n": 10,
+          "median_us": 86172.5,
+          "p95_us": 172087
+        },
+        "select_terrain_us": {
+          "n": 10,
+          "median_us": 67205.0,
+          "p95_us": 135267
+        },
+        "select_rebuilt_components": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "select_fallback_builds": {
+          "n": 10,
+          "median_count": 1.0,
+          "p95_count": 1
+        },
+        "select_fallback_us": {
+          "n": 10,
+          "median_us": 49495.0,
+          "p95_us": 122987
+        },
+        "select_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_input_draw_us": {
+          "n": 10,
+          "median_us": 119811.0,
+          "p95_us": 410530
+        },
+        "commit_surface_us": {
+          "n": 10,
+          "median_us": 8650.5,
+          "p95_us": 23534
+        },
+        "commit_terrain_us": {
+          "n": 10,
+          "median_us": 7869.0,
+          "p95_us": 21993
+        },
+        "commit_rebuilt_components": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_fallback_builds": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_fallback_us": {
+          "n": 10,
+          "median_us": 0.0,
+          "p95_us": 0
+        },
+        "commit_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "input_chain_span_us": {
+          "n": 10,
+          "median_us": 834013.5,
+          "p95_us": 1128948
+        },
+        "active_input_draw_sum_us": {
+          "n": 10,
+          "median_us": 434790.0,
+          "p95_us": 923571
+        },
+        "chain_surface_us": {
+          "n": 10,
+          "median_us": 95395.0,
+          "p95_us": 182675
+        }
+      },
+      "paired_delta_after_minus_before": {
+        "select_input_draw_us": {
+          "n": 10,
+          "median_us": 660.0,
+          "p95_us": 513560
+        },
+        "select_surface_us": {
+          "n": 10,
+          "median_us": 3675.5,
+          "p95_us": 113424
+        },
+        "select_terrain_us": {
+          "n": 10,
+          "median_us": 2667.5,
+          "p95_us": 82530
+        },
+        "select_rebuilt_components": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "select_fallback_builds": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "select_fallback_us": {
+          "n": 10,
+          "median_us": -4083.0,
+          "p95_us": 79576
+        },
+        "select_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "commit_input_draw_us": {
+          "n": 10,
+          "median_us": -48104.5,
+          "p95_us": 282390
+        },
+        "commit_surface_us": {
+          "n": 10,
+          "median_us": -50485.0,
+          "p95_us": -25249
+        },
+        "commit_terrain_us": {
+          "n": 10,
+          "median_us": -50874.5,
+          "p95_us": -26381
+        },
+        "commit_rebuilt_components": {
+          "n": 10,
+          "median_count": -1.0,
+          "p95_count": -1
+        },
+        "commit_fallback_builds": {
+          "n": 10,
+          "median_count": -1.0,
+          "p95_count": -1
+        },
+        "commit_fallback_us": {
+          "n": 10,
+          "median_us": -48463.5,
+          "p95_us": -38202
+        },
+        "commit_decisions_omitted": {
+          "n": 10,
+          "median_count": 0.0,
+          "p95_count": 0
+        },
+        "input_chain_span_us": {
+          "n": 10,
+          "median_us": 91041.5,
+          "p95_us": 368127
+        },
+        "active_input_draw_sum_us": {
+          "n": 10,
+          "median_us": -41198.0,
+          "p95_us": 252136
+        },
+        "chain_surface_us": {
+          "n": 10,
+          "median_us": -39615.0,
+          "p95_us": -26743
+        }
+      }
+    }
+  },
+  "before_samples": [
+    {
+      "type": "Egyenes",
+      "i": 0,
+      "select_input_draw_us": 1143244,
+      "select_surface_us": 605883,
+      "select_terrain_us": 538576,
+      "select_rebuilt_components": 8,
+      "select_fallback_builds": 8,
+      "select_fallback_us": 445452,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 647393,
+      "commit_surface_us": 184522,
+      "commit_terrain_us": 179586,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 99195,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 2303063,
+      "active_input_draw_sum_us": 1790637,
+      "chain_surface_us": 790405,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 96481,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 1,
+      "select_input_draw_us": 431421,
+      "select_surface_us": 76190,
+      "select_terrain_us": 51786,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 41137,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 288131,
+      "commit_surface_us": 62281,
+      "commit_terrain_us": 61373,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 49932,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1011278,
+      "active_input_draw_sum_us": 719552,
+      "chain_surface_us": 138471,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 46480,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 2,
+      "select_input_draw_us": 411537,
+      "select_surface_us": 70370,
+      "select_terrain_us": 61656,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51351,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 254571,
+      "commit_surface_us": 55765,
+      "commit_terrain_us": 53212,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 46056,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 953807,
+      "active_input_draw_sum_us": 666108,
+      "chain_surface_us": 126135,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 41257,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 3,
+      "select_input_draw_us": 724497,
+      "select_surface_us": 131894,
+      "select_terrain_us": 73670,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 63340,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 630615,
+      "commit_surface_us": 82946,
+      "commit_terrain_us": 80578,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 65898,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1886830,
+      "active_input_draw_sum_us": 1355112,
+      "chain_surface_us": 214840,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 62554,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 4,
+      "select_input_draw_us": 317730,
+      "select_surface_us": 72452,
+      "select_terrain_us": 60916,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51736,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 174818,
+      "commit_surface_us": 62645,
+      "commit_terrain_us": 62204,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 52996,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 786124,
+      "active_input_draw_sum_us": 492548,
+      "chain_surface_us": 135097,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 50344,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 5,
+      "select_input_draw_us": 537714,
+      "select_surface_us": 104912,
+      "select_terrain_us": 97909,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 87781,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 251849,
+      "commit_surface_us": 53613,
+      "commit_terrain_us": 52215,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 45152,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1102291,
+      "active_input_draw_sum_us": 789563,
+      "chain_surface_us": 158525,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 42498,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 6,
+      "select_input_draw_us": 463938,
+      "select_surface_us": 70988,
+      "select_terrain_us": 59576,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 50620,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 225860,
+      "commit_surface_us": 60990,
+      "commit_terrain_us": 60299,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 53376,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1209636,
+      "active_input_draw_sum_us": 689798,
+      "chain_surface_us": 131978,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 51145,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 7,
+      "select_input_draw_us": 426300,
+      "select_surface_us": 61329,
+      "select_terrain_us": 48716,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 42437,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 210092,
+      "commit_surface_us": 55804,
+      "commit_terrain_us": 55367,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 45765,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 999256,
+      "active_input_draw_sum_us": 636392,
+      "chain_surface_us": 117133,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 43443,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 8,
+      "select_input_draw_us": 399435,
+      "select_surface_us": 85417,
+      "select_terrain_us": 58186,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51570,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 284577,
+      "commit_surface_us": 59051,
+      "commit_terrain_us": 58537,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 50057,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 877128,
+      "active_input_draw_sum_us": 684012,
+      "chain_surface_us": 144468,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 48080,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Egyenes",
+      "i": 9,
+      "select_input_draw_us": 330224,
+      "select_surface_us": 74173,
+      "select_terrain_us": 60721,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 53844,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 167991,
+      "commit_surface_us": 49885,
+      "commit_terrain_us": 48816,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 40784,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 726381,
+      "active_input_draw_sum_us": 498215,
+      "chain_surface_us": 124058,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 38675,
+          "edges": 1490,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 0,
+      "select_input_draw_us": 293415,
+      "select_surface_us": 59137,
+      "select_terrain_us": 47884,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 38559,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 191133,
+      "commit_surface_us": 55505,
+      "commit_terrain_us": 55087,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 39657,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 702051,
+      "active_input_draw_sum_us": 484548,
+      "chain_surface_us": 114642,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 37069,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 1,
+      "select_input_draw_us": 294923,
+      "select_surface_us": 63935,
+      "select_terrain_us": 52962,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 45529,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 187203,
+      "commit_surface_us": 68802,
+      "commit_terrain_us": 68436,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 57693,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 850365,
+      "active_input_draw_sum_us": 482126,
+      "chain_surface_us": 132737,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 53752,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 2,
+      "select_input_draw_us": 474764,
+      "select_surface_us": 73314,
+      "select_terrain_us": 59940,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 52933,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 228893,
+      "commit_surface_us": 59213,
+      "commit_terrain_us": 58385,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 49287,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 893703,
+      "active_input_draw_sum_us": 703657,
+      "chain_surface_us": 132527,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 46869,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 3,
+      "select_input_draw_us": 235983,
+      "select_surface_us": 58663,
+      "select_terrain_us": 52737,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 43411,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 639023,
+      "commit_surface_us": 150905,
+      "commit_terrain_us": 144760,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 124219,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1070094,
+      "active_input_draw_sum_us": 875006,
+      "chain_surface_us": 209568,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 120127,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 4,
+      "select_input_draw_us": 277247,
+      "select_surface_us": 73016,
+      "select_terrain_us": 63346,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 55375,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 170832,
+      "commit_surface_us": 85075,
+      "commit_terrain_us": 84647,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 52794,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 656944,
+      "active_input_draw_sum_us": 448079,
+      "chain_surface_us": 158091,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 48596,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 5,
+      "select_input_draw_us": 340624,
+      "select_surface_us": 100174,
+      "select_terrain_us": 71352,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 59640,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 153681,
+      "commit_surface_us": 60207,
+      "commit_terrain_us": 59856,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 50444,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 692537,
+      "active_input_draw_sum_us": 494305,
+      "chain_surface_us": 160381,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 48528,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 6,
+      "select_input_draw_us": 368271,
+      "select_surface_us": 100974,
+      "select_terrain_us": 88510,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 82366,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 106249,
+      "commit_surface_us": 45462,
+      "commit_terrain_us": 44862,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 38202,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 688926,
+      "active_input_draw_sum_us": 474520,
+      "chain_surface_us": 146436,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 33999,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 7,
+      "select_input_draw_us": 267379,
+      "select_surface_us": 78526,
+      "select_terrain_us": 67982,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 57045,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 169958,
+      "commit_surface_us": 58064,
+      "commit_terrain_us": 57631,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 47640,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 632386,
+      "active_input_draw_sum_us": 437337,
+      "chain_surface_us": 136590,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 44830,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 8,
+      "select_input_draw_us": 320111,
+      "select_surface_us": 85657,
+      "select_terrain_us": 59424,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 52615,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 128140,
+      "commit_surface_us": 57340,
+      "commit_terrain_us": 56787,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 46048,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 615856,
+      "active_input_draw_sum_us": 448251,
+      "chain_surface_us": 142997,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 43608,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    },
+    {
+      "type": "Kanyar",
+      "i": 9,
+      "select_input_draw_us": 243314,
+      "select_surface_us": 83345,
+      "select_terrain_us": 77016,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 70368,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 113034,
+      "commit_surface_us": 48783,
+      "commit_terrain_us": 48374,
+      "commit_rebuilt_components": 1,
+      "commit_fallback_builds": 1,
+      "commit_fallback_us": 39120,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 533179,
+      "active_input_draw_sum_us": 356348,
+      "chain_surface_us": 132128,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": [
+        {
+          "role": "coast",
+          "action": "rebuild",
+          "sources": 33,
+          "comparison": [
+            "source_key_or_order",
+            "source_count"
+          ],
+          "same_source_keys": true,
+          "source_order_changed": true,
+          "fallback_trial": "skip_predecessor_failure",
+          "fallback_reason": "Bad state: Terrain chunk trial skipped: previous connected component fallback",
+          "terrain_us": 37165,
+          "edges": 1489,
+          "fallback_builds": 1
+        }
+      ]
+    }
+  ],
+  "after_samples": [
+    {
+      "type": "Egyenes",
+      "i": 0,
+      "select_input_draw_us": 985188,
+      "select_surface_us": 351208,
+      "select_terrain_us": 302398,
+      "select_rebuilt_components": 8,
+      "select_fallback_builds": 8,
+      "select_fallback_us": 287407,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 272599,
+      "commit_surface_us": 17974,
+      "commit_terrain_us": 11965,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1658159,
+      "active_input_draw_sum_us": 1257787,
+      "chain_surface_us": 369182,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 1,
+      "select_input_draw_us": 350655,
+      "select_surface_us": 59681,
+      "select_terrain_us": 44269,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 38346,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 170643,
+      "commit_surface_us": 8358,
+      "commit_terrain_us": 6234,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 843208,
+      "active_input_draw_sum_us": 521298,
+      "chain_surface_us": 68039,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 2,
+      "select_input_draw_us": 421483,
+      "select_surface_us": 157983,
+      "select_terrain_us": 151630,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 48696,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 299856,
+      "commit_surface_us": 16917,
+      "commit_terrain_us": 16421,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1149014,
+      "active_input_draw_sum_us": 721339,
+      "chain_surface_us": 174900,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 3,
+      "select_input_draw_us": 291339,
+      "select_surface_us": 71095,
+      "select_terrain_us": 49527,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 42545,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 487277,
+      "commit_surface_us": 38883,
+      "commit_terrain_us": 37169,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1152543,
+      "active_input_draw_sum_us": 778616,
+      "chain_surface_us": 109978,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 4,
+      "select_input_draw_us": 320807,
+      "select_surface_us": 67883,
+      "select_terrain_us": 59998,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51496,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 161352,
+      "commit_surface_us": 12489,
+      "commit_terrain_us": 12039,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 739656,
+      "active_input_draw_sum_us": 482159,
+      "chain_surface_us": 80372,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 5,
+      "select_input_draw_us": 921313,
+      "select_surface_us": 84676,
+      "select_terrain_us": 58380,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51868,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 304449,
+      "commit_surface_us": 21921,
+      "commit_terrain_us": 21121,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1499300,
+      "active_input_draw_sum_us": 1225762,
+      "chain_surface_us": 106597,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 6,
+      "select_input_draw_us": 672759,
+      "select_surface_us": 120818,
+      "select_terrain_us": 64512,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 53528,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 487226,
+      "commit_surface_us": 42090,
+      "commit_terrain_us": 33569,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1421335,
+      "active_input_draw_sum_us": 1159985,
+      "chain_surface_us": 162908,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 7,
+      "select_input_draw_us": 576199,
+      "select_surface_us": 88255,
+      "select_terrain_us": 60860,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 53202,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 124357,
+      "commit_surface_us": 5398,
+      "commit_terrain_us": 4936,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 884062,
+      "active_input_draw_sum_us": 700556,
+      "chain_surface_us": 93653,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 8,
+      "select_input_draw_us": 330539,
+      "select_surface_us": 76964,
+      "select_terrain_us": 69511,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 61713,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 141044,
+      "commit_surface_us": 18904,
+      "commit_terrain_us": 17462,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1153858,
+      "active_input_draw_sum_us": 471583,
+      "chain_surface_us": 95868,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Egyenes",
+      "i": 9,
+      "select_input_draw_us": 817516,
+      "select_surface_us": 122337,
+      "select_terrain_us": 68939,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 54445,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 266338,
+      "commit_surface_us": 7788,
+      "commit_terrain_us": 7394,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1431583,
+      "active_input_draw_sum_us": 1083854,
+      "chain_surface_us": 130125,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 0,
+      "select_input_draw_us": 304604,
+      "select_surface_us": 58605,
+      "select_terrain_us": 48777,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 40208,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 92571,
+      "commit_surface_us": 6401,
+      "commit_terrain_us": 5875,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 825280,
+      "active_input_draw_sum_us": 397175,
+      "chain_surface_us": 65006,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 1,
+      "select_input_draw_us": 272036,
+      "select_surface_us": 85715,
+      "select_terrain_us": 55265,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 46079,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 153962,
+      "commit_surface_us": 5274,
+      "commit_terrain_us": 4869,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 672835,
+      "active_input_draw_sum_us": 425998,
+      "chain_surface_us": 90989,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 2,
+      "select_input_draw_us": 246283,
+      "select_surface_us": 80746,
+      "select_terrain_us": 55481,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 45784,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 111880,
+      "commit_surface_us": 6861,
+      "commit_terrain_us": 6424,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 579852,
+      "active_input_draw_sum_us": 358163,
+      "chain_surface_us": 87607,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 3,
+      "select_input_draw_us": 749543,
+      "select_surface_us": 172087,
+      "select_terrain_us": 135267,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 122987,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 174028,
+      "commit_surface_us": 10588,
+      "commit_terrain_us": 9720,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1128948,
+      "active_input_draw_sum_us": 923571,
+      "chain_surface_us": 182675,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 4,
+      "select_input_draw_us": 453810,
+      "select_surface_us": 125233,
+      "select_terrain_us": 119384,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 109397,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 93181,
+      "commit_surface_us": 6115,
+      "commit_terrain_us": 5522,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 1025071,
+      "active_input_draw_sum_us": 546991,
+      "chain_surface_us": 131348,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 5,
+      "select_input_draw_us": 256557,
+      "select_surface_us": 86630,
+      "select_terrain_us": 74384,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 49479,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 127742,
+      "commit_surface_us": 9514,
+      "commit_terrain_us": 8750,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 559763,
+      "active_input_draw_sum_us": 384299,
+      "chain_surface_us": 96144,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 6,
+      "select_input_draw_us": 358402,
+      "select_surface_us": 100893,
+      "select_terrain_us": 93752,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 49511,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 85180,
+      "commit_surface_us": 9865,
+      "commit_terrain_us": 9316,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 843316,
+      "active_input_draw_sum_us": 443582,
+      "chain_surface_us": 110758,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 7,
+      "select_input_draw_us": 278889,
+      "select_surface_us": 99864,
+      "select_terrain_us": 92758,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 49303,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 106990,
+      "commit_surface_us": 7787,
+      "commit_terrain_us": 6988,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 574390,
+      "active_input_draw_sum_us": 385879,
+      "chain_surface_us": 107651,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 8,
+      "select_input_draw_us": 285215,
+      "select_surface_us": 71221,
+      "select_terrain_us": 60026,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51598,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 410530,
+      "commit_surface_us": 22797,
+      "commit_terrain_us": 20169,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 885652,
+      "active_input_draw_sum_us": 695745,
+      "chain_surface_us": 94018,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    },
+    {
+      "type": "Kanyar",
+      "i": 9,
+      "select_input_draw_us": 270574,
+      "select_surface_us": 71112,
+      "select_terrain_us": 57689,
+      "select_rebuilt_components": 1,
+      "select_fallback_builds": 1,
+      "select_fallback_us": 51185,
+      "select_decisions_omitted": 0,
+      "commit_input_draw_us": 337910,
+      "commit_surface_us": 23534,
+      "commit_terrain_us": 21993,
+      "commit_rebuilt_components": 0,
+      "commit_fallback_builds": 0,
+      "commit_fallback_us": 0,
+      "commit_decisions_omitted": 0,
+      "input_chain_span_us": 842747,
+      "active_input_draw_sum_us": 608484,
+      "chain_surface_us": 94646,
+      "promotion": [
+        "accepted"
+      ],
+      "commit_reasons": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+2026-12-11T14:18:48.468915+00:00 final-red start
+2026-12-11T14:20:24.084265+00:00 final-red end 1 rows
+2026-12-11T14:20:24.084371+00:00 ab-before start
+2026-12-11T14:22:29.732074+00:00 ab-before end 20 rows
+2026-12-11T14:22:29.954534+00:00 ab-after start
+2026-12-11T14:24:39.079193+00:00 ab-after end 20 rows
+2026-12-11T14:24:39.437874+00:00 paired A/B complete; original final source restored and verified

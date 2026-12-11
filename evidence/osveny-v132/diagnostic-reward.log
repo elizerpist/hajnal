@@ -1,0 +1,19 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: manual trace accepts board and photo actions from an empty window
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: first semantic camera handler does not need a prior pointer operation
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: old capture engine callback cannot enter the new manual window
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: copy selects only current/frozen manual snapshot and is bounded with loss identities
+00:01 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: manual expiry freezes an empty idle capture and superseded camera stays explicit
+00:01 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: many distinct operations cannot overflow the export loss manifest
+00:02 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: terminal cancellation and timeout override earlier published state in summary
+00:02 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_recorder_test.dart: late photo animation preserves the actual content terminal in both summaries
+00:09 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart: armed legacy trace on production entry leads to a real manual clipboard capture
+00:11 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart: armed legacy trace on production entry leads to a real manual clipboard capture
+00:11 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/trace_v2_clipboard_test.dart: armed legacy trace on production entry leads to a real manual clipboard capture
+Shell: PHOTO 0 manual=true
+Shell: PHOTO 1 manual=true
+00:33 +11: All tests passed!

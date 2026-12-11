@@ -72,9 +72,11 @@ class WaterBoardView extends StatefulWidget {
     this.onThemeReady,
     this.onThemeError,
     this.usePreparedTerrain = true,
+    this.decorativeWaterEnabled = true,
     this.worldPreparer,
   });
   final bool usePreparedTerrain;
+  final bool decorativeWaterEnabled;
   final ForestWorldPreparer? worldPreparer;
   final MapArtworkTheme theme, requestedTheme;
   final Map<String, Color>? themePalette;
@@ -783,34 +785,37 @@ class _WaterBoardViewState extends State<WaterBoardView> {
       final fallbackBefore = BoardMetrics.cardFallbacks;
       final layoutsBefore = _cardLayout.layoutCount;
       final cardMetrics = cardStart == null ? null : StationCardLayoutMetrics();
-      final cards = _cardLayout.resolve(
-        side: side,
-        viewport: camera.viewport,
-        radius: radius,
-        roads: [
-          for (final tile in state.tiles)
-            if (frame.visibleCells.contains(Cell(tile.column, tile.row)))
-              polygon(
-                cellQuad(Cell(tile.column, tile.row)),
-              ).getBounds().inflate(2),
-        ],
-        obstacles: [
-          ...camera.occlusions,
-          for (final target in activeTargets)
-            polygon(target.polygon).getBounds().inflate(2),
+      final cards = cardSpecs.isEmpty
+          ? <StationCardPlacement>[]
+          : _cardLayout.resolve(
+              side: side,
+              viewport: camera.viewport,
+              radius: radius,
+              roads: [
+                for (final tile in state.tiles)
+                  if (frame.visibleCells.contains(Cell(tile.column, tile.row)))
+                    polygon(
+                      cellQuad(Cell(tile.column, tile.row)),
+                    ).getBounds().inflate(2),
+              ],
+              obstacles: [
+                ...camera.occlusions,
+                for (final target in activeTargets)
+                  polygon(target.polygon).getBounds().inflate(2),
 
-          for (final cell in frame.stationClearance)
-            if (frame.visibleCells.contains(cell))
-              polygon(cellQuad(cell)).getBounds().inflate(2),
-          if (cinema != null && intersects(cinema, size)) screenSemanticsBounds,
+                for (final cell in frame.stationClearance)
+                  if (frame.visibleCells.contains(cell))
+                    polygon(cellQuad(cell)).getBounds().inflate(2),
+                if (cinema != null && intersects(cinema, size))
+                  screenSemanticsBounds,
 
-          for (final station in state.stations.values)
-            if (intersects(station.anchor, station.size))
-              labelBounds(station.anchor, station.size),
-        ],
-        specs: cardSpecs,
-        metrics: cardMetrics,
-      );
+                for (final station in state.stations.values)
+                  if (intersects(station.anchor, station.size))
+                    labelBounds(station.anchor, station.size),
+              ],
+              specs: cardSpecs,
+              metrics: cardMetrics,
+            );
       if (cardStart != null) {
         cardTrace!.event(
           'board',
@@ -1204,11 +1209,13 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                   const Positioned.fill(
                     child: DecoratedBox(decoration: WaterVisual.background),
                   ),
-                  if (widget.theme.waterAsset case final water?)
+                  if (widget.decorativeWaterEnabled &&
+                      widget.theme.waterAsset != null)
                     Positioned.fill(
                       child: IgnorePointer(
                         child: SvgPicture.asset(
-                          water,
+                          widget.theme.waterAsset!,
+                          key: const Key('decorative-water-background'),
                           fit: BoxFit.cover,
                           alignment: Alignment.topLeft,
                         ),
@@ -1236,7 +1243,8 @@ class _WaterBoardViewState extends State<WaterBoardView> {
                       top: 8,
                       child: _preparationErrorPanel(),
                     ),
-                  if (widget.theme == MapArtworkTheme.classic &&
+                  if (widget.decorativeWaterEnabled &&
+                      widget.theme == MapArtworkTheme.classic &&
                       (!state.extended || forest == null))
                     Positioned.fill(
                       child: IgnorePointer(
