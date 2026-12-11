@@ -1,0 +1,25 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/camera_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/camera_test.dart: all camera positions expose exactly 49 world-labelled cells
+00:19 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/camera_test.dart: V5 pan preserves the selected valid preview and local action
+00:20 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/camera_test.dart: camera arrows step once and clipped board corners reject taps
+00:21 +3: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/holdsteg_size_picker_test.dart
+00:32 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.0
+00:43 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=false textScale=1.8
+00:47 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.0
+00:52 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/holdsteg_size_picker_test.dart: fragmented picker shows fit without a failed deployment, fullscreen=true textScale=1.8
+00:56 +7: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_road_alignment_pixels_test.dart
+01:06 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=false
+01:12 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=false Extended=true
+01:15 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=false
+01:18 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_road_alignment_pixels_test.dart: actual road pixels meet across edges, pan and return 3D=true Extended=true
+01:21 +11: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/alkony_ui_trace_test.dart
+01:31 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/alkony_ui_trace_test.dart: real station and road taps reach matching actual draw and stay silent at idle
+Shell: ALKONY_UI_TRACE
+Shell: Hajnal R04 · trace-test · 3D · Extended · fullscreen · kimaradt: 0
+Shell: #1 Állomás [4, 6] · rajz beadva · 2927.545 ms · rev=1 · típus=lookout méret=1 · téma=Régi · Extended 3D fullscreen · pointer_up→begin=4.249ms · transaction_begin→transaction_end=155.962ms · published→notify_end=0.131ms · utak=0 állomások=1 látható cellák=140 · asset=assets/artwork/milestones/forest/stations/lookout_1x1_ground.svg · kamera=? zoom=? · geometria=?:?us · részek+/-=?/? · képek+/-=?/? tartott=? · cache=?/? várakozás=?us · sor=?us olvasás-max=?us dekód-max=?us · elemek=?/? kívül beadott=? képek=?/? részek=?/? part=? festés=?us · UI/raszter=nem párosított
+Shell: #2 Lerakás [5, 6] · rajz beadva · 2066.656 ms · rev=2 · típus=straight méret=1 · téma=Régi · Extended 3D fullscreen · pointer_up→begin=11.673ms · transaction_begin→transaction_end=12.2ms · published→notify_end=0.254ms · utak=1 állomások=1 látható cellák=140 · asset=assets/artwork/milestones/forest/tiles/straight_pines.svg · kamera=? zoom=? · geometria=?:?us · részek+/-=?/? · képek+/-=?/? tartott=? · cache=?/? várakozás=?us · sor=?us olvasás-max=?us dekód-max=?us · elemek=?/? kívül beadott=? képek=?/? részek=?/? part=? festés=?us · UI/raszter=nem párosított
+01:50 +12: All tests passed!

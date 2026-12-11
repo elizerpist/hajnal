@@ -1,0 +1,12 @@
+{
+  "codeCommit": "82c1eb0231551e62791e189f62e2074337686605",
+  "productionFingerprint": "fe4143959d8e269da70fc83c5126754f3ba61d3285a6f4bb6972fb602e1815a7",
+  "groups": 82,
+  "repetitionsPerGroupPerMode": 10,
+  "rowsPerMode": 820,
+  "losses": 0,
+  "newCameraWorldLocalContourAssetClipTemplateWork": 0,
+  "newCameraRetainedPicturesCreated": 0,
+  "environment": "software/JIT Ubuntu proot ARM64; not physical acceptance",
+  "physicalAcceptance": "PENDING USER ONLY"
+}

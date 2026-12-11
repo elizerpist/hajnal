@@ -508,3 +508,84 @@ Az egyetlen hiba a `v5_page_flow_test.dart` régi teljesképernyős forgatókön
 A pontos hiba [helyben RED](../../../evidence/osveny-hotpaths-holdsteg/ci-viewpoint-red.log); a korrigált forgatókönyv [1/1 GREEN](../../../evidence/osveny-hotpaths-holdsteg/ci-viewpoint-green.log), és a módosított teszt [analyze-ja tiszta](../../../evidence/osveny-hotpaths-holdsteg/ci-viewpoint-analysis.log). Az A/B/C alkalmazáscommitok, a 72/72 pixelparitás, a 60 boundary-próba és a schema-v18 bizonyítéka változatlan kódra továbbra is érvényes.
 
 Ez a korrekció **az első APK előtt** kerül új forrás/journal commitba és pushra. A régi SHA kapuja nem kap ismétlést, a sikertelen foglalás megmarad. A korrigált új SHA teljes forrás/séma CI-je egyszer fusson; az első és egyetlen aláírt HUMAN buildet csak ennek sikere engedje. A végleges SHA és journal-link az átadási válaszban lesz. Az APK elkészülte után továbbra is kizárólag fájl-/letöltésellenőrzés és átadás következik, fizikai próba **PENDING, USER ONLY**.
+
+## 2026-12-11 – Ösvény renderrefaktor: külön belépés, kameraframe és előkészített világ
+
+Pontos induló ág: `origin/design/hajnal-osveny-render-refactor`, commit **`b68be8a3531a86ac4967f2e5fc992f86b9d42e79`**. A [végrehajtási prompt](HAJNAL_OSVENY_RENDER_REFAKTOR_PROMPT.md) §§1–4 a szerződés. Az összeomlott session `.worktrees/osveny-render-refactor` munkafája folytatódott, `feat/osveny-render-refactor` ágon. Alkalmazáscommitok: `2f342a9116aece47ae3baef5e4cc9fbe12c97d08`, `82c1eb0231551e62791e189f62e2074337686605`, `1940b55eb93608d3f959f53f1e50a7cd1022a8ba`, **`84ada91da6692103cd5fcd78fcda0177b4879fea`**. Ez utóbbi a végső mérés production-forrása; a build teljes SHA-ja a journal/evidence commitját is tartalmazó későbbi HEAD, amelyet az Actions és az átadási válasz azonosít. [Elfogadási jegyzék](../../../evidence/osveny-render-refactor-acceptance.md), [végrehajtási terv](../../superpowers/plans/2026-12-11-osveny-render-refactor.md).
+
+### Megvalósított életciklusok és az igazolt többletmunka
+
+A valódi főmenü belépése az input előtt élesíthető bounded schema=2 capture-t ad át a route-nak. Az új belépési koordinátor a kezelhető shell után ütemezi a DB/controller betöltést. A resource-session a kamera nélküli teljes WorldScene igényét birtokolja, előbb a kezdőnézet és kétcellás halo képeivel, korlátos katalógussal és a valóban hiányzó munkák soros ütemezésével. Route-exit, új revízió, témaváltás és erőforráscsere érvényteleníti a régi ticketet; hibás/részleges állapotból nem lesz hamis complete. Az új világ és a hit-test ugyanahhoz a revízióhoz tartozik, az előző koherens kép megtartható. A részletes tulajdonosi és hibakezelési szerződés az [entry riportban](../../../evidence/osveny-render-refactor/task-entry-report.md) van.
+
+Kamera-only műveletnél a BoardFrame projekciót, konzervatív látható listát, kártyát/HUD-ot és hit-testet frissít. A retained világ és a vízháttér külön repaint-életciklus. Egy közös immutable világindex szolgálja a fragmentumokat, blokkokat, partjeleket és végső partéleket; a kilógó prop/kártya és a tényleges 2D rimDepth is beleszámít. A natív Vertices, shader, portclip és fal/láthatósági részlista paint előtt készül; az új paint nem végez uniont, computeMetrics-et, parse/decode-ot vagy teljes világbejárást.
+
+Az edit a meglévő helyi composert és annak immutable fragmentumait használja. A tartós és preview jelenet ugyanazon ForestBlockCache-ből származik; exact promotionkor a korábbi preview lesz a tartós part bázisa. Külön preview/committed terrain-cache marad. A száraz fű és a part közös, lyukakat megőrző maszktopológiából készül, abszolút shader-fázissal, a rajzolás előtt. A fix 256-as darabok 128-as függőségi halóval dolgoznak. Kétértelmű görbe-illesztésnél a ténylegesen függő komponens konzervatív, mérhető fallbacket kap; a trial felső korlátja 3000 görbeminta, részleges kontúr nem publikálható. Változatlan távoli végső partrekordok és a túlélő kontúrfázis megmaradnak. Nem ismétlődött meg az elvetett elsőhúr-normál rövidítés. [Terrain-riport, fallback-korlát és bizonyíték](../../../evidence/osveny-render-refactor/task-terrain-report.md).
+
+Az első teljes n=10 A/B valódi regressziót mutatott: 50 utas útlerakás mediánja 331→1669 ms, 3×3 állomásé 477→3231 ms volt. Ezt nem írtuk felül: [változatlan nyers első kör](../../../evidence/osveny-render-refactor/initial-ab/README.md). A javítás három konkrét okot kezelt: minden cache-hit kép/template fölösleges eseményfordulót kapott; változatlan teljes erőforrásigény új világrevízióval újraindította a készültségi életciklust; a külön coast-cache miatt a valós route-ban nem működhetett az exact preview→part promotion. A csatlakozó cache-e is csak a már ismét kiszámolt keresztmetszet után lépett be: a RED 228→456 ismétlődő contains hívást igazolt. Most a pozitív és null eredmény ugyanazon cache-ben marad. Nincs új globális sikerességi cache, állapottulajdonos vagy asset-képlet. A második n=10 kör megmaradt [shared-cache-ab](../../../evidence/osveny-render-refactor/shared-cache-ab/ab-summary.json) alatt: útlerakás 321→126 ms, de állomás 483→2007 ms és hideg tartalmas belépés 1037→1772 ms maradt. Ebből két további konkrét költséget azonosítottunk: az initial/full prop-előkészítés megismételte ugyanazon sikeres adapterhívásokat, a sikertelen terrain trial pedig túl nagy mintakeretet kapott. Most a típus+asset kulcsú proof csak ticket-életű, az előző teljes azonos témájú/katalógusú intent közös jobjai újrahasználhatók; retry/cancel/owner-csere vagy részleges/hibás állapot nem örökíti tovább. A trial 3000-es korlátját változatlan víz-, part-, normál- és UV-követelmény mellett ellenőriztük. A gyors propok ugyanazon soros engine-ben legfeljebb négy callbacket vagy 4 ms eltelt munkát kapnak a következő root event-yield előtt; a futó callback nem preemptálható. Ground/template esetén az alapértelmezett egyjobos ütemezés maradt. Minden job előtt current-ellenőrzés véd; nincs párhuzamos új dekódolási hullám.
+
+### Azonos pályás A/B és a következtetés határa
+
+Minden cella **medián / p95, ms**, n=10/ág/csoport. A teljes [82-csoportos összesítés](../../../evidence/osveny-render-refactor/ab-summary.json), [régi nyers export](../../../evidence/osveny-render-refactor/ab-old.json), [új nyers export](../../../evidence/osveny-render-refactor/ab-new.json), [forrás- és időmanifest](../../../evidence/osveny-render-refactor/measurement-provenance.json), [független ellenőrzés](../../../evidence/osveny-render-refactor/ab-validation.json). Áganként820 export; minden megnevezett veszteség nulla. A640 új kameraművelet számlálói nullák; a430 egyező retained report valódi surface-hit, nulla friss terrain/fallback és nulla új picture. A production580 fájlja mindkét ág alatt változatlan.
+
+| Pálya / belépés | Shell régi | Shell új | Első tartalmas raw draw régi | Első tartalmas raw draw új |
+|---|---:|---:|---:|---:|
+| 50 út / cold-route | 272.0 / 1010.3 | 18.0 / 114.9 | 1081.5 / 2086.9 | 1967.9 / 2084.4 |
+| 8 út / cold-route | 425.4 / 765.6 | 36.5 / 123.9 | 1353.8 / 3369.1 | 1885.2 / 5198.3 |
+| 50 út / warm-route | 183.9 / 621.0 | 21.7 / 123.7 | 940.7 / 1293.0 | 1405.1 / 2243.1 |
+| 8 út / warm-route | 295.7 / 336.5 | 54.2 / 139.3 | 905.0 / 1446.1 | 1404.1 / 2330.8 |
+
+| Üres pálya / belépés | Shell régi | Shell új | Hám az empty_board végéig régi | Ugyanez új |
+|---|---:|---:|---:|---:|
+| cold-route | 434.8 / 3272.1 | 43.3 / 353.9 | 1156.0 / 6453.7 | 1592.0 / 5668.6 |
+| warm-route | 376.3 / 1236.6 | 28.9 / 68.0 | 1081.6 / 2936.1 | 1127.8 / 2385.2 |
+
+Az üres oszlop hámideje nem tartalomrajz és nem azonos a pointer→draw mérőszámmal.
+
+| Művelet / grafika / pálya / kártya | Régi | Új |
+|---|---:|---:|
+| 3×3 állomás 0,5× / Régi / 50 út / ki | 214.3 / 925.5 | 358.0 / 503.0 |
+| 3×3 állomás 0,5× / Alkony / 50 út / ki | 482.8 / 664.7 | 489.7 / 991.9 |
+| 3×3 állomás 0,5× / Alkony / 8 út / ki | 229.7 / 607.0 | 489.9 / 1096.5 |
+| Léptetés 1× / Régi / 50 út / ki | 59.5 / 163.4 | 49.5 / 75.8 |
+| Léptetés 1× / Alkony / 50 út / ki | 48.5 / 114.9 | 43.6 / 86.6 |
+| Léptetés 1× / Régi / 50 út / be | 56.6 / 107.9 | 67.7 / 227.7 |
+| Léptetés 1× / Alkony / 50 út / be | 39.3 / 114.9 | 56.9 / 138.1 |
+| Vissza térképre / Régi / 50 út / be | 154.4 / 369.5 | 162.0 / 255.4 |
+| Vissza térképre / Alkony / 50 út / be | 134.7 / 382.7 | 159.7 / 350.3 |
+| Vissza térképre / Régi / 8 út / be | 132.1 / 306.3 | 108.6 / 252.2 |
+| Kép nyitás / Régi / 50 út / be | 127.8 / 343.9 | 121.3 / 184.1 |
+| Kép nyitás / Alkony / 50 út / be | 104.7 / 157.3 | 100.4 / 329.9 |
+| Kép nyitás / Régi / 8 út / be | 112.4 / 349.3 | 106.2 / 210.5 |
+| Útlerakás 0,5× / Régi / 50 út / ki | 91.7 / 271.8 | 83.4 / 210.7 |
+| Útlerakás 0,5× / Alkony / 50 út / ki | 317.3 / 412.9 | 117.4 / 282.5 |
+| Útlerakás 0,5× / Alkony / 8 út / ki | 100.7 / 246.8 | 94.2 / 333.2 |
+| Zoom 1× / Régi / 50 út / ki | 37.5 / 75.5 | 52.1 / 165.8 |
+| Zoom 1× / Alkony / 50 út / ki | 43.2 / 58.3 | 39.7 / 117.0 |
+| Zoom 1× / Régi / 50 út / be | 47.0 / 75.3 | 42.8 / 109.1 |
+| Zoom 1× / Alkony / 50 út / be | 55.8 / 122.7 | 50.8 / 58.1 |
+
+**Következtetés: vegyes eredmény, nem általános teljesítménysiker.** A sűrű Alkony útlerakás medián63%-kal, a shell93%-kal kisebb. A sűrű hideg tartalmas belépés82%-kal lassabb, a meleg49%-kal; üres cold hám1156→1592ms, warm1082→1128ms. A8 utas 3×3 állomás230→490ms, a50 utas Alkony állomás483→490ms, p95-je665→992ms. Több kamera/kártya p95 is romlott. A25%-os telefonos célt és az üres pálya regressziómentességét ez a software/JIT mérés nem igazolja. A normál jelölt mérhető old/new visszakapcsolást ad; a fizikai teljesítményelfogadás a felhasználó kifejezett, későbbi fázisa.
+
+A sűrű Alkony terrain surface medián út:242,3→26,1ms; állomás:291,6→156,0ms, ebből új terrain155,1ms/fallback101,5ms. Ez a konkrét előkészítési munka csökkent, de a teljes állomás- és belépési kritikus út nem lett általánosan gyorsabb. A korábbi regressziók javítása ezért nem tekinthető a fizikai várakozás eredetét bizonyító profilnak.
+
+Ubuntu proot ARM64, Flutter3.41.4/Dart3.11.1 debug/JIT software Skia, SQLite memóriaadatbázis, 412×892/DPR1. Azonos seed466, revision42, serial8, készlet és állomások; 0/8/50 út; Régi/Alkony, 2D/3D, Basic/Extended, kártya ki/be; 0,5×/0,75×/1×/2×; hideg/meleg valódi főmenü-belépés, pan/zoom, út/3×3 állomás, elért kép és visszatérés. A cold-route új route-katalógust jelent; processz/bundle/Skia cache már lehet meleg. A lerakási mérőablak a kész előnézet után indul, így az előnézetbe áthelyezett munka nem nevezhető teljes interakciós nyereségnek. A stage-részidők beágyazottak; új módban a `coast_prepare` a `geometry_cache` részideje, külön `duration_scope` jelöléssel.
+
+A shell nem tartalmas világkép, a draw-submission nem fizikai megjelenés. Az engine/UI/raster minták unpaired adatok, nincs művelethez vagy GPU-okhoz kitalált párosítás. A szoftveres mérésekből nem állítunk 25%-os telefonos gyorsulást. A normál HUMAN ugyanebben a munkamenetben átkapcsolható régi/új renderer között, külön a Régi/Alkony artworktől; nincs két egyszerre futó renderer vagy tartós mentésmód-váltás.
+
+### Csík, víz, part és változatlan játékadatok
+
+A valódi privát Android-referenciát közvetlenül megtekintettük: `/storage/emulated/0/Pictures/Screenshots/Screenshot_20261211-053523.png`. Nem másoltuk a repóba. A hat nézetes fixture Kertmozi–Vámpírkastély–Holdstég 3×3 szomszédságot, egyenes/kanyar/szurdok kapcsolatot, tört kamerát és DPR2,75 értéket használ. A hosszú telefonos csík a software környezetben nem reprodukálódott, ezért a fizikai csíkelfogadás nyitott.
+
+A száraz, két pixellel erodált textúrakontrollban az összesített RGB-eltérés>40 régi→új száma: 0,75×: 10→0/172770 minta, külön Holdstég: 3→0/179253, 1,17×: 11→0/376349, 2D: 0→0/535996, Basic: 12→0/268342. Az öt nézet 69349/69039/55271/46683/59520 valódi vízmintájából megváltozott **0**. A szurdok waterCuts és a Holdstég-kapu külön ellenőrzött; a beszúrt vízszínű/kevert szárazpixel és a feltöltött valódi víz negatív kontrollja hibát jelez. Nincs általános félpixeles felnagyítás, belső stroke, új textúra vagy asset-újrarajzolás. [Azonos koordinátájú régi/új kivágások és teljes képek](../../../evidence/osveny-render-refactor/task-seams-report.md), [végső képi napló](../../../evidence/osveny-render-refactor/seams/final-software.log). A képeket a cache-javítások után újrageneráltuk és ismét közvetlenül megtekintettük.
+
+A független frozen legacy sampler, az öt asset-oracle és a végső távoli látható rekordok szigorú azonossága őrzi a part/UV/normál viselkedést; két egymást követő edit után is zárt a kontúr és folytonos az UV. Merge/split/lyuk, 0,1 világpixeles vízcsatorna, aborted trial után completed-chunk reuse, Basic/Extended 2D/3D útillesztés, Classic RGBA és a 2D nagy-zoom rim külön kontroll. A mentés, adatbázisséma, készlet, jutalom, játékszabály, RNG és a javított Holdstég-helykeresés production-forrása változatlan maradt.
+
+### Forráskapu, egyetlen HUMAN és tulajdonosi teszt
+
+Helyi bizonyíték: [legutolsó 35 fókuszteszt](../../../evidence/osveny-render-refactor/extra-batch-green.log), benne a teljes12 v6,5 scheduler és hatnézetes seam kontroll; [3000-es trial16](../../../evidence/osveny-render-refactor/trial-budget-green.log); [extra-resource26](../../../evidence/osveny-render-refactor/extra-resources-verified.log); [korábbi 1940-forrású75 integráció](../../../evidence/osveny-render-refactor/performance-fix-integration.log), benne az összes 60 architecture/boundary; [warm-resource23](../../../evidence/osveny-render-refactor/warm-resources-green.log); [connector+oracle12](../../../evidence/osveny-render-refactor/connector-cache-green.log); [coast/promotion8](../../../evidence/osveny-render-refactor/shared-coast-green.log); [domain/repository147](../../../evidence/osveny-render-refactor/domain-regression.log); [séma-v18/build_runner](../../../evidence/osveny-render-refactor/schema-verification.log). A korábbi [105 integráció](../../../evidence/osveny-render-refactor/integration-final.log) a cache-javítások előtti további frame/pixel/route kontroll; a széles helyi próbát 217 sikeres és 12 valódi, később javított hiba után megszakítottuk, ezért az [őrzött napló](../../../evidence/osveny-render-refactor/local-broad-interrupted.log) nem teljes green kör. A célzott regressziós naplók külön jelzik a korábbi hibákat és javításaikat.
+
+A végső alkalmazásforrás [teljes analyze ellenőrzése](../../../evidence/osveny-render-refactor/final-source-analyze.log) tiszta (101,6 s), [510 fájl formátuma](../../../evidence/osveny-render-refactor/final-source-format.log) rendben, nulla átírással. A source-freeze utáni A/B alatt az alkalmazáskód nem változott. A [31 r04/2480 template](../../../evidence/osveny-render-refactor/template-payload-parity.json) payloadja a bázissal bájtra egyezik, csak a forrás-fingerprint fejléc frissült. A teljes végső SHA minden format/analyze/test/séma ellenőrzése a manuális HUMAN workflow kötelező, APK előtti lépése. Ez a build előtti journal nem állít előre online sikert.
+
+A journal, tesztek és mérések commit/pushja után egyetlen exact-SHA kézi HUMAN kör következik, versionCode **131**, ugyanazzal a pinned signerrel és normál `lib/main.dart` belépéssel. Csak sikeres teljes CI enged aláírt APK-t. Az Actions és az átadási válasz közli a teljes SHA-t és az eredményt. Build után kizárólag signer/package/versionCode/SHA-256 és a `/storage/emulated/0/Download/fluvi` tulajdonosi letöltése ellenőrizhető; nincs új teszt, install, emulátor, utólagos source/journal commit vagy publikus release.
+
+Telefonon: főmenü **Térképdiagnosztika → Régi renderer → Mérés élesítése → Mérföldkövek**; ugyanazon mentésen shell/tartalmas kép, azonos pan/zoom, elért kép és Vissza, majd Térképnapló/Másolás. Főmenüből **Új renderer** és ugyanaz a menet, n>=10 művelet/ág. Lerakáshoz külön tesztmentésből induljon mindkét ág azonos készlettel; a felhasználó meglévő pályáját nem reseteljük. Kertmozi–Vámpírkastély fű tört kamerán/két zoomon, Holdstég-kapu és híd/szurdok víznyílás, Régi/2D/Basic kontroll. [Részletes rövid runbook](../../../evidence/osveny-render-refactor/README.md). Az átadás után stop. Fizikai rátelepítés, teljesítmény és csíkelfogadás: **PENDING, USER ONLY**, a prompt §4 szerinti kifejezett tulajdonosi fázis.

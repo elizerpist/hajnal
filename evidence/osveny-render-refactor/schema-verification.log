@@ -1,0 +1,101 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+  0s compiling builders/aot
+  1s compiling builders/aot
+  2s compiling builders/aot
+  3s compiling builders/aot
+  4s compiling builders/aot
+  5s compiling builders/aot
+  6s compiling builders/aot
+  7s compiling builders/aot
+  8s compiling builders/aot
+  9s compiling builders/aot
+  11s compiling builders/aot
+  12s compiling builders/aot
+  13s compiling builders/aot
+  14s compiling builders/aot
+  15s compiling builders/aot
+  16s compiling builders/aot
+  17s compiling builders/aot
+  18s compiling builders/aot
+  19s compiling builders/aot
+  20s compiling builders/aot
+  21s compiling builders/aot
+  22s compiling builders/aot
+  23s compiling builders/aot
+  25s compiling builders/aot
+  26s compiling builders/aot
+  27s compiling builders/aot
+  28s compiling builders/aot
+  29s compiling builders/aot
+  30s compiling builders/aot
+  31s compiling builders/aot
+  32s compiling builders/aot
+  33s compiling builders/aot
+  34s compiling builders/aot
+  35s compiling builders/aot
+  36s compiling builders/aot
+  37s compiling builders/aot
+  38s compiling builders/aot
+  39s compiling builders/aot
+  40s compiling builders/aot
+  42s compiling builders/aot
+  43s compiling builders/aot
+  44s compiling builders/aot
+  45s compiling builders/aot
+  46s compiling builders/aot
+  47s compiling builders/aot
+  48s compiling builders/aot
+  49s compiling builders/aot
+  50s compiling builders/aot
+  51s compiling builders/aot
+  52s compiling builders/aot
+  53s compiling builders/aot
+  54s compiling builders/aot
+  55s compiling builders/aot
+  56s compiling builders/aot
+  57s compiling builders/aot
+  58s compiling builders/aot
+  59s compiling builders/aot
+  60s compiling builders/aot
+  62s compiling builders/aot
+  63s compiling builders/aot
+  64s compiling builders/aot
+  65s compiling builders/aot
+  66s compiling builders/aot
+  67s compiling builders/aot
+  68s compiling builders/aot
+  69s compiling builders/aot
+  70s compiling builders/aot
+  71s compiling builders/aot
+  72s compiling builders/aot
+  73s compiling builders/aot
+  74s compiling builders/aot
+  81s compiling builders/aot
+  0s drift_dev on 2008 inputs; integration_test/application_reset_test.dart
+  48s drift_dev on 2008 inputs: 1 output; spent 24s analyzing, 9s reading, 9s resolving, 7s sdk; integration_test/artwork_test.dart
+  59s drift_dev on 2008 inputs: 223 output; spent 30s analyzing, 11s reading, 11s resolving, 7s sdk; test/architecture/history_boundary_test.dart
+  60s drift_dev on 2008 inputs: 324 output; spent 31s analyzing, 11s reading, 11s resolving, 7s sdk; test/milestones/r03_station_card_cache_test.dart
+  61s drift_dev on 2008 inputs: 414 output; spent 31s analyzing, 11s reading, 11s resolving, 7s sdk; test/milestones/v6_late_asset_error_review_test.dart
+  62s drift_dev on 2008 inputs: 494 output; spent 32s analyzing, 11s reading, 11s resolving, 7s sdk; test/theme/style_screens_test.dart
+W drift_dev on lib/core/database/hajnal_database.dart:
+  line 344, column 17 of package:hajnal/core/database/hajnal_database.dart: This column definition is using both drift-defined constraints (like references, autoIncrement, ...) and a customConstraint(). Only the custom constraint will be added to the column in SQL!
+      ╷
+  344 │   IntColumn get size => integer()
+      │                 ^^^^
+      ╵
+  67s drift_dev on 2008 inputs: 521 output, 6 no-op; spent 37s analyzing, 11s reading, 11s resolving, 7s sdk; lib/core/database/history_scroll_fixture.dart
+  69s drift_dev on 2008 inputs: 963 output, 42 no-op; spent 38s analyzing, 11s resolving, 11s reading, 7s sdk, 1s building; integration_test/application_reset_test.dart.types.temp.dart
+  71s drift_dev on 2008 inputs: 24 skipped, 964 output, 65 no-op; spent 38s analyzing, 11s resolving, 11s reading, 7s sdk, 3s building; lib/core/database/hajnal_database.dart.types.temp.dart
+  72s drift_dev on 2008 inputs: 431 skipped, 964 output, 474 no-op; spent 38s analyzing, 11s resolving, 11s reading, 7s sdk, 4s building; test/milestones/v6_zoom_shell_matrix_test.dart.types.temp.dart
+  72s drift_dev on 2008 inputs: 501 skipped, 964 output, 543 no-op; spent 38s analyzing, 11s resolving, 11s reading, 7s sdk, 4s building
+  0s source_gen:combining_builder on 1004 inputs; integration_test/application_reset_test.dart
+  0s source_gen:combining_builder on 1004 inputs: 501 skipped, 1 output, 502 no-op
+  Built with build_runner/aot in 177s; wrote 966 outputs.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Wrote to build/render-refactor-schema/drift_schema_v18.json

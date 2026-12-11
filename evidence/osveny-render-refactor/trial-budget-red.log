@@ -1,0 +1,27 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart
+00:00 +0: aborted trial retains completed regions without publishing partial terrain
+00:00 +0 -1: aborted trial retains completed regions without publishing partial terrain [E]
+  Expected: throws <Instance of 'StateError'> with `reported trial budget`: contains '100 curve samples'
+    Actual: <Closure: () => PreparedTerrainStitched>
+     Which: threw StateError:<Bad state: Terrain chunk trial exceeded 30000 curve samples>
+            stack package:hajnal/features/milestones/presentation/prepared_terrain.dart 154:13  PreparedTerrainCache._buildRegion.sample
+                  package:hajnal/features/milestones/presentation/prepared_terrain.dart 271:9   PreparedTerrainCache._buildRegion
+                  package:hajnal/features/milestones/presentation/prepared_terrain.dart 420:25  PreparedTerrainCache.prepare
+                  package:hajnal/features/milestones/presentation/prepared_terrain.dart 297:21  PreparedTerrainCache._prepareStitchedBudgeted
+                  package:hajnal/features/milestones/presentation/prepared_terrain.dart 287:14  PreparedTerrainCache.prepareStitched
+                  test/milestones/render_terrain_chunks_test.dart 21:21                         main.<fn>.<fn>
+                  package:matcher                                                               expect
+                  package:flutter_test/src/widget_tester.dart 473:18                            expect
+                  test/milestones/render_terrain_chunks_test.dart 20:7                          main.<fn>
+                  
+            which has `reported trial budget` with value 'Terrain chunk trial exceeded 30000 curve samples' which does not contain '100 curve samples'
+  
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test/milestones/render_terrain_chunks_test.dart 20:7  main.<fn>
+  
+00:00 +0 -1: Some tests failed.

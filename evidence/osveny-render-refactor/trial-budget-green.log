@@ -1,0 +1,102 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted test/milestones/render_terrain_chunks_test.dart
+Formatted 2 files (1 changed) in 0.60 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: aborted trial retains completed regions without publishing partial terrain
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: local edit keeps distant chunk and shares dry and water topology
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: shore edges face water and exclude artificial chunk boundaries
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: coverage tracks merge, split and a water hole against union oracle
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: thin water channel retains two real shore sides
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: chunk shore segments stitch into continuous canonical contour UVs
+00:00 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_chunks_test.dart: viewport preparation visits only intersecting chunks
+00:02 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: unresolved chunk stitching fails closed before component fallback
+00:03 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: approved neighboring stations retain frozen legacy fallback normals and UV
+00:05 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_component_test.dart: local edit retains disconnected component shore identity and exact coverage
+00:05 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: six-station fallback matches baseline shore UV and normal records
+00:05 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: six-station fallback matches baseline shore UV and normal records
+00:05 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_component_test.dart: connected local edit retains actually visible distant shore records
+00:05 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: disconnected island edit retains global legacy shore records
+00:07 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: dense connected asset edit reuses distant visible draw records
+00:08 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_refactor_seams_test.dart: ForestGround fixed fixture captures and solid-mask negative controls
+unhandled element <defs/>; Picture key: Svg loader
+Shell: 3d-z075 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 226887, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 172947}]
+Shell: 3d-z075 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 22343, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z075 water samples=69349 changed=0 regions={cinema: 337, castle: 308, dock: 1196, bridge: 119, dock-gate: 258, exterior: 38645} bridge-cut=51 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z075 probe-old texture-oracle pixels=172770 differences>40=10
+Shell: 3d-z075 probe-new texture-oracle pixels=172770 differences>40=0
+Shell: 3d-z075 detected crop=575.0,425.0,160,160
+Shell: 3d-z075 old exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 old isolated-blue candidates=19
+Shell: 3d-z075 new exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 new isolated-blue candidates=15
+Shell: 3d-z075 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-old isolated-blue candidates=10
+Shell: 3d-z075 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-new isolated-blue candidates=0
+Shell: 3d-dock new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 100223, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 88739}]
+Shell: 3d-dock probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 6010, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-dock water samples=69039 changed=0 regions={cinema: 0, castle: 550, dock: 2222, bridge: 77, dock-gate: 483, exterior: 37309} bridge-cut=19 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-dock probe-old texture-oracle pixels=179253 differences>40=3
+Shell: 3d-dock probe-new texture-oracle pixels=179253 differences>40=0
+Shell: 3d-dock detected crop=455.0,568.0,160,160
+Shell: 3d-dock old exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock old isolated-blue candidates=8
+Shell: 3d-dock new exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock new isolated-blue candidates=8
+Shell: 3d-dock probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-old isolated-blue candidates=3
+Shell: 3d-dock probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-new isolated-blue candidates=0
+Shell: 3d-z117 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 168260, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 159197}]
+Shell: 3d-z117 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 10049, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z117 water samples=55271 changed=0 regions={cinema: 413, castle: 731, dock: 523, bridge: 306, dock-gate: 0, exterior: 34153} bridge-cut=144 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z117 probe-old texture-oracle pixels=376349 differences>40=11
+Shell: 3d-z117 probe-new texture-oracle pixels=376349 differences>40=0
+Shell: 3d-z117 detected crop=462.0,387.0,160,160
+Shell: 3d-z117 old exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 old isolated-blue candidates=12
+Shell: 3d-z117 new exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 new isolated-blue candidates=7
+Shell: 3d-z117 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-old isolated-blue candidates=10
+Shell: 3d-z117 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-new isolated-blue candidates=0
+Shell: 2d-dusk new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 82963, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 73023}]
+Shell: 2d-dusk probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 4927, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 2d-dusk water samples=46683 changed=0 regions={cinema: 884, castle: 1829, dock: 1255, bridge: 559, dock-gate: 0, exterior: 23247} bridge-cut=185 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 2d-dusk probe-old texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk probe-new texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk old exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk old isolated-blue candidates=28
+Shell: 2d-dusk new exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk new isolated-blue candidates=28
+Shell: 2d-dusk probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-old isolated-blue candidates=0
+Shell: 2d-dusk probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-new isolated-blue candidates=0
+Shell: 3d-basic new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1045, terrain_reused_edges: 0, terrain_prepare_us: 85713, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 76212}]
+Shell: 3d-basic probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1045, terrain_prepare_us: 82448, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial skipped: previous connected component fallback], terrain_fallback_us: 71209}]
+Shell: 3d-basic water samples=59520 changed=0 regions={cinema: 494, castle: 572, dock: 859, bridge: 8, dock-gate: 3, exterior: 35301} bridge-cut=0 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-basic probe-old texture-oracle pixels=268342 differences>40=12
+Shell: 3d-basic probe-new texture-oracle pixels=268342 differences>40=0
+Shell: 3d-basic detected crop=201.0,396.0,160,160
+Shell: 3d-basic old exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic old isolated-blue candidates=17
+Shell: 3d-basic new exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic new isolated-blue candidates=8
+Shell: 3d-basic probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-old isolated-blue candidates=11
+Shell: 3d-basic probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-new isolated-blue candidates=0
+Shell: 3d-classic old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic old isolated-blue candidates=0
+Shell: 3d-classic new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic new isolated-blue candidates=0
+00:30 +16: All tests passed!

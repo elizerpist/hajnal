@@ -1,0 +1,118 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: a fast batch yields at its task bound and stays serial
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: an exhausted work budget yields before the next batch task
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: cancellation in a task stops the rest of its fast batch
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: synchronous jobs yield to an event turn between items
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: cancellation during the yield stops subsequent jobs
+00:00 +5: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart
+00:12 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart: a fully cached picture request needs no event turn
+00:13 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart: cached templates do not consume scheduled event turns
+00:13 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart: a complete resource intent is reused for a new world revision
+00:15 +8: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart
+00:26 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a pending side image cannot block the next visible station
+00:40 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a supplied catalog with a changed scene never sets state during build
+00:41 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a cold new thumbnail does not disturb the first 3D gate frame
+00:51 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a queued target is discarded after the camera changes
+00:56 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a failed replacement keeps the old board and offers retry
+01:01 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: route exit cancels remaining picture work without publishing
+01:02 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a changed world using the same artwork publishes new geometry
+01:05 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a failed replacement prop preserves the board and retries
+01:11 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a station card survives when its ground just leaves the viewport
+01:14 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a cold preview disables committing until its exact image is usable
+01:16 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a queued target is discarded after an intervening edit change
+01:19 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart: a queued target is discarded after an intervening theme change
+01:23 +20: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart
+01:33 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart: the session publishes initial and full scenes without a widget tree
+01:34 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart: a requested theme suspends old-theme work in the real picture catalog
+01:36 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_session_test.dart: a moved viewport retains its published board until remote resources finish
+01:41 +23: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_preparation_test.dart
+01:51 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_preparation_test.dart: usable publication belongs to the current ticket only
+01:51 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_preparation_test.dart: deduplicates requests and rejects stale completion after revision or theme changes
+01:51 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_preparation_test.dart: exit prevents pending request publication and error is explicit
+01:51 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_preparation_test.dart: complete waits for remaining resources and ignores stale tickets
+01:52 +27: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart
+02:01 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: prepared world keys are independent of camera in the new renderer
+02:02 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: asset publication checks the requested world revision
+02:02 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: world lifecycle is a single UI-independent owner
+02:02 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: the board widget does not own the preparation lifecycle
+02:02 +31: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_picture_scheduling_test.dart
+02:13 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_picture_scheduling_test.dart: baseline starts all asset reads together
+02:14 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_picture_scheduling_test.dart: a failed stale request cannot publish its error
+02:14 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_picture_scheduling_test.dart: a superseded request stops starting pending asset reads
+02:14 +34: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_refactor_seams_test.dart
+02:24 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_refactor_seams_test.dart: ForestGround fixed fixture captures and solid-mask negative controls
+unhandled element <defs/>; Picture key: Svg loader
+Shell: 3d-z075 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 297702, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 202277}]
+Shell: 3d-z075 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 35605, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z075 water samples=69349 changed=0 regions={cinema: 337, castle: 308, dock: 1196, bridge: 119, dock-gate: 258, exterior: 38645} bridge-cut=51 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z075 probe-old texture-oracle pixels=172770 differences>40=10
+Shell: 3d-z075 probe-new texture-oracle pixels=172770 differences>40=0
+Shell: 3d-z075 old exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 old isolated-blue candidates=19
+Shell: 3d-z075 new exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 new isolated-blue candidates=15
+Shell: 3d-z075 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-old isolated-blue candidates=10
+Shell: 3d-z075 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-new isolated-blue candidates=0
+Shell: 3d-dock new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 77834, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 72210}]
+Shell: 3d-dock probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 7097, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-dock water samples=69039 changed=0 regions={cinema: 0, castle: 550, dock: 2222, bridge: 77, dock-gate: 483, exterior: 37309} bridge-cut=19 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-dock probe-old texture-oracle pixels=179253 differences>40=3
+Shell: 3d-dock probe-new texture-oracle pixels=179253 differences>40=0
+Shell: 3d-dock old exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock old isolated-blue candidates=8
+Shell: 3d-dock new exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock new isolated-blue candidates=8
+Shell: 3d-dock probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-old isolated-blue candidates=3
+Shell: 3d-dock probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-new isolated-blue candidates=0
+Shell: 3d-z117 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 100393, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 94915}]
+Shell: 3d-z117 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 32319, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z117 water samples=55271 changed=0 regions={cinema: 413, castle: 731, dock: 523, bridge: 306, dock-gate: 0, exterior: 34153} bridge-cut=144 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z117 probe-old texture-oracle pixels=376349 differences>40=11
+Shell: 3d-z117 probe-new texture-oracle pixels=376349 differences>40=0
+Shell: 3d-z117 old exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 old isolated-blue candidates=12
+Shell: 3d-z117 new exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 new isolated-blue candidates=7
+Shell: 3d-z117 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-old isolated-blue candidates=10
+Shell: 3d-z117 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-new isolated-blue candidates=0
+Shell: 2d-dusk new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 116304, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 103490}]
+Shell: 2d-dusk probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 21242, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 2d-dusk water samples=46683 changed=0 regions={cinema: 884, castle: 1829, dock: 1255, bridge: 559, dock-gate: 0, exterior: 23247} bridge-cut=185 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 2d-dusk probe-old texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk probe-new texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk old exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk old isolated-blue candidates=28
+Shell: 2d-dusk new exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk new isolated-blue candidates=28
+Shell: 2d-dusk probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-old isolated-blue candidates=0
+Shell: 2d-dusk probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-new isolated-blue candidates=0
+Shell: 3d-basic new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1045, terrain_reused_edges: 0, terrain_prepare_us: 93227, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 87470}]
+Shell: 3d-basic probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1045, terrain_prepare_us: 65493, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial skipped: previous connected component fallback], terrain_fallback_us: 50755}]
+Shell: 3d-basic water samples=59520 changed=0 regions={cinema: 494, castle: 572, dock: 859, bridge: 8, dock-gate: 3, exterior: 35301} bridge-cut=0 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-basic probe-old texture-oracle pixels=268342 differences>40=12
+Shell: 3d-basic probe-new texture-oracle pixels=268342 differences>40=0
+Shell: 3d-basic old exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic old isolated-blue candidates=17
+Shell: 3d-basic new exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic new isolated-blue candidates=8
+Shell: 3d-basic probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-old isolated-blue candidates=11
+Shell: 3d-basic probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-new isolated-blue candidates=0
+Shell: 3d-classic old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic old isolated-blue candidates=0
+Shell: 3d-classic new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic new isolated-blue candidates=0
+02:38 +35: All tests passed!

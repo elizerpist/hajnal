@@ -1,0 +1,73 @@
+Canonical production source after trial-budget and extra-job fixes; software-only, physical PENDING USER ONLY.
+render_refactor_seams_test.dart: ForestGround fixed fixture captures and solid-mask negative controls
+unhandled element <defs/>; Picture key: Svg loader
+Shell: 3d-z075 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 297702, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 202277}]
+Shell: 3d-z075 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 35605, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z075 water samples=69349 changed=0 regions={cinema: 337, castle: 308, dock: 1196, bridge: 119, dock-gate: 258, exterior: 38645} bridge-cut=51 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z075 probe-old texture-oracle pixels=172770 differences>40=10
+Shell: 3d-z075 probe-new texture-oracle pixels=172770 differences>40=0
+Shell: 3d-z075 old exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 old isolated-blue candidates=19
+Shell: 3d-z075 new exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 new isolated-blue candidates=15
+Shell: 3d-z075 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-old isolated-blue candidates=10
+Shell: 3d-z075 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-new isolated-blue candidates=0
+Shell: 3d-dock new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 77834, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 72210}]
+Shell: 3d-dock probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 7097, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-dock water samples=69039 changed=0 regions={cinema: 0, castle: 550, dock: 2222, bridge: 77, dock-gate: 483, exterior: 37309} bridge-cut=19 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-dock probe-old texture-oracle pixels=179253 differences>40=3
+Shell: 3d-dock probe-new texture-oracle pixels=179253 differences>40=0
+Shell: 3d-dock old exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock old isolated-blue candidates=8
+Shell: 3d-dock new exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock new isolated-blue candidates=8
+Shell: 3d-dock probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-old isolated-blue candidates=3
+Shell: 3d-dock probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-new isolated-blue candidates=0
+Shell: 3d-z117 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 100393, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 94915}]
+Shell: 3d-z117 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 32319, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z117 water samples=55271 changed=0 regions={cinema: 413, castle: 731, dock: 523, bridge: 306, dock-gate: 0, exterior: 34153} bridge-cut=144 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z117 probe-old texture-oracle pixels=376349 differences>40=11
+Shell: 3d-z117 probe-new texture-oracle pixels=376349 differences>40=0
+Shell: 3d-z117 old exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 old isolated-blue candidates=12
+Shell: 3d-z117 new exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 new isolated-blue candidates=7
+Shell: 3d-z117 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-old isolated-blue candidates=10
+Shell: 3d-z117 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-new isolated-blue candidates=0
+Shell: 2d-dusk new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 116304, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 103490}]
+Shell: 2d-dusk probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 21242, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 2d-dusk water samples=46683 changed=0 regions={cinema: 884, castle: 1829, dock: 1255, bridge: 559, dock-gate: 0, exterior: 23247} bridge-cut=185 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 2d-dusk probe-old texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk probe-new texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk old exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk old isolated-blue candidates=28
+Shell: 2d-dusk new exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk new isolated-blue candidates=28
+Shell: 2d-dusk probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-old isolated-blue candidates=0
+Shell: 2d-dusk probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-new isolated-blue candidates=0
+Shell: 3d-basic new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1045, terrain_reused_edges: 0, terrain_prepare_us: 93227, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 3000 curve samples], terrain_fallback_us: 87470}]
+Shell: 3d-basic probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1045, terrain_prepare_us: 65493, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial skipped: previous connected component fallback], terrain_fallback_us: 50755}]
+Shell: 3d-basic water samples=59520 changed=0 regions={cinema: 494, castle: 572, dock: 859, bridge: 8, dock-gate: 3, exterior: 35301} bridge-cut=0 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-basic probe-old texture-oracle pixels=268342 differences>40=12
+Shell: 3d-basic probe-new texture-oracle pixels=268342 differences>40=0
+Shell: 3d-basic old exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic old isolated-blue candidates=17
+Shell: 3d-basic new exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic new isolated-blue candidates=8
+Shell: 3d-basic probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-old isolated-blue candidates=11
+Shell: 3d-basic probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-new isolated-blue candidates=0
+Shell: 3d-classic old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic old isolated-blue candidates=0
+Shell: 3d-classic new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic new isolated-blue candidates=0
+02:38 +35: All tests passed!

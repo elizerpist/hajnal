@@ -1,0 +1,30 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart
+00:00 +0: a changed world using the same artwork publishes new geometry
+FRAME wait 906310438
+FRAME done 906310438
+SESSION change 367010338 status=loading loading=true resources=false scene=false partial=false revision=0 selection=null ticket=906310438 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards=null
+EXTRA load 906310438 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 906310438 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 906310438 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 906310438 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 906310438 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 906310438 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 906310438 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 906310438 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 906310438 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 906310438 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 906310438 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 906310438 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+SESSION change 367010338 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=906310438 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+FRAME wait 906310438
+FRAME done 906310438
+SESSION change 367010338 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=906310438 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+SESSION change 367010338 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=906310438 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+EXTRA load 906310438 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+EXTRA done 906310438 card assets/artwork/milestones/rewards/kilato_hajnal_card.png current=true
+SESSION change 367010338 status=complete loading=false resources=true scene=true partial=false revision=0 selection=null ticket=null cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+00:10 +1: All tests passed!

@@ -1,0 +1,16 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_extra_test.dart
+00:00 +0: unchanged connector cross sections reuse positive and negative results
+00:00 +0 -1: unchanged connector cross sections reuse positive and negative results [E]
+  Expected: <228>
+    Actual: <456>
+  cached connector must not repeat contains
+  
+  package:matcher                                      expect
+  package:flutter_test/src/widget_tester.dart 473:18   expect
+  test/milestones/render_terrain_extra_test.dart 48:9  main.<fn>
+  
+00:01 +0 -1: Some tests failed.

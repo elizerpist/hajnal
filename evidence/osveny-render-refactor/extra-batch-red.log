@@ -1,0 +1,25 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: a fast batch yields at its task bound and stays serial
+00:00 +0 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: a fast batch yields at its task bound and stays serial [E]
+  Expected: ['1', '2', '3', '4', 'event', '5']
+    Actual: ['1', 'event', '2', '3', '4', '5']
+     Which: at location [1] is 'event' instead of '2'
+  
+  package:matcher                                           expect
+  package:flutter_test/src/widget_tester.dart 473:18        expect
+  test/milestones/render_entry_serial_yield_test.dart 24:5  main.<fn>
+  
+00:00 +0 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: an exhausted work budget yields before the next batch task
+00:00 +1 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: cancellation in a task stops the rest of its fast batch
+00:00 +2 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: synchronous jobs yield to an event turn between items
+00:00 +3 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_serial_yield_test.dart: cancellation during the yield stops subsequent jobs
+00:00 +4 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart
+00:10 +4 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: prepared world keys are independent of camera in the new renderer
+00:10 +5 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: asset publication checks the requested world revision
+00:10 +6 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: world lifecycle is a single UI-independent owner
+00:11 +7 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: the board widget does not own the preparation lifecycle
+00:11 +8 -1: Some tests failed.

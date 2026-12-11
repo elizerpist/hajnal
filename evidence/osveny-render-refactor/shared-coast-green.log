@@ -1,0 +1,20 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted test/milestones/alkony_iii_coast_test.dart
+Formatted 3 files (1 changed) in 0.64 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: prepared coast and preview share one geometry cache owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: terrain and shore use the same immutable world bounds index
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: terrain preparation owns boolean and contour work outside paint
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_boundary_test.dart: prepared paint consumes precomputed visibility, ports and shore
+00:04 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/alkony_iii_coast_test.dart: camera reveal and preview reuse the complete persistent coast
+00:12 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/alkony_iii_coast_test.dart: camera reveal and preview reuse the complete persistent coast
+00:12 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/alkony_iii_coast_test.dart: camera reveal and preview reuse the complete persistent coast
+00:19 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_cold_preview_integration_test.dart: cold 4x4-edge preview is rendered without stable rebuilds or contour work
+00:20 +8: All tests passed!

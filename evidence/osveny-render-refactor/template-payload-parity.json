@@ -1,0 +1,162 @@
+{
+  "base": "b68be8a3531a86ac4967f2e5fc992f86b9d42e79",
+  "header_change": "fingerprint only",
+  "entries": 2480,
+  "artworks": [
+    {
+      "artwork": "curve_fern",
+      "entries": 64,
+      "payload_sha256": "6937ddb7243c2049e562c18218fa9a3cb25dacb523187a053eb235c32b1f46b7"
+    },
+    {
+      "artwork": "curve_meadow",
+      "entries": 64,
+      "payload_sha256": "5f09182c0fed1dc66ab2ea2076062a6b300633c77bf05cc27da5ddc71da604aa"
+    },
+    {
+      "artwork": "curve_reeds",
+      "entries": 64,
+      "payload_sha256": "a79618a2672961abb157001c47cac50270d700c59fee416af0ad5d4cc7ee5491"
+    },
+    {
+      "artwork": "fenyszovo_1x1",
+      "entries": 16,
+      "payload_sha256": "ef24e423e6b4c1406a0d02e695805e7da890a8111f314f0317795e43f6bf374d"
+    },
+    {
+      "artwork": "fenyszovo_2x2",
+      "entries": 64,
+      "payload_sha256": "eb1d1231b9370d96dd1aee8eebb8b836b860fa97d2320c902d22fc7271b05226"
+    },
+    {
+      "artwork": "fenyszovo_3x3",
+      "entries": 144,
+      "payload_sha256": "b17c9aa8b591dfdae6444548f3f5e540588e89ee4dd9125545e9eac2215bee55"
+    },
+    {
+      "artwork": "garden_cinema_3x3",
+      "entries": 144,
+      "payload_sha256": "5d705e3f1d516e96c69d79960940f1db6dde2b48fc14b8327004ee59e83941f9"
+    },
+    {
+      "artwork": "holdsteg_1x1",
+      "entries": 16,
+      "payload_sha256": "e24f0a2e61cb6278ec547440d39e450f59da4c2378c51382bb220bd65fe81c35"
+    },
+    {
+      "artwork": "holdsteg_2x2",
+      "entries": 64,
+      "payload_sha256": "9588f4d6942aa95199ef116b492d6910728f0deaeee9cba9861a68ad23416187"
+    },
+    {
+      "artwork": "holdsteg_3x3",
+      "entries": 144,
+      "payload_sha256": "b65e01846aa029d38044dd9ed25eecf0982f2e16282c71a59daebb4cc32cec9f"
+    },
+    {
+      "artwork": "kockavolgy_1x1",
+      "entries": 16,
+      "payload_sha256": "548dddced7ee1bebd55e542a4339f88fe852f532a79c179928e1895c0fde67b2"
+    },
+    {
+      "artwork": "kockavolgy_2x2",
+      "entries": 64,
+      "payload_sha256": "de83fad13e5433d2b3e4fe7dbe013b10f27281495b1858f3c2c586f02f496997"
+    },
+    {
+      "artwork": "kockavolgy_3x3",
+      "entries": 144,
+      "payload_sha256": "a729cd5c1c7f0c30fd749ce48d9bf01eaf6ca2b3fbb6617ea4fb23b1fda552a0"
+    },
+    {
+      "artwork": "leghajokikoto_1x1",
+      "entries": 16,
+      "payload_sha256": "98865ea5326f88f70d0679f10a592d507284abd533090f4241c927c51114bd48"
+    },
+    {
+      "artwork": "leghajokikoto_2x2",
+      "entries": 64,
+      "payload_sha256": "fd70dbd3fcebd2bb35e838d9d6097bd524d848ed383a3b496b92ea94dc087404"
+    },
+    {
+      "artwork": "leghajokikoto_3x3",
+      "entries": 144,
+      "payload_sha256": "384a0ea9a27e8eb22839c96c66b281526032a05a5e24d8431307cc6ca845a721"
+    },
+    {
+      "artwork": "lookout_1x1",
+      "entries": 16,
+      "payload_sha256": "5b3115573b42ab17869b8e69951ea127b5949d4dcc860e62d7a77fcfedf0658f"
+    },
+    {
+      "artwork": "lookout_2x2",
+      "entries": 64,
+      "payload_sha256": "faed95306f120572f02a1b6d3248e60a2a2b76f12382366ac8f6a3e454dca9c5"
+    },
+    {
+      "artwork": "lookout_3x3",
+      "entries": 144,
+      "payload_sha256": "4362629f2147b565500b76c03e1e440f1668cd74005e1858ddfa4f344768a8c7"
+    },
+    {
+      "artwork": "straight_gorge",
+      "entries": 256,
+      "payload_sha256": "08aa262dc64e5d044b2e8050e9246775b94ca01c2e8f4a89d853ce173356f0c7"
+    },
+    {
+      "artwork": "straight_meadow",
+      "entries": 64,
+      "payload_sha256": "5f498cc2c4392c7ea11ba733873fe4d11e3a61ef852926e514388a7d55a43e99"
+    },
+    {
+      "artwork": "straight_pines",
+      "entries": 64,
+      "payload_sha256": "06889aac1885cec70a49ba2b7f7092e1844b8c159956a5956542e536e32baab2"
+    },
+    {
+      "artwork": "tee_glade",
+      "entries": 64,
+      "payload_sha256": "f8701a4311da041891f14b6400f73bd3be06402d74d87983ac61cfa4953a9b21"
+    },
+    {
+      "artwork": "tee_spring",
+      "entries": 64,
+      "payload_sha256": "591c49e1fbbb6d1705e45368bcdf1f6acb72ff206b615b5059ea45571b5114c1"
+    },
+    {
+      "artwork": "tee_waypost",
+      "entries": 64,
+      "payload_sha256": "8d0efd512a02e9fc7d01bb0ec57665d39cc813339ae4e4b616e9dd6244b86616"
+    },
+    {
+      "artwork": "vampirkastely_1x1",
+      "entries": 16,
+      "payload_sha256": "f5eac6edfee0f9179ba5f718a7797d4c41c959275da46aa89ad5893c91196afb"
+    },
+    {
+      "artwork": "vampirkastely_2x2",
+      "entries": 64,
+      "payload_sha256": "c62b735fd32ebfdbb638997c4a4a5d2277a23e3b1d0bd6c033e3074d1e8d88cb"
+    },
+    {
+      "artwork": "vampirkastely_3x3",
+      "entries": 144,
+      "payload_sha256": "9375df36d9357abe8ed427e7faa349035622af510d331828a7a24e3fd4711f4d"
+    },
+    {
+      "artwork": "viharkertesz_1x1",
+      "entries": 16,
+      "payload_sha256": "3921003d9e7a7609238641e0c0c138090e007f4c7ee11c6efe2c738d9e23e48a"
+    },
+    {
+      "artwork": "viharkertesz_2x2",
+      "entries": 64,
+      "payload_sha256": "a911817edcf8e812ae1664ea737201395f6d883ce651a39eb52912a14685aa4e"
+    },
+    {
+      "artwork": "viharkertesz_3x3",
+      "entries": 144,
+      "payload_sha256": "8d47390a941ac70f4a3653a78c1e221d2a135a40c1e6922f74d1101a9643f85d"
+    }
+  ]
+}

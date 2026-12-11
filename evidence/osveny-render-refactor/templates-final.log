@@ -1,0 +1,8 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/scripts/generate_forest_templates_test.dart
+00:00 +0: generate packaged forest cell templates
+00:08 +1: All tests passed!
+Forest templates match catalog and generator: 2480 entries in 31 artworks

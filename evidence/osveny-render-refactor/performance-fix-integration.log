@@ -1,0 +1,162 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted 2 files (0 changed) in 0.67 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:03 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:06 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:07 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:07 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:09 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:09 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:10 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:11 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:12 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:12 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:12 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:12 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:12 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:20 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:22 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:22 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:22 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:24 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:24 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:24 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:24 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:25 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:25 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:25 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: the three fields and history reuse one editor and one inset owner
+00:25 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:25 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:27 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:27 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:27 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:27 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:28 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:28 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:28 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:28 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:29 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:29 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:29 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:29 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:33 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:36 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:40 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:42 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:43 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:43 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:46 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:46 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+00:49 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+00:52 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+00:54 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:55 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:57 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:59 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+00:59 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+01:00 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+01:03 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:04 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:05 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:05 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:05 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:05 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:05 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:07 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:09 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: prepared world keys are independent of camera in the new renderer
+01:09 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: asset publication checks the requested world revision
+01:09 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: world lifecycle is a single UI-independent owner
+01:09 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_world_boundary_test.dart: the board widget does not own the preparation lifecycle
+01:13 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart: a fully cached picture request needs no event turn
+01:14 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart: cached templates do not consume scheduled event turns
+01:14 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_entry_warm_resources_test.dart: a complete resource intent is reused for a new world revision
+01:16 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/alkony_iii_coast_test.dart: camera reveal and preview reuse the complete persistent coast
+01:21 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_refactor_seams_test.dart: ForestGround fixed fixture captures and solid-mask negative controls
+unhandled element <defs/>; Picture key: Svg loader
+Shell: 3d-z075 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 567290, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 30000 curve samples], terrain_fallback_us: 518654}]
+Shell: 3d-z075 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 15423, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-z075 water samples=69349 changed=0 regions={cinema: 337, castle: 308, dock: 1196, bridge: 119, dock-gate: 258, exterior: 38645} bridge-cut=51 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z075 probe-old texture-oracle pixels=172770 differences>40=10
+Shell: 3d-z075 probe-new texture-oracle pixels=172770 differences>40=0
+Shell: 3d-z075 detected crop=575.0,425.0,160,160
+Shell: 3d-z075 old exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 old isolated-blue candidates=19
+Shell: 3d-z075 new exact-background=0 blue-like=2649 (includes artwork)
+Shell: 3d-z075 new isolated-blue candidates=15
+Shell: 3d-z075 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-old isolated-blue candidates=10
+Shell: 3d-z075 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z075 probe-new isolated-blue candidates=0
+Shell: 3d-dock new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 521587, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 30000 curve samples], terrain_fallback_us: 515613}]
+Shell: 3d-dock probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 7619, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 3d-dock water samples=69039 changed=0 regions={cinema: 0, castle: 550, dock: 2222, bridge: 77, dock-gate: 483, exterior: 37309} bridge-cut=19 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-dock probe-old texture-oracle pixels=179253 differences>40=3
+Shell: 3d-dock probe-new texture-oracle pixels=179253 differences>40=0
+Shell: 3d-dock detected crop=455.0,568.0,160,160
+Shell: 3d-dock old exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock old isolated-blue candidates=8
+Shell: 3d-dock new exact-background=0 blue-like=4196 (includes artwork)
+Shell: 3d-dock new isolated-blue candidates=8
+Shell: 3d-dock probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-old isolated-blue candidates=3
+Shell: 3d-dock probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-dock probe-new isolated-blue candidates=0
+Shell: 3d-z117 new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 574668, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 30000 curve samples], terrain_fallback_us: 566517}]
+Shell: diagnostic=Rect.fromLTRB(284.0, 24.0, 332.0, 72.0) menu=Rect.fromLTRB(20.0, 32.0, 68.0, 80.0) history=Rect.fromLTRB(344.0, 32.0, 392.0, 80.0)
+01:35 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/r03_cold_preview_integration_test.dart: cold 4x4-edge preview is rendered without stable rebuilds or contour work
+Shell: 3d-z117 probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 30221, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+01:35 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_refactor_seams_test.dart: ForestGround fixed fixture captures and solid-mask negative controls
+Shell: 3d-z117 water samples=55271 changed=0 regions={cinema: 413, castle: 731, dock: 523, bridge: 306, dock-gate: 0, exterior: 34153} bridge-cut=144 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-z117 probe-old texture-oracle pixels=376349 differences>40=11
+Shell: 3d-z117 probe-new texture-oracle pixels=376349 differences>40=0
+Shell: 3d-z117 detected crop=462.0,387.0,160,160
+Shell: 3d-z117 old exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 old isolated-blue candidates=12
+01:36 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_refactor_seams_test.dart: ForestGround fixed fixture captures and solid-mask negative controls
+Shell: 3d-z117 new exact-background=0 blue-like=6833 (includes artwork)
+Shell: 3d-z117 new isolated-blue candidates=7
+Shell: 3d-z117 probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-old isolated-blue candidates=10
+Shell: 3d-z117 probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-z117 probe-new isolated-blue candidates=0
+Shell: 2d-dusk new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1116, terrain_reused_edges: 0, terrain_prepare_us: 371722, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 30000 curve samples], terrain_fallback_us: 362308}]
+Shell: 2d-dusk probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1116, terrain_prepare_us: 30225, terrain_rebuilt_components: 0, terrain_fallback_reasons: [], terrain_fallback_us: 0}]
+Shell: 2d-dusk water samples=46683 changed=0 regions={cinema: 884, castle: 1829, dock: 1255, bridge: 559, dock-gate: 0, exterior: 23247} bridge-cut=185 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 2d-dusk probe-old texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk probe-new texture-oracle pixels=535996 differences>40=0
+Shell: 2d-dusk old exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk old isolated-blue candidates=28
+Shell: 2d-dusk new exact-background=0 blue-like=9757 (includes artwork)
+Shell: 2d-dusk new isolated-blue candidates=28
+Shell: 2d-dusk probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-old isolated-blue candidates=0
+Shell: 2d-dusk probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 2d-dusk probe-new isolated-blue candidates=0
+Shell: 3d-basic new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 1045, terrain_reused_edges: 0, terrain_prepare_us: 347593, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial exceeded 30000 curve samples], terrain_fallback_us: 335545}]
+Shell: 3d-basic probe-new prepared-stats=[{phase: retained, hit: false, created: 0, disposed: 0, retained: 0, terrain_mode: prepared, surface_hit: false, fragment_record_us: 0, terrain_chunk_counts_complete: false, terrain_touched_chunks: 0, terrain_reused_chunks: 0, terrain_touched_edges: 0, terrain_reused_edges: 1045, terrain_prepare_us: 61539, terrain_rebuilt_components: 1, terrain_fallback_reasons: [Bad state: Terrain chunk trial skipped: previous connected component fallback], terrain_fallback_us: 29085}]
+Shell: 3d-basic water samples=59520 changed=0 regions={cinema: 494, castle: 572, dock: 859, bridge: 8, dock-gate: 3, exterior: 35301} bridge-cut=0 samples=[] changedBridgeCut=0 changedDockGate=0 maxDistanceToDry=0 changedBeyond30=0
+Shell: 3d-basic probe-old texture-oracle pixels=268342 differences>40=12
+Shell: 3d-basic probe-new texture-oracle pixels=268342 differences>40=0
+Shell: 3d-basic detected crop=201.0,396.0,160,160
+Shell: 3d-basic old exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic old isolated-blue candidates=17
+Shell: 3d-basic new exact-background=0 blue-like=3743 (includes artwork)
+Shell: 3d-basic new isolated-blue candidates=8
+Shell: 3d-basic probe-old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-old isolated-blue candidates=11
+Shell: 3d-basic probe-new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-basic probe-new isolated-blue candidates=0
+Shell: 3d-classic old exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic old isolated-blue candidates=0
+Shell: 3d-classic new exact-background=0 blue-like=0 (includes artwork)
+Shell: 3d-classic new isolated-blue candidates=0
+01:45 +75: All tests passed!

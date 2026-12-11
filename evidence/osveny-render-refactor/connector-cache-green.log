@@ -1,0 +1,24 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted lib/features/milestones/presentation/dusk_surface.dart
+Formatted 2 files (1 changed) in 0.49 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_extra_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_extra_test.dart: unchanged connector cross sections reuse positive and negative results
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_extra_test.dart: shared extra land preserves baseline basic mask
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_extra_test.dart: extra land retains distant source paths on a local edit
+00:01 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_extra_test.dart: individual basic and connector sources reproduce shared combined land
+00:02 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: unresolved chunk stitching fails closed before component fallback
+00:05 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: approved neighboring stations retain frozen legacy fallback normals and UV
+00:05 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: approved neighboring stations retain frozen legacy fallback normals and UV
+00:05 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: approved neighboring stations retain frozen legacy fallback normals and UV
+00:05 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: approved neighboring stations retain frozen legacy fallback normals and UV
+00:06 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: six-station fallback matches baseline shore UV and normal records
+00:07 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: disconnected island edit retains global legacy shore records
+00:09 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/render_terrain_asset_oracle_test.dart: dense connected asset edit reuses distant visible draw records
+00:10 +12: All tests passed!

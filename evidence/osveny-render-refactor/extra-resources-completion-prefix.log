@@ -1,0 +1,214 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart
+00:00 +0: a pending side image cannot block the next visible station
+FRAME wait 529443027
+FRAME done 529443027
+SESSION change 394296322 status=loading loading=true resources=false scene=false partial=false revision=0 selection=null ticket=529443027 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/holdsteg_card.png} publicationCards=null
+EXTRA load 529443027 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 529443027 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 529443027 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 529443027 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 529443027 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 529443027 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 529443027 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 529443027 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 529443027 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 529443027 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 529443027 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 529443027 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+SESSION change 394296322 status=usable loading=true resources=false scene=true partial=true revision=0 selection=null ticket=529443027 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+FRAME wait 529443027
+FRAME done 529443027
+SESSION change 394296322 status=usable loading=true resources=false scene=true partial=true revision=0 selection=null ticket=529443027 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+EXTRA load 529443027 svg assets/artwork/milestones/forest/props/rod.svg
+EXTRA done 529443027 svg assets/artwork/milestones/forest/props/rod.svg current=true
+SESSION change 394296322 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=529443027 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/holdsteg_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/holdsteg_card.png}
+EXTRA load 529443027 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+FRAME wait 728351057
+EXTRA done 529443027 card assets/artwork/milestones/rewards/kilato_hajnal_card.png current=false
+FRAME done 728351057
+EXTRA load 728351057 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 728351057 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/fenyszovo_table_loom.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/fenyszovo_table_loom.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/fenyszovo_reels.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/fenyszovo_reels.svg current=true
+EXTRA load 728351057 svg assets/artwork/milestones/forest/props/rod.svg
+EXTRA done 728351057 svg assets/artwork/milestones/forest/props/rod.svg current=true
+SESSION change 394296322 status=usable loading=true resources=false scene=false partial=false revision=0 selection=null ticket=728351057 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png, assets/artwork/milestones/rewards/holdsteg_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/holdsteg_card.png}
+SESSION change 394296322 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=728351057 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png, assets/artwork/milestones/rewards/holdsteg_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png, assets/artwork/milestones/rewards/holdsteg_card.png}
+EXTRA load 728351057 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+EXTRA done 728351057 card assets/artwork/milestones/rewards/kilato_hajnal_card.png current=true
+EXTRA load 728351057 card assets/artwork/milestones/rewards/fenyszovo_aurora_card.png
+00:12 +1: a supplied catalog with a changed scene never sets state during build
+FRAME wait 71574926
+FRAME done 71574926
+SESSION change 187928823 status=loading loading=true resources=false scene=false partial=false revision=0 selection=null ticket=71574926 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards=null
+EXTRA load 71574926 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 71574926 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 71574926 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 71574926 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 71574926 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 71574926 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 71574926 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 71574926 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 71574926 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 71574926 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 71574926 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 71574926 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+SESSION change 187928823 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=71574926 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+FRAME wait 71574926
+FRAME done 71574926
+SESSION change 187928823 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=71574926 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+SESSION change 187928823 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=71574926 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+EXTRA load 71574926 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+00:13 +2: a cold new thumbnail does not disturb the first 3D gate frame
+FRAME wait 823621254
+FRAME done 823621254
+SESSION change 771353935 status=loading loading=true resources=false scene=false partial=false revision=0 selection=null ticket=823621254 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards=null
+EXTRA load 823621254 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 823621254 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 823621254 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 823621254 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 823621254 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 823621254 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 823621254 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 823621254 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 823621254 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 823621254 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 823621254 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 823621254 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+SESSION change 771353935 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=823621254 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+FRAME wait 823621254
+FRAME done 823621254
+SESSION change 771353935 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=823621254 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+SESSION change 771353935 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=823621254 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+EXTRA load 823621254 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+FRAME wait 392527747
+FRAME done 392527747
+EXTRA load 392527747 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 392527747 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/fenyszovo_table_loom.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/fenyszovo_table_loom.svg current=true
+EXTRA load 392527747 svg assets/artwork/milestones/forest/props/fenyszovo_reels.svg
+EXTRA done 392527747 svg assets/artwork/milestones/forest/props/fenyszovo_reels.svg current=true
+SESSION change 771353935 status=usable loading=true resources=false scene=false partial=false revision=0 selection=null ticket=392527747 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+SESSION change 771353935 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=392527747 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png}
+EXTRA load 392527747 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+FRAME wait 119824791
+FRAME done 119824791
+EXTRA load 119824791 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 119824791 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/fenyszovo_table_loom.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/fenyszovo_table_loom.svg current=true
+EXTRA load 119824791 svg assets/artwork/milestones/forest/props/fenyszovo_reels.svg
+EXTRA done 119824791 svg assets/artwork/milestones/forest/props/fenyszovo_reels.svg current=true
+SESSION change 771353935 status=usable loading=true resources=false scene=false partial=false revision=0 selection=Instance of 'Cell' ticket=119824791 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png}
+SESSION change 771353935 status=usable loading=true resources=false scene=true partial=false revision=0 selection=Instance of 'Cell' ticket=119824791 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png, assets/artwork/milestones/rewards/fenyszovo_aurora_card.png}
+EXTRA load 119824791 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'water-world-complete'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart:358:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart line 358
+The test description was:
+  a cold new thumbnail does not disturb the first 3D gate frame
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:07 +2 -1: a cold new thumbnail does not disturb the first 3D gate frame [E]
+  Test failed. See exception logs above.
+  The test description was: a cold new thumbnail does not disturb the first 3D gate frame
+  
+01:07 +2 -1: a changed world using the same artwork publishes new geometry
+FRAME wait 935478503
+FRAME done 935478503
+SESSION change 155541937 status=loading loading=true resources=false scene=false partial=false revision=0 selection=null ticket=935478503 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards=null
+EXTRA load 935478503 svg assets/artwork/milestones/sea/panda.svg
+EXTRA done 935478503 svg assets/artwork/milestones/sea/panda.svg current=true
+EXTRA load 935478503 svg assets/artwork/milestones/forest/props/spruce.svg
+EXTRA done 935478503 svg assets/artwork/milestones/forest/props/spruce.svg current=true
+EXTRA load 935478503 svg assets/artwork/milestones/forest/props/reeds.svg
+EXTRA done 935478503 svg assets/artwork/milestones/forest/props/reeds.svg current=true
+EXTRA load 935478503 svg assets/artwork/milestones/forest/props/shore_granite.svg
+EXTRA done 935478503 svg assets/artwork/milestones/forest/props/shore_granite.svg current=true
+EXTRA load 935478503 svg assets/artwork/milestones/forest/props/shore_slope.svg
+EXTRA done 935478503 svg assets/artwork/milestones/forest/props/shore_slope.svg current=true
+EXTRA load 935478503 svg assets/artwork/milestones/forest/props/shore_shingle.svg
+EXTRA done 935478503 svg assets/artwork/milestones/forest/props/shore_shingle.svg current=true
+SESSION change 155541937 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=935478503 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+FRAME wait 935478503
+FRAME done 935478503
+SESSION change 155541937 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=935478503 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+SESSION change 155541937 status=usable loading=true resources=false scene=true partial=false revision=0 selection=null ticket=935478503 cards={assets/artwork/milestones/rewards/kilato_hajnal_card.png} publicationCards={assets/artwork/milestones/rewards/kilato_hajnal_card.png}
+EXTRA load 935478503 card assets/artwork/milestones/rewards/kilato_hajnal_card.png
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'water-world-complete'>]: []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart:530:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/osveny-render-refactor/test/milestones/v6_scene_asset_readiness_test.dart line 530
+The test description was:
+  a changed world using the same artwork publishes new geometry
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:31 +2 -2: a changed world using the same artwork publishes new geometry [E]
+  Test failed. See exception logs above.
+  The test description was: a changed world using the same artwork publishes new geometry
+  
+01:31 +2 -2: Some tests failed.

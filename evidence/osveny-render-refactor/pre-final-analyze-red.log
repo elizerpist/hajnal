@@ -1,0 +1,9 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing osveny-render-refactor...                             
+
+   info • Use the null-aware marker '?' rather than a null check via an 'if' • lib/features/milestones/presentation/water_board_view.dart:644:15 • use_null_aware_elements
+
+1 issue found. (ran in 101.3s)
