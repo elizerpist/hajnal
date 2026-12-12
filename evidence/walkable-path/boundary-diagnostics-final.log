@@ -1,0 +1,139 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: only the current viewport can publish first usable
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: manual diagnostics window records deltas and shuts down its timer
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: sequence stays invalid after slop or a second pointer until all UP
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: tile cache is byte bounded, pins viewport, reuses warm data
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: an over-budget viewport fails without retaining excess bytes
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: superseded view is not preloaded and disposal cancels publication
+00:01 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/timing_distribution_test.dart: timings keep median/p95 and chronological runs separate
+00:04 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:05 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:06 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:09 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: one view contract extent feeds domain and every world boundary
+00:09 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: station schema upgrade remains owned by the core database
+00:09 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: board persistence and presentation artwork each have one owner
+00:11 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:11 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:11 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:13 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:13 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:14 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:16 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:28 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:29 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:30 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:30 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:30 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:34 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:34 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:34 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: the viewport listener factory is distinct from file creation
+00:34 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: only the history viewport imports the indexed presentation list
+00:34 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:34 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:34 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:34 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:35 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:35 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:35 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:35 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:35 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:35 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:35 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:36 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:36 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:36 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:37 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:38 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:40 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:43 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:44 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:44 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:45 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:47 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:47 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+00:49 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+00:51 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+00:55 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+00:55 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:58 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:00 +66 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles [E]
+  Expected: empty
+    Actual: ['TextStyle(fontSize: 12)', 'fontSize: 12']
+  lib/features/dashboard/presentation/dashboard.dart
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/style_boundary_test.dart 117:9    main.<fn>
+  
+01:00 +66 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+01:01 +67 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+01:02 +68 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+01:05 +69 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:05 +70 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:07 +71 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:08 +72 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:08 +73 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:08 +74 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:12 +75 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/osveny_lag_diagnostics_test.dart: manual lag window is silent idle and stops at 20 seconds
+01:12 +76 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/osveny_lag_diagnostics_test.dart: camera operation keeps its revision, stages, gaps and unpaired frames
+01:12 +77 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/osveny_lag_diagnostics_test.dart: accepting a camera tap never supersedes its own pointer operation
+01:12 +78 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/osveny_lag_diagnostics_test.dart: manual window preserves stock and station acceptance witnesses
+01:12 +79 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/osveny_lag_diagnostics_test.dart: submit time excludes callback delay and frame wait matches revisions
+01:12 +80 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/osveny_lag_diagnostics_test.dart: operation export sums preparations before a final cache hit
+01:21 +81 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-classic-1.0-pan valid-draw
+Shell: ALKONY_III 8-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 8-classic-2.0-pan valid-draw
+Shell: ALKONY_III 8-classic-2.0-zoom valid-draw
+Shell: PHOTO 0 manual=true
+Shell: PHOTO 1 manual=true
+Shell: ALKONY_III 8-dusk-1.0-pan valid-draw
+01:47 +82 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/alkony_iii_lag_measurement_test.dart: Alkony III station phases and real manual camera exports
+Shell: ALKONY_III 8-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 8-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 8-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 8-station-cold valid-draw
+Shell: ALKONY_III 8-station-1 valid-draw
+Shell: ALKONY_III 8-station-2 valid-draw
+Shell: ALKONY_III 8-station-3 valid-draw
+Shell: ALKONY_III 8-station-4 valid-draw
+Shell: ALKONY_III 8-station-5 valid-draw
+Shell: ALKONY_III 8-station-6 valid-draw
+Shell: ALKONY_III 8-station-7 valid-draw
+Shell: ALKONY_III 8-station-8 valid-draw
+Shell: ALKONY_III 8-station-9 valid-draw
+Shell: ALKONY_III 8-station-10 valid-draw
+Shell: ALKONY_III 50-classic-1.0-pan valid-draw
+Shell: ALKONY_III 50-classic-1.0-zoom valid-draw
+Shell: ALKONY_III 50-classic-2.0-pan valid-draw
+Shell: ALKONY_III 50-classic-2.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-1.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-1.0-zoom valid-draw
+Shell: ALKONY_III 50-dusk-2.0-pan valid-draw
+Shell: ALKONY_III 50-dusk-2.0-zoom valid-draw
+Shell: ALKONY_III 50-station-cold valid-draw
+Shell: ALKONY_III 50-station-1 valid-draw
+Shell: ALKONY_III 50-station-2 valid-draw
+Shell: ALKONY_III 50-station-3 valid-draw
+Shell: ALKONY_III 50-station-4 valid-draw
+Shell: ALKONY_III 50-station-5 valid-draw
+Shell: ALKONY_III 50-station-6 valid-draw
+Shell: ALKONY_III 50-station-7 valid-draw
+Shell: ALKONY_III 50-station-8 valid-draw
+Shell: ALKONY_III 50-station-9 valid-draw
+Shell: ALKONY_III 50-station-10 valid-draw
+03:01 +83 -1: Some tests failed.

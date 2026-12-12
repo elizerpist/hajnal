@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'raster_image.dart';
 
 /// The engine image handle for a decoded, repeating render material.
 class RasterMaterial {
@@ -9,12 +10,7 @@ class RasterMaterial {
   int get height => _image.height;
 
   static Future<RasterMaterial> decode(Uint8List bytes) async {
-    final codec = await ui.instantiateImageCodec(bytes);
-    try {
-      return RasterMaterial._((await codec.getNextFrame()).image);
-    } finally {
-      codec.dispose();
-    }
+    return RasterMaterial._((await RasterImage.decode(bytes)).image);
   }
 
   ui.Shader shader(ui.TileMode x, ui.TileMode y, Float64List matrix) =>

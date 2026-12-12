@@ -1,0 +1,137 @@
+{
+  "sourceBlob": "fe3fd4443d720c975ae60051c86075f5ef184dac",
+  "artworkCommit": "82dbdfe5239dbf79309af78184664704f7ae8641",
+  "appBaseline": "0fb3ecf3b54cee319e951c0d222a5c283d927562",
+  "renderer": "rsvg-convert 2.62.2",
+  "pillow": "11.3.0",
+  "exactRepeatFiles": 31,
+  "exactRepeatChangedFiles": 0,
+  "runtimeBytes": 3524376,
+  "maximumPngSide": 520,
+  "files": {
+    "assets/walkable_path/foreground/deck-csillagvonat--obszervatorium--main.png": {
+      "sha256": "aa9087cd063025207e21b70d0ce1bd273f7bee6d792a99d7fc94e1d4ec7519e9",
+      "bytes": 3474
+    },
+    "assets/walkable_path/foreground/deck-holdsteg--viharkertesz--new-bank.png": {
+      "sha256": "fe81e55bb95af9062ca386400b8d0723b48d64b765d0b8a45c929723b57e7b8f",
+      "bytes": 2387
+    },
+    "assets/walkable_path/foreground/deck-kockavolgy--vampirkastely.png": {
+      "sha256": "9ef9b0d94f3cd59731ae7c9f2a4d6f6f92888f7bcc72e32e41e34d747b855c3a",
+      "bytes": 3553
+    },
+    "assets/walkable_path/foreground/deck-leghajokikoto--hegykapu.png": {
+      "sha256": "c8d9f89d3fbb0dd57fefa455d6ab2c4ab0dda1046af7fdaac70e3105ad221f95",
+      "bytes": 2641
+    },
+    "assets/walkable_path/network.json": {
+      "sha256": "1878333a6212f7af78b939bf24ad21b9e832269139da101b37f394e887719d31",
+      "bytes": 214807
+    },
+    "assets/walkable_path/panda.png": {
+      "sha256": "fb81085fadba4bacede700519d991bae2cb4c5ac2e7443d65435f9767eaa599d",
+      "bytes": 75143
+    },
+    "assets/walkable_path/tiles/0_0.png": {
+      "sha256": "df7e6ee3de9990fd569cc3b12004a5ea3bed8283b3c5c3ef8a212bcea3ebfcbc",
+      "bytes": 124667
+    },
+    "assets/walkable_path/tiles/0_1.png": {
+      "sha256": "b0540834bbfbacef80f362c0aaace50c97b9917938d392de1dd5ce716ebe864d",
+      "bytes": 161112
+    },
+    "assets/walkable_path/tiles/0_2.png": {
+      "sha256": "822003300084327f0adc95f8773bf0d48f70d1e95fe7b316afb523d2d2c65f07",
+      "bytes": 195894
+    },
+    "assets/walkable_path/tiles/0_3.png": {
+      "sha256": "9e2f88230cf0d1114dd06d02264648cc691b8a72704451d3a5e03b66cf35431a",
+      "bytes": 43870
+    },
+    "assets/walkable_path/tiles/0_4.png": {
+      "sha256": "0c748d44e5ba39bfacc84c9ed82beda870f1ea2538f4f20b1777b20576cbd931",
+      "bytes": 11306
+    },
+    "assets/walkable_path/tiles/1_0.png": {
+      "sha256": "1083b60c988a31647c0f6032ff59a7338928a61162f5dc1ce490ede40caa9768",
+      "bytes": 92210
+    },
+    "assets/walkable_path/tiles/1_1.png": {
+      "sha256": "da64a48d1e1ac72410d6c9eba5a5d0e523c1c7c81ad5fd129ac4e0e3a54eba92",
+      "bytes": 257282
+    },
+    "assets/walkable_path/tiles/1_2.png": {
+      "sha256": "746b1e9a1793f382c595de1e206b46ad31d8a383d42eadc2fff2fad60f6e8cd8",
+      "bytes": 291935
+    },
+    "assets/walkable_path/tiles/1_3.png": {
+      "sha256": "6cca884ae6193fac1da0da4c0c0b88b0e5d6c144c6ffb37170740cf22ae6b0ef",
+      "bytes": 255005
+    },
+    "assets/walkable_path/tiles/1_4.png": {
+      "sha256": "fb86c9b969e9ad1b4fd51ea6c4552f0ef74bed3f5bb29f4a4203192046f32c8c",
+      "bytes": 119493
+    },
+    "assets/walkable_path/tiles/2_0.png": {
+      "sha256": "527393c21865e4cf67c71fa7b25fd9d7a0ccde33bb1a667ae6f0a8d979bc5daf",
+      "bytes": 132502
+    },
+    "assets/walkable_path/tiles/2_1.png": {
+      "sha256": "37133529616f314840839faca02a8b89f38608335c92385a39184d38c8361ca6",
+      "bytes": 280433
+    },
+    "assets/walkable_path/tiles/2_2.png": {
+      "sha256": "441e97c3fea018c0ef93076561b8594c9e0c98dc0019ac4924d1350ad6f1effb",
+      "bytes": 254639
+    },
+    "assets/walkable_path/tiles/2_3.png": {
+      "sha256": "02121afed581a59232ce77f5d288b7dc2ee3f433577818caf4e3c9aef93bd940",
+      "bytes": 93295
+    },
+    "assets/walkable_path/tiles/2_4.png": {
+      "sha256": "0e07059fbe334c8ba087bf1dafc6cfec55c81fcb80a1864bfe3ab4e2fe3b6fb5",
+      "bytes": 18465
+    },
+    "assets/walkable_path/tiles/3_0.png": {
+      "sha256": "5f75b31339cb7ec7a87791841d046fc121171fb55f3c7303cf8d7b082a3058e4",
+      "bytes": 252790
+    },
+    "assets/walkable_path/tiles/3_1.png": {
+      "sha256": "c3e9076fb49a7a5f6a76721c5ea415eaf1b171c2be15091a0f336b895051810b",
+      "bytes": 349275
+    },
+    "assets/walkable_path/tiles/3_2.png": {
+      "sha256": "f6ca41980d834b201d540afcd4e45ba5921cfec1809fadaeb560f2a1589f2e4b",
+      "bytes": 139963
+    },
+    "assets/walkable_path/tiles/3_3.png": {
+      "sha256": "790f3efb02b6a8f574262e3bde04e7ec1407be17f759a741a36902a5333d9ed8",
+      "bytes": 24495
+    },
+    "assets/walkable_path/tiles/3_4.png": {
+      "sha256": "f92e08e12502ebaa7d7f3b7b7ff770e7806eead4c5a1d2e5a7b3c2b5f7881994",
+      "bytes": 13290
+    },
+    "assets/walkable_path/tiles/4_0.png": {
+      "sha256": "43b5f5c0b9e5ed781cba5083fb0ac79edb76cac63acadb5f5be688bc2f37e6e3",
+      "bytes": 33951
+    },
+    "assets/walkable_path/tiles/4_1.png": {
+      "sha256": "9d6fe0655a16436bbf7577729ade8b4b27839f617d6076de2bcdacede545d30f",
+      "bytes": 53786
+    },
+    "assets/walkable_path/tiles/4_2.png": {
+      "sha256": "b8c90846fc90c30ac363578e1abb5f9f8ae4349c16a8adbcf953c6024d988615",
+      "bytes": 16927
+    },
+    "assets/walkable_path/tiles/4_3.png": {
+      "sha256": "91986de36ad640cebe1132320f86902e24522093833385ba59b13060c252ef4f",
+      "bytes": 3438
+    },
+    "assets/walkable_path/tiles/4_4.png": {
+      "sha256": "b8ecd87d76d366be4482048e7c4b30ac0523c3d87074c4b106152d576ec373e7",
+      "bytes": 2348
+    }
+  }
+}

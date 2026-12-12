@@ -308,6 +308,32 @@ void main() {
       '../hajnal_components.dart',
       '../hajnal_theme.dart',
     };
+    // Offline walk renderers: immutable view data, camera, controller and shared visual policy only.
+    const walkImports = <String, Set<String>>{
+      'lib/features/walkable_path/presentation/walk_page.dart': {
+        'dart:math',
+        'package:flutter/material.dart',
+        'package:flutter/gestures.dart',
+        'package:flutter/scheduler.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/water_visual.dart',
+        '../application/walk_controller.dart',
+        '../application/walk_tap_sequence.dart',
+        'walk_diagnostics_dialog.dart',
+        'walk_painters.dart',
+      },
+      'lib/features/walkable_path/presentation/walk_painters.dart': {
+        'package:flutter/material.dart',
+        '../../../core/theme/water_visual.dart',
+        '../application/walk_controller.dart',
+        '../application/walk_view_data.dart',
+      },
+      'lib/features/walkable_path/presentation/walk_diagnostics_dialog.dart': {
+        'package:flutter/material.dart',
+        '../../../core/diagnostics/diagnostic_clipboard.dart',
+        '../application/walk_diagnostics.dart',
+      },
+    };
     const milestoneImports = <String, Set<String>>{
       // These render adapters own prepared Skia paths and offline resources;
       // storage and application state remain forbidden by dependency_graph_test.
@@ -875,6 +901,7 @@ void main() {
           final uri = match.group(1);
           expect(
             presentationImports.contains(uri) ||
+                (walkImports[file.path]?.contains(uri) ?? false) ||
                 (file.path ==
                         'lib/features/reflection/presentation/voice_memos.dart' &&
                     voicePresentationImports.contains(uri)) ||

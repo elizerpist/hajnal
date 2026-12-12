@@ -8,6 +8,9 @@ const _previewRadius = 9.0;
 
 abstract final class WaterVisual {
   // Matches the walkable centre in the Alkony Basic road SVGs.
+  static const walkableWater = Color(0xff101c58);
+  static const walkableTrailFill = Color(0xddeee9fc);
+  static const walkableTrailEdge = Color(0xff53426f);
   static const duskBasicTrail = Color(0xffffdc9a);
   static Color duskJoinedTrail(Color first, Color second) =>
       Color.lerp(first, second, .5)!;

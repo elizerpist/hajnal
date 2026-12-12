@@ -42,8 +42,15 @@ void main() {
     expect(imports, everyElement(startsWith('dart:')));
     expect(lifecycle, isNot(contains('BuildContext')));
     expect(lifecycle, isNot(contains('Widget')));
-    final scheduling = File(
+    final compatibility = File(
       'lib/features/milestones/application/serial_preparation.dart',
+    ).readAsStringSync();
+    expect(
+      compatibility,
+      contains("export '../../../core/async/serial_preparation.dart';"),
+    );
+    final scheduling = File(
+      'lib/core/async/serial_preparation.dart',
     ).readAsStringSync();
     final schedulingImports = RegExp(
       r"""(?:import|export)\s+['"]([^'"]+)['"]""",

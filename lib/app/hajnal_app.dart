@@ -1,3 +1,5 @@
+import '../features/walkable_path/application/walk_controller.dart';
+import '../features/walkable_path/presentation/walk_page.dart';
 import '../features/milestones/application/water_board_store.dart';
 import '../features/milestones/application/water_controller.dart';
 import '../features/milestones/application/board_diagnostics.dart';
@@ -76,6 +78,7 @@ class HajnalApp extends StatefulWidget {
     this.reflection,
     this.voice,
     this.waterBoard,
+    this.createWalk,
     this.waterEntryDiagnostics,
   });
   final BootstrapController controller;
@@ -100,6 +103,7 @@ class HajnalApp extends StatefulWidget {
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
   final WaterBoardStore? waterBoard;
+  final WalkController Function()? createWalk;
   final WaterEntryDiagnostics? waterEntryDiagnostics;
   @override
   State<HajnalApp> createState() => _HajnalAppState();
@@ -216,6 +220,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       reflection: widget.reflection,
       voice: widget.voice,
       waterBoard: widget.waterBoard,
+      createWalk: widget.createWalk,
       waterEntryDiagnostics: widget.waterEntryDiagnostics,
     ),
   );
@@ -245,6 +250,7 @@ class _Bootstrap extends StatefulWidget {
     this.reflection,
     this.voice,
     this.waterBoard,
+    this.createWalk,
     this.waterEntryDiagnostics,
   });
   final BootstrapController controller;
@@ -269,6 +275,7 @@ class _Bootstrap extends StatefulWidget {
   final ReflectionStore? reflection;
   final VoiceCoordinator? voice;
   final WaterBoardStore? waterBoard;
+  final WalkController Function()? createWalk;
   final WaterEntryDiagnostics? waterEntryDiagnostics;
   @override
   State<_Bootstrap> createState() => _BootstrapState();
@@ -317,6 +324,24 @@ class _BootstrapState extends State<_Bootstrap> {
     _entryCaptureResources.stop();
     _waterPictures?.dispose();
     super.dispose();
+  }
+
+  bool _walkOpen = false;
+  void _openWalk() {
+    if (_walkOpen || widget.createWalk == null) return;
+    _walkOpen = true;
+    final controller = widget.createWalk!();
+    final route = Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => WalkPage(controller: controller),
+          ),
+        )
+        .whenComplete(() {
+          controller.dispose();
+          _walkOpen = false;
+        });
+    widget.trackRoute?.call(route);
   }
 
   void _openWater() {
@@ -640,6 +665,7 @@ class _BootstrapState extends State<_Bootstrap> {
         practice: widget.practice,
         reflection: widget.reflection,
         onMilestones: widget.waterBoard == null ? null : _openWater,
+        onWalkablePath: widget.createWalk == null ? null : _openWalk,
         onMilestonesPointerDown: (event) => _entryDiagnostics.armed
             ?.pointerDown('open', event.pointer, event.timeStamp, const {}),
         onMilestonesPointerUp: (event) =>

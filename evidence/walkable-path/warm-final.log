@@ -1,0 +1,93 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:02 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:02 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:02 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:02 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:02 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:03 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:03 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:03 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: diagnostic controls remain scrollable at 320px and 150% text
+00:04 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: diagnostic controls remain scrollable at 320px and 150% text
+
+Warning: A call to tap() with finder "Found 1 widget with widget matching predicate: [
+  DropdownButton<String>(dependencies: [Directionality, InheritedCupertinoTheme, MediaQuery, _InheritedTheme, _LocalizationsScope-[GlobalKey#c72fb]], state: _DropdownButtonState<String>#28c4f),
+]" derived an Offset (Offset(160.0, 1028.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(160.0, 1028.0) is outside the bounds of the root of the render tree, Size(320.0, 640.0).
+The finder corresponds to this RenderBox: RenderSemanticsAnnotations#df464 relayoutBoundary=up21
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#52f2e(_ReusableRenderView#aac39), HitTestEntry<HitTestTarget>#3e1f4(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:73:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.last (dart:core/iterable.dart:679:7)
+#1      _LastFinderMixin.filter (package:flutter_test/src/finders.dart:1367:28)
+#3      Iterable.single (dart:core/iterable.dart:694:13)
+#4      WidgetController.element (package:flutter_test/src/controller.dart:883:30)
+#5      WidgetController.ensureVisible (package:flutter_test/src/controller.dart:2382:32)
+#6      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:78:18)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 2 frames from dart:async-patch and package:stack_trace)
+
+The test description was:
+  diagnostic controls remain scrollable at 320px and 150% text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +9 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: diagnostic controls remain scrollable at 320px and 150% text [E]
+  Test failed. See exception logs above.
+  The test description was: diagnostic controls remain scrollable at 320px and 150% text
+  
+00:06 +9 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: inactive exact road blocks low-zoom reach-through at shared edge
+00:07 +10 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pan bounds retain the map at maximum zoom without spending
+00:07 +11 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm drag keeps cached terrain and graph preparation unchanged
+WARM drag: {svg_parse: 0, static_creation: 0, decode: 0, cache_miss: 0, overlay_compute: 0, page_build: 0, static_paint: 2, actor_paint: 1}
+00:08 +12 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm pinch keeps cached terrain and graph preparation unchanged
+WARM pinch: {svg_parse: 0, static_creation: 0, decode: 0, cache_miss: 0, overlay_compute: 0, page_build: 0, static_paint: 2, actor_paint: 1}
+00:09 +13 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm walk keeps cached terrain and graph preparation unchanged
+WARM walk: {svg_parse: 0, static_creation: 0, decode: 0, cache_miss: 0, overlay_compute: 0, page_build: 0, static_paint: 0, actor_paint: 1}
+00:09 +14 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm drag+walk keeps cached terrain and graph preparation unchanged
+WARM drag+walk: {svg_parse: 0, static_creation: 0, decode: 0, cache_miss: 0, overlay_compute: 0, page_build: 0, static_paint: 2, actor_paint: 1}
+00:10 +15 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: drag beginning on an active piece pans without spending
+00:10 +16 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pinch, second finger up, remaining finger up never becomes a tap
+00:11 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: stationary ticks spare HUD, camera stays live, second tap ignored, +1 works
+00:12 +18 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: zoom button and pan share the transformed polygon hit location
+00:12 +19 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: background pauses movement and resume continues without a jump
+00:12 +20 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: reduced motion keeps the curved route and arrival without bob
+00:13 +21 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pop mid-walk disposes once and re-entry starts a fresh session
+00:16 +22 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:30 +23 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+00:32 +24 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+00:37 +24 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles [E]
+  Expected: empty
+    Actual: ['BorderRadius.circular(14)']
+  lib/features/walkable_path/presentation/walk_page.dart
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/style_boundary_test.dart 117:9    main.<fn>
+  
+00:37 +24 -2: Some tests failed.

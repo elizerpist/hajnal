@@ -1,3 +1,4 @@
+import '../../../core/diagnostics/timing_distribution.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -895,14 +896,11 @@ class BoardDiagnostics extends ChangeNotifier {
   String get _frameSummary {
     if (!_lagCapture) return '';
     String distribution(String key) {
-      final values = _frameSamples.map((s) => s[key]).whereType<int>().toList()
-        ..sort();
-      if (values.isEmpty) return 'n=0 median/p95=?';
-      final middle = values.length ~/ 2;
-      final median = values.length.isOdd
-          ? values[middle]
-          : (values[middle - 1] + values[middle]) / 2;
-      return 'n=${values.length} median=${median}us p95=${values[(values.length * .95).ceil() - 1]}us';
+      final stats = TimingDistribution(
+        _frameSamples.map((s) => s[key]).whereType<int>(),
+      );
+      if (stats.n == 0) return 'n=0 median/p95=?';
+      return 'n=${stats.n} median=${stats.median}us p95=${stats.p95}us';
     }
 
     return 'UI/raster unpaired · UI ${distribution('build_us')} · raster ${distribution('raster_us')} · frame-minta-kimaradt=$_frameSamplesDropped · vsync-keret=${_header['vsyncBudget_us'] ?? '?'}us\n';
@@ -1351,16 +1349,15 @@ Map<String, Object?> _engineStats(Map<String, Object?> snapshot) {
   final header = snapshot['header'] as Map;
   final budget = header['vsyncBudget_us'] as num?;
   Map<String, Object?> distribution(String key) {
-    final values = frames.map((f) => (f as Map)[key]).whereType<num>().toList()
-      ..sort();
-    final n = values.length;
+    final stats = TimingDistribution(
+      frames.map((f) => (f as Map)[key]).whereType<num>(),
+      budget: budget,
+    );
     return {
-      'n': n,
-      'median_us': n == 0 ? null : (values[(n - 1) ~/ 2] + values[n ~/ 2]) / 2,
-      'p95_us': n == 0 ? null : values[(n * .95).ceil() - 1],
-      'overBudget': budget == null
-          ? null
-          : values.where((v) => v > budget).length,
+      'n': stats.n,
+      'median_us': stats.median?.toDouble(),
+      'p95_us': stats.p95,
+      'overBudget': stats.overBudget,
     };
   }
 

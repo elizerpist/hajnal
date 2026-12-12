@@ -1,3 +1,4 @@
+import 'app/walkable_path_factory.dart';
 import 'features/milestones/application/water_board_store.dart';
 import 'features/sponsor/application/time_picker.dart';
 import 'features/sponsor/application/contact_picker.dart';
@@ -99,6 +100,7 @@ class _AppScope extends ConsumerWidget {
     child: HajnalApp(
       controller: ref.watch(bootstrapProvider),
       waterBoard: ref.watch(waterBoardProvider),
+      createWalk: createWalkController,
       artwork: ref.watch(artworkProvider),
       picker: PlatformDatePicker(),
       lock: ref.watch(lockProvider),

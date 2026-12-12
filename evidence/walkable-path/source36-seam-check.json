@@ -1,0 +1,10 @@
+{
+  "overlappingTilePairs": 72,
+  "differentOverlapPixels": 0,
+  "rasterScale": 2,
+  "tileWorldSize": 256,
+  "overlapWorldUnits": 2,
+  "tileCount": 25,
+  "foregroundCount": 4,
+  "sourceBlob": "fe3fd4443d720c975ae60051c86075f5ef184dac"
+}

@@ -1,0 +1,46 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: sequence stays invalid after slop or a second pointer until all UP
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: tile cache is byte bounded, pins viewport, reuses warm data
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: an over-budget viewport fails without retaining excess bytes
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: superseded view is not preloaded and disposal cancels publication
+00:14 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:17 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:18 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:18 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:18 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:18 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:18 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network all selections end by crossing the target at the BFS minimum price
+00:18 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network shared projected boundaries are continuous, with exact move endpoints
+00:18 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network (tearDownAll)
+00:19 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:21 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:21 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:23 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: drag beginning on an active piece pans without spending
+00:24 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pinch, second finger up, remaining finger up never becomes a tap
+00:24 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: stationary ticks spare HUD, camera stays live, second tap ignored, +1 works
+00:25 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: zoom button and pan share the transformed polygon hit location
+00:26 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:27 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:27 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:29 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+Shell: diagnostic=Rect.fromLTRB(284.0, 24.0, 332.0, 72.0) menu=Rect.fromLTRB(20.0, 32.0, 68.0, 80.0) history=Rect.fromLTRB(344.0, 32.0, 392.0, 80.0)
+00:32 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:39 +38: All tests passed!

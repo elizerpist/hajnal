@@ -34,6 +34,7 @@ class Dashboard extends StatefulWidget {
     this.reflection,
     this.onReflection,
     this.onMilestones,
+    this.onWalkablePath,
     this.onMilestonesPointerDown,
     this.onMilestonesPointerUp,
     this.onMilestonesPointerCancel,
@@ -53,6 +54,7 @@ class Dashboard extends StatefulWidget {
   final ReflectionStore? reflection;
   final VoidCallback? onReflection;
   final VoidCallback? onMilestones;
+  final VoidCallback? onWalkablePath;
   final PointerDownEventListener? onMilestonesPointerDown;
   final PointerUpEventListener? onMilestonesPointerUp;
   final PointerCancelEventListener? onMilestonesPointerCancel;
@@ -485,43 +487,65 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                   ),
                 ),
               ),
-              if (widget.onMilestones != null)
+              if (widget.onMilestones != null || widget.onWalkablePath != null)
                 AnimatedBuilder(
                   animation: progress,
                   builder: (context, _) => Positioned(
-                    top: layout.cardTop(progress.value) - 56,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: IgnorePointer(
-                        ignoring: progress.value > .1,
-                        child: Opacity(
-                          opacity: 1 - progress.value,
-                          child: Listener(
-                            onPointerDown: widget.onMilestonesPointerDown,
-                            onPointerUp: widget.onMilestonesPointerUp,
-                            onPointerCancel: widget.onMilestonesPointerCancel,
-                            child: OutlinedButton(
-                              onPressed: widget.onMilestones,
-                              style: HajnalStyle.of(context)
-                                  .button(ButtonRole.compact)
-                                  .copyWith(
-                                    side: const WidgetStatePropertyAll(
-                                      BorderSide.none,
+                    top: layout.cardTop(progress.value) - 108,
+                    left: layout.cardLeft,
+                    width: cardWidth,
+                    child: IgnorePointer(
+                      ignoring: progress.value > .1,
+                      child: Opacity(
+                        opacity: 1 - progress.value,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Listener(
+                                onPointerDown: widget.onMilestonesPointerDown,
+                                onPointerUp: widget.onMilestonesPointerUp,
+                                onPointerCancel:
+                                    widget.onMilestonesPointerCancel,
+                                child: Semantics(
+                                  label: 'Mérföldkövek · Régi',
+                                  button: true,
+                                  child: OutlinedButton(
+                                    key: const Key('milestones-old'),
+                                    onPressed: widget.onMilestones,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          'Mérföldkövek',
+                                          textAlign: TextAlign.center,
+                                          style: HajnalStyle.of(
+                                            context,
+                                          ).text(TextRole.helper),
+                                        ),
+                                        const Text('Régi'),
+                                      ],
                                     ),
                                   ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.map_outlined),
-                                  SizedBox(width: 8),
-                                  Text('Mérföldkövek'),
-                                  SizedBox(width: 8),
-                                  Icon(Icons.chevron_right),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Semantics(
+                                label: 'Mérföldkövek · Új Ösvény',
+                                button: true,
+                                child: OutlinedButton(
+                                  key: const Key('milestones-new'),
+                                  onPressed: widget.onWalkablePath,
+                                  child: const Text(
+                                    'Új · Ösvény',
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
