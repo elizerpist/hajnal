@@ -1,0 +1,7 @@
+{
+  "kind": "synthetic non-personal SQLite v18 save",
+  "source_commit": "aa10bb326174264534d08c120b92555c6b54606b",
+  "generator_sha256": "d2b7838d11594979d7c20550f2cb83e281217895c30864910af149e71c6ff268",
+  "fixture_sha256": "3a46cacd6d617413f5c4184fe6ad9145bcaccfd151b36a3be7f229fb150c20c7",
+  "generation_log": "../../../evidence/alkony-v4/v18-fixture-generation.log"
+}

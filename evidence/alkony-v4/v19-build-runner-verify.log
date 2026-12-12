@@ -1,0 +1,22 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+  0s drift_dev on 2148 inputs; integration_test/application_reset_test.dart
+  40s drift_dev on 2148 inputs: 1 same; spent 26s analyzing, 7s resolving, 7s reading; integration_test/artwork_test.dart
+  41s drift_dev on 2148 inputs: 267 skipped, 62 same; spent 27s analyzing, 7s resolving, 7s reading; test/milestones/osveny_scene_coverage_test.dart
+  42s drift_dev on 2148 inputs: 368 skipped, 115 same; spent 27s analyzing, 7s resolving, 7s reading; test/onboarding/calendar_navigation_test.dart
+W drift_dev on lib/core/database/hajnal_database.dart:
+  line 344, column 17 of package:hajnal/core/database/hajnal_database.dart: This column definition is using both drift-defined constraints (like references, autoIncrement, ...) and a customConstraint(). Only the custom constraint will be added to the column in SQL!
+      ╷
+  344 │   IntColumn get size => integer()
+      │                 ^^^^
+      ╵
+  48s drift_dev on 2148 inputs: 427 skipped, 135 same; spent 33s analyzing, 7s reading, 7s resolving; lib/core/database/history_scroll_fixture.dart
+  49s drift_dev on 2148 inputs: 822 skipped, 254 same, 3 no-op; spent 34s analyzing, 8s reading, 7s resolving; integration_test/ci_integration_test.dart.types.temp.dart
+  50s drift_dev on 2148 inputs: 862 skipped, 255 same, 8 no-op; spent 34s analyzing, 8s reading, 7s resolving, 2s building; lib/core/database/history_scroll_fixture.dart.types.temp.dart
+  51s drift_dev on 2148 inputs: 1767 skipped, 255 same, 126 no-op; spent 34s analyzing, 8s reading, 7s resolving, 2s building
+  0s source_gen:combining_builder on 1074 inputs; integration_test/application_reset_test.dart
+  0s source_gen:combining_builder on 1074 inputs: 517 skipped, 1 same; test/fixtures/alkony_v4/create_v18_fixture.dart
+  0s source_gen:combining_builder on 1074 inputs: 1073 skipped, 1 same
+  Built with build_runner/aot in 89s; wrote 257 outputs.

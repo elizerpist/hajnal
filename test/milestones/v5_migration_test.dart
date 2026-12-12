@@ -116,7 +116,7 @@ void main() {
               .data
               .values
               .single,
-          18,
+          19,
         );
         await db.close();
       },
@@ -299,7 +299,7 @@ void main() {
             .data
             .values
             .single,
-        18,
+        19,
       );
       await db.close();
     });

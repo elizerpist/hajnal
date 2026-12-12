@@ -344,7 +344,7 @@ class WaterMilestones extends Table {
   IntColumn get size => integer()
       .withDefault(const Constant(1))
       .customConstraint(
-        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14)',
+        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 16 AND "row" + size <= 16)',
       )();
   @override
   Set<Column> get primaryKey => {key};
@@ -395,7 +395,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -656,14 +656,35 @@ class HajnalDatabase extends _$HajnalDatabase {
         await customStatement(
           'ALTER TABLE water_milestones RENAME TO old_water_milestones_v17',
         );
-        await m.createTable(waterMilestones);
+        // Preserve the original v18 validation before upgrading older saves.
+        await customStatement('''CREATE TABLE water_milestones (
+          "key" TEXT NOT NULL PRIMARY KEY,
+          "column" INTEGER NOT NULL,
+          "row" INTEGER NOT NULL,
+          "reached" INTEGER NOT NULL DEFAULT 0 CHECK ("reached" IN (0, 1)),
+          "size" INTEGER NOT NULL DEFAULT 1 CHECK (
+            size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND
+            "column" + size <= 14 AND "row" + size <= 14
+          ),
+          UNIQUE ("column", "row")
+        )''');
         await customStatement(
-          'INSERT INTO water_milestones (key, "column", "row", reached, size) SELECT key, "column", "row", reached, size FROM old_water_milestones_v17',
+          'INSERT INTO water_milestones (rowid, key, "column", "row", reached, size) SELECT rowid, key, "column", "row", reached, size FROM old_water_milestones_v17',
         );
         await customStatement('DROP TABLE old_water_milestones_v17');
       }
+      if (from < 19) {
+        await customStatement(
+          'ALTER TABLE water_milestones RENAME TO old_water_milestones_v18',
+        );
+        await m.createTable(waterMilestones);
+        await customStatement(
+          'INSERT INTO water_milestones (rowid, key, "column", "row", reached, size) SELECT rowid, key, "column", "row", reached, size FROM old_water_milestones_v18',
+        );
+        await customStatement('DROP TABLE old_water_milestones_v18');
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 18');
+      await customStatement('PRAGMA user_version = 19');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

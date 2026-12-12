@@ -8910,7 +8910,7 @@ class $WaterMilestonesTable extends WaterMilestones
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     $customConstraints:
-        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14)',
+        'NOT NULL DEFAULT 1 CHECK (size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 16 AND "row" + size <= 16)',
     defaultValue: const CustomExpression('1'),
   );
   @override

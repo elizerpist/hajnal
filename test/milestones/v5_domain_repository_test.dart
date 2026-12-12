@@ -219,7 +219,7 @@ void main() {
         repo.deployStation('lookout', null, size: 2),
         repo.deployStation('lookout', null, size: 2),
       ]);
-      expect(roots, [const Cell(11, 12), const Cell(11, 12)]);
+      expect(roots, [const Cell(13, 14), const Cell(13, 14)]);
       expect(calls, 1);
       state = await repo.load();
       expect(state.lookout!.size, 2);

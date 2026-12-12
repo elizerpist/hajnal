@@ -1,0 +1,77 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/app_lock/lock_migration_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/app_lock/lock_migration_test.dart: v1 upgrade preserves period and artwork and starts lock off
+00:03 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/onboarding/onboarding_repository_test.dart: three extras persist without changing the legacy reflection bit
+00:05 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/onboarding/onboarding_repository_test.dart: legacy draft keeps reflection bit and optional module identities
+00:05 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/onboarding/onboarding_repository_test.dart: finalized meetings setting is observed, draft is not
+00:05 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/onboarding/onboarding_repository_test.dart: draft persists separately; finalization corrects period atomically
+00:07 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: reflection availability follows active period rather than legacy bit
+00:07 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/onboarding/onboarding_repository_test.dart: stale period and failed write leave every committed field intact
+00:07 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: module changes do not discard a draft and empty finish is not an event
+00:07 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/onboarding/onboarding_repository_test.dart: unchanged draft fields do not overwrite newer data and skip preserves sponsor
+00:07 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: draft survives reopening and one period/day keeps a stable id
+00:08 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: draft survives reopening and one period/day keeps a stable id
+00:08 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: draft survives reopening and one period/day keeps a stable id
+00:09 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: v7 upgrade preserves period, snapshot and history completion
+00:11 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/reflection/reflection_repository_test.dart: history watches completed reflection live without duplication
+00:13 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/theme/style_repository_test.dart: style write is durable and rejects a stale revision
+00:14 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/theme/style_repository_test.dart: changed style survives a database reopen
+00:15 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/theme/style_repository_test.dart: v3 migration preserves existing data and corrupt style falls back
+00:16 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/sponsor/sponsor_repository_test.dart: onboarding contact partial updates preserve other fields and appointments honor availability
+00:17 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/sponsor/sponsor_repository_test.dart: discussion is atomic, assigns stable identity and active period once, and period deletion preserves pending
+00:17 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/sponsor/sponsor_repository_test.dart: v11 upgrade preserves existing sponsor and recovery records
+00:22 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/practice/practice_repository_test.dart: period restart and disabling extras preserve cards without history notes
+00:23 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/practice/practice_repository_test.dart: v6 migration, one active, atomic switch, edit and restart persistence
+00:24 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/panic/panic_repository_test.dart: v4 migration preserves existing profile and recovery data
+00:27 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/panic/panic_repository_test.dart: session and note survive reopening; motivation uses saved profile
+00:31 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database.
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart:62:26)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:34 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:37 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:38 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:38 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: v5 migration retains unlinked notes and links new notes to the active period
+00:38 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: one live snapshot observes notes and the atomic restart
+00:39 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/history/history_repository_test.dart: no period means note save fails without inserting an orphan
+00:43 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/meetings/meeting_migration_test.dart: v10 voice metadata and cleanup queue survive with no new cleanup tasks
+00:46 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: v13 collision-safe coordinate migration runs exactly once
+00:47 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: deploy and reset preserve inventory and earned rewards
+00:49 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: arrival saves reward atomically and reset keeps the earned image
+00:50 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: reset rolls back failed refunds and rejects stale placement
+00:51 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: failed reward insertion rolls back the connecting road and inventory
+00:52 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: concurrent deployment creates one island without spending tiles
+00:52 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: every sorted candidate is selectable with an injected choice
+00:55 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/migration_atomicity_test.dart: interrupted v13 migration rolls back and can safely retry
+00:55 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: a deployment from a board before reset cannot land afterwards
+00:55 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/cinema_repository_test.dart: reference reset refunds the two roads by type
+01:00 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/repository_test.dart: placement and inventory remain atomic under concurrent requests
+01:01 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/repository_test.dart: two valid branches cannot consume the same last tile
+01:01 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/repository_test.dart: v12 migration preserves reflection and starts the board empty
+01:03 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: closed but spacious board deploys a disconnected fallback without spending tiles
+01:04 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/repository_test.dart: invalid legacy layout is only reclaimed once, atomically, retaining reflection
+01:05 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: non-anchor collision, preview, and all open branches are protected
+01:05 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: non-anchor collision, preview, and all open branches are protected
+01:05 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: v14 upgrade preserves reached=false shown=false on reopening
+01:07 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: v14 upgrade preserves reached=false shown=true on reopening
+01:08 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: v14 upgrade preserves reached=true shown=false on reopening
+01:09 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: v14 upgrade preserves reached=true shown=true on reopening
+01:10 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v3_edge_cases_test.dart: reset keeps historic reward while a new cinema is locked
+01:11 +54: All tests passed!

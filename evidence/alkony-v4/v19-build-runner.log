@@ -1,0 +1,23 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+  0s drift_dev on 2148 inputs; integration_test/application_reset_test.dart
+  30s drift_dev on 2148 inputs: 1 same; spent 21s analyzing, 5s resolving, 4s reading; integration_test/artwork_test.dart
+  31s drift_dev on 2148 inputs: 200 skipped, 2 output, 87 same; spent 22s analyzing, 5s resolving, 4s reading; test/milestones/alkony_v4_artwork_contract_test.dart
+  32s drift_dev on 2148 inputs: 223 skipped, 12 output, 142 same; spent 22s analyzing, 5s resolving, 4s reading; test/milestones/render_terrain_geometry_delta_test.dart
+  33s drift_dev on 2148 inputs: 236 skipped, 14 output, 204 same; spent 23s analyzing, 5s resolving, 4s reading; test/milestones/v6_navigation_inset_test.dart
+W drift_dev on lib/core/database/hajnal_database.dart:
+  line 344, column 17 of package:hajnal/core/database/hajnal_database.dart: This column definition is using both drift-defined constraints (like references, autoIncrement, ...) and a customConstraint(). Only the custom constraint will be added to the column in SQL!
+      ╷
+  344 │   IntColumn get size => integer()
+      │                 ^^^^
+      ╵
+  38s drift_dev on 2148 inputs: 283 skipped, 16 output, 263 same; spent 28s analyzing, 5s resolving, 5s reading; lib/core/database/history_scroll_fixture.dart
+  39s drift_dev on 2148 inputs: 555 skipped, 31 output, 501 same, 12 no-op; spent 28s analyzing, 5s resolving, 5s reading; lib/app/hajnal_app.dart.types.temp.dart
+  41s drift_dev on 2148 inputs: 577 skipped, 32 output, 501 same, 13 no-op; spent 28s analyzing, 5s resolving, 5s reading, 2s building; lib/core/database/hajnal_database.dart.types.temp.dart
+  42s drift_dev on 2148 inputs: 1349 skipped, 32 output, 501 same, 266 no-op; spent 28s analyzing, 5s resolving, 5s reading, 3s building
+  0s source_gen:combining_builder on 1074 inputs; integration_test/application_reset_test.dart
+  0s source_gen:combining_builder on 1074 inputs: 48 skipped, 1 output; lib/core/database/hajnal_database.dart.types.temp.dart
+  0s source_gen:combining_builder on 1074 inputs: 1061 skipped, 1 output, 12 no-op
+  Built with build_runner/aot in 99s; wrote 535 outputs.

@@ -113,7 +113,9 @@ void main() {
       final anchor = await repo.deployStation('lookout', null, size: size);
       expect(anchor, isNotNull);
       expect(PathRules.rootCandidates([], size: size), contains(anchor));
+      expect(anchor, Cell(WaterBoard.size - 1 - size, WaterBoard.size - size));
       final state = await repo.load();
+      expect(state.lookout!.anchor, anchor);
       expect(state.lookout!.size, size);
       expect(state.earnedRewards, isEmpty);
     });

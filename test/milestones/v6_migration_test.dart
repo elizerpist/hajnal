@@ -35,7 +35,7 @@ void _v17(sqlite.Database db) {
 }
 
 void main() {
-  test('v17 to v18 retains board, settings, stock and earned reward', () async {
+  test('v17 to v19 retains board, settings, stock and earned reward', () async {
     final directory = await Directory.systemTemp.createTemp('hajnal-v6-');
     addTearDown(() => directory.delete(recursive: true));
     final path = '${directory.path}/old.db';
@@ -64,17 +64,17 @@ void main() {
           .data
           .values
           .single,
-      18,
+      19,
     );
     await db.close();
 
     final migrated = sqlite.sqlite3.open(path);
     migrated.execute('''INSERT INTO water_milestones(key,"column","row",size)
-      VALUES('vampirkastely',11,11,3)''');
+      VALUES('vampirkastely',13,13,3)''');
     expect(
       () => migrated.execute(
         '''INSERT INTO water_milestones(key,"column","row",size)
-        VALUES('bad',12,11,3)''',
+        VALUES('bad',14,13,3)''',
       ),
       throwsA(anything),
     );
@@ -83,6 +83,8 @@ void main() {
     db = HajnalDatabase(NativeDatabase(restored));
     state = await WaterBoardRepository(db).load();
     expect(state.stations['vampirkastely']!.size, 3);
+    expect(state.stations['vampirkastely']!.anchor.column, 13);
+    expect(state.stations['vampirkastely']!.anchor.row, 13);
     expect(state.shownRewards, {'fenyszovo_aurora'});
     expect(state.tiles.single.visualSeed, 987);
   });
@@ -126,7 +128,7 @@ void main() {
             .data
             .values
             .single,
-        18,
+        19,
       );
     },
   );

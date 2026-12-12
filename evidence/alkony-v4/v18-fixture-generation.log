@@ -1,0 +1,7 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/alkony-v4-visual-baseline/test/fixtures/alkony_v4/create_v18_fixture.dart
+00:00 +0: generate populated synthetic save with original v18 application
+00:01 +1: All tests passed!

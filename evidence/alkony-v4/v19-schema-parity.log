@@ -1,0 +1,1 @@
+v18 to v19: only four serialized references to station column/row bounds 14 -> 16; every other schema byte is identical

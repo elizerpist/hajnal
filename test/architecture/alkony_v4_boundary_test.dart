@@ -38,6 +38,29 @@ void main() {
     }
   });
 
+  test('station schema upgrade remains owned by the core database', () {
+    final database = File('lib/core/database/hajnal_database.dart');
+    final source = database.readAsStringSync();
+    expect(source, contains('int get schemaVersion => 19;'));
+    final featureFiles = Directory(root)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+    for (final file in featureFiles) {
+      final content = file.readAsStringSync().toUpperCase();
+      expect(
+        content,
+        isNot(contains('ALTER TABLE WATER_MILESTONES')),
+        reason: file.path,
+      );
+      expect(
+        content,
+        isNot(contains('PRAGMA USER_VERSION')),
+        reason: file.path,
+      );
+    }
+  });
+
   test('board persistence and presentation artwork each have one owner', () {
     final files = Directory(root)
         .listSync(recursive: true)
