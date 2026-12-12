@@ -43,8 +43,8 @@ void main() {
       expect(dusk[key], old[key], reason: key);
     }
     expect(old['tiles'], hasLength(9));
-    expect(old['stations'], hasLength(22));
-    expect(old['sprites'], hasLength(37));
+    expect(old['stations'], hasLength(28));
+    expect(old['sprites'], hasLength(41));
   });
   test(
     'dusk resolves all mounted artwork without changing classic paths',
@@ -103,17 +103,17 @@ void main() {
           path.startsWith('assets/artwork/milestones/dusk/') &&
           path.endsWith('.svg'),
     );
-    expect(vectors, hasLength(118));
+    expect(vectors, hasLength(134));
     expect(
       vectors.where(
         (path) =>
             !path.contains('/composition/') && !path.contains('/materials/'),
       ),
-      hasLength(84),
+      hasLength(94),
     );
     expect(
       vectors.where((path) => path.contains('/composition/')),
-      hasLength(33),
+      hasLength(39),
     );
     expect(vectors.where((path) => path.contains('/materials/')), hasLength(1));
     for (final path in vectors) {
@@ -177,19 +177,19 @@ void main() {
         tested++;
         if (!path.contains('/composition/')) original++;
       }
-      expect(original, 77);
+      expect(original, 83);
       expect(tested - original, 4);
-      expect(tested, 81);
+      expect(tested, 87);
     },
   );
-  test('all 33 dusk chooser previews contain visible pixels', () async {
+  test('all 39 dusk chooser previews contain visible pixels', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final previews = manifest.listAssets().where(
       (path) =>
           path.startsWith('assets/artwork/milestones/dusk/previews/') &&
           path.endsWith('.png'),
     );
-    expect(previews, hasLength(33));
+    expect(previews, hasLength(39));
     for (final path in previews) {
       final bytes = await rootBundle.load(path);
       final codec = await ui.instantiateImageCodec(

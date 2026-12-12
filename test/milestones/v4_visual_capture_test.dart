@@ -130,7 +130,9 @@ void main() {
         }
 
         expect(
-          find.bySemanticsLabel('Holdstég jutalomkártya, zárolva'),
+          find.bySemanticsLabel(
+            'Holdstég, A nagy fogás jutalomkártya, zárolva',
+          ),
           findsOneWidget,
         );
         final card = find.byKey(
@@ -164,7 +166,9 @@ void main() {
         await tester.pump();
         await waitForWaterBoard(tester, complete: true);
         expect(
-          find.bySemanticsLabel('Holdstég jutalomkártya, megnyitás'),
+          find.bySemanticsLabel(
+            'Holdstég, A nagy fogás jutalomkártya, megnyitás',
+          ),
           findsOneWidget,
         );
         expect(tester.getRect(card), lockedCardBounds);

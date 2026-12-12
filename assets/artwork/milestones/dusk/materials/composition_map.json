@@ -202,6 +202,36 @@
       "source": "legacy/garden_cinema_2x2_ground.svg",
       "art": "composition/legacy/garden_cinema_2x2_ground.svg",
       "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "stations/forditott_obszervatorium_1x1_ground.svg",
+      "art": "composition/stations/forditott_obszervatorium_1x1_ground.svg",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "stations/forditott_obszervatorium_2x2_ground.svg",
+      "art": "composition/stations/forditott_obszervatorium_2x2_ground.svg",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "stations/forditott_obszervatorium_3x3_ground.svg",
+      "art": "composition/stations/forditott_obszervatorium_3x3_ground.svg",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "stations/csillagvonat_1x1_ground.svg",
+      "art": "composition/stations/csillagvonat_1x1_ground.svg",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "stations/csillagvonat_2x2_ground.svg",
+      "art": "composition/stations/csillagvonat_2x2_ground.svg",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "stations/csillagvonat_3x3_ground.svg",
+      "art": "composition/stations/csillagvonat_3x3_ground.svg",
+      "viewBox": "0 0 384 384"
     }
   ],
   "basic": {

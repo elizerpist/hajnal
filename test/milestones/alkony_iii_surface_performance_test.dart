@@ -7,6 +7,16 @@ import 'package:hajnal/features/milestones/presentation/dusk_surface.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'support/osveny_fixture.dart';
 
+// Added after the historical surface-parity oracle was recorded.
+const _newStationArtworks = <String>{
+  'forditott_obszervatorium_1x1',
+  'forditott_obszervatorium_2x2',
+  'forditott_obszervatorium_3x3',
+  'csillagvonat_1x1',
+  'csillagvonat_2x2',
+  'csillagvonat_3x3',
+};
+
 // ARM/x86 Skia path sampling differs by float32 rounding (observed up to 0.000122
 // world units). Keep subpixel tolerance; normal direction and edge order matter.
 bool _sameEdge(List<dynamic> a, List<dynamic> b) =>
@@ -172,10 +182,24 @@ void main() {
       oracle.writeAsStringSync(jsonEncode(actual));
     } else {
       final expected = jsonDecode(oracle.readAsStringSync()) as Map;
+      expect(expected.keys.toSet().intersection(_newStationArtworks), isEmpty);
+      expect(
+        actual.keys.toSet(),
+        {...expected.keys.cast<String>(), ..._newStationArtworks},
+        reason: 'all historical surfaces and exactly six new artworks',
+      );
+      for (final id in _newStationArtworks) {
+        final rows = actual[id] as List;
+        expect(rows, isNotEmpty, reason: '$id has a prepared shoreline');
+        for (final row in rows) {
+          expect(row, hasLength(8), reason: '$id edge/normal/UV fields');
+          expect((row as List).whereType<int>(), hasLength(8), reason: id);
+        }
+      }
       final differences = <String, Object>{};
-      for (final entry in actual.entries) {
-        final rows = entry.value as List;
-        final previous = expected[entry.key] as List;
+      for (final entry in expected.entries) {
+        final rows = actual[entry.key] as List;
+        final previous = entry.value as List;
         final mismatches = [
           for (var i = 0; i < rows.length; i++)
             if (i >= previous.length ||

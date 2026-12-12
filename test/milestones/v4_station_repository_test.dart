@@ -350,7 +350,10 @@ void main() {
       expect(await store.place(7, 6, TileType.tee, 1), PlaceResult.placed);
       state = await store.load();
       expect(state.stations.values.every((s) => s.reached), isTrue);
-      expect(state.earnedRewards, {gardenCinema.rewardKey, moonDock.rewardKey});
+      expect(state.earnedRewards, {
+        ...gardenCinema.rewardKeys,
+        ...moonDock.rewardKeys,
+      });
       expect(state.revision, before.revision + 1);
       await db.close();
     },

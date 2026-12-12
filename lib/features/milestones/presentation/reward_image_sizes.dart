@@ -2,6 +2,87 @@
 import 'package:flutter/widgets.dart' show Size;
 
 const Map<String, Size> rewardImageSizes = {
+  'assets/artwork/milestones/rewards/obszervatorium_szaturnusz.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/obszervatorium_szaturnusz_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/obszervatorium_muszerasztal.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/obszervatorium_muszerasztal_card.png':
+      Size(512, 512),
+  'assets/artwork/milestones/rewards/obszervatorium_to_masik_oldala.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/obszervatorium_to_masik_oldala_card.png':
+      Size(512, 512),
+  'assets/artwork/milestones/rewards/csillagvonat_tukorvonat.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/csillagvonat_tukorvonat_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/csillagvonat_kalauz.png': Size(720, 1600),
+  'assets/artwork/milestones/rewards/csillagvonat_kalauz_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/csillagvonat_utolso_jegy.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/csillagvonat_utolso_jegy_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/kertmozi_dzsungelradio.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/kertmozi_dzsungelradio_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/kertmozi_utolso_vetites.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/kertmozi_utolso_vetites_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/holdsteg_holdjavito.png': Size(720, 1600),
+  'assets/artwork/milestones/rewards/holdsteg_holdjavito_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/holdsteg_hold_arnyeka.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/holdsteg_hold_arnyeka_card.png': Size(
+    512,
+    512,
+  ),
+  'assets/artwork/milestones/rewards/fenyszovo_feny_visszabontasa.png': Size(
+    720,
+    1600,
+  ),
+  'assets/artwork/milestones/rewards/fenyszovo_feny_visszabontasa_card.png':
+      Size(512, 512),
+  'assets/artwork/milestones/rewards/fenyszovo_fenyhid.png': Size(720, 1600),
+  'assets/artwork/milestones/rewards/fenyszovo_fenyhid_card.png': Size(
+    512,
+    512,
+  ),
   'assets/artwork/milestones/rewards/fenyszovo_aurora.png': Size(1080, 2412),
   'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png': Size(512, 512),
   'assets/artwork/milestones/rewards/holdsteg_card.png': Size(512, 512),

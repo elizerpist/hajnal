@@ -88,7 +88,7 @@ void main() {
     expect(find.byType(RewardPage), findsOneWidget);
     expect(
       tester.widget<RewardPage>(find.byType(RewardPage)).asset,
-      gardenCinema.media.single.asset,
+      gardenCinema.media.first.asset,
     );
     await _tap(tester, find.byTooltip('Vissza'));
     expect(controller.origin, origin);

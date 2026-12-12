@@ -87,17 +87,19 @@ void main() {
     () {
       for (final definition in stationDefinitions.values) {
         for (final size in definition.allowedSizes) {
-          final station = CinemaFootprint(
+          for (final anchor in [
             const Cell(4, 4),
-            size,
-            key: definition.key,
-          );
-          for (final gate in station.gates) {
-            expect(
-              _edge(gate.cell, gate.side),
-              _edge(gate.neighbor, (gate.side + 2) % 4),
-              reason: '${definition.key} $size gate ${gate.side}',
-            );
+            const Cell(1, 1),
+            const Cell(10, 9),
+          ]) {
+            final station = CinemaFootprint(anchor, size, key: definition.key);
+            for (final gate in station.gates) {
+              expect(
+                _edge(gate.cell, gate.side),
+                _edge(gate.neighbor, (gate.side + 2) % 4),
+                reason: '${definition.key} $size at $anchor gate ${gate.side}',
+              );
+            }
           }
         }
       }

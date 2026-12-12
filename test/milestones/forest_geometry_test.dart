@@ -22,7 +22,7 @@ void main() {
   });
 
   test('catalog retains typed variants and all station artwork', () {
-    expect(catalog.artworks.length, 31);
+    expect(catalog.artworks.length, 37);
     expect(
       catalog.artworks.keys,
       containsAll([

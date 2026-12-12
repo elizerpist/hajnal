@@ -265,7 +265,7 @@ void main() {
       expect(await repo.place(6, 6, TileType.straight, 0), PlaceResult.placed);
       state = await repo.load();
       expect(state.stations['fenyszovo']!.reached, isTrue);
-      expect(state.earnedRewards, {'fenyszovo_aurora'});
+      expect(state.earnedRewards, auroraWeaver.rewardKeys.toSet());
       expect(state.shownRewards, {'fenyszovo_aurora'});
       final station = state.stations['fenyszovo']!;
       expect(station.size, 2);
@@ -282,13 +282,13 @@ void main() {
       expect(removedStation.where((result) => result), hasLength(1));
       state = await repo.load();
       expect(state.stations.containsKey('fenyszovo'), isFalse);
-      expect(state.earnedRewards, {'fenyszovo_aurora'});
+      expect(state.earnedRewards, auroraWeaver.rewardKeys.toSet());
       expect(state.shownRewards, {'fenyszovo_aurora'});
       pick = 0;
       expect(await repo.deployStation('fenyszovo', null, size: 2), isNotNull);
       state = await repo.load();
       expect(state.stations['fenyszovo']!.reached, isFalse);
-      expect(state.earnedRewards, {'fenyszovo_aurora'});
+      expect(state.earnedRewards, auroraWeaver.rewardKeys.toSet());
       expect(await repo.reset(state.revision), isTrue);
       state = await repo.load();
       expect(state.stations, isEmpty);

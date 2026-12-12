@@ -37,6 +37,8 @@ void main() {
       'leghajokikoto',
       'viharkertesz',
       'kockavolgy',
+      'forditott_obszervatorium',
+      'csillagvonat',
     });
     for (final definition in stationDefinitions.values) {
       expect(
@@ -63,9 +65,21 @@ void main() {
   test('station media are ordered and the lookout is not an earned reward', () {
     expect(lookoutStation.rewardKeys, isEmpty);
     expect(lookoutStation.media.single.key, isNull);
-    expect(gardenCinema.rewardKeys, ['rambo_panda']);
-    expect(moonDock.rewardKeys, ['holdsteg_nagy_fogas']);
-    expect(auroraWeaver.rewardKeys, ['fenyszovo_aurora']);
+    expect(gardenCinema.rewardKeys, [
+      'rambo_panda',
+      'kertmozi_dzsungelradio',
+      'kertmozi_utolso_vetites',
+    ]);
+    expect(moonDock.rewardKeys, [
+      'holdsteg_nagy_fogas',
+      'holdsteg_holdjavito',
+      'holdsteg_hold_arnyeka',
+    ]);
+    expect(auroraWeaver.rewardKeys, [
+      'fenyszovo_aurora',
+      'fenyszovo_feny_visszabontasa',
+      'fenyszovo_fenyhid',
+    ]);
     expect(vampireCastle.rewardKeys, [
       'vampir_tukor',
       'vampir_hajnal',

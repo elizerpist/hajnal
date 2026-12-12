@@ -41,6 +41,20 @@ const gardenCinema = MilestoneDefinition(
       asset: 'assets/artwork/milestones/rewards/rambo_panda.png',
       cardAsset: 'assets/artwork/milestones/rewards/rambo_panda_card.png',
     ),
+    MilestoneMedia(
+      key: 'kertmozi_dzsungelradio',
+      label: 'Dzsungelrádió',
+      asset: 'assets/artwork/milestones/rewards/kertmozi_dzsungelradio.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/kertmozi_dzsungelradio_card.png',
+    ),
+    MilestoneMedia(
+      key: 'kertmozi_utolso_vetites',
+      label: 'Az utolsó vetítés',
+      asset: 'assets/artwork/milestones/rewards/kertmozi_utolso_vetites.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/kertmozi_utolso_vetites_card.png',
+    ),
   ],
 );
 
@@ -99,6 +113,20 @@ const moonDock = MilestoneDefinition(
       asset: 'assets/artwork/milestones/rewards/holdsteg_nagy_fogas.png',
       cardAsset: 'assets/artwork/milestones/rewards/holdsteg_card.png',
     ),
+    MilestoneMedia(
+      key: 'holdsteg_holdjavito',
+      label: 'Holdjavító',
+      asset: 'assets/artwork/milestones/rewards/holdsteg_holdjavito.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/holdsteg_holdjavito_card.png',
+    ),
+    MilestoneMedia(
+      key: 'holdsteg_hold_arnyeka',
+      label: 'A hold árnyéka',
+      asset: 'assets/artwork/milestones/rewards/holdsteg_hold_arnyeka.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/holdsteg_hold_arnyeka_card.png',
+    ),
   ],
 );
 
@@ -134,6 +162,20 @@ const auroraWeaver = MilestoneDefinition(
       label: 'Fényszövő',
       asset: 'assets/artwork/milestones/rewards/fenyszovo_aurora.png',
       cardAsset: 'assets/artwork/milestones/rewards/fenyszovo_aurora_card.png',
+    ),
+    MilestoneMedia(
+      key: 'fenyszovo_feny_visszabontasa',
+      label: 'A fény visszabontása',
+      asset:
+          'assets/artwork/milestones/rewards/fenyszovo_feny_visszabontasa.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/fenyszovo_feny_visszabontasa_card.png',
+    ),
+    MilestoneMedia(
+      key: 'fenyszovo_fenyhid',
+      label: 'A híd, amit még szőnek',
+      asset: 'assets/artwork/milestones/rewards/fenyszovo_fenyhid.png',
+      cardAsset: 'assets/artwork/milestones/rewards/fenyszovo_fenyhid_card.png',
     ),
   ],
 );
@@ -257,6 +299,74 @@ const cubeValley = MilestoneDefinition(
     ),
   ],
 );
+const invertedObservatory = MilestoneDefinition(
+  key: 'forditott_obszervatorium',
+  label: 'Fordított Obszervatórium',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset:
+      'assets/artwork/milestones/forest/stations/forditott_obszervatorium_1x1_ground.svg',
+  media: [
+    MilestoneMedia(
+      key: 'obszervatorium_szaturnusz',
+      label: 'Szaturnusz a tóban',
+      asset: 'assets/artwork/milestones/rewards/obszervatorium_szaturnusz.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/obszervatorium_szaturnusz_card.png',
+    ),
+    MilestoneMedia(
+      key: 'obszervatorium_muszerasztal',
+      label: 'Hold a műszerasztalon',
+      asset:
+          'assets/artwork/milestones/rewards/obszervatorium_muszerasztal.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/obszervatorium_muszerasztal_card.png',
+    ),
+    MilestoneMedia(
+      key: 'obszervatorium_to_masik_oldala',
+      label: 'A tó másik oldala',
+      asset:
+          'assets/artwork/milestones/rewards/obszervatorium_to_masik_oldala.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/obszervatorium_to_masik_oldala_card.png',
+    ),
+  ],
+);
+const starTrain = MilestoneDefinition(
+  key: 'csillagvonat',
+  label: 'Csillagvonat',
+  width: 1,
+  height: 1,
+  entrances: 15,
+  distance: 3,
+  asset:
+      'assets/artwork/milestones/forest/stations/csillagvonat_1x1_ground.svg',
+  media: [
+    MilestoneMedia(
+      key: 'csillagvonat_tukorvonat',
+      label: 'Tükörvonat',
+      asset: 'assets/artwork/milestones/rewards/csillagvonat_tukorvonat.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/csillagvonat_tukorvonat_card.png',
+    ),
+    MilestoneMedia(
+      key: 'csillagvonat_kalauz',
+      label: 'Éjszakai kalauz',
+      asset: 'assets/artwork/milestones/rewards/csillagvonat_kalauz.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/csillagvonat_kalauz_card.png',
+    ),
+    MilestoneMedia(
+      key: 'csillagvonat_utolso_jegy',
+      label: 'Az utolsó jegy',
+      asset: 'assets/artwork/milestones/rewards/csillagvonat_utolso_jegy.png',
+      cardAsset:
+          'assets/artwork/milestones/rewards/csillagvonat_utolso_jegy_card.png',
+    ),
+  ],
+);
 const stationDefinitions = <String, MilestoneDefinition>{
   'lookout': lookoutStation,
   'garden_cinema': gardenCinema,
@@ -266,4 +376,6 @@ const stationDefinitions = <String, MilestoneDefinition>{
   'leghajokikoto': airshipHarbor,
   'viharkertesz': stormGardener,
   'kockavolgy': cubeValley,
+  'forditott_obszervatorium': invertedObservatory,
+  'csillagvonat': starTrain,
 };

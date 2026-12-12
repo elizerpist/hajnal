@@ -32,7 +32,7 @@ void main() {
     },
   );
   test(
-    'all 33 supplied overlays and materials load through the production bundle',
+    'all 39 supplied overlays and materials load through the production bundle',
     () async {
       final manifest =
           jsonDecode(
@@ -49,7 +49,7 @@ void main() {
       expect(material.rock.width, 576);
       expect(material.basicLand.contains(const Offset(64, 64)), isTrue);
       final overlays = manifest['overlays'] as List;
-      expect(overlays, hasLength(33));
+      expect(overlays, hasLength(39));
       final assets = <String>[];
       for (final entry in overlays) {
         final source = 'assets/artwork/milestones/dusk/${entry['source']}';
