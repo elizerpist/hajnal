@@ -43,7 +43,9 @@ class _HistoryMonthIndexState extends State<HistoryMonthIndex> {
         if (widget.years.length > 1)
           PopupMenuButton<int>(
             key: const ValueKey('history-index-year'),
-            tooltip: 'Hónapmutató éve',
+            tooltip: 'Hónapmutató éve: ${widget.selected.year}',
+            icon: const Icon(Icons.more_vert),
+            constraints: const BoxConstraints(minWidth: 160),
             initialValue: widget.selected.year,
             onSelected: (year) =>
                 widget.onSelect(widget.monthsByYear[year]!.first),
@@ -55,19 +57,6 @@ class _HistoryMonthIndexState extends State<HistoryMonthIndex> {
                   child: Text('$year'),
                 ),
             ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${widget.selected.year}',
-                    style: HistoryVisual.caption(style),
-                  ),
-                  const Icon(Icons.arrow_drop_down, size: 12),
-                ],
-              ),
-            ),
           ),
         Expanded(
           child: LayoutBuilder(

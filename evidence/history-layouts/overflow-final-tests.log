@@ -1,0 +1,74 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted lib/features/history/presentation/history_timeline.dart
+Formatted 4 files (1 changed) in 0.27 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: discussed sponsor topic is a filterable event with its original id and text
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: follows restart only while following the current period
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: events and note count share the same underlying period
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: filter persists across periods and equal dates have stable ids
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: deleting selected closed chapter selects its neighbour and resumes active following
+00:01 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: individual deletion cascades only its audio and creates cleanup task
+00:02 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: closed period deletes its content atomically but preserves schedule and active period
+00:02 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: attendance revocation uses shared meeting owner after stopping audio
+00:02 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: real meeting revocation preserves notes and voice
+00:02 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: failed private audio cleanup remains queued and removes the file on retry
+00:02 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: period delete resolves only due memories of that period inside the transaction
+00:04 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture sponsor history event and its detail when requested
+00:04 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture closed chapter trash and event deletion confirmation when requested
+00:04 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:06 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:10 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart:62:26)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:10 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:12 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:12 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:12 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:13 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: meeting event opens the stable occurrence
+00:13 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: v5 migration retains unlinked notes and links new notes to the active period
+00:13 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:13 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:13 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:14 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:19 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:21 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:22 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:22 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:22 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:24 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: layout selection belongs to the page and preserves calendar filter and period
+00:26 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: layout selection belongs to the page and preserves calendar filter and period
+00:27 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+00:27 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A pins and replaces month while B prints the date spine once per day
+00:30 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: committed note updates both views and statistics without reopening
+00:31 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+00:35 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 Hónapsáv: 19/1033 event tiles mounted including cache
+T3 Dátumgerinc: 21/1033 event tiles mounted including cache
+T3 Hónapmutató: 19/1033 event tiles mounted including cache
+T3 December jump: 20/1033 event tiles mounted including cache
+00:44 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: all layouts retain the shared detail edit meeting and delete actions
+00:50 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: a short final year can reach the top after an index jump
+00:51 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A B C visual evidence and narrow enlarged text control
+00:54 +40: All tests passed!

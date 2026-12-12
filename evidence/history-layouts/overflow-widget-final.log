@@ -1,0 +1,30 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted lib/features/history/presentation/history_page.dart
+Formatted 1 file (1 changed) in 0.33 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:04 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:04 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:04 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:04 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:10 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: layout selection belongs to the page and preserves calendar filter and period
+00:11 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: history remains usable on a small screen with enlarged text
+00:11 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A pins and replaces month while B prints the date spine once per day
+00:12 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A pins and replaces month while B prints the date spine once per day
+00:14 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: committed note updates both views and statistics without reopening
+00:16 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+00:21 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 Hónapsáv: 19/1033 event tiles mounted including cache
+T3 Dátumgerinc: 21/1033 event tiles mounted including cache
+T3 Hónapmutató: 19/1033 event tiles mounted including cache
+T3 December jump: 20/1033 event tiles mounted including cache
+00:29 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: all layouts retain the shared detail edit meeting and delete actions
+00:34 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A B C visual evidence and narrow enlarged text control
+00:38 +14: All tests passed!

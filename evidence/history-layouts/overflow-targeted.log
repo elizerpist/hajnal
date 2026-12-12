@@ -1,0 +1,118 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted 2 files (0 changed) in 0.22 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: discussed sponsor topic is a filterable event with its original id and text
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: follows restart only while following the current period
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: events and note count share the same underlying period
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: filter persists across periods and equal dates have stable ids
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: deleting selected closed chapter selects its neighbour and resumes active following
+00:05 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: individual deletion cascades only its audio and creates cleanup task
+00:05 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: closed period deletes its content atomically but preserves schedule and active period
+00:05 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: attendance revocation uses shared meeting owner after stopping audio
+00:05 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: real meeting revocation preserves notes and voice
+00:05 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: failed private audio cleanup remains queued and removes the file on retry
+00:06 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: period delete resolves only due memories of that period inside the transaction
+00:08 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture sponsor history event and its detail when requested
+00:08 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture closed chapter trash and event deletion confirmation when requested
+00:08 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:12 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:16 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:9424:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart:62:26)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:16 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:18 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:18 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:19 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:19 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+00:20 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:21 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:21 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:21 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+00:27 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:32 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:35 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:35 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:35 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+00:35 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+
+Warning: A call to tap() with finder "Found 1 widget with widget matching predicate: [
+  RawTooltip-[LabeledGlobalKey<RawTooltipState>#86aff]("Szűrés törlése", hover delay: 0:00:00.000000, touch delay: 0:00:01.500000, dismiss delay: 0:00:00.100000, triggerMode: TooltipTriggerMode.longPress, enableFeedback: true, positionDelegate: Closure: (TooltipPositionContext) => Offset from Function '_getDefaultPositionDelegate@1519220820':., state: RawTooltipState#3db65(ticker inactive)),
+]" derived an Offset (Offset(370.0, 506.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: _RenderLayoutSurrogateProxyBox#ea394 relayoutBoundary=up20
+The hit test result at that offset is: HitTestResult(RenderDecoratedBox#8bdf0@Offset(294.0, 59.5), RenderConstrainedBox#cf744@Offset(294.0, 59.5), RenderPointerListener#e55b7@Offset(294.0, 59.5), RenderSemanticsAnnotations#23ead@Offset(294.0, 59.5), RenderMouseRegion#a41fe@Offset(294.0, 59.5), RenderSemanticsAnnotations#96c9e@Offset(294.0, 59.5), _RenderInkFeatures#ce806@Offset(294.0, 59.5), RenderPhysicalModel#c69e5@Offset(294.0, 59.5), RenderFlex#90834@Offset(352.0, 59.5), RenderStack#0ab25@Offset(352.0, 59.5), RenderRepaintBoundary#2461a@Offset(352.0, 59.5), RenderIndexedSemantics#53ccb@Offset(352.0, 59.5), RenderSliverList@(mainAxis: 59.50000000000006, crossAxis: 352.0), RenderSliverPadding@(mainAxis: 59.50000000000006, crossAxis: 352.0), RenderViewport#81f3e@Offset(352.0, 59.5), RenderIgnorePointer#5c8ce@Offset(352.0, 59.5), RenderSemanticsAnnotations#a7eaa@Offset(352.0, 59.5), RenderPointerListener#26818@Offset(352.0, 59.5), RenderSemanticsGestureHandler#04818@Offset(352.0, 59.5), RenderPointerListener#a1a51@Offset(352.0, 59.5), _RenderScrollSemantics#147e0@Offset(352.0, 59.5), RenderClipRect#c2850@Offset(352.0, 59.5), RenderFlex#9608d@Offset(352.0, 355.9), RenderPadding#4c81e@Offset(370.0, 506.9), RenderStack#4a0f3@Offset(370.0, 506.9), RenderRepaintBoundary#19e3e@Offset(370.0, 506.9), RenderIndexedSemantics#4604c@Offset(370.0, 506.9), RenderSliverFillViewport@(mainAxis: 370.0, crossAxis: 506.90000000000003), _RenderSliverFractionalPadding@(mainAxis: 370.0, crossAxis: 506.90000000000003), RenderViewport#eadaf@Offset(370.0, 506.9), RenderIgnorePointer#c3554@Offset(370.0, 506.9), RenderSemanticsAnnotations#44c07@Offset(370.0, 506.9), RenderPointerListener#3f35d@Offset(370.0, 506.9), RenderSemanticsGestureHandler#3b1bf@Offset(370.0, 506.9), RenderPointerListener#7e813@Offset(370.0, 506.9), _RenderScrollSemantics#4b0e1@Offset(370.0, 506.9), RenderClipRect#faaf0@Offset(370.0, 506.9), RenderStack#c3310@Offset(370.0, 506.9), RenderCustomMultiChildLayoutBox#7f77b@Offset(370.0, 506.9), _RenderInkFeatures#cd313@Offset(370.0, 506.9), RenderPhysicalModel#82312@Offset(370.0, 506.9), RenderSemanticsAnnotations#87647@Offset(370.0, 506.9), RenderRepaintBoundary#e4e6f@Offset(370.0, 506.9), RenderIgnorePointer#fa62e@Offset(370.0, 506.9), RenderAnimatedOpacity#55924@Offset(370.0, 506.9), RenderAnimatedOpacity#0c5f1@Offset(370.0, 506.9), _RenderColoredBox#16dd7@Offset(370.0, 506.9), RenderAnimatedOpacity#f2e57@Offset(370.0, 506.9), RenderIgnorePointer#c3e83@Offset(370.0, 506.9), RenderAnimatedOpacity#952cb@Offset(370.0, 506.9), RenderRepaintBoundary#da8d5@Offset(370.0, 506.9), RenderSemanticsAnnotations#98bbf@Offset(370.0, 506.9), RenderOffstage#d393d@Offset(370.0, 506.9), RenderSemanticsAnnotations#d0f2f@Offset(370.0, 506.9), _RenderTheater#ee293@Offset(370.0, 506.9), RenderAbsorbPointer#ef72e@Offset(370.0, 506.9), RenderPointerListener#9a587@Offset(370.0, 506.9), RenderSemanticsAnnotations#4947d@Offset(370.0, 506.9), RenderCustomPaint#3ecce@Offset(370.0, 506.9), RenderSemanticsAnnotations#b4fa7@Offset(370.0, 506.9), RenderSemanticsAnnotations#aeaee@Offset(370.0, 506.9), RenderSemanticsAnnotations#eeb82@Offset(370.0, 506.9), RenderTapRegionSurface#cc505@Offset(370.0, 506.9), RenderSemanticsAnnotations#6ccb5@Offset(370.0, 506.9), RenderSemanticsAnnotations#d6ab0@Offset(370.0, 506.9), HitTestEntry<HitTestTarget>#5fe18(_ReusableRenderView#7d07b), HitTestEntry<HitTestTarget>#b194a(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart:176:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:40 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "202 esemény": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart:178:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart line 178
+The test description was:
+  large chapter builds a viewport of rows and both icons use the same filter
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:42 +30 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A pins and replaces month while B prints the date spine once per day
+00:42 +30 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter [E]
+  Test failed. See exception logs above.
+  The test description was: large chapter builds a viewport of rows and both icons use the same filter
+  
+00:44 +31 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: history remains usable on a small screen with enlarged text
+00:44 +32 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+00:46 +33 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+00:50 +34 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 Hónapsáv: 16/1033 event tiles mounted including cache
+T3 Dátumgerinc: 18/1033 event tiles mounted including cache
+T3 Hónapmutató: 16/1033 event tiles mounted including cache
+00:55 +35 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 December jump: 17/1033 event tiles mounted including cache
+01:01 +36 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: all layouts retain the shared detail edit meeting and delete actions
+01:07 +37 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A B C visual evidence and narrow enlarged text control
+01:10 +38 -1: Some tests failed.

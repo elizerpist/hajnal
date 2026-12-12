@@ -414,9 +414,26 @@ void main() {
     },
   );
 
+  testWidgets('a short final year can reach the top after an index jump', (
+    tester,
+  ) async {
+    await mount(tester);
+    await choose(tester, 'Hónapmutató');
+    await selectYear(tester, 2026);
+    expect(currentMonth(tester), '2026. január');
+    expect(find.text('2025. február'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('A B C visual evidence and narrow enlarged text control', (
     tester,
   ) async {
+    final onError = FlutterError.onError!;
+    FlutterError.onError = (details) {
+      debugPrint(details.toString());
+      onError(details);
+    };
+    addTearDown(() => FlutterError.onError = onError);
     final destination = Platform.environment['HAJNAL_LAYOUT_CAPTURE_DIR'];
     if (destination != null) {
       await tester.runAsync(() async {
@@ -462,6 +479,22 @@ void main() {
             findsWidgets,
           );
           expect(tester.takeException(), isNull);
+          if (name == 'Hónapmutató') {
+            final year = find.byKey(const ValueKey('history-index-year'));
+            expect(year.hitTestable(), findsOneWidget);
+            expect(tester.getSize(year).height, greaterThanOrEqualTo(48));
+            await tester.tap(year);
+            await tester.pumpAndSettle();
+            final item = find.widgetWithText(CheckedPopupMenuItem<int>, '2026');
+            expect(item.hitTestable(), findsOneWidget);
+            expect(tester.getSize(item).width, greaterThanOrEqualTo(160));
+            await tester.tap(item);
+            await tester.pumpAndSettle();
+            expect(currentMonth(tester), '2026. január');
+            await selectYear(tester, 2025);
+            expect(currentMonth(tester), '2025. január');
+            expect(tester.takeException(), isNull);
+          }
         }
         if (destination != null && (!narrow || name == 'Hónapmutató')) {
           await tester.runAsync(

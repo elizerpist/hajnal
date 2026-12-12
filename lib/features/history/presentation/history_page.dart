@@ -207,6 +207,193 @@ class _HistoryChapterState extends State<_HistoryChapter> {
     final events = c.visibleEvents(p);
     final filter = c.filter;
     final infoTop = HistoryVisual.infoTopFor(context);
+    final introduction = <Widget>[
+      ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: HistoryVisual.cardMaxHeight(
+            context,
+            infoTop,
+            events.length,
+          ),
+        ),
+        child: SingleChildScrollView(
+          child: AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 280),
+            alignment: Alignment.topCenter,
+            child: Container(
+              key: const Key('history-period-card'),
+              constraints: const BoxConstraints(minHeight: 102),
+              decoration: style
+                  .card(CardRole.content)
+                  .copyWith(borderRadius: HistoryVisual.infoCorner),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  InkWell(
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    borderRadius: HistoryVisual.infoCorner,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 16, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  p.isScrollFixture
+                                      ? 'LEZÁRT TESZTIDŐSZAK'
+                                      : p.active
+                                      ? 'JELENLEGI IDŐSZAK'
+                                      : 'LEZÁRT IDŐSZAK',
+                                  style: HistoryVisual.heading(style),
+                                ),
+                                Text(
+                                  '${widget.controller.days(p)} nap tiszta',
+                                  style: HistoryVisual.periodDays(style),
+                                ),
+                                Text(
+                                  '${historyDate(context, p.start)} – ${p.active ? 'jelenleg' : historyDate(context, p.closedAt!.toLocal())}',
+                                  style: style.text(TextRole.helper),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircleAvatar(
+                                radius: 27,
+                                backgroundColor: style.color('selected'),
+                                child: Icon(
+                                  Icons.eco_outlined,
+                                  color: style.color('accent'),
+                                ),
+                              ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 64,
+                                    child: Text(
+                                      'Számokban',
+                                      textAlign: TextAlign.center,
+                                      style: HistoryVisual.caption(style),
+                                    ),
+                                  ),
+                                  Icon(
+                                    _expanded
+                                        ? Icons.keyboard_arrow_up
+                                        : Icons.keyboard_arrow_down,
+                                    size: 12,
+                                    color: style.color('secondary'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_expanded)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Divider(),
+                          Text(
+                            'Idővonalam számokban',
+                            style: style.text(TextRole.helper),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              for (final type in HistoryEventType.filterable)
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 7),
+                                    child: _HistoryMetric(
+                                      type: type,
+                                      count: switch (type) {
+                                        HistoryEventType.note => p.notes.length,
+                                        HistoryEventType.reflection =>
+                                          p.reflections.length,
+                                        HistoryEventType.meeting =>
+                                          p.meetings.length,
+                                        HistoryEventType.sponsor =>
+                                          p.sponsorTopics.length,
+                                        _ => 0,
+                                      },
+                                      selected: type == filter,
+                                      onTap: () => c.toggleFilter(type),
+                                    ),
+                                  ),
+                                ),
+                              if (!p.active && c.deletion != null) ...[
+                                IconButton(
+                                  tooltip: 'Időszak törlése',
+                                  icon: const Icon(Icons.delete_outline),
+                                  color: HistoryVisual.deletionIcon,
+                                  onPressed: () => confirmHistoryDeletion(
+                                    context,
+                                    title: 'Időszak törlése?',
+                                    message:
+                                        '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
+                                    action: 'Időszak törlése',
+                                    onConfirm: () =>
+                                        widget.controller.deletePeriod(p.id),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 28),
+      Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Az utam pillanatai',
+                  style: style.text(TextRole.cardTitle),
+                ),
+                Text(
+                  filter == null
+                      ? '${events.length} esemény'
+                      : '${events.length} esemény · ${HistoryEventAppearance.of(filter, style).label}',
+                  style: style.text(TextRole.helper),
+                ),
+              ],
+            ),
+          ),
+          if (filter != null)
+            IconButton(
+              icon: const Icon(Icons.filter_alt_off_outlined),
+              tooltip: 'Szűrés törlése',
+              onPressed: () => c.toggleFilter(filter),
+            )
+          else
+            Icon(Icons.bar_chart, color: style.color('secondary')),
+        ],
+      ),
+      const SizedBox(height: 12),
+    ];
     return Stack(
       children: [
         Positioned(
@@ -235,258 +422,72 @@ class _HistoryChapterState extends State<_HistoryChapter> {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(18, infoTop, 18, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: HistoryVisual.cardMaxHeight(
-                    context,
-                    infoTop,
-                    events.length,
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  child: AnimatedSize(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 280),
-                    alignment: Alignment.topCenter,
-                    child: Container(
-                      key: const Key('history-period-card'),
-                      constraints: const BoxConstraints(minHeight: 102),
-                      decoration: style
-                          .card(CardRole.content)
-                          .copyWith(borderRadius: HistoryVisual.infoCorner),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!widget.calendar &&
+                    widget.layout != HistoryListLayout.original)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: constraints.maxHeight * .4,
+                    ),
+                    child: SingleChildScrollView(
                       child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          InkWell(
-                            onTap: () => setState(() => _expanded = !_expanded),
-                            borderRadius: HistoryVisual.infoCorner,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                18,
-                                14,
-                                16,
-                                12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          p.isScrollFixture
-                                              ? 'LEZÁRT TESZTIDŐSZAK'
-                                              : p.active
-                                              ? 'JELENLEGI IDŐSZAK'
-                                              : 'LEZÁRT IDŐSZAK',
-                                          style: HistoryVisual.heading(style),
-                                        ),
-                                        Text(
-                                          '${widget.controller.days(p)} nap tiszta',
-                                          style: HistoryVisual.periodDays(
-                                            style,
-                                          ),
-                                        ),
-                                        Text(
-                                          '${historyDate(context, p.start)} – ${p.active ? 'jelenleg' : historyDate(context, p.closedAt!.toLocal())}',
-                                          style: style.text(TextRole.helper),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 27,
-                                        backgroundColor: style.color(
-                                          'selected',
-                                        ),
-                                        child: Icon(
-                                          Icons.eco_outlined,
-                                          color: style.color('accent'),
-                                        ),
-                                      ),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SizedBox(
-                                            width: 64,
-                                            child: Text(
-                                              'Számokban',
-                                              textAlign: TextAlign.center,
-                                              style: HistoryVisual.caption(
-                                                style,
-                                              ),
-                                            ),
-                                          ),
-                                          Icon(
-                                            _expanded
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.keyboard_arrow_down,
-                                            size: 12,
-                                            color: style.color('secondary'),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          if (_expanded)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Divider(),
-                                  Text(
-                                    'Idővonalam számokban',
-                                    style: style.text(TextRole.helper),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      for (final type
-                                          in HistoryEventType.filterable)
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              right: 7,
-                                            ),
-                                            child: _HistoryMetric(
-                                              type: type,
-                                              count: switch (type) {
-                                                HistoryEventType.note =>
-                                                  p.notes.length,
-                                                HistoryEventType.reflection =>
-                                                  p.reflections.length,
-                                                HistoryEventType.meeting =>
-                                                  p.meetings.length,
-                                                HistoryEventType.sponsor =>
-                                                  p.sponsorTopics.length,
-                                                _ => 0,
-                                              },
-                                              selected: type == filter,
-                                              onTap: () => c.toggleFilter(type),
-                                            ),
-                                          ),
-                                        ),
-                                      if (!p.active && c.deletion != null) ...[
-                                        IconButton(
-                                          tooltip: 'Időszak törlése',
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                          ),
-                                          color: HistoryVisual.deletionIcon,
-                                          onPressed: () => confirmHistoryDeletion(
-                                            context,
-                                            title: 'Időszak törlése?',
-                                            message:
-                                                '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
-                                            action: 'Időszak törlése',
-                                            onConfirm: () => widget.controller
-                                                .deletePeriod(p.id),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: introduction,
                       ),
                     ),
-                  ),
+                  )
+                else
+                  ...introduction,
+                Expanded(
+                  child: widget.calendar
+                      ? HistoryCalendar(
+                          key: ValueKey('calendar-${p.id}'),
+                          events: events,
+                          active: p.active,
+                          filter: filter,
+                          onTypeTap: c.toggleFilter,
+                          onDelete: c.deletion == null ? null : c.deleteEvent,
+                          onMeeting: widget.onMeeting,
+                          onReflection: p.isScrollFixture
+                              ? null
+                              : widget.onReflection,
+                          initialDate: p.active
+                              ? widget.controller.now()
+                              : p.start,
+                        )
+                      : widget.layout != HistoryListLayout.original
+                      ? HistoryTimeline(
+                          key: ValueKey((p.id, filter, widget.layout, events)),
+                          events: events,
+                          layout: widget.layout,
+                          rows: _rows(events),
+                          active: p.active,
+                          filter: filter,
+                          onTypeTap: widget.controller.toggleFilter,
+                          onDelete: c.deletion == null ? null : c.deleteEvent,
+                          onMeeting: widget.onMeeting,
+                          onReflection: p.isScrollFixture
+                              ? null
+                              : widget.onReflection,
+                        )
+                      : HistoryEventList(
+                          events: events,
+                          active: p.active,
+                          key: ValueKey((p.id, filter)),
+                          filter: filter,
+                          onTypeTap: widget.controller.toggleFilter,
+                          onDelete: c.deletion == null ? null : c.deleteEvent,
+                          onMeeting: widget.onMeeting,
+                          onReflection: p.isScrollFixture
+                              ? null
+                              : widget.onReflection,
+                        ),
                 ),
-              ),
-              const SizedBox(height: 28),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Az utam pillanatai',
-                          style: style.text(TextRole.cardTitle),
-                        ),
-                        Text(
-                          filter == null
-                              ? '${events.length} esemény'
-                              : '${events.length} esemény · ${HistoryEventAppearance.of(filter, style).label}',
-                          style: style.text(TextRole.helper),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (filter != null)
-                    IconButton(
-                      icon: const Icon(Icons.filter_alt_off_outlined),
-                      tooltip: 'Szűrés törlése',
-                      onPressed: () => c.toggleFilter(filter),
-                    )
-                  else
-                    Icon(Icons.bar_chart, color: style.color('secondary')),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: widget.calendar
-                    ? HistoryCalendar(
-                        key: ValueKey('calendar-${p.id}'),
-                        events: events,
-                        active: p.active,
-                        filter: filter,
-                        onTypeTap: c.toggleFilter,
-                        onDelete: c.deletion == null ? null : c.deleteEvent,
-                        onMeeting: widget.onMeeting,
-                        onReflection: p.isScrollFixture
-                            ? null
-                            : widget.onReflection,
-                        initialDate: p.active
-                            ? widget.controller.now()
-                            : p.start,
-                      )
-                    : widget.layout != HistoryListLayout.original
-                    ? HistoryTimeline(
-                        key: ValueKey((p.id, filter, widget.layout, events)),
-                        events: events,
-                        layout: widget.layout,
-                        rows: _rows(events),
-                        active: p.active,
-                        filter: filter,
-                        onTypeTap: widget.controller.toggleFilter,
-                        onDelete: c.deletion == null ? null : c.deleteEvent,
-                        onMeeting: widget.onMeeting,
-                        onReflection: p.isScrollFixture
-                            ? null
-                            : widget.onReflection,
-                      )
-                    : HistoryEventList(
-                        events: events,
-                        active: p.active,
-                        key: ValueKey((p.id, filter)),
-                        filter: filter,
-                        onTypeTap: widget.controller.toggleFilter,
-                        onDelete: c.deletion == null ? null : c.deleteEvent,
-                        onMeeting: widget.onMeeting,
-                        onReflection: p.isScrollFixture
-                            ? null
-                            : widget.onReflection,
-                      ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

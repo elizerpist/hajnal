@@ -32,3 +32,12 @@ Egyetlen új, indokolt prezentációs függőség: `scrollable_positioned_list: 
 | T4 | DONE | közvetlenül megtekintett A/B/C és keskeny/nagybetűs PNG-k, overflow és elérhetőség widgetellenőrzése |
 
 A helyi Flutter-ellenőrzés Ubuntu/proot alatt készült. APK-build és telefonos teszt nem része ennek a feladatnak. A térkép, assetek, v19 migráció és kiadási kapuk változatlanok.
+
+
+## HUMAN-kiadás előtti overflow-javítás
+
+A későbbi normál CI-próba a képrögzítéskor betöltött fontok nélkül 48 px-es
+alsó overflow-t tárt fel. A javítás, az évmenü és az utolsó évre ugrás
+regressziója, a források és az aktuális ellenőrzési állapot a
+[javítási jegyzékben](narrow-overflow-fix.md) szerepelnek.
+A korábbi fenti képek és naplók az eredeti implementációs mérföldkő bizonyítékai.
