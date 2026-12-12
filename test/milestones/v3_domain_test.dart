@@ -49,9 +49,9 @@ int? minimumRoads(List<WaterTile> initial, Cell anchor, int size) {
           final c = neighbor(source.key, side);
           if ((source.value & (1 << side)) != 0 &&
               c.column >= 0 &&
-              c.column < 14 &&
+              c.column < WaterBoard.size &&
               c.row >= 0 &&
-              c.row < 14 &&
+              c.row < WaterBoard.size &&
               !occupied.contains(c) &&
               !grid.containsKey(c)) {
             frontier.add(c);

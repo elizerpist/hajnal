@@ -45,7 +45,8 @@ void main() {
       addTearDown(catalog.dispose);
       await catalog.prepareDuskMaterials();
       final material = catalog.duskMaterials!;
-      expect(material.grass.width, 384);
+      expect(material.grass.width, 512);
+      expect(material.meadowPeriod, const Size(768, 768));
       expect(material.rock.width, 576);
       expect(material.basicLand.contains(const Offset(64, 64)), isTrue);
       final overlays = manifest['overlays'] as List;

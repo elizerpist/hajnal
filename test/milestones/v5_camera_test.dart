@@ -2,6 +2,8 @@ import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/presentation/board_camera.dart';
+import 'package:hajnal/features/milestones/domain/water_board.dart'
+    show WaterBoard;
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
 
 void main() {
@@ -24,8 +26,8 @@ void main() {
         const Rect.fromLTWH(0, 0, 412, 892),
         const Offset(206, 379.1),
       );
-      for (var y = 0; y <= 14; y++) {
-        for (var x = 0; x <= 14; x++) {
+      for (var y = 0; y <= WaterBoard.size; y++) {
+        for (var x = 0; x <= WaterBoard.size; x++) {
           final p = Offset(x.toDouble(), y.toDouble());
           expect(
             (full.project(p) - compact.project(p) - const Offset(16, 189.1))
@@ -135,8 +137,8 @@ void main() {
       projection: BoardProjection.perspective(),
     );
     var count = 0;
-    for (var y = 0; y < 14; y++) {
-      for (var x = 0; x < 14; x++) {
+    for (var y = 0; y < WaterBoard.size; y++) {
+      for (var x = 0; x < WaterBoard.size; x++) {
         for (final p in camera.clippedWorldPolygon(
           Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1),
         )) {

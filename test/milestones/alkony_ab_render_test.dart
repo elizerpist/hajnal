@@ -353,7 +353,7 @@ void main() {
       tester.widget<WaterBoardView>(find.byType(WaterBoardView)).theme,
       MapArtworkTheme.dusk,
     );
-    await tester.ensureVisible(find.text('Víztábla  14 × 14'));
+    await tester.ensureVisible(find.text('Víztábla  16 × 16'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Teljes képernyős térkép'));
     await tester.pump();

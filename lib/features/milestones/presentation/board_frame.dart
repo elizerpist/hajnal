@@ -98,13 +98,13 @@ class BoardFrame {
       final bounds = worldPath.getBounds();
       visibleCells = <Cell>[];
       for (
-        var y = bounds.top.floor().clamp(0, 14);
-        y < bounds.bottom.ceil().clamp(0, 14);
+        var y = bounds.top.floor().clamp(0, waterBoardSize);
+        y < bounds.bottom.ceil().clamp(0, waterBoardSize);
         y++
       ) {
         for (
-          var x = bounds.left.floor().clamp(0, 14);
-          x < bounds.right.ceil().clamp(0, 14);
+          var x = bounds.left.floor().clamp(0, waterBoardSize);
+          x < bounds.right.ceil().clamp(0, waterBoardSize);
           x++
         ) {
           final cell = Cell(x, y);

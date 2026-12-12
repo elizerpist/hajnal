@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
-import 'package:hajnal/features/milestones/domain/water_view_data.dart';
+import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:hajnal/features/milestones/presentation/board_camera.dart';
 import 'package:hajnal/features/milestones/presentation/board_focus.dart';
 import 'package:hajnal/features/milestones/presentation/board_projection.dart';
@@ -161,7 +161,7 @@ void main() {
         test(
           'station and open gate at world edges: 3D=$perspective zoom=$zoom viewport=$viewport',
           () {
-            for (final anchor in [const Cell(0, 0), const Cell(11, 11)]) {
+            for (final anchor in [const Cell(0, 0), const Cell(13, 13)]) {
               const origin = Cell(3, 3);
               final station = StationFootprint(anchor, 3, key: 'garden_cinema');
               final input = cameraFor(
@@ -176,8 +176,8 @@ void main() {
                 origin: origin,
                 station: focusView(station),
               );
-              expect(result.column, inInclusiveRange(-3, 10));
-              expect(result.row, inInclusiveRange(-3, 10));
+              expect(result.column, inInclusiveRange(-3, WaterBoard.size - 4));
+              expect(result.row, inInclusiveRange(-3, WaterBoard.size - 4));
               final camera = cameraFor(
                 result,
                 viewport: viewport,
@@ -188,9 +188,9 @@ void main() {
               final usable = station.gates.where(
                 (gate) =>
                     gate.neighbor.column >= 0 &&
-                    gate.neighbor.column < 14 &&
+                    gate.neighbor.column < WaterBoard.size &&
                     gate.neighbor.row >= 0 &&
-                    gate.neighbor.row < 14,
+                    gate.neighbor.row < WaterBoard.size,
               );
               expect(
                 usable.any((gate) => visible(camera, gateTarget(gate))),

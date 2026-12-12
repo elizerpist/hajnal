@@ -1,0 +1,10 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing csillag-allomasok...
+
+   info • Unnecessary braces in a string interpolation • lib/features/milestones/presentation/water_page.dart:1929:48 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation • lib/features/milestones/presentation/water_page.dart:1929:68 • unnecessary_brace_in_string_interps
+
+2 issues found. (ran in 145.4s)

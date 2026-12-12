@@ -1926,7 +1926,7 @@ class _WaterPageState extends State<WaterPage> with WidgetsBindingObserver {
                               LayoutBuilder(
                                 builder: (context, constraints) {
                                   final title = Text(
-                                    'Víztábla  14 × 14',
+                                    'Víztábla  $waterBoardSize × $waterBoardSize',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.titleMedium,
@@ -2665,8 +2665,8 @@ class _CameraRow extends StatelessWidget {
     final label = Text(
       visible.isEmpty
           ? 'Nincs látható mező'
-          : '${visible.left.floor().clamp(0, 13) + 1}–${visible.right.ceil().clamp(1, 14)}. oszlop\n'
-                '${visible.top.floor().clamp(0, 13) + 1}–${visible.bottom.ceil().clamp(1, 14)}. sor',
+          : '${visible.left.floor().clamp(0, waterBoardSize - 1) + 1}–${visible.right.ceil().clamp(1, waterBoardSize)}. oszlop\n'
+                '${visible.top.floor().clamp(0, waterBoardSize - 1) + 1}–${visible.bottom.ceil().clamp(1, waterBoardSize)}. sor',
     );
     final arrows = [
       arrow(Icons.arrow_back, 'Nézet balra', -1, 0, controller.canMove(-1, 0)),
@@ -2748,7 +2748,7 @@ class _MapPainter extends CustomPainter {
   final BoardFrame frame;
   @override
   void paint(Canvas canvas, Size size) {
-    final unit = size.width / 14;
+    final unit = size.width / waterBoardSize;
     canvas.drawRect(Offset.zero & size, Paint()..color = background);
     canvas.drawPath(
       frame.visibleWorldPath.transform(

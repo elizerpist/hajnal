@@ -4,11 +4,15 @@ import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 
 const edgeRoot = StationFootprint(Cell(12, 7), 1, key: 'lookout');
-const edgeRoads = [WaterTile(13, 7, TileType.straight, 0)];
+const edgeRoads = [
+  WaterTile(13, 7, TileType.straight, 0),
+  WaterTile(14, 7, TileType.straight, 0),
+  WaterTile(15, 7, TileType.straight, 0),
+];
 
 List<WaterTile> fragmentedRoads() => [
-  for (var y = 0; y < 14; y += 2)
-    for (var x = 0; x < 14; x++)
+  for (var y = 0; y < WaterBoard.size; y += 2)
+    for (var x = 0; x < WaterBoard.size; x++)
       if (x != 0 || y != 0)
         WaterTile(
           x,
@@ -19,8 +23,8 @@ List<WaterTile> fragmentedRoads() => [
 ];
 
 List<WaterTile> fullRoads({Cell? hole}) => [
-  for (var y = 0; y < 14; y++)
-    for (var x = 0; x < 14; x++)
+  for (var y = 0; y < WaterBoard.size; y++)
+    for (var x = 0; x < WaterBoard.size; x++)
       if ((x != 0 || y != 0) && Cell(x, y) != hole)
         WaterTile(x, y, TileType.straight, 0),
 ];
@@ -60,14 +64,16 @@ List<WaterTile> singleDockFootprintRoads() {
     (12, 13): 11,
   };
   return [
-    for (var y = 0; y < 14; y++)
-      for (var x = 0; x < 14; x++)
+    for (var y = 0; y < WaterBoard.size; y++)
+      for (var x = 0; x < WaterBoard.size; x++)
         if ((x != 0 || y != 0) && !(x >= 4 && x <= 6 && y >= 4 && y <= 6))
           for (final (type, turns) in [
             [
               for (final type in TileType.values)
                 for (var turns = 0; turns < 4; turns++)
-                  if (PathRules.mask(type, turns) == (masks[(x, y)] ?? 10))
+                  if (PathRules.mask(type, turns) ==
+                      (masks[(x, y)] ??
+                          (x >= 14 ? 5 : (y >= 14 && x == 13 ? 13 : 10))))
                     (type, turns),
             ].first,
           ])
@@ -80,14 +86,14 @@ void main() {
     'native edge fixture counts and deterministic disconnected fallback',
     () {
       final scan = PathRules.stationCandidates(
-        edgeRoads,
+        [const WaterTile(15, 7, TileType.straight, 0)],
         size: 3,
         milestone: moonDock,
-        stations: [edgeRoot],
+        stations: [const StationFootprint(Cell(14, 7), 1, key: 'lookout')],
       );
-      expect(scan.availability.freeCells, 194);
-      expect(scan.availability.freeFootprints, 138);
-      expect(scan.availability.geometryCompatible, 135);
+      expect(scan.availability.freeCells, 254);
+      expect(scan.availability.freeFootprints, 190);
+      expect(scan.availability.geometryCompatible, 187);
       expect(scan.exact, isEmpty);
       expect(scan.fallback, StationFallback.freePort);
       expect(scan.options.first, const Cell(0, 0));
@@ -100,9 +106,9 @@ void main() {
       milestone: moonDock,
       stations: [const StationFootprint(Cell(0, 0), 1, key: 'lookout')],
     );
-    expect(fit[1]!.freeCells, 98);
-    expect(fit[1]!.freeFootprints, 98);
-    expect(fit[1]!.geometryCompatible, 97);
+    expect(fit[1]!.freeCells, 128);
+    expect(fit[1]!.freeFootprints, 128);
+    expect(fit[1]!.geometryCompatible, 127);
     expect(fit[1]!.fits, isTrue);
     for (final size in [2, 3]) {
       expect(fit[size]!.freeFootprints, 0);
@@ -146,7 +152,7 @@ void main() {
         [],
         size: 3,
         milestone: moonDock,
-        stations: [const StationFootprint(Cell(13, 7), 1, key: 'lookout')],
+        stations: [const StationFootprint(Cell(15, 7), 1, key: 'lookout')],
       );
       expect(scan.availability.fits, isTrue);
       expect(scan.exact, isEmpty);
@@ -154,8 +160,8 @@ void main() {
       expect(scan.options.first, const Cell(0, 0));
       for (final size in [1, 2, 3]) {
         final expected = [
-          for (var y = 0; y <= 14 - size; y++)
-            for (var x = 0; x < 14 - size; x++) Cell(x, y),
+          for (var y = 0; y <= WaterBoard.size - size; y++)
+            for (var x = 0; x < WaterBoard.size - size; x++) Cell(x, y),
         ];
         final root = PathRules.rootCandidates([], size: size);
         final unified = PathRules.stationCandidates(
@@ -165,7 +171,7 @@ void main() {
         );
         expect(root, expected);
         expect(unified.options, expected);
-        expect(root.every((c) => c.column + size < 14), isTrue);
+        expect(root.every((c) => c.column + size < WaterBoard.size), isTrue);
       }
     },
   );
@@ -195,9 +201,10 @@ void main() {
           ),
         );
         expect(
-          scan.exact.map((c) => c.row * 14 + c.column).toList(),
+          scan.exact.map((c) => c.row * WaterBoard.size + c.column).toList(),
           orderedEquals(
-            scan.exact.map((c) => c.row * 14 + c.column).toList()..sort(),
+            scan.exact.map((c) => c.row * WaterBoard.size + c.column).toList()
+              ..sort(),
           ),
         );
       }

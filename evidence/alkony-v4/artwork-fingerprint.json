@@ -1,0 +1,366 @@
+{
+  "artworkCommit": "02c488acfbb718563bfb660546c3b456c8413759",
+  "fileCount": 72,
+  "files": [
+    {
+      "path": "assets/artwork/milestones/dusk/composition/legacy/garden_cinema_1x1_ground_detail_v4.svg",
+      "gitBlob": "a456cb23d98806db89953d52462410529f70e720",
+      "sha256": "99c697b63979d1a624cd3cbce7ded5014a5d1e1100b02b9182effa409ac498d7"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/legacy/garden_cinema_2x2_ground_detail_v4.svg",
+      "gitBlob": "4c5840640b8d3058cdcf812b8ed284acd866cc65",
+      "sha256": "fa8322222cbc2055fa119ac165da232b9c914333f720b6af667a438841d98047"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/csillagvonat_1x1_ground_detail_v4.svg",
+      "gitBlob": "acf74d9a3f7d9f0ee5dff94eb23b313142e105d7",
+      "sha256": "de94cd76c35c5a34afe2d8bfd5e58d8da1dbd2db027ab8ac9c14910409fbfcae"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/csillagvonat_2x2_ground_detail_v4.svg",
+      "gitBlob": "9ecf8d9dcac8c25ba7856c814fd3d8b5531387fc",
+      "sha256": "ed6e991d0bd35df5f6258a827270f4b6628cf21e8c5f7b3794274aa4e784668b"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/csillagvonat_3x3_ground_detail_v4.svg",
+      "gitBlob": "933ae9653bd1ebe68d935a538fb65aeb33685aad",
+      "sha256": "501b7e7644db087c7de1019b60a4429222a19f2b8e8fff48064476d060cd7cd7"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/fenyszovo_1x1_ground_detail_v4.svg",
+      "gitBlob": "26fad81e623f0e0c4c6338d22c13409391399c53",
+      "sha256": "44dd268bfe4b7ec8d22c232decb20c16d999fee0870231a1ce89c927384a3d81"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/fenyszovo_2x2_ground_detail_v4.svg",
+      "gitBlob": "ef109091a2bdb6519d944fbfdd34670fc1b6ca5e",
+      "sha256": "31b4ee30c22aef08b845f0c415a1aed070b07c0e82bffbff9502516b9441dd63"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/fenyszovo_3x3_ground_detail_v4.svg",
+      "gitBlob": "94bf721d4d9d9cb69c851622cc1f1feea54302b2",
+      "sha256": "4928bc0666f8a4711c780e60ee6a3cca352a94e2b8f57f12547dec0ef392c74d"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/forditott_obszervatorium_1x1_ground_detail_v4.svg",
+      "gitBlob": "b2c2c81549d35b2c40f5a19799e342efb4274570",
+      "sha256": "17e5680f7f3e55610b3dc5c2276ad6a0ff5eb70eea048e2bd28d492e36d72d05"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/forditott_obszervatorium_2x2_ground_detail_v4.svg",
+      "gitBlob": "b98b6dead36c656746fdb3935fd82a0b27730867",
+      "sha256": "e4079727d94bade0ca3ed756637b1d84717d630bc5e4069871213b8d5f58e22a"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/forditott_obszervatorium_3x3_ground_detail_v4.svg",
+      "gitBlob": "2744fabbe3bede900105ec6087f315108e437e20",
+      "sha256": "07eea457cb891bd586cd315a1a98565cf6e007016d9ba0fd2de46d7fe8301c0c"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/garden_cinema_3x3_ground_detail_v4.svg",
+      "gitBlob": "fe72faf4fadde8eeb703c75de0a4fe904e528e5d",
+      "sha256": "4a19d843e14684b348ffdeef725dd73678e75ce24ae6796bc23bd5ad121f30d6"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/holdsteg_1x1_ground_detail_v4.svg",
+      "gitBlob": "bf9416b9540074e340fdfa0ce184ab399f1e02e2",
+      "sha256": "127322640bcfbcd652b9f9a7802bd0c5e7689fb1d150583b2a32cd028808635b"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/holdsteg_2x2_ground_detail_v4.svg",
+      "gitBlob": "5c43b2704d53f18bb7edac7978f6b568f0dcf2f1",
+      "sha256": "110ff4fee617f416584e88e008e9f1689b32ba9d3eb332cca09dc3b4d0946514"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/holdsteg_3x3_ground_detail_v4.svg",
+      "gitBlob": "61a6ae709e03d52358515191325703bad849c348",
+      "sha256": "34557c58d4464bd951aeb5fa04e0391468cf294c1c1990a47b5beab18d9ef5e8"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/kockavolgy_1x1_ground_detail_v4.svg",
+      "gitBlob": "61168342f77ed9fa746d0521728d30957c23495d",
+      "sha256": "63d396e86906c834ad145203fbd43e3fc0ca342b89de518f06b7e89fa8d74ef5"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/kockavolgy_2x2_ground_detail_v4.svg",
+      "gitBlob": "cee7c9d2fc22ae4631c2f64e704ce5e4b5389358",
+      "sha256": "314585b678b5cdbf12974bb526b70412b0b75187d0fb8bb8c114706cab7891d1"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/kockavolgy_3x3_ground_detail_v4.svg",
+      "gitBlob": "034ee63162b11b4941a5a804a57420dfa8b2971e",
+      "sha256": "0c1216b2712dcb346cdde7319b80e50d8333fd3ce7ae8b724a2af890692eb7ad"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/leghajokikoto_1x1_ground_detail_v4.svg",
+      "gitBlob": "1721a74665d4029af98495ed871982a2ecc299ef",
+      "sha256": "da53def15b80b54e930896409f4a79b9fe19d85aa99269be70ebab94a5e04ed2"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/leghajokikoto_2x2_ground_detail_v4.svg",
+      "gitBlob": "e7d8e889d5184f8ba74e8670f586acd7095827f6",
+      "sha256": "7f41cac4616368c967acb08f2d3a9ea5020e9576770b2affd6cc2fdba12bd3a8"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/leghajokikoto_3x3_ground_detail_v4.svg",
+      "gitBlob": "c01b35d8ba312ebfcadf5a1d2d2a051abb046eab",
+      "sha256": "9e808dae68b4f292b38ab4b824abc4feb68ee916a12299cb7ff22140381cc050"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/lookout_1x1_ground_detail_v4.svg",
+      "gitBlob": "eae5e9845b8f66a94065a5c8250c821c776fefb3",
+      "sha256": "ef7c0cea218a5f17fdd7d3a5bc9ad73a416e8b8f0a0d5c80ae16439e58b51a7d"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/lookout_2x2_ground_detail_v4.svg",
+      "gitBlob": "8535f49efa7e200ba94cbc5535c977fd240c5173",
+      "sha256": "f0d4a4582d2877e8b6f0650180f13f39422504d9ca442f555da3ba2184df1648"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/lookout_3x3_ground_detail_v4.svg",
+      "gitBlob": "17dba18677c750afc26122c235ddd1b49b1864e7",
+      "sha256": "60cdf027c741e16857e71ce69e42a187447d6d9ac4d37efa7121e6d944acfb35"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/vampirkastely_1x1_ground_detail_v4.svg",
+      "gitBlob": "ede0d976edf8e2cb719f54302590693eb96687dd",
+      "sha256": "bde8bcc91a7041706a45d0fe1ea7d22d5dedbc22672cfb08d5e86eda370259ea"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/vampirkastely_2x2_ground_detail_v4.svg",
+      "gitBlob": "9fd0b8a654d6ed0bb4892a5c71da0a311759a36f",
+      "sha256": "9a95eb788391b53a16ef063e0f426f854d7db600691919e3326bf7b807ce8bf8"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/vampirkastely_3x3_ground_detail_v4.svg",
+      "gitBlob": "ed1a109db1243abf39097af9a525206153bca585",
+      "sha256": "a4f77ccef4762211eb177db0d8bcbedcaacf3331d78a1e2395757e604a743da1"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/viharkertesz_1x1_ground_detail_v4.svg",
+      "gitBlob": "b74c0926227766c0f7dec3120659f572d0fe58c0",
+      "sha256": "add4e2094d5123a3c1b90b1316ef4d6d9f7c23b53b80a9c13aa80eb477b9b2e4"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/viharkertesz_2x2_ground_detail_v4.svg",
+      "gitBlob": "6a3d7348fb9c4e57d468c7082c4dfbe71aad6480",
+      "sha256": "0cb165ae264ac407468ffb56ea5b17c43c052586d1f4a3f68418874f3ec5fd1d"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/stations/viharkertesz_3x3_ground_detail_v4.svg",
+      "gitBlob": "01ecbde9e2387e95bfa8607882528972852d5be4",
+      "sha256": "a3d38701e02bc37b781668675c994fc7c49457e3cd72bef2c83f6d0c1c5203bf"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/curve_fern_detail_v4.svg",
+      "gitBlob": "521163167ee66585b832d88401662f391c231f28",
+      "sha256": "1095cec46000ef8987e71ef7d4d6f8fb396c04adc122be1adc47dd0d11fe8118"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/curve_meadow_detail_v4.svg",
+      "gitBlob": "58df033af8dd05842400e73979fa312973118ad3",
+      "sha256": "4bb7da06484cf4d0bb38391ea52953f40396366775782935f4c2cabf362133f8"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/curve_reeds_detail_v4.svg",
+      "gitBlob": "7f6d7284d855fc5de8a011afd1b301b608d18784",
+      "sha256": "7122af1157650344dc8bc6fe7dfc50d1bd0a02b6dcdef21a5eec042ab80d4279"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/straight_gorge_detail_v4.svg",
+      "gitBlob": "68ab5eb8b8ca7802ae35afcdcdd861a199a394cb",
+      "sha256": "fe60016657de00a78584053b6ec964b3a4b8f0acc489375ecbf4af8c6d001178"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/straight_meadow_detail_v4.svg",
+      "gitBlob": "a30793b0eb1ddf3509b24fcc8fa5fa435c990462",
+      "sha256": "b40654e5358a2856323ffd64ab39dc8003701de84dbcd292a46c4aa05bf92c85"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/straight_pines_detail_v4.svg",
+      "gitBlob": "7515d86be8ec5f44405f971ec74e74a6437ab101",
+      "sha256": "1c568071180e4e93aef41d3de0e291c5a3406d85c082cbb5c4e9f5cfe0f20cb5"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/tee_glade_detail_v4.svg",
+      "gitBlob": "83ad775391ca9c6b69ebdee48cf56ba40bc529d8",
+      "sha256": "5810963ce83df3da7762ec1bcb1f518c4d958fc95e7d4f7098203268815edb7b"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/tee_spring_detail_v4.svg",
+      "gitBlob": "cc3b0ac79f98148599708999a948fdc008c5d3f7",
+      "sha256": "5ddc55c6607e63045bf6df5039e5d1e82472b4bd5bae521b9a13c5a6c983c12e"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/composition/tiles/tee_waypost_detail_v4.svg",
+      "gitBlob": "61113873e6dd1cde26d8e41e55fc82ce452782ae",
+      "sha256": "eb5ea0f5b899f2f3b29f15601049e5277536a41715d1f73c966077b227ccc45e"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/legacy/road_curve_detail_v4.svg",
+      "gitBlob": "d34f940e5a13b834036a1e99a31605673a4187ad",
+      "sha256": "9c2daed21aa4a5962eed0f3c90d5df0853160ebc36e28f77221cf11319b3d38e"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/legacy/road_straight_detail_v4.svg",
+      "gitBlob": "137dd5ae39a49435ed8d1b6a56feece2b197147f",
+      "sha256": "dbd3c28ca5fff667d0f9cb1819ba2b721c2546884f6fbcf3a21e1addd12a4ad3"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/legacy/road_tee_detail_v4.svg",
+      "gitBlob": "54c0e86289d9e0ada0a6bd1668bc7bb13b99ca58",
+      "sha256": "8df30be7f616c53eebe5a741c35a9441d9de63d499b31bb1addcfaea9ed11b1f"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/materials/terrain_meadow_mosaic_v4.webp",
+      "gitBlob": "c491a567b58084844831a444441bbb12cc2d2d28",
+      "sha256": "ca7e4755bf32ecea23d3ca8167dc19718b4a212d41748ded9f1ceeb69e3284cd"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/csillagvonat_1x1_detail_v4.png",
+      "gitBlob": "9c0a2970368b3c936a1f355d9b8d081a6ea75d6f",
+      "sha256": "31ae48958e21248059cf5695903b2c448beb718f6ac4cd220f2f0801cdc998c6"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/csillagvonat_2x2_detail_v4.png",
+      "gitBlob": "262627f040f985b12858bf0c16dda4be1af76306",
+      "sha256": "2f856447b73832cddd7959be13523d4839b86002f36c7c967bbcf8fb8e58ce33"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/csillagvonat_3x3_detail_v4.png",
+      "gitBlob": "c1ccc3125d246d9fc79a9dc5a4f5cd51e55cb56d",
+      "sha256": "c97658f8784e824ce0f56a6dce4a2ba07f628abb5a00a765afad1d8d68671ed7"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/curve_fern_detail_v4.png",
+      "gitBlob": "e8d803914f7cd6d311d69fbb3141384c5188824a",
+      "sha256": "597cea4db62b5e42c30d01576c7f37bd41839edd769d615ba8cf84949ddd92b9"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/curve_meadow_detail_v4.png",
+      "gitBlob": "4a1b701404b973844ce8f04bbe23e74177b30bad",
+      "sha256": "519aa4a2e399f106e26847d8a18ccdee12d1c36265ebdf0989291eca53cb17da"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/curve_reeds_detail_v4.png",
+      "gitBlob": "07b0495e81d7def624e7ef27bdac7c6d73f32acd",
+      "sha256": "afd64ad9c37e3eec9e06edfc557178d730d0887cfd7ae2747da78840f07a68aa"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/forditott_obszervatorium_1x1_detail_v4.png",
+      "gitBlob": "78f4320096dd1aaaf0d0102c529b3557a6893fad",
+      "sha256": "0763e1a1dd73ea0e867540a29f55b1b8cac5fba3743dd0f8be90dc60e018da14"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/forditott_obszervatorium_2x2_detail_v4.png",
+      "gitBlob": "50db8d6045d52e384700ebf75b823d57d8288e96",
+      "sha256": "40cea0e352e130ce1a3601d74a812f1f11b2e3620afbefad63b2723714190f14"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/forditott_obszervatorium_3x3_detail_v4.png",
+      "gitBlob": "3eb782e68e9bde5a23a9ddc31347319ce69623af",
+      "sha256": "08dda9a214c9851aeae830f950253c11ce8ebe9d06bf0e8ed1bde366ff640b08"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/straight_gorge_detail_v4.png",
+      "gitBlob": "0333634f22dfb148bb0553c2d21f82e149121507",
+      "sha256": "e9fbf88d15936f3c5a4c3bc682aaf573e82ddc6081309f58f5b92512cf557bde"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/straight_meadow_detail_v4.png",
+      "gitBlob": "1caa3a0cac73f0bf1bf9ce4d0bbdff149b247230",
+      "sha256": "144b323b6b085f5f1ae8165df1449b3ec782667d815b5dd5c4273b144b6da0cb"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/straight_pines_detail_v4.png",
+      "gitBlob": "0b5014b76d58202d82eb897147378a4b43f65b7f",
+      "sha256": "5b1edcbade9089d1d6f83ae2affb8fe7097d26421abbbd915f4549cd8970165a"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/tee_glade_detail_v4.png",
+      "gitBlob": "4c0e87f1f8b08431bc19be906fa6d79e639dde89",
+      "sha256": "28faf47ebedda139db20c33209e8f363904dfbba205eca220eb0dab077cc25c9"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/tee_spring_detail_v4.png",
+      "gitBlob": "bdf5ab62c1306542663d658e365f937afaa27486",
+      "sha256": "2f28bac392522587565839e5c194cfebd56ba5d172f51a2d40d58977b789f7a3"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/previews/tee_waypost_detail_v4.png",
+      "gitBlob": "7ccbaa6b1da477e89ca1f8b7c2113f501c23b7b3",
+      "sha256": "17e225761fada83e8f3388c391db18d07104692d14b4089cfa58497039368229"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/props/csillagvonat_annex_detail_v4.svg",
+      "gitBlob": "457c923b0c876761f9c5b423e889279033680da2",
+      "sha256": "e70b22224c1ca42f0bde57fe5ccbd3cd52b51aa9bd30a028393c1e14d681f327"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/props/csillagvonat_hero_detail_v4.svg",
+      "gitBlob": "7fcfaf9999290623f02705c01061011fd79c73f2",
+      "sha256": "bc0bacb222f0bb14ba35dd3704a867de70690a97f9608f94483eb5b61a276b79"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/props/forditott_obszervatorium_annex_detail_v4.svg",
+      "gitBlob": "c45f9e5d7136b112fe3cf9766c5f77ba7e7218c6",
+      "sha256": "7fe2c963d33a630f20cba5995174f7bf95897519a28c53957aa485f3ffaf2eaa"
+    },
+    {
+      "path": "assets/artwork/milestones/dusk/props/forditott_obszervatorium_hero_detail_v4.svg",
+      "gitBlob": "dd3058c7d3bbeb00c285fec663fdd3e6023baa97",
+      "sha256": "64e55f71313557370820be0f31447efc382982656cfbd953c5b064c3b96cf09d"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/previews/csillagvonat_1x1_detail_v4.png",
+      "gitBlob": "8b84c829d9f3cdf1c596e893625758d279106dc5",
+      "sha256": "54636965748b4fe2c5576c2a3586d0f3aa55a58390bd60b3fba3d3a548f60a17"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/previews/csillagvonat_2x2_detail_v4.png",
+      "gitBlob": "438bd9d4cb9075eb90ea5c9bec69a7c13563ea64",
+      "sha256": "a3b181be2787cdbfff4adf8f1cc1cd748a9d31de213f6d5a12cfb51a939574eb"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/previews/csillagvonat_3x3_detail_v4.png",
+      "gitBlob": "88a22399bc0435adb9ec266a616c86c21ab2bba1",
+      "sha256": "e5159d31d61521d1896f0bc305b52d284ebeeba955322757580e74da6ec295da"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/previews/forditott_obszervatorium_1x1_detail_v4.png",
+      "gitBlob": "900415474d267f48551bbfd39152589279eb446f",
+      "sha256": "b94c3130cd304dabe99da6dc033197a76830764129fbd69080a4d3683104bcb1"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/previews/forditott_obszervatorium_2x2_detail_v4.png",
+      "gitBlob": "2a421a12cfe263113c9e106ea221d0d6b7c51846",
+      "sha256": "3bc6d28b5de4ebd424a8e18d40fb8b7dcf12e057bff4e461a17f1e63d9d299e8"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/previews/forditott_obszervatorium_3x3_detail_v4.png",
+      "gitBlob": "c927e5436d8106724ecef29656641f6e05e93988",
+      "sha256": "88dde20a189677f6329b5b0c29dde45301c91adf5d383cc11811625f6daab6fb"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/props/csillagvonat_annex_detail_v4.svg",
+      "gitBlob": "7e9aaee6cef68a0c0c70f5167bc1bd491cce3d1c",
+      "sha256": "7e38a079597b459ded5575c2cb578abafaef3739497989b471a47f2702b2954c"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/props/csillagvonat_hero_detail_v4.svg",
+      "gitBlob": "16d64b254d30bc4ffd5f048273b8e79dacb6f637",
+      "sha256": "e1e4d8d38565bd84000967f7cc3c45b80b40246b4eb376c06bf45425a7fb3301"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/props/forditott_obszervatorium_annex_detail_v4.svg",
+      "gitBlob": "4ca02e367455d20980c83fa94d83600bb450fdec",
+      "sha256": "4e9762570c60e90195d9408266861910d78f8208ea3d647ae6d7f75de02821f9"
+    },
+    {
+      "path": "assets/artwork/milestones/forest/props/forditott_obszervatorium_hero_detail_v4.svg",
+      "gitBlob": "68f9456c78919936c0c54d77115726466f4b686f",
+      "sha256": "bff311202285b54de1ba2c890bd5c110d9f3e9df5f24488b8651360c4e77e6a4"
+    }
+  ]
+}

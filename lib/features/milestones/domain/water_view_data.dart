@@ -1,3 +1,6 @@
+/// The playable world extent in cells, shared by domain and presentation.
+const waterBoardSize = 16;
+
 class MilestoneMedia {
   const MilestoneMedia({
     required this.key,

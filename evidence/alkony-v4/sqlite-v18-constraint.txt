@@ -1,0 +1,4 @@
+v18 schema SQL: drift_schemas/drift_schema_v18.json
+old (11,11) 3x3 remains readable: yes
+new (13,13) 3x3: CHECK constraint failed: size IN (1, 2, 3) AND "column" >= 0 AND "row" >= 0 AND "column" + size <= 14 AND "row" + size <= 14
+SQLite in-memory synthetic control; no personal database opened.

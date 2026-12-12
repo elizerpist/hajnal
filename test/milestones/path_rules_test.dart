@@ -91,7 +91,7 @@ void main() {
     );
     expect(
       PathRules.compatible(
-        [const WaterTile(14, 6, TileType.straight, 0)],
+        [const WaterTile(16, 6, TileType.straight, 0)],
         stations: [historicalRoot],
       ),
       isFalse,
@@ -105,18 +105,18 @@ void main() {
   });
   test('a path can reach the edge; all tile types are checked for closure', () {
     final tiles = <WaterTile>[
-      for (var x = 5; x < 13; x++) WaterTile(x, 6, TileType.straight, 0),
+      for (var x = 5; x < 15; x++) WaterTile(x, 6, TileType.straight, 0),
     ];
     expect(
       PathRules.targets(tiles, TileType.straight, stations: [historicalRoot]),
       {
-        const Cell(13, 6): [0],
+        const Cell(15, 6): [0],
       },
     );
     expect(
       PathRules.closes(
         tiles,
-        const WaterTile(13, 6, TileType.straight, 0),
+        const WaterTile(15, 6, TileType.straight, 0),
         stations: [historicalRoot],
       ),
       isTrue,

@@ -1,0 +1,112 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:03 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:06 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:09 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:09 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:10 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:11 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:14 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: platform channel and vertical gesture each have one owner
+00:18 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:18 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:18 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:18 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:18 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:19 +14 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed [E]
+  Expected: true
+    Actual: <false>
+  lib/features/milestones/presentation/board_camera.dart: ../domain/water_board.dart
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/boundary_test.dart 846:11         main.<fn>
+
+00:29 +14 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +15 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +16 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:32 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:34 +18 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:34 +19 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:34 +20 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:34 +21 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:37 +21 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:37 +21 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries [E]
+  Expected: empty
+    Actual: [
+              'lib/features/milestones/presentation/board_camera.dart -> lib/features/milestones/domain/water_board.dart',
+              'lib/features/milestones/presentation/board_frame.dart -> lib/features/milestones/domain/water_board.dart',
+              'lib/features/milestones/presentation/forest_terrain.dart -> lib/features/milestones/domain/water_board.dart',
+              'lib/features/milestones/presentation/water_page.dart -> lib/features/milestones/domain/water_board.dart'
+            ]
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/dependency_graph_test.dart 386:7  main.<fn>
+
+00:37 +22 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:37 +23 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:37 +24 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:37 +25 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:38 +26 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:38 +27 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:38 +28 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:38 +29 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:38 +30 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:38 +31 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:38 +32 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:39 +33 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:39 +34 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:39 +35 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:39 +36 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:41 +37 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:43 +38 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:45 +39 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:48 +40 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:51 +41 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:51 +42 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:51 +43 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+00:53 +44 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+00:53 +45 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+00:56 +46 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+00:59 +47 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:01 +48 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:01 +49 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:04 +50 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:06 +51 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:07 +52 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:07 +53 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:08 +54 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:08 +55 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:09 +56 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:10 +57 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:11 +58 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/csillag_stations_boundary_test.dart: station metadata has one domain owner and no runtime handoff index
+01:14 +59 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/alkony_v4_boundary_test.dart: one domain board extent feeds every world boundary
+01:14 +60 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/architecture/alkony_v4_boundary_test.dart: board persistence and presentation artwork each have one owner
+01:16 +61 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: world extends after the old coordinates without changing view scale
+01:16 +62 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: 3x3 footprint fits at 13,13 but never beyond the new edge
+01:16 +63 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: roads and their plus target continue through the former edge
+01:16 +64 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: 196 occupied cells are not full; 256 are full
+01:17 +65 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: controller can pan and focus all the way to the new edge
+01:17 +66 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: existing camera scale and positions stay unchanged at multiple zooms
+01:17 +67 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: new edge is visible and hit-testable at unchanged calibration (false)
+01:17 +68 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_board_extent_test.dart: new edge is visible and hit-testable at unchanged calibration (true)
+01:19 +69 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_artwork_contract_test.dart: all indexed surfaces resolve from the real original asset path
+01:19 +70 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_artwork_contract_test.dart: both themes resolve station props and previews; dusk resolves nine road previews
+01:19 +71 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_artwork_contract_test.dart: V4 texture and SVGs decode with Flutter and retain artwork dimensions
+01:24 +72 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_v4_artwork_contract_test.dart: V4 texture and SVGs decode with Flutter and retain artwork dimensions
+unhandled element <defs/>; Picture key: Svg loader
+01:27 +73 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: IT-2: cinema and 1×1 dock persist, connect, and reset
+01:31 +74 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: IT-2: cinema and 2×2 dock persist, connect, and reset
+01:32 +75 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: concurrent deploy commits once; stale requests need a fresh revision
+01:32 +76 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: visual identity is fixed on commit and survives preference change
+01:32 +77 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: all nine seeded appearances are stored by real placements
+01:33 +78 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: two controllers deploy on fresh state and keep size choices separate
+01:33 +79 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: engine switch keeps the legal ghost and its committed identity
+01:33 +80 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/v4_station_repository_test.dart: one confirmed tee awards both stations in the same transaction
+01:33 +81 -2: Some tests failed.

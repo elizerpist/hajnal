@@ -22,11 +22,13 @@ void main() {
         await db.customStatement(
           'INSERT INTO water_milestones (key,"column","row",size,reached) VALUES (\'lookout\',12,7,1,1)',
         );
-        final choice = ForestChoice.legacy(13, 7, TileType.straight, 0);
-        await db.customStatement(
-          'INSERT INTO water_tiles ("column","row",type,turns,variant_id,visual_seed,art_version) VALUES (13,7,\'straight\',0,?,?,?)',
-          [choice.variantId, choice.seed, ForestChoice.artVersion],
-        );
+        for (var x = 13; x < WaterBoard.size; x++) {
+          final choice = ForestChoice.legacy(x, 7, TileType.straight, 0);
+          await db.customStatement(
+            "INSERT INTO water_tiles (\"column\",\"row\",type,turns,variant_id,visual_seed,art_version) VALUES (?,7,'straight',0,?,?,?)",
+            [x, choice.variantId, choice.seed, ForestChoice.artVersion],
+          );
+        }
         final before = await repo.load();
         final stations = [
           const StationFootprint(Cell(12, 7), 1, key: 'lookout'),
@@ -63,7 +65,22 @@ void main() {
         expect(after.earnedRewards, before.earnedRewards);
         expect(after.shownRewards, before.shownRewards);
         expect(after.counts, before.counts);
-        expect(after.tiles.single.column, 13);
+        List<(int, int, TileType, int, String, int, int)> roadValues(
+          List<WaterTile> tiles,
+        ) => [
+          for (final tile in tiles)
+            (
+              tile.column,
+              tile.row,
+              tile.type,
+              tile.turns,
+              tile.variantId,
+              tile.visualSeed,
+              tile.artVersion,
+            ),
+        ]..sort((a, b) => a.$1.compareTo(b.$1));
+        expect(before.tiles.map((tile) => tile.column), [13, 14, 15]);
+        expect(roadValues(after.tiles), roadValues(before.tiles));
         expect(after.placementSerial, before.placementSerial);
         expect(after.boardSeed, before.boardSeed);
         expect(after.revision, before.revision + 1);

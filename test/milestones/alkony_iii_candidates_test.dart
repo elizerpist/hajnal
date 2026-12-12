@@ -6,6 +6,23 @@ import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'support/osveny_fixture.dart';
 
+// Expected additions beyond the original 14×14 footprint, in RNG order.
+const _newEdgeCandidates = <String, List<Cell>>{
+  '8/1': [Cell(14, 7)],
+  '8/2': [Cell(13, 5), Cell(14, 6), Cell(13, 7), Cell(13, 8)],
+  '8/3': [
+    Cell(12, 3),
+    Cell(13, 4),
+    Cell(13, 6),
+    Cell(12, 7),
+    Cell(13, 8),
+    Cell(12, 9),
+  ],
+  '50/1': [Cell(14, 7)],
+  '50/2': [Cell(13, 5), Cell(14, 6), Cell(13, 7), Cell(13, 8)],
+  '50/3': [Cell(12, 3), Cell(13, 4), Cell(13, 6), Cell(12, 7)],
+};
+
 void main() {
   test('ordered candidate parity and warm single-command CPU control', () {
     final directory = Directory('evidence/alkony-iii/lag')
@@ -31,9 +48,24 @@ void main() {
         final preview = normal.firstOrNull;
         for (final blocked in [null, ?preview]) {
           final list = candidates(size, blocked);
+          final historical = list.where(
+            (c) => c.column + size <= 14 && c.row + size <= 14,
+          );
+          final newEdge = list.where(
+            (c) => c.column + size > 14 || c.row + size > 14,
+          );
           actual['$roads/$size/$blocked'] = [
-            for (final c in list) [c.column, c.row],
+            for (final c in historical) [c.column, c.row],
           ];
+          expect(newEdge, orderedEquals(_newEdgeCandidates['$roads/$size']!));
+          final order = [
+            for (final c in list) c.row * WaterBoard.size + c.column,
+          ];
+          expect(
+            order,
+            orderedEquals([...order]..sort()),
+            reason: 'complete RNG order',
+          );
           expect(
             candidates(size, blocked, reverse: true),
             list,

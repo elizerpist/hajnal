@@ -36,8 +36,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await waitForWaterBoard(tester, complete: true);
-    for (var y = 0; y <= 7; y++) {
-      for (var x = 0; x <= 7; x++) {
+    for (var y = 0; y <= WaterBoard.size - WaterBoard.viewSize; y++) {
+      for (var x = 0; x <= WaterBoard.size - WaterBoard.viewSize; x++) {
         controller.move(
           x - controller.origin.column,
           y - controller.origin.row,
@@ -122,8 +122,9 @@ void main() {
       await tester.pump();
       expect(controller.origin, step.$2);
     }
-    controller.move(-6, -6);
+    controller.move(-WaterBoard.size, -WaterBoard.size);
     await tester.pump();
+    expect(controller.origin, const Cell(-3, -3));
     expect(
       tester
           .widget<IconButton>(
@@ -146,8 +147,15 @@ void main() {
           .onPressed,
       isNull,
     );
-    controller.move(13, 13);
+    controller.move(WaterBoard.size, WaterBoard.size);
     await tester.pump();
+    final edge = WaterBoard.size - (WaterBoard.viewSize + 1) ~/ 2;
+    expect(controller.origin, Cell(edge, edge));
+    expect(controller.canMove(1, 0), isFalse);
+    expect(controller.canMove(0, 1), isFalse);
+    controller.move(1, 1);
+    await tester.pump();
+    expect(controller.origin, Cell(edge, edge));
     expect(
       tester
           .widget<IconButton>(

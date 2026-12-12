@@ -2,7 +2,7 @@ import 'water_view_data.dart';
 export 'water_view_data.dart';
 
 abstract final class WaterBoard {
-  static const size = 14;
+  static const size = waterBoardSize;
   static const viewSize = 7;
   static Cell? cellAt(
     double x,

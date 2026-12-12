@@ -1,0 +1,12 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_iii_candidates_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_iii_candidates_test.dart: ordered candidate parity and warm single-command CPU control
+00:06 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_iii_candidates_test.dart: ordered candidate parity and warm single-command CPU control
+00:06 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/alkony_iii_candidates_test.dart: ordered candidate parity and warm single-command CPU control
+00:13 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/camera_test.dart: all camera positions expose exactly 49 world-labelled cells
+00:21 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/camera_test.dart: V5 pan preserves the selected valid preview and local action
+00:22 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/camera_test.dart: camera arrows step once and clipped board corners reject taps
+00:24 +6: All tests passed!

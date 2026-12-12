@@ -1,0 +1,34 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/application_reset_widget_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+00:01 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+00:04 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/application_reset_widget_test.dart: only confirmed application reset triggers the intent
+00:15 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:17 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:17 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:17 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:17 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:17 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:19 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(412.0, 892.0) with large text and supports drag and back
+00:20 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(390.0, 844.0) with large text and supports drag and back
+00:20 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(360.0, 800.0) with large text and supports drag and back
+00:21 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(220.0, 320.0) with large text and supports drag and back
+00:22 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: cancelled drag settles and subsequent tap works
+00:22 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:22 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:24 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/dashboard/dashboard_layout_test.dart: onboarding starts without overflow on a small screen
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+00:24 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:24 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:25 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:25 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:25 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:26 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:27 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:27 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:34 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/csillag-allomasok/test/milestones/navigation_test.dart: dashboard entry opens water board and leaves summary interaction intact
+00:38 +26: All tests passed!

@@ -91,12 +91,17 @@ void main() {
     );
   });
 
-  for (final entry in [(1, 182), (2, 156), (3, 132)]) {
+  for (final entry in [(1, 240), (2, 210), (3, 182)]) {
     test('root size ${entry.$1} has exactly ${entry.$2} legal anchors', () {
       final candidates = PathRules.rootCandidates([], size: entry.$1);
       expect(candidates, hasLength(entry.$2));
-      expect(candidates, contains(Cell(13 - entry.$1, 14 - entry.$1)));
-      expect(candidates, isNot(contains(Cell(14 - entry.$1, 0))));
+      expect(
+        candidates,
+        contains(
+          Cell(WaterBoard.size - 1 - entry.$1, WaterBoard.size - entry.$1),
+        ),
+      );
+      expect(candidates, isNot(contains(Cell(WaterBoard.size - entry.$1, 0))));
     });
   }
 

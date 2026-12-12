@@ -1,15 +1,15 @@
 {
-  "version": 3,
+  "version": 4,
   "world_units_per_cell": 128,
   "meadow": {
-    "asset": "materials/terrain_grass_v3.webp",
+    "asset": "materials/terrain_meadow_mosaic_v4.webp",
     "size_px": [
-      384,
-      384
+      512,
+      512
     ],
     "period_world_units": [
-      384,
-      384
+      768,
+      768
     ],
     "wrap": [
       "repeat",
@@ -40,197 +40,197 @@
   "overlays": [
     {
       "source": "tiles/curve_fern.svg",
-      "art": "composition/tiles/curve_fern.svg",
+      "art": "composition/tiles/curve_fern_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/curve_meadow.svg",
-      "art": "composition/tiles/curve_meadow.svg",
+      "art": "composition/tiles/curve_meadow_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/curve_reeds.svg",
-      "art": "composition/tiles/curve_reeds.svg",
+      "art": "composition/tiles/curve_reeds_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/straight_gorge.svg",
-      "art": "composition/tiles/straight_gorge.svg",
+      "art": "composition/tiles/straight_gorge_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/straight_meadow.svg",
-      "art": "composition/tiles/straight_meadow.svg",
+      "art": "composition/tiles/straight_meadow_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/straight_pines.svg",
-      "art": "composition/tiles/straight_pines.svg",
+      "art": "composition/tiles/straight_pines_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/tee_glade.svg",
-      "art": "composition/tiles/tee_glade.svg",
+      "art": "composition/tiles/tee_glade_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/tee_spring.svg",
-      "art": "composition/tiles/tee_spring.svg",
+      "art": "composition/tiles/tee_spring_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "tiles/tee_waypost.svg",
-      "art": "composition/tiles/tee_waypost.svg",
+      "art": "composition/tiles/tee_waypost_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/fenyszovo_1x1_ground.svg",
-      "art": "composition/stations/fenyszovo_1x1_ground.svg",
+      "art": "composition/stations/fenyszovo_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/fenyszovo_2x2_ground.svg",
-      "art": "composition/stations/fenyszovo_2x2_ground.svg",
+      "art": "composition/stations/fenyszovo_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/fenyszovo_3x3_ground.svg",
-      "art": "composition/stations/fenyszovo_3x3_ground.svg",
+      "art": "composition/stations/fenyszovo_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/garden_cinema_3x3_ground.svg",
-      "art": "composition/stations/garden_cinema_3x3_ground.svg",
+      "art": "composition/stations/garden_cinema_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/holdsteg_1x1_ground.svg",
-      "art": "composition/stations/holdsteg_1x1_ground.svg",
+      "art": "composition/stations/holdsteg_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/holdsteg_2x2_ground.svg",
-      "art": "composition/stations/holdsteg_2x2_ground.svg",
+      "art": "composition/stations/holdsteg_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/holdsteg_3x3_ground.svg",
-      "art": "composition/stations/holdsteg_3x3_ground.svg",
+      "art": "composition/stations/holdsteg_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/kockavolgy_1x1_ground.svg",
-      "art": "composition/stations/kockavolgy_1x1_ground.svg",
+      "art": "composition/stations/kockavolgy_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/kockavolgy_2x2_ground.svg",
-      "art": "composition/stations/kockavolgy_2x2_ground.svg",
+      "art": "composition/stations/kockavolgy_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/kockavolgy_3x3_ground.svg",
-      "art": "composition/stations/kockavolgy_3x3_ground.svg",
+      "art": "composition/stations/kockavolgy_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/leghajokikoto_1x1_ground.svg",
-      "art": "composition/stations/leghajokikoto_1x1_ground.svg",
+      "art": "composition/stations/leghajokikoto_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/leghajokikoto_2x2_ground.svg",
-      "art": "composition/stations/leghajokikoto_2x2_ground.svg",
+      "art": "composition/stations/leghajokikoto_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/leghajokikoto_3x3_ground.svg",
-      "art": "composition/stations/leghajokikoto_3x3_ground.svg",
+      "art": "composition/stations/leghajokikoto_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/lookout_1x1_ground.svg",
-      "art": "composition/stations/lookout_1x1_ground.svg",
+      "art": "composition/stations/lookout_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/lookout_2x2_ground.svg",
-      "art": "composition/stations/lookout_2x2_ground.svg",
+      "art": "composition/stations/lookout_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/lookout_3x3_ground.svg",
-      "art": "composition/stations/lookout_3x3_ground.svg",
+      "art": "composition/stations/lookout_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/vampirkastely_1x1_ground.svg",
-      "art": "composition/stations/vampirkastely_1x1_ground.svg",
+      "art": "composition/stations/vampirkastely_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/vampirkastely_2x2_ground.svg",
-      "art": "composition/stations/vampirkastely_2x2_ground.svg",
+      "art": "composition/stations/vampirkastely_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/vampirkastely_3x3_ground.svg",
-      "art": "composition/stations/vampirkastely_3x3_ground.svg",
+      "art": "composition/stations/vampirkastely_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/viharkertesz_1x1_ground.svg",
-      "art": "composition/stations/viharkertesz_1x1_ground.svg",
+      "art": "composition/stations/viharkertesz_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/viharkertesz_2x2_ground.svg",
-      "art": "composition/stations/viharkertesz_2x2_ground.svg",
+      "art": "composition/stations/viharkertesz_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/viharkertesz_3x3_ground.svg",
-      "art": "composition/stations/viharkertesz_3x3_ground.svg",
+      "art": "composition/stations/viharkertesz_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "legacy/garden_cinema_1x1_ground.svg",
-      "art": "composition/legacy/garden_cinema_1x1_ground.svg",
+      "art": "composition/legacy/garden_cinema_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "legacy/garden_cinema_2x2_ground.svg",
-      "art": "composition/legacy/garden_cinema_2x2_ground.svg",
+      "art": "composition/legacy/garden_cinema_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/forditott_obszervatorium_1x1_ground.svg",
-      "art": "composition/stations/forditott_obszervatorium_1x1_ground.svg",
+      "art": "composition/stations/forditott_obszervatorium_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/forditott_obszervatorium_2x2_ground.svg",
-      "art": "composition/stations/forditott_obszervatorium_2x2_ground.svg",
+      "art": "composition/stations/forditott_obszervatorium_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/forditott_obszervatorium_3x3_ground.svg",
-      "art": "composition/stations/forditott_obszervatorium_3x3_ground.svg",
+      "art": "composition/stations/forditott_obszervatorium_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     },
     {
       "source": "stations/csillagvonat_1x1_ground.svg",
-      "art": "composition/stations/csillagvonat_1x1_ground.svg",
+      "art": "composition/stations/csillagvonat_1x1_ground_detail_v4.svg",
       "viewBox": "0 0 128 128"
     },
     {
       "source": "stations/csillagvonat_2x2_ground.svg",
-      "art": "composition/stations/csillagvonat_2x2_ground.svg",
+      "art": "composition/stations/csillagvonat_2x2_ground_detail_v4.svg",
       "viewBox": "0 0 256 256"
     },
     {
       "source": "stations/csillagvonat_3x3_ground.svg",
-      "art": "composition/stations/csillagvonat_3x3_ground.svg",
+      "art": "composition/stations/csillagvonat_3x3_ground_detail_v4.svg",
       "viewBox": "0 0 384 384"
     }
   ],
@@ -238,9 +238,9 @@
     "mask": "materials/basic_land_mask.svg",
     "viewBox": "0 0 128 128",
     "roads": [
-      "legacy/road_straight.svg",
-      "legacy/road_curve.svg",
-      "legacy/road_tee.svg"
+      "legacy/road_straight_detail_v4.svg",
+      "legacy/road_curve_detail_v4.svg",
+      "legacy/road_tee_detail_v4.svg"
     ],
     "mask_scope": "committed_basic_road_base_only; merge actual contact widths, never overwrite open water",
     "road_assets_are_already_transparent": true

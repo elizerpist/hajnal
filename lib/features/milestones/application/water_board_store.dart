@@ -1,6 +1,7 @@
 import '../domain/water_view_data.dart';
 export '../domain/water_view_data.dart'
     show
+        waterBoardSize,
         Cell,
         TileType,
         PlaceResult,

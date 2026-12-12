@@ -70,7 +70,15 @@ void main() {
         'assets/artwork/milestones/sea/garden_cinema_2x2_ground.svg',
       };
       for (final path in paths) {
-        expect(MapArtworkTheme.classic.asset(path), path);
+        final isDetailedStation =
+            (path.contains('/props/') || path.contains('/previews/')) &&
+            (path.contains('forditott_obszervatorium_') ||
+                path.contains('csillagvonat_'));
+        final dot = path.lastIndexOf('.');
+        final classicExpected = isDetailedStation
+            ? '${path.substring(0, dot)}_detail_v4${path.substring(dot)}'
+            : path;
+        expect(MapArtworkTheme.classic.asset(path), classicExpected);
         expect(
           await rootBundle.load(MapArtworkTheme.dusk.asset(path)),
           isNotNull,
@@ -103,17 +111,17 @@ void main() {
           path.startsWith('assets/artwork/milestones/dusk/') &&
           path.endsWith('.svg'),
     );
-    expect(vectors, hasLength(134));
+    expect(vectors, hasLength(180));
     expect(
       vectors.where(
         (path) =>
             !path.contains('/composition/') && !path.contains('/materials/'),
       ),
-      hasLength(94),
+      hasLength(101),
     );
     expect(
       vectors.where((path) => path.contains('/composition/')),
-      hasLength(39),
+      hasLength(78),
     );
     expect(vectors.where((path) => path.contains('/materials/')), hasLength(1));
     for (final path in vectors) {
@@ -177,19 +185,19 @@ void main() {
         tested++;
         if (!path.contains('/composition/')) original++;
       }
-      expect(original, 83);
-      expect(tested - original, 4);
-      expect(tested, 87);
+      expect(original, 90);
+      expect(tested - original, 43);
+      expect(tested, 133);
     },
   );
-  test('all 39 dusk chooser previews contain visible pixels', () async {
+  test('all 54 dusk chooser previews contain visible pixels', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final previews = manifest.listAssets().where(
       (path) =>
           path.startsWith('assets/artwork/milestones/dusk/previews/') &&
           path.endsWith('.png'),
     );
-    expect(previews, hasLength(39));
+    expect(previews, hasLength(54));
     for (final path in previews) {
       final bytes = await rootBundle.load(path);
       final codec = await ui.instantiateImageCodec(

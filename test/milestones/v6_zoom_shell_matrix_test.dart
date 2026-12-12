@@ -6,6 +6,8 @@ import 'package:hajnal/core/database/hajnal_database.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/milestones/application/water_controller.dart';
 import 'package:hajnal/features/milestones/data/water_board_repository.dart';
+import 'package:hajnal/features/milestones/domain/water_board.dart'
+    show WaterBoard;
 import 'package:hajnal/features/milestones/presentation/board_camera.dart';
 import 'package:hajnal/features/milestones/presentation/forest_catalog.dart';
 import 'package:hajnal/features/milestones/presentation/water_board_view.dart';
@@ -26,8 +28,8 @@ BoardCamera _camera(WidgetTester tester) =>
 
 void _verifyInverse(BoardCamera camera, String state) {
   var checked = 0;
-  for (var y = 0.25; y < 14; y += 0.5) {
-    for (var x = 0.25; x < 14; x += 0.5) {
+  for (var y = 0.25; y < WaterBoard.size; y += 0.5) {
+    for (var x = 0.25; x < WaterBoard.size; x += 0.5) {
       final screen = camera.project(Offset(x, y));
       final world = camera.tryUnproject(screen);
       if (world == null) continue;

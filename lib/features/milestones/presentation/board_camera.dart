@@ -14,7 +14,12 @@ class BoardCamera {
     required this.viewportFocus,
     required this.projection,
     this.zoom = 1,
-    this.worldBounds = const Rect.fromLTWH(0, 0, 14, 14),
+    this.worldBounds = const Rect.fromLTWH(
+      0,
+      0,
+      waterBoardSize * 1.0,
+      waterBoardSize * 1.0,
+    ),
     List<Rect> occlusions = const [],
     bool constrainZoomOut = true,
   }) : worldFocus = constrainZoomOut && zoom < 1

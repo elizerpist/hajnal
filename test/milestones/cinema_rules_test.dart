@@ -44,9 +44,9 @@ void main() {
           final next = Cell(e.key.column + dx[side], e.key.row + dy[side]);
           if ((e.value & (1 << side)) == 0 ||
               next.column < 0 ||
-              next.column >= 14 ||
+              next.column >= WaterBoard.size ||
               next.row < 0 ||
-              next.row >= 14 ||
+              next.row >= WaterBoard.size ||
               grid.containsKey(next)) {
             continue;
           }

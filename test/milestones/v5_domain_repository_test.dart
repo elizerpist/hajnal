@@ -47,9 +47,12 @@ void main() {
   test('D1 root candidates cover both sizes and every legal edge', () {
     for (final size in [1, 2]) {
       final candidates = PathRules.rootCandidates([], size: size);
-      expect(candidates.length, size == 1 ? 182 : 156);
+      expect(candidates.length, size == 1 ? 240 : 210);
       expect(candidates.first, const Cell(0, 0));
-      expect(candidates.last, Cell(13 - size, 14 - size));
+      expect(
+        candidates.last,
+        Cell(WaterBoard.size - 1 - size, WaterBoard.size - size),
+      );
     }
     expect(PathRules.targets([], TileType.straight), isEmpty);
   });
@@ -187,8 +190,9 @@ void main() {
       isNot(contains(const Cell(0, 0))),
     );
     final occupied = [
-      for (var y = 0; y < 14; y++)
-        for (var x = 0; x < 14; x++) WaterTile(x, y, TileType.straight, 0),
+      for (var y = 0; y < WaterBoard.size; y++)
+        for (var x = 0; x < WaterBoard.size; x++)
+          WaterTile(x, y, TileType.straight, 0),
     ];
     expect(PathRules.rootCandidates(occupied), isEmpty);
   });

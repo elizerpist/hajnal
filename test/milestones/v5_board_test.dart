@@ -351,7 +351,7 @@ void main() {
         projection: BoardProjection.flat(),
       ),
     );
-    expect(frame.visibleCells.map((c) => c.row).toSet().length, 14);
+    expect(frame.visibleCells.map((c) => c.row).toSet().length, 16);
     expect(
       frame.visibleWorldPath.getBounds().left,
       closeTo(3.205263157894737, 1e-5),

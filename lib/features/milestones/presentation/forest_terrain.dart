@@ -771,7 +771,7 @@ class _ForestGroundState extends State<ForestGround> {
           !geometry.blocks.contains(block) &&
           !geometry.stableBlocks.contains(block),
     );
-    final worldSize = 14 * unit;
+    final worldSize = waterBoardSize * unit;
     return _worldLayer = OverflowBox(
       alignment: Alignment.topLeft,
       minWidth: worldSize,
@@ -907,10 +907,18 @@ class _ForestGroundState extends State<ForestGround> {
 
 /// Exposes projected feet and bounds so props can share the caller's depth sort.
 class ForestProjectedProp {
-  const ForestProjectedProp(this.mark, this.bounds, this.depth);
+  const ForestProjectedProp(
+    this.mark,
+    this.bounds,
+    this.depth, {
+    this.compositionAnchor,
+  });
   final ForestMark mark;
   final Rect bounds;
   final double depth;
+
+  /// The companion hero's projected depth and world pin, even if offscreen.
+  final (double, Offset)? compositionAnchor;
   Widget widget({Widget? image}) => Positioned.fromRect(
     key: ValueKey(
       'forest-prop-${mark.sprite.asset}-${mark.worldPin.dx}-${mark.worldPin.dy}',
@@ -943,9 +951,15 @@ List<ForestProjectedProp> forestProjectedProps(
         projection: projection,
       );
   final result = <ForestProjectedProp>[];
+  final trainHeroAnchors = <ForestPiece, (double, Offset)>{};
   for (final mark in geometry.marks.where((mark) => !mark.shore)) {
     final worldPin = mark.worldPin / 128;
     final foot = view.project(worldPin);
+    final owner = mark.owner;
+    if (owner?.artworkId == 'csillagvonat_2x2' &&
+        mark.sprite.asset.endsWith('/csillagvonat_hero.svg')) {
+      trainHeroAnchors[owner!] = (foot.dy, mark.worldPin);
+    }
     final scale = view.uprightScale(worldPin) * mark.scale;
     final topLeft = foot - mark.sprite.pin * scale;
     final bounds =
@@ -964,7 +978,71 @@ List<ForestProjectedProp> forestProjectedProps(
       ),
     );
   }
+  for (var index = 0; index < result.length; index++) {
+    final prop = result[index];
+    final anchor = trainHeroAnchors[prop.mark.owner];
+    if (anchor != null &&
+        prop.mark.sprite.asset.endsWith('/csillagvonat_annex.svg')) {
+      result[index] = ForestProjectedProp(
+        prop.mark,
+        prop.bounds,
+        prop.depth,
+        compositionAnchor: anchor,
+      );
+    }
+  }
   result.sort((a, b) => a.depth.compareTo(b.depth));
+  return result;
+}
+
+/// Props in one composited object share the hero's depth in the board stack.
+class ForestProjectedPropGroup {
+  const ForestProjectedPropGroup(this.props, {this.compositionAnchor});
+
+  final List<ForestProjectedProp> props;
+  final (double, Offset)? compositionAnchor;
+  double get depth => compositionAnchor?.$1 ?? props.first.depth;
+  Offset get sortPin => compositionAnchor?.$2 ?? props.first.mark.worldPin;
+}
+
+/// The 2×2 train's platform is painted over its train as one artwork. Other
+/// marks retain their own projected depth and continue through the shared sort.
+List<ForestProjectedPropGroup> forestProjectedPropGroups(
+  List<ForestProjectedProp> props,
+) {
+  final heroes = <ForestPiece, ForestProjectedProp>{};
+  final annexes = <ForestPiece, ForestProjectedProp>{};
+  for (final prop in props) {
+    final owner = prop.mark.owner;
+    if (owner?.artworkId != 'csillagvonat_2x2') continue;
+    final asset = prop.mark.sprite.asset;
+    if (asset.endsWith('/csillagvonat_hero.svg')) {
+      heroes[owner!] = prop;
+    } else if (asset.endsWith('/csillagvonat_annex.svg')) {
+      annexes[owner!] = prop;
+    }
+  }
+  final result = <ForestProjectedPropGroup>[];
+  for (final prop in props) {
+    final owner = prop.mark.owner;
+    final hero = heroes[owner];
+    final annex = annexes[owner];
+    if (hero != null && annex != null) {
+      if (identical(prop, annex)) continue;
+      if (identical(prop, hero)) {
+        result.add(ForestProjectedPropGroup([hero, annex]));
+        continue;
+      }
+    }
+    result.add(
+      ForestProjectedPropGroup(
+        [prop],
+        compositionAnchor: identical(prop, annex)
+            ? prop.compositionAnchor
+            : null,
+      ),
+    );
+  }
   return result;
 }
 

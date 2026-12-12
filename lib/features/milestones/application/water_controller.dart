@@ -8,6 +8,8 @@ import 'water_board_store.dart';
 import 'board_diagnostics.dart';
 
 class WaterController extends ChangeNotifier {
+  static const _cameraMin = -(WaterBoard.viewSize ~/ 2);
+  static const _cameraMax = WaterBoard.size - ((WaterBoard.viewSize + 1) ~/ 2);
   WaterController(this._store, {this.diagnostics, int? openingOperation}) {
     unawaited(_enqueue(() async {}, diagnosticOp: openingOperation));
   }
@@ -147,8 +149,8 @@ class WaterController extends ChangeNotifier {
   bool canMove(int dx, int dy) {
     final resolver = cameraMoveResolver;
     if (zoom < 1 && resolver != null) return resolver(_origin, dx, dy) != null;
-    const minimum = -3;
-    const maximum = 10;
+    const minimum = _cameraMin;
+    const maximum = _cameraMax;
     return (_origin.column + dx).clamp(minimum, maximum) != _origin.column ||
         (_origin.row + dy).clamp(minimum, maximum) != _origin.row;
   }
@@ -169,8 +171,8 @@ class WaterController extends ChangeNotifier {
     _origin = zoom < 1 && cameraMoveResolver != null
         ? cameraMoveResolver!(_origin, dx, dy)!
         : Cell(
-            (_origin.column + dx).clamp(-3, 10),
-            (_origin.row + dy).clamp(-3, 10),
+            (_origin.column + dx).clamp(_cameraMin, _cameraMax),
+            (_origin.row + dy).clamp(_cameraMin, _cameraMax),
           );
     _cameraChanged(diagnosticOp: op);
     trace?.event('camera', 'applied', op: op, data: diagnosticState());
@@ -180,8 +182,8 @@ class WaterController extends ChangeNotifier {
     if (zoom < 1 && cameraVisibilityResolver != null) {
       if (!visible(cell)) {
         _origin = Cell(
-          (cell.column - 3).clamp(-3, 10),
-          (cell.row - 3).clamp(-3, 10),
+          (cell.column - 3).clamp(_cameraMin, _cameraMax),
+          (cell.row - 3).clamp(_cameraMin, _cameraMax),
         );
         _cameraChanged();
       }
@@ -190,12 +192,12 @@ class WaterController extends ChangeNotifier {
     final half = WaterBoard.viewSize / (2 * zoom);
     _origin = Cell(
       _origin.column.clamp(
-        (cell.column + 1 - 3.5 - half).ceil().clamp(-3, 10),
-        (cell.column - 3.5 + half).floor().clamp(-3, 10),
+        (cell.column + 1 - 3.5 - half).ceil().clamp(_cameraMin, _cameraMax),
+        (cell.column - 3.5 + half).floor().clamp(_cameraMin, _cameraMax),
       ),
       _origin.row.clamp(
-        (cell.row + 1 - 3.5 - half).ceil().clamp(-3, 10),
-        (cell.row - 3.5 + half).floor().clamp(-3, 10),
+        (cell.row + 1 - 3.5 - half).ceil().clamp(_cameraMin, _cameraMax),
+        (cell.row - 3.5 + half).floor().clamp(_cameraMin, _cameraMax),
       ),
     );
     _cameraChanged();
@@ -237,8 +239,8 @@ class WaterController extends ChangeNotifier {
       final centerX = cell.column + size / 2;
       final centerY = cell.row + size / 2;
       _origin = Cell(
-        (centerX - 3.5).round().clamp(-3, 10),
-        (centerY - 3.5).round().clamp(-3, 10),
+        (centerX - 3.5).round().clamp(_cameraMin, _cameraMax),
+        (centerY - 3.5).round().clamp(_cameraMin, _cameraMax),
       );
     }
     _cameraChanged();

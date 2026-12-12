@@ -64,7 +64,10 @@ void main() {
       );
       final matches = overlays.where((entry) => entry['source'] == source);
       expect(matches, hasLength(1), reason: source);
-      expect(matches.single['art'], indexed['output']);
+      expect(
+        matches.single['art'],
+        (indexed['output'] as String).replaceFirst('.svg', '_detail_v4.svg'),
+      );
       expect(matches.single['viewBox'], (station['viewBox'] as List).join(' '));
     }
   });

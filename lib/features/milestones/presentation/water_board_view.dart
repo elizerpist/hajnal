@@ -1036,28 +1036,30 @@ class _WaterBoardViewState extends State<WaterBoardView> {
             },
           );
         }
-        for (final prop in projectedProps) {
+        for (final group in forestProjectedPropGroups(projectedProps)) {
           objects.add((
-            prop.depth,
-            'forest-${prop.mark.worldPin}',
+            group.depth,
+            'forest-${group.sortPin}',
             [
-              prop.widget(
-                image: _propImages.putIfAbsent(
-                  widget.theme.asset(prop.mark.sprite.asset),
-                  () => SvgPicture.asset(
+              for (final prop in group.props) ...[
+                prop.widget(
+                  image: _propImages.putIfAbsent(
                     widget.theme.asset(prop.mark.sprite.asset),
-                    fit: BoxFit.fill,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    () => SvgPicture.asset(
+                      widget.theme.asset(prop.mark.sprite.asset),
+                      fit: BoxFit.fill,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                   ),
                 ),
-              ),
-              if (cinema != null &&
-                  screenSurface != null &&
-                  prop.mark.sprite.asset ==
-                      catalog!.sprites[screenSurface.sprite]!.asset &&
-                  prop.mark.worldPin ==
-                      anchor(cinema) * 128 + screenSurface.worldPin)
-                photo(),
+                if (cinema != null &&
+                    screenSurface != null &&
+                    prop.mark.sprite.asset ==
+                        catalog!.sprites[screenSurface.sprite]!.asset &&
+                    prop.mark.worldPin ==
+                        anchor(cinema) * 128 + screenSurface.worldPin)
+                  photo(),
+              ],
             ],
           ));
         }

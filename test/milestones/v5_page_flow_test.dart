@@ -244,7 +244,7 @@ void main() {
     }
     expect(find.byKey(const Key('water-board')), findsOneWidget);
     expect(find.byKey(const Key('water-world-complete')), findsOneWidget);
-    await tester.ensureVisible(find.text('Víztábla  14 × 14'));
+    await tester.ensureVisible(find.text('Víztábla  16 × 16'));
     await tester.pumpAndSettle();
     if (const bool.fromEnvironment('V5_CAPTURE')) {
       await tester.runAsync(
@@ -335,16 +335,28 @@ void main() {
     await tester.tap(find.byTooltip('Fényszövő'));
     await tester.pump();
     expect(find.text('2×2'), findsOneWidget);
-    // The fit-status row can cover the old preview centre. Expose the cell
-    // through the existing camera control, then tap its current projection.
+    // The picker and right toolbar can cover the projected target. Verify that
+    // HUD hits are rejected, then use the visible camera controls to expose it.
     await tester.tap(find.byTooltip('Nézet felfelé'));
     await tester.pump();
     expect(find.text('2×2'), findsOneWidget);
     final liveBoard = find.byType(WaterBoardView);
-    final liveCamera = tester.widget<WaterBoardView>(liveBoard).frame!.camera;
-    final livePoint = liveCamera.project(
-      Offset(target.column + .5, target.row + .5),
+    final blockedCamera = tester
+        .widget<WaterBoardView>(liveBoard)
+        .frame!
+        .camera;
+    final worldPoint = Offset(target.column + .5, target.row + .5);
+    final blockedPoint = blockedCamera.project(worldPoint);
+    expect(blockedCamera.viewport.contains(blockedPoint), isTrue);
+    expect(
+      blockedCamera.occlusions.any((hud) => hud.contains(blockedPoint)),
+      isTrue,
     );
+    expect(blockedCamera.cellAt(blockedPoint), isNull);
+    await tester.tap(find.byTooltip('Nézet jobbra'));
+    await tester.pump();
+    final liveCamera = tester.widget<WaterBoardView>(liveBoard).frame!.camera;
+    final livePoint = liveCamera.project(worldPoint);
     expect(liveCamera.cellAt(livePoint), target);
     await tester.tapAt(tester.getTopLeft(liveBoard) + livePoint);
     await tester.pump();
