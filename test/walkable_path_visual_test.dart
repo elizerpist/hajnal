@@ -8,7 +8,6 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/walkable_path/application/walk_controller.dart';
 import 'package:hajnal/features/walkable_path/data/bundle_walk_assets.dart';
 import 'package:hajnal/features/walkable_path/presentation/walk_page.dart';
-import 'package:hajnal/features/walkable_path/presentation/walk_painters.dart';
 
 void main() {
   testWidgets('opt-in real artwork app walkthrough capture', (tester) async {
@@ -42,15 +41,6 @@ void main() {
         .widget<InteractiveViewer>(find.byType(InteractiveViewer))
         .transformationController!;
     Future<void> ready() async {
-      final rect = visibleWorld(camera, const Size(412, 892));
-      await tester.runAsync(
-        () => controller.viewport((
-          x: rect.left,
-          y: rect.top,
-          width: rect.width,
-          height: rect.height,
-        )),
-      );
       await tester.pump();
       expect(controller.error, isNull);
       expect(controller.usable, isTrue);
@@ -65,7 +55,7 @@ void main() {
                 .toImage();
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         await File(
-          'evidence/walkable-path/app-$name.png',
+          'evidence/walkable-vector/app-$name.png',
         ).writeAsBytes(bytes!.buffer.asUint8List());
         image.dispose();
       });
@@ -97,7 +87,7 @@ void main() {
     final snapshot = controller.counters();
     await tester.pump(const Duration(milliseconds: 450));
     expect(controller.moving, isTrue);
-    expect(controller.counters()['decode'], snapshot['decode']);
+    expect(controller.counters()['vector_prepare'], snapshot['vector_prepare']);
     expect(
       controller.counters()['overlay_compute'],
       snapshot['overlay_compute'],
@@ -162,9 +152,13 @@ void main() {
     await capture('08-wide-fractional');
     focus(650, 700, 1.37);
     await capture('09-close-fractional');
+    focus(450, 1000, 4);
+    await capture('10-road-zoom4');
+    focus(468, 790, 4);
+    await capture('11-station-zoom4');
     expect(tester.takeException(), isNull);
     await tester.runAsync(
-      () => File('evidence/walkable-path/app-counters.json').writeAsString(
+      () => File('evidence/walkable-vector/app-counters.json').writeAsString(
         '${controller.counters()}\nfirstUsableMs=${controller.diagnostics.firstUsableMs}\nSoftware widget harness; not physical Android timing.\n',
       ),
     );

@@ -52,6 +52,37 @@ void main() {
     }
   });
 
+  test('walk production path is vector only with no raster fallback', () {
+    final files = Directory('lib/features/walkable_path')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'));
+    for (final file in files) {
+      final source = file.readAsStringSync();
+      for (final forbidden in [
+        'raster_asset_cache.dart',
+        'raster_image.dart',
+        'drawImage',
+        'toImage',
+        'instantiateImageCodec',
+        '.png',
+        '.webp',
+        '.jpg',
+        'Image.asset',
+      ]) {
+        expect(source, isNot(contains(forbidden)), reason: file.path);
+      }
+    }
+    final painter = File(
+      'lib/features/walkable_path/presentation/walk_painters.dart',
+    ).readAsStringSync();
+    expect(painter, contains('.draw(canvas)'));
+    final page = File(
+      'lib/features/walkable_path/presentation/walk_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('willChange: true'));
+  });
+
   test('one state write path, framework camera and isolated actor repaint', () {
     final controller = File(
       'lib/features/walkable_path/application/walk_controller.dart',

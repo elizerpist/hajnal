@@ -23,6 +23,7 @@ class WalkDiagnostics extends ChangeNotifier {
   bool running = false;
   Timer? _timer;
   int? firstUsableMs;
+  Map<String, int> openingCounters = const {};
   void start(String label, int refreshRate) {
     if (refreshRate <= 0) throw ArgumentError.value(refreshRate, 'refreshRate');
     if (running) stop();
@@ -63,15 +64,17 @@ class WalkDiagnostics extends ChangeNotifier {
   }
 
   String report() =>
-      'Bejárható Ösvény · profile kontroll\n'
+      'Bejárható Ösvény · teljesen vektoros profile kontroll\n'
       'Build: ${const String.fromEnvironment('HAJNAL_BUILD_SHA', defaultValue: 'helyi teszt')}\n'
       'Művelet: $operation; $hz Hz; ${running ? 'fut' : 'lezárva'}\n'
-      'Első használható: ${firstUsableMs ?? 'függőben'} ms\n'
+      'Első megnyitás → első használható frame: ${firstUsableMs ?? 'függőben'} ms\n'
+      'Első megnyitás előkészítése: $openingCounters\n'
       '${_summary('UI', _ui)}\n${_summary('Raster', _raster)}\n'
       'Elveszett timing: $dropped\n'
       'Számlálóváltozás: $delta\n'
       'Engine FrameTiming, nem fizikai input-to-present mérés. '
-      'A meleg és az új terület/cache-miss kontrollt külön ablakban végezd.';
+      'A húzást, pinch-zoomot, sétát és húzás+sétát külön ablakban mérd. '
+      'A szoftveres teszt nem telefonos eredmény.';
   @override
   void dispose() {
     _timer?.cancel();

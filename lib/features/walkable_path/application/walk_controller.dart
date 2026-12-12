@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
-import '../../../core/raster_asset_cache.dart';
-import '../../../core/raster_image.dart';
+import '../../../core/retained_picture.dart';
 import '../domain/walk_network.dart';
 import '../domain/walk_session.dart';
 import 'walk_assets.dart';
@@ -10,16 +9,12 @@ import 'walk_view_data.dart';
 
 class WalkController extends ChangeNotifier {
   WalkController(this.assets) {
-    cache = RasterAssetCache(assets.loadImage, () {
-      tilesChanged.value++;
-    });
     diagnostics = WalkDiagnostics(counters);
   }
   final WalkAssets assets;
-  late final RasterAssetCache cache;
   late final WalkDiagnostics diagnostics;
   final pose = ValueNotifier<WalkPose>(const WalkPose((x: 0, y: 0), 0));
-  final tilesChanged = ValueNotifier(0), overlayChanged = ValueNotifier(0);
+  final overlayChanged = ValueNotifier(0);
   final _opening = Stopwatch()..start();
   WalkSession? _session;
   WalkScene? scene;
@@ -29,6 +24,7 @@ class WalkController extends ChangeNotifier {
       pageBuilds = 0,
       staticPaints = 0,
       actorPaints = 0;
+  int vectorLoadRequests = 0, vectorPreparations = 0, staticCreations = 0;
   int lastPrice = 0;
   int get balance => _session?.balance ?? 0;
   bool get moving => _session?.phase == WalkPhase.moving;
@@ -36,29 +32,31 @@ class WalkController extends ChangeNotifier {
   Map<String, int> _prices = const {};
   Map<String, int> get prices => _prices;
   Map<String, int> counters() => {
-    'svg_parse': 0,
-    'static_creation': 0,
-    'decode': cache.decodes,
-    'cache_miss': cache.misses,
+    'vector_load_request': vectorLoadRequests,
+    'vector_prepare': vectorPreparations,
+    'static_creation': staticCreations,
     'overlay_compute': overlayComputations,
     'page_build': pageBuilds,
     'static_paint': staticPaints,
     'actor_paint': actorPaints,
   };
-  RasterImage? tileImage(String asset) => cache[asset];
 
   Future<void>? _load;
   Future<void> open() => _load ??= _open();
   Future<void> _open() async {
+    final loaded = <RetainedPicture>[];
     try {
       final json = await assets.loadNetwork();
       if (_disposed) return;
       final network = WalkNetwork.fromJson(json);
       final pandaData = json['panda'] as Map<String, dynamic>;
-      final panda = await assets.loadImage(pandaData['asset'] as String);
-      if (_disposed) {
-        panda.dispose();
-        return;
+      final vectors = json['vectors'] as Map<String, dynamic>;
+      for (final name in ['map', 'foreground', 'panda']) {
+        vectorLoadRequests++;
+        final picture = await assets.loadVector(vectors[name] as String);
+        loaded.add(picture);
+        vectorPreparations++;
+        if (_disposed) return;
       }
       _session = WalkSession(network);
       WalkPoint point(PathPoint p) => (x: p.x, y: p.y);
@@ -76,17 +74,9 @@ class WalkController extends ChangeNotifier {
             ),
           ),
         ),
-        tiles: List.unmodifiable(
-          (json['tiles'] as List).map(
-            (t) => WalkTile(t as Map<String, dynamic>),
-          ),
-        ),
-        foreground: List.unmodifiable(
-          ((json['foreground'] as List?) ?? []).map(
-            (t) => WalkTile(t as Map<String, dynamic>),
-          ),
-        ),
-        panda: panda,
+        map: loaded[0],
+        foreground: loaded[1],
+        panda: loaded[2],
         pandaWidth: (pandaData['width'] as num).toDouble(),
         pandaHeight: (pandaData['height'] as num).toDouble(),
         pandaFoot: (
@@ -94,6 +84,8 @@ class WalkController extends ChangeNotifier {
           y: (pandaData['foot'][1] as num).toDouble(),
         ),
       );
+      loaded.clear(); // Ownership transfers to the complete scene.
+      usable = true;
       _publishOverlay();
       _publishPose();
       notifyListeners();
@@ -102,43 +94,18 @@ class WalkController extends ChangeNotifier {
         error = e;
         notifyListeners();
       }
-    }
-  }
-
-  int _viewportGeneration = 0;
-  Future<void> viewport(WalkRect rect) async {
-    if (_disposed || scene == null) return;
-    final generation = ++_viewportGeneration;
-    bool intersects(WalkRect a) =>
-        a.x < rect.x + rect.width + 24 &&
-        a.x + a.width > rect.x - 24 &&
-        a.y < rect.y + rect.height + 24 &&
-        a.y + a.height > rect.y - 24;
-    final wanted = [
-      ...scene!.tiles,
-      ...scene!.foreground,
-    ].where((t) => intersects(t.dest)).map((t) => t.asset).toSet();
-    try {
-      await cache.prepare(wanted);
-      if (!_disposed &&
-          generation == _viewportGeneration &&
-          !usable &&
-          wanted.isNotEmpty &&
-          wanted.every((a) => cache[a] != null)) {
-        usable = true;
-        notifyListeners();
-      }
-    } catch (e) {
-      if (!_disposed && generation == _viewportGeneration) {
-        error = e;
-        notifyListeners();
+    } finally {
+      for (final picture in loaded) {
+        picture.dispose();
       }
     }
   }
 
   void confirmFrame() {
-    if (usable && diagnostics.firstUsableMs == null) {
+    if (!_disposed && usable && diagnostics.firstUsableMs == null) {
       diagnostics.firstUsableMs = _opening.elapsedMilliseconds;
+      diagnostics.openingCounters = Map.unmodifiable(counters());
+      _opening.stop();
     }
   }
 
@@ -251,12 +218,13 @@ class WalkController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _opening.stop();
     _session?.dispose();
-    cache.dispose();
+    scene?.map.dispose();
+    scene?.foreground.dispose();
     scene?.panda.dispose();
     diagnostics.dispose();
     pose.dispose();
-    tilesChanged.dispose();
     overlayChanged.dispose();
     super.dispose();
   }

@@ -1,0 +1,21 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted test/walkable_path_resources_test.dart
+Formatted test/walkable_path_vector_assets_test.dart
+Formatted 18 files (2 changed) in 1.17 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing 7 items...                                            
+
+  error • The function 'loadPicture' isn't defined • lib/features/walkable_path/data/bundle_walk_assets.dart:35:27 • undefined_function
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/services.dart' • test/walkable_path_vector_assets_test.dart:2:8 • unnecessary_import
+   info • Use interpolation to compose strings and values • test/walkable_path_vector_assets_test.dart:90:16 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • test/walkable_path_vector_assets_test.dart:134:49 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • test/walkable_path_vector_assets_test.dart:142:9 • prefer_interpolation_to_compose_strings
+   info • Use interpolation to compose strings and values • test/walkable_path_vector_assets_test.dart:144:13 • prefer_interpolation_to_compose_strings
+
+6 issues found. (ran in 50.3s)

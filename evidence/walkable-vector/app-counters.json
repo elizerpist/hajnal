@@ -1,0 +1,3 @@
+{vector_load_request: 3, vector_prepare: 3, static_creation: 1, overlay_compute: 127, page_build: 15, static_paint: 16, actor_paint: 18}
+firstUsableMs=6298
+Software widget harness; not physical Android timing.

@@ -1,0 +1,99 @@
+{
+  "baseline": "67d4b6efd191cd3ad5d3cc837b7e8c20347c29d3",
+  "sourceBlob": "fe3fd4443d720c975ae60051c86075f5ef184dac",
+  "numericGeometryUnchanged": true,
+  "geometrySha256": "84dcf7aa0c032f49fe9f6b32a1145b33555bd0deaf02e94888f9fa837788f5dc",
+  "nodes": 12,
+  "routes": 17,
+  "segments": 170,
+  "runtimeAssets": [
+    "assets/walkable_path/foreground.svg",
+    "assets/walkable_path/map.svg",
+    "assets/walkable_path/network.json",
+    "assets/walkable_path/panda.svg"
+  ],
+  "vectors": {
+    "map": {
+      "path": "assets/walkable_path/map.svg",
+      "bytes": 2263416,
+      "sha256": "9bb714ea2ada202be1dd5b498a906b480a7128201d450c8448c509107a1e4095",
+      "elements": {
+        "svg": 1,
+        "defs": 1,
+        "linearGradient": 24,
+        "stop": 148,
+        "clipPath": 5,
+        "path": 8472,
+        "radialGradient": 22,
+        "g": 152,
+        "rect": 42,
+        "polygon": 105,
+        "ellipse": 3161,
+        "use": 217,
+        "circle": 85
+      },
+      "replacements": [
+        "south-conifer-1",
+        "south-conifer-2",
+        "south-conifer-3",
+        "south-conifer-4",
+        "alk35-prop-indigo_reflection",
+        "alk35-prop-lookout_ridge_west",
+        "alk35-prop-lookout_ridge_east",
+        "alk35-prop-shore_granite",
+        "alk35-prop-holdsteg_skiff",
+        "alk35-prop-reeds",
+        "alk35-prop-fenyszovo_high_loom",
+        "alk35-prop-fenyszovo_reels",
+        "alk35-prop-vihar_orkanhaz",
+        "alk35-prop-kocka_erctaro",
+        "alk35-prop-kocka_atjarokapu",
+        "alk35-prop-kocka_csille",
+        "alk35-prop-vampir_citadel",
+        "alk35-prop-vampir_gatehouse",
+        "alk35-prop-csillagvonat_annex_detail_v4",
+        "alk35-prop-csillagvonat_hero_detail_v4",
+        "alk35-prop-forditott_obszervatorium_hero_detail_v4",
+        "alk35-prop-forditott_obszervatorium_annex_detail_v4",
+        "alk35-prop-waypost",
+        "review-donor-hegykapu",
+        "grass-world-texture",
+        "dock34-hangar",
+        "dock34-shipping-cargo",
+        "dock34-hangar-cargo",
+        "dock34-alkony-airship"
+      ]
+    },
+    "foreground": {
+      "path": "assets/walkable_path/foreground.svg",
+      "bytes": 10587,
+      "sha256": "f7022a5b90523ec5c5ef2d7fc57870fa54ed63718eead035ce849910607b6667",
+      "elements": {
+        "svg": 1,
+        "g": 4,
+        "path": 39
+      },
+      "replacements": []
+    },
+    "panda": {
+      "path": "assets/walkable_path/panda.svg",
+      "bytes": 2574,
+      "sha256": "0547327e80cce3840a0e23276cc9224fefa5a9d3323a20830c3440d08be7488d",
+      "elements": {
+        "svg": 1,
+        "defs": 1,
+        "radialGradient": 1,
+        "stop": 9,
+        "linearGradient": 2,
+        "ellipse": 7,
+        "g": 2,
+        "path": 8
+      },
+      "replacements": [
+        "look36-panda-bitmap"
+      ]
+    }
+  },
+  "physicalPhonePerformance": "PENDING, USER ONLY",
+  "softwareEvidence": "No physical performance claim"
+}

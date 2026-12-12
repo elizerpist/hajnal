@@ -1,0 +1,44 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted 18 files (0 changed) in 1.47 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: actual bundled walk assets compile as three nonempty vectors
+00:05 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: actual vector scene has separate cold and four warm controls
+SOFTWARE OPEN (not phone): Bejárható Ösvény · teljesen vektoros profile kontroll
+Build: helyi teszt
+Művelet: meleg séta; 60 Hz; lezárva
+Első megnyitás → első használható frame: 1535 ms
+Első megnyitás előkészítése: {vector_load_request: 3, vector_prepare: 3, static_creation: 1, overlay_compute: 1, page_build: 1, static_paint: 2, actor_paint: 1}
+UI: n=0
+Raster: n=0
+Elveszett timing: 0
+Számlálóváltozás: {}
+Engine FrameTiming, nem fizikai input-to-present mérés. A húzást, pinch-zoomot, sétát és húzás+sétát külön ablakban mérd. A szoftveres teszt nem telefonos eredmény.
+SOFTWARE WARM drag: {vector_load_request: 0, vector_prepare: 0, static_creation: 0, overlay_compute: 0, page_build: 0, static_paint: 2, actor_paint: 1}
+SOFTWARE WARM pinch: {vector_load_request: 0, vector_prepare: 0, static_creation: 0, overlay_compute: 0, page_build: 0, static_paint: 2, actor_paint: 1}
+SOFTWARE WARM walk: {vector_load_request: 0, vector_prepare: 0, static_creation: 0, overlay_compute: 0, page_build: 0, static_paint: 0, actor_paint: 1}
+SOFTWARE WARM drag+walk: {vector_load_request: 0, vector_prepare: 0, static_creation: 0, overlay_compute: 0, page_build: 0, static_paint: 2, actor_paint: 1}
+00:08 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <image href="data:image/png;base64,abc"/>
+00:08 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <image href="#hidden"/>
+00:08 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <pattern id="p"><path d="M0 0h8v8z"/></pattern>
+00:08 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <a.b:pattern xmlns:a.b="http://www.w3.org/2000/svg" id="p"/>
+00:08 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <filter id="f"><feGaussianBlur stdDeviation="3"/></filter>
+00:08 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <foreignObject/>
+00:08 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <use href="https://example.invalid/map.svg#x"/>
+00:08 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects non-vector dependency before decoding: <path fill="url(external.svg#gradient)" d="M0 0h8v8z"/>
+00:08 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart: adapter rejects unknown or raster resource path
+00:08 +11: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_visual_test.dart
+00:18 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_visual_test.dart: opt-in real artwork app walkthrough capture
+00:30 +12: All tests passed!
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing 7 items...                                            
+No issues found! (ran in 38.8s)

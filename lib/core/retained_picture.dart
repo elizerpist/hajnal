@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 /// Owns the engine picture used to retain one independently invalidated layer.
 class RetainedPicture {
+  RetainedPicture.fromPicture(this._picture);
+
   RetainedPicture.record(void Function(ui.Canvas) paint, {ui.Rect? bounds})
     : _picture = _record(paint, bounds);
 

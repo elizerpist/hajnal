@@ -85,20 +85,16 @@ class _WalkPageState extends State<WalkPage>
       camera.value = bounded;
       return;
     }
-    final rect = visibleWorld(camera, _viewport);
-    controller.viewport((
-      x: rect.left,
-      y: rect.top,
-      width: rect.width,
-      height: rect.height,
-    ));
   }
 
   void _layout(Size viewport) {
     final scene = controller.scene;
     if (scene == null) return;
     final first = _geometry == null;
-    _geometry ??= WalkPainting(scene);
+    if (first) {
+      _geometry = WalkPainting(scene);
+      controller.staticCreations++;
+    }
     if (_viewport == viewport && !first) return;
     _viewport = viewport;
     _minScale = math.min(
@@ -117,7 +113,10 @@ class _WalkPageState extends State<WalkPage>
         ..scaleByDouble(scale, scale, 1, 1);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _cameraChanged();
+      if (mounted) {
+        _cameraChanged();
+        controller.confirmFrame();
+      }
     });
   }
 
@@ -233,6 +232,7 @@ class _WalkPageState extends State<WalkPage>
                 IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
+                      willChange: true,
                       painter: WalkMapPainter(controller, camera),
                     ),
                   ),
@@ -240,6 +240,7 @@ class _WalkPageState extends State<WalkPage>
                 IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
+                      willChange: true,
                       painter: WalkRoadPainter(controller, camera, _geometry!),
                     ),
                   ),
@@ -247,6 +248,7 @@ class _WalkPageState extends State<WalkPage>
                 IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
+                      willChange: true,
                       painter: WalkActorPainter(controller, camera),
                     ),
                   ),
@@ -254,6 +256,7 @@ class _WalkPageState extends State<WalkPage>
                 IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
+                      willChange: true,
                       painter: WalkMapPainter(
                         controller,
                         camera,

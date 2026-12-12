@@ -3,8 +3,6 @@ import '../../../core/theme/water_visual.dart';
 import '../application/walk_controller.dart';
 import '../application/walk_view_data.dart';
 
-Rect _rect(WalkRect r) => Rect.fromLTWH(r.x, r.y, r.width, r.height);
-
 /// Geometry is prepared once per scene, independently of camera and ticks.
 class WalkPainting {
   WalkPainting(WalkScene scene) {
@@ -30,7 +28,7 @@ Rect visibleWorld(TransformationController camera, Size size) {
 
 class WalkMapPainter extends CustomPainter {
   WalkMapPainter(this.controller, this.camera, {this.foreground = false})
-    : super(repaint: Listenable.merge([camera, controller.tilesChanged]));
+    : super(repaint: camera);
   final bool foreground;
   final WalkController controller;
   final TransformationController camera;
@@ -39,38 +37,9 @@ class WalkMapPainter extends CustomPainter {
     controller.staticPaints++;
     final scene = controller.scene;
     if (scene == null) return;
-    final visible = visibleWorld(camera, size);
     canvas.save();
     canvas.transform(camera.value.storage);
-    final paint = Paint()
-      ..filterQuality = FilterQuality.low
-      ..isAntiAlias = false;
-    for (final tile in foreground ? scene.foreground : scene.tiles) {
-      final dest = _rect(tile.dest);
-      if (!dest.overlaps(visible)) continue;
-      final image = controller.tileImage(tile.asset);
-      if (image == null) continue;
-      canvas.save();
-      canvas.clipRect(dest, doAntiAlias: false);
-      // Draw the overlap too: filtering samples adjacent source pixels rather
-      // than clamping the tile edge. The destination clips are disjoint.
-      final src = _rect(tile.source);
-      final sx = dest.width / src.width, sy = dest.height / src.height;
-      final fullDest = Rect.fromLTWH(
-        dest.left - src.left * sx,
-        dest.top - src.top * sy,
-        image.image.width * sx,
-        image.image.height * sy,
-      );
-      canvas.drawImageRect(
-        image.image,
-        Offset.zero &
-            Size(image.image.width.toDouble(), image.image.height.toDouble()),
-        fullDest,
-        paint,
-      );
-      canvas.restore();
-    }
+    (foreground ? scene.foreground : scene.map).draw(canvas);
     canvas.restore();
   }
 
@@ -132,13 +101,9 @@ class WalkActorPainter extends CustomPainter {
     if (!destination.overlaps(visibleWorld(camera, size))) return;
     canvas.save();
     canvas.transform(camera.value.storage);
-    final image = scene.panda.image;
-    canvas.drawImageRect(
-      image,
-      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-      destination,
-      Paint()..filterQuality = FilterQuality.medium,
-    );
+    canvas.translate(destination.left, destination.top);
+    canvas.scale(scene.pandaWidth / 128, scene.pandaHeight / 128);
+    scene.panda.draw(canvas);
     canvas.restore();
   }
 

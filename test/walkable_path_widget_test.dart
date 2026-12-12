@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hajnal/core/raster_image.dart';
+import 'package:hajnal/core/retained_picture.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/walkable_path/application/walk_assets.dart';
 import 'package:hajnal/features/walkable_path/application/walk_controller.dart';
@@ -74,7 +74,7 @@ void main() {
     await tester.ensureVisible(dropdown);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
-    final longest = find.text('új terület / cache-miss').last;
+    final longest = find.text('meleg húzás+séta').last;
     await tester.ensureVisible(longest);
     await tester.tap(longest);
     await tester.pumpAndSettle();
@@ -139,54 +139,46 @@ void main() {
   });
 
   for (final operation in ['drag', 'pinch', 'walk', 'drag+walk']) {
-    testWidgets(
-      'warm $operation keeps cached terrain and graph preparation unchanged',
-      (tester) async {
-        final controller = await _open(tester);
-        await _focus(tester, _region(controller, 1));
-        await _ready(tester, controller);
-        await _credit(tester, 5);
-        if (operation.contains('walk')) {
-          expect(controller.select(_region(controller, 5).id), isTrue);
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 50));
-        }
-        final before = controller.counters();
-        if (operation.contains('drag')) {
-          await tester.dragFrom(const Offset(206, 535), const Offset(22, 0));
-        } else if (operation == 'pinch') {
-          final a = await tester.startGesture(
-            const Offset(186, 535),
-            pointer: 6,
-          );
-          final b = await tester.startGesture(
-            const Offset(226, 535),
-            pointer: 7,
-          );
-          await a.moveBy(const Offset(-10, 0));
-          await b.moveBy(const Offset(10, 0));
-          await tester.pump(const Duration(milliseconds: 20));
-          await a.up();
-          await b.up();
-        }
+    testWidgets('warm $operation reuses vector commands and graph preparation', (
+      tester,
+    ) async {
+      final controller = await _open(tester);
+      await _focus(tester, _region(controller, 1));
+      await _ready(tester, controller);
+      await _credit(tester, 5);
+      if (operation.contains('walk')) {
+        expect(controller.select(_region(controller, 5).id), isTrue);
+        await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
-        final after = controller.counters();
-        for (final key in [
-          'svg_parse',
-          'static_creation',
-          'decode',
-          'cache_miss',
-          'overlay_compute',
-          'page_build',
-        ]) {
-          expect(after[key], before[key], reason: '$operation/$key');
-        }
-        debugPrint(
-          'WARM $operation: ${{for (final key in before.keys) key: after[key]! - before[key]!}}',
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
+      }
+      final before = controller.counters();
+      if (operation.contains('drag')) {
+        await tester.dragFrom(const Offset(206, 535), const Offset(22, 0));
+      } else if (operation == 'pinch') {
+        final a = await tester.startGesture(const Offset(186, 535), pointer: 6);
+        final b = await tester.startGesture(const Offset(226, 535), pointer: 7);
+        await a.moveBy(const Offset(-10, 0));
+        await b.moveBy(const Offset(10, 0));
+        await tester.pump(const Duration(milliseconds: 20));
+        await a.up();
+        await b.up();
+      }
+      await tester.pump(const Duration(milliseconds: 50));
+      final after = controller.counters();
+      for (final key in [
+        'vector_load_request',
+        'vector_prepare',
+        'static_creation',
+        'overlay_compute',
+        'page_build',
+      ]) {
+        expect(after[key], before[key], reason: '$operation/$key');
+      }
+      debugPrint(
+        'WARM $operation: ${{for (final key in before.keys) key: after[key]! - before[key]!}}',
+      );
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets('drag beginning on an active piece pans without spending', (
@@ -267,12 +259,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       final builds = controller.pageBuilds;
       final overlays = controller.overlayComputations;
-      final decodes = controller.cache.decodes;
+      final preparations = controller.vectorPreparations;
       final actors = controller.actorPaints;
       await tester.pump(const Duration(milliseconds: 50));
       expect(controller.pageBuilds, builds);
       expect(controller.overlayComputations, overlays);
-      expect(controller.cache.decodes, decodes);
+      expect(controller.vectorPreparations, preparations);
       expect(controller.actorPaints, greaterThan(actors));
       await _credit(tester, 1);
       expect(controller.balance, 2);
@@ -456,15 +448,13 @@ class _Assets implements WalkAssets {
   Future<Map<String, dynamic>> loadNetwork() async => _json;
 
   @override
-  Future<RasterImage> loadImage(String asset) async {
+  Future<RetainedPicture> loadVector(String asset) async {
     final recorder = ui.PictureRecorder();
     Canvas(
       recorder,
     ).drawRect(const Rect.fromLTWH(0, 0, 2, 2), Paint()..color = Colors.indigo);
     final picture = recorder.endRecording();
-    final image = picture.toImageSync(2, 2);
-    picture.dispose();
-    return RasterImage(image);
+    return RetainedPicture.fromPicture(picture);
   }
 }
 
@@ -519,19 +509,6 @@ Future<void> _ready(WidgetTester tester, WalkController controller) async {
   await tester.pump();
   expect(controller.error, isNull);
   expect(controller.scene, isNotNull);
-  final camera = _camera(tester);
-  final a = camera.toScene(Offset.zero);
-  final b = camera.toScene(
-    tester.getSize(find.byKey(const Key('walk-map'))).bottomRight(Offset.zero),
-  );
-  await tester.runAsync(
-    () => controller.viewport((
-      x: a.dx,
-      y: a.dy,
-      width: b.dx - a.dx,
-      height: b.dy - a.dy,
-    )),
-  );
   await tester.pump();
   expect(controller.error, isNull);
   expect(controller.usable, isTrue);

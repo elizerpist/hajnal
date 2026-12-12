@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Reproducible, offline SVG → walk graph, cropped map tiles and original panda.
+"""Reproducible offline export of the pinned SVG to a walk graph and native vectors.
 
-Geometry needs only Python. Raster export needs the installed rsvg-convert and
-Pillow (in Termux: run this script through proot-distro login ubuntu -- python3).
-The SVG is the only geometry/artwork source; generated JSON is shared by review,
-hit testing, highlighting and walking. No runtime SVG work is required.
+Only Python's standard library is required. The original source stays immutable;
+hand-drawn replacements are fitted to the original embedded illustration bounds.
 """
 import argparse
 import bisect
@@ -14,22 +12,22 @@ import json
 import math
 from pathlib import Path
 import re
-import shutil
-import subprocess
-import tempfile
 import xml.etree.ElementTree as ET
+
+if __package__:
+    from . import walk_vector_artwork as artwork
+else:
+    import walk_vector_artwork as artwork
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/prototypes/tarsaspalya/36-alkony-eredeti-kilato.svg'
 OUTPUT = ROOT / 'assets/walkable_path'
-EVIDENCE = ROOT / 'evidence/walkable-path'
 SVG_BLOB = 'fe3fd4443d720c975ae60051c86075f5ef184dac'
 SVG = '{http://www.w3.org/2000/svg}'
 ET.register_namespace('', SVG[1:-1])
 ET.register_namespace('xlink', 'http://www.w3.org/1999/xlink')
 NUMBER = r'[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?'
 BRIDGE = 'holdsteg--viharkertesz'
-SCALE, TILE, OVERLAP = 2, 256, 2
 # Source-locked near parapets/rails: the only artwork painted above the actor.
 FOREGROUND = {
     'deck-leghajokikoto--hegykapu': range(70, 82),
@@ -128,20 +126,6 @@ def castle_elevation(point):
 
 def rounded(point):
     return [round(n, 6) for n in point]
-
-
-def tile_layout(width, height):
-    tiles = []
-    for row, y in enumerate(range(0, math.ceil(height), TILE)):
-        for column, x in enumerate(range(0, math.ceil(width), TILE)):
-            w, h = min(TILE, width-x), min(TILE, height-y)
-            left, top = max(0, x-OVERLAP), max(0, y-OVERLAP)
-            right, bottom = min(width, x+w+OVERLAP), min(height, y+h+OVERLAP)
-            tiles.append({'asset': f'assets/walkable_path/tiles/{row}_{column}.png',
-                          'dest': [x, y, w, h],
-                          'source': [(x-left)*SCALE, (y-top)*SCALE, w*SCALE, h*SCALE],
-                          'crop': [int(left*SCALE), int(top*SCALE), math.ceil(right*SCALE), math.ceil(bottom*SCALE)]})
-    return tiles
 
 
 def build_network(root):
@@ -248,35 +232,115 @@ def build_network(root):
     return {'width': width, 'height': height, 'nodes': nodes,
             'logicalNodes': {k: rounded(p) for k, p in logical_nodes.items()},
             'routes': generated_routes, 'segments': segments,
-            'panda': {'asset': 'assets/walkable_path/panda.png', 'width': 24.64, 'height': 24.64, 'foot': [12.32, 21.56]},
-            'tiles': [{k: v for k, v in t.items() if k != 'crop'} for t in tile_layout(width, height)],
-            'foreground': [item for item, _ in foreground_layers(root)],
+            'panda': {'width': 24.64, 'height': 24.64, 'foot': [12.32, 21.56]},
+            'vectors': {name: f'assets/walkable_path/{name}.svg' for name in ('map', 'foreground', 'panda')},
             'background': '#101c58',
             'projectionCorrections': {'bridge12': {'source': bridge.get('id'), 'logicalCenters': [rounded(p) for p in deck_centers]},
                                       'castle': {'source': 'castle-elevation-contract', 'cells': sorted(projected_cells)}},
             'sourceVersions': {'svgBlob': SVG_BLOB, 'artworkCommit': '82dbdfe5239dbf79309af78184664704f7ae8641',
                                'appBaseline': '0fb3ecf3b54cee319e951c0d222a5c283d927562', 'networkRevision': contract['revision'],
-                               'exporterVersion': 1}}
+                               'exporterVersion': 2}}
 
 
-def foreground_layers(root):
+def svg_document(width, height):
+    return ET.Element(SVG+'svg', {'width': str(width), 'height': str(height),
+                                 'viewBox': f'0 0 {width} {height}'})
+
+
+def foreground_layer(root):
     elements = index_svg(root)
-    layers = []
+    layer = svg_document(root.get('width'), root.get('height'))
     for key, indices in FOREGROUND.items():
-        group = elements[key]
-        paths = [group[i] for i in indices]
-        points = [p for path in paths for p in point_pairs(path.get('d'))]
-        points = [(x-.078*y+108.42, .78*y) for x, y in points]
-        left, top = math.floor(min(p[0] for p in points))-3, math.floor(min(p[1] for p in points))-3
-        right, bottom = math.ceil(max(p[0] for p in points))+3, math.ceil(max(p[1] for p in points))+3
-        width, height = right-left, bottom-top
-        layer = ET.Element(SVG+'svg', {'width': str(width), 'height': str(height), 'viewBox': f'{left} {top} {width} {height}'})
         projected = ET.SubElement(layer, SVG+'g', {'transform': elements['rts-world-view'].get('transform')})
-        for path in paths:
-            projected.append(copy.deepcopy(path))
-        layers.append(({'asset': f'assets/walkable_path/foreground/{key}.png',
-                        'dest': [left, top, width, height], 'source': [0, 0, width*SCALE, height*SCALE]}, layer))
-    return layers
+        for index in indices:
+            projected.append(copy.deepcopy(elements[key][index]))
+    return layer
+
+
+def referenced_ids(element):
+    references = set()
+    for node in element.iter():
+        for key, value in node.attrib.items():
+            if key.rsplit('}', 1)[-1] == 'href':
+                require(value.startswith('#'), f'external SVG reference: {value[:80]}')
+                references.add(value[1:])
+            for reference in re.findall(r'url\(\s*[\'"]?([^\'")\s]+)[\'"]?\s*\)', value):
+                require(reference.startswith('#'), f'external SVG reference: {reference[:80]}')
+                references.add(reference[1:])
+    return references
+
+
+def prune_definitions(root):
+    defs = root.find(SVG+'defs')
+    if defs is None:
+        return
+    elements = index_svg(root)
+    owners = {node.get('id'): child for child in defs for node in child.iter() if node.get('id')}
+    references = set()
+    for child in root:
+        if child is not defs:
+            references.update(referenced_ids(child))
+    retained, pending = set(), list(references)
+    while pending:
+        key = pending.pop()
+        require(key in elements, f'unresolved SVG reference: {key}')
+        owner = owners.get(key)
+        if owner is not None and owner not in retained:
+            retained.add(owner)
+            pending.extend(referenced_ids(owner))
+    for child in list(defs):
+        if child not in retained:
+            defs.remove(child)
+    if not len(defs):
+        root.remove(defs)
+
+
+def sanitize_artwork(root):
+    # One hidden image definition (Hegykapu) is referenced by the visible scene.
+    source_images = {e.get('id'): copy.deepcopy(e) for e in root.iter() if e.tag == SVG+'image'}
+    for parent in list(root.iter()):
+        for child in list(parent):
+            tag = child.tag.rsplit('}', 1)[-1]
+            if (child.get('display') == 'none' or child.get('visibility') == 'hidden' or
+                    tag in ('metadata', 'title', 'desc', 'text', 'filter') or
+                    child.get('id') == 'layer-numbered-review'):
+                parent.remove(child)
+    for parent in list(root.iter()):
+        for index, child in enumerate(list(parent)):
+            if child.tag == SVG+'image':
+                parent.remove(child)
+                parent.insert(index, artwork.replace_image(child))
+        parent.attrib.pop('filter', None)
+    defs = root.find(SVG+'defs')
+    if defs is None:
+        defs = ET.Element(SVG+'defs')
+        root.insert(0, defs)
+    existing = index_svg(root)
+    for key in sorted(referenced_ids(root)):
+        if key not in existing and key in source_images:
+            defs.append(artwork.replace_image(source_images[key]))
+    defs.extend(artwork.gradients())
+    for key in ('role', 'aria-labelledby'):
+        root.attrib.pop(key, None)
+    prune_definitions(root)
+    audit_svg(root)
+    return root
+
+
+def audit_svg(root):
+    allowed = {'svg', 'defs', 'g', 'path', 'ellipse', 'circle', 'rect', 'polygon',
+               'polyline', 'line', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'use'}
+    elements = index_svg(root)
+    for element in root.iter():
+        tag = element.tag.rsplit('}', 1)[-1]
+        require(element.tag == SVG+tag and tag in allowed, f'unsupported/non-vector SVG element: {tag}')
+        for key, value in element.attrib.items():
+            require(key.rsplit('}', 1)[-1] != 'filter' and 'filter:' not in value.replace(' ', '').lower(),
+                    'SVG filter is forbidden')
+            require(not re.search(r'data:|https?:|file:|\.png(?:$|[?#])|\.jpe?g(?:$|[?#])|\.webp(?:$|[?#])', value, re.I),
+                    f'raster/external SVG attribute: {key}')
+    for key in referenced_ids(root):
+        require(key in elements, f'unresolved SVG reference: {key}')
 
 
 def clean_artwork(root):
@@ -288,57 +352,29 @@ def clean_artwork(root):
             group.remove(group[index])
     for parent in root.iter():
         for child in list(parent):
-            if child.get('id') in ('look36-panda-actor', 'layer-numbered-review'):
+            if child.get('id') == 'look36-panda-actor':
                 parent.remove(child)
-    return root
+    return sanitize_artwork(root)
 
 
-def rasterize(root, target, width, renderer):
-    with tempfile.NamedTemporaryFile(suffix='.svg') as svg_file:
-        ET.ElementTree(root).write(svg_file, encoding='utf-8', xml_declaration=True)
-        svg_file.flush()
-        subprocess.run([renderer, '-w', str(width), '-o', str(target), svg_file.name], check=True)
-
-
-def export_assets(root, data, review=False):
-    from PIL import Image, ImageDraw
-    renderer = shutil.which('rsvg-convert') or '/data/data/com.termux/files/usr/bin/rsvg-convert'
-    require(Path(renderer).exists(), 'rsvg-convert is required for offline export')
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / 'tiles').mkdir(exist_ok=True)
-    (OUTPUT / 'foreground').mkdir(exist_ok=True)
-    for item, layer in foreground_layers(root):
-        rasterize(layer, ROOT / item['asset'], item['source'][2], renderer)
-    with tempfile.TemporaryDirectory(prefix='hajnal-walk-export-') as temporary:
-        full = Path(temporary) / 'map.png'
-        rasterize(clean_artwork(root), full, round(data['width']*SCALE), renderer)
-        with Image.open(full) as image:
-            require(image.size == (2438, 2169), f'unexpected raster dimensions: {image.size}')
-            for tile in tile_layout(data['width'], data['height']):
-                image.crop(tile['crop']).save(ROOT / tile['asset'], optimize=True)
-            if review:
-                EVIDENCE.mkdir(parents=True, exist_ok=True)
-                review_image = image.convert('RGBA')
-                for item in data['foreground']:
-                    with Image.open(ROOT / item['asset']) as foreground:
-                        review_image.alpha_composite(foreground, (item['dest'][0]*SCALE, item['dest'][1]*SCALE))
-                review_image = review_image.convert('RGB')
-                draw = ImageDraw.Draw(review_image, 'RGBA')
-                for segment in data['segments']:
-                    draw.polygon([tuple(n*SCALE for n in p) for p in segment['polygon']], fill=(245,235,255,90), outline=(55,20,90,220))
-                    draw.line([tuple(n*SCALE for n in p) for p in segment['samples']], fill=(255,250,230,245), width=2)
-                review_image.save(EVIDENCE / 'source36-export-geometry.png', optimize=True)
-                for label, box in [('bridge12', (240,860,380,970)), ('castle', (840,320,1120,480)), ('kilato', (340,940,550,1045))]:
-                    review_image.crop(tuple(n*SCALE for n in box)).save(EVIDENCE / f'source36-{label}-geometry.png', optimize=True)
+def build_artwork(root):
     elements = index_svg(root)
-    sprite = ET.Element(SVG+'svg', {'width': '128', 'height': '128', 'viewBox': '0 0 128 128'})
-    defs = ET.SubElement(sprite, SVG+'defs')
+    panda = svg_document(128, 128)
+    defs = ET.SubElement(panda, SVG+'defs')
     defs.append(copy.deepcopy(elements['look36-contact']))
-    origin = elements['look36-panda-sprite-origin']
-    for child in origin:
-        sprite.append(copy.deepcopy(child))
-    rasterize(sprite, OUTPUT / 'panda.png', 256, renderer)
-    require(not any(e.get('id') == 'look36-panda-actor' for e in clean_artwork(root).iter()), 'panda baked into map')
+    for child in elements['look36-panda-sprite-origin']:
+        panda.append(copy.deepcopy(child))
+    layers = {'map': clean_artwork(root), 'foreground': foreground_layer(root),
+              'panda': sanitize_artwork(panda)}
+    for layer in layers.values():
+        audit_svg(layer)
+    return layers
+
+
+def export_assets(root):
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    for name, layer in build_artwork(root).items():
+        ET.ElementTree(layer).write(OUTPUT / f'{name}.svg', encoding='utf-8', xml_declaration=True)
 
 
 def write_network(data):
@@ -348,15 +384,14 @@ def write_network(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--network-only', action='store_true', help='validate and export geometry without raster tools')
-    parser.add_argument('--review', action='store_true', help='also write editor geometry review PNG evidence')
+    parser.add_argument('--network-only', action='store_true', help='validate and export only the unchanged graph')
     args = parser.parse_args()
     root = load_source()
     data = build_network(root)
     if not args.network_only:
-        export_assets(root, data, args.review)
+        export_assets(root)
     write_network(data)
-    print(f"Exported {len(data['nodes'])} nodes / {len(data['routes'])} routes / {len(data['segments'])} segments / {len(data['tiles'])} tiles")
+    print(f"Exported {len(data['nodes'])} nodes / {len(data['routes'])} routes / {len(data['segments'])} segments / 3 SVG layers")
 
 
 if __name__ == '__main__':

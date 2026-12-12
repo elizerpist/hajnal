@@ -45,7 +45,7 @@ class _WalkDiagnosticsDialogState extends State<_WalkDiagnosticsDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'Külön ablakban: bemelegített húzás, csippentés, séta, húzás+séta; új terület első megnyitása. Indítás után zárd be ezt a panelt. Legfeljebb 20 mp.',
+                'Az első megnyitás ideje automatikus. Külön ablakban mérd: húzás, pinch-zoom, séta, húzás+séta. Indítás után a panel bezárul. Legfeljebb 20 mp.',
               ),
               DropdownButton<String>(
                 isExpanded: true,
@@ -56,7 +56,6 @@ class _WalkDiagnosticsDialogState extends State<_WalkDiagnosticsDialog> {
                     'meleg csippentés',
                     'meleg séta',
                     'meleg húzás+séta',
-                    'új terület / cache-miss',
                   ])
                     DropdownMenuItem(value: label, child: Text(label)),
                 ],
