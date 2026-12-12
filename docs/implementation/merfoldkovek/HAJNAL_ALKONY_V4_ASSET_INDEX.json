@@ -1,0 +1,355 @@
+{
+  "material": {
+    "path": "materials/terrain_meadow_mosaic_v4.webp",
+    "sizePx": [
+      512,
+      512
+    ],
+    "worldPeriod": [
+      768,
+      768
+    ],
+    "coordinates": "absolute logical world XY; share phase across all dry masks"
+  },
+  "paintedSurfaces": [
+    {
+      "source": "composition/tiles/straight_meadow.svg",
+      "replacement": "composition/tiles/straight_meadow_detail_v4.svg",
+      "kind": "road",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/straight_gorge.svg",
+      "replacement": "composition/tiles/straight_gorge_detail_v4.svg",
+      "kind": "road",
+      "recipe": "stone / scree",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/straight_pines.svg",
+      "replacement": "composition/tiles/straight_pines_detail_v4.svg",
+      "kind": "road",
+      "recipe": "needles / pines",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/curve_meadow.svg",
+      "replacement": "composition/tiles/curve_meadow_detail_v4.svg",
+      "kind": "road",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/curve_reeds.svg",
+      "replacement": "composition/tiles/curve_reeds_detail_v4.svg",
+      "kind": "road",
+      "recipe": "wet / reeds",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/curve_fern.svg",
+      "replacement": "composition/tiles/curve_fern_detail_v4.svg",
+      "kind": "road",
+      "recipe": "stone / fern",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/tee_glade.svg",
+      "replacement": "composition/tiles/tee_glade_detail_v4.svg",
+      "kind": "road",
+      "recipe": "needles / flowers",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/tee_spring.svg",
+      "replacement": "composition/tiles/tee_spring_detail_v4.svg",
+      "kind": "road",
+      "recipe": "wet / reeds",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/tiles/tee_waypost.svg",
+      "replacement": "composition/tiles/tee_waypost_detail_v4.svg",
+      "kind": "road",
+      "recipe": "cobbles / scree",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/holdsteg_1x1_ground.svg",
+      "replacement": "composition/stations/holdsteg_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / reeds",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/holdsteg_2x2_ground.svg",
+      "replacement": "composition/stations/holdsteg_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / reeds",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/lookout_1x1_ground.svg",
+      "replacement": "composition/stations/lookout_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / scree",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/lookout_2x2_ground.svg",
+      "replacement": "composition/stations/lookout_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / scree",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/fenyszovo_1x1_ground.svg",
+      "replacement": "composition/stations/fenyszovo_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / snow",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/fenyszovo_2x2_ground.svg",
+      "replacement": "composition/stations/fenyszovo_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / snow",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/lookout_3x3_ground.svg",
+      "replacement": "composition/stations/lookout_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / scree",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/holdsteg_3x3_ground.svg",
+      "replacement": "composition/stations/holdsteg_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / reeds",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/garden_cinema_3x3_ground.svg",
+      "replacement": "composition/stations/garden_cinema_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/fenyszovo_3x3_ground.svg",
+      "replacement": "composition/stations/fenyszovo_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / snow",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/vampirkastely_1x1_ground.svg",
+      "replacement": "composition/stations/vampirkastely_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / heather",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/vampirkastely_2x2_ground.svg",
+      "replacement": "composition/stations/vampirkastely_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / heather",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/vampirkastely_3x3_ground.svg",
+      "replacement": "composition/stations/vampirkastely_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / heather",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/leghajokikoto_1x1_ground.svg",
+      "replacement": "composition/stations/leghajokikoto_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / needles",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/leghajokikoto_2x2_ground.svg",
+      "replacement": "composition/stations/leghajokikoto_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / needles",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/leghajokikoto_3x3_ground.svg",
+      "replacement": "composition/stations/leghajokikoto_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / needles",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/viharkertesz_1x1_ground.svg",
+      "replacement": "composition/stations/viharkertesz_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / fern",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/viharkertesz_2x2_ground.svg",
+      "replacement": "composition/stations/viharkertesz_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / fern",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/viharkertesz_3x3_ground.svg",
+      "replacement": "composition/stations/viharkertesz_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / fern",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/kockavolgy_1x1_ground.svg",
+      "replacement": "composition/stations/kockavolgy_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / scree",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/kockavolgy_2x2_ground.svg",
+      "replacement": "composition/stations/kockavolgy_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / scree",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/kockavolgy_3x3_ground.svg",
+      "replacement": "composition/stations/kockavolgy_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / scree",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/forditott_obszervatorium_1x1_ground.svg",
+      "replacement": "composition/stations/forditott_obszervatorium_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / heather",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/forditott_obszervatorium_2x2_ground.svg",
+      "replacement": "composition/stations/forditott_obszervatorium_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / heather",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/forditott_obszervatorium_3x3_ground.svg",
+      "replacement": "composition/stations/forditott_obszervatorium_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / heather",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/stations/csillagvonat_1x1_ground.svg",
+      "replacement": "composition/stations/csillagvonat_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / needles",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/stations/csillagvonat_2x2_ground.svg",
+      "replacement": "composition/stations/csillagvonat_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / needles",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "composition/stations/csillagvonat_3x3_ground.svg",
+      "replacement": "composition/stations/csillagvonat_3x3_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / needles",
+      "viewBox": "0 0 384 384"
+    },
+    {
+      "source": "composition/legacy/garden_cinema_1x1_ground.svg",
+      "replacement": "composition/legacy/garden_cinema_1x1_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "composition/legacy/garden_cinema_2x2_ground.svg",
+      "replacement": "composition/legacy/garden_cinema_2x2_ground_detail_v4.svg",
+      "kind": "station",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 256 256"
+    },
+    {
+      "source": "legacy/road_curve.svg",
+      "replacement": "legacy/road_curve_detail_v4.svg",
+      "kind": "basic",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "legacy/road_straight.svg",
+      "replacement": "legacy/road_straight_detail_v4.svg",
+      "kind": "basic",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 128 128"
+    },
+    {
+      "source": "legacy/road_tee.svg",
+      "replacement": "legacy/road_tee_detail_v4.svg",
+      "kind": "basic",
+      "recipe": "sandy / flowers",
+      "viewBox": "0 0 128 128"
+    }
+  ],
+  "stationOverrides": {
+    "forest": {
+      "spriteFileById": {
+        "forditott_obszervatorium_hero": "props/forditott_obszervatorium_hero_detail_v4.svg",
+        "forditott_obszervatorium_annex": "props/forditott_obszervatorium_annex_detail_v4.svg",
+        "csillagvonat_hero": "props/csillagvonat_hero_detail_v4.svg",
+        "csillagvonat_annex": "props/csillagvonat_annex_detail_v4.svg"
+      },
+      "previewById": {
+        "forditott_obszervatorium_1x1": "previews/forditott_obszervatorium_1x1_detail_v4.png",
+        "forditott_obszervatorium_2x2": "previews/forditott_obszervatorium_2x2_detail_v4.png",
+        "forditott_obszervatorium_3x3": "previews/forditott_obszervatorium_3x3_detail_v4.png",
+        "csillagvonat_1x1": "previews/csillagvonat_1x1_detail_v4.png",
+        "csillagvonat_2x2": "previews/csillagvonat_2x2_detail_v4.png",
+        "csillagvonat_3x3": "previews/csillagvonat_3x3_detail_v4.png"
+      }
+    },
+    "dusk": {
+      "spriteFileById": {
+        "forditott_obszervatorium_hero": "props/forditott_obszervatorium_hero_detail_v4.svg",
+        "forditott_obszervatorium_annex": "props/forditott_obszervatorium_annex_detail_v4.svg",
+        "csillagvonat_hero": "props/csillagvonat_hero_detail_v4.svg",
+        "csillagvonat_annex": "props/csillagvonat_annex_detail_v4.svg"
+      },
+      "previewById": {
+        "forditott_obszervatorium_1x1": "previews/forditott_obszervatorium_1x1_detail_v4.png",
+        "forditott_obszervatorium_2x2": "previews/forditott_obszervatorium_2x2_detail_v4.png",
+        "forditott_obszervatorium_3x3": "previews/forditott_obszervatorium_3x3_detail_v4.png",
+        "csillagvonat_1x1": "previews/csillagvonat_1x1_detail_v4.png",
+        "csillagvonat_2x2": "previews/csillagvonat_2x2_detail_v4.png",
+        "csillagvonat_3x3": "previews/csillagvonat_3x3_detail_v4.png"
+      }
+    }
+  },
+  "roadPreviewById": {
+    "straight_meadow": "previews/straight_meadow_detail_v4.png",
+    "straight_pines": "previews/straight_pines_detail_v4.png",
+    "straight_gorge": "previews/straight_gorge_detail_v4.png",
+    "curve_meadow": "previews/curve_meadow_detail_v4.png",
+    "curve_fern": "previews/curve_fern_detail_v4.png",
+    "curve_reeds": "previews/curve_reeds_detail_v4.png",
+    "tee_glade": "previews/tee_glade_detail_v4.png",
+    "tee_spring": "previews/tee_spring_detail_v4.png",
+    "tee_waypost": "previews/tee_waypost_detail_v4.png"
+  }
+}
