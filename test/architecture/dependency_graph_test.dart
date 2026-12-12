@@ -62,7 +62,12 @@ class MutationCalls extends RecursiveAstVisitor<void> {
             node.target?.toSource() == '_hasher') &&
         !(source == 'lib/core/reset/application/reset_coordinator.dart' &&
             node.methodName.name == 'create' &&
-            node.target?.toSource() == 'marker')) {
+            node.target?.toSource() == 'marker') &&
+        // This typed factory creates an in-memory viewport listener, never a
+        // file. Remove when the indexed-list package is no longer used.
+        !(source == 'lib/features/history/presentation/history_timeline.dart' &&
+            node.methodName.name == 'create' &&
+            node.target?.toSource() == 'ItemPositionsListener')) {
       calls.add(node.methodName.name);
     }
     if (node.methodName.name == 'update' &&
@@ -159,6 +164,8 @@ bool allowed(String source, String target) {
       target == 'package:intl/date_symbol_data_local.dart';
   final meetingDateFormat =
       const {
+        'lib/features/history/presentation/history_timeline.dart',
+        'lib/features/history/presentation/history_month_index.dart',
         'lib/features/meetings/presentation/meeting_detail.dart',
         'lib/features/meetings/presentation/meeting_form.dart',
         'lib/features/meetings/presentation/meetings_page.dart',
@@ -168,6 +175,12 @@ bool allowed(String source, String target) {
         'lib/features/sponsor/presentation/sponsor_details.dart',
       }.contains(source) &&
       target == 'package:intl/intl.dart';
+  // History's viewport alone owns index-based lazy scrolling. Remove when
+  // Flutter provides equivalent variable-height logical-row jumps publicly.
+  final historyIndexedViewport =
+      source == 'lib/features/history/presentation/history_timeline.dart' &&
+      target ==
+          'package:scrollable_positioned_list/scrollable_positioned_list.dart';
   final welcomeRaster =
       source == 'lib/features/onboarding/presentation/onboarding.dart' &&
       target == 'package:vector_graphics/vector_graphics_compat.dart';
@@ -211,6 +224,7 @@ bool allowed(String source, String target) {
           'cryptography',
           'flutter_svg',
         }.contains(package) &&
+        !historyIndexedViewport &&
         !welcomeRaster &&
         !meetingDateFormat &&
         !dateSymbolsBootstrap &&
@@ -222,6 +236,7 @@ bool allowed(String source, String target) {
     }
     if ((presentation || application) &&
         package != 'flutter' &&
+        !historyIndexedViewport &&
         !welcomeRaster &&
         !meetingDateFormat &&
         !forestPathParser &&
@@ -504,6 +519,47 @@ void main() {
     },
   );
 
+  test('the viewport listener factory is distinct from file creation', () {
+    final visitor = MutationCalls(
+      'lib/features/history/presentation/history_timeline.dart',
+    );
+    parseString(
+      content: 'void f() { ItemPositionsListener.create(); file.create(); }',
+    ).unit.accept(visitor);
+    expect(visitor.calls, ['create']); // File.create remains forbidden.
+    final elsewhere = MutationCalls(
+      'lib/features/history/application/history_controller.dart',
+    );
+    parseString(
+      content: 'void f() { ItemPositionsListener.create(); }',
+    ).unit.accept(elsewhere);
+    expect(elsewhere.calls, ['create']);
+  });
+
+  test('only the history viewport imports the indexed presentation list', () {
+    const indexed =
+        'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+    expect(
+      allowed(
+        'lib/features/history/presentation/history_timeline.dart',
+        indexed,
+      ),
+      isTrue,
+    );
+    expect(
+      allowed('lib/features/history/presentation/history_page.dart', indexed),
+      isFalse,
+    );
+    expect(
+      allowed(
+        'lib/features/history/application/history_controller.dart',
+        indexed,
+      ),
+      isFalse,
+    );
+    expect(allowed('lib/features/history/domain/model.dart', indexed), isFalse);
+  });
+
   test('the three fields and history reuse one editor and one inset owner', () {
     final reflection = File(
       'lib/features/reflection/presentation/reflection_page.dart',
@@ -512,7 +568,7 @@ void main() {
       'lib/features/panic/presentation/survival_page.dart',
     ).readAsStringSync();
     final history = File(
-      'lib/features/history/presentation/history_event_list.dart',
+      'lib/features/history/presentation/history_event_tile.dart',
     ).readAsStringSync();
     final editor = File(
       'lib/core/editor/presentation/hajnal_editor.dart',

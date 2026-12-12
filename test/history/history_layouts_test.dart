@@ -1,0 +1,492 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/core/artwork/artwork_catalog.dart';
+import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/features/history/application/history_controller.dart';
+import 'package:hajnal/features/history/application/history_store.dart';
+import 'package:hajnal/features/history/presentation/history_calendar.dart';
+import 'package:hajnal/features/history/presentation/history_event_list.dart';
+import 'package:hajnal/features/history/presentation/history_page.dart';
+import 'package:hajnal/features/history/presentation/history_timeline.dart';
+import 'history_deletion_widget_test.dart' show DeletionFixture;
+
+class LayoutStore implements HistoryStore {
+  final stream = StreamController<List<HistoryPeriod>>.broadcast(sync: true);
+  @override
+  Stream<List<HistoryPeriod>> watch() => stream.stream;
+}
+
+HistoryPeriod sample({
+  int id = 1,
+  bool active = false,
+  bool longTail = false,
+}) => HistoryPeriod(
+  id: id,
+  start: DateTime(2025, 1, 14),
+  createdAt: DateTime.utc(2025, 1, 14),
+  closedAt: active ? null : DateTime.utc(2026),
+  notes: [
+    HistoryNote(
+      1,
+      'Eszembe jutott, kit hívhatok fel.',
+      DateTime(2025, 1, 14, 12).toUtc(),
+    ),
+    HistoryNote(
+      2,
+      'Találtam egy nyugodtabb helyet.',
+      DateTime(2025, 1, 18, 12).toUtc(),
+    ),
+    HistoryNote(3, 'Februári gondolat', DateTime(2025, 2, 8, 12).toUtc()),
+    if (longTail)
+      for (var i = 0; i < 20; i++)
+        HistoryNote(
+          100 + i,
+          'További februári bejegyzés $i',
+          DateTime(2025, 2, 9 + i, 12).toUtc(),
+        ),
+  ],
+  reflections: [
+    HistoryReflection(1, DateTime(2025, 1, 14), 'Ma jólesett egy rövid séta.'),
+    HistoryReflection(2, DateTime(2025, 1, 21), 'Este megálltam egy percre.'),
+  ],
+  meetings: [HistoryMeeting(7, DateTime(2025, 1, 15), 'Közös gyűlés')],
+);
+
+Future<({LayoutStore store, HistoryController controller, GlobalKey capture})>
+mount(
+  WidgetTester tester, {
+  List<HistoryPeriod>? periods,
+  Size size = const Size(412, 892),
+  double scale = 1,
+  DeletionFixture? deletion,
+  ValueChanged<int>? onReflection,
+  ValueChanged<int>? onMeeting,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final store = LayoutStore();
+  final controller = HistoryController(
+    store,
+    () => DateTime(2025, 1, 14),
+    deletion: deletion,
+  );
+  final capture = GlobalKey();
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: capture,
+      child: MaterialApp(
+        locale: const Locale('hu'),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('hu')],
+        theme: hajnalTheme(),
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        ),
+        home: HistoryPage(
+          controller: controller,
+          onReflection: onReflection,
+          onMeeting: onMeeting,
+        ),
+      ),
+    ),
+  );
+  store.stream.add(periods ?? [sample()]);
+  await tester.pumpAndSettle();
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.dispose();
+    await store.stream.close();
+  });
+  return (store: store, controller: controller, capture: capture);
+}
+
+Future<void> choose(WidgetTester tester, String layout) async {
+  await tester.tap(find.byTooltip('Lista elrendezése'));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.ancestor(
+      of: find.text(layout).last,
+      matching: find.byType(CheckedPopupMenuItem<HistoryListLayout>),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+HistoryPeriod longPeriod() => HistoryPeriod(
+  id: 1,
+  start: DateTime(2024),
+  createdAt: DateTime.utc(2024),
+  closedAt: DateTime.utc(2026),
+  notes: [
+    for (var day = 0; day < 731; day++)
+      HistoryNote(
+        day + 1,
+        day.isEven
+            ? 'note-${DateTime(2024, 1, day + 1).year}-${DateTime(2024, 1, day + 1).month}-${DateTime(2024, 1, day + 1).day}'
+            : 'Hosszabb szöveges bejegyzés, amely két sorba törik, és változó magasságú kártyát eredményez. $day',
+        DateTime(2024, 1, day + 1, 12).toUtc(),
+      ),
+  ],
+  reflections: [
+    for (var i = 0; i < 300; i++)
+      HistoryReflection(10000 + i, DateTime(2024), 'Aznap $i'),
+  ],
+);
+
+Finder tiles() => find.byWidgetPredicate(
+  (w) => w.runtimeType.toString() == 'HistoryEventTile',
+  skipOffstage: false,
+);
+Finder timelineScroll() => find
+    .descendant(
+      of: find.byKey(const ValueKey('history-timeline-monthBand')),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+Future<void> selectYear(WidgetTester tester, int year) async {
+  await tester.tap(find.byKey(const ValueKey('history-index-year')));
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.ancestor(
+      of: find.text('$year').last,
+      matching: find.byType(CheckedPopupMenuItem<int>),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+String currentMonth(WidgetTester tester) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byKey(const ValueKey('history-current-month')),
+        matching: find.byType(Text),
+      ),
+    )
+    .data!;
+
+void main() {
+  testWidgets(
+    'layout selection belongs to the page and preserves calendar filter and period',
+    (tester) async {
+      final f = await mount(
+        tester,
+        periods: [sample(), sample(id: 2, active: true)],
+      );
+      expect(find.byType(HistoryEventList), findsOneWidget);
+      await tester.tap(find.byTooltip('Lista elrendezése'));
+      await tester.pumpAndSettle();
+      for (final name in [
+        'Eredeti',
+        'Hónapsáv',
+        'Dátumgerinc',
+        'Hónapmutató',
+      ]) {
+        expect(find.text(name), findsOneWidget);
+      }
+      await tester.tap(
+        find.ancestor(
+          of: find.text('Hónapsáv'),
+          matching: find.byType(CheckedPopupMenuItem<HistoryListLayout>),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('history-timeline-monthBand')),
+        findsOneWidget,
+      );
+      await tester.tap(find.bySemanticsLabel('Pánikjegyzet szűrése').first);
+      await tester.pumpAndSettle();
+      expect(f.controller.filter, HistoryEventType.note);
+      expect(find.text('3 esemény · Pánikjegyzet'), findsOneWidget);
+      await tester.tap(find.byTooltip('Naptár'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HistoryCalendar), findsOneWidget);
+      expect(find.byTooltip('Lista elrendezése'), findsNothing);
+      await tester.tap(find.byTooltip('Idővonal'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('history-timeline-monthBand')),
+        findsOneWidget,
+      );
+      await tester.drag(
+        find.byKey(const Key('history-pager')),
+        const Offset(330, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(f.controller.selectedId, 1);
+      expect(f.controller.filter, HistoryEventType.note);
+      expect(
+        find.byKey(const ValueKey('history-timeline-monthBand')),
+        findsOneWidget,
+      );
+      await choose(tester, 'Dátumgerinc');
+      expect(f.controller.selectedId, 1);
+      expect(f.controller.filter, HistoryEventType.note);
+      await tester.tap(find.byTooltip('Szűrés törlése'));
+      await tester.pumpAndSettle();
+      await choose(tester, 'Eredeti');
+      expect(find.byType(HistoryEventList), findsOneWidget);
+      expect(find.text('Kezdet'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'A pins and replaces month while B prints the date spine once per day',
+    (tester) async {
+      await mount(tester, periods: [sample(longTail: true)]);
+      await choose(tester, 'Hónapsáv');
+      final current = find.byKey(const ValueKey('history-current-month'));
+      final y = tester.getTopLeft(current).dy;
+      expect(currentMonth(tester), '2025. január');
+      expect(find.text('január 14. · kedd'), findsOneWidget);
+      expect(find.text('Ma jólesett egy rövid séta.'), findsOneWidget);
+      expect(find.text('Eszembe jutott, kit hívhatok fel.'), findsOneWidget);
+      await tester.timedDrag(
+        timelineScroll(),
+        const Offset(0, -900),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(current).dy, y);
+      expect(currentMonth(tester), isNot('2025. január'));
+      await choose(tester, 'Dátumgerinc');
+      expect(find.text('14'), findsOneWidget);
+      expect(find.text('január 14. · kedd'), findsNothing);
+      expect(find.text('Ma jólesett egy rövid séta.'), findsOneWidget);
+      expect(find.text('Eszembe jutott, kit hívhatok fel.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'C jumps by real row index across years with lazy same-day cards and refreshed filters',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final f = await mount(tester, periods: [longPeriod()]);
+      Object? index;
+      expect(f.controller.visibleEvents(f.controller.selected!).length, 1033);
+      for (final name in ['Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
+        await choose(tester, name);
+        final currentIndex = tester
+            .widget<HistoryTimeline>(find.byType(HistoryTimeline))
+            .rows;
+        index ??= currentIndex;
+        expect(identical(currentIndex, index), isTrue);
+        debugPrint(
+          'T3 $name: ${tiles().evaluate().length}/1033 event tiles mounted including cache',
+        );
+        expect(tiles().evaluate().length, inInclusiveRange(1, 35));
+        expect(find.text('Aznap 299'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('history-event-note-701')),
+          findsNothing,
+        );
+      }
+      await selectYear(tester, 2025);
+      expect(currentMonth(tester), '2025. január');
+      final december = find.byKey(const ValueKey('history-index-2025-12'));
+      final node = tester.getSemantics(december);
+      expect(node.label, contains('2025. december'));
+      node.owner!.performAction(node.id, ui.SemanticsAction.tap);
+      await tester.pumpAndSettle();
+      expect(currentMonth(tester), '2025. december');
+      final dec = DateTime(2025, 12, 1).difference(DateTime(2024)).inDays + 1;
+      expect(find.byKey(ValueKey('history-event-note-$dec')), findsOneWidget);
+      expect(tiles().evaluate().length, lessThan(35));
+      debugPrint(
+        'T3 December jump: ${tiles().evaluate().length}/1033 event tiles mounted including cache',
+      );
+      expect(
+        tester.widgetList(tiles()).map((widget) => widget.key).toSet().length,
+        tiles().evaluate().length,
+      );
+      await tester.tap(find.byKey(const ValueKey('history-index-2025-1')));
+      await tester.pumpAndSettle();
+      expect(currentMonth(tester), '2025. január');
+      final january = find.byKey(const ValueKey('history-index-2025-1'));
+      final start = tester.getCenter(january);
+      final end = tester.getCenter(december);
+      final gesture = await tester.startGesture(start);
+      await gesture.moveTo(end);
+      await tester.pumpAndSettle();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(currentMonth(tester), '2025. december');
+      // Normal native scrolling must update the index without an index gesture.
+      await tester.timedDrag(
+        find.byKey(const ValueKey('history-timeline-monthIndex')),
+        const Offset(0, 420),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(currentMonth(tester), '2025. november');
+      final november = tester.getSemantics(
+        find.byKey(const ValueKey('history-index-2025-11')),
+      );
+      expect(november.flagsCollection.isSelected, ui.Tristate.isTrue);
+      f.controller.toggleFilter(HistoryEventType.reflection);
+      await tester.pumpAndSettle();
+      expect(currentMonth(tester), '2024. január');
+      expect(find.byKey(const ValueKey('history-index-2025-12')), findsNothing);
+      expect(find.byKey(const ValueKey('history-index-year')), findsNothing);
+      expect(tiles().evaluate().length, lessThan(35));
+      // A data revision invalidates every old month target.
+      f.store.stream.add([sample()]);
+      await tester.pumpAndSettle();
+      expect(currentMonth(tester), '2025. január');
+      expect(find.byKey(const ValueKey('history-index-2024-1')), findsNothing);
+      expect(find.byKey(const ValueKey('history-index-2025-2')), findsNothing);
+      f.controller.toggleFilter(HistoryEventType.sponsor);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Ebben a nézetben nincs ilyen esemény.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('history-current-month')), findsNothing);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    'all layouts retain the shared detail edit meeting and delete actions',
+    (tester) async {
+      final deletion = DeletionFixture();
+      final reflections = <int>[];
+      final meetings = <int>[];
+      await mount(
+        tester,
+        deletion: deletion,
+        onReflection: reflections.add,
+        onMeeting: meetings.add,
+      );
+      for (final name in [
+        'Eredeti',
+        'Hónapsáv',
+        'Dátumgerinc',
+        'Hónapmutató',
+      ]) {
+        await choose(tester, name);
+        await tester.tap(find.text('Ma jólesett egy rövid séta.'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Szerkesztés'));
+        await tester.pumpAndSettle();
+        expect(reflections.last, 1);
+        // Restricting the same controller filter exposes a meeting in every layout.
+        final c = tester
+            .widget<HistoryPage>(find.byType(HistoryPage))
+            .controller;
+        c.toggleFilter(HistoryEventType.meeting);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Közös gyűlés'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Gyűlés megnyitása'));
+        await tester.pumpAndSettle();
+        expect(meetings.last, 7);
+        await tester.tap(find.text('Közös gyűlés'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Törlés'));
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining('A részvétel visszavonódik'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Törlés').last);
+        await tester.pumpAndSettle();
+        expect(deletion.events.last.meetingOccurrenceId, 7);
+        c.toggleFilter(HistoryEventType.meeting);
+        await tester.pumpAndSettle();
+      }
+      expect(reflections, [1, 1, 1, 1]);
+      expect(meetings, [7, 7, 7, 7]);
+      expect(deletion.events.length, 4);
+    },
+  );
+
+  testWidgets('A B C visual evidence and narrow enlarged text control', (
+    tester,
+  ) async {
+    final destination = Platform.environment['HAJNAL_LAYOUT_CAPTURE_DIR'];
+    if (destination != null) {
+      await tester.runAsync(() async {
+        await (FontLoader(
+          'Roboto',
+        )..addFont(rootBundle.load('assets/fonts/roboto/Roboto.ttf'))).load();
+        await (FontLoader(
+          'MaterialIcons',
+        )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+      });
+    }
+    for (final narrow in [false, true]) {
+      final f = await mount(
+        tester,
+        size: narrow ? const Size(320, 640) : const Size(412, 892),
+        scale: narrow ? 1.5 : 1,
+      );
+      for (final name in ['Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
+        await choose(tester, name);
+        expect(tester.takeException(), isNull, reason: '$name narrow=$narrow');
+        final menu = find.byTooltip('Lista elrendezése');
+        expect(
+          tester
+              .getRect(menu)
+              .overlaps(
+                tester.getRect(find.byKey(const Key('history-period-card'))),
+              ),
+          isFalse,
+        );
+        if (narrow) {
+          await tester.ensureVisible(tiles().first);
+          await tester.pumpAndSettle();
+          expect(
+            find
+                .descendant(of: tiles(), matching: find.byType(Icon))
+                .hitTestable(),
+            findsWidgets,
+          );
+          expect(
+            find
+                .descendant(of: tiles(), matching: find.byType(Text))
+                .hitTestable(),
+            findsWidgets,
+          );
+          expect(tester.takeException(), isNull);
+        }
+        if (destination != null && (!narrow || name == 'Hónapmutató')) {
+          await tester.runAsync(
+            () => precacheImage(
+              const AssetImage(historyArtwork),
+              tester.element(find.byType(HistoryPage)),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final boundary =
+              f.capture.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          await tester.runAsync(() async {
+            final image = await boundary.toImage(pixelRatio: 1);
+            final bytes = (await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            ))!;
+            await Directory(destination).create(recursive: true);
+            await File(
+              '$destination/${narrow ? 'narrow-large-text' : name}.png',
+            ).writeAsBytes(bytes.buffer.asUint8List());
+            image.dispose();
+          });
+        }
+      }
+    }
+  });
+}

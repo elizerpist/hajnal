@@ -34,7 +34,7 @@ void main() {
 
   test('deletion goes through an application contract and one adapter', () {
     final ui = File(
-      'lib/features/history/presentation/history_event_list.dart',
+      'lib/features/history/presentation/history_event_tile.dart',
     ).readAsStringSync();
     final page = File(
       'lib/features/history/presentation/history_page.dart',
@@ -69,5 +69,60 @@ void main() {
     expect(controller, contains('void toggleFilter('));
     expect(repository, contains('UNION ALL'));
     expect(repository, isNot(contains('leftOuterJoin(')));
+  });
+  test('timeline variants share one card and an indexed lazy viewport', () {
+    final tile = File(
+      'lib/features/history/presentation/history_event_tile.dart',
+    );
+    final timeline = File(
+      'lib/features/history/presentation/history_timeline.dart',
+    );
+    final model = File(
+      'lib/features/history/application/history_timeline_rows.dart',
+    );
+    expect(tile.existsSync(), isTrue);
+    expect(timeline.existsSync(), isTrue);
+    expect(model.existsSync(), isTrue);
+    final grouped = timeline.readAsStringSync();
+    final rows = model.readAsStringSync();
+    expect(grouped, contains('ScrollablePositionedList.builder('));
+    expect(grouped, contains('jumpTo(index:'));
+    expect(
+      grouped,
+      isNot(contains('HistoryTimelineRows(widget.events)')),
+      reason: 'layout changes reuse the chapter data index',
+    );
+    for (final forbidden in [
+      'GlobalKey',
+      'ensureVisible',
+      'visibleEvents(',
+      'toggleFilter(',
+      'showDialog',
+      'jumpToPosition',
+      'itemExtent:',
+    ]) {
+      expect(grouped, isNot(contains(forbidden)));
+    }
+    for (final forbidden in [
+      'package:flutter/',
+      'package:drift/',
+      '/data/',
+      'sort(',
+      '.where(',
+    ]) {
+      expect(rows, isNot(contains(forbidden)));
+    }
+    final original = File(
+      'lib/features/history/presentation/history_event_list.dart',
+    ).readAsStringSync();
+    expect(original, contains('HistoryEventTile('));
+    expect(grouped, contains('HistoryEventTile('));
+    expect(original, isNot(contains('showDialog')));
+    final page = File(
+      'lib/features/history/presentation/history_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('PageView.builder('));
+    expect(page, contains('HistoryListLayout.original'));
+    expect(page, isNot(contains('SharedPreferences')));
   });
 }

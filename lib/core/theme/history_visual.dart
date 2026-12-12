@@ -34,6 +34,25 @@ abstract final class HistoryVisual {
   static TextStyle periodDays(HajnalStyle style) => style
       .text(TextRole.cardTitle)
       .copyWith(fontSize: 21, fontWeight: FontWeight.w800);
+  static TextStyle monthTitle(HajnalStyle style) =>
+      style.text(TextRole.cardTitle);
+  static TextStyle dayTitle(HajnalStyle style) => eventTitle(style);
+  static TextStyle dayNumber(HajnalStyle style) => periodDays(style);
+  static TextStyle indexLabel(HajnalStyle style, bool selected) =>
+      caption(style).copyWith(
+        color: style.color(selected ? 'accent' : 'secondary'),
+        fontWeight: selected ? FontWeight.w800 : FontWeight.normal,
+      );
+  static BoxDecoration monthBand(HajnalStyle style) => BoxDecoration(
+    color: style.color('accent').withValues(alpha: .12),
+    borderRadius: eventCorner,
+    border: Border.all(color: style.color('border')),
+  );
+  static double spineWidth(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 360 ? 42 : 54;
+  static double monthIndexWidth(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < 360 ? 48 : 56;
+
   static double _textHeight(
     BuildContext context,
     String text,

@@ -159,7 +159,7 @@ void main() {
       );
     },
   );
-  test('platform channel and vertical gesture each have one owner', () {
+  test('platform channels and each vertical gesture have declared owners', () {
     final files = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
@@ -181,9 +181,12 @@ void main() {
         .where((f) => f.readAsStringSync().contains('onVerticalDragUpdate:'))
         .map((f) => f.path)
         .toList();
-    expect(gestureOwners, [
+    // Dashboard drag moves its card; the history index only emits discrete
+    // month intents. Neither duplicates the other's scrolling mechanism.
+    expect(gestureOwners.toSet(), {
       'lib/features/dashboard/presentation/dashboard.dart',
-    ]);
+      'lib/features/history/presentation/history_month_index.dart',
+    });
   });
   test(
     'app controller and rendering stay independent of concrete adapters',
@@ -287,6 +290,9 @@ void main() {
       'lib/features/history/presentation/history_calendar.dart',
       'lib/features/history/presentation/history_event_appearance.dart',
       'lib/features/history/presentation/history_event_list.dart',
+      'lib/features/history/presentation/history_event_tile.dart',
+      'lib/features/history/presentation/history_timeline.dart',
+      'lib/features/history/presentation/history_month_index.dart',
       'lib/features/history/presentation/history_switch.dart',
       'lib/features/reflection/presentation/reflection_page.dart',
     };
@@ -613,6 +619,8 @@ void main() {
     // treatment is shared by the history hero and event-node renderers.
     const historyImports = <String, Set<String>>{
       'lib/features/history/presentation/history_page.dart': {
+        '../application/history_timeline_rows.dart',
+        'history_timeline.dart',
         '../application/history_controller.dart',
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
@@ -630,11 +638,33 @@ void main() {
         'history_switch.dart',
       },
       'lib/features/history/presentation/history_event_list.dart': {
+        '../application/history_store.dart',
+        '../application/history_timeline_rows.dart',
+        '../../../core/theme/history_visual.dart',
+        'history_event_tile.dart',
+      },
+      'lib/features/history/presentation/history_event_tile.dart': {
         '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
         'history_event_appearance.dart',
         'history_deletion_dialog.dart',
+      },
+      // Single variable-height index viewport; remove the package permission
+      // when Flutter supports equivalent logical-row jumps publicly.
+      'lib/features/history/presentation/history_timeline.dart': {
+        'package:scrollable_positioned_list/scrollable_positioned_list.dart',
+        'package:intl/intl.dart',
+        '../application/history_store.dart',
+        '../application/history_timeline_rows.dart',
+        '../../../core/theme/history_visual.dart',
+        'history_event_list.dart',
+        'history_event_tile.dart',
+        'history_month_index.dart',
+      },
+      'lib/features/history/presentation/history_month_index.dart': {
+        'package:intl/intl.dart',
+        '../../../core/theme/history_visual.dart',
       },
       'lib/features/history/presentation/history_event_appearance.dart': {
         '../../../core/theme/history_visual.dart',

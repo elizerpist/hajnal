@@ -6,11 +6,13 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_controller.dart';
 import '../application/history_store.dart';
+import '../application/history_timeline_rows.dart';
 import 'history_calendar.dart';
 import 'history_event_list.dart';
 import 'history_deletion_dialog.dart';
 import 'history_event_appearance.dart';
 import 'history_switch.dart';
+import 'history_timeline.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({
@@ -29,6 +31,7 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   PageController? _pages;
   bool _calendar = false;
+  HistoryListLayout _layout = HistoryListLayout.original;
 
   @override
   void dispose() {
@@ -91,11 +94,31 @@ class _HistoryPageState extends State<HistoryPage> {
                   controller: c,
                   period: period,
                   calendar: _calendar,
+                  layout: _layout,
                   onReflection: widget.onReflection,
                   onMeeting: widget.onMeeting,
                 );
               },
             ),
+            if (!_calendar)
+              Positioned(
+                top: HistoryVisual.infoTopFor(context) - 48,
+                right: 20,
+                child: PopupMenuButton<HistoryListLayout>(
+                  tooltip: 'Lista elrendezése',
+                  initialValue: _layout,
+                  onSelected: (layout) => setState(() => _layout = layout),
+                  icon: const Icon(Icons.view_list_outlined),
+                  itemBuilder: (_) => [
+                    for (final layout in HistoryListLayout.values)
+                      CheckedPopupMenuItem(
+                        value: layout,
+                        checked: layout == _layout,
+                        child: Text(layout.label),
+                      ),
+                  ],
+                ),
+              ),
             Positioned(
               top: MediaQuery.paddingOf(context).top + 8,
               left: 8,
@@ -149,12 +172,14 @@ class _HistoryChapter extends StatefulWidget {
     required this.controller,
     required this.period,
     required this.calendar,
+    required this.layout,
     this.onReflection,
     this.onMeeting,
   });
   final HistoryController controller;
   final HistoryPeriod period;
   final bool calendar;
+  final HistoryListLayout layout;
   final ValueChanged<int>? onReflection;
   final ValueChanged<int>? onMeeting;
   @override
@@ -163,6 +188,16 @@ class _HistoryChapter extends StatefulWidget {
 
 class _HistoryChapterState extends State<_HistoryChapter> {
   bool _expanded = false;
+  List<HistoryEvent>? _indexedEvents;
+  HistoryTimelineRows? _timelineRows;
+
+  HistoryTimelineRows _rows(List<HistoryEvent> events) {
+    if (!identical(events, _indexedEvents)) {
+      _indexedEvents = events;
+      _timelineRows = HistoryTimelineRows(events);
+    }
+    return _timelineRows!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -422,6 +457,21 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                         initialDate: p.active
                             ? widget.controller.now()
                             : p.start,
+                      )
+                    : widget.layout != HistoryListLayout.original
+                    ? HistoryTimeline(
+                        key: ValueKey((p.id, filter, widget.layout, events)),
+                        events: events,
+                        layout: widget.layout,
+                        rows: _rows(events),
+                        active: p.active,
+                        filter: filter,
+                        onTypeTap: widget.controller.toggleFilter,
+                        onDelete: c.deletion == null ? null : c.deleteEvent,
+                        onMeeting: widget.onMeeting,
+                        onReflection: p.isScrollFixture
+                            ? null
+                            : widget.onReflection,
                       )
                     : HistoryEventList(
                         events: events,
