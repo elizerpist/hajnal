@@ -28,6 +28,8 @@ class WorkflowBoundaryTest(unittest.TestCase):
         self.assertEqual(re.findall(r'^  ([a-z][a-z-]*):$', source.split('jobs:', 1)[1], re.M), ['human-candidate'])
         self.assertIn('ref: ${{ inputs.source_sha }}', source)
         self.assertIn('persist-credentials: false', source)
+        java = source.split('      - uses: actions/setup-java@v4', 1)[1].split('      - uses:', 1)[0]
+        self.assertIn('cache: gradle', java)
         self.assertEqual(source.count('bash scripts/ci_verify.sh'), 1)
         self.assertEqual(source.count('bash scripts/build_signed_human.sh'), 1)
         self.assertLess(source.index('bash scripts/validate_human_candidate.sh'), source.index('bash scripts/ci_verify.sh'))
@@ -112,6 +114,36 @@ class CandidateScriptTest(unittest.TestCase):
         self.assertFalse((self.root / 'hajnal.jks').exists())
         self.assertNotEqual(self.run_script('build_signed_human.sh', MOCK_CERT='0' * 64).returncode, 0)
         self.assertFalse((self.root / 'hajnal.jks').exists())
+
+    def test_maven_429_retry_is_bounded_delayed_and_specific(self):
+        self.executable(self.bin / 'sleep', '#!/bin/sh\nprintf "%s\\n" "$1" >> "$RUNNER_TEMP/sleeps"\n')
+        self.executable(self.bin / 'flutter', """#!/bin/sh
+count=0
+[ ! -f "$RUNNER_TEMP/attempts" ] || count=$(cat "$RUNNER_TEMP/attempts")
+count=$((count + 1))
+printf '%s\n' "$count" > "$RUNNER_TEMP/attempts"
+if [ "$count" -le "${MOCK_FAILURES:-0}" ]; then
+  printf '%s\n' "$MOCK_ERROR" >&2
+  exit 9
+fi
+mkdir -p build/app/outputs/flutter-apk
+printf apk > build/app/outputs/flutter-apk/app-profile.apk
+""")
+        central = "> Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.pom'. Received status code 429 from server: Too Many Requests"
+        for failures, error, expected_count, expected_sleeps, success in (
+                (2, central, '3', ['30', '60'], True),
+                (9, central, '3', ['30', '60'], False),
+                (9, 'ordinary compile failure', '1', [], False),
+                (9, central.replace('repo.maven.apache.org', 'untrusted.invalid'), '1', [], False)):
+            with self.subTest(error=error, failures=failures):
+                for name in ('attempts', 'sleeps'):
+                    (self.root / name).unlink(missing_ok=True)
+                result = self.run_script('build_signed_human.sh', MOCK_FAILURES=str(failures), MOCK_ERROR=error)
+                self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+                self.assertEqual((self.root / 'attempts').read_text().strip(), expected_count)
+                sleeps = self.root / 'sleeps'
+                self.assertEqual(sleeps.read_text().splitlines() if sleeps.exists() else [], expected_sleeps)
+                self.assertFalse((self.root / 'hajnal.jks').exists())
 
     def test_artifact_checks_package_version_sha_and_trusted_signature(self):
         self.assertEqual(self.run_script('build_signed_human.sh').returncode, 0)
