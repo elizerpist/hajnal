@@ -39,12 +39,14 @@ class VoiceMemo {
     required this.createdAt,
     required this.duration,
     required this.byteLength,
+    this.displayTitle,
   });
   final String id;
   final VoiceOwner owner;
   final DateTime createdAt;
   final Duration duration;
   final int byteLength;
+  final String? displayTitle;
 }
 
 class VoiceMedia {
@@ -62,6 +64,7 @@ abstract interface class VoiceStore {
   Future<bool> markReady(String id, VoiceMedia media);
   Future<void> discard(String id);
   Future<bool> removeFor(String id, VoiceOwner owner);
+  Future<void> renameFor(String id, VoiceOwner owner, String title);
   Future<List<String>> cleanupTasks();
   Future<void> finishCleanup(String id);
 }

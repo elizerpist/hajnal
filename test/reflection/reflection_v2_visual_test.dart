@@ -51,6 +51,7 @@ void main() {
           createdAt: DateTime.utc(2026),
           duration: Duration(seconds: seconds),
           byteLength: 256,
+          displayTitle: id == 'b' ? 'Jegyzet estére' : null,
         );
       }
       final voice = VoiceCoordinator(memos, FakePlatform());

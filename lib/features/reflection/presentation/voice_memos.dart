@@ -23,6 +23,7 @@ class VoiceMemosSection extends StatelessWidget {
     stop: controller.stopVoice,
     play: controller.playVoice,
     remove: controller.deleteVoice,
+    rename: controller.renameVoice,
     recover: controller.recoverVoice,
   );
 }

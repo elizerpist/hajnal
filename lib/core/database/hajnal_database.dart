@@ -270,6 +270,7 @@ class VoiceMemos extends Table {
   IntColumn get durationMs => integer().withDefault(const Constant(0))();
   IntColumn get byteLength => integer().withDefault(const Constant(0))();
   TextColumn get state => text().withDefault(const Constant('pending'))();
+  TextColumn get displayTitle => text().nullable()();
   @override
   Set<Column> get primaryKey => {memoId};
 }
@@ -395,7 +396,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -683,8 +684,12 @@ class HajnalDatabase extends _$HajnalDatabase {
         );
         await customStatement('DROP TABLE old_water_milestones_v18');
       }
+      // Earlier versions create the current voice table during their upgrade.
+      if (from >= 11 && from < 20) {
+        await m.addColumn(voiceMemos, voiceMemos.displayTitle);
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 19');
+      await customStatement('PRAGMA user_version = 20');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

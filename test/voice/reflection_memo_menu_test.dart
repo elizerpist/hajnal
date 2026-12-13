@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/native.dart';
+import 'package:hajnal/core/database/hajnal_database.dart' hide VoiceMemo;
+import 'package:hajnal/core/voice/data/voice_repository.dart';
+import 'package:hajnal/features/practice/data/practice_repository.dart';
+import 'package:hajnal/features/recovery/data/recovery_repository.dart';
+import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
@@ -10,6 +16,105 @@ import '../reflection/reflection_widget_test.dart' show MemoryReflection;
 import 'voice_coordinator_test.dart' show FakePlatform, FakeStore;
 
 void main() {
+  testWidgets(
+    'reflection adapter persists rename and reopens its current title',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final db = HajnalDatabase(NativeDatabase.memory());
+      final reflections = ReflectionRepository(db, PracticeRepository(db));
+      final memos = VoiceRepository(db, reflections.afterVoiceDeletion);
+      final id = 'a' * 32;
+      final platform = FakePlatform();
+      final voice = VoiceCoordinator(memos, platform);
+      final controller = ReflectionController(reflections, voice: voice);
+      await tester.runAsync(() async {
+        final period = await RecoveryRepository(
+          db,
+        ).initialize(DateTime(2026, 1, 1), DateTime(2026, 1, 2));
+        final entry = await reflections.open(period.id, DateTime(2026, 1, 2));
+        await memos.createPendingFor(
+          id,
+          VoiceOwner.reflection(entry.id),
+          DateTime.utc(2026),
+        );
+        await memos.confirmStarted(id);
+        await memos.markReady(id, const VoiceMedia(Duration(seconds: 24), 512));
+        await controller.openById(entry.id);
+      });
+      final owner = VoiceOwner.reflection(controller.entry!.id);
+      Future<void> show() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            home: Scaffold(
+              body: VoiceMemosSection(
+                controller: controller,
+                reflectionId: owner.id,
+                compact: true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show();
+      await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Átnevezés'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField),
+        '  Megőrzött esti hangmemó  ',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Mentés'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await memos
+            .watchOwner(owner)
+            .firstWhere(
+              (items) => items.single.displayTitle == 'Megőrzött esti hangmemó',
+            )
+            .timeout(const Duration(seconds: 5));
+        await controller.idle;
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Megőrzött esti hangmemó'), findsOneWidget);
+      expect(controller.entry!.completed, isFalse);
+      await tester.pumpWidget(const SizedBox());
+      await show();
+      expect(find.text('Megőrzött esti hangmemó'), findsOneWidget);
+      await tester.tap(find.byTooltip('Hangmemó lejátszása'));
+      await tester.pumpAndSettle();
+      expect(voice.playingId, id);
+      expect(platform.plays, 1);
+      await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Átnevezés'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextFormField>(find.byType(TextFormField)).initialValue,
+        'Megőrzött esti hangmemó',
+      );
+      await tester.tap(find.text('Mégse'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      // Drain Drift's deferred stream-cache removal in the widget test clock.
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await controller.idle;
+        controller.dispose();
+        await voice.close();
+        await db.close();
+      });
+    },
+  );
   testWidgets('compact memo menu retains guarded delete and legacy name', (
     tester,
   ) async {
@@ -128,6 +233,7 @@ void main() {
       final voice = VoiceCoordinator(memos, FakePlatform());
       String? renamedId;
       String? renamedTitle;
+      var fail = false;
       await tester.pumpWidget(
         MaterialApp(
           theme: hajnalTheme(),
@@ -143,6 +249,7 @@ void main() {
               remove: (_) async => false,
               recover: () async {},
               rename: (memoId, title) async {
+                if (fail) throw StateError('disk');
                 renamedId = memoId;
                 renamedTitle = title;
                 return true;
@@ -178,6 +285,19 @@ void main() {
       expect(memos.ready.keys, [id]);
       expect(memos.cleanup, isEmpty);
       expect(memos.pendingItems, isEmpty);
+      fail = true;
+      await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Átnevezés'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Sikertelen név');
+      await tester.tap(find.text('Mentés'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Az átnevezés nem sikerült. Próbáld újra.'),
+        findsOneWidget,
+      );
+      expect(renamedTitle, 'Jegyzet estére');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(voice.close);

@@ -60,6 +60,7 @@ void main() {
     old.execute('DROP TABLE water_game');
     old.execute('DROP TABLE water_milestones');
     old.execute('DROP TABLE water_rewards');
+    old.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
     old.execute('PRAGMA user_version=12');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));
@@ -91,6 +92,7 @@ void main() {
       // Reopen the persisted historical save through the actual v16→17 migration.
       await db.close();
       final legacy = sqlite.sqlite3.open(file.path);
+      legacy.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
       legacy.execute('PRAGMA user_version=16');
       legacy.dispose();
       db = HajnalDatabase(NativeDatabase(file));

@@ -2,6 +2,28 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('memo title writes follow the existing owner checked voice path', () {
+    final controller = File(
+      'lib/features/reflection/application/reflection_controller.dart',
+    ).readAsStringSync();
+    final adapter = File(
+      'lib/features/reflection/presentation/voice_memos.dart',
+    ).readAsStringSync();
+    final coordinator = File(
+      'lib/core/voice/application/voice_coordinator.dart',
+    ).readAsStringSync();
+    final repository = File(
+      'lib/core/voice/data/voice_repository.dart',
+    ).readAsStringSync();
+    expect(adapter, contains('rename: controller.renameVoice'));
+    expect(controller, contains('voice!.renameFor('));
+    expect(coordinator, contains('_store.renameFor('));
+    expect(repository, contains('Future<void> renameFor('));
+    expect(repository, contains('displayTitle: Value('));
+    expect(repository, contains('_owner(m, owner)'));
+    expect(repository, isNot(contains('dart:io')));
+    expect(controller, isNot(contains('displayTitle:')));
+  });
   test('diagnostics is bounded, opt-in and does not own recording', () {
     final diagnostic = File(
       'lib/core/voice/application/voice_diagnostics.dart',

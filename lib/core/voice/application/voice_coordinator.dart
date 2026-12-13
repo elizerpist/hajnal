@@ -397,6 +397,23 @@ class VoiceCoordinator extends ChangeNotifier {
     }
   }
 
+  Future<bool> renameFor(String id, VoiceOwner owner, String title) {
+    if (_operations.closed || _closed || _suspended || busy || recording) {
+      return Future.value(false);
+    }
+    saving = true;
+    notifyListeners();
+    return _operations.run(() async {
+      try {
+        await _store.renameFor(id, owner, title);
+        return true;
+      } finally {
+        saving = false;
+        notifyListeners();
+      }
+    });
+  }
+
   Future<bool> removeFor(String id, VoiceOwner owner) {
     if (_operations.closed || _closed || _suspended || busy || recording) {
       return Future.value(false);

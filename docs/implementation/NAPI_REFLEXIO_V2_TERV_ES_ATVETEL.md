@@ -25,7 +25,7 @@ A PNG elrendezési referencia; nincs pixelpontos vagy ismételt golden-kör.
 | Dokumentum, kijelölés, fókusz | meglévő HajnalEditorController példányok | lapváltáskor megőrzött editorok |
 | IME-geometria, rail és palettacél | közös HajnalEditorHost / _EditorRail | opt-in billentyűzetes mód; más editorok alapmódja marad |
 | Felvétel, lejátszás, hiba, törlés | meglévő VoiceCoordinator → VoiceStore / platform | külön FAB, ugyanaz a hangút |
-| Memó egyéni kijelzett címe | VoiceStore / VoiceRepository, engedélyezett tárolás esetén | hangfájl/id nem változik; nincs UI-beli I/O |
+| Memó egyéni kijelzett címe | VoiceStore / VoiceRepository, nullable display_title | hangfájl/id nem változik; nincs UI-beli I/O |
 | Dísz, téma és SVG cache-kulcs | ReflectionVisual / ReflectionDawnColorMapper | közös háttér, szerepenkénti színcsere, alfa megőrzése |
 
 Adatfolyam: UI szándék → meglévő controller/coordinator → repository → adapter.
@@ -37,7 +37,8 @@ oldalsík mögött, a CTA alatt is folytonos; az írás dísz nélküli.
 Nem kerül cím a state mezőbe, stílusbeállításba vagy más feature adatába.
 A felhasználónak benyújtott konkrét bővítés: v19→v20, egy nullable
 `display_title` TEXT oszlop; meglévő rekord/id/fájl változatlan, null esetén
-régi alapnév. A prompt külön engedélyt követel: az engedélyig ez nem készül el.
+régi alapnév. A prompt szerinti külön engedélyt a felhasználó `y` válasza megadta;
+a jóváhagyott bővítés a folytatási terv része.
 
 ## Végrehajtási terv
 
@@ -58,12 +59,12 @@ régi alapnév. A prompt külön engedélyt követel: az engedélyig ez nem kés
   helye kötött. A legalább `440 × textScaler.scale(1)` magas alsó panel
   olvasható editort és elérhető teljes gombokat tart meg, nincs levágás vagy
   betűskála-csökkentés. Normál magasságban kitölti a fennmaradó nézetet.
-- [ ] T4 — `lib/core/voice/{application,data,presentation}` és
+- [x] T4 — `lib/core/voice/{application,data,presentation}` és
   `lib/features/reflection/presentation/voice_memos.dart`: kompakt kártya
   hárompontos menüvel, régi törlésvédelemmel és semleges SVG-dísszel.
   Címmentés csak a tárolási engedély után; explicit `renameFor(id, owner,
   title)` coordinator/repository út, tulajdonosellenőrzéssel és hibaállapottal.
-- [ ] T5 — új/érintett widget-, controller-, adatmegőrzési és teljes
+- [x] T5 — új/érintett widget-, controller-, adatmegőrzési és teljes
   architecture tesztek; célzott analyze. A
   `test/reflection/reflection_v2_session_test.dart` valódi, szintetikus SQLite
   munkamenettel ellenőrzi a lapváltást, mezőket, memóazonosságot, az explicit
@@ -71,7 +72,8 @@ régi alapnév. A prompt külön engedélyt követel: az engedélyig ez nem kés
   Egy képi milestone: Hangulat,
   Írás/FAB, nyitott IME/paletta, memómenü, Gyakorlat és alternatív színű
   folyamatos CTA-háttér. A képeket megnyitni, eredményjegyzék, commit és push.
-  **APK-workflow nem indul.** Fizikai Android IME/mikrofon csak készülékpróba.
+  A későbbi kifejezett APK-kérés alapján a HUMAN útvonal is része az átadásnak.
+  Fizikai Android IME/mikrofon csak készülékpróba.
 
 T2 és T3 többnyire független, pontos fájlhatárral; T2 delegálható, az
 integráció egy gazdánál marad. Egy időben csak egy Ubuntu Flutter/Dart művelet
@@ -88,16 +90,16 @@ engedélytől függ. A térkép, appzár, onboarding és személyes mentés kív
 | NR2-04 | prompt §2 / editor | rail csak IME mellett, közvetlen ikonok, nincs Aa/mikrofon | widget; más editorok regressziója | DONE |
 | NR2-05 | prompt §2 / palette | rail feletti szín/kiemelés paletta, kb. 10 négyzet, aktív és elérhető címkék, vízszintes scroll | fókusz/kijelölés, geometria, IME-close | DONE |
 | NR2-06 | prompt §1–2 / FAB | külön akadálymentes mikrofon/Stop; nem fedi a kurzort, kártyát vagy vezérlőt | 320×640/150%/IME, hosszú szöveg, hanghiba | DONE |
-| NR2-07 | prompt §2 / voice store | tartós kijelzett cím, régi alapnév, változatlan id/fájl/lejátszás | engedélyezett tárolás + újranyitás/adatmegőrzés | BLOCKED |
-| NR2-08 | prompt §2 / voice UI | lejátszás, idő, semleges dísz és átnevezés/törlés menü; törlésvédelem megmarad | widget és menükép | PARTIAL |
+| NR2-07 | prompt §2 / voice store | tartós kijelzett cím, régi alapnév, változatlan id/fájl/lejátszás | engedélyezett tárolás + újranyitás/adatmegőrzés | DONE |
+| NR2-08 | prompt §2 / voice UI | lejátszás, idő, semleges dísz és átnevezés/törlés menü; törlésvédelem megmarad | widget és menükép | DONE |
 | NR2-09 | prompt §3 / steps | 3 csík, ≥48dp cél, aktív/látogatott/üres különbözik, aktív no-op, tiltott gyakorlat jelölve | szemantika és 1→3→2→1→3 | DONE |
 | NR2-10 | prompt §3 / session | ugyanaz a dátum/draft/editor/memó/válasz; gyors dupla tap, mentés/felvétel alatti őr | widget/controller és nem mai dátum | DONE |
 | NR2-11 | prompt §3 / completion | lapváltás nem finish; explicit CTA jelentése, egy idővonali esemény és jutalomszabály marad | repository/history regresszió | DONE |
 | NR2-12 | prompt / theme | szerepenkénti SVG csere, alfa megmarad; alternatív témában sincs CTA-törés | mapper teszt és appkép | DONE |
 | NR2-13 | AGENTS / architecture | egy editor-, inset-, voice-, draft- és tokenút, UI nem végez I/O-t | határtesztek és diff | DONE |
-| NR2-14 | prompt / delivery | célzott zöld tesztek/analyze, képek, ellenőrzött rész commit/push; teljes feature lezárása az NR2-07 után, APK nincs | eredményjegyzék és remote SHA | PARTIAL |
+| NR2-14 | prompt + későbbi APK-kérés / delivery | célzott zöld tesztek/analyze, képek, commit/push és HUMAN átadás | eredményjegyzék, remote SHA és kiadási bizonylat | PARTIAL |
 
-## Eredmény és nyitott engedély
+## Korábbi részátadás — 72431c0b (történeti állapot)
 
 - A releváns reflexió/editor/hang regresszió, két témateszt és a teljes
   architecture könyvtár: **199/199 zöld**, normál CI-beállításokkal,
@@ -134,3 +136,87 @@ A push csak a `feat/hajnal-napi-reflexio-v2` ágat érinti, a HUMAN refet nem.
 **APK-workflow nem indul; a teljes v2 funkció nem kész.**
 Személyes mentéshez nem történt hozzáférés; a megőrzési próbák szintetikus
 mentéseket használnak. Fizikai Android IME- és mikrofoneredmény nincs.
+
+## Folytatási engedély és terv — 2026-12-13
+
+A felhasználó a konkrét `voice_memos.display_title` nullable TEXT mezőre,
+v19→v20 adatmegőrző migrációra adott kérdésre igennel válaszolt (`y`), és
+külön kérte: addig folytassuk, amíg nincs APK. Ez feloldja az NR2-07
+engedélyblokkját és engedélyezi a meglévő HUMAN útvonal egyetlen teszt-APK-ját.
+A korábbi BLOCKED/PARTIAL megállapítások a 72431c0b állapotára vonatkoznak.
+
+A meglévő architektúrakártya érvényes: címírás csak
+ReflectionController → VoiceCoordinator → VoiceStore → VoiceRepository →
+Drift útvonalon. A nullable cím része a meglévő immutable VoiceMemo modellnek;
+a kártya ugyanabból a figyelt memófolyamból renderel. Nincs fájlátnevezés,
+UI-beli I/O, másodlagos címtár vagy új hangmotor. A repository tulajdonost,
+kész állapotot és nem üres, trimelt címet ellenőriz; a meglévő műveletzár
+sorosítja az átnevezést, a hibát a coordinator/controller jelzi.
+
+- [x] T6 — root: a meglévő voice store/model/coordinator, reflection adapter és
+  Drift v20 kiegészítése; előbb boundary- és viselkedési tesztek. Szintetikus,
+  nem üres v19 snapshotból az összes régi sor/rowid/kapcsolat megőrzése,
+  null címek, átnevezés utáni újranyitás, rossz tulajdonos/üres cím elutasítása,
+  rollback; nincs személyes mentés. A jelenlegi sémát ellenőrző tesztvárakozások
+  és a CI dump-kapu v20-ra követése, a történeti v19 fixture-ek megőrzésével.
+- [x] T7 — független, csak olvasó kiadási audit: engedélyezett ref, aktuális
+  foglalások/futások, legutóbbi versionCode és a pontos SHA draftfeltételei.
+  Külön agent végezheti, forrásmódosítás, SDK vagy workflow-indítás nélkül.
+- [ ] T8 — root: célzott teszt/analyze és az érintett menü/cím végállapot képe;
+  checklist és eredményjegyzék, commit/push. A végleges pontos jelöltön a
+  jóváhagyott GitHub HUMAN workflow teljes ellenőrzése egyszer, utána aláírás.
+  Ugyanaz a csomag/aláíró, az utolsónál nagyobb versionCode. Letölthető APK
+  azonosság/aláírás/csomag/verzió/build SHA és SHA-256 ellenőrzése, mentés
+  `/storage/emulated/0/Download/fluvi` alá, közvetlen linkkel átadás.
+
+T6 kód/adatútja szorosan összefügg, inline marad. T7 független, csak olvasó
+vizsgálata párhuzamosítható. Egyszerre egy Ubuntu Flutter/Dart művelet fut.
+A teljes helyi CI-t nem duplázzuk: a végső teljes kaput a HUMAN workflow futtatja.
+
+| ID | Forrás / terület | Elfogadási feltétel | Ellenőrzés | Állapot |
+|---|---|---|---|---|
+| NR2-15 | legutóbbi user / migráció | kizárólag nullable cím + v20, régi adat/id/fájl megmarad | v19 szintetikus upgrade/rollback és diff | DONE |
+| NR2-16 | legutóbbi user / HUMAN | pontos végleges SHA, kötelező teljes kapu, egy aláírt rátelepíthető normál lib/main.dart APK | jóváhagyott workflow és letöltött bájtok | NOT DONE |
+| NR2-17 | AGENTS / átadás | helyi Download/fluvi APK, közvetlen link, build SHA és APK SHA-256 | letöltés/hash/aláíró/csomag/versionCode | NOT DONE |
+
+## Engedélyezett címmentés — végső helyi ellenőrzés
+
+Az NR2-07/08/15 teljesült. A szintetikus, nem üres v19 mentés a változatlan
+`drift_schema_v19.json` eredeti sémájával készült, nem személyes mentés.
+Frissítéskor minden régi tábla minden eredeti oszlopa, rowid-ja és sora,
+a kapcsolatok, triggerek és indexek megmaradnak. Csak a nullable TEXT cím
+adódik hozzá. Az előidézett migrációs hiba a v19 verziót és adatokat hagyja
+meg. A v20 séma összehasonlítása és a generált Dart diffje csak a címmezőt
+mutatja; a történeti v19 fájl nem változott.
+
+A repository-újranyitás tartós címet, azonos memó-id/tulajdonost/időtartamot
+és változatlan szintetikus m4a-bájtokat igazol. Hibás tulajdonos, függő memó
+és üres cím elutasítva; törlés továbbra is a régi cleanup-utat használja.
+A controller draftot flushol, nem fejez be; mentés/felvétel közben nincs
+párhuzamos átnevezés/lapváltás. A sikeres és hibás írás felszabadítja a
+műveletzárat; a bezárás megvárja a folyamatban lévő címírást. A kártya és a
+dialógus az aktuális címet mutatja, null esetén a régi számozott alapnevet.
+
+A 259 próbás célzott regressziós csomagból 258 elsőre zöld volt. Az egyetlen
+bukás az AST-határteszt volt: a helyi `rename` callback nevét fájlműveletnek
+vette. A callback `onRename` nevet kapott, a határteszt változatlan maradt.
+Ezután a teljes architecture-csomag és a memómenü **80/80 zöld**.
+Az integrált, valódi SQLite-os menüpróba 320×640/150% mellett átnevez,
+remountol, újranyit és ugyanazt a memót játssza le. A widgetteszt a Drift
+stream-cache takarítását is lefuttatja a mesterséges órán DB-close előtt.
+A hibajelzés külön widgetpróbában ellenőrzött. Célzott analyze 14 célponton:
+**No issues found**. A teljes helyi CI nem futott újra; a teljes végső kapu
+az új pontos SHA HUMAN workflow-jának feladata.
+
+A kiadási audit az engedélyezett `feat/osveny-render-refactor` refet,
+a korábbi f82d738f v139 foglalását és a következő biztonságos v140 verziót
+ellenőrizte. Új jelölt kell; a régi SHA nem indul újra. NR2-14/16/17 csak a
+push és a ténylegesen letöltött, aláírás/csomag/verzió/SHA szerint ellenőrzött
+APK után zárható le. Fizikai mikrofon/billentyűzet próbát a felhasználó végez.
+
+A végső képrögzítés **1/1 zöld**; mind a hét appkép közvetlenül megnyitva
+az öt jóváhagyott referenciával együtt. A 02/03/04 képen saját memócím és
+aktív Átnevezés látszik; a 03-as képen az IME helye szimulált, a teljes alsó
+művelet elérhető. Mindkét témában folytonos a CTA mögötti háttér. Nincs új
+pixelhangolási kör. Az implementációs tételek (NR2-01…13 és 15) DONE;
+csak a push/build/letöltés átadási bizonyítéka vár a HUMAN folyamatra.

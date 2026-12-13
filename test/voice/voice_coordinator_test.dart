@@ -64,6 +64,21 @@ class FakeStore implements VoiceStore {
   }
 
   @override
+  Future<void> renameFor(String id, VoiceOwner owner, String title) async {
+    final memo = ready[id];
+    if (memo == null || memo.owner != owner) throw StateError('Missing memo');
+    if (title.trim().isEmpty) throw ArgumentError('Empty memo title');
+    ready[id] = VoiceMemo(
+      id: memo.id,
+      owner: memo.owner,
+      createdAt: memo.createdAt,
+      duration: memo.duration,
+      byteLength: memo.byteLength,
+      displayTitle: title.trim(),
+    );
+  }
+
+  @override
   Future<List<String>> cleanupTasks() async => List.of(cleanup);
   @override
   Future<void> finishCleanup(String id) async {

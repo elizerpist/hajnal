@@ -144,6 +144,37 @@ class ReflectionController extends ChangeNotifier {
   Future<void> recoverVoice() async => voice?.recover();
   Future<void> stopVoice() async => voice?.stop();
   Future<void> interruptVoice() async => voice?.interrupt();
+  Future<bool> renameVoice(String id, String title) async {
+    if (saving ||
+        _changingStep ||
+        entry == null ||
+        voice == null ||
+        voice!.recording ||
+        voice!.busy ||
+        _operations.closed) {
+      return false;
+    }
+    return _operations.run(() async {
+      _saving = true;
+      _error = null;
+      _notify();
+      try {
+        if (!await flush()) return false;
+        return await voice!.renameFor(
+          id,
+          VoiceOwner.reflection(entry!.id),
+          title,
+        );
+      } catch (e) {
+        _error = e;
+        return false;
+      } finally {
+        _saving = false;
+        _notify();
+      }
+    });
+  }
+
   Future<bool> deleteVoice(String id) async {
     if (saving ||
         _changingStep ||

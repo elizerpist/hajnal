@@ -90,3 +90,46 @@ A `943922904cc5aaf2002f16042fdee97dd18bb8e7` [futásában](https://github.com/el
 ## Napi reflexió: offline mentés és Történetem
 
 A v8-as séma a meglévő táblák megőrzésével, időszak és helyi dátum szerinti egyediséggel tárolja a reflexiót. A gyakorlat akkori tartalmát pillanatkép őrzi. A controller sorba állítja az automatikus piszkozatírásokat, a history figyelt olvasása csak a tartalmasan véglegesített elemet jeleníti meg. A gyors gépelés utáni gondolatindító-váltás állapotvesztését widgetes regressziós eset védi. Az elfogadás és a kiadási eredmény külön: `docs/implementation/DAILY_REFLECTION_ACCEPTANCE.md`.
+
+
+## Napi reflexió v2 — 2026-12-13
+
+Forrás: `design/hajnal-napi-reflexio-v2`, 8df7a6b77fdf436b2875baceca757df9eeb8482a,
+a már implementált f82d738f app leszármazottja. Az öt jóváhagyott PNG és a
+szereppaletta közvetlenül megtekintve. A közös hajnaldísz a Hangulat és a
+Gyakorlat teljes síkja mögött, a CTA mögött is folytonos; az Írás dísz nélküli,
+alsó CTA-val és külön mikrofon/Stop FAB-bal. A közös editor opt-in railje
+csak látható IME mellett jelenik meg, fölötte nyíló palettával. A három
+legalább 48dp csíktap ugyanazt a dátumot/draftot/editort/memót tartja meg;
+a váltás nem lezárás. Rövid, nagy betűs nézetben a teljes oldal görgethető.
+
+A felhasználó külön `y` válasszal engedélyezte a nullable kijelzett memócím
+v19→v20 bővítését és egy HUMAN teszt-APK átadását. A címírás az egyetlen
+meglévő ReflectionController → VoiceCoordinator → VoiceRepository útvonalon
+halad, tulajdonos/kész állapot/üres cím ellenőrzéssel és műveletzárral.
+Nem nevez át hangfájlt, nem változtat id-t vagy időtartamot, nem fejezi be a
+reflexiót. A régi memók alapneve megmarad; a menü az aktuális címet nyitja.
+
+A migrációs próba változatlan eredeti v19 sémából készített, szintetikus,
+nem üres mentés, nem személyes mentés. Minden régi sor/rowid/oszlop és más
+sémaobjektum, kapcsolat megmarad; az előidézett hiba a régi verziót/adatokat
+hagyja meg. A fájlos újranyitás a tartós címet és változatlan mesterséges
+m4a-bájtokat is ellenőrzi. A 320×640/150% valódi SQLite-widgetpróba átnevez,
+remountol, újranyit és ugyanazzal az id-val játszik le. Hibajelzés, sikeres/
+hibás írás utáni zárfeloldás és bezárás alatti várakozás is tesztelt.
+
+A célzott 259 próbából 258 elsőre zöld; az AST-kapu egy helyi `rename`
+callbacknevet fájlműveletnek vett. A callback `onRename` nevet kapott,
+a kapu változatlan maradt. Utána a teljes architecture és a memómenü
+80/80 zöld. Célzott analyze 14 célponton: No issues found. A teljes helyi
+CI nem ismétlődött: a végső pontos SHA-n a jóváhagyott HUMAN workflow
+futtatja az összes kaput az aláírás előtt. Átvétel és reprezentatív appképek:
+`docs/implementation/NAPI_REFLEXIO_V2_TERV_ES_ATVETEL.md`,
+`evidence/napi-reflexio-v2/README.md`. A térképhez és személyes mentéshez
+nem történt hozzáférés; fizikai mikrofon/IME eredmény nincs, azt a tulajdonos
+teszteli az APK átadása után.
+
+A végleges képrögzítés 1/1 zöld, a hét friss appkép az öt referenciával együtt
+közvetlenül átnézve. A saját memócím és az aktív menü, az IME melletti alsó
+műveletek és mindkét témában folytonos CTA-háttér ellenőrzött. Ez szoftveres
+vizuális bizonyíték; nem telefonos mikrofon- vagy billentyűzetpróba.

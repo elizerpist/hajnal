@@ -16,6 +16,7 @@ class VoiceRepository implements VoiceStore {
     createdAt: row.createdAtUtc,
     duration: Duration(milliseconds: row.durationMs),
     byteLength: row.byteLength,
+    displayTitle: row.displayTitle,
   );
   Expression<bool> _owner($VoiceMemosTable m, VoiceOwner owner) =>
       owner.kind == VoiceOwnerKind.reflection
@@ -111,6 +112,21 @@ class VoiceRepository implements VoiceStore {
             ? _afterDelete(owner.id)
             : true;
       });
+  @override
+  Future<void> renameFor(String id, VoiceOwner owner, String title) async {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) throw ArgumentError('Empty memo title');
+    final count =
+        await (_db.update(_db.voiceMemos)..where(
+              (m) =>
+                  m.memoId.equals(id) &
+                  _owner(m, owner) &
+                  m.state.equals('ready'),
+            ))
+            .write(VoiceMemosCompanion(displayTitle: Value(trimmed)));
+    if (count != 1) throw StateError('Memo no longer exists or is not ready');
+  }
+
   @override
   Future<List<String>> cleanupTasks() async =>
       (await _db.select(_db.voiceCleanup).get())

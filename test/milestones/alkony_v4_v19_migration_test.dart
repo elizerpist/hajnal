@@ -80,7 +80,7 @@ void main() {
       expect(state.shownRewards, contains('fenyszovo_aurora'));
       await db.close();
       final upgraded = sqlite.sqlite3.open(fixture.path);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 19);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 20);
       expect(
         upgraded.select('PRAGMA integrity_check').single.values.single,
         'ok',

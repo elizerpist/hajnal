@@ -10,6 +10,9 @@ import 'voice_diagnostics.dart';
 String _voiceTime(Duration value) =>
     '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
 
+String _memoTitle(VoiceMemo memo, int number) =>
+    memo.displayTitle ?? 'Hangmemó $number';
+
 enum _MemoAction { rename, delete }
 
 class VoiceMemosPanel extends StatefulWidget {
@@ -92,8 +95,20 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
         ),
       ),
     );
-    if (value != null && mounted) {
-      await widget.rename?.call(id, value);
+    final onRename = widget.rename;
+    if (value == null || !mounted || onRename == null) return;
+    bool saved;
+    try {
+      saved = await onRename(id, value);
+    } catch (_) {
+      saved = false;
+    }
+    if (!saved && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Az átnevezés nem sikerült. Próbáld újra.'),
+        ),
+      );
     }
   }
 
@@ -194,7 +209,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Hangmemó ${index + 1}',
+                                      _memoTitle(memos[index], index + 1),
                                       style: style.text(TextRole.body),
                                     ),
                                     if (widget.compact)
@@ -225,7 +240,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                         unawaited(
                                           _rename(
                                             memos[index].id,
-                                            'Hangmemó ${index + 1}',
+                                            _memoTitle(memos[index], index + 1),
                                           ),
                                         );
                                       case _MemoAction.delete:

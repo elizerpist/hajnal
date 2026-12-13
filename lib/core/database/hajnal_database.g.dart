@@ -7104,6 +7104,17 @@ class $VoiceMemosTable extends VoiceMemos
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _displayTitleMeta = const VerificationMeta(
+    'displayTitle',
+  );
+  @override
+  late final GeneratedColumn<String> displayTitle = GeneratedColumn<String>(
+    'display_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     memoId,
@@ -7113,6 +7124,7 @@ class $VoiceMemosTable extends VoiceMemos
     durationMs,
     byteLength,
     state,
+    displayTitle,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7170,6 +7182,15 @@ class $VoiceMemosTable extends VoiceMemos
         state.isAcceptableOrUnknown(data['state']!, _stateMeta),
       );
     }
+    if (data.containsKey('display_title')) {
+      context.handle(
+        _displayTitleMeta,
+        displayTitle.isAcceptableOrUnknown(
+          data['display_title']!,
+          _displayTitleMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7209,6 +7230,10 @@ class $VoiceMemosTable extends VoiceMemos
         DriftSqlType.string,
         data['${effectivePrefix}state'],
       )!,
+      displayTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_title'],
+      ),
     );
   }
 
@@ -7229,6 +7254,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
   final int durationMs;
   final int byteLength;
   final String state;
+  final String? displayTitle;
   const VoiceMemo({
     required this.memoId,
     this.reflectionId,
@@ -7237,6 +7263,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     required this.durationMs,
     required this.byteLength,
     required this.state,
+    this.displayTitle,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7256,6 +7283,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     map['duration_ms'] = Variable<int>(durationMs);
     map['byte_length'] = Variable<int>(byteLength);
     map['state'] = Variable<String>(state);
+    if (!nullToAbsent || displayTitle != null) {
+      map['display_title'] = Variable<String>(displayTitle);
+    }
     return map;
   }
 
@@ -7272,6 +7302,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       durationMs: Value(durationMs),
       byteLength: Value(byteLength),
       state: Value(state),
+      displayTitle: displayTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayTitle),
     );
   }
 
@@ -7288,6 +7321,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       durationMs: serializer.fromJson<int>(json['durationMs']),
       byteLength: serializer.fromJson<int>(json['byteLength']),
       state: serializer.fromJson<String>(json['state']),
+      displayTitle: serializer.fromJson<String?>(json['displayTitle']),
     );
   }
   @override
@@ -7301,6 +7335,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       'durationMs': serializer.toJson<int>(durationMs),
       'byteLength': serializer.toJson<int>(byteLength),
       'state': serializer.toJson<String>(state),
+      'displayTitle': serializer.toJson<String?>(displayTitle),
     };
   }
 
@@ -7312,6 +7347,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     int? durationMs,
     int? byteLength,
     String? state,
+    Value<String?> displayTitle = const Value.absent(),
   }) => VoiceMemo(
     memoId: memoId ?? this.memoId,
     reflectionId: reflectionId.present ? reflectionId.value : this.reflectionId,
@@ -7322,6 +7358,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     durationMs: durationMs ?? this.durationMs,
     byteLength: byteLength ?? this.byteLength,
     state: state ?? this.state,
+    displayTitle: displayTitle.present ? displayTitle.value : this.displayTitle,
   );
   VoiceMemo copyWithCompanion(VoiceMemosCompanion data) {
     return VoiceMemo(
@@ -7342,6 +7379,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
           ? data.byteLength.value
           : this.byteLength,
       state: data.state.present ? data.state.value : this.state,
+      displayTitle: data.displayTitle.present
+          ? data.displayTitle.value
+          : this.displayTitle,
     );
   }
 
@@ -7354,7 +7394,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('durationMs: $durationMs, ')
           ..write('byteLength: $byteLength, ')
-          ..write('state: $state')
+          ..write('state: $state, ')
+          ..write('displayTitle: $displayTitle')
           ..write(')'))
         .toString();
   }
@@ -7368,6 +7409,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     durationMs,
     byteLength,
     state,
+    displayTitle,
   );
   @override
   bool operator ==(Object other) =>
@@ -7379,7 +7421,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
           other.createdAtUtc == this.createdAtUtc &&
           other.durationMs == this.durationMs &&
           other.byteLength == this.byteLength &&
-          other.state == this.state);
+          other.state == this.state &&
+          other.displayTitle == this.displayTitle);
 }
 
 class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
@@ -7390,6 +7433,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
   final Value<int> durationMs;
   final Value<int> byteLength;
   final Value<String> state;
+  final Value<String?> displayTitle;
   final Value<int> rowid;
   const VoiceMemosCompanion({
     this.memoId = const Value.absent(),
@@ -7399,6 +7443,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     this.durationMs = const Value.absent(),
     this.byteLength = const Value.absent(),
     this.state = const Value.absent(),
+    this.displayTitle = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VoiceMemosCompanion.insert({
@@ -7409,6 +7454,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     this.durationMs = const Value.absent(),
     this.byteLength = const Value.absent(),
     this.state = const Value.absent(),
+    this.displayTitle = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : memoId = Value(memoId),
        createdAtUtc = Value(createdAtUtc);
@@ -7420,6 +7466,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     Expression<int>? durationMs,
     Expression<int>? byteLength,
     Expression<String>? state,
+    Expression<String>? displayTitle,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7430,6 +7477,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
       if (durationMs != null) 'duration_ms': durationMs,
       if (byteLength != null) 'byte_length': byteLength,
       if (state != null) 'state': state,
+      if (displayTitle != null) 'display_title': displayTitle,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7442,6 +7490,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     Value<int>? durationMs,
     Value<int>? byteLength,
     Value<String>? state,
+    Value<String?>? displayTitle,
     Value<int>? rowid,
   }) {
     return VoiceMemosCompanion(
@@ -7452,6 +7501,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
       durationMs: durationMs ?? this.durationMs,
       byteLength: byteLength ?? this.byteLength,
       state: state ?? this.state,
+      displayTitle: displayTitle ?? this.displayTitle,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7482,6 +7532,9 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     if (state.present) {
       map['state'] = Variable<String>(state.value);
     }
+    if (displayTitle.present) {
+      map['display_title'] = Variable<String>(displayTitle.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7498,6 +7551,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
           ..write('durationMs: $durationMs, ')
           ..write('byteLength: $byteLength, ')
           ..write('state: $state, ')
+          ..write('displayTitle: $displayTitle, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15556,6 +15610,7 @@ typedef $$VoiceMemosTableCreateCompanionBuilder =
       Value<int> durationMs,
       Value<int> byteLength,
       Value<String> state,
+      Value<String?> displayTitle,
       Value<int> rowid,
     });
 typedef $$VoiceMemosTableUpdateCompanionBuilder =
@@ -15567,6 +15622,7 @@ typedef $$VoiceMemosTableUpdateCompanionBuilder =
       Value<int> durationMs,
       Value<int> byteLength,
       Value<String> state,
+      Value<String?> displayTitle,
       Value<int> rowid,
     });
 
@@ -15654,6 +15710,11 @@ class $$VoiceMemosTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get displayTitle => $composableBuilder(
+    column: $table.displayTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$DailyReflectionsTableFilterComposer get reflectionId {
     final $$DailyReflectionsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -15735,6 +15796,11 @@ class $$VoiceMemosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get displayTitle => $composableBuilder(
+    column: $table.displayTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DailyReflectionsTableOrderingComposer get reflectionId {
     final $$DailyReflectionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -15812,6 +15878,11 @@ class $$VoiceMemosTableAnnotationComposer
 
   GeneratedColumn<String> get state =>
       $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get displayTitle => $composableBuilder(
+    column: $table.displayTitle,
+    builder: (column) => column,
+  );
 
   $$DailyReflectionsTableAnnotationComposer get reflectionId {
     final $$DailyReflectionsTableAnnotationComposer composer = $composerBuilder(
@@ -15895,6 +15966,7 @@ class $$VoiceMemosTableTableManager
                 Value<int> durationMs = const Value.absent(),
                 Value<int> byteLength = const Value.absent(),
                 Value<String> state = const Value.absent(),
+                Value<String?> displayTitle = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VoiceMemosCompanion(
                 memoId: memoId,
@@ -15904,6 +15976,7 @@ class $$VoiceMemosTableTableManager
                 durationMs: durationMs,
                 byteLength: byteLength,
                 state: state,
+                displayTitle: displayTitle,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15915,6 +15988,7 @@ class $$VoiceMemosTableTableManager
                 Value<int> durationMs = const Value.absent(),
                 Value<int> byteLength = const Value.absent(),
                 Value<String> state = const Value.absent(),
+                Value<String?> displayTitle = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VoiceMemosCompanion.insert(
                 memoId: memoId,
@@ -15924,6 +15998,7 @@ class $$VoiceMemosTableTableManager
                 durationMs: durationMs,
                 byteLength: byteLength,
                 state: state,
+                displayTitle: displayTitle,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
