@@ -433,7 +433,9 @@ void main() {
       );
       expect(
         tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Mentés'))
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Mentés és tovább'),
+            )
             .onPressed,
         isNull,
       );

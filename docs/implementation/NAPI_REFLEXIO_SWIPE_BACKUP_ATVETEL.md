@@ -31,3 +31,7 @@ Kivizsgálás: aktív gyakorlat nélkül a controller maximuma 1, a UI nem épí
 | SW-09 | AGENTS / architektúra | meglévő állapottulajdon és gesture-központosítás, tiltott függőségek, egyetlen írási út | célzott architektúrahatár-tesztek zöldek; teljes készlet CI-ben | PARTIAL |
 
 A célzott Ubuntu/proot futás 43 tesztje és a két további, valódi SQLite–controller–képernyő integrációs widgetteszt sikerült; a célzott statikus elemzés hibamentes. SW-07: nincs csatlakoztatott eszköz vagy elkülönített, Google-fiókkal és tényleges Google-mentési transzporttal beállított emulátor. A manifest/XML forrásteszt nem tényleges Android-restore és nem igazolja az install-r adatmegőrzést. A szintetikus Android-próbához ilyen elkülönített környezet és a korábbi verzióval készített, zárolt próbamentés kell; személyes adatra nincs szükség.
+
+A teljes CI első jelöltje: [49121049456](https://github.com/elizerpist/hajnal/actions/runs/49121049456), `7620e198f2458acc4530ad7e36305074f5339720`: 1440 sikeres teszt, egy bukás a `test/voice/voice_widget_test.dart:436` sorban, mert a régi `Mentés` felirat helyett már `Mentés és tovább` szerepel. A felvétel közbeni gombtiltás ellenőrzése megmarad. Az aláírás nem indult, a foglalt SHA-t nem használjuk újra.
+
+A javított hangmemós és átnevezési célzott kör 15 tesztje Ubuntu/proot környezetben sikerült.
