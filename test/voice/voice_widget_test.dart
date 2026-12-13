@@ -405,44 +405,46 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('Hangmemó rögzítése'));
-      await tester.pumpAndSettle();
-      expect(find.text('Hangmemó 1'), findsOneWidget);
-      expect(find.text('Hangmemó 2'), findsOneWidget);
-      expect(find.text('0:24'), findsOneWidget);
-      expect(find.text('1:08'), findsOneWidget);
-      await tester.tap(find.byTooltip('Hangmemó rögzítése'));
+      final record = find.byTooltip('Hangmemó rögzítése', skipOffstage: false);
+      expect(record.hitTestable(), findsOneWidget);
+      await tester.tap(record);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(
         find.byTooltip('Hangmemó rögzítésének leállítása'),
         findsOneWidget,
       );
-      expect(
-        tester
-            .widget<IconButton>(
-              find
-                  .byWidgetPredicate(
-                    (w) =>
-                        w is IconButton && w.tooltip == 'Hangmemó lejátszása',
-                  )
-                  .first,
-            )
-            .onPressed,
-        isNull,
+      final play = find
+          .byWidgetPredicate(
+            (w) => w is IconButton && w.tooltip == 'Hangmemó lejátszása',
+            skipOffstage: false,
+          )
+          .first;
+      expect(tester.widget<IconButton>(play).onPressed, isNull);
+      final next = find.widgetWithText(
+        FilledButton,
+        'Mentés és tovább',
+        skipOffstage: false,
       );
-      expect(
-        tester
-            .widget<FilledButton>(
-              find.widgetWithText(FilledButton, 'Mentés és tovább'),
-            )
-            .onPressed,
-        isNull,
+      expect(tester.widget<FilledButton>(next).onPressed, isNull);
+      final stop = find.byTooltip(
+        'Hangmemó rögzítésének leállítása',
+        skipOffstage: false,
       );
-      await tester.tap(find.byTooltip('Hangmemó rögzítésének leállítása'));
+      expect(stop.hitTestable(), findsOneWidget);
+      await tester.tap(stop);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(audio.recording, isFalse);
+      for (final (label, duration) in [
+        ('Hangmemó 1', '0:24'),
+        ('Hangmemó 2', '1:08'),
+      ]) {
+        await tester.ensureVisible(find.text(label, skipOffstage: false));
+        await tester.pumpAndSettle();
+        expect(find.text(label).hitTestable(), findsOneWidget);
+        expect(find.text(duration).hitTestable(), findsOneWidget);
+      }
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
       await tester.pumpAndSettle();

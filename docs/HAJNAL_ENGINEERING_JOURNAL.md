@@ -233,3 +233,17 @@ kérte a teszt-APK elkészítését. A HUMAN kiadási kapu ennek megfelelően a
 tesztjelölten fut; az alkalmazásos export/import hiánya és annak nem ellenőrzött
 oda-vissza útja változatlanul nyitott. A szintetikus SQLite-snapshot nem
 helyettesíti a teljes mentési funkciót, a telefonos próbák szintén nyitottak.
+
+A `305cd159c8ffb43a01d688d6fef1d87d17a0f61e` jelölt
+[49149185127 HUMAN futásában](https://github.com/elizerpist/hajnal/actions/runs/49149185127)
+a teljes körben 1471 teszt sikerült, a `voice_widget_test.dart` mentett
+hangmemók megjelenítését vizsgáló próbája hibázott. Aláírás nem történt;
+a lefoglalt commitot nem indítjuk újra. A kiváltó ok javítása és célzott
+újrapróbája után új SHA szükséges a következő kiadási futáshoz.
+
+A két mentett kártya a görgethető felületen jelen van; a korábbi próba egy
+programozott görgetés után egyszerre kereste őket az aktuálisan látható
+részen. A pontosított teszt valóban érinthető mikrofont, felvétel közbeni
+tiltásokat és leállítást ellenőriz, majd mindkét kártyát külön görgetéssel
+és érinthetőséggel vizsgálja. A teljes érintett hangmemó-widgetteszt 10/10
+sikerült Ubuntu/proot környezetben.
