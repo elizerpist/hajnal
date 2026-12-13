@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../artwork/reflection_dawn.dart';
 import '../../theme/domain/style_roles.dart';
 import '../../theme/hajnal_theme.dart';
 import '../application/voice_ports.dart';
@@ -8,6 +9,8 @@ import 'voice_diagnostics.dart';
 
 String _voiceTime(Duration value) =>
     '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+
+enum _MemoAction { rename, delete }
 
 class VoiceMemosPanel extends StatefulWidget {
   const VoiceMemosPanel({
@@ -21,6 +24,7 @@ class VoiceMemosPanel extends StatefulWidget {
     required this.remove,
     required this.recover,
     this.compact = false,
+    this.rename,
   });
   final VoiceCoordinator voice;
   final VoiceOwner owner;
@@ -29,6 +33,7 @@ class VoiceMemosPanel extends StatefulWidget {
   final Future<void> Function() start, stop, recover;
   final Future<void> Function(String) play;
   final Future<bool> Function(String) remove;
+  final Future<bool> Function(String id, String title)? rename;
   @override
   State<VoiceMemosPanel> createState() => _VoiceMemosPanelState();
 }
@@ -53,6 +58,45 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
       value > Duration.zero && value < const Duration(seconds: 1)
       ? '<0:01'
       : _voiceTime(value);
+
+  Future<void> _rename(String id, String title) async {
+    var edited = title;
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          title: const Text('Hangmemó átnevezése'),
+          content: TextFormField(
+            initialValue: title,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Hangmemó neve'),
+            onChanged: (value) => update(() => edited = value),
+            onFieldSubmitted: (value) {
+              if (value.trim().isNotEmpty) {
+                Navigator.pop(context, value.trim());
+              }
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Mégse'),
+            ),
+            FilledButton(
+              onPressed: edited.trim().isEmpty
+                  ? null
+                  : () => Navigator.pop(context, edited.trim()),
+              child: const Text('Mentés'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (value != null && mounted) {
+      await widget.rename?.call(id, value);
+    }
+  }
+
   Future<void> _delete(String id, int number) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -146,9 +190,16 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                 ),
                               ),
                               Expanded(
-                                child: Text(
-                                  'Hangmemó ${index + 1}',
-                                  style: style.text(TextRole.body),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Hangmemó ${index + 1}',
+                                      style: style.text(TextRole.body),
+                                    ),
+                                    if (widget.compact)
+                                      const ReflectionVoiceWave(),
+                                  ],
                                 ),
                               ),
                               ConstrainedBox(
@@ -160,16 +211,73 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              IconButton(
-                                tooltip: 'Hangmemó ${index + 1} törlése',
-                                onPressed: disabled
-                                    ? null
-                                    : () => _delete(memos[index].id, index + 1),
-                                icon: Icon(
-                                  Icons.delete_outline,
-                                  color: style.color('accent'),
+                              if (widget.compact)
+                                PopupMenuButton<_MemoAction>(
+                                  tooltip: 'Hangmemó ${index + 1} menüje',
+                                  enabled: !disabled,
+                                  icon: Icon(
+                                    Icons.more_vert,
+                                    color: style.color('accent'),
+                                  ),
+                                  onSelected: (action) {
+                                    switch (action) {
+                                      case _MemoAction.rename:
+                                        unawaited(
+                                          _rename(
+                                            memos[index].id,
+                                            'Hangmemó ${index + 1}',
+                                          ),
+                                        );
+                                      case _MemoAction.delete:
+                                        unawaited(
+                                          _delete(memos[index].id, index + 1),
+                                        );
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    PopupMenuItem(
+                                      value: _MemoAction.rename,
+                                      enabled: widget.rename != null,
+                                      child: const ListTile(
+                                        leading: Icon(Icons.edit_outlined),
+                                        title: Text('Átnevezés'),
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      value: _MemoAction.delete,
+                                      child: ListTile(
+                                        leading: Icon(
+                                          Icons.delete_outline,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.error,
+                                        ),
+                                        title: Text(
+                                          'Törlés',
+                                          style: TextStyle(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                          ),
+                                        ),
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              else
+                                IconButton(
+                                  tooltip: 'Hangmemó ${index + 1} törlése',
+                                  onPressed: disabled
+                                      ? null
+                                      : () =>
+                                            _delete(memos[index].id, index + 1),
+                                  icon: Icon(
+                                    Icons.delete_outline,
+                                    color: style.color('accent'),
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                           if (voice.playingId == memos[index].id)
@@ -333,9 +441,11 @@ class VoiceMemoRecordButton extends StatelessWidget {
     required this.saving,
     required this.start,
     required this.stop,
+    this.floating = false,
   });
   final VoiceCoordinator voice;
   final bool saving;
+  final bool floating;
   final Future<void> Function() start, stop;
 
   @override
@@ -347,22 +457,35 @@ class VoiceMemoRecordButton extends StatelessWidget {
         final recording = voice.recording;
         final busy = saving || voice.busy;
         final time = _voiceTime(elapsed);
+        final onPressed = busy
+            ? null
+            : () => unawaited(recording ? stop() : start());
         return Semantics(
           liveRegion: recording,
-          label: recording ? 'Hangmemó felvétel folyamatban' : null,
-          child: TextButton.icon(
-            onPressed: busy
-                ? null
-                : () => unawaited(recording ? stop() : start()),
-            icon: Icon(recording ? Icons.stop : Icons.mic_none),
-            label: Text(
-              recording
-                  ? 'Leállítás · $time'
-                  : busy
-                  ? (saving || voice.saving ? 'Mentés…' : 'Indítás…')
-                  : 'Hangmemó',
-            ),
-          ),
+          label: recording ? 'Hangmemó felvétel folyamatban, $time' : null,
+          child: floating
+              ? FloatingActionButton(
+                  heroTag: null,
+                  tooltip: recording
+                      ? 'Hangmemó rögzítésének leállítása'
+                      : 'Hangmemó rögzítése',
+                  backgroundColor: HajnalStyle.of(context).color('accent'),
+                  foregroundColor: HajnalStyle.of(context).color('onAccent'),
+                  shape: const CircleBorder(),
+                  onPressed: onPressed,
+                  child: Icon(recording ? Icons.stop : Icons.mic_none),
+                )
+              : TextButton.icon(
+                  onPressed: onPressed,
+                  icon: Icon(recording ? Icons.stop : Icons.mic_none),
+                  label: Text(
+                    recording
+                        ? 'Leállítás · $time'
+                        : busy
+                        ? (saving || voice.saving ? 'Mentés…' : 'Indítás…')
+                        : 'Hangmemó',
+                  ),
+                ),
         );
       },
     ),

@@ -154,6 +154,7 @@ void main() {
       expect(c.step, 2);
       expect(find.byType(HajnalEditor), findsNothing);
       await tester.ensureVisible(find.text('Hozzáfűzök valamit'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hozzáfűzök valamit'));
       await tester.pumpAndSettle();
       expect(find.byType(HajnalEditor), findsOneWidget);
@@ -200,6 +201,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reflection-date')), findsOneWidget);
     final originalState = tester.state(find.byType(quill.QuillEditor));
     final editorWidget = tester.widget<quill.QuillEditor>(
       find.byType(quill.QuillEditor),
@@ -208,6 +210,15 @@ void main() {
     editorWidget.focusNode.requestFocus();
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(
+      tester.element(find.widgetWithText(TextButton, 'Kihagyom')),
+      alignment: 1,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text('Mentés és tovább')).bottom,
+      lessThan(tester.getRect(find.byKey(const Key('editor-rail'))).top),
+    );
     final longText = List.generate(
       40,
       (i) => 'Ez a saját $i. sorom.',
@@ -222,11 +233,6 @@ void main() {
     expect(c.entry!.text, longText);
     final rail = tester.getRect(find.byKey(const Key('editor-rail')));
     expect(rail.bottom, lessThanOrEqualTo(400));
-    expect(
-      tester.getRect(find.text('Mentés és tovább')).bottom,
-      lessThan(rail.top),
-    );
-    expect(find.byKey(const Key('reflection-date')), findsOneWidget);
     expect(
       editorWidget.scrollController.position.maxScrollExtent,
       greaterThan(0),
@@ -250,6 +256,13 @@ void main() {
     ]) {
       await tester.ensureVisible(finder);
       await tester.pumpAndSettle();
+      final viewport = Scrollable.of(tester.element(finder)).position;
+      expect(
+        finder.hitTestable(),
+        findsOneWidget,
+        reason:
+            'control=${tester.getRect(finder)} viewport=${viewport.viewportDimension} offset=${viewport.pixels}/${viewport.maxScrollExtent} editor=${tester.getRect(find.byType(quill.QuillEditor))}',
+      );
       await tester.tap(finder);
       await tester.pumpAndSettle();
       final currentRender = tester

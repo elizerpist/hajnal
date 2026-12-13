@@ -18,7 +18,7 @@ class VoiceMemosSection extends StatelessWidget {
     voice: controller.voice!,
     compact: compact,
     owner: VoiceOwner.reflection(reflectionId),
-    saving: controller.saving,
+    saving: controller.saving || controller.navigating,
     start: controller.startVoice,
     stop: controller.stopVoice,
     play: controller.playVoice,
@@ -34,7 +34,8 @@ class ReflectionVoiceButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => VoiceMemoRecordButton(
     voice: controller.voice!,
-    saving: controller.saving,
+    floating: true,
+    saving: controller.saving || controller.navigating,
     start: controller.startVoice,
     stop: controller.stopVoice,
   );

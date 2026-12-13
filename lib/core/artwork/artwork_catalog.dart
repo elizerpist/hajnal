@@ -49,6 +49,10 @@ const reflectionMoodDawnArtwork =
     'assets/artwork/reflection/reflection_mood_dawn.svg';
 const reflectionPracticeDawnArtwork =
     'assets/artwork/reflection/reflection_practice_dawn.svg';
+const reflectionSharedDawnArtwork =
+    'assets/artwork/reflection/reflection_shared_dawn_v2.svg';
+const reflectionVoiceWaveArtwork =
+    'assets/artwork/reflection/reflection_voice_wave_v2.svg';
 
 const meetingsArtwork = 'assets/artwork/meetings/meetings_hero_soft.png';
 const meetingMemoryArtwork = 'assets/artwork/meetings/timelinehero.png';

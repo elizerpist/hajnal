@@ -73,7 +73,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hangmemó 1'), findsOneWidget);
       expect(find.byTooltip('Hangmemó lejátszása'), findsOneWidget);
-      expect(find.byTooltip('Hangmemó 1 törlése'), findsOneWidget);
+      expect(find.byTooltip('Hangmemó 1 menüje'), findsOneWidget);
       expect(find.text('Új felvétel'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
@@ -149,14 +149,17 @@ void main() {
         );
         await tester.pumpAndSettle();
         final selection = field.controller.selection;
-        await tester.tap(find.text('Hangmemó'));
+        await tester.tap(find.byTooltip('Hangmemó rögzítése'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 50));
         if (permitted) {
-          expect(find.textContaining('Leállítás'), findsOneWidget);
+          expect(
+            find.byTooltip('Hangmemó rögzítésének leállítása'),
+            findsOneWidget,
+          );
           expect(platform.starts, 1);
           expect(find.text('Felvétel folyamatban'), findsNothing);
-          await tester.tap(find.textContaining('Leállítás'));
+          await tester.tap(find.byTooltip('Hangmemó rögzítésének leállítása'));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 50));
           expect(audio.recording, isFalse);
@@ -402,16 +405,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Hangmemó'));
+      await tester.ensureVisible(find.byTooltip('Hangmemó rögzítése'));
       await tester.pumpAndSettle();
       expect(find.text('Hangmemó 1'), findsOneWidget);
       expect(find.text('Hangmemó 2'), findsOneWidget);
       expect(find.text('0:24'), findsOneWidget);
       expect(find.text('1:08'), findsOneWidget);
-      await tester.tap(find.text('Hangmemó'));
+      await tester.tap(find.byTooltip('Hangmemó rögzítése'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.textContaining('Leállítás'), findsOneWidget);
+      expect(
+        find.byTooltip('Hangmemó rögzítésének leállítása'),
+        findsOneWidget,
+      );
       expect(
         tester
             .widget<IconButton>(
@@ -427,11 +433,11 @@ void main() {
       );
       expect(
         tester
-            .widget<TextButton>(find.widgetWithText(TextButton, 'Mentés'))
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Mentés'))
             .onPressed,
         isNull,
       );
-      await tester.tap(find.textContaining('Leállítás'));
+      await tester.tap(find.byTooltip('Hangmemó rögzítésének leállítása'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(audio.recording, isFalse);
@@ -528,12 +534,12 @@ void main() {
         ),
       );
       await tester.pump();
-      final delete = find.byWidgetPredicate(
-        (w) => w is IconButton && w.tooltip == 'Hangmemó 1 törlése',
-      );
-      await tester.ensureVisible(delete);
+      final menu = find.byTooltip('Hangmemó 1 menüje');
+      await tester.ensureVisible(menu);
       await tester.pumpAndSettle();
-      await tester.tap(delete);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Törlés'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Törlés'));
       await tester.pump();

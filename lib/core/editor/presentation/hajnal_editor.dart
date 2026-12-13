@@ -227,11 +227,13 @@ class HajnalEditorHost extends StatefulWidget {
     required this.child,
     this.railLeading,
     this.compactRail = false,
+    this.keyboardOnlyRail = false,
   });
   final HajnalEditorController controller;
   final Widget child;
   final Widget? railLeading;
   final bool compactRail;
+  final bool keyboardOnlyRail;
   @override
   State<HajnalEditorHost> createState() => _HajnalEditorHostState();
 }
@@ -287,6 +289,10 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
           ? MediaQuery.viewInsetsOf(context).bottom
           : _nativePixels! / View.of(context).devicePixelRatio;
       final visible = widget.controller.focusNode.hasFocus || inset > 0;
+      final showRail = widget.keyboardOnlyRail
+          ? inset > 0 && !widget.controller._quill.readOnly
+          : widget.compactRail ||
+                (visible && widget.controller._initial.canEdit);
       final bottom = math.max(inset, MediaQuery.viewPaddingOf(context).bottom);
       if (_lastBottom != bottom) {
         _lastBottom = bottom;
@@ -295,12 +301,12 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
       return Column(
         children: [
           Expanded(child: widget.child),
-          if (widget.compactRail ||
-              (visible && widget.controller._initial.canEdit))
+          if (showRail)
             _EditorRail(
               controller: widget.controller,
               leading: widget.railLeading,
               compact: widget.compactRail,
+              keyboardOnly: widget.keyboardOnlyRail,
             ),
           SizedBox(height: bottom),
         ],
@@ -314,17 +320,54 @@ class _EditorRail extends StatefulWidget {
     required this.controller,
     this.leading,
     this.compact = false,
+    this.keyboardOnly = false,
   });
   final HajnalEditorController controller;
   final Widget? leading;
   final bool compact;
+  final bool keyboardOnly;
   @override
   State<_EditorRail> createState() => _EditorRailState();
 }
 
 class _EditorRailState extends State<_EditorRail> {
+  static const _colors = <String, String?>{
+    'Alapértelmezett': null,
+    'Fekete': '#000000',
+    'Lila': '#6549C3',
+    'Piros': '#D64264',
+    'Sárga': '#FFE082',
+    'Szürke': '#71668A',
+    'Narancs': '#D97B42',
+    'Zöld': '#4C986E',
+    'Kék': '#477EBD',
+    'Rózsaszín': '#AF78A6',
+  };
   String? picker;
   bool toolsVisible = false;
+
+  @override
+  void didUpdateWidget(covariant _EditorRail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.keyboardOnly && oldWidget.controller != widget.controller) {
+      picker = null;
+    }
+  }
+
+  void _pick(String? target) {
+    setState(() => picker = target);
+    if (widget.keyboardOnly) widget.controller.revealCaret?.call();
+  }
+
+  void _color(String? value) {
+    widget.controller._quill.formatSelection(
+      quill.Attribute.clone(
+        picker == 'color' ? quill.Attribute.color : quill.Attribute.background,
+        value,
+      ),
+    );
+    _pick(null);
+  }
 
   void _paragraphs(quill.Attribute Function(quill.Style) attribute) {
     final controller = widget.controller._quill;
@@ -385,7 +428,10 @@ class _EditorRailState extends State<_EditorRail> {
     }
 
     final tools = SizedBox(
-      height: math.max(52, 48 * MediaQuery.textScalerOf(context).scale(1)),
+      key: const Key('editor-format-tools'),
+      height: widget.keyboardOnly
+          ? 52
+          : math.max(52, 48 * MediaQuery.textScalerOf(context).scale(1)),
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -430,39 +476,26 @@ class _EditorRailState extends State<_EditorRail> {
           button(
             Icons.format_color_text,
             'Betűszín',
-            () => setState(() => picker = picker == 'color' ? null : 'color'),
-            active: selection.containsKey('color'),
+            () => _pick(picker == 'color' ? null : 'color'),
+            active:
+                selection.containsKey('color') ||
+                (widget.keyboardOnly && picker == 'color'),
           ),
           button(
             Icons.format_color_fill,
             'Kiemelőszín',
-            () => setState(
-              () => picker = picker == 'background' ? null : 'background',
-            ),
-            active: selection.containsKey('background'),
+            () => _pick(picker == 'background' ? null : 'background'),
+            active:
+                selection.containsKey('background') ||
+                (widget.keyboardOnly && picker == 'background'),
           ),
-          if (picker == 'color' || picker == 'background')
-            for (final entry in const {
-              'Alapértelmezett': null,
-              'Fekete': '#000000',
-              'Lila': '#6549C3',
-              'Piros': '#D64264',
-              'Sárga': '#FFE082',
-            }.entries)
+          if (!widget.keyboardOnly &&
+              (picker == 'color' || picker == 'background'))
+            for (final entry in _colors.entries.take(5))
               Semantics(
                 selected: selection[picker]?.value == entry.value,
                 child: TextButton(
-                  onPressed: () {
-                    controller.formatSelection(
-                      quill.Attribute.clone(
-                        picker == 'color'
-                            ? quill.Attribute.color
-                            : quill.Attribute.background,
-                        entry.value,
-                      ),
-                    );
-                    setState(() => picker = null);
-                  },
+                  onPressed: () => _color(entry.value),
                   child: Text(entry.key),
                 ),
               ),
@@ -531,7 +564,38 @@ class _EditorRailState extends State<_EditorRail> {
     return Material(
       key: const Key('editor-rail'),
       color: style.color('surface'),
-      child: widget.compact
+      child: widget.keyboardOnly
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (picker == 'color' || picker == 'background')
+                  SizedBox(
+                    key: const Key('editor-color-palette'),
+                    height: 52,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ListView(
+                            key: const Key('editor-color-palette-options'),
+                            scrollDirection: Axis.horizontal,
+                            children: [
+                              for (final entry in _colors.entries)
+                                _swatch(entry, selection[picker]?.value, style),
+                            ],
+                          ),
+                        ),
+                        button(
+                          Icons.close,
+                          'Színpaletta bezárása',
+                          () => _pick(null),
+                        ),
+                      ],
+                    ),
+                  ),
+                tools,
+              ],
+            )
+          : widget.compact
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -564,6 +628,62 @@ class _EditorRailState extends State<_EditorRail> {
               ],
             )
           : tools,
+    );
+  }
+
+  Widget _swatch(
+    MapEntry<String, String?> entry,
+    Object? current,
+    HajnalStyle style,
+  ) {
+    final selected = current == entry.value;
+    final color = entry.value == null
+        ? style.color('surface')
+        : Color(int.parse(entry.value!.substring(1), radix: 16) | 0xff000000);
+    return Semantics(
+      key: Key('editor-color-${entry.key}'),
+      label: entry.key,
+      button: true,
+      selected: selected,
+      onTap: () => _color(entry.value),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: entry.key,
+        child: InkWell(
+          onTap: () => _color(entry.value),
+          child: SizedBox(
+            width: 48,
+            child: Center(
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(7),
+                  border: Border.all(
+                    color: style.color(selected ? 'accent' : 'border'),
+                    width: selected ? 2 : 1,
+                  ),
+                ),
+                child: selected
+                    ? Icon(
+                        Icons.check,
+                        size: 22,
+                        color: color.computeLuminance() > .5
+                            ? Colors.black
+                            : Colors.white,
+                      )
+                    : entry.value == null
+                    ? Icon(
+                        Icons.format_color_reset,
+                        color: style.color('primary'),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

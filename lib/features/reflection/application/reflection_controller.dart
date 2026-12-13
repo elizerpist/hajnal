@@ -9,7 +9,16 @@ import 'reflection_store.dart';
 class ReflectionController extends ChangeNotifier {
   ReflectionController(this._store, {this.voice}) {
     _saver = DraftSaver<ReflectionEntry>(
-      _store.saveDraft,
+      (value) async {
+        _writingDraft = true;
+        _notify();
+        try {
+          await _store.saveDraft(value);
+        } finally {
+          _writingDraft = false;
+          _notify();
+        }
+      },
       onError: (error) {
         _error = error;
         _notify();
@@ -27,12 +36,23 @@ class ReflectionController extends ChangeNotifier {
   Object? _error;
   int _step = 0;
   bool _saving = false;
+  bool _writingDraft = false;
+  bool _changingStep = false;
+  final Set<int> _visitedSteps = {0};
   bool _disposed = false;
   final _operations = OperationTracker();
   ReflectionEntry? get entry => _entry;
   Object? get error => _error;
   int get step => _step;
   bool get saving => _saving;
+  bool get navigating => _changingStep;
+  Set<int> get visitedSteps => Set.unmodifiable(_visitedSteps);
+  bool get navigationBlocked =>
+      saving ||
+      _writingDraft ||
+      _changingStep ||
+      voice?.recording == true ||
+      voice?.busy == true;
   Future<void> get idle async {
     await _saver.flush();
   }
@@ -75,13 +95,47 @@ class ReflectionController extends ChangeNotifier {
   }
 
   void move(int delta) {
+    if (navigationBlocked || _operations.closed || entry == null) return;
     final maxStep = entry?.snapshot == null ? 1 : 2;
-    _step = (step + delta).clamp(0, maxStep);
+    final next = (step + delta).clamp(0, maxStep);
+    if (next == step) return;
+    _setStep(next);
+  }
+
+  void _setStep(int next) {
+    _step = next;
+    _visitedSteps.add(next);
     _notify();
   }
 
+  Future<bool> navigateTo(int index) async {
+    if (index == step) return true;
+    if (navigationBlocked ||
+        _operations.closed ||
+        entry == null ||
+        index < 0 ||
+        index > (entry!.snapshot == null ? 1 : 2)) {
+      return false;
+    }
+    _changingStep = true;
+    _notify();
+    try {
+      if (!await flush() ||
+          _operations.closed ||
+          voice?.recording == true ||
+          voice?.busy == true) {
+        return false;
+      }
+      _setStep(index);
+      return true;
+    } finally {
+      _changingStep = false;
+      _notify();
+    }
+  }
+
   Future<void> startVoice() async {
-    if (entry != null && !saving) {
+    if (entry != null && !saving && !_changingStep && !_operations.closed) {
       await voice?.startFor(VoiceOwner.reflection(entry!.id));
     }
   }
@@ -91,7 +145,11 @@ class ReflectionController extends ChangeNotifier {
   Future<void> stopVoice() async => voice?.stop();
   Future<void> interruptVoice() async => voice?.interrupt();
   Future<bool> deleteVoice(String id) async {
-    if (saving || entry == null || voice == null || _operations.closed) {
+    if (saving ||
+        _changingStep ||
+        entry == null ||
+        voice == null ||
+        _operations.closed) {
       return false;
     }
     return _operations.run(() async {

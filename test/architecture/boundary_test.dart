@@ -829,6 +829,8 @@ void main() {
       'lib/core/voice/presentation/voice_memos.dart': {
         'dart:async',
         'package:flutter/material.dart',
+        // Shared voice presentation owns the decorative motif; no feature state.
+        '../../artwork/reflection_dawn.dart',
         '../../theme/domain/style_roles.dart',
         '../../theme/hajnal_theme.dart',
         '../application/voice_ports.dart',

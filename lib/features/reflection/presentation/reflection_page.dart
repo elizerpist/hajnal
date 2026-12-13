@@ -37,6 +37,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     }
   }
 
+  final _headerKey = GlobalKey();
   int? _promptIndex;
   bool _noteExpanded = false;
   bool _allowPop = false;
@@ -112,19 +113,43 @@ class _ReflectionPageState extends State<ReflectionPage>
     'no_opportunity': 'Ma nem volt rá alkalom.',
   };
 
-  bool get _blocked =>
-      widget.controller.saving ||
-      widget.controller.voice?.recording == true ||
-      widget.controller.voice?.busy == true;
+  bool get _blocked => widget.controller.navigationBlocked;
+
+  void _selectStep(int index) {
+    final c = widget.controller;
+    if (index == c.step) return;
+    if (_blocked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            c.voice?.recording == true || c.voice?.busy == true
+                ? 'Előbb állítsd le a hangfelvételt.'
+                : 'Várd meg a mentés befejezését.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (index == 2 && c.entry!.snapshot == null) return;
+    final navigation = c.navigateTo(index);
+    text?.focusNode.unfocus();
+    note?.focusNode.unfocus();
+    unawaited(
+      navigation.then((changed) async {
+        final header = _headerKey.currentContext;
+        if (changed && header != null && header.mounted) {
+          await Scrollable.ensureVisible(header);
+        }
+      }),
+    );
+  }
 
   Future<void> _advance() async {
     final c = widget.controller;
     if (_blocked) return;
     final count = c.entry!.snapshot == null ? 2 : 3;
     if (c.step < count - 1) {
-      text?.focusNode.unfocus();
-      note?.focusNode.unfocus();
-      c.move(1);
+      _selectStep(c.step + 1);
     } else {
       await _finish(c);
     }
@@ -141,7 +166,8 @@ class _ReflectionPageState extends State<ReflectionPage>
   );
 
   Widget _header(BuildContext context, HajnalStyle style, int count) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 4, 18, 8),
+    key: _headerKey,
+    padding: const EdgeInsets.fromLTRB(12, 4, 18, 0),
     child: Column(
       children: [
         Row(
@@ -151,55 +177,58 @@ class _ReflectionPageState extends State<ReflectionPage>
               onPressed: () => unawaited(_close(widget.controller)),
             ),
             Expanded(
+              flex: 3,
               child: Text(
                 'Napi reflexió',
                 style: style.text(TextRole.cardTitle),
               ),
             ),
-            if (widget.controller.step != 1) ...[
-              const SizedBox(width: 8),
-              Flexible(child: _date(context, style)),
-            ],
+            const SizedBox(width: 8),
+            Flexible(flex: 2, child: _date(context, style)),
           ],
         ),
-        if (widget.controller.step == 1)
-          Row(
-            children: [
-              const SizedBox(width: 12),
-              Expanded(child: _date(context, style)),
-              Flexible(
-                flex: 2,
-                child: TextButton(
-                  onPressed: _blocked ? null : () => unawaited(_advance()),
-                  child: Text(count == 3 ? 'Mentés és tovább' : 'Mentés'),
-                ),
-              ),
-            ],
-          ),
-        Semantics(
-          label: '${widget.controller.step + 1} / $count',
-          child: Row(
-            children: List.generate(
-              count,
-              (i) => Expanded(
-                child: Container(
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: style
-                        .color('accent')
-                        .withValues(
-                          alpha: i <= widget.controller.step ? 1 : .18,
+        Row(
+          children: List.generate(3, (i) {
+            final c = widget.controller;
+            final available = i != 2 || count == 3;
+            final active = c.step == i;
+            final label = const ['Hangulat', 'Írás', 'Gyakorlat'][i];
+            final color = style
+                .color('accent')
+                .withValues(
+                  alpha: active
+                      ? 1
+                      : c.visitedSteps.contains(i)
+                      ? .5
+                      : .16,
+                );
+            return Expanded(
+              child: Semantics(
+                label:
+                    '$label, ${i + 1} / 3${available ? '' : ', nem érhető el: nincs aktív gyakorlat'}',
+                button: true,
+                selected: active,
+                enabled: available,
+                child: InkWell(
+                  key: Key('reflection-step-$i'),
+                  onTap: available ? () => _selectStep(i) : null,
+                  child: SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: ReflectionVisual.progressRadius,
                         ),
-                    borderRadius: ReflectionVisual.progressRadius,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          }),
         ),
       ],
     ),
@@ -354,103 +383,80 @@ class _ReflectionPageState extends State<ReflectionPage>
     );
   }
 
-  Widget _choices(HajnalStyle style) => CustomScrollView(
-    slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
-        sliver: SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.controller.step == 0
-                    ? '01 / HANGULAT'
-                    : '03 / GYAKORLAT',
-                style: style
-                    .text(TextRole.helper)
-                    .copyWith(color: style.color('accent')),
+  Widget _choices(HajnalStyle style, {required bool practice}) =>
+      CustomScrollView(
+        primary: false,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    practice ? '03 / GYAKORLAT' : '01 / HANGULAT',
+                    style: style
+                        .text(TextRole.helper)
+                        .copyWith(color: style.color('accent')),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    practice ? 'Amit gyakorlok' : 'Hogyan érezted magad ma?',
+                    style: style.text(TextRole.title1),
+                  ),
+                  const SizedBox(height: 12),
+                  if (!practice) ...[
+                    Text(
+                      'Válaszd, ami most a legközelebb áll hozzád.',
+                      style: style.text(TextRole.body),
+                    ),
+                    const SizedBox(height: 24),
+                    _moods(context, style),
+                  ] else
+                    _practice(style),
+                ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                widget.controller.step == 0
-                    ? 'Hogyan érezted magad ma?'
-                    : 'Amit gyakorlok',
-                style: style.text(TextRole.title1),
-              ),
-              const SizedBox(height: 12),
-              if (widget.controller.step == 0) ...[
-                Text(
-                  'Válaszd, ami most a legközelebb áll hozzád.',
-                  style: style.text(TextRole.body),
+            ),
+          ),
+        ],
+      );
+
+  Widget _actions(HajnalStyle style, int count) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DecoratedBox(
+          key: const Key('reflection-primary-action'),
+          decoration: ReflectionVisual.primaryButton(style),
+          child: FilledButton(
+            style: style
+                .button(ButtonRole.primary)
+                .copyWith(
+                  backgroundColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
                 ),
-                const SizedBox(height: 24),
-                _moods(context, style),
-              ] else
-                _practice(style),
-            ],
+            onPressed: _blocked ? null : () => unawaited(_advance()),
+            child: Text(
+              widget.controller.step == 0
+                  ? 'Tovább'
+                  : widget.controller.step == 1
+                  ? count == 3
+                        ? 'Mentés és tovább'
+                        : 'Mentés'
+                  : 'Befejezés',
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
-      ),
-      SliverLayoutBuilder(
-        builder: (context, constraints) {
-          // Decoration only consumes spare space; content and actions always scroll.
-          final spare =
-              constraints.viewportMainAxisExtent -
-              constraints.precedingScrollExtent -
-              150 * MediaQuery.textScalerOf(context).scale(1);
-          return SliverFillRemaining(
-            hasScrollBody: false,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (spare > 64)
-                  SizedBox(
-                    height: math.min(148, spare),
-                    width: double.infinity,
-                    child: ReflectionDawn(
-                      practice: widget.controller.step == 2,
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      DecoratedBox(
-                        decoration: ReflectionVisual.primaryButton(style),
-                        child: FilledButton(
-                          style: style
-                              .button(ButtonRole.primary)
-                              .copyWith(
-                                backgroundColor: const WidgetStatePropertyAll(
-                                  Colors.transparent,
-                                ),
-                              ),
-                          onPressed: _blocked
-                              ? null
-                              : () => unawaited(_advance()),
-                          child: Text(
-                            widget.controller.step == 0
-                                ? 'Tovább'
-                                : 'Befejezés',
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _blocked
-                            ? null
-                            : () => unawaited(_advance()),
-                        child: const Text('Kihagyom'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    ],
+        TextButton(
+          onPressed: _blocked ? null : () => unawaited(_advance()),
+          child: const Text('Kihagyom'),
+        ),
+      ],
+    ),
   );
 
   Widget _writing(HajnalStyle style) {
@@ -520,20 +526,49 @@ class _ReflectionPageState extends State<ReflectionPage>
             ),
           );
     return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: constraints.maxHeight * .4),
-            child: SingleChildScrollView(child: heading),
-          ),
-          Expanded(child: editor()),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: constraints.maxHeight * .3),
-            child: SingleChildScrollView(child: memos),
-          ),
-        ],
-      ),
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 250;
+        Widget content() => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * (compact ? .22 : .3),
+              ),
+              child: SingleChildScrollView(child: heading),
+            ),
+            Expanded(child: editor()),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * .25,
+              ),
+              child: SingleChildScrollView(child: memos),
+            ),
+          ],
+        );
+        if (c.voice == null) return content();
+        final fab = Padding(
+          key: const Key('reflection-voice-fab-area'),
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 12),
+          child: ReflectionVoiceButton(controller: c),
+        );
+        // The same element tree preserves editor state across IME layout changes.
+        return Flex(
+          direction: compact ? Axis.horizontal : Axis.vertical,
+          crossAxisAlignment: compact
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: content()),
+            Align(
+              alignment: compact
+                  ? Alignment.bottomRight
+                  : Alignment.centerRight,
+              child: fab,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -583,31 +618,70 @@ class _ReflectionPageState extends State<ReflectionPage>
             bottom: false,
             child: HajnalEditorHost(
               controller: c.step == 2 ? note! : text!,
-              compactRail: c.step == 1,
-              railLeading: c.step == 1 && c.voice != null
-                  ? ReflectionVoiceButton(controller: c)
-                  : null,
-              child: LayoutBuilder(
-                builder: (context, constraints) => Column(
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: constraints.maxHeight * .55,
-                      ),
-                      child: SingleChildScrollView(
-                        child: _header(context, style, count),
-                      ),
-                    ),
-                    if (c.error != null)
-                      Text(
-                        'A mentés nem sikerült. Próbáld újra.',
-                        style: style.text(TextRole.helper),
-                      ),
-                    Expanded(
-                      child: c.step == 1 ? _writing(style) : _choices(style),
-                    ),
-                  ],
-                ),
+              keyboardOnlyRail: true,
+              child: CustomScrollView(
+                primary: false,
+                slivers: [
+                  SliverToBoxAdapter(child: _header(context, style, count)),
+                  SliverLayoutBuilder(
+                    builder: (context, constraints) {
+                      // A short IME viewport scrolls complete controls instead of clipping them.
+                      final minimum =
+                          440 * MediaQuery.textScalerOf(context).scale(1);
+                      final height = math.max(
+                        minimum,
+                        constraints.viewportMainAxisExtent -
+                            constraints.precedingScrollExtent,
+                      );
+                      return SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: height,
+                          child: Stack(
+                            children: [
+                              if (c.step != 1)
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  height: math.min(
+                                    height * .6,
+                                    MediaQuery.sizeOf(context).width *
+                                        312 /
+                                        412,
+                                  ),
+                                  child: ReflectionDawn(
+                                    practice: c.step == 2,
+                                    palette: ReflectionVisual.dawnFor(style),
+                                  ),
+                                ),
+                              Column(
+                                children: [
+                                  if (c.error != null)
+                                    Text(
+                                      'A mentés nem sikerült. Próbáld újra.',
+                                      style: style.text(TextRole.helper),
+                                    ),
+                                  Expanded(
+                                    child: IndexedStack(
+                                      index: c.step,
+                                      children: [
+                                        _choices(style, practice: false),
+                                        _writing(style),
+                                        if (entry.snapshot != null)
+                                          _choices(style, practice: true),
+                                      ],
+                                    ),
+                                  ),
+                                  _actions(style, count),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ),

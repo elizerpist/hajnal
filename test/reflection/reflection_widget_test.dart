@@ -160,6 +160,8 @@ void main() {
           home: ReflectionPage(controller: controller),
         ),
       );
+      await tester.ensureVisible(find.text('Jó volt'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Jó volt'));
       await tester.pump();
       expect(controller.entry!.mood, 5);
@@ -228,9 +230,7 @@ void main() {
         await tester.runAsync(() async {
           final picture = await svg.vg.loadPicture(
             svg.SvgAssetLoader(
-              dawn.practice
-                  ? reflectionPracticeDawnArtwork
-                  : reflectionMoodDawnArtwork,
+              reflectionSharedDawnArtwork,
               colorMapper: ReflectionDawnColorMapper(dawn.palette),
             ),
             element,

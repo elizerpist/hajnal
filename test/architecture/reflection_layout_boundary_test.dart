@@ -3,6 +3,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
+    'v2 reflection opts into the shared keyboard rail and keeps storage out of UI',
+    () {
+      final page = File(
+        'lib/features/reflection/presentation/reflection_page.dart',
+      ).readAsStringSync();
+      expect(page, contains('keyboardOnlyRail: true'));
+      expect(page, isNot(contains('railLeading:')));
+      expect(page, contains('IndexedStack('));
+      final controller = File(
+        'lib/features/reflection/application/reflection_controller.dart',
+      ).readAsStringSync();
+      for (final forbidden in [
+        'BuildContext',
+        'dart:io',
+        'hajnal_database',
+        'showDialog(',
+      ]) {
+        expect(controller, isNot(contains(forbidden)), reason: forbidden);
+      }
+    },
+  );
+  test(
     'reflection keeps editor, inset, voice and storage at their existing boundaries',
     () {
       final page = File(
