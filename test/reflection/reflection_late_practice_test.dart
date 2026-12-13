@@ -39,10 +39,14 @@ void main() {
 
     final card = (await practice.watch().first).single;
     await practice.saveChanges(card.id, const PracticeContent(text: 'Átírt'));
-    expect(
-      (await reflection.open(period.id, today)).snapshot?.text,
-      'Valódi gyakorlat',
+    final refreshed = await reflection.open(period.id, today);
+    expect(refreshed.snapshot?.text, 'Átírt');
+    await reflection.saveDraft(refreshed.copyWith(observation: 'attempted'));
+    await practice.saveChanges(
+      card.id,
+      const PracticeContent(text: 'Másodszor átírt'),
     );
+    expect((await reflection.open(period.id, today)).snapshot?.text, 'Átírt');
   });
 
   test('korábbi vagy befejezett reflexió nem kap utólag gyakorlatot', () async {

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
@@ -195,98 +194,108 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('writing has a lower CTA and keyboard-only direct formatting', (
+  testWidgets(
+    'writing focus hides lower controls and keeps keyboard-only formatting',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      addTearDown(tester.view.resetViewInsets);
+      final memos = FakeStore();
+      memos.ready['a' * 32] = VoiceMemo(
+        id: 'a' * 32,
+        owner: const VoiceOwner.reflection(1),
+        createdAt: DateTime.utc(2026),
+        duration: const Duration(seconds: 24),
+        byteLength: 256,
+      );
+      final voice = VoiceCoordinator(memos, FakePlatform());
+      addTearDown(voice.dispose);
+      final (c, _) = await open(tester, voice: voice);
+      c.move(1);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('editor-rail')), findsNothing);
+      final q = tester.widget<quill.QuillEditor>(
+        find.byType(quill.QuillEditor),
+      );
+      q.focusNode.requestFocus();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 240);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Félkövér'), findsOneWidget);
+      expect(find.text('Aa'), findsNothing);
+      expect(find.text('Mentés és tovább'), findsNothing);
+      expect(find.text('Kihagyom'), findsNothing);
+      expect(find.byTooltip('Hangmemó rögzítése'), findsNothing);
+      expect(find.text('Hangmemó 1'), findsNothing);
+      expect(find.text('Kész'), findsOneWidget);
+      final longText = List.generate(
+        40,
+        (i) => 'Ez a saját $i. sorom.',
+      ).join('\n');
+      q.controller.replaceText(
+        0,
+        0,
+        longText,
+        TextSelection.collapsed(offset: longText.length),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Betűszín'));
+      await tester.tap(find.byTooltip('Betűszín'));
+      await tester.pumpAndSettle();
+      final palette = tester.getRect(
+        find.byKey(const Key('editor-color-palette')),
+      );
+      final tools = tester.getRect(
+        find.byKey(const Key('editor-format-tools')),
+      );
+      final editor = tester.getRect(find.byType(quill.QuillEditor));
+      final render = q.config.editorKey!.currentState!.renderEditor;
+      final localCaret = render.getLocalRectForCaret(
+        q.controller.selection.extent,
+      );
+      final caret = localCaret.shift(render.localToGlobal(Offset.zero));
+      expect(palette.bottom, lessThanOrEqualTo(tools.top));
+      expect(caret.bottom, lessThanOrEqualTo(editor.bottom));
+      expect(caret.bottom, lessThanOrEqualTo(palette.top));
+      expect(caret.top, greaterThanOrEqualTo(editor.top));
+      expect(find.text('Mentés és tovább'), findsNothing);
+      expect(find.byTooltip('Hangmemó rögzítése'), findsNothing);
+      expect(find.text('Hangmemó 1'), findsNothing);
+      expect(q.focusNode.hasFocus, isTrue);
+      expect(q.controller.selection.extentOffset, longText.length);
+      expect(c.entry!.text, longText);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('recording stop remains reachable in keyboard focus view', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     addTearDown(tester.view.resetViewInsets);
-    final memos = FakeStore();
-    memos.ready['a' * 32] = VoiceMemo(
-      id: 'a' * 32,
-      owner: const VoiceOwner.reflection(1),
-      createdAt: DateTime.utc(2026),
-      duration: const Duration(seconds: 24),
-      byteLength: 256,
-    );
-    final voice = VoiceCoordinator(memos, FakePlatform());
+    final voice = VoiceCoordinator(FakeStore(), FakePlatform());
     addTearDown(voice.dispose);
     final (c, _) = await open(tester, voice: voice);
-    c.move(1);
+    await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('editor-rail')), findsNothing);
-    final q = tester.widget<quill.QuillEditor>(find.byType(quill.QuillEditor));
-    q.focusNode.requestFocus();
+    await c.startVoice();
+    await tester.pump();
+    final editor = tester.widget<quill.QuillEditor>(
+      find.byType(quill.QuillEditor),
+    );
+    editor.focusNode.requestFocus();
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Félkövér'), findsOneWidget);
-    expect(find.text('Aa'), findsNothing);
-    final rail = tester.getRect(find.byKey(const Key('editor-rail')));
-    await Scrollable.ensureVisible(
-      tester.element(find.widgetWithText(TextButton, 'Kihagyom')),
-      alignment: 1,
-    );
-    await tester.pumpAndSettle();
-    final cta = tester.getRect(find.text('Mentés és tovább'));
-    expect(cta.bottom, lessThan(rail.top));
-    expect(cta.top, greaterThan(tester.getRect(find.byType(HajnalEditor)).top));
-    final longText = List.generate(
-      40,
-      (i) => 'Ez a saját $i. sorom.',
-    ).join('\n');
-    q.controller.replaceText(
-      0,
-      0,
-      longText,
-      TextSelection.collapsed(offset: longText.length),
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byTooltip('Betűszín'));
-    await tester.tap(find.byTooltip('Betűszín'));
-    await tester.pumpAndSettle();
-    final palette = tester.getRect(
-      find.byKey(const Key('editor-color-palette')),
-    );
-    final tools = tester.getRect(find.byKey(const Key('editor-format-tools')));
-    final fab = tester.getRect(find.byType(FloatingActionButton));
-    final editor = tester.getRect(find.byType(quill.QuillEditor));
-    final render = q.config.editorKey!.currentState!.renderEditor;
-    final localCaret = render.getLocalRectForCaret(
-      q.controller.selection.extent,
-    );
-    final caret = localCaret.shift(render.localToGlobal(Offset.zero));
-    expect(palette.bottom, lessThanOrEqualTo(tools.top));
-    expect(caret.bottom, lessThanOrEqualTo(editor.bottom));
-    expect(caret.bottom, lessThanOrEqualTo(palette.top));
-    expect(caret.top, greaterThanOrEqualTo(editor.top));
-    expect(caret.overlaps(fab), isFalse);
-    expect(fab.overlaps(editor), isFalse);
-    // Short viewports scroll whole controls; the fixed palette/rail never cover them.
-    await Scrollable.ensureVisible(
-      tester.element(find.widgetWithText(TextButton, 'Kihagyom')),
-      alignment: 1,
-    );
-    await tester.pumpAndSettle();
     expect(
-      tester.getRect(find.byKey(const Key('reflection-primary-action'))).bottom,
-      lessThanOrEqualTo(palette.top),
+      find.byTooltip('Hangmemó rögzítésének leállítása').hitTestable(),
+      findsOneWidget,
     );
-    expect(
-      tester.getRect(find.byType(FloatingActionButton)).bottom,
-      lessThanOrEqualTo(
-        tester.getRect(find.byKey(const Key('reflection-primary-action'))).top,
-      ),
-    );
-    expect(find.byTooltip('Hangmemó rögzítése').hitTestable(), findsOneWidget);
-    expect(find.text('Mentés és tovább').hitTestable(), findsOneWidget);
-    expect(find.text('Hangmemó 1'), findsOneWidget);
-    expect(q.focusNode.hasFocus, isTrue);
-    expect(q.controller.selection.extentOffset, longText.length);
-    expect(c.entry!.text, longText);
+    expect(find.text('Kész'), findsOneWidget);
+    await tester.tap(find.byTooltip('Hangmemó rögzítésének leállítása'));
+    await tester.pumpAndSettle();
+    expect(voice.recording, isFalse);
+    expect(c.step, 1);
     expect(tester.takeException(), isNull);
   });
 }

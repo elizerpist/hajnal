@@ -121,6 +121,12 @@ void main() {
       await tester.tap(find.byKey(const Key('editor-color-Lila')));
       await tester.pump();
       expect(saved!.json, contains('"color":"#6549C3"'));
+      expect(
+        tester
+            .getSemantics(find.byKey(const Key('editor-color-indicator-color')))
+            .label,
+        contains('Lila'),
+      );
       expect(field.controller.document, same(document));
       expect(field.controller.selection, selection);
       expect(editor.focusNode.hasFocus, isTrue);
@@ -143,6 +149,14 @@ void main() {
       await tester.tap(find.byKey(const Key('editor-color-Sárga')));
       await tester.pump();
       expect(saved!.json, contains('"background":"#FFE082"'));
+      expect(
+        tester
+            .getSemantics(
+              find.byKey(const Key('editor-color-indicator-background')),
+            )
+            .label,
+        contains('Sárga'),
+      );
       expect(saved!.json, contains('"color":"#6549C3"'));
       expect(field.controller.selection, selection);
       expect(editor.focusNode.hasFocus, isTrue);
@@ -239,5 +253,121 @@ void main() {
       'megjegyzés\n',
     );
     expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+    'IME visibility is shared with the host child without remounting',
+    (tester) async {
+      viewport(tester);
+      final editor = HajnalEditorController(
+        EditorDocument.open(null, 'szöveg'),
+      );
+      addTearDown(editor.dispose);
+      Widget host(double inset) => MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(
+            size: const Size(320, 640),
+            viewInsets: EdgeInsets.only(bottom: inset),
+          ),
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: HajnalEditorHost(
+              controller: editor,
+              keyboardOnlyRail: true,
+              child: Builder(
+                builder: (context) => Text(
+                  HajnalImeVisibility.of(context) ? 'IME nyitva' : 'IME zárva',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(host(0));
+      editor.focusNode.requestFocus();
+      await tester.pump();
+      expect(find.text('IME zárva'), findsOneWidget);
+      await tester.pumpWidget(host(240));
+      expect(find.text('IME nyitva'), findsOneWidget);
+      await tester.pumpWidget(host(0));
+      expect(find.text('IME zárva'), findsOneWidget);
+    },
+  );
+
+  testWidgets('text and highlight indicators follow selection independently', (
+    tester,
+  ) async {
+    viewport(tester);
+    final semantics = tester.ensureSemantics();
+    final editor = HajnalEditorController(EditorDocument.open(null, 'abc def'));
+    addTearDown(editor.dispose);
+    await tester.pumpWidget(screen(editor));
+    final field = tester.widget<quill.QuillEditor>(
+      find.byType(quill.QuillEditor),
+    );
+    final controller = field.controller;
+    controller.updateSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 3),
+      quill.ChangeSource.local,
+    );
+    controller.formatSelection(
+      quill.Attribute.clone(quill.Attribute.color, '#6549C3'),
+    );
+    controller.formatSelection(
+      quill.Attribute.clone(quill.Attribute.background, '#FFE082'),
+    );
+    await tester.pump();
+    Future<String> label(String type) async {
+      await tester.ensureVisible(
+        find.byKey(Key('editor-color-indicator-$type')),
+      );
+      await tester.pump();
+      return tester
+          .getSemantics(find.byKey(Key('editor-color-indicator-$type')))
+          .label;
+    }
+
+    expect(await label('color'), contains('Lila'));
+    expect(await label('background'), contains('Sárga'));
+    Color indicatorColor(String type) =>
+        (tester
+                    .widget<Container>(
+                      find.descendant(
+                        of: find.byKey(Key('editor-color-indicator-$type')),
+                        matching: find.byType(Container),
+                      ),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color!;
+    expect(indicatorColor('color'), const Color(0xff6549c3));
+    expect(indicatorColor('background'), const Color(0xffffe082));
+    controller.formatSelection(
+      quill.Attribute.clone(quill.Attribute.color, '#806549C3'),
+    );
+    controller.formatSelection(
+      quill.Attribute.clone(quill.Attribute.background, '#40FFE082'),
+    );
+    await tester.pump();
+    expect(await label('color'), contains('#806549C3'));
+    expect(await label('background'), contains('#40FFE082'));
+    expect(indicatorColor('color'), const Color(0x806549c3));
+    expect(indicatorColor('background'), const Color(0x40ffe082));
+    controller.updateSelection(
+      const TextSelection(baseOffset: 0, extentOffset: 7),
+      quill.ChangeSource.local,
+    );
+    await tester.pump();
+    expect(await label('color'), contains('Vegyes'));
+    expect(await label('background'), contains('Vegyes'));
+    expect(indicatorColor('color'), indicatorColor('background'));
+    controller.updateSelection(
+      const TextSelection.collapsed(offset: 6),
+      quill.ChangeSource.local,
+    );
+    await tester.pump();
+    expect(await label('color'), contains('Alapértelmezett'));
+    expect(await label('background'), contains('Alapértelmezett'));
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
   });
 }

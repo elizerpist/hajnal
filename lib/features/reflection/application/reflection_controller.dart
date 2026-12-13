@@ -34,6 +34,7 @@ class ReflectionController extends ChangeNotifier {
   late final DraftSaver<ReflectionEntry> _saver;
   ReflectionEntry? _entry;
   Object? _error;
+  Object? _practiceError;
   int _step = 0;
   bool _saving = false;
   bool _writingDraft = false;
@@ -43,6 +44,7 @@ class ReflectionController extends ChangeNotifier {
   final _operations = OperationTracker();
   ReflectionEntry? get entry => _entry;
   Object? get error => _error;
+  Object? get practiceError => _practiceError;
   int get step => _step;
   bool get saving => _saving;
   bool get navigating => _changingStep;
@@ -116,6 +118,7 @@ class ReflectionController extends ChangeNotifier {
         index > 2) {
       return false;
     }
+    _practiceError = null;
     _changingStep = true;
     _notify();
     try {
@@ -124,6 +127,22 @@ class ReflectionController extends ChangeNotifier {
           voice?.recording == true ||
           voice?.busy == true) {
         return false;
+      }
+      if (index == 2 &&
+          !entry!.completed &&
+          entry!.observation == null &&
+          entry!.note.trim().isEmpty) {
+        try {
+          final refreshed = await _store.openById(entry!.id);
+          if (_operations.closed) return false;
+          _entry = entry!.copyWith(
+            snapshot: refreshed.snapshot,
+            clearSnapshot: refreshed.snapshot == null,
+          );
+        } catch (e) {
+          _practiceError = e;
+          return false;
+        }
       }
       _setStep(index);
       return true;

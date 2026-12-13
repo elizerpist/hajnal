@@ -97,6 +97,9 @@ class LockController extends ChangeNotifier {
 
   Future<void> revealAfterFrame() => _operations.run(_device.revealAfterFrame);
 
+  Future<void> setPrivacyColors(int background, int accent) =>
+      _operations.run(() => _device.setPrivacyColors(background, accent));
+
   void beginReauthentication() {
     if (_operations.closed) return;
     _reauth = UnlockSession(_mode);

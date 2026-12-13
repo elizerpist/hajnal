@@ -16,4 +16,11 @@ class DeviceGuardAdapter implements DeviceGuard {
 
   @override
   Future<void> revealAfterFrame() => _channel.invokeMethod<void>('reveal');
+
+  @override
+  Future<void> setPrivacyColors(int background, int accent) =>
+      _channel.invokeMethod<void>('privacyColors', {
+        'background': background,
+        'accent': accent,
+      });
 }

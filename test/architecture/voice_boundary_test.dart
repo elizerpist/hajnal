@@ -2,6 +2,18 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('memo decoration is resolved by the shared theme', () {
+    final panel = File(
+      'lib/core/voice/presentation/voice_memos.dart',
+    ).readAsStringSync();
+    final theme = File('lib/core/theme/hajnal_theme.dart').readAsStringSync();
+    expect(panel, contains('style.voiceMemoCard()'));
+    expect(panel, isNot(contains('LinearGradient(')));
+    expect(theme, contains('BoxDecoration voiceMemoCard()'));
+    expect(theme, contains("color('brandAccent')"));
+    expect(theme, contains("color('accent')"));
+  });
+
   test('memo title writes follow the existing owner checked voice path', () {
     final controller = File(
       'lib/features/reflection/application/reflection_controller.dart',

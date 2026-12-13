@@ -163,3 +163,49 @@ A [49121049456 HUMAN futás](https://github.com/elizerpist/hajnal/actions/runs/4
 A javított hangmemós és átnevezési célzott kör 15 tesztje Ubuntu/proot környezetben sikerült.
 
 A javított `699a88126d48b0a52a2efaea4e19285d742a4a72` jelölt [49122868938 HUMAN futása](https://github.com/elizerpist/hajnal/actions/runs/49122868938) teljes ellenőrzéssel és aláírással sikerült. A letöltött v141 APK SHA-256: `dc0d68d432d8f5a76183fa3144208285ad9f07de8bc2b5a1f6b027ef33baac08`; az aláírás, csomagnév, build SHA és `allowBackup=false` ellenőrzött. Az elkülönített, Google-fiókos Android reinstall és a külön adatmegőrző install-r próba nem történt meg. [Átvételi jegyzék](implementation/NAPI_REFLEXIO_SWIPE_BACKUP_ATVETEL.md).
+
+## Napi reflexió V3 – folyamatban
+
+Kiindulás a v141 alkalmazáscommit és az azt követő journal; specifikáció:
+`docs/implementation/HAJNAL_NAPI_REFLEXIO_V3_FINOMHANGOLAS_PROMPT.md`,
+`58537c5f32e0607971823c758e88ecbd92aed2ac`. Az átvételi mátrix:
+`docs/implementation/NAPI_REFLEXIO_V3_ATVETEL.md`.
+
+Szintetikus SQLite-on a valódi PracticeManager → dashboard → reflexió és a
+Történetem ID-s megnyitása is vizsgált. Reprodukálható volt, hogy az ID-n
+visszanyitott mai draft nem kapta meg a később aktív gyakorlatot. A frissítés
+csak az aktuális, nyitott időszak mai befejezetlen, még meg nem válaszolt
+reflexiójára érvényes; a válaszolt, régi vagy lezárt rekord története változatlan.
+Ugyanabban a nyitott munkamenetben az oldalra lépés a már aktivált gyakorlatot
+ellenőrzi; a frissítési hiba elkülönül az üres állapottól. A telefonon észlelt
+konkrét eseménysor azonosságát ez önmagában nem bizonyítja.
+
+A lapozás irányhelyes, a szerkesztőt megőrző slide-ot használ, és nem foglalja
+le a kijelző visszagesztushoz fenntartott széleit. Az egyetlen meglévő IME-inset
+forrás vezérli a fókusznézetet és a közös railt; a háttér az íróoldalra is
+kiterjed. Külön, kijelölést követő színjelzések és témazott hangmemómenü
+készültek. Az egész alkalmazás adatvédelmi takarása a meglévő zárállapothoz és
+a natív lifecycle-hoz kapcsolódik. Az Android backup-, cloud- és device-transfer
+kizárás változatlan. Az ideiglenes Android FLAG_SECURE védelmi idő alatt az
+előtérbeli képernyőkép és megosztás is akadályozott lehet.
+
+Az `evidence/napi-reflexio-v3/` képei Flutter widgettesztekből származnak,
+mesterséges IME-insettel és tesztbetűkkel; nem telefonos bizonyítékok.
+Fizikai Android- és iPhone-IME, Recents/appváltó, biometria, uninstall/reinstall
+és rátelepítés próba nem történt. A személyes mentéshez nem történt hozzáférés.
+
+A jegyzet saját tartós címéhez a v20-ban nincs megfelelő mező. Az új nullable
+`daily_reflections.title` oszlophoz és a 20→21 sémaverzió-emeléshez a tulajdonos
+jóváhagyását kértük. Enélkül a cím és export/import roundtrip nincs kész; a V3
+kiadás és a végső HUMAN workflow nem indítható teljesként. A kért szintetikus, nem üres régi sémájú mentés frissítését az engedélyezett
+migrációval lehet majd ellenőrizni.
+
+A célzott SQLite-, widget-, editor-, hangmemó- és backuppróbákból 77 átment;
+a témaváltás befejezését megváró javított adatvédelmi és lapozási újrapróba
+24/24 zöld. A rögzítés leállítása fókusznézetben külön is sikeres. A teljes
+architekturális tesztcsomag az explicit reflexiós gesztustulajdon rögzítése
+után 76/76 sikeres. Teljes végső teszt- és aláírási kör még nem futott.
+A nyolcjegyű, áttetsző betű- és kiemelőszín-jelző alfaértékének elvesztését
+külön RED teszt reprodukálta; a javítás utáni szerkesztői próba zöld.
+A végső helyi szerkesztő- és hangmemópróba 13/13 sikeres; az Ubuntu/proot
+környezetben futtatott teljes `flutter analyze --no-pub` nem talált hibát.

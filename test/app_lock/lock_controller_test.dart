@@ -49,10 +49,16 @@ class Finger implements Biometrics {
 }
 
 class Device implements DeviceGuard {
+  final List<(int, int)> privacyColors = [];
+
   @override
   Future<DeviceTime> time() async => const DeviceTime(1, 'boot');
   @override
   Future<void> revealAfterFrame() async {}
+  @override
+  Future<void> setPrivacyColors(int background, int accent) async {
+    privacyColors.add((background, accent));
+  }
 }
 
 void main() {

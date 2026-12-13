@@ -1,4 +1,8 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:hajnal/core/database/hajnal_database.dart' hide VoiceMemo;
@@ -326,4 +330,85 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(voice.close);
   });
+  testWidgets(
+    'memo gradient and rounded anchored menu remain usable at large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final memos = FakeStore();
+      memos.ready['a' * 32] = VoiceMemo(
+        id: 'a' * 32,
+        owner: const VoiceOwner.reflection(1),
+        createdAt: DateTime.utc(2026),
+        duration: const Duration(seconds: 24),
+        byteLength: 256,
+      );
+      final voice = VoiceCoordinator(memos, FakePlatform());
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: const Key('voice-capture'),
+          child: MaterialApp(
+            theme: hajnalTheme(),
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomRight,
+                child: VoiceMemosPanel(
+                  voice: voice,
+                  owner: const VoiceOwner.reflection(1),
+                  compact: true,
+                  saving: false,
+                  start: () async {},
+                  stop: () async {},
+                  play: (_) async {},
+                  remove: (_) async => true,
+                  recover: () async {},
+                  rename: (_, _) async => true,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final card = tester.widget<Container>(
+        find.byKey(const Key('voice-memo-card')),
+      );
+      expect(
+        (card.decoration! as BoxDecoration).gradient,
+        isA<LinearGradient>(),
+      );
+      await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
+      await tester.pumpAndSettle();
+      if (Platform.environment['HAJNAL_V3_CAPTURE'] == '1') {
+        final boundary = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(const Key('voice-capture')),
+        );
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 1);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          final directory = Directory('evidence/napi-reflexio-v3');
+          await directory.create(recursive: true);
+          await File(
+            '${directory.path}/voice-popup.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+      expect(find.byType(PopupMenuDivider), findsOneWidget);
+      expect(find.text('Átnevezés').hitTestable(), findsOneWidget);
+      expect(find.text('Törlés').hitTestable(), findsOneWidget);
+      final rename = tester.getRect(find.text('Átnevezés'));
+      final delete = tester.getRect(find.text('Törlés'));
+      expect(rename.left, greaterThanOrEqualTo(0));
+      expect(rename.right, lessThanOrEqualTo(320));
+      expect(delete.bottom, lessThanOrEqualTo(640));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(voice.close);
+    },
+  );
 }

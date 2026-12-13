@@ -10,7 +10,9 @@ void main() {
       ).readAsStringSync();
       expect(page, contains('keyboardOnlyRail: true'));
       expect(page, isNot(contains('railLeading:')));
-      expect(page, contains('IndexedStack('));
+      expect(page, contains('PageView('));
+      expect(page, contains('AutomaticKeepAliveClientMixin'));
+      expect(page, contains('HajnalImeVisibility.of(context)'));
       expect(page, contains('c.navigateTo(index)'));
       expect(page, isNot(contains('c.move(')));
       expect(page, isNot(contains('ReflectionRepository(')));
@@ -18,6 +20,8 @@ void main() {
       final controller = File(
         'lib/features/reflection/application/reflection_controller.dart',
       ).readAsStringSync();
+      expect(controller, contains('_store.openById('));
+      expect(controller, isNot(contains('PracticeRepository(')));
       for (final forbidden in [
         'BuildContext',
         'dart:io',

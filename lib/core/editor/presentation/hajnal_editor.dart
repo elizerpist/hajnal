@@ -252,6 +252,23 @@ class HajnalImeInsets extends InheritedWidget {
       stream != oldWidget.stream;
 }
 
+class HajnalImeVisibility extends InheritedWidget {
+  const HajnalImeVisibility({
+    super.key,
+    required this.visible,
+    required super.child,
+  });
+  final bool visible;
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<HajnalImeVisibility>()
+          ?.visible ??
+      false;
+  @override
+  bool updateShouldNotify(HajnalImeVisibility oldWidget) =>
+      visible != oldWidget.visible;
+}
+
 class _HajnalEditorHostState extends State<HajnalEditorHost> {
   StreamSubscription<double?>? _subscription;
   Stream<double?>? _source;
@@ -300,7 +317,9 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
       }
       return Column(
         children: [
-          Expanded(child: widget.child),
+          Expanded(
+            child: HajnalImeVisibility(visible: inset > 0, child: widget.child),
+          ),
           if (showRail)
             _EditorRail(
               controller: widget.controller,
@@ -403,11 +422,45 @@ class _EditorRailState extends State<_EditorRail> {
 
   void _block(quill.Attribute attribute) => _paragraphs((_) => attribute);
 
+  ({String? value, bool mixed}) _currentColor(String key) {
+    final controller = widget.controller._quill;
+    final range = controller.selection;
+    if (!range.isValid || range.isCollapsed) {
+      return (
+        value:
+            (controller.getSelectionStyle().attributes[key]?.value as String?)
+                ?.toUpperCase(),
+        mixed: false,
+      );
+    }
+    final values = <String?>{};
+    var offset = 0;
+    for (final operation in controller.document.toDelta().toList()) {
+      final data = operation.data;
+      final length = data is String ? data.length : 1;
+      final start = math.max(range.start - offset, 0);
+      final end = math.min(range.end - offset, length);
+      if (start < end &&
+          (data is! String ||
+              data.substring(start, end).contains(RegExp(r'[^\n]')))) {
+        values.add((operation.attributes?[key] as String?)?.toUpperCase());
+      }
+      offset += length;
+      if (offset >= range.end) break;
+    }
+    return (
+      value: values.length == 1 ? values.first : null,
+      mixed: values.length > 1,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller._quill;
     final selection = controller.getSelectionStyle().attributes;
     final style = HajnalStyle.of(context);
+    final textColor = _currentColor('color');
+    final backgroundColor = _currentColor('background');
     Widget button(
       IconData icon,
       String label,
@@ -419,6 +472,53 @@ class _EditorRailState extends State<_EditorRail> {
       onPressed: action,
       icon: Icon(icon),
     );
+    Widget colorButton(
+      IconData icon,
+      String label,
+      String key,
+      ({String? value, bool mixed}) state,
+    ) {
+      final names = _colors.entries.where(
+        (entry) => entry.value == state.value,
+      );
+      final name = state.mixed
+          ? 'Vegyes'
+          : names.isNotEmpty
+          ? names.first.key
+          : state.value ?? 'Alapértelmezett';
+      final value = state.value;
+      final parsed = value != null && value.startsWith('#')
+          ? int.tryParse(value.substring(1), radix: 16)
+          : null;
+      final indicator = state.mixed || parsed == null
+          ? style.color('secondary')
+          : Color(value!.length == 7 ? parsed | 0xff000000 : parsed);
+      return IconButton(
+        tooltip: label,
+        isSelected: picker == key || (state.value != null && !state.mixed),
+        onPressed: () => _pick(picker == key ? null : key),
+        icon: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 22),
+            Semantics(
+              key: Key('editor-color-indicator-$key'),
+              label: '$label: $name',
+              child: Container(
+                width: 20,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: indicator,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     void toggle(quill.Attribute attribute) {
       controller.formatSelection(
         selection.containsKey(attribute.key)
@@ -473,27 +573,21 @@ class _EditorRailState extends State<_EditorRail> {
             () => toggle(quill.Attribute.underline),
             active: selection.containsKey('underline'),
           ),
-          button(
-            Icons.format_color_text,
-            'Betűszín',
-            () => _pick(picker == 'color' ? null : 'color'),
-            active:
-                selection.containsKey('color') ||
-                (widget.keyboardOnly && picker == 'color'),
-          ),
-          button(
+          colorButton(Icons.format_color_text, 'Betűszín', 'color', textColor),
+          colorButton(
             Icons.format_color_fill,
             'Kiemelőszín',
-            () => _pick(picker == 'background' ? null : 'background'),
-            active:
-                selection.containsKey('background') ||
-                (widget.keyboardOnly && picker == 'background'),
+            'background',
+            backgroundColor,
           ),
           if (!widget.keyboardOnly &&
               (picker == 'color' || picker == 'background'))
             for (final entry in _colors.entries.take(5))
               Semantics(
-                selected: selection[picker]?.value == entry.value,
+                selected:
+                    !(picker == 'color' ? textColor : backgroundColor).mixed &&
+                    (picker == 'color' ? textColor : backgroundColor).value ==
+                        entry.value,
                 child: TextButton(
                   onPressed: () => _color(entry.value),
                   child: Text(entry.key),
@@ -580,7 +674,13 @@ class _EditorRailState extends State<_EditorRail> {
                             scrollDirection: Axis.horizontal,
                             children: [
                               for (final entry in _colors.entries)
-                                _swatch(entry, selection[picker]?.value, style),
+                                _swatch(
+                                  entry,
+                                  picker == 'color'
+                                      ? textColor
+                                      : backgroundColor,
+                                  style,
+                                ),
                             ],
                           ),
                         ),
@@ -633,10 +733,10 @@ class _EditorRailState extends State<_EditorRail> {
 
   Widget _swatch(
     MapEntry<String, String?> entry,
-    Object? current,
+    ({String? value, bool mixed}) current,
     HajnalStyle style,
   ) {
-    final selected = current == entry.value;
+    final selected = !current.mixed && current.value == entry.value;
     final color = entry.value == null
         ? style.color('surface')
         : Color(int.parse(entry.value!.substring(1), radix: 16) | 0xff000000);

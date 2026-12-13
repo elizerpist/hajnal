@@ -180,7 +180,8 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                   child: Opacity(
                     opacity: disabled ? .45 : 1,
                     child: Container(
-                      decoration: style.card(CardRole.small),
+                      key: const Key('voice-memo-card'),
+                      decoration: style.voiceMemoCard(),
                       child: Column(
                         children: [
                           Row(
@@ -230,6 +231,19 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                 PopupMenuButton<_MemoAction>(
                                   tooltip: 'Hangmemó ${index + 1} menüje',
                                   enabled: !disabled,
+                                  color: style.color('surface'),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    side: BorderSide(
+                                      color: style.color('border'),
+                                    ),
+                                  ),
+                                  constraints: BoxConstraints(
+                                    maxWidth:
+                                        (MediaQuery.sizeOf(context).width - 32)
+                                            .clamp(0, double.infinity),
+                                  ),
+                                  offset: const Offset(0, 8),
                                   icon: Icon(
                                     Icons.more_vert,
                                     color: style.color('accent'),
@@ -253,30 +267,44 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                     PopupMenuItem(
                                       value: _MemoAction.rename,
                                       enabled: widget.rename != null,
-                                      child: const ListTile(
-                                        leading: Icon(Icons.edit_outlined),
-                                        title: Text('Átnevezés'),
-                                        contentPadding: EdgeInsets.zero,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.edit_outlined,
+                                            color: style.color('accent'),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          const Flexible(
+                                            child: Text('Átnevezés'),
+                                          ),
+                                        ],
                                       ),
                                     ),
+                                    const PopupMenuDivider(height: 1),
                                     PopupMenuItem(
                                       value: _MemoAction.delete,
-                                      child: ListTile(
-                                        leading: Icon(
-                                          Icons.delete_outline,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.error,
-                                        ),
-                                        title: Text(
-                                          'Törlés',
-                                          style: TextStyle(
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.delete_outline,
                                             color: Theme.of(
                                               context,
                                             ).colorScheme.error,
                                           ),
-                                        ),
-                                        contentPadding: EdgeInsets.zero,
+                                          const SizedBox(width: 12),
+                                          Flexible(
+                                            child: Text(
+                                              'Törlés',
+                                              style: TextStyle(
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.error,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],

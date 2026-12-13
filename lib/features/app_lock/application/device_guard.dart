@@ -7,4 +7,5 @@ class DeviceTime {
 abstract interface class DeviceGuard {
   Future<DeviceTime> time();
   Future<void> revealAfterFrame();
+  Future<void> setPrivacyColors(int background, int accent);
 }

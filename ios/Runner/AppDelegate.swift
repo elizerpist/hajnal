@@ -90,9 +90,16 @@ import ContactsUI
         let boot = Int((Date().timeIntervalSince1970 - uptime) / 60)
         result(["uptime": Int(uptime), "boot": String(boot)])
       case "reveal":
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes where scene.activationState == .foregroundActive {
           for window in scene.windows { window.viewWithTag(880032)?.removeFromSuperview() }
         }
+        result(nil)
+      case "privacyColors":
+        guard let args = call.arguments as? [String: NSNumber],
+              let background = args["background"], let accent = args["accent"] else {
+          result(FlutterError(code: "arguments", message: "Missing privacy colors", details: nil)); return
+        }
+        SceneDelegate.setPrivacyColors(background: background.uint32Value, accent: accent.uint32Value)
         result(nil)
       default: result(FlutterMethodNotImplemented)
       }

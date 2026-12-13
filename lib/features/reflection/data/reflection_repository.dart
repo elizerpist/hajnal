@@ -45,7 +45,10 @@ class ReflectionRepository implements ReflectionStore {
         var row = await query.getSingleOrNull();
         final today = validatedStartDate(now, now);
         if (row == null ||
-            (!row.completed && row.practiceSnapshot == null && day == today)) {
+            (!row.completed &&
+                row.observation == null &&
+                row.note.trim().isEmpty &&
+                day == today)) {
           final active =
               await (_db.select(_db.recoveryPeriods)..where(
                     (p) => p.id.equals(periodId) & p.closedAtUtc.isNull(),
@@ -74,12 +77,12 @@ class ReflectionRepository implements ReflectionStore {
             row = await (_db.select(
               _db.dailyReflections,
             )..where((r) => r.id.equals(id))).getSingle();
-          } else if (snapshot != null) {
+          } else if (snapshot != row.practiceSnapshot) {
             await (_db.update(_db.dailyReflections)..where(
                   (r) =>
                       r.id.equals(row!.id) &
                       r.completed.equals(false) &
-                      r.practiceSnapshot.isNull(),
+                      r.observation.isNull(),
                 ))
                 .write(
                   DailyReflectionsCompanion(practiceSnapshot: Value(snapshot)),
@@ -91,11 +94,19 @@ class ReflectionRepository implements ReflectionStore {
       });
 
   @override
-  Future<ReflectionEntry> openById(int id) async => _entry(
-    await (_db.select(
+  Future<ReflectionEntry> openById(int id) async {
+    final row = await (_db.select(
       _db.dailyReflections,
-    )..where((r) => r.id.equals(id))).getSingle(),
-  );
+    )..where((r) => r.id.equals(id))).getSingle();
+    final now = DateTime.now();
+    if (!row.completed &&
+        row.observation == null &&
+        row.note.trim().isEmpty &&
+        row.localDate == validatedStartDate(now, now)) {
+      return open(row.periodId, DateTime.parse(row.localDate));
+    }
+    return _entry(row);
+  }
 
   Future<void> _write(
     ReflectionEntry entry,

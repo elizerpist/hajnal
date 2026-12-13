@@ -715,6 +715,8 @@ void main() {
     // The reflection renderer consumes its controller; dashboard owns the module subscription.
     const reflectionImports = <String, Set<String>>{
       'lib/features/reflection/presentation/reflection_page.dart': {
+        // Reflection owns its edge-aware swipe recognizer; remove if a shared gesture owner replaces it.
+        'package:flutter/gestures.dart',
         '../../../core/artwork/reflection_dawn.dart',
         'dart:async',
         '../../../core/editor/domain/editor_document.dart',

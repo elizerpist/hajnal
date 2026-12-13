@@ -4,6 +4,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/brand/fingerprint_icon.dart';
 import 'package:hajnal/core/brand/security_icons.dart';
+import 'package:hajnal/core/theme/domain/style_definitions.dart';
+import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/app_lock/application/lock_controller.dart';
 import 'package:hajnal/features/app_lock/domain/lock_mode.dart';
 import 'package:hajnal/features/app_lock/presentation/lock_gate.dart';
@@ -291,6 +293,69 @@ void main() {
     await tester.tap(find.text('Azonosítás indítása'));
     await tester.pumpAndSettle();
     expect(find.text('Személyes adat'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
+  testWidgets('inactive privacy cover hides content without a spinner', (
+    tester,
+  ) async {
+    final controller = LockController(
+      fakes.Store(LockMode.off),
+      fakes.Finger(),
+      fakes.Device(),
+    );
+    await controller.initialize();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LockGate(
+          controller: controller,
+          child: const Scaffold(body: Text('Személyes adat')),
+        ),
+      ),
+    );
+    controller.inactive();
+    await tester.pump();
+    expect(find.text('Személyes adat'), findsNothing);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    controller.resumed();
+    await tester.pump();
+    expect(find.text('Személyes adat'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
+  testWidgets('privacy cover receives current shared theme on changes', (
+    tester,
+  ) async {
+    final device = fakes.Device();
+    final controller = LockController(
+      fakes.Store(LockMode.off),
+      fakes.Finger(),
+      device,
+    );
+    await controller.initialize();
+    final base = StyleDefinitions.defaults();
+    final themed = base.copyWith(
+      palette: {
+        ...base.palette,
+        'background': 0xff123456,
+        'accent': 0xffaabbcc,
+      },
+    );
+    Widget app(StyleDefinitions style) => MaterialApp(
+      theme: hajnalTheme(style),
+      home: LockGate(controller: controller, child: const SizedBox()),
+    );
+    await tester.pumpWidget(app(base));
+    expect(device.privacyColors.last, (
+      base.palette['background'],
+      base.palette['accent'],
+    ));
+    await tester.pumpWidget(app(themed));
+    await tester.pumpAndSettle();
+    expect(device.privacyColors.last, (0xff123456, 0xffaabbcc));
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });

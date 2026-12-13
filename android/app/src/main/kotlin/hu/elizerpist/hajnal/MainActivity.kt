@@ -35,6 +35,14 @@ class MainActivity : FlutterFragmentActivity() {
     private var timePicker: TimePickerDialog? = null
     private var pendingContact: MethodChannel.Result? = null
     private val contactRequestCode = 49278
+    private var privacyResumed = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -128,7 +136,11 @@ class MainActivity : FlutterFragmentActivity() {
                         if (boot < 0) result.error("clock", "Boot identifier unavailable", null)
                         else result.success(mapOf("uptime" to SystemClock.elapsedRealtime() / 1000, "boot" to boot.toString()))
                     }
-                    "reveal" -> { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); result.success(null) }
+                    "reveal" -> {
+                        if (privacyResumed) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        result.success(null)
+                    }
+                    "privacyColors" -> result.success(null)
                     else -> result.notImplemented()
                 }
             }
@@ -221,7 +233,13 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        privacyResumed = true
+    }
+
     override fun onPause() {
+        privacyResumed = false
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         super.onPause()
     }

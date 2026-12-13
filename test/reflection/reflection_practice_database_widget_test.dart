@@ -54,6 +54,12 @@ void main() {
         } else {
           await tester.tap(find.text('Mentés és tovább'));
         }
+        await tester.pump();
+        await tester.runAsync(() async {
+          for (var i = 0; i < 200 && controller.navigating; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+        });
         await tester.pumpAndSettle();
         expect(controller.step, 2);
         expect(

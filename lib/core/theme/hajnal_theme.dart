@@ -55,6 +55,16 @@ class HajnalStyle extends ThemeExtension<HajnalStyle> {
     );
   }
 
+  BoxDecoration voiceMemoCard() => card(CardRole.small).copyWith(
+    color: Colors.transparent,
+    gradient: LinearGradient(
+      colors: [
+        Color.lerp(color('surface'), color('accent'), .12)!,
+        Color.lerp(color('surface'), color('brandAccent'), .06)!,
+      ],
+    ),
+  );
+
   BoxDecoration calendarMarker({required bool selected, required bool today}) =>
       BoxDecoration(
         shape: BoxShape.circle,

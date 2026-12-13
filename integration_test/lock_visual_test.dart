@@ -74,6 +74,8 @@ class VisualDevice implements DeviceGuard {
   Future<DeviceTime> time() async => const DeviceTime(1, 'visual');
   @override
   Future<void> revealAfterFrame() async {}
+  @override
+  Future<void> setPrivacyColors(int background, int accent) async {}
 }
 
 class VisualRecovery implements RecoveryStore {
