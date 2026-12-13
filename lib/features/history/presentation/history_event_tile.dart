@@ -41,6 +41,10 @@ class HistoryEventTile extends StatelessWidget {
       style,
       active: active,
     );
+    final title = event.title?.trim();
+    final eventTitle = title == null || title.isEmpty
+        ? appearance.label
+        : title;
     final toggle = onTypeTap;
     final content = Stack(
       children: [
@@ -75,7 +79,7 @@ class HistoryEventTile extends StatelessWidget {
                   onTap: () => showDialog<void>(
                     context: context,
                     builder: (context) => AlertDialog(
-                      title: Text(appearance.label),
+                      title: Text(eventTitle),
                       content: SingleChildScrollView(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -186,7 +190,7 @@ class HistoryEventTile extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                appearance.label,
+                                eventTitle,
                                 style: HistoryVisual.eventTitle(style),
                               ),
                             ),

@@ -132,6 +132,7 @@ class HistoryController extends ChangeNotifier {
           document: reflection.document,
           note: reflection.note,
           noteDocument: reflection.noteDocument,
+          title: reflection.title,
         ),
       for (final meeting in period.meetings)
         HistoryEvent(

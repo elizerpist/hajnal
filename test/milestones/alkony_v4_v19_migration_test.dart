@@ -18,13 +18,28 @@ Map<String, List<String>> _allRows(sqlite.Database db) {
   final tables = db.select(
     "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_stat%' ORDER BY name",
   );
+  if (db
+      .select("PRAGMA table_info(daily_reflections)")
+      .any((column) => column['name'] == 'title')) {
+    expect(
+      db
+          .select('SELECT title FROM daily_reflections')
+          .map((row) => row['title']),
+      everyElement(isNull),
+    );
+  }
   return {
     for (final table in tables)
       table['name'] as String: [
         for (final row in db.select(
           'SELECT rowid AS __old_rowid__, * FROM "${table['name']}"',
         ))
-          jsonEncode(row.values.toList()),
+          jsonEncode([
+            for (final entry in row.entries)
+              if (!(table['name'] == 'daily_reflections' &&
+                  entry.key == 'title'))
+                entry.value,
+          ]),
       ]..sort(),
   };
 }
@@ -80,7 +95,7 @@ void main() {
       expect(state.shownRewards, contains('fenyszovo_aurora'));
       await db.close();
       final upgraded = sqlite.sqlite3.open(fixture.path);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 20);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 21);
       expect(
         upgraded.select('PRAGMA integrity_check').single.values.single,
         'ok',

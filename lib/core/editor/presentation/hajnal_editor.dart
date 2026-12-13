@@ -228,12 +228,14 @@ class HajnalEditorHost extends StatefulWidget {
     this.railLeading,
     this.compactRail = false,
     this.keyboardOnlyRail = false,
+    this.railEnabled = true,
   });
   final HajnalEditorController controller;
   final Widget child;
   final Widget? railLeading;
   final bool compactRail;
   final bool keyboardOnlyRail;
+  final bool railEnabled;
   @override
   State<HajnalEditorHost> createState() => _HajnalEditorHostState();
 }
@@ -321,11 +323,24 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
             child: HajnalImeVisibility(visible: inset > 0, child: widget.child),
           ),
           if (showRail)
-            _EditorRail(
-              controller: widget.controller,
-              leading: widget.railLeading,
-              compact: widget.compactRail,
-              keyboardOnly: widget.keyboardOnlyRail,
+            ExcludeFocus(
+              excluding: !widget.railEnabled,
+              child: ExcludeSemantics(
+                excluding: !widget.railEnabled,
+                child: IgnorePointer(
+                  key: const Key('editor-rail-input-guard'),
+                  ignoring: !widget.railEnabled,
+                  child: Opacity(
+                    opacity: widget.railEnabled ? 1 : .5,
+                    child: _EditorRail(
+                      controller: widget.controller,
+                      leading: widget.railLeading,
+                      compact: widget.compactRail,
+                      keyboardOnly: widget.keyboardOnlyRail,
+                    ),
+                  ),
+                ),
+              ),
             ),
           SizedBox(height: bottom),
         ],

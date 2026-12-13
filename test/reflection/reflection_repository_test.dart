@@ -14,6 +14,35 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
   test(
+    'a title survives SQLite snapshot copying but cannot complete an empty reflection',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('reflection-title-');
+      final file = File('${dir.path}/db.sqlite');
+      var db = HajnalDatabase(NativeDatabase(file));
+      final period = await RecoveryRepository(
+        db,
+      ).initialize(DateTime(2026, 1, 1), DateTime(2026, 1, 2));
+      var repository = ReflectionRepository(db, PracticeRepository(db));
+      var draft = await repository.open(period.id, DateTime(2026, 1, 2));
+      await repository.saveDraft(draft.copyWith(title: 'Egy fontos nap'));
+      await db.close();
+      final snapshot = await file.copy('${dir.path}/snapshot.sqlite');
+      final restored = await snapshot.copy('${dir.path}/restored.sqlite');
+      db = HajnalDatabase(NativeDatabase(restored));
+      repository = ReflectionRepository(db, PracticeRepository(db));
+      draft = await repository.open(period.id, DateTime(2026, 1, 2));
+      expect(draft.title, 'Egy fontos nap');
+      await repository.finish(draft);
+      expect((await repository.openById(draft.id)).completed, isFalse);
+      await repository.finish(draft.copyWith(text: 'Tartalom'));
+      final completed = await repository.openById(draft.id);
+      expect(completed.title, 'Egy fontos nap');
+      expect(completed.completed, isTrue);
+      await db.close();
+      await dir.delete(recursive: true);
+    },
+  );
+  test(
     'reflection availability follows active period rather than legacy bit',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());

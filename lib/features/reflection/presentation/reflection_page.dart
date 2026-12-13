@@ -27,6 +27,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     _shownStep = widget.controller.step;
     _pages = PageController(initialPage: _shownStep);
     widget.controller.addListener(_syncStep);
+    _titleFocus.addListener(_titleFocusChanged);
   }
 
   @override
@@ -42,6 +43,9 @@ class _ReflectionPageState extends State<ReflectionPage>
   }
 
   final _headerKey = GlobalKey();
+  final _titleKey = GlobalKey();
+  final _titleFocus = FocusNode();
+  TextEditingController? _title;
   late final PageController _pages;
   late int _shownStep;
 
@@ -118,6 +122,9 @@ class _ReflectionPageState extends State<ReflectionPage>
     unawaited(widget.controller.interruptVoice());
     text?.dispose();
     note?.dispose();
+    _titleFocus.removeListener(_titleFocusChanged);
+    _title?.dispose();
+    _titleFocus.dispose();
     super.dispose();
   }
 
@@ -148,6 +155,13 @@ class _ReflectionPageState extends State<ReflectionPage>
 
   bool get _blocked => widget.controller.navigationBlocked;
 
+  void _titleFocusChanged() {
+    if (_titleFocus.hasFocus) return;
+    final title = _title;
+    if (title != null && title.text.trim().isEmpty) title.clear();
+    unawaited(widget.controller.flush());
+  }
+
   Future<void> _selectStep(int index) async {
     final c = widget.controller;
     if (index == c.step) return;
@@ -167,6 +181,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     final navigation = c.navigateTo(index);
     text?.focusNode.unfocus();
     note?.focusNode.unfocus();
+    _titleFocus.unfocus();
     final changed = await navigation;
     if (!mounted) return;
     if (!changed) _settlePage(c.step);
@@ -491,7 +506,7 @@ class _ReflectionPageState extends State<ReflectionPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Napi jegyzet', style: style.text(TextRole.title1)),
+          if (!focus) _titleField(style, focus: false),
           if (_promptIndex == null)
             Align(
               alignment: Alignment.centerLeft,
@@ -558,7 +573,6 @@ class _ReflectionPageState extends State<ReflectionPage>
           children: [
             Visibility(
               visible: !focus,
-              maintainState: true,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: constraints.maxHeight * (compact ? .22 : .3),
@@ -609,6 +623,30 @@ class _ReflectionPageState extends State<ReflectionPage>
     );
   }
 
+  Widget _titleField(HajnalStyle style, {required bool focus}) => KeyedSubtree(
+    key: _titleKey,
+    child: TextField(
+      key: const Key('reflection-title'),
+      controller: _title,
+      focusNode: _titleFocus,
+      enabled: !widget.controller.saving,
+      maxLines: 1,
+      style: style.text(focus ? TextRole.cardTitle : TextRole.title1),
+      decoration: const InputDecoration(
+        hintText: 'Napi jegyzet',
+        border: InputBorder.none,
+        isDense: true,
+      ),
+      textInputAction: TextInputAction.next,
+      onSubmitted: (_) => text?.focusNode.requestFocus(),
+      onChanged: (value) => widget.controller.update(
+        widget.controller.entry!.copyWith(
+          title: value.trim().isEmpty ? '' : value,
+        ),
+      ),
+    ),
+  );
+
   void _setPrompt(int? index) {
     setState(() => _promptIndex = index);
     text?.revealCaret?.call();
@@ -618,6 +656,7 @@ class _ReflectionPageState extends State<ReflectionPage>
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([
       widget.controller,
+      _titleFocus,
       if (widget.controller.voice != null) widget.controller.voice!,
     ]),
     builder: (context, _) {
@@ -633,6 +672,9 @@ class _ReflectionPageState extends State<ReflectionPage>
           ),
         );
       }
+      _title ??= TextEditingController(
+        text: (entry.title?.trim().isEmpty ?? true) ? '' : entry.title,
+      );
       text ??= HajnalEditorController(
         EditorDocument.open(entry.textDocument, entry.text),
       );
@@ -655,6 +697,7 @@ class _ReflectionPageState extends State<ReflectionPage>
             child: HajnalEditorHost(
               controller: c.step == 2 ? note! : text!,
               keyboardOnlyRail: true,
+              railEnabled: !_titleFocus.hasFocus,
               child: Builder(
                 builder: (context) {
                   final focus = c.step == 1 && HajnalImeVisibility.of(context);
@@ -725,14 +768,13 @@ class _ReflectionPageState extends State<ReflectionPage>
                                         onPressed: () => unawaited(_close(c)),
                                       ),
                                       Expanded(
-                                        child: Text(
-                                          'Napi jegyzet',
-                                          style: style.text(TextRole.cardTitle),
-                                        ),
+                                        child: _titleField(style, focus: true),
                                       ),
                                       TextButton(
-                                        onPressed: () =>
-                                            text?.focusNode.unfocus(),
+                                        onPressed: () => FocusManager
+                                            .instance
+                                            .primaryFocus
+                                            ?.unfocus(),
                                         child: const Text('Kész'),
                                       ),
                                     ],

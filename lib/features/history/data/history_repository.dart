@@ -16,23 +16,23 @@ class HistoryRepository implements HistoryStore {
           '''
       SELECT id AS period_id, 0 AS kind, id AS item_id, start_local_date AS day,
              created_at_utc AS instant, closed_at_utc AS closed,
-             NULL AS body, NULL AS document, NULL AS note, NULL AS note_document
+             NULL AS body, NULL AS document, NULL AS note, NULL AS note_document, NULL AS title
         FROM recovery_periods
       UNION ALL
-      SELECT period_id, 1, id, NULL, created_at_utc, NULL, body, body_document, NULL, NULL
+      SELECT period_id, 1, id, NULL, created_at_utc, NULL, body, body_document, NULL, NULL, NULL
         FROM survival_notes WHERE period_id IS NOT NULL
       UNION ALL
-      SELECT period_id, 2, id, local_date, NULL, NULL, body, body_document, note, note_document
+      SELECT period_id, 2, id, local_date, NULL, NULL, body, body_document, note, note_document, title
         FROM daily_reflections WHERE completed = 1
       UNION ALL
       SELECT a.period_id, 3, o.id, printf('%s %02d:%02d', o.local_date, o.start_minute / 60, o.start_minute % 60),
-             NULL, NULL, m.name, NULL, NULL, NULL
+             NULL, NULL, m.name, NULL, NULL, NULL, NULL
         FROM meeting_attendances a
         JOIN meeting_occurrences o ON o.id = a.occurrence_id
         JOIN meetings m ON m.id = o.meeting_id
        WHERE a.period_id IS NOT NULL
       UNION ALL
-      SELECT discussed_period_id, 4, id, NULL, discussed_at_utc, NULL, title, NULL, takeaway, takeaway_document
+      SELECT discussed_period_id, 4, id, NULL, discussed_at_utc, NULL, title, NULL, takeaway, takeaway_document, NULL
         FROM sponsor_topics WHERE discussed_period_id IS NOT NULL
       ORDER BY period_id, kind, item_id
       ''',
@@ -110,6 +110,7 @@ class HistoryRepository implements HistoryStore {
               document: row.readNullable<String>('document'),
               note: row.read<String>('note'),
               noteDocument: row.readNullable<String>('note_document'),
+              title: row.readNullable<String>('title'),
             ),
           );
         case 3:

@@ -139,14 +139,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(editor.controller.selection, selection);
       expect(find.byKey(const Key('editor-color-palette')), findsOneWidget);
-      await Scrollable.ensureVisible(
-        tester.element(find.widgetWithText(TextButton, 'Kihagyom')),
-        alignment: 1,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Kihagyom').hitTestable(), findsOneWidget);
-      expect(find.text('Mentés és tovább').hitTestable(), findsOneWidget);
-      expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
+      expect(find.text('Kihagyom'), findsNothing);
+      expect(find.text('Mentés és tovább'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
       expect(editor.controller.selection, selection);
       expect(editor.focusNode.hasFocus, isTrue);
       await take('03-iras-paletta');
@@ -154,6 +149,8 @@ void main() {
       editor.focusNode.unfocus();
       tester.view.resetViewInsets();
       await tester.pumpAndSettle();
+      expect(find.text('Mentés és tovább').hitTestable(), findsOneWidget);
+      expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
       await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
       await tester.pumpAndSettle();
       await take('04-hangmemo-menu');

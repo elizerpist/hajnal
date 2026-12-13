@@ -4802,6 +4802,15 @@ class $DailyReflectionsTable extends DailyReflections
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4816,6 +4825,7 @@ class $DailyReflectionsTable extends DailyReflections
     observation,
     note,
     completed,
+    title,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4914,6 +4924,12 @@ class $DailyReflectionsTable extends DailyReflections
         completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
       );
     }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
     return context;
   }
 
@@ -4971,6 +4987,10 @@ class $DailyReflectionsTable extends DailyReflections
         DriftSqlType.bool,
         data['${effectivePrefix}completed'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
     );
   }
 
@@ -4993,6 +5013,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
   final String? observation;
   final String note;
   final bool completed;
+  final String? title;
   const DailyReflection({
     required this.id,
     required this.periodId,
@@ -5006,6 +5027,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     this.observation,
     required this.note,
     required this.completed,
+    this.title,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5032,6 +5054,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     }
     map['note'] = Variable<String>(note);
     map['completed'] = Variable<bool>(completed);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
     return map;
   }
 
@@ -5057,6 +5082,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           : Value(observation),
       note: Value(note),
       completed: Value(completed),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
     );
   }
 
@@ -5078,6 +5106,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       observation: serializer.fromJson<String?>(json['observation']),
       note: serializer.fromJson<String>(json['note']),
       completed: serializer.fromJson<bool>(json['completed']),
+      title: serializer.fromJson<String?>(json['title']),
     );
   }
   @override
@@ -5096,6 +5125,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       'observation': serializer.toJson<String?>(observation),
       'note': serializer.toJson<String>(note),
       'completed': serializer.toJson<bool>(completed),
+      'title': serializer.toJson<String?>(title),
     };
   }
 
@@ -5112,6 +5142,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     Value<String?> observation = const Value.absent(),
     String? note,
     bool? completed,
+    Value<String?> title = const Value.absent(),
   }) => DailyReflection(
     id: id ?? this.id,
     periodId: periodId ?? this.periodId,
@@ -5127,6 +5158,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     observation: observation.present ? observation.value : this.observation,
     note: note ?? this.note,
     completed: completed ?? this.completed,
+    title: title.present ? title.value : this.title,
   );
   DailyReflection copyWithCompanion(DailyReflectionsCompanion data) {
     return DailyReflection(
@@ -5150,6 +5182,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           : this.observation,
       note: data.note.present ? data.note.value : this.note,
       completed: data.completed.present ? data.completed.value : this.completed,
+      title: data.title.present ? data.title.value : this.title,
     );
   }
 
@@ -5167,7 +5200,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           ..write('practiceSnapshot: $practiceSnapshot, ')
           ..write('observation: $observation, ')
           ..write('note: $note, ')
-          ..write('completed: $completed')
+          ..write('completed: $completed, ')
+          ..write('title: $title')
           ..write(')'))
         .toString();
   }
@@ -5186,6 +5220,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     observation,
     note,
     completed,
+    title,
   );
   @override
   bool operator ==(Object other) =>
@@ -5202,7 +5237,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           other.practiceSnapshot == this.practiceSnapshot &&
           other.observation == this.observation &&
           other.note == this.note &&
-          other.completed == this.completed);
+          other.completed == this.completed &&
+          other.title == this.title);
 }
 
 class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
@@ -5218,6 +5254,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
   final Value<String?> observation;
   final Value<String> note;
   final Value<bool> completed;
+  final Value<String?> title;
   const DailyReflectionsCompanion({
     this.id = const Value.absent(),
     this.periodId = const Value.absent(),
@@ -5231,6 +5268,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     this.observation = const Value.absent(),
     this.note = const Value.absent(),
     this.completed = const Value.absent(),
+    this.title = const Value.absent(),
   });
   DailyReflectionsCompanion.insert({
     this.id = const Value.absent(),
@@ -5245,6 +5283,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     this.observation = const Value.absent(),
     this.note = const Value.absent(),
     this.completed = const Value.absent(),
+    this.title = const Value.absent(),
   }) : periodId = Value(periodId),
        localDate = Value(localDate);
   static Insertable<DailyReflection> custom({
@@ -5260,6 +5299,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     Expression<String>? observation,
     Expression<String>? note,
     Expression<bool>? completed,
+    Expression<String>? title,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5274,6 +5314,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
       if (observation != null) 'observation': observation,
       if (note != null) 'note': note,
       if (completed != null) 'completed': completed,
+      if (title != null) 'title': title,
     });
   }
 
@@ -5290,6 +5331,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     Value<String?>? observation,
     Value<String>? note,
     Value<bool>? completed,
+    Value<String?>? title,
   }) {
     return DailyReflectionsCompanion(
       id: id ?? this.id,
@@ -5304,6 +5346,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
       observation: observation ?? this.observation,
       note: note ?? this.note,
       completed: completed ?? this.completed,
+      title: title ?? this.title,
     );
   }
 
@@ -5346,6 +5389,9 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     if (completed.present) {
       map['completed'] = Variable<bool>(completed.value);
     }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
     return map;
   }
 
@@ -5363,7 +5409,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
           ..write('practiceSnapshot: $practiceSnapshot, ')
           ..write('observation: $observation, ')
           ..write('note: $note, ')
-          ..write('completed: $completed')
+          ..write('completed: $completed, ')
+          ..write('title: $title')
           ..write(')'))
         .toString();
   }
@@ -13175,6 +13222,7 @@ typedef $$DailyReflectionsTableCreateCompanionBuilder =
       Value<String?> observation,
       Value<String> note,
       Value<bool> completed,
+      Value<String?> title,
     });
 typedef $$DailyReflectionsTableUpdateCompanionBuilder =
     DailyReflectionsCompanion Function({
@@ -13190,6 +13238,7 @@ typedef $$DailyReflectionsTableUpdateCompanionBuilder =
       Value<String?> observation,
       Value<String> note,
       Value<bool> completed,
+      Value<String?> title,
     });
 
 final class $$DailyReflectionsTableReferences
@@ -13313,6 +13362,11 @@ class $$DailyReflectionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$RecoveryPeriodsTableFilterComposer get periodId {
     final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -13426,6 +13480,11 @@ class $$DailyReflectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RecoveryPeriodsTableOrderingComposer get periodId {
     final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -13499,6 +13558,9 @@ class $$DailyReflectionsTableAnnotationComposer
 
   GeneratedColumn<bool> get completed =>
       $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
 
   $$RecoveryPeriodsTableAnnotationComposer get periodId {
     final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
@@ -13591,6 +13653,7 @@ class $$DailyReflectionsTableTableManager
                 Value<String?> observation = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
+                Value<String?> title = const Value.absent(),
               }) => DailyReflectionsCompanion(
                 id: id,
                 periodId: periodId,
@@ -13604,6 +13667,7 @@ class $$DailyReflectionsTableTableManager
                 observation: observation,
                 note: note,
                 completed: completed,
+                title: title,
               ),
           createCompanionCallback:
               ({
@@ -13619,6 +13683,7 @@ class $$DailyReflectionsTableTableManager
                 Value<String?> observation = const Value.absent(),
                 Value<String> note = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
+                Value<String?> title = const Value.absent(),
               }) => DailyReflectionsCompanion.insert(
                 id: id,
                 periodId: periodId,
@@ -13632,6 +13697,7 @@ class $$DailyReflectionsTableTableManager
                 observation: observation,
                 note: note,
                 completed: completed,
+                title: title,
               ),
           withReferenceMapper: (p0) => p0
               .map(

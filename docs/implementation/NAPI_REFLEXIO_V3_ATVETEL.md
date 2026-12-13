@@ -8,6 +8,7 @@ A reflexió és egyetlen írási útja: ReflectionController → ReflectionStore
 
 ## Munkaterv és fájltulajdon
 
+- A címre a tulajdonos jóváhagyta az additív v20→v21 migrációt. Egymástól elkülönített feladatok: S) Drift-schema, migráció, régi szintetikus fixture és schema-gate; H) Történetem címmezője és fallbackje, célzott teszt; I) reflexiós adatút, közös címbeviteli UI és export/import roundtrip, majd integráció. A közös szerződés nullable `title`; a cím nem befolyásolja a jutalmat. S és H külön fájlokat birtokol, I integrál és ellenőriz.
 - A: valós Practice képernyő aktiválás → Reflexió megnyitás / ID / már nyitott wizard hiba reprodukálása és javítása, `lib/features/reflection/{application,data}` és célzott practice-integrációs tesztek. A képernyőre ne írjon. A történeti / válaszolt snapshot változatlanságát és hibakezelést tesztelje.
 - P: egész appos Android/iOS natív snapshot-védelem és meglévő lifecycle/lock integráció. Tulajdon: `android/app/src/main/kotlin`, `ios/Runner`, `lib/app` csak szükség szerint, kapcsolódó tesztek; dokumentálja a platformkorlátokat. A backup beállításokat ne módosítsa. Valódi telefon hiányát ne nevezze teszteredménynek.
 - E: közös editor színindikátorok és hangmemómenü/kártya. Tulajdon: `lib/core/editor`, `lib/core/voice/presentation`, meglévő közös témaszínek és célzott tesztjeik; ne módosítsa a reflexió képernyőt.
@@ -22,7 +23,7 @@ A reflexió és egyetlen írási útja: ReflectionController → ReflectionStore
 | V3-02 | prompt 2 / ReflectionPage | irányhelyes, megszakítható egyoldalas swipe/CTA slide; őrök, editor, kisegítő mozgás | widget/gesztus + egymást követő frame-ek | DONE |
 | V3-03 | prompt 3 / editor host, ReflectionPage | valódi fókusznézet; egy inset tulajdonos, rail, biztonságos rögzítés, állapot | widget/inset és Android/iPhone IME; frame-ek | PARTIAL |
 | V3-04 | prompt 4 / közös artwork | íróoldal és fókusz közös témázott háttér a CTA mögött | widget és reprezentatív kép | DONE |
-| V3-05 | prompt 5 / v20 schema, history és backup | saját tartós cím, régi fallback, export/import, v20 fixture; v21 csak felhasználói jóváhagyással | szintetikus nem üres v20 migráció és roundtrip, schema gate | BLOCKED |
+| V3-05 | prompt 5 / v20 schema, history és backup | saját tartós cím, régi fallback, export/import, v20 fixture; jóváhagyott v21 | szintetikus nem üres v20 migráció, SQLite-snapshot, schema gate; alkalmazásos export/import hiányzik | PARTIAL |
 | V3-06 | prompt 6 / közös editor rail | külön élő színindikátorok, kijelölés/vegyes/default, hozzáférhetőség | editor widgettesztek | DONE |
 | V3-07 | prompt 7 / native lifecycle + app lock | OS snapshot előtt privacy overlay, lock és Android/iOS fallback megőrzése | platformteszt + fizikai Recents/appváltó | PARTIAL |
 | V3-08 | prompt 8 / közös voice panel | lekerekített igazított menü, témázható gradient, biztonságos műveletek, szűk/nagy betű | widget + referencia-összevetés | DONE |
@@ -30,6 +31,6 @@ A reflexió és egyetlen írási útja: ReflectionController → ReflectionStore
 | V3-10 | user / kiadás | valamennyi kész követelmény + zöld teljes gate, pusholt journal, pontos SHA signed HUMAN APK és hash | Actions + letöltött bájtok | BLOCKED |
 | V3-11 | AGENTS / határok | állapot- és függőségtulajdon, közös eszközök újrahasználata | teljes helyi boundary suite 76/76; végső CI még hátra | PARTIAL |
 
-A V3-05-höz szükséges szűk nullable `daily_reflections.title` + 20→21 migrációra felhasználói jóváhagyást kértünk; az egyéb pontok attól függetlenül megvalósíthatók. Ha a jóváhagyás nem érkezik meg, teljes V3 APK nem adható ki. Android és iOS fizikai tesztkörnyezet rendelkezésre állását külön igazolni kell.
+A V3-05-höz szükséges szűk nullable `daily_reflections.title` + 20→21 migrációt a felhasználó jóváhagyta. A v141 alkalmazásforrásban nincs megvalósított teljes adat- és hangfájlokat kezelő kézi export/import; az adatbázis-fájlmásolás nem helyettesíti annak alkalmazásos próbáját. A hiány átvételi kezeléséről külön döntést kértünk. Android és iOS fizikai tesztkörnyezet rendelkezésre állását külön igazolni kell.
 
 A DONE kizárólag a felsorolt szoftveres / forrásszintű vizsgálatokra vonatkozik. A V3-03 az Android és iPhone fizikai IME-vizsgálata, valamint a jóváhagyásra váró cím bekötése miatt részleges; V3-07 a fizikai appváltó és biometria hiányában részleges. A V3-10 nem teljes, amíg a címroundtrip és a teljes végső HUMAN kapu nem zöld.

@@ -584,8 +584,10 @@ void main() {
     expect('HajnalEditor('.allMatches(reflection), hasLength(2));
     expect('HajnalEditor('.allMatches(panic), hasLength(1));
     expect(history, contains('HajnalEditorReader('));
+    expect('TextField('.allMatches(reflection), hasLength(1));
+    expect(reflection, contains("Key('reflection-title')"));
+    expect(panic, isNot(contains('TextField(')));
     for (final source in [reflection, panic]) {
-      expect(source, isNot(contains('TextField(')));
       expect(source, isNot(contains('MediaQuery.viewInsetsOf')));
     }
     expect('quill.QuillController('.allMatches(editor), hasLength(1));

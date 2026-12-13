@@ -13,6 +13,25 @@ import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
+  test('reflection title is loaded with completed history records', () async {
+    final db = HajnalDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final period = await RecoveryRepository(
+      db,
+    ).initialize(DateTime(2025), DateTime(2025, 1, 3));
+    await db.customStatement(
+      "INSERT INTO daily_reflections (period_id, local_date, body, title, completed) "
+      "VALUES (${period.id}, '2025-01-03', 'A jegyzet tartalma', '  Egyéni cím  ', 1), "
+      "(${period.id}, '2025-01-04', 'Korábbi feljegyzés', NULL, 1)",
+    );
+    final reflections = (await HistoryRepository(
+      db,
+    ).watch().first).single.reflections;
+    expect(reflections.first.title, '  Egyéni cím  ');
+    expect(reflections.last.title, isNull);
+    expect(reflections.first.text, 'A jegyzet tartalma');
+  });
+
   test(
     'seeded chapter has two hundred events without affecting real periods or reset',
     () async {

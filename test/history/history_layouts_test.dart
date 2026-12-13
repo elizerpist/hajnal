@@ -177,6 +177,49 @@ String currentMonth(WidgetTester tester) => tester
     .data!;
 
 void main() {
+  testWidgets('custom reflection titles appear in every layout and detail', (
+    tester,
+  ) async {
+    final period = HistoryPeriod(
+      id: 1,
+      start: DateTime(2025, 1, 14),
+      createdAt: DateTime.utc(2025, 1, 14),
+      closedAt: null,
+      notes: [],
+      reflections: [
+        HistoryReflection(
+          1,
+          DateTime(2025, 1, 14),
+          'Megőrzött törzs',
+          title: '  Egyéni cím  ',
+        ),
+        HistoryReflection(
+          2,
+          DateTime(2025, 1, 15),
+          'Régi reflexió törzse',
+          title: '   ',
+        ),
+      ],
+    );
+    await mount(tester, periods: [period]);
+    for (final layout in [null, 'Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
+      if (layout != null) await choose(tester, layout);
+      expect(find.text('Egyéni cím'), findsOneWidget, reason: '$layout');
+      expect(find.text('Napi reflexió'), findsOneWidget, reason: '$layout');
+    }
+    await tester.tap(find.text('Egyéni cím'));
+    await tester.pumpAndSettle();
+    expect(find.text('Egyéni cím'), findsNWidgets(2));
+    expect(find.text('Megőrzött törzs'), findsWidgets);
+    await tester.tap(find.text('Bezárás'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Naptár'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(HistoryCalendar), const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(find.text('Egyéni cím'), findsOneWidget);
+  });
+
   testWidgets(
     'layout selection belongs to the page and preserves calendar filter and period',
     (tester) async {

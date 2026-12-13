@@ -59,6 +59,16 @@ Map<String, List<String>> _columns(sqlite.Database db) => {
     ],
 };
 
+Map<String, List<String>> _columnDefinitions(sqlite.Database db) => {
+  for (final row in db.select(
+    "SELECT name FROM sqlite_master WHERE type='table'",
+  ))
+    row['name'] as String: [
+      for (final col in db.select('PRAGMA table_info("${row['name']}")'))
+        jsonEncode(col.values.toList()),
+    ],
+};
+
 Map<String, List<String>> _rows(
   sqlite.Database db,
   Map<String, List<String>> columns,
@@ -75,7 +85,7 @@ Map<String, List<String>> _rows(
 List<String> _otherSchema(sqlite.Database db) => [
   for (final row in db.select(
     '''SELECT type,name,tbl_name,sql FROM sqlite_master
-    WHERE NOT(type='table' AND name='voice_memos') ORDER BY type,name''',
+    WHERE NOT(type='table' AND name IN ('voice_memos', 'daily_reflections')) ORDER BY type,name''',
   ))
     jsonEncode(row.values.toList()),
 ];
@@ -90,6 +100,7 @@ void main() {
       final old = sqlite.sqlite3.open(file.path);
       final columns = _columns(old);
       final before = _rows(old, columns);
+      final oldDefinitions = _columnDefinitions(old);
       final schema = _otherSchema(old);
       old.dispose();
       final db = HajnalDatabase(NativeDatabase(file));
@@ -97,12 +108,21 @@ void main() {
       await db.close();
       final upgraded = sqlite.sqlite3.open(file.path);
       addTearDown(upgraded.dispose);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 20);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 21);
       expect(_rows(upgraded, columns), before);
+      final newDefinitions = _columnDefinitions(upgraded);
+      for (final table in oldDefinitions.keys) {
+        expect(
+          newDefinitions[table]!.take(oldDefinitions[table]!.length).toList(),
+          oldDefinitions[table],
+          reason: table,
+        );
+      }
       expect(_otherSchema(upgraded), schema);
       expect(_columns(upgraded), {
         ...columns,
         'voice_memos': [...columns['voice_memos']!, 'display_title'],
+        'daily_reflections': [...columns['daily_reflections']!, 'title'],
       });
       final title = upgraded.select('PRAGMA table_info(voice_memos)').last;
       expect(title['type'], 'TEXT');

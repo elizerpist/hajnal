@@ -94,7 +94,11 @@ void main() {
       await tester.pumpAndSettle();
       await swipe(tester, -250);
       expect(c.step, 1);
-      expect(find.text('Napi jegyzet').hitTestable(), findsOneWidget);
+      expect(find.text('Napi jegyzet'), findsOneWidget);
+      expect(
+        find.byKey(const Key('reflection-title')).hitTestable(),
+        findsOneWidget,
+      );
       await swipe(tester, -250);
       expect(c.step, 2);
       await expectPractice(tester);

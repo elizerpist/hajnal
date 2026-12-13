@@ -210,15 +210,9 @@ void main() {
     editorWidget.focusNode.requestFocus();
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     await tester.pumpAndSettle();
-    await Scrollable.ensureVisible(
-      tester.element(find.widgetWithText(TextButton, 'Kihagyom')),
-      alignment: 1,
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.getRect(find.text('Mentés és tovább')).bottom,
-      lessThan(tester.getRect(find.byKey(const Key('editor-rail'))).top),
-    );
+    expect(find.text('Kihagyom'), findsNothing);
+    expect(find.text('Mentés és tovább'), findsNothing);
+    expect(find.text('Adj egy kérdést'), findsNothing);
     final longText = List.generate(
       40,
       (i) => 'Ez a saját $i. sorom.',
@@ -249,6 +243,11 @@ void main() {
     expect(tester.state(find.byType(quill.QuillEditor)), same(originalState));
     final document = editor.document;
     final selection = editor.selection;
+    editorWidget.focusNode.unfocus();
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('editor-rail')), findsNothing);
+    expect(find.text('Mentés és tovább'), findsOneWidget);
     for (final finder in [
       find.text('Adj egy kérdést'),
       find.byTooltip('Másik kérdés'),
@@ -265,20 +264,6 @@ void main() {
       );
       await tester.tap(finder);
       await tester.pumpAndSettle();
-      final currentRender = tester
-          .widget<quill.QuillEditor>(find.byType(quill.QuillEditor))
-          .config
-          .editorKey!
-          .currentState!
-          .renderEditor;
-      final currentCaret = currentRender.localToGlobal(
-        currentRender.getLocalRectForCaret(editor.selection.extent).bottomLeft,
-      );
-      expect(
-        currentCaret.dy,
-        lessThan(tester.getRect(find.byKey(const Key('editor-rail'))).top),
-      );
-      expect(currentCaret.dy, greaterThan(0));
       expect(editor.document, same(document));
       expect(editor.selection, selection);
       expect(tester.state(find.byType(quill.QuillEditor)), same(originalState));

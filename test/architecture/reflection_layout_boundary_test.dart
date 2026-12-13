@@ -41,7 +41,8 @@ void main() {
       expect(page, isNot(contains('reflectionArtworks')));
       expect(page, isNot(contains('Image.asset(')));
       expect(page, isNot(contains('MediaQuery.viewInsetsOf')));
-      expect(page, isNot(contains('TextField(')));
+      expect('TextField('.allMatches(page), hasLength(1));
+      expect(page, contains("Key('reflection-title')"));
       expect(page, isNot(contains('copyWith(prompt:')));
       expect('HajnalEditorController('.allMatches(page), hasLength(2));
       expect('HajnalEditorHost('.allMatches(page), hasLength(1));

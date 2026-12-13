@@ -29,6 +29,7 @@ void main() {
     old.execute('DROP TABLE IF EXISTS water_rewards');
     old.execute('DROP TABLE IF EXISTS water_tiles');
     old.execute('DROP TABLE IF EXISTS water_inventory');
+    old.execute('ALTER TABLE daily_reflections DROP COLUMN title');
     old.execute('PRAGMA user_version=9');
     old.dispose();
     db = HajnalDatabase(NativeDatabase(file));
@@ -39,7 +40,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      20,
+      21,
     );
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type='table'")

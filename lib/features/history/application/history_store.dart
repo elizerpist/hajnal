@@ -35,12 +35,14 @@ class HistoryReflection {
     this.document,
     this.note = '',
     this.noteDocument,
+    this.title,
   });
   final int id;
   final DateTime date;
   final String text;
   final String? document;
   final String note;
+  final String? title;
   final String? noteDocument;
 }
 
@@ -94,10 +96,12 @@ class HistoryEvent {
     this.document,
     this.note = '',
     this.noteDocument,
+    this.title,
   });
   final HistoryEventType type;
   final DateTime date;
   final String detail;
+  final String? title;
   final int? noteId;
   final int? reflectionId;
   final int? meetingOccurrenceId;

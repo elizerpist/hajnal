@@ -209,3 +209,21 @@ A nyolcjegyű, áttetsző betű- és kiemelőszín-jelző alfaértékének elves
 külön RED teszt reprodukálta; a javítás utáni szerkesztői próba zöld.
 A végső helyi szerkesztő- és hangmemópróba 13/13 sikeres; az Ubuntu/proot
 környezetben futtatott teljes `flutter analyze --no-pub` nem talált hibát.
+
+A tulajdonos ezután engedélyezte a szűk, nullable címmezőt és a 20→21
+migrációt. A megvalósított cím nem része a teljesítési feltételnek; a régi v20
+fixture megmarad. A v141 forrásában nem található felhasználói teljes adat- és
+hangfájl-export/import: a meglévő SQLite-fájlmásolásos teszt nem alkalmazásos
+mentési funkció. A különbség átvételi kezeléséről tulajdonosi döntést kértünk;
+valós export/import sikerét nem állítjuk.
+
+A v20-as szintetikus mentés v21-re frissítésében minden régi sor és oszlop
+megmaradt; a migráció hibájának visszagörgetése, a címes adatbázis-fájl
+bezárás utáni másolása és visszaolvasása, a cím nélküli teljesítési feltétel,
+a Történetem nézetei és a title→törzs fókuszváltás szoftveresen ellenőrzött.
+A széles kör 188 sikeres tesztje mellett öt elavult fókusz-/életciklus-/sémaelvárást
+talált; a javított esetek külön újrapróbán átmentek. A 320×640, 150%-os
+címpróbában a képernyőn kívüli gombhoz előbb görgetni kell; ezt is vizsgálva
+a végső V3 layoutkör 7/7 zöld. A szoftveres képkockák továbbra sem igazolják
+a fizikai IME-t és appváltót. Végső CI és HUMAN aláírás még nem futott.
+Az utolsó módosítások utáni teljes `flutter analyze --no-pub` hibamentes.

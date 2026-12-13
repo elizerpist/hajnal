@@ -183,6 +183,7 @@ class DailyReflections extends Table {
   TextColumn get observation => text().nullable()();
   TextColumn get note => text().withDefault(const Constant(''))();
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
+  TextColumn get title => text().nullable()();
 }
 
 @TableIndex.sql('CREATE INDEX meeting_start_day ON meetings(start_local_date)')
@@ -396,7 +397,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -688,8 +689,12 @@ class HajnalDatabase extends _$HajnalDatabase {
       if (from >= 11 && from < 20) {
         await m.addColumn(voiceMemos, voiceMemos.displayTitle);
       }
+      // Earlier versions create the current reflection table during their upgrade.
+      if (from >= 8 && from < 21) {
+        await m.addColumn(dailyReflections, dailyReflections.title);
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 20');
+      await customStatement('PRAGMA user_version = 21');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

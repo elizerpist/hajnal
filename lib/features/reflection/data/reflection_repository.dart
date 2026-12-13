@@ -16,6 +16,7 @@ class ReflectionRepository implements ReflectionStore {
     date: DateTime.parse(row.localDate),
     mood: row.mood,
     prompt: row.prompt,
+    title: row.title,
     text: row.body,
     textDocument: row.bodyDocument,
     noteDocument: row.noteDocument,
@@ -122,6 +123,7 @@ class ReflectionRepository implements ReflectionStore {
               DailyReflectionsCompanion(
                 mood: Value(entry.mood),
                 prompt: Value(entry.prompt),
+                title: Value(entry.title),
                 body: Value(entry.text),
                 bodyDocument: Value(entry.textDocument),
                 noteDocument: Value(entry.noteDocument),

@@ -105,7 +105,11 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(controller.step, 1);
-    expect(find.text('Napi jegyzet').hitTestable(), findsOneWidget);
+    expect(find.text('Napi jegyzet'), findsOneWidget);
+    expect(
+      find.byKey(const Key('reflection-title')).hitTestable(),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -136,7 +140,97 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(controller.step, 1);
-    expect(find.text('Napi jegyzet').hitTestable(), findsOneWidget);
+    expect(find.text('Napi jegyzet'), findsOneWidget);
+    expect(
+      find.byKey(const Key('reflection-title')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('title stays editable through the IME layout and is saved', (
+    tester,
+  ) async {
+    final controller = await open(tester);
+    await tester.tap(find.text('Tovább'));
+    await tester.pumpAndSettle();
+    final title = find.byKey(const Key('reflection-title'));
+    expect(title, findsOneWidget);
+    await tester.tap(title);
+    await tester.enterText(title, 'Egy fontos nap');
+    final titleController = tester.widget<TextField>(title).controller!;
+    titleController.value = titleController.value.copyWith(
+      selection: const TextSelection.collapsed(offset: 5),
+      composing: const TextRange(start: 4, end: 10),
+    );
+    tester.view.viewInsets = const FakeViewPadding(bottom: 130);
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    await capture(tester, 'title-focus');
+    expect(title, findsOneWidget);
+    expect(tester.widget<TextField>(title).controller!.text, 'Egy fontos nap');
+    expect(tester.widget<TextField>(title).controller, same(titleController));
+    expect(titleController.selection, const TextSelection.collapsed(offset: 5));
+    expect(titleController.value.composing, const TextRange(start: 4, end: 10));
+    expect(tester.widget<TextField>(title).focusNode!.hasFocus, isTrue);
+    expect(find.text('Kész'), findsOneWidget);
+    expect(
+      tester
+          .widget<IgnorePointer>(
+            find.byKey(const Key('editor-rail-input-guard')),
+          )
+          .ignoring,
+      isTrue,
+    );
+    final editor = tester.widget<quill.QuillEditor>(
+      find.byType(quill.QuillEditor),
+    );
+    editor.focusNode.requestFocus();
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<IgnorePointer>(
+            find.byKey(const Key('editor-rail-input-guard')),
+          )
+          .ignoring,
+      isFalse,
+    );
+    await tester.tap(find.text('Kész'));
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    await capture(tester, 'title-normal');
+    await controller.idle;
+    expect(controller.entry!.title, 'Egy fontos nap');
+    expect(tester.widget<TextField>(title).controller!.text, 'Egy fontos nap');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('whitespace title returns to the default and a long title fits', (
+    tester,
+  ) async {
+    final controller = await open(tester);
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tovább'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tovább'));
+    await tester.pumpAndSettle();
+    final title = find.byKey(const Key('reflection-title'));
+    await tester.enterText(title, 'Egy nagyon hosszú cím ' * 10);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.enterText(title, '   ');
+    await tester.tap(find.text('Kész'));
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    await controller.idle;
+    expect(controller.entry!.title, isEmpty);
+    expect(tester.widget<TextField>(title).controller!.text, isEmpty);
+    expect(find.text('Napi jegyzet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
