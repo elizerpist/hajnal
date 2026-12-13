@@ -3,12 +3,14 @@
 Run under Ubuntu proot with its installed Pillow and librsvg; no downloads.
 Cairo's device translation retains world-space gradients and fractional extents.
 """
+import copy
 import ctypes as C
 import ctypes.util
 import hashlib
 import math
 from pathlib import Path
 import time
+import xml.etree.ElementTree as ET
 from PIL import Image
 
 class Rect(C.Structure):
@@ -22,6 +24,15 @@ def bind(lib,name,result,args):
 
 class Renderer:
     def __init__(self,svg):
+        root=ET.fromstring(svg)
+        composite='data-hybrid-composite'
+        marked=[node for node in root.iter() if composite in node.attrib]
+        if marked and (any(node not in list(root) or node.get(composite)!='atop' for node in marked)
+                       or root.get('opacity','1')!='1' or root.get('style')):
+            raise ValueError('unsupported SVG composite program context')
+        self.width,self.height=(float(root.get(key)) for key in ('width','height'))
+        if not all(math.isfinite(value) and value>0 for value in (self.width,self.height)):
+            raise ValueError('SVG requires positive authored logical dimensions')
         self.rsvg=C.CDLL(ctypes.util.find_library('rsvg-2'))
         self.cairo=C.CDLL(ctypes.util.find_library('cairo'))
         self.gobject=C.CDLL(ctypes.util.find_library('gobject-2.0'))
@@ -34,6 +45,7 @@ class Renderer:
         bind(self.cairo,'cairo_recording_surface_create',ptr,[integer,C.POINTER(Rect)])
         bind(self.cairo,'cairo_set_source_surface',None,[ptr,ptr,double,double])
         bind(self.cairo,'cairo_paint',None,[ptr])
+        bind(self.cairo,'cairo_set_operator',None,[ptr,integer])
         bind(self.cairo,'cairo_translate',None,[ptr,double,double])
         bind(self.cairo,'cairo_scale',None,[ptr,double,double])
         bind(self.cairo,'cairo_surface_flush',None,[ptr])
@@ -47,13 +59,46 @@ class Renderer:
         w,h=double(),double()
         if not self.rsvg.rsvg_handle_get_intrinsic_size_in_pixels(self.handle,C.byref(w),C.byref(h)):
             raise ValueError('SVG requires explicit logical dimensions')
-        self.width,self.height=w.value,h.value
-        viewport=Rect(0,0,self.width,self.height)
+        # Authored dimensions own tile coverage. Keep the native renderer viewport
+        # unchanged: older librsvg rounds intrinsic dimensions to float32.
+        viewport=Rect(0,0,w.value,h.value)
         self.recording=self.cairo.cairo_recording_surface_create(0x3000,C.byref(viewport))
         context=self.cairo.cairo_create(self.recording)
         try:
-            if not self.rsvg.rsvg_handle_render_document(self.handle,context,C.byref(viewport),None):
-                raise ValueError('librsvg recording failed')
+            if not marked:
+                if not self.rsvg.rsvg_handle_render_document(self.handle,context,C.byref(viewport),None):
+                    raise ValueError('librsvg recording failed')
+            else:
+                # Record the small source-ordered program once. Ordinary SVGs
+                # keep their original native rendering path above. Each pass
+                # owns the same native viewport; ATOP preserves accumulated alpha.
+                defs=[child for child in root if child.tag.endswith('}defs')]
+                passes=[];ordinary=[]
+                for child in root:
+                    if child in defs:continue
+                    if composite in child.attrib:
+                        if ordinary:passes.append((2,ordinary));ordinary=[]
+                        passes.append((5,[child]))
+                    else:ordinary.append(child)
+                if ordinary:passes.append((2,ordinary))
+                for operator,children in passes:
+                    document=ET.Element(root.tag,root.attrib)
+                    document.extend(copy.deepcopy(defs))
+                    for child in children:
+                        item=copy.deepcopy(child);item.attrib.pop(composite,None)
+                        document.append(item)
+                    renderer=Renderer(ET.tostring(document))
+                    try:
+                        self.cairo.cairo_set_operator(context,operator)
+                        if operator==2:
+                            # Keep native primitive recording for ordinary OVER
+                            # passes; nesting a surface can perturb edge alpha.
+                            if not self.rsvg.rsvg_handle_render_document(renderer.handle,context,C.byref(viewport),None):
+                                raise ValueError('librsvg composite recording failed')
+                        else:
+                            self.cairo.cairo_set_source_surface(context,renderer.recording,0,0)
+                            self.cairo.cairo_paint(context)
+                    finally:renderer.close()
         finally:self.cairo.cairo_destroy(context)
 
     def render(self,x,y,width,height,density):

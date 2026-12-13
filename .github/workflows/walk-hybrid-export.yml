@@ -1,42 +1,54 @@
-name: Offline hybrid map export
+name: Offline hybrid map correction
 on:
   push:
-    branches: ['infra/hajnal-hybrid-export-*']
+    branches: ['infra/hajnal-hybrid-export-36-37']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: offline-hybrid-export-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  export:
+  correct:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install official offline rendering libraries
+      - name: Install original producer libraries from official Ubuntu
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3-pil librsvg2-2 libcairo2
-      - name: Export every map, plane and density from pinned sources
-        timeout-minutes: 160
-        run: python3 scripts/export_walk_hybrid.py
-      - name: Verify complete catalog and source controls
+      - name: Check focused composition and pixel provenance contracts
         run: |
-          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p export_walk_hybrid_test.py
-          python3 scripts/walk_hybrid_evidence.py
-          git rev-parse HEAD > evidence/walkable-hybrid/export-source-commit.txt
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=test python3 -m unittest export_walk_hybrid_test.OcclusionCompositeTest export_walk_hybrid_test.OcclusionPatchGateTest
+      - name: Confirm complete source ordering on original producer
+        timeout-minutes: 5
+        run: |
+          mkdir -p occlusion-output/evidence/walkable-hybrid
+          python3 evidence/walkable-hybrid/prove-occlusion.py | tee occlusion-output/evidence/walkable-hybrid/occlusion-cloud-proof.log
+          cp evidence/walkable-hybrid/occlusion-proof.json occlusion-output/evidence/walkable-hybrid/occlusion-cloud-proof.json
+          for part in original corrected difference; do
+            cp "evidence/walkable-hybrid/occlusion-$part.png" "occlusion-output/evidence/walkable-hybrid/occlusion-cloud-$part.png"
+          done
+          git rev-parse HEAD > occlusion-output/evidence/walkable-hybrid/occlusion-source-commit.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-hybrid-cc3948e3cbc5fa2382bfab43984b9ac7bd56772b
+          run-id: 49025229102
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original-export
+      - name: Replay only declared correction bands and verify original cores
+        timeout-minutes: 30
+        run: |
+          mkdir -p occlusion-output/evidence/walkable-hybrid
+          python3 evidence/walkable-hybrid/patch-occlusion.py --artifact "$RUNNER_TEMP/original-export" | tee occlusion-output/evidence/walkable-hybrid/occlusion-cloud-export.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: offline-hybrid-${{ github.sha }}
+          name: hybrid-occlusion-${{ github.sha }}
           compression-level: 0
           retention-days: 7
-          path: |
-            assets/walkable_hybrid/
-            evidence/walkable-hybrid/source-audit.json
-            evidence/walkable-hybrid/export-source-commit.txt
-            evidence/walkable-hybrid/export-checkpoints/
-            evidence/walkable-hybrid/source-controls/
+          path: occlusion-output/

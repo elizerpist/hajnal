@@ -29,7 +29,7 @@ def compose_raster(image,layer,density,rect):
         if tile.get('empty') or not intersects(tile['dest'],rect):continue
         with Image.open(ROOT/tile['asset']) as source:
             x,y,w,h=tile['source']
-            core=source.crop((x,y,x+math.ceil(w),y+math.ceil(h)))
+            core=source.crop((x,y,x+math.ceil(w),y+math.ceil(h))).convert('RGBA')
             image.alpha_composite(core,(tile['core'][0]-ox,tile['core'][1]-oy))
 
 

@@ -251,10 +251,40 @@ def adapter37(source,source36):
     root.set('width','640');root.set('height','1459.2')
     reference=copy.deepcopy(root)
     es=legacy.index_svg(root);target=es['roads'];foreground=document_like(root)
-    for key,start,count in [('timber-crossing',65,83),('viaduct',147,169)]:
+    # Keep external lamp glows at their source position, before later stations.
+    # Their tint on already-painted near rails is derived with SOURCE_ATOP:
+    # G over F over B == (G atop F) over G over B, retaining F's alpha.
+    for key,start,count,lamps in [('viaduct',147,169,(151,166)),('timber-crossing',65,83,(69,80))]:
         group=es[key];require(len(group)==count,f'{key} rail source changed')
+        for ancestor in (root,es['tracks'],group):
+            require(not any(k in ancestor.attrib for k in ('opacity','style','filter','mask','clip-path')),
+                    f'{key} composite ancestor context changed')
         near=ET.SubElement(foreground,SVG+'g',{'transform':group.get('transform')})
-        for child in list(group)[start:]:near.append(copy.deepcopy(child));group.remove(child)
+        for index,child in list(enumerate(group))[start:]:
+            if index not in lamps:
+                near.append(copy.deepcopy(child));group.remove(child);continue
+            require(set(child.attrib)=={'transform'} and len(child)==7,f'{key} lamp context changed')
+            original=list(child)
+            solid=ET.SubElement(near,child.tag,child.attrib)
+            for i,item in enumerate(original):
+                if i not in (4,5):solid.append(copy.deepcopy(item));child.remove(item);continue
+                require(item.tag==SVG+'ellipse' and item.get('fill')==('url(#aura)' if i==4 else 'url(#sun)'),
+                        f'{key} lamp glow changed')
+                tint=ET.SubElement(foreground,SVG+'g',{'transform':group.get('transform'),
+                     'data-hybrid-composite':'atop','data-hybrid-source':f'{key}:{index}:{i}'})
+                ET.SubElement(tint,child.tag,child.attrib).append(copy.deepcopy(item))
+                near=ET.SubElement(foreground,SVG+'g',{'transform':group.get('transform')})
+                solid=ET.SubElement(near,child.tag,child.attrib)
+    # Kockavölgy's later violet halo crosses the middle of the viaduct. Keep
+    # its original in decoration and derive only its tint on near-rail alpha.
+    field=es['basalt-field']
+    require(field.get('transform')=='scale(0.64)','violet halo transform changed')
+    violet=[n for n in field if n.get('fill')=='url(#purple)']
+    require(len(violet)==1 and violet[0].attrib=={'cx':'468','cy':'963','rx':'150','ry':'108',
+            'fill':'url(#purple)','opacity':'0.14'},'violet halo source changed')
+    tint=ET.SubElement(foreground,SVG+'g',{'transform':field.get('transform'),
+         'data-hybrid-composite':'atop','data-hybrid-source':'basalt-field:purple'})
+    tint.append(copy.deepcopy(violet[0]))
     # In the source the atmosphere follows the actor: keep that occlusion.
     atmosphere=es['atmosphere'];root.remove(atmosphere);foreground.append(atmosphere)
     shadows=es['path-shadows'];es['tracks'].remove(shadows)
