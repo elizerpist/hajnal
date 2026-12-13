@@ -1,0 +1,15 @@
+{
+  "source_sha": "93da73ce11786512f6ccdfbddc6f9ab6ac11123e",
+  "run_url": "https://github.com/elizerpist/hajnal/actions/runs/49168278034",
+  "job_id": 151252818840,
+  "runtime": "Android API35 x86_64 emulator",
+  "physical_device": false,
+  "fixture_duration_ms": 90000,
+  "samples": 16,
+  "first_position_ms": 349,
+  "last_position_ms": 8189,
+  "maximum_layer_delta_ms": 0,
+  "backward_jump_reproduced": false,
+  "original_phone_cause": "unproven",
+  "extraction_self_checks": 4
+}

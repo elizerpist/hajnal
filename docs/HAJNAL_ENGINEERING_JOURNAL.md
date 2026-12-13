@@ -226,6 +226,25 @@ A javítások utáni teljes `flutter analyze --no-pub` hibamentes. A natív
 hangkontrollhoz pusholt WIP forrás készül; a szükséges v22 sémaengedély és a
 point-5 befejezése továbbra is a végső HUMAN kiadás feltétele.
 
+A mérési WIP `07cdf308b3b62c31b566a2e4fd7e8b2f57d7b78b` pusholva.
+A [49168278034 natív kontrollban](https://github.com/elizerpist/hajnal/actions/runs/49168278034)
+a v142 jobja sikeres: Android API35/x86_64 emulátoron a 90 s szintetikus hang
+16 mintája 349→8189 ms között haladt, mindhárom réteg eltérése 0 ms; visszaugrás
+nem reprodukálódott ebben a rövid próbában. A telefonos ok nyitott. A tisztított
+valós konzoltrace: `evidence/napi-reflexio-v4/native/v142-trace.txt`.
+Az utólagos adb-kiolvasás az eltávolított tesztapp miatt `run-as: unknown package`
+szöveget írt, amit az eredeti puszta nemüres-fájl ellenőrzés nem utasított el.
+A konzolból kinyert mérési adat valódi; a hibás trace.txt nem bizonyíték.
+Az új kinyerés header-, exact-SHA- és sikeres eredmény-ellenőrzéssel zár; valid,
+hiányzó eredményű, eltérő SHA-jú és üres naplóval négy helyi önellenőrzés sikerült.
+
+Az új jelölt jobja a harness `frame.state.name` dinamikus hívásával hibázott:
+az enum `.name` statikus kiterjesztés. A javítás `(frame.state as Enum).name`;
+alkalmazáskód-változás nincs. A már sikeres v142 kontrollt nem ismételjük meg;
+a kézi diagnosztikai workflow ezután a kiválasztott egyetlen forrást futtatja.
+Ez még nem HUMAN kiadás, és az A/B tartós válasz/teljes UI továbbra is a külön
+sémaengedélyhez kötött.
+
 Fizikai Android/iPhone IME-animációt és telefonos lejátszást nem teszteltünk.
 A Google automatikus mentés tiltása változatlan. Személyes mentést, Ösvényt,
 appzárat és hordozható archívumot nem módosítunk. A szükséges sémaengedély és

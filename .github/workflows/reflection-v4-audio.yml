@@ -1,27 +1,26 @@
 name: Reflection V4 native audio control
 on:
-  push:
-    branches: [feat/hajnal-reflexio-v4]
-    paths: [.github/workflows/reflection-v4-audio.yml]
   workflow_dispatch:
+    inputs:
+      source:
+        description: Synthetic control source (v142 baseline already measured)
+        type: choice
+        default: candidate
+        options: [candidate, v142]
 permissions:
   contents: read
 jobs:
   known-audio:
-    strategy:
-      fail-fast: false
-      matrix:
-        source: [v142, candidate]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      SOURCE: ${{ inputs.source }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Select measured source and retain identical synthetic control
-        env:
-          SOURCE: ${{ matrix.source }}
         run: |
           cp integration_test/voice_playback_trace_test.dart "$RUNNER_TEMP/voice-control.dart"
           cp scripts/reflection_v4_audio_control.sh "$RUNNER_TEMP/voice-control.sh"
@@ -48,8 +47,6 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Measure native player, coordinator and rendered track
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          SOURCE: ${{ matrix.source }}
         with:
           api-level: 35
           arch: x86_64
@@ -60,5 +57,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-audio-${{ matrix.source }}
+          name: native-audio-${{ inputs.source }}
           path: evidence/native-audio/

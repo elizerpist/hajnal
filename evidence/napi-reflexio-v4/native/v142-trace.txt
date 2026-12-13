@@ -1,0 +1,23 @@
+HAJNAL_VOICE_PLAYBACK_SYNTHETIC_V1
+source_sha=93da73ce11786512f6ccdfbddc6f9ab6ac11123e
+runtime=android physical_device_claim=false
+fixture=generated_pcm_tone duration_ms=90000 sample_rate=8000 mono=true
+memo=A session=S1 source_load=probe
+memo=A session=S1 source_load=play explicit_seek=false
+memo=A session=S1 sample=0 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=349 coordinator_ms=349 rendered_ms=349 explicit_seek=false
+memo=A session=S1 sample=1 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=909 coordinator_ms=909 rendered_ms=909 explicit_seek=false
+memo=A session=S1 sample=2 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=1469 coordinator_ms=1469 rendered_ms=1469 explicit_seek=false
+memo=A session=S1 sample=3 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=2029 coordinator_ms=2029 rendered_ms=2029 explicit_seek=false
+memo=A session=S1 sample=4 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=2477 coordinator_ms=2477 rendered_ms=2477 explicit_seek=false
+memo=A session=S1 sample=5 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=3037 coordinator_ms=3037 rendered_ms=3037 explicit_seek=false
+memo=A session=S1 sample=6 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=3485 coordinator_ms=3485 rendered_ms=3485 explicit_seek=false
+memo=A session=S1 sample=7 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=4045 coordinator_ms=4045 rendered_ms=4045 explicit_seek=false
+memo=A session=S1 sample=8 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=4605 coordinator_ms=4605 rendered_ms=4605 explicit_seek=false
+memo=A session=S1 sample=9 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=5053 coordinator_ms=5053 rendered_ms=5053 explicit_seek=false
+memo=A session=S1 sample=10 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=5613 coordinator_ms=5613 rendered_ms=5613 explicit_seek=false
+memo=A session=S1 sample=11 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=6061 coordinator_ms=6061 rendered_ms=6061 explicit_seek=false
+memo=A session=S1 sample=12 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=6621 coordinator_ms=6621 rendered_ms=6621 explicit_seek=false
+memo=A session=S1 sample=13 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=7181 coordinator_ms=7181 rendered_ms=7181 explicit_seek=false
+memo=A session=S1 sample=14 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=7629 coordinator_ms=7629 rendered_ms=7629 explicit_seek=false
+memo=A session=S1 sample=15 state=unavailable_v142_port playing=true duration_ms=90000 native_ms=8189 coordinator_ms=8189 rendered_ms=8189 explicit_seek=false
+result=pass backward_jump_reproduced=false original_phone_cause=unproven

@@ -78,3 +78,12 @@ seek/semantika, interrupt/close, reflexiós gesztushatár, history-deletion és
 voice-boundary célzott kör **15/15 zöld**, exit 0. Új B-tap továbbra is működik.
 
 A fenti javítások utáni teljes `flutter analyze --no-pub` hibamentes, exit 0.
+
+Natív WIP-kontroll: `07cdf308b3b62c31b566a2e4fd7e8b2f57d7b78b`,
+[49168278034](https://github.com/elizerpist/hajnal/actions/runs/49168278034).
+A v142 jobja sikeres (16× egyező player/coordinator/render, 349→8189 ms,
+90 s szintetikus hang). A candidate harness enum-`.name` hívása hibás volt;
+statikus `Enum` cast javítja, appkód változtatása nélkül. A konzoltrace
+kinyerése exact-SHA/header/pass feltételekkel ellenőrzött; a nemüres fájlnak
+látszó `run-as` hibaszöveg nem bizonyíték. A valid/hiányzó pass/eltérő SHA/üres
+napló négy önellenőrzése zöld. V4-02 még PARTIAL a javított candidate méréséig.

@@ -90,7 +90,7 @@ void main() {
       ) {
         nativePosition = frame.position as Duration;
         loadedDuration = frame.duration as Duration?;
-        nativeState = frame.state.name as String;
+        nativeState = (frame.state as Enum).name;
       });
     } on NoSuchMethodError {
       native = (platformApi.positions as Stream<Duration>).listen((value) {
