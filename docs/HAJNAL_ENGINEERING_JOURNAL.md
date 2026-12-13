@@ -227,3 +227,9 @@ címpróbában a képernyőn kívüli gombhoz előbb görgetni kell; ezt is vizs
 a végső V3 layoutkör 7/7 zöld. A szoftveres képkockák továbbra sem igazolják
 a fizikai IME-t és appváltót. Végső CI és HUMAN aláírás még nem futott.
 Az utolsó módosítások utáni teljes `flutter analyze --no-pub` hibamentes.
+
+A kézi alkalmazásadat-export/import hiányának jelzése után a tulajdonos ismét
+kérte a teszt-APK elkészítését. A HUMAN kiadási kapu ennek megfelelően a
+tesztjelölten fut; az alkalmazásos export/import hiánya és annak nem ellenőrzött
+oda-vissza útja változatlanul nyitott. A szintetikus SQLite-snapshot nem
+helyettesíti a teljes mentési funkciót, a telefonos próbák szintén nyitottak.
