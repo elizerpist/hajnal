@@ -96,3 +96,14 @@ aláírás a jóváhagyott HUMAN workflow-ban fut, a helyi teljes kört nem
 ismételtük meg. Az adatbázisséma kizárólag az engedélyezett nullable címmel
 bővült; a térkép, appzár, onboarding és más szerkesztők alapmódja nem
 változott. Személyes mentéshez nem történt hozzáférés.
+
+
+## HUMAN v140 átadás
+
+[Átadási jegyzék és közvetlen APK](HUMAN_V140_RECEIPT.md).
+Alkalmazáscommit: `5387bcb48b7d8f0d941b2d12cbaec375441365e0`.
+A jóváhagyott [HUMAN workflow](https://github.com/elizerpist/hajnal/actions/runs/49112384167) egyszer végig zöld:
+1429 Flutter-teszt és minden forrás/séma/buildkapu, majd aláírás és staging.
+A telefonra letöltött fájl hash-e, aláírója, csomagja, v140 verziója és
+manifest-buildSHA-ja külön is ellenőrzött. Az összes checklist-tétel DONE.
+Ez az utólagos dokumentációs bizonylat nem változtat az APK forrásán.

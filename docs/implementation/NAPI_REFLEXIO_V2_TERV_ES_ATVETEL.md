@@ -97,7 +97,7 @@ engedélytől függ. A térkép, appzár, onboarding és személyes mentés kív
 | NR2-11 | prompt §3 / completion | lapváltás nem finish; explicit CTA jelentése, egy idővonali esemény és jutalomszabály marad | repository/history regresszió | DONE |
 | NR2-12 | prompt / theme | szerepenkénti SVG csere, alfa megmarad; alternatív témában sincs CTA-törés | mapper teszt és appkép | DONE |
 | NR2-13 | AGENTS / architecture | egy editor-, inset-, voice-, draft- és tokenút, UI nem végez I/O-t | határtesztek és diff | DONE |
-| NR2-14 | prompt + későbbi APK-kérés / delivery | célzott zöld tesztek/analyze, képek, commit/push és HUMAN átadás | eredményjegyzék, remote SHA és kiadási bizonylat | PARTIAL |
+| NR2-14 | prompt + későbbi APK-kérés / delivery | célzott zöld tesztek/analyze, képek, commit/push és HUMAN átadás | eredményjegyzék, remote SHA és kiadási bizonylat | DONE |
 
 ## Korábbi részátadás — 72431c0b (történeti állapot)
 
@@ -162,7 +162,7 @@ sorosítja az átnevezést, a hibát a coordinator/controller jelzi.
 - [x] T7 — független, csak olvasó kiadási audit: engedélyezett ref, aktuális
   foglalások/futások, legutóbbi versionCode és a pontos SHA draftfeltételei.
   Külön agent végezheti, forrásmódosítás, SDK vagy workflow-indítás nélkül.
-- [ ] T8 — root: célzott teszt/analyze és az érintett menü/cím végállapot képe;
+- [x] T8 — root: célzott teszt/analyze és az érintett menü/cím végállapot képe;
   checklist és eredményjegyzék, commit/push. A végleges pontos jelöltön a
   jóváhagyott GitHub HUMAN workflow teljes ellenőrzése egyszer, utána aláírás.
   Ugyanaz a csomag/aláíró, az utolsónál nagyobb versionCode. Letölthető APK
@@ -176,8 +176,8 @@ A teljes helyi CI-t nem duplázzuk: a végső teljes kaput a HUMAN workflow futt
 | ID | Forrás / terület | Elfogadási feltétel | Ellenőrzés | Állapot |
 |---|---|---|---|---|
 | NR2-15 | legutóbbi user / migráció | kizárólag nullable cím + v20, régi adat/id/fájl megmarad | v19 szintetikus upgrade/rollback és diff | DONE |
-| NR2-16 | legutóbbi user / HUMAN | pontos végleges SHA, kötelező teljes kapu, egy aláírt rátelepíthető normál lib/main.dart APK | jóváhagyott workflow és letöltött bájtok | NOT DONE |
-| NR2-17 | AGENTS / átadás | helyi Download/fluvi APK, közvetlen link, build SHA és APK SHA-256 | letöltés/hash/aláíró/csomag/versionCode | NOT DONE |
+| NR2-16 | legutóbbi user / HUMAN | pontos végleges SHA, kötelező teljes kapu, egy aláírt rátelepíthető normál lib/main.dart APK | jóváhagyott workflow és letöltött bájtok | DONE |
+| NR2-17 | AGENTS / átadás | helyi Download/fluvi APK, közvetlen link, build SHA és APK SHA-256 | letöltés/hash/aláíró/csomag/versionCode | DONE |
 
 ## Engedélyezett címmentés — végső helyi ellenőrzés
 
@@ -220,3 +220,18 @@ aktív Átnevezés látszik; a 03-as képen az IME helye szimulált, a teljes al
 művelet elérhető. Mindkét témában folytonos a CTA mögötti háttér. Nincs új
 pixelhangolási kör. Az implementációs tételek (NR2-01…13 és 15) DONE;
 csak a push/build/letöltés átadási bizonyítéka vár a HUMAN folyamatra.
+
+## Lezárt HUMAN átadás — 2026-12-13
+
+Minden NR2 tétel DONE. Alkalmazáscommit: `5387bcb48b7d8f0d941b2d12cbaec375441365e0`.
+A [49112384167 futás](https://github.com/elizerpist/hajnal/actions/runs/49112384167) attempt1:
+a teljes kötelező kapu (1429 zöld Flutter-teszt, analyze, formázás, export,
+release/DST, codegen és v20 sémadiff), majd az aláírás/azonosság/stage sikeres.
+Egyetlen új HUMAN APK készült, versionCode140, azonos csomag és aláíró.
+A telefon Download/fluvi mappájába ténylegesen letöltött fájl 428787084
+bájt; SHA-256: `a51e3499b6a8d643b876048357ad40268709f816d4fb9e38458155197abe5f86`.
+Az apksigner, az aapt csomag/verzió és manifest-buildSHA ellenőrzése sikeres;
+a hash a GitHub asset és mindkét buildmetaadat értékével egyezik.
+[Átadási jegyzék](../../evidence/napi-reflexio-v2/HUMAN_V140_RECEIPT.md).
+A korábbi PARTIAL/BLOCKED sorok kizárólag a megjelölt korábbi állapot története.
+A telefonos mikrofon/IME elfogadás továbbra is a tulajdonos feladata.

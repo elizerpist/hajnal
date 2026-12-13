@@ -133,3 +133,20 @@ A végleges képrögzítés 1/1 zöld, a hét friss appkép az öt referenciáva
 közvetlenül átnézve. A saját memócím és az aktív menü, az IME melletti alsó
 műveletek és mindkét témában folytonos CTA-háttér ellenőrzött. Ez szoftveres
 vizuális bizonyíték; nem telefonos mikrofon- vagy billentyűzetpróba.
+
+
+### Napi reflexió v2 — HUMAN v140 átadás
+
+Alkalmazáscommit: `5387bcb48b7d8f0d941b2d12cbaec375441365e0`. A [49112384167 HUMAN futás](https://github.com/elizerpist/hajnal/actions/runs/49112384167)
+1. próbája a teljes végső ellenőrzést egyszer, aláírás előtt végrehajtotta:
+1429 Flutter-teszt, analyze, formázás, export/release/DST, codegen és v20
+sémadiff zöld. Az aláírt, normál lib/main.dart v140 APK elkészült és stagingje
+sikeres; az APK-t ténylegesen letöltöttük a telefon Download/fluvi mappájába.
+Méret 428787084 bájt; a letöltött bájtok SHA-256-a
+`a51e3499b6a8d643b876048357ad40268709f816d4fb9e38458155197abe5f86`. Ez egyezik mindkét buildmetaadattal és a GitHub asset
+digesttel. apksigner exit0, változatlan 1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383 aláíró;
+aapt szerint hu.elizerpist.hajnal, versionCode140 és teljes manifest-buildSHA
+helyes. [Átadási jegyzék](../evidence/napi-reflexio-v2/HUMAN_V140_RECEIPT.md).
+Az utóbejegyzés csak dokumentáció; az alkalmazáscommit változatlan.
+Fizikai mikrofon- és billentyűzettesztet a tulajdonos végez, ilyen eredményt
+nem jelentettünk. A személyes mentés érintetlen.
