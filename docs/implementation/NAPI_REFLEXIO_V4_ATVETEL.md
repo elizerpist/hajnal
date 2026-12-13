@@ -32,7 +32,7 @@ Forrás: `HAJNAL_NAPI_REFLEXIO_V4_JAVITAS_PROMPT.md`, design commit `0581747ef51
 | V4-09 | prompt 5 | schema/migráció | jóváhagyott additív v22; teljes v21 fixture és régi adatok/kapcsolatok megőrzése | szintetikus nem üres v21→v22, rollback, schema gate | DONE |
 | V4-10 | prompt 5 | régi nap/lezárt időszak | múlt nem köt élő PracticeStore-hoz; hiba külön retry, null draft és üres állapot helyes | unit/SQLite/widget | DONE |
 | V4-11 | prompt/AGENTS | határok és regresszió | nincs extra reward/timeline; backup tiltva, lock/Ösvény/archívum érintetlen | boundary + regressziós tesztek/forrásdiff | DONE |
-| V4-12 | átadás | GitHub HUMAN | pusholt kód/journal, teljes zöld exact-SHA gate, egy aláírt updateable APK, tényleges hash és letöltés | Actions, signer/package/version/SHA/APK bájtok | PARTIAL |
+| V4-12 | átadás | GitHub HUMAN | pusholt kód/journal, teljes zöld exact-SHA gate, egy aláírt updateable APK, tényleges hash és letöltés | Actions, signer/package/version/SHA/APK bájtok | DONE |
 
 A DONE szoftveres tesztet vagy a prompt által kért ellenőrzési határ dokumentálását jelöl, nem fizikai telefonos elfogadást. V4-05 teljesítése a hiány őszinte jelölése; a fizikai Android/iPhone próba továbbra is nyitott, a telefonos tesztet a felhasználó végzi. Az alábbi korábbi állapotfelvételek a jóváhagyás előtti helyzetet őrzik.
 
@@ -125,3 +125,26 @@ Az új A/B SQLite-adattárolási és reflection-boundary próbák első futása 
 - V4-01–11 szoftveres teljesítése/telefonos határjelölése kész. V4-12 a kiadás természetes, commit utáni lépése: teljes végső exact-SHA HUMAN gate, majd egy aláírt APK és a letöltött bájtok ellenőrzése. Implementációs pontot a build nem helyettesít.
 
 A végső teljes `flutter analyze --no-pub` hibamentes, exit 0 (58,9 s); a formázás és a diff whitespace-ellenőrzése tiszta. A korábbi három zárójelezési lint és egy felesleges tesztimport javítása működést nem módosít. A végleges alkalmazáscommit és ez a journal a HUMAN teljes ellenőrzése/aláírása előtt kerül pushra.
+
+## HUMAN v143 átadás lezárva
+
+Alkalmazáscommit: `6867e394ae2876dc176b9f26981b2ffa19af6f09`. Az egyetlen
+[49174625801 HUMAN futás](https://github.com/elizerpist/hajnal/actions/runs/49174625801)
+teljesen zöld; teljes elemzés, **1510/1510 teszt**, codegen és v22 schema gate
+az aláírás előtt. Foglalás: ugyanez a SHA és run, attempt 1.
+
+Az exact-SHA APK a `/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_6867e394ae28.apk`
+fájlba letöltve, 429180592 bájt. A tényleges bájtok SHA-256-a
+`244e316d1dbd8f2ddb615c650828bc1c8c8370f3315bbb0af2523451221e9dd4`,
+egyezik mindkét kiadási jegyzékkel. APK Signature Scheme v2 hiteles, egyetlen
+4096 bites RSA aláíró, azonos a v142-vel; `hu.elizerpist.hajnal`, versionCode
+143, manifestben a teljes source SHA és `allowBackup=false`. A közvetlen
+aláírt letöltés HTTP 200 és pontosan egyező bájthossz. Részletes, nem titkos
+ellenőrzési jegyzék: `evidence/napi-reflexio-v4/delivery.json`.
+
+A build után csak artifact-azonosságot/letölthetőséget ellenőriztünk és az
+átadási tényeket rögzítettük. Ez a lezáró commit kizárólag dokumentáció és
+átadási bizonyíték; alkalmazáskódot nem változtat, új APK-kört nem indít.
+Minden V4 szoftveres és átadási pont DONE. A fizikai Android/iPhone IME és
+telefonos hangteszt továbbra sem végzett; az eredeti telefonos visszaugrás
+oka nyitott. A telefonos elfogadást a felhasználó végzi.

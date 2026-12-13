@@ -164,7 +164,7 @@ A javított hangmemós és átnevezési célzott kör 15 tesztje Ubuntu/proot k�
 
 A javított `699a88126d48b0a52a2efaea4e19285d742a4a72` jelölt [49122868938 HUMAN futása](https://github.com/elizerpist/hajnal/actions/runs/49122868938) teljes ellenőrzéssel és aláírással sikerült. A letöltött v141 APK SHA-256: `dc0d68d432d8f5a76183fa3144208285ad9f07de8bc2b5a1f6b027ef33baac08`; az aláírás, csomagnév, build SHA és `allowBackup=false` ellenőrzött. Az elkülönített, Google-fiókos Android reinstall és a külön adatmegőrző install-r próba nem történt meg. [Átvételi jegyzék](implementation/NAPI_REFLEXIO_SWIPE_BACKUP_ATVETEL.md).
 
-## Napi reflexió V4 – jóváhagyott v22, kiadási ellenőrzés folyamatban
+## Napi reflexió V4 – szoftveresen lezárva, HUMAN v143 átadva
 
 Alap a HUMAN v142 alkalmazáscommitja,
 `93da73ce11786512f6ccdfbddc6f9ab6ac11123e`; külön ág:
@@ -282,6 +282,30 @@ A jóváhagyott séma/fixture-regresszió **61/61 zöld**. Minden régi SQL-sém
 A kötelező valós SQLite + Practice UI → Dashboard → harmadik lap completed/null-snapshot regresszió **GREEN**; első és draft állapotban, illetve mai ID-s előzménynyitással is az élő aktív kártya jelenik meg, a korábbi napi sor átírása nélkül. A yesterday/closed/empty/failure-retry és legacy kontrollok zöldek. A `practice/` két reprezentatív képe közvetlenül ellenőrzött, szoftveres nézetbizonyíték. A teljes alkalmazáskör a végleges pontos SHA jóváhagyott HUMAN kapujában következik egyszer; helyi teljes kört nem dupláztunk.
 
 A végső teljes `flutter analyze --no-pub` hibamentes, exit 0 (58,9 s); a formázás és a diff whitespace-ellenőrzése tiszta. A korábbi három zárójelezési lint és egy felesleges tesztimport javítása működést nem módosít. A végleges alkalmazáscommit és ez a journal a HUMAN teljes ellenőrzése/aláírása előtt kerül pushra.
+
+### HUMAN v143 – ellenőrzött átadás
+
+Az alkalmazáscommit **`6867e394ae2876dc176b9f26981b2ffa19af6f09`**. Az egyetlen
+[49174625801 HUMAN futás](https://github.com/elizerpist/hajnal/actions/runs/49174625801)
+zöld: teljes elemzés, **1510/1510 teszt**, generált Drift-kód és v22 schema gate,
+majd aláírás/azonosságellenőrzés/staging. A foglalás exact-SHA/run egyezése és
+attempt 1 ellenőrzött. A javítás és a korábbi journal az aláírás előtt pusholva.
+
+A ténylegesen letöltött APK: `Download/fluvi/hajnal_S0_HUMAN_6867e394ae28.apk`,
+429180592 bájt, SHA-256:
+`244e316d1dbd8f2ddb615c650828bc1c8c8370f3315bbb0af2523451221e9dd4`.
+Az APK bájtjain az apksigner sikeres, a v142-vel azonos certificate SHA-256
+`1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`;
+csomag `hu.elizerpist.hajnal`, versionCode 143, teljes build SHA a manifestben,
+`allowBackup=false`. A közvetlen aláírt letöltés HTTP 200, hossza a helyi
+fájllal és kiadási jegyzékkel egyezik.
+
+A [nem titkos átadási jegyzék](../evidence/napi-reflexio-v4/delivery.json)
+megőrzi a pontos appcommitot, workflow-t, assetazonosítót és az ellenőrzéseket.
+A build utáni lezáró commit csak dokumentáció/bizonyíték; nincs új appváltozás,
+új tesztkör vagy APK-build. A teljes V4 átvétel szoftveresen és artifactként DONE.
+Fizikai Android/iPhone IME- és telefonos hangteszt nem történt; az eredeti
+telefonos visszaugrás oka továbbra is nyitott. A telefonos teszt a felhasználóé.
 
 ## Napi reflexió V3 – folyamatban
 
