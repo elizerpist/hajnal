@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="148" viewBox="0 0 412 148">
+  <title>Hajnal · hangulat</title>
+  <g>
+    <path id="sky-haze" fill="#F3E2EC" d="M0 64 Q63 44 117 62 T249 52 Q328 19 412 40 V148 H0 Z"/>
+    <path id="ridge-far" fill="#EDE3F1" d="M0 82 Q59 55 122 77 T233 83 Q335 34 412 61 V148 H0 Z"/>
+    <path id="ridge-near" fill="#E9DFEF" d="M0 117 Q92 82 176 104 T300 99 Q363 79 412 92 V148 H0 Z"/>
+    <path id="dawn-light" fill="none" stroke="#F6C6C3" stroke-width="2" stroke-linecap="round" d="M154 74 Q206 82 257 66"/>
+  </g>
+</svg>
