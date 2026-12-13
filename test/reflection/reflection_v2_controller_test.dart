@@ -19,6 +19,7 @@ void main() {
       date: DateTime(2026, 11, 5),
       snapshot: const PracticeSnapshot(text: 'Gyakorlat'),
     );
+    store.useActive(store.entry.snapshot);
     final c = ReflectionController(store, voice: voice);
     await c.open(1, store.entry.date);
     addTearDown(() async {

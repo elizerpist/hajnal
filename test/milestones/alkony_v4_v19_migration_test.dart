@@ -64,7 +64,10 @@ void main() {
     await WaterBoardRepository(db).load();
     await db.close();
     final upgraded = sqlite.sqlite3.open(fixture.path);
-    expect(_allRows(upgraded), before);
+    expect(_allRows(upgraded), {
+      ...before,
+      'reflection_practice_answers': <String>[],
+    });
     upgraded.dispose();
   });
 
@@ -95,13 +98,16 @@ void main() {
       expect(state.shownRewards, contains('fenyszovo_aurora'));
       await db.close();
       final upgraded = sqlite.sqlite3.open(fixture.path);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 21);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 22);
       expect(
         upgraded.select('PRAGMA integrity_check').single.values.single,
         'ok',
       );
       expect(upgraded.select('PRAGMA foreign_key_check'), isEmpty);
-      expect(_allRows(upgraded), before);
+      expect(_allRows(upgraded), {
+        ...before,
+        'reflection_practice_answers': <String>[],
+      });
       upgraded.dispose();
     },
   );

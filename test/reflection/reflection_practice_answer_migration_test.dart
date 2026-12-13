@@ -24,7 +24,7 @@ File _v21(Directory directory) {
         }
       }
     }
-    old.execute('''
+    old.execute(r'''
       CREATE TRIGGER voice_memo_cleanup AFTER DELETE ON voice_memos
       BEGIN INSERT OR IGNORE INTO voice_cleanup(memo_id) VALUES (OLD.memo_id); END;
       INSERT INTO recovery_periods VALUES
@@ -45,12 +45,12 @@ File _v21(Directory directory) {
         VALUES (18,'Synthetic note',1,9);
       INSERT INTO practice_cards(id,card_text,title,status,created_at_utc,updated_at_utc)
         VALUES (51,'Practice A','Same title','active',1,2),
-          (52,'Practice B','Same title','inactive',3,4);
+          (52,'Practice B','Same title','paused',3,4);
       INSERT INTO daily_reflections(id,period_id,local_date,body,note,completed,title)
         VALUES (37,9,'2026-01-02','Old writing','Old answer',1,'Old title');
       INSERT INTO daily_reflections(id,period_id,local_date,practice_snapshot,observation,note,note_document,completed)
         VALUES (38,10,'2025-01-02','{"title":"Same title","text":"Legacy practice"}',
-          'yes','Legacy answer','{"version":1}',1);
+          'remembered','Legacy answer','{"version":1,"format":"quill-delta","ops":[{"insert":"Legacy answer\n"}]}',1);
       INSERT INTO meetings(id,name,start_local_date,start_minute,end_minute)
         VALUES (11,'Synthetic meeting','2026-01-02',600,660);
       INSERT INTO meeting_occurrences VALUES (21,11,'2026-01-02',600,660);
@@ -160,6 +160,15 @@ void main() {
         'reflection_id',
         'card_id',
       ]);
+      expect(columns.map((c) => [c['type'], c['notnull'], c['dflt_value']]), [
+        ['INTEGER', 1, null],
+        ['INTEGER', 1, null],
+        ['TEXT', 0, null],
+        ['TEXT', 1, null],
+        ['TEXT', 0, null],
+        ['TEXT', 1, "''"],
+        ['TEXT', 0, null],
+      ]);
       final links = upgraded.select(
         'PRAGMA foreign_key_list(reflection_practice_answers)',
       );
@@ -185,10 +194,15 @@ void main() {
       final file = _v21(dir);
       final db = HajnalDatabase(NativeDatabase(file));
       addTearDown(db.close);
-      await db.customStatement('''INSERT INTO reflection_practice_answers
+      const document =
+          r'{"version":1,"format":"quill-delta","ops":[{"insert":"Answer A\n","attributes":{"bold":true}}]}';
+      await db.customStatement(
+        '''INSERT INTO reflection_practice_answers
       (reflection_id,card_id,title,card_text,observation,note,note_document) VALUES
-      (37,51,'Same title','Practice A','yes','Answer A','{"version":1}'),
-      (37,52,'Same title','Practice B','partly','Answer B',NULL)''');
+      (37,51,'Same title','Practice A','attempted','Answer A',?),
+      (37,52,'Same title','Practice B','remembered','Answer B',NULL)''',
+        [document],
+      );
       await expectLater(
         db.customStatement('''INSERT INTO reflection_practice_answers
         (reflection_id,card_id,card_text) VALUES (37,51,'duplicate')'''),
@@ -213,7 +227,7 @@ void main() {
         'Answer A',
         'Answer B',
       ]);
-      expect(answers.first.read<String>('note_document'), '{"version":1}');
+      expect(answers.first.read<String>('note_document'), document);
       expect(answers.first.read<String>('card_text'), 'Practice A');
       await restored.customStatement(
         'DELETE FROM daily_reflections WHERE id=37',

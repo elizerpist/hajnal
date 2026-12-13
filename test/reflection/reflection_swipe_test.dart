@@ -53,6 +53,7 @@ void main() {
             )
           : null,
     );
+    store.useActive(store.entry.snapshot);
     final c = ReflectionController(store, voice: voice);
     await c.open(1, store.entry.date);
     await tester.pumpWidget(
@@ -109,7 +110,7 @@ void main() {
       await swipe(tester, -250);
       expect(c.step, 2);
       await expectPractice(tester);
-      expect(c.entry!.observation, 'attempted');
+      expect(c.practiceAnswer!.observation, 'attempted');
       expect(c.entry!.date, DateTime(2026, 11, 5));
       expect(c.entry!.mood, 5);
       expect(store.finishes, 0);

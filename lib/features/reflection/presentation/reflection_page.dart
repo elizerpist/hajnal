@@ -77,6 +77,7 @@ class _ReflectionPageState extends State<ReflectionPage>
 
   int? _promptIndex;
   bool _noteExpanded = false;
+  int? _noteCardId;
   bool _allowPop = false;
   bool _closing = false;
   double _swipeDistance = 0;
@@ -369,81 +370,199 @@ class _ReflectionPageState extends State<ReflectionPage>
     },
   );
 
+  Widget _savedPractice(
+    HajnalStyle style, {
+    required Key key,
+    required String title,
+    required String question,
+    required String? observation,
+    required String noteText,
+    required String? document,
+  }) => Padding(
+    key: key,
+    padding: const EdgeInsets.only(top: 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: style.text(TextRole.cardTitle)),
+        if (question.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(question, style: style.text(TextRole.body)),
+        ],
+        if (observation != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _observations[observation] ?? observation,
+            style: style.text(TextRole.body),
+          ),
+        ],
+        if (noteText.trim().isNotEmpty) ...[
+          const SizedBox(height: 8),
+          HajnalEditorReader(
+            key: ValueKey((key, document, noteText)),
+            text: noteText,
+            document: document,
+          ),
+        ],
+      ],
+    ),
+  );
+
   Widget _practice(HajnalStyle style) {
     final c = widget.controller;
     final entry = c.entry!;
-    if (entry.snapshot == null) {
-      return Text('Nincs aktív gyakorlatod.', style: style.text(TextRole.body));
+    if (c.practiceError != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'A gyakorlat nem tölthető be. Próbáld újra.',
+            style: style.text(TextRole.body),
+          ),
+          TextButton(
+            onPressed: c.navigationBlocked ? null : c.reloadPractice,
+            child: const Text('Újrapróbálás'),
+          ),
+        ],
+      );
     }
+    final view = c.practiceView;
+    if (view == null) return const Center(child: CircularProgressIndicator());
+    final card = view.activeCard;
+    final answer = c.practiceAnswer;
+    final previous = view.answers
+        .where((a) => !view.live || a.cardId != card?.id)
+        .toList();
+    final legacy =
+        entry.snapshot != null ||
+        entry.observation != null ||
+        entry.note.trim().isNotEmpty;
+    final showLegacy =
+        legacy &&
+        (!view.live ||
+            entry.observation != null ||
+            entry.note.trim().isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Mai gyakorlat', style: style.text(TextRole.helper)),
-        const SizedBox(height: 4),
-        Text(
-          entry.snapshot!.title ?? 'A mai gyakorlatom',
-          style: style.text(TextRole.cardTitle),
-        ),
-        const SizedBox(height: 8),
-        Text(entry.snapshot!.text, style: style.text(TextRole.body)),
-        const SizedBox(height: 24),
-        Text(
-          'Hogyan találkoztál vele ma?',
-          style: style.text(TextRole.cardTitle),
-        ),
-        const SizedBox(height: 8),
-        for (final option in _observations.entries)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Material(
-              color: entry.observation == option.key
-                  ? style.color('selected')
-                  : Colors.transparent,
-              borderRadius:
-                  style.card(CardRole.small).borderRadius as BorderRadius?,
-              child: ListTile(
-                key: ValueKey('reflection-observation-${option.key}'),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
+        if (view.live && card != null && answer != null) ...[
+          Text('Mai gyakorlat', style: style.text(TextRole.helper)),
+          const SizedBox(height: 4),
+          Text(
+            card.title ?? 'A mai gyakorlatom',
+            style: style.text(TextRole.cardTitle),
+          ),
+          const SizedBox(height: 8),
+          Text(card.text, style: style.text(TextRole.body)),
+          const SizedBox(height: 24),
+          Text(
+            'Hogyan találkoztál vele ma?',
+            style: style.text(TextRole.cardTitle),
+          ),
+          const SizedBox(height: 8),
+          for (final option in _observations.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Material(
+                color: answer.observation == option.key
+                    ? style.color('selected')
+                    : Colors.transparent,
+                borderRadius:
+                    style.card(CardRole.small).borderRadius as BorderRadius?,
+                child: ListTile(
+                  key: ValueKey('reflection-observation-${option.key}'),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  leading: Icon(
+                    answer.observation == option.key
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: style.color('accent'),
+                  ),
+                  title: Text(option.value, style: style.text(TextRole.body)),
+                  onTap: c.saving
+                      ? null
+                      : () {
+                          final current = c.practiceAnswer;
+                          if (current == null ||
+                              current.cardId != answer.cardId) {
+                            return;
+                          }
+                          c.updatePractice(
+                            current.copyWith(
+                              observation: option.key,
+                              clearObservation:
+                                  current.observation == option.key,
+                            ),
+                          );
+                        },
                 ),
-                leading: Icon(
-                  entry.observation == option.key
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  color: style.color('accent'),
-                ),
-                title: Text(option.value, style: style.text(TextRole.body)),
-                onTap: c.saving
-                    ? null
-                    : () => c.update(
-                        c.entry!.copyWith(
-                          observation: option.key,
-                          clearObservation: entry.observation == option.key,
-                        ),
-                      ),
               ),
             ),
-          ),
-        if (!_noteExpanded && entry.note.trim().isEmpty)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _noteExpanded = true),
-              icon: const Icon(Icons.add),
-              label: const Text('Hozzáfűzök valamit'),
+          if (!_noteExpanded && answer.note.trim().isEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => setState(() => _noteExpanded = true),
+                icon: const Icon(Icons.add),
+                label: const Text('Hozzáfűzök valamit'),
+              ),
+            )
+          else ...[
+            const SizedBox(height: 12),
+            Text('Hozzáfűzök valamit', style: style.text(TextRole.helper)),
+            HajnalEditor(
+              key: ValueKey(answer.cardId),
+              controller: note!,
+              placeholder: 'Írj, ha szeretnél…',
+              onChanged: (v) {
+                final current = c.practiceAnswer;
+                if (current == null || current.cardId != answer.cardId) {
+                  return;
+                }
+                c.updatePractice(
+                  current.copyWith(note: v.plainText, noteDocument: v.json),
+                );
+              },
             ),
-          )
-        else ...[
-          const SizedBox(height: 12),
-          Text('Hozzáfűzök valamit', style: style.text(TextRole.helper)),
-          HajnalEditor(
-            controller: note!,
-            placeholder: 'Írj, ha szeretnél…',
-            onChanged: (v) => c.update(
-              c.entry!.copyWith(note: v.plainText, noteDocument: v.json),
-            ),
+          ],
+        ] else if (view.live)
+          Text('Nincs aktív gyakorlatod.', style: style.text(TextRole.body)),
+        if (!view.live || previous.isNotEmpty || showLegacy) ...[
+          const SizedBox(height: 24),
+          Text(
+            view.live ? 'Korábbi válaszaim' : 'Ezt gyakoroltam',
+            style: style.text(TextRole.helper),
           ),
+          if (previous.isEmpty && !showLegacy)
+            Text(
+              'Erre a napra nincs elmentett gyakorlatválasz.',
+              style: style.text(TextRole.body),
+            ),
+          for (final saved in previous)
+            _savedPractice(
+              style,
+              key: ValueKey('practice-answer-${saved.cardId}'),
+              title: saved.title ?? 'Korábbi gyakorlat',
+              question: saved.cardText,
+              observation: saved.observation,
+              noteText: saved.note,
+              document: saved.noteDocument,
+            ),
+          if (showLegacy)
+            _savedPractice(
+              style,
+              key: const ValueKey('practice-legacy'),
+              title:
+                  entry.snapshot?.title ??
+                  'Korábbi gyakorlat (azonosító nélkül)',
+              question: entry.snapshot?.text ?? '',
+              observation: entry.observation,
+              noteText: entry.note,
+              document: entry.noteDocument,
+            ),
         ],
       ],
     );
@@ -718,9 +837,22 @@ class _ReflectionPageState extends State<ReflectionPage>
       text ??= HajnalEditorController(
         EditorDocument.open(entry.textDocument, entry.text),
       );
-      note ??= HajnalEditorController(
-        EditorDocument.open(entry.noteDocument, entry.note),
-      );
+      if (note == null || _noteCardId != c.practiceAnswer?.cardId) {
+        final previousNote = note;
+        _noteCardId = c.practiceAnswer?.cardId;
+        _noteExpanded = false;
+        note = HajnalEditorController(
+          EditorDocument.open(
+            c.practiceAnswer?.noteDocument,
+            c.practiceAnswer?.note ?? '',
+          ),
+        );
+        if (previousNote != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => previousNote.dispose(),
+          );
+        }
+      }
       text!.onBlur = () => unawaited(c.flush());
       note!.onBlur = () => unawaited(c.flush());
       final style = HajnalStyle.of(context);
@@ -925,11 +1057,6 @@ class _ReflectionPageState extends State<ReflectionPage>
                                     ),
                                     Column(
                                       children: [
-                                        if (c.practiceError != null)
-                                          Text(
-                                            'A gyakorlat nem tölthető be. Próbáld újra.',
-                                            style: style.text(TextRole.helper),
-                                          ),
                                         if (c.error != null)
                                           Text(
                                             'A mentés nem sikerült. Próbáld újra.',

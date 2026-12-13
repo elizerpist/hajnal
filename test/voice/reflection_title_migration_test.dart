@@ -85,14 +85,15 @@ Map<String, List<String>> _rows(
 List<String> _otherSchema(sqlite.Database db) => [
   for (final row in db.select(
     '''SELECT type,name,tbl_name,sql FROM sqlite_master
-    WHERE NOT(type='table' AND name='daily_reflections') ORDER BY type,name''',
+    WHERE NOT(type='table' AND name='daily_reflections')
+      AND tbl_name <> 'reflection_practice_answers' ORDER BY type,name''',
   ))
     jsonEncode(row.values.toList()),
 ];
 
 void main() {
   test(
-    'v20 upgrade adds only nullable reflection title and preserves every old row and schema object',
+    'v20 upgrade adds nullable reflection title and answer table preserving every old row and schema object',
     () async {
       final dir = await Directory.systemTemp.createTemp('voice-title-v20-');
       addTearDown(() => dir.delete(recursive: true));
@@ -108,7 +109,7 @@ void main() {
       await db.close();
       final upgraded = sqlite.sqlite3.open(file.path);
       addTearDown(upgraded.dispose);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 21);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 22);
       expect(_rows(upgraded, columns), before);
       final newDefinitions = _columnDefinitions(upgraded);
       for (final table in oldDefinitions.keys) {
@@ -122,7 +123,20 @@ void main() {
       expect(_columns(upgraded), {
         ...columns,
         'daily_reflections': [...columns['daily_reflections']!, 'title'],
+        'reflection_practice_answers': [
+          'reflection_id',
+          'card_id',
+          'title',
+          'card_text',
+          'observation',
+          'note',
+          'note_document',
+        ],
       });
+      expect(
+        upgraded.select('SELECT * FROM reflection_practice_answers'),
+        isEmpty,
+      );
       final title = upgraded
           .select('PRAGMA table_info(daily_reflections)')
           .last;

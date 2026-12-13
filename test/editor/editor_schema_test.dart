@@ -30,6 +30,7 @@ void main() {
     old.execute('DROP TABLE IF EXISTS water_rewards');
     old.execute('DROP TABLE IF EXISTS water_tiles');
     old.execute('DROP TABLE IF EXISTS water_inventory');
+    old.execute('DROP TABLE reflection_practice_answers');
     old.execute('ALTER TABLE daily_reflections DROP COLUMN title');
     old.execute('PRAGMA user_version=8');
     old.dispose();

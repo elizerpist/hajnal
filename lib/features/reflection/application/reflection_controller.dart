@@ -48,11 +48,37 @@ class ReflectionController extends ChangeNotifier {
         _notify();
       },
     );
+    _practiceSaver = DraftSaver<ReflectionPracticeAnswer>(
+      (answer) async {
+        _writingPractice = true;
+        _notify();
+        try {
+          await _store.savePracticeAnswer(answer.reflectionId, answer);
+        } finally {
+          _writingPractice = false;
+          _notify();
+        }
+      },
+      onError: (error) {
+        _error = error;
+        _notify();
+      },
+      onSaved: () {
+        _error = null;
+        _notify();
+      },
+    );
   }
   final ReflectionStore _store;
   final ReflectionFocusPreferences _focusPreferences;
   final VoiceCoordinator? voice;
   late final DraftSaver<ReflectionEntry> _saver;
+  late final DraftSaver<ReflectionPracticeAnswer> _practiceSaver;
+  ReflectionPracticeView? _practiceView;
+  ReflectionPracticeAnswer? _practiceAnswer;
+  ReflectionPracticeView? get practiceView => _practiceView;
+  ReflectionPracticeAnswer? get practiceAnswer => _practiceAnswer;
+  bool _writingPractice = false;
   ReflectionEntry? _entry;
   Object? _error;
   Object? _practiceError;
@@ -82,19 +108,24 @@ class ReflectionController extends ChangeNotifier {
   bool get navigationBlocked =>
       saving ||
       _writingDraft ||
+      _writingPractice ||
       _changingStep ||
       voice?.recording == true ||
       voice?.busy == true;
   Future<void> get idle async {
-    await _saver.flush();
+    await flush();
   }
 
   Future<void> close() async {
     await _operations.close();
-    await _saver.flush();
+    await flush();
   }
 
-  Future<bool> flush() => _saver.flush();
+  Future<bool> flush() async {
+    if (!await _saver.flush()) return false;
+    return _practiceSaver.flush();
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -103,6 +134,7 @@ class ReflectionController extends ChangeNotifier {
     try {
       _entry = await _store.open(periodId, date);
       _focusMode = _focusPreferences.read(_entry!.id);
+      await _loadPractice();
       await voice?.recover();
     } catch (e) {
       _error = e;
@@ -114,10 +146,73 @@ class ReflectionController extends ChangeNotifier {
     try {
       _entry = await _store.openById(id);
       _focusMode = _focusPreferences.read(_entry!.id);
+      await _loadPractice();
       await voice?.recover();
     } catch (e) {
       _error = e;
     }
+    _notify();
+  }
+
+  Future<void> _loadPractice() async {
+    final id = entry!.id;
+    try {
+      final view = await _store.loadPractice(id);
+      if (_operations.closed || entry?.id != id) return;
+      _practiceView = view;
+      final card = view.activeCard;
+      _practiceAnswer = null;
+      if (view.live && card != null) {
+        final saved = view.answers.where((a) => a.cardId == card.id);
+        _practiceAnswer = saved.isEmpty
+            ? ReflectionPracticeAnswer(
+                reflectionId: id,
+                cardId: card.id,
+                title: card.title,
+                cardText: card.text,
+              )
+            : saved.single;
+      }
+      _practiceError = null;
+    } catch (e) {
+      _practiceView = null;
+      _practiceAnswer = null;
+      _practiceError = e;
+    }
+    _notify();
+  }
+
+  Future<void> reloadPractice() async {
+    if (navigationBlocked || _operations.closed || entry == null) return;
+    _changingStep = true;
+    _notify();
+    try {
+      if (await flush() && !_operations.closed) await _loadPractice();
+    } finally {
+      _changingStep = false;
+      _notify();
+    }
+  }
+
+  void updatePractice(ReflectionPracticeAnswer value) {
+    if (saving ||
+        _operations.closed ||
+        _practiceView?.live != true ||
+        value.reflectionId != entry?.id ||
+        value.cardId != _practiceAnswer?.cardId) {
+      return;
+    }
+    _practiceAnswer = value;
+    final view = _practiceView!;
+    _practiceView = ReflectionPracticeView(
+      live: view.live,
+      activeCard: view.activeCard,
+      answers: List.unmodifiable([
+        ...view.answers.where((a) => a.cardId != value.cardId),
+        value,
+      ]),
+    );
+    _practiceSaver.schedule(value);
     _notify();
   }
 
@@ -160,22 +255,8 @@ class ReflectionController extends ChangeNotifier {
           voice?.busy == true) {
         return false;
       }
-      if (index == 2 &&
-          !entry!.completed &&
-          entry!.observation == null &&
-          entry!.note.trim().isEmpty) {
-        try {
-          final refreshed = await _store.openById(entry!.id);
-          if (_operations.closed) return false;
-          _entry = entry!.copyWith(
-            snapshot: refreshed.snapshot,
-            clearSnapshot: refreshed.snapshot == null,
-          );
-        } catch (e) {
-          _practiceError = e;
-          return false;
-        }
-      }
+      if (index == 2) await _loadPractice();
+      if (_operations.closed) return false;
       _setStep(index);
       return true;
     } finally {
@@ -268,7 +349,7 @@ class ReflectionController extends ChangeNotifier {
       _error = null;
       _notify();
       try {
-        if (!await _saver.flush()) return false;
+        if (!await flush()) return false;
         await _store.finish(entry!);
         return true;
       } catch (e) {
@@ -284,8 +365,9 @@ class ReflectionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    unawaited(_saver.flush());
+    unawaited(flush());
     _saver.dispose();
+    _practiceSaver.dispose();
     super.dispose();
   }
 }

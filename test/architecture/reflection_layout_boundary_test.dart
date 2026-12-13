@@ -20,6 +20,32 @@ void main() {
     expect(page, isNot(contains('PracticeRepository(')));
   });
   test(
+    'practice answers have one bound-ID write path and no live snapshot mutation',
+    () {
+      final repository = File(
+        'lib/features/reflection/data/reflection_repository.dart',
+      ).readAsStringSync();
+      final controller = File(
+        'lib/features/reflection/application/reflection_controller.dart',
+      ).readAsStringSync();
+      expect(repository, contains('savePracticeAnswer('));
+      expect(repository, isNot(contains('practiceSnapshot: Value(')));
+      expect(controller, contains('DraftSaver<ReflectionPracticeAnswer>'));
+      expect(controller, contains('_store.savePracticeAnswer('));
+      expect(controller, isNot(contains('_store.openById(entry!.id)')));
+      final schema = File(
+        'lib/core/database/hajnal_database.dart',
+      ).readAsStringSync();
+      final table = schema
+          .split('class ReflectionPracticeAnswers extends Table')
+          .last
+          .split('class ')
+          .first;
+      expect(table, contains('reflectionId'));
+      expect(table, isNot(contains('PracticeCards')));
+    },
+  );
+  test(
     'v2 reflection opts into the shared keyboard rail and keeps storage out of UI',
     () {
       final page = File(

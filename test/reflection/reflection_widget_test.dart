@@ -34,9 +34,39 @@ class MemoryReflection implements ReflectionStore {
   Future<ReflectionEntry> open(int periodId, DateTime date) async => entry;
   @override
   Future<ReflectionEntry> openById(int id) async => entry;
+  bool live = false;
+  PracticeCard? activeCard;
+  final answers = <int, ReflectionPracticeAnswer>{};
+  void useActive(PracticeSnapshot? fixture) {
+    live = true;
+    final now = DateTime.now();
+    activeCard = fixture == null
+        ? null
+        : PracticeCard(
+            id: 1,
+            title: fixture.title,
+            text: fixture.text,
+            status: 'active',
+            createdAt: now,
+            updatedAt: now,
+          );
+  }
+
   @override
   Future<ReflectionPracticeView> loadPractice(int reflectionId) async =>
-      const ReflectionPracticeView(live: false);
+      ReflectionPracticeView(
+        live: live,
+        activeCard: activeCard,
+        answers: List.unmodifiable(answers.values),
+      );
+  @override
+  Future<void> savePracticeAnswer(
+    int id,
+    ReflectionPracticeAnswer answer,
+  ) async {
+    answers[answer.cardId] = answer;
+  }
+
   @override
   Future<void> saveDraft(ReflectionEntry value) async {
     entry = value;
@@ -44,7 +74,12 @@ class MemoryReflection implements ReflectionStore {
 
   @override
   Future<void> finish(ReflectionEntry value) async {
-    entry = value.copyWith(completed: value.hasContent);
+    entry = value.copyWith(
+      completed:
+          value.completed ||
+          value.hasContent ||
+          answers.values.any((a) => a.hasContent),
+    );
   }
 }
 
@@ -155,8 +190,10 @@ void main() {
     'three-step flow saves a mood without practice and can deselect it',
     (tester) async {
       final store = MemoryReflection();
+      store.useActive(null);
+      store.entry = ReflectionEntry(id: 1, periodId: 1, date: DateTime.now());
       final controller = ReflectionController(store);
-      await controller.open(1, DateTime(2026));
+      await controller.open(1, store.entry.date);
       await tester.pumpWidget(
         MaterialApp(
           theme: hajnalTheme(),
@@ -204,6 +241,7 @@ void main() {
         text: 'Megállok egy pillanatra.',
       ),
     );
+    store.useActive(store.entry.snapshot);
     final voice = VoiceCoordinator(FakeStore(), FakePlatform());
     final controller = ReflectionController(store, voice: voice);
     await controller.open(1, DateTime(2026));
@@ -299,7 +337,7 @@ void main() {
     await tester.tap(find.text('Eszembe jutott.'));
     await tester.pumpAndSettle();
     await controller.idle;
-    expect(store.entry.observation, 'remembered');
+    expect(store.answers[1]!.observation, 'remembered');
     await tester.ensureVisible(find.text('Befejezés'));
     await tester.tap(find.text('Befejezés'));
     await tester.pumpAndSettle();

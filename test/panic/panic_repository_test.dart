@@ -19,6 +19,7 @@ void main() {
     await db.customStatement('DROP TABLE survival_sessions');
     await db.customStatement('DROP TABLE survival_notes');
     await db.customStatement('DROP TABLE practice_cards');
+    await db.customStatement('DROP TABLE reflection_practice_answers');
     await db.customStatement('DROP TABLE daily_reflections');
     await db.customStatement('DROP TABLE IF EXISTS water_game');
     await db.customStatement('DROP TABLE IF EXISTS water_milestones');

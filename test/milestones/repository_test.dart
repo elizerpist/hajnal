@@ -61,6 +61,7 @@ void main() {
     old.execute('DROP TABLE water_milestones');
     old.execute('DROP TABLE water_rewards');
     old.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
+    old.execute('DROP TABLE reflection_practice_answers');
     old.execute('ALTER TABLE daily_reflections DROP COLUMN title');
     old.execute('PRAGMA user_version=12');
     old.dispose();
@@ -94,6 +95,7 @@ void main() {
       await db.close();
       final legacy = sqlite.sqlite3.open(file.path);
       legacy.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
+      legacy.execute('DROP TABLE reflection_practice_answers');
       legacy.execute('ALTER TABLE daily_reflections DROP COLUMN title');
       legacy.execute('PRAGMA user_version=16');
       legacy.dispose();

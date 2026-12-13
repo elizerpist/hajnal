@@ -186,6 +186,24 @@ class DailyReflections extends Table {
   TextColumn get title => text().nullable()();
 }
 
+@DataClassName('ReflectionPracticeAnswerData')
+class ReflectionPracticeAnswers extends Table {
+  IntColumn get reflectionId => integer().references(
+    DailyReflections,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  IntColumn get cardId => integer()();
+  TextColumn get title => text().nullable()();
+  TextColumn get cardText => text()();
+  TextColumn get observation => text().nullable()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get noteDocument => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {reflectionId, cardId};
+}
+
 @TableIndex.sql('CREATE INDEX meeting_start_day ON meetings(start_local_date)')
 class Meetings extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -380,6 +398,7 @@ class WaterRewards extends Table {
     SurvivalNotes,
     PracticeCards,
     DailyReflections,
+    ReflectionPracticeAnswers,
     Meetings,
     MeetingOccurrences,
     MeetingAttendances,
@@ -397,7 +416,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -693,8 +712,11 @@ class HajnalDatabase extends _$HajnalDatabase {
       if (from >= 8 && from < 21) {
         await m.addColumn(dailyReflections, dailyReflections.title);
       }
+      if (from < 22) {
+        await m.createTable(reflectionPracticeAnswers);
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 21');
+      await customStatement('PRAGMA user_version = 22');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

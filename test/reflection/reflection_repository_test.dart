@@ -155,6 +155,7 @@ void main() {
       final card = (await cards.watch().first).single;
       await db.close();
       final old = sqlite.sqlite3.open(file.path);
+      old.execute('DROP TABLE reflection_practice_answers');
       old.execute('DROP TABLE daily_reflections');
       old.execute('ALTER TABLE survival_notes DROP COLUMN body_document');
       old.execute('DROP TABLE IF EXISTS water_game');
@@ -167,7 +168,14 @@ void main() {
       db = HajnalDatabase(NativeDatabase(file));
       final repository = ReflectionRepository(db, PracticeRepository(db));
       final draft = await repository.open(period.id, DateTime(2026, 1, 2));
-      expect(draft.snapshot?.text, 'Eredeti');
+      await (db.update(
+        db.dailyReflections,
+      )..where((r) => r.id.equals(draft.id))).write(
+        const DailyReflectionsCompanion(
+          practiceSnapshot: Value('{"title":"Cím","text":"Eredeti"}'),
+        ),
+      );
+      expect((await repository.openById(draft.id)).snapshot?.text, 'Eredeti');
       final changedCards = PracticeRepository(db);
       await changedCards.add(
         const PracticeContent(text: 'Másik aktív'),

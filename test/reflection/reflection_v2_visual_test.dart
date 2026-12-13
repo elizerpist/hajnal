@@ -55,6 +55,7 @@ void main() {
         );
       }
       final voice = VoiceCoordinator(memos, FakePlatform());
+      store.useActive(store.entry.snapshot);
       final controller = ReflectionController(store, voice: voice);
       await controller.open(1, store.entry.date);
       final boundary = GlobalKey();

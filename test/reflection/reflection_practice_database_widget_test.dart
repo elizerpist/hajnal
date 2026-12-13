@@ -12,6 +12,20 @@ import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 
 void main() {
+  Future<void> settleNavigation(
+    WidgetTester tester,
+    ReflectionController controller,
+  ) async {
+    await tester.pump();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 200 && controller.navigating; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(controller.navigating, isFalse);
+  }
+
   for (final viaSwipe in [true, false]) {
     testWidgets(
       'real SQLite active practice opens from writing by ${viaSwipe ? 'swipe' : 'CTA'}',
@@ -25,9 +39,8 @@ void main() {
         final store = ReflectionRepository(db, practice);
         final controller = ReflectionController(store);
         await tester.runAsync(() async {
-          final period = await RecoveryRepository(
-            db,
-          ).initialize(DateTime(2026, 1, 1), DateTime(2026, 1, 2));
+          final now = DateTime.now();
+          final period = await RecoveryRepository(db).initialize(now, now);
           await practice.add(
             const PracticeContent(
               title: 'Az aktív gyakorlat címe',
@@ -35,9 +48,13 @@ void main() {
             ),
             activate: true,
           );
-          await controller.open(period.id, DateTime(2026, 1, 2));
+          await controller.open(period.id, now);
         });
-        expect(controller.entry?.snapshot?.title, 'Az aktív gyakorlat címe');
+        expect(controller.entry!.snapshot, isNull);
+        expect(
+          controller.practiceView!.activeCard?.title,
+          'Az aktív gyakorlat címe',
+        );
         final id = controller.entry!.id;
         await tester.pumpWidget(
           MaterialApp(
@@ -54,13 +71,7 @@ void main() {
         } else {
           await tester.tap(find.text('Mentés és tovább'));
         }
-        await tester.pump();
-        await tester.runAsync(() async {
-          for (var i = 0; i < 200 && controller.navigating; i++) {
-            await Future<void>.delayed(const Duration(milliseconds: 10));
-          }
-        });
-        await tester.pumpAndSettle();
+        await settleNavigation(tester, controller);
         expect(controller.step, 2);
         expect(
           find.text('Az aktív gyakorlat címe').hitTestable(),
@@ -82,8 +93,16 @@ void main() {
         await tester.runAsync(() async {
           await controller.idle;
           final saved = await store.openById(id);
-          expect(saved.observation, 'attempted');
+          expect(saved.snapshot, isNull);
+          expect(saved.observation, isNull);
           expect(saved.completed, isFalse);
+          final answer = (await store.loadPractice(id)).answers.single;
+          expect(answer.cardId, controller.practiceAnswer!.cardId);
+          expect(
+            answer.cardText,
+            'Ez az adatbázisból betöltött gyakorlat szövege.',
+          );
+          expect(answer.observation, 'attempted');
           expect(
             (await HistoryRepository(db).watch().first).single.reflections,
             isEmpty,
@@ -92,12 +111,13 @@ void main() {
         });
         await tester.pumpAndSettle();
         await tester.dragFrom(const Offset(70, 175), const Offset(250, 0));
-        await tester.pumpAndSettle();
+        await settleNavigation(tester, controller);
         expect(controller.step, 1);
         await tester.dragFrom(const Offset(320, 175), const Offset(-250, 0));
-        await tester.pumpAndSettle();
+        await settleNavigation(tester, controller);
         expect(controller.step, 2);
-        expect(controller.entry!.observation, 'attempted');
+        expect(controller.entry!.observation, isNull);
+        expect(controller.practiceAnswer!.observation, 'attempted');
         expect(
           find.text('Az aktív gyakorlat címe').hitTestable(),
           findsOneWidget,

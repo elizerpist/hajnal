@@ -42,6 +42,9 @@ void main() {
         );
         // Same controller path as HajnalApp._openReflection(id).
         await reflection.openById(draft.id);
+        expect(reflection.entry!.snapshot, isNull);
+        expect(reflection.practiceView!.live, isTrue);
+        expect(reflection.practiceView!.activeCard?.title, 'Aktív cím');
       });
       await tester.pumpWidget(
         MaterialApp(
@@ -71,6 +74,11 @@ void main() {
       );
       expect(find.text('Befejezés').hitTestable(), findsOneWidget);
       expect(reflection.entry?.text, 'Megőrzött piszkozat');
+      expect(reflection.entry!.snapshot, isNull);
+      expect(
+        reflection.practiceAnswer!.cardId,
+        reflection.practiceView!.activeCard!.id,
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() async {
         await reflection.close();
@@ -127,7 +135,8 @@ void main() {
         }
       });
       await tester.pumpAndSettle();
-      expect(reflection.entry!.snapshot?.title, 'Friss aktív');
+      expect(reflection.entry!.snapshot, isNull);
+      expect(reflection.practiceView!.activeCard?.title, 'Friss aktív');
       expect(find.text('Friss aktív').hitTestable(), findsOneWidget);
       expect(
         find.text('Munkamenet közbeni gyakorlat').hitTestable(),

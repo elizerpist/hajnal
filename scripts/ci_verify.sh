@@ -24,4 +24,4 @@ dart run build_runner build
 git diff --exit-code -- lib/core/database/hajnal_database.g.dart
 mkdir -p "$RUNNER_TEMP/hajnal-schema"
 dart run drift_dev schema dump lib/core/database/hajnal_database.dart "$RUNNER_TEMP/hajnal-schema/"
-diff -u drift_schemas/drift_schema_v21.json "$RUNNER_TEMP/hajnal-schema/drift_schema_v21.json"
+diff -u drift_schemas/drift_schema_v22.json "$RUNNER_TEMP/hajnal-schema/drift_schema_v22.json"

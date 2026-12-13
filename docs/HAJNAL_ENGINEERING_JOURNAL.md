@@ -164,7 +164,7 @@ A javított hangmemós és átnevezési célzott kör 15 tesztje Ubuntu/proot k�
 
 A javított `699a88126d48b0a52a2efaea4e19285d742a4a72` jelölt [49122868938 HUMAN futása](https://github.com/elizerpist/hajnal/actions/runs/49122868938) teljes ellenőrzéssel és aláírással sikerült. A letöltött v141 APK SHA-256: `dc0d68d432d8f5a76183fa3144208285ad9f07de8bc2b5a1f6b027ef33baac08`; az aláírás, csomagnév, build SHA és `allowBackup=false` ellenőrzött. Az elkülönített, Google-fiókos Android reinstall és a külön adatmegőrző install-r próba nem történt meg. [Átvételi jegyzék](implementation/NAPI_REFLEXIO_SWIPE_BACKUP_ATVETEL.md).
 
-## Napi reflexió V4 – folyamatban, külön sémaengedélyre vár
+## Napi reflexió V4 – jóváhagyott v22, kiadási ellenőrzés folyamatban
 
 Alap a HUMAN v142 alkalmazáscommitja,
 `93da73ce11786512f6ccdfbddc6f9ab6ac11123e`; külön ág:
@@ -266,6 +266,22 @@ Fizikai Android/iPhone IME-animációt és telefonos lejátszást nem teszteltü
 A Google automatikus mentés tiltása változatlan. Személyes mentést, Ösvényt,
 appzárat és hordozható archívumot nem módosítunk. A szükséges sémaengedély és
 a teljes öt pont elkészülte előtt nincs végső HUMAN build vagy félkész APK.
+
+### V22 jóváhagyás után
+
+A külön kért additív v21→v22 migrációt a felhasználó „y, addig ne állj meg még nincs apk” válasszal engedélyezte. Egyetlen új `reflection_practice_answers` tábla készül; a fagyasztott v21 fixture változatlan. Nincs backfill vagy cím/szöveg alapján kitalált kártya-ID. A gyakorlat törlése nem törli a választ; reflexió törlése cascade-ként a saját válaszait törli.
+
+A mai élő kérdés a PracticeStore olvasott nézete. A napi sor `practice_snapshot`, `observation` és `note` régi mezői változatlanok, a megnyitás/frissítés nem írja át őket. A régi, ismeretlen ID-jú válasz egyszer, külön legacyként látszik. A stabil A/B válaszok saját mentett kérdést, választ és formázott megjegyzést tartanak; a controller a kijelöléskor látott reflexió-/kártya-ID-t továbbítja a meglévő DraftSaver rendezett írási útján. A mentés nem kérdezi újra az aktuális aktív kártyát. Régebbi nap és lezárt időszak nem olvas élő PracticeStore-t, és a gyakorlatválasz ott csak olvasható. A valódi üres és a lekérdezési hibás állapot eltér; utóbbi külön újrapróbálható.
+
+A finish és a legutolsó hangmemó törlése az új válasz tartalmát is számolja; a snapshot önmagában nem fejez be üres napot. Navigáció, gyakorlatváltás és újranyitás nem készít új napi sort, timeline-eseményt vagy jutalmat. Személyes mentéshez nem nyúltunk.
+
+A teljes kiadási állapotot az átvételi mátrix és az alábbi célzott eredmények rögzítik; a végleges pontos SHA teljes ellenőrzése és aláírása a meglévő HUMAN workflow feladata. A natív hangkontroll megállapításai és a fizikai telefonos korlát változatlanok.
+
+A jóváhagyott séma/fixture-regresszió **61/61 zöld**. Minden régi SQL-sémamondat azonos; egyetlen CREATE TABLE új. Az A/B adattárolási és boundary-próbák 6/6 zöldek. A teljes érintett reflexió/boundary/history-deletion/backup-kör 164 zölddel és két tesztbeállítási hibával zárult; a mai üres fixture pontosítása után 12/12 érintett widgetpróba zöld, az editor formázott A→B→A + SQLite-újranyitás külön 1/1 zöld. Az utóbbi esetben a teszt `runAsync` zónája indította rosszul a PageView animációját; a navigáció a widget-zónában marad, csak az SQLite-várás valódi async. A tényleges oldalszám, hit-test és mentett tartalom ellenőrzése megmaradt.
+
+A kötelező valós SQLite + Practice UI → Dashboard → harmadik lap completed/null-snapshot regresszió **GREEN**; első és draft állapotban, illetve mai ID-s előzménynyitással is az élő aktív kártya jelenik meg, a korábbi napi sor átírása nélkül. A yesterday/closed/empty/failure-retry és legacy kontrollok zöldek. A `practice/` két reprezentatív képe közvetlenül ellenőrzött, szoftveres nézetbizonyíték. A teljes alkalmazáskör a végleges pontos SHA jóváhagyott HUMAN kapujában következik egyszer; helyi teljes kört nem dupláztunk.
+
+A végső teljes `flutter analyze --no-pub` hibamentes, exit 0 (58,9 s); a formázás és a diff whitespace-ellenőrzése tiszta. A korábbi három zárójelezési lint és egy felesleges tesztimport javítása működést nem módosít. A végleges alkalmazáscommit és ez a journal a HUMAN teljes ellenőrzése/aláírása előtt kerül pushra.
 
 ## Napi reflexió V3 – folyamatban
 

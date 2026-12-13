@@ -116,6 +116,7 @@ void main() {
     old.execute('DROP TABLE IF EXISTS water_tiles');
     old.execute('DROP TABLE IF EXISTS water_inventory');
     old.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
+    old.execute('DROP TABLE reflection_practice_answers');
     old.execute('ALTER TABLE daily_reflections DROP COLUMN title');
     old.execute('PRAGMA user_version=11');
     old.dispose();

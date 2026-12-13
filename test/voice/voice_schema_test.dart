@@ -29,6 +29,7 @@ void main() {
     old.execute('DROP TABLE IF EXISTS water_rewards');
     old.execute('DROP TABLE IF EXISTS water_tiles');
     old.execute('DROP TABLE IF EXISTS water_inventory');
+    old.execute('DROP TABLE reflection_practice_answers');
     old.execute('ALTER TABLE daily_reflections DROP COLUMN title');
     old.execute('PRAGMA user_version=9');
     old.dispose();
@@ -40,7 +41,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      21,
+      22,
     );
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type='table'")

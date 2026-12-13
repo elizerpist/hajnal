@@ -5416,6 +5416,499 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
   }
 }
 
+class $ReflectionPracticeAnswersTable extends ReflectionPracticeAnswers
+    with
+        TableInfo<
+          $ReflectionPracticeAnswersTable,
+          ReflectionPracticeAnswerData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReflectionPracticeAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _reflectionIdMeta = const VerificationMeta(
+    'reflectionId',
+  );
+  @override
+  late final GeneratedColumn<int> reflectionId = GeneratedColumn<int>(
+    'reflection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES daily_reflections (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<int> cardId = GeneratedColumn<int>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardTextMeta = const VerificationMeta(
+    'cardText',
+  );
+  @override
+  late final GeneratedColumn<String> cardText = GeneratedColumn<String>(
+    'card_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _observationMeta = const VerificationMeta(
+    'observation',
+  );
+  @override
+  late final GeneratedColumn<String> observation = GeneratedColumn<String>(
+    'observation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _noteDocumentMeta = const VerificationMeta(
+    'noteDocument',
+  );
+  @override
+  late final GeneratedColumn<String> noteDocument = GeneratedColumn<String>(
+    'note_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    reflectionId,
+    cardId,
+    title,
+    cardText,
+    observation,
+    note,
+    noteDocument,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reflection_practice_answers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReflectionPracticeAnswerData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('reflection_id')) {
+      context.handle(
+        _reflectionIdMeta,
+        reflectionId.isAcceptableOrUnknown(
+          data['reflection_id']!,
+          _reflectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reflectionIdMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('card_text')) {
+      context.handle(
+        _cardTextMeta,
+        cardText.isAcceptableOrUnknown(data['card_text']!, _cardTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardTextMeta);
+    }
+    if (data.containsKey('observation')) {
+      context.handle(
+        _observationMeta,
+        observation.isAcceptableOrUnknown(
+          data['observation']!,
+          _observationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('note_document')) {
+      context.handle(
+        _noteDocumentMeta,
+        noteDocument.isAcceptableOrUnknown(
+          data['note_document']!,
+          _noteDocumentMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {reflectionId, cardId};
+  @override
+  ReflectionPracticeAnswerData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReflectionPracticeAnswerData(
+      reflectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reflection_id'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}card_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      cardText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_text'],
+      )!,
+      observation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}observation'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      noteDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_document'],
+      ),
+    );
+  }
+
+  @override
+  $ReflectionPracticeAnswersTable createAlias(String alias) {
+    return $ReflectionPracticeAnswersTable(attachedDatabase, alias);
+  }
+}
+
+class ReflectionPracticeAnswerData extends DataClass
+    implements Insertable<ReflectionPracticeAnswerData> {
+  final int reflectionId;
+  final int cardId;
+  final String? title;
+  final String cardText;
+  final String? observation;
+  final String note;
+  final String? noteDocument;
+  const ReflectionPracticeAnswerData({
+    required this.reflectionId,
+    required this.cardId,
+    this.title,
+    required this.cardText,
+    this.observation,
+    required this.note,
+    this.noteDocument,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['reflection_id'] = Variable<int>(reflectionId);
+    map['card_id'] = Variable<int>(cardId);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['card_text'] = Variable<String>(cardText);
+    if (!nullToAbsent || observation != null) {
+      map['observation'] = Variable<String>(observation);
+    }
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || noteDocument != null) {
+      map['note_document'] = Variable<String>(noteDocument);
+    }
+    return map;
+  }
+
+  ReflectionPracticeAnswersCompanion toCompanion(bool nullToAbsent) {
+    return ReflectionPracticeAnswersCompanion(
+      reflectionId: Value(reflectionId),
+      cardId: Value(cardId),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      cardText: Value(cardText),
+      observation: observation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(observation),
+      note: Value(note),
+      noteDocument: noteDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noteDocument),
+    );
+  }
+
+  factory ReflectionPracticeAnswerData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReflectionPracticeAnswerData(
+      reflectionId: serializer.fromJson<int>(json['reflectionId']),
+      cardId: serializer.fromJson<int>(json['cardId']),
+      title: serializer.fromJson<String?>(json['title']),
+      cardText: serializer.fromJson<String>(json['cardText']),
+      observation: serializer.fromJson<String?>(json['observation']),
+      note: serializer.fromJson<String>(json['note']),
+      noteDocument: serializer.fromJson<String?>(json['noteDocument']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'reflectionId': serializer.toJson<int>(reflectionId),
+      'cardId': serializer.toJson<int>(cardId),
+      'title': serializer.toJson<String?>(title),
+      'cardText': serializer.toJson<String>(cardText),
+      'observation': serializer.toJson<String?>(observation),
+      'note': serializer.toJson<String>(note),
+      'noteDocument': serializer.toJson<String?>(noteDocument),
+    };
+  }
+
+  ReflectionPracticeAnswerData copyWith({
+    int? reflectionId,
+    int? cardId,
+    Value<String?> title = const Value.absent(),
+    String? cardText,
+    Value<String?> observation = const Value.absent(),
+    String? note,
+    Value<String?> noteDocument = const Value.absent(),
+  }) => ReflectionPracticeAnswerData(
+    reflectionId: reflectionId ?? this.reflectionId,
+    cardId: cardId ?? this.cardId,
+    title: title.present ? title.value : this.title,
+    cardText: cardText ?? this.cardText,
+    observation: observation.present ? observation.value : this.observation,
+    note: note ?? this.note,
+    noteDocument: noteDocument.present ? noteDocument.value : this.noteDocument,
+  );
+  ReflectionPracticeAnswerData copyWithCompanion(
+    ReflectionPracticeAnswersCompanion data,
+  ) {
+    return ReflectionPracticeAnswerData(
+      reflectionId: data.reflectionId.present
+          ? data.reflectionId.value
+          : this.reflectionId,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      title: data.title.present ? data.title.value : this.title,
+      cardText: data.cardText.present ? data.cardText.value : this.cardText,
+      observation: data.observation.present
+          ? data.observation.value
+          : this.observation,
+      note: data.note.present ? data.note.value : this.note,
+      noteDocument: data.noteDocument.present
+          ? data.noteDocument.value
+          : this.noteDocument,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReflectionPracticeAnswerData(')
+          ..write('reflectionId: $reflectionId, ')
+          ..write('cardId: $cardId, ')
+          ..write('title: $title, ')
+          ..write('cardText: $cardText, ')
+          ..write('observation: $observation, ')
+          ..write('note: $note, ')
+          ..write('noteDocument: $noteDocument')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    reflectionId,
+    cardId,
+    title,
+    cardText,
+    observation,
+    note,
+    noteDocument,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReflectionPracticeAnswerData &&
+          other.reflectionId == this.reflectionId &&
+          other.cardId == this.cardId &&
+          other.title == this.title &&
+          other.cardText == this.cardText &&
+          other.observation == this.observation &&
+          other.note == this.note &&
+          other.noteDocument == this.noteDocument);
+}
+
+class ReflectionPracticeAnswersCompanion
+    extends UpdateCompanion<ReflectionPracticeAnswerData> {
+  final Value<int> reflectionId;
+  final Value<int> cardId;
+  final Value<String?> title;
+  final Value<String> cardText;
+  final Value<String?> observation;
+  final Value<String> note;
+  final Value<String?> noteDocument;
+  final Value<int> rowid;
+  const ReflectionPracticeAnswersCompanion({
+    this.reflectionId = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.cardText = const Value.absent(),
+    this.observation = const Value.absent(),
+    this.note = const Value.absent(),
+    this.noteDocument = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReflectionPracticeAnswersCompanion.insert({
+    required int reflectionId,
+    required int cardId,
+    this.title = const Value.absent(),
+    required String cardText,
+    this.observation = const Value.absent(),
+    this.note = const Value.absent(),
+    this.noteDocument = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : reflectionId = Value(reflectionId),
+       cardId = Value(cardId),
+       cardText = Value(cardText);
+  static Insertable<ReflectionPracticeAnswerData> custom({
+    Expression<int>? reflectionId,
+    Expression<int>? cardId,
+    Expression<String>? title,
+    Expression<String>? cardText,
+    Expression<String>? observation,
+    Expression<String>? note,
+    Expression<String>? noteDocument,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (reflectionId != null) 'reflection_id': reflectionId,
+      if (cardId != null) 'card_id': cardId,
+      if (title != null) 'title': title,
+      if (cardText != null) 'card_text': cardText,
+      if (observation != null) 'observation': observation,
+      if (note != null) 'note': note,
+      if (noteDocument != null) 'note_document': noteDocument,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReflectionPracticeAnswersCompanion copyWith({
+    Value<int>? reflectionId,
+    Value<int>? cardId,
+    Value<String?>? title,
+    Value<String>? cardText,
+    Value<String?>? observation,
+    Value<String>? note,
+    Value<String?>? noteDocument,
+    Value<int>? rowid,
+  }) {
+    return ReflectionPracticeAnswersCompanion(
+      reflectionId: reflectionId ?? this.reflectionId,
+      cardId: cardId ?? this.cardId,
+      title: title ?? this.title,
+      cardText: cardText ?? this.cardText,
+      observation: observation ?? this.observation,
+      note: note ?? this.note,
+      noteDocument: noteDocument ?? this.noteDocument,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (reflectionId.present) {
+      map['reflection_id'] = Variable<int>(reflectionId.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<int>(cardId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (cardText.present) {
+      map['card_text'] = Variable<String>(cardText.value);
+    }
+    if (observation.present) {
+      map['observation'] = Variable<String>(observation.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (noteDocument.present) {
+      map['note_document'] = Variable<String>(noteDocument.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReflectionPracticeAnswersCompanion(')
+          ..write('reflectionId: $reflectionId, ')
+          ..write('cardId: $cardId, ')
+          ..write('title: $title, ')
+          ..write('cardText: $cardText, ')
+          ..write('observation: $observation, ')
+          ..write('note: $note, ')
+          ..write('noteDocument: $noteDocument, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $MeetingsTable extends Meetings with TableInfo<$MeetingsTable, Meeting> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -9555,6 +10048,8 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   late final $DailyReflectionsTable dailyReflections = $DailyReflectionsTable(
     this,
   );
+  late final $ReflectionPracticeAnswersTable reflectionPracticeAnswers =
+      $ReflectionPracticeAnswersTable(this);
   late final $MeetingsTable meetings = $MeetingsTable(this);
   late final $MeetingOccurrencesTable meetingOccurrences =
       $MeetingOccurrencesTable(this);
@@ -9636,6 +10131,7 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     survivalNotes,
     practiceCards,
     dailyReflections,
+    reflectionPracticeAnswers,
     meetings,
     meetingOccurrences,
     meetingAttendances,
@@ -9661,6 +10157,15 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'daily_reflections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('reflection_practice_answers', kind: UpdateKind.delete),
+      ],
+    ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'meeting_occurrences',
@@ -13276,6 +13781,34 @@ final class $$DailyReflectionsTableReferences
     );
   }
 
+  static MultiTypedResultKey<
+    $ReflectionPracticeAnswersTable,
+    List<ReflectionPracticeAnswerData>
+  >
+  _reflectionPracticeAnswersRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.reflectionPracticeAnswers,
+        aliasName: $_aliasNameGenerator(
+          db.dailyReflections.id,
+          db.reflectionPracticeAnswers.reflectionId,
+        ),
+      );
+
+  $$ReflectionPracticeAnswersTableProcessedTableManager
+  get reflectionPracticeAnswersRefs {
+    final manager = $$ReflectionPracticeAnswersTableTableManager(
+      $_db,
+      $_db.reflectionPracticeAnswers,
+    ).filter((f) => f.reflectionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _reflectionPracticeAnswersRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$VoiceMemosTable, List<VoiceMemo>>
   _voiceMemosRefsTable(_$HajnalDatabase db) => MultiTypedResultKey.fromTable(
     db.voiceMemos,
@@ -13388,6 +13921,33 @@ class $$DailyReflectionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> reflectionPracticeAnswersRefs(
+    Expression<bool> Function($$ReflectionPracticeAnswersTableFilterComposer f)
+    f,
+  ) {
+    final $$ReflectionPracticeAnswersTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.reflectionPracticeAnswers,
+          getReferencedColumn: (t) => t.reflectionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ReflectionPracticeAnswersTableFilterComposer(
+                $db: $db,
+                $table: $db.reflectionPracticeAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
   }
 
   Expression<bool> voiceMemosRefs(
@@ -13585,6 +14145,33 @@ class $$DailyReflectionsTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> reflectionPracticeAnswersRefs<T extends Object>(
+    Expression<T> Function($$ReflectionPracticeAnswersTableAnnotationComposer a)
+    f,
+  ) {
+    final $$ReflectionPracticeAnswersTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.reflectionPracticeAnswers,
+          getReferencedColumn: (t) => t.reflectionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ReflectionPracticeAnswersTableAnnotationComposer(
+                $db: $db,
+                $table: $db.reflectionPracticeAnswers,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> voiceMemosRefs<T extends Object>(
     Expression<T> Function($$VoiceMemosTableAnnotationComposer a) f,
   ) {
@@ -13624,7 +14211,11 @@ class $$DailyReflectionsTableTableManager
           $$DailyReflectionsTableUpdateCompanionBuilder,
           (DailyReflection, $$DailyReflectionsTableReferences),
           DailyReflection,
-          PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
+          PrefetchHooks Function({
+            bool periodId,
+            bool reflectionPracticeAnswersRefs,
+            bool voiceMemosRefs,
+          })
         > {
   $$DailyReflectionsTableTableManager(
     _$HajnalDatabase db,
@@ -13707,71 +14298,101 @@ class $$DailyReflectionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({periodId = false, voiceMemosRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (voiceMemosRefs) db.voiceMemos],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (periodId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.periodId,
-                                referencedTable:
-                                    $$DailyReflectionsTableReferences
-                                        ._periodIdTable(db),
-                                referencedColumn:
-                                    $$DailyReflectionsTableReferences
-                                        ._periodIdTable(db)
-                                        .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                periodId = false,
+                reflectionPracticeAnswersRefs = false,
+                voiceMemosRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (reflectionPracticeAnswersRefs)
+                      db.reflectionPracticeAnswers,
+                    if (voiceMemosRefs) db.voiceMemos,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (periodId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.periodId,
+                                    referencedTable:
+                                        $$DailyReflectionsTableReferences
+                                            ._periodIdTable(db),
+                                    referencedColumn:
+                                        $$DailyReflectionsTableReferences
+                                            ._periodIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (reflectionPracticeAnswersRefs)
+                        await $_getPrefetchedData<
+                          DailyReflection,
+                          $DailyReflectionsTable,
+                          ReflectionPracticeAnswerData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DailyReflectionsTableReferences
+                              ._reflectionPracticeAnswersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DailyReflectionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).reflectionPracticeAnswersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.reflectionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (voiceMemosRefs)
+                        await $_getPrefetchedData<
+                          DailyReflection,
+                          $DailyReflectionsTable,
+                          VoiceMemo
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DailyReflectionsTableReferences
+                              ._voiceMemosRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DailyReflectionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).voiceMemosRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.reflectionId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (voiceMemosRefs)
-                    await $_getPrefetchedData<
-                      DailyReflection,
-                      $DailyReflectionsTable,
-                      VoiceMemo
-                    >(
-                      currentTable: table,
-                      referencedTable: $$DailyReflectionsTableReferences
-                          ._voiceMemosRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$DailyReflectionsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).voiceMemosRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.reflectionId == item.id,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -13788,7 +14409,403 @@ typedef $$DailyReflectionsTableProcessedTableManager =
       $$DailyReflectionsTableUpdateCompanionBuilder,
       (DailyReflection, $$DailyReflectionsTableReferences),
       DailyReflection,
-      PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
+      PrefetchHooks Function({
+        bool periodId,
+        bool reflectionPracticeAnswersRefs,
+        bool voiceMemosRefs,
+      })
+    >;
+typedef $$ReflectionPracticeAnswersTableCreateCompanionBuilder =
+    ReflectionPracticeAnswersCompanion Function({
+      required int reflectionId,
+      required int cardId,
+      Value<String?> title,
+      required String cardText,
+      Value<String?> observation,
+      Value<String> note,
+      Value<String?> noteDocument,
+      Value<int> rowid,
+    });
+typedef $$ReflectionPracticeAnswersTableUpdateCompanionBuilder =
+    ReflectionPracticeAnswersCompanion Function({
+      Value<int> reflectionId,
+      Value<int> cardId,
+      Value<String?> title,
+      Value<String> cardText,
+      Value<String?> observation,
+      Value<String> note,
+      Value<String?> noteDocument,
+      Value<int> rowid,
+    });
+
+final class $$ReflectionPracticeAnswersTableReferences
+    extends
+        BaseReferences<
+          _$HajnalDatabase,
+          $ReflectionPracticeAnswersTable,
+          ReflectionPracticeAnswerData
+        > {
+  $$ReflectionPracticeAnswersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DailyReflectionsTable _reflectionIdTable(_$HajnalDatabase db) =>
+      db.dailyReflections.createAlias(
+        $_aliasNameGenerator(
+          db.reflectionPracticeAnswers.reflectionId,
+          db.dailyReflections.id,
+        ),
+      );
+
+  $$DailyReflectionsTableProcessedTableManager get reflectionId {
+    final $_column = $_itemColumn<int>('reflection_id')!;
+
+    final manager = $$DailyReflectionsTableTableManager(
+      $_db,
+      $_db.dailyReflections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reflectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReflectionPracticeAnswersTableFilterComposer
+    extends Composer<_$HajnalDatabase, $ReflectionPracticeAnswersTable> {
+  $$ReflectionPracticeAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardText => $composableBuilder(
+    column: $table.cardText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get observation => $composableBuilder(
+    column: $table.observation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DailyReflectionsTableFilterComposer get reflectionId {
+    final $$DailyReflectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.dailyReflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyReflectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReflectionPracticeAnswersTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $ReflectionPracticeAnswersTable> {
+  $$ReflectionPracticeAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardText => $composableBuilder(
+    column: $table.cardText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get observation => $composableBuilder(
+    column: $table.observation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DailyReflectionsTableOrderingComposer get reflectionId {
+    final $$DailyReflectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.dailyReflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyReflectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReflectionPracticeAnswersTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $ReflectionPracticeAnswersTable> {
+  $$ReflectionPracticeAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get cardText =>
+      $composableBuilder(column: $table.cardText, builder: (column) => column);
+
+  GeneratedColumn<String> get observation => $composableBuilder(
+    column: $table.observation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => column,
+  );
+
+  $$DailyReflectionsTableAnnotationComposer get reflectionId {
+    final $$DailyReflectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.dailyReflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DailyReflectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReflectionPracticeAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $ReflectionPracticeAnswersTable,
+          ReflectionPracticeAnswerData,
+          $$ReflectionPracticeAnswersTableFilterComposer,
+          $$ReflectionPracticeAnswersTableOrderingComposer,
+          $$ReflectionPracticeAnswersTableAnnotationComposer,
+          $$ReflectionPracticeAnswersTableCreateCompanionBuilder,
+          $$ReflectionPracticeAnswersTableUpdateCompanionBuilder,
+          (
+            ReflectionPracticeAnswerData,
+            $$ReflectionPracticeAnswersTableReferences,
+          ),
+          ReflectionPracticeAnswerData,
+          PrefetchHooks Function({bool reflectionId})
+        > {
+  $$ReflectionPracticeAnswersTableTableManager(
+    _$HajnalDatabase db,
+    $ReflectionPracticeAnswersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReflectionPracticeAnswersTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ReflectionPracticeAnswersTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ReflectionPracticeAnswersTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> reflectionId = const Value.absent(),
+                Value<int> cardId = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String> cardText = const Value.absent(),
+                Value<String?> observation = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> noteDocument = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReflectionPracticeAnswersCompanion(
+                reflectionId: reflectionId,
+                cardId: cardId,
+                title: title,
+                cardText: cardText,
+                observation: observation,
+                note: note,
+                noteDocument: noteDocument,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int reflectionId,
+                required int cardId,
+                Value<String?> title = const Value.absent(),
+                required String cardText,
+                Value<String?> observation = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> noteDocument = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReflectionPracticeAnswersCompanion.insert(
+                reflectionId: reflectionId,
+                cardId: cardId,
+                title: title,
+                cardText: cardText,
+                observation: observation,
+                note: note,
+                noteDocument: noteDocument,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ReflectionPracticeAnswersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({reflectionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (reflectionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.reflectionId,
+                                referencedTable:
+                                    $$ReflectionPracticeAnswersTableReferences
+                                        ._reflectionIdTable(db),
+                                referencedColumn:
+                                    $$ReflectionPracticeAnswersTableReferences
+                                        ._reflectionIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReflectionPracticeAnswersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $ReflectionPracticeAnswersTable,
+      ReflectionPracticeAnswerData,
+      $$ReflectionPracticeAnswersTableFilterComposer,
+      $$ReflectionPracticeAnswersTableOrderingComposer,
+      $$ReflectionPracticeAnswersTableAnnotationComposer,
+      $$ReflectionPracticeAnswersTableCreateCompanionBuilder,
+      $$ReflectionPracticeAnswersTableUpdateCompanionBuilder,
+      (
+        ReflectionPracticeAnswerData,
+        $$ReflectionPracticeAnswersTableReferences,
+      ),
+      ReflectionPracticeAnswerData,
+      PrefetchHooks Function({bool reflectionId})
     >;
 typedef $$MeetingsTableCreateCompanionBuilder =
     MeetingsCompanion Function({
@@ -17301,6 +18318,11 @@ class $HajnalDatabaseManager {
       $$PracticeCardsTableTableManager(_db, _db.practiceCards);
   $$DailyReflectionsTableTableManager get dailyReflections =>
       $$DailyReflectionsTableTableManager(_db, _db.dailyReflections);
+  $$ReflectionPracticeAnswersTableTableManager get reflectionPracticeAnswers =>
+      $$ReflectionPracticeAnswersTableTableManager(
+        _db,
+        _db.reflectionPracticeAnswers,
+      );
   $$MeetingsTableTableManager get meetings =>
       $$MeetingsTableTableManager(_db, _db.meetings);
   $$MeetingOccurrencesTableTableManager get meetingOccurrences =>

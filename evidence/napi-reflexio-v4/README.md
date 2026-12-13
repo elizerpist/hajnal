@@ -71,5 +71,15 @@ A javított [natív candidate kontroll](https://github.com/elizerpist/hajnal/act
 zöld. A v142 és V4 emulátoros 16 mintája mindhárom rétegben egyezett,
 visszaugrás nélkül; a V4 27 s-os szüneteltetett seekje nem indított hangot,
 resume után 27573 ms. A `native/` fájlok a letöltött artifactokból ellenőrzöttek.
-Az eredeti telefonos visszaugrás oka továbbra is nyitott. Az 5. pont és a HUMAN
-APK a külön kért v22-jóváhagyásra vár; kész csomagot nem jelentünk.
+Az eredeti telefonos visszaugrás oka továbbra is nyitott. Az 5. ponthoz a külön kért v22-jóváhagyás megérkezett; a szűk additív migráció elkészült.
+
+## Mai és történeti gyakorlatnézet
+
+A `practice/practice-live-legacy.png` és `practice/practice-history.png` a
+szintetikus nézetadattal megjelenített aktív B és külön ismeretlen-ID-jú régi A,
+illetve a történeti A nézetét mutatja. Betöltött Roboto/MaterialIcons,
+412×892, Flutter szoftveres képkocka; közvetlenül megnyitva ellenőrizve.
+A korábbi válasz a görgethető tartalom része, a rögzített alsó CTA felett.
+A dátum a fixture-é; ez nem fizikai telefonos felvétel vagy személyes mentés.
+A valódi mai/completed/null-snapshot SQLite + Practice UI → Dashboard útvonalat
+külön app-widgetteszt igazolja, nem a nézet-fake.

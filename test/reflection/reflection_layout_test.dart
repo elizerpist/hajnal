@@ -26,6 +26,17 @@ void main() {
       ),
       note: note,
     );
+    store.useActive(store.entry.snapshot);
+    if (store.entry.note.isNotEmpty) {
+      store.answers[1] = ReflectionPracticeAnswer(
+        reflectionId: 1,
+        cardId: 1,
+        title: store.entry.snapshot!.title,
+        cardText: store.entry.snapshot!.text,
+        note: store.entry.note,
+      );
+      store.entry = store.entry.copyWith(note: '');
+    }
     final controller = ReflectionController(store);
     await controller.open(1, store.entry.date);
     addTearDown(() async {
@@ -126,8 +137,8 @@ void main() {
     expect(find.text('Meglévő jegyzet', findRichText: true), findsOneWidget);
     await tester.tap(find.text('Megpróbáltam alkalmazni.'));
     await tester.pump();
-    expect(c.entry!.observation, 'attempted');
-    expect(c.entry!.note, 'Meglévő jegyzet');
+    expect(c.practiceAnswer!.observation, 'attempted');
+    expect(c.practiceAnswer!.note, 'Meglévő jegyzet');
   });
 
   testWidgets(
