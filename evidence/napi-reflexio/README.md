@@ -62,3 +62,6 @@ A módosított produkciós források és az érintett tesztek statikus elemzése
 
 Ellenőrzési környezet: Flutter 3.41.4 / Dart 3.11.1, Ubuntu proot.
 APK-workflow nem indult; a felhasználó azt külön kéréshez kötötte.
+
+Ellenőrzött, pusholt alkalmazáscommit:
+[`8a38ef28e021d7725730e5d8068ddab5ec054768`](https://github.com/elizerpist/hajnal/commit/8a38ef28e021d7725730e5d8068ddab5ec054768).

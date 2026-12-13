@@ -45,7 +45,7 @@ Az UI nem koordinál új I/O-t. A két SVG dekoráció, csak a nem író lépés
   ReflectionVisual palettával. ReflectionPage és reflection tesztek.
 - [x] T4: integráció: célzott reflection/editor/voice/history tesztek, teljes
   architektúra-határtesztek és analyze; négy reprezentatív appkép megtekintése.
-- [ ] T5: checklist és eredmények rögzítése, végső diff, commit és feature push.
+- [x] T5: checklist és eredmények rögzítése, végső diff, commit és feature push.
   APK-workflow indítása nem része a megbízásnak.
 
 T2 és T3 külön fájlokat birtokol, ezért a közös adapter T2 munkája delegálható;
@@ -71,7 +71,7 @@ alapértékei megőrzik a többi fogyasztó működését.
 | NR-09 | prompt háromlépés és mentés | controller/repository/history | skip/back, üres és audio-only, nem mai nap, régi szerkesztés és egy idővonali esemény | célzott regressziók | DONE |
 | NR-10 | prompt SVG és paletta | ReflectionVisual / SVG adapter | 4 külön színszerep, csak mood/practice, nincs per-frame parse/filter/érintés/fókusz | asset/paletta/widget/határteszt | DONE |
 | NR-11 | AGENTS architektúra | közös adapterek és UI | egy editor/IME/hang/mentési út, szigorú függőségi irány | teljes architecture suite | DONE |
-| NR-12 | prompt ellenőrzés / user átadás | teszt/evidence/git | célzott tesztek, 4 appkép, commit és push; APK nélkül | eredményjegyzék + remote SHA | PARTIAL: ellenőrzés és képek kész; commit/push következik |
+| NR-12 | prompt ellenőrzés / user átadás | teszt/evidence/git | célzott tesztek, 4 appkép, commit és push; APK nélkül | eredményjegyzék + remote SHA | DONE |
 
 Valódi Android billentyűzetet/mikrofont és fizikai telefonos elfogadást csak
 tényleges eszközpróba igazolhat; a szoftveres teszt ezt nem helyettesíti.
@@ -110,7 +110,8 @@ fogyasztó alapbeállításait és formázómechanizmusát nem másolja és nem 
 - A controller, repository, adatbázis, app-összeállítás, térkép és onboarding
   fájljai byte-szinten változatlanok az appalaphoz képest (`git diff --exit-code`).
 
-NR-12 átadási része a feature commit és a remote-azonosság ellenőrzésével zárul;
+NR-12 átadási része lezárult: a feature implementációja és az ellenőrzési
+bizonyítékok commitolva és pusholva, a remote SHA azonos a helyivel.
 APK indítását a legutóbbi felhasználói utasítás kifejezetten külön kéréshez köti.
 
 Statikus elemzés: a módosított core-adapterek, a reflection feature és az
@@ -119,3 +120,15 @@ Statikus elemzés: a módosított core-adapterek, a reflection feature és az
 kapcsoszárójel-infoja javítva. Flutter 3.41.4 / Dart 3.11.1, Ubuntu proot.
 A végső futás nyers eredménye:
 [`targeted-checks.log`](../../evidence/napi-reflexio/targeted-checks.log).
+
+## Push igazolása
+
+Implementáció és ellenőrzési bizonyítékok commitja:
+[`8a38ef28e021d7725730e5d8068ddab5ec054768`](https://github.com/elizerpist/hajnal/commit/8a38ef28e021d7725730e5d8068ddab5ec054768).
+A `git ls-remote --heads origin feat/hajnal-napi-reflexio` ugyanezt a teljes
+SHA-t adta vissza a feature push után. Az alkalmazáskód ezen az állapoton
+véglegesen ellenőrzött; a jelen lezáró bejegyzés csak dokumentáció.
+
+Minden NR-01–NR-12 követelmény DONE. APK-build nem indult. A valós Android
+billentyűzet, mikrofon és fizikai telefonos elfogadás nem része az itt igazolt
+szoftveres eredménynek.
