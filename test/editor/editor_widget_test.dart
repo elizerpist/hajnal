@@ -8,6 +8,171 @@ import 'package:hajnal/core/editor/domain/editor_document.dart';
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 
 void main() {
+  testWidgets(
+    'protected legacy document keeps recording available without formatting',
+    (tester) async {
+      final editor = HajnalEditorController(
+        EditorDocument.open('{bad json', 'Meglévő szöveg'),
+      );
+      addTearDown(editor.dispose);
+      var starts = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [FlutterQuillLocalizations.delegate],
+          home: Scaffold(
+            body: HajnalEditorHost(
+              controller: editor,
+              compactRail: true,
+              railLeading: TextButton(
+                onPressed: () => starts++,
+                child: const Text('Hangmemó'),
+              ),
+              child: HajnalEditor(
+                controller: editor,
+                expands: true,
+                onChanged: (_) => fail('Protected document changed'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Hangmemó').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Hangmemó'));
+      expect(starts, 1);
+      expect(
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Aa'))
+            .onPressed,
+        isNull,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'expanded editor fills its bounded height without changing defaults',
+    (tester) async {
+      final editor = HajnalEditorController(
+        EditorDocument.open(null, 'szöveg'),
+      );
+      addTearDown(editor.dispose);
+      Widget screen(bool expands) => MaterialApp(
+        localizationsDelegates: const [FlutterQuillLocalizations.delegate],
+        home: Scaffold(
+          body: SizedBox(
+            height: 450,
+            child: HajnalEditor(
+              controller: editor,
+              expands: expands,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(screen(false));
+      expect(
+        tester
+            .widget<quill.QuillEditor>(find.byType(quill.QuillEditor))
+            .config
+            .maxHeight,
+        280,
+      );
+      await tester.pumpWidget(screen(true));
+      expect(tester.getSize(find.byType(quill.QuillEditor)).height, 450);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'compact rail keeps fixed controls, editor and caret above one IME inset',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final editor = HajnalEditorController(
+        EditorDocument.open(null, List.filled(40, 'Hosszú sor').join('\n')),
+      );
+      addTearDown(editor.dispose);
+      Widget screen(double inset, double scale) => MaterialApp(
+        localizationsDelegates: const [FlutterQuillLocalizations.delegate],
+        home: MediaQuery(
+          data: MediaQueryData(
+            size: const Size(320, 640),
+            textScaler: TextScaler.linear(scale),
+            viewInsets: EdgeInsets.only(bottom: inset),
+          ),
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: HajnalEditorHost(
+              controller: editor,
+              compactRail: true,
+              railLeading: TextButton.icon(
+                onPressed: () {},
+                icon: const Icon(Icons.mic_none),
+                label: const Text('Hangmemó'),
+              ),
+              child: HajnalEditor(
+                controller: editor,
+                expands: true,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(screen(0, 1.5));
+      expect(find.text('Hangmemó').hitTestable(), findsOneWidget);
+      expect(find.text('Aa').hitTestable(), findsOneWidget);
+      final state = tester.state(find.byType(quill.QuillEditor));
+      final field = tester.widget<quill.QuillEditor>(
+        find.byType(quill.QuillEditor),
+      );
+      final document = field.controller.document;
+      editor.focusNode.requestFocus();
+      await tester.pump();
+      field.controller.updateSelection(
+        TextSelection.collapsed(offset: document.length - 1),
+        quill.ChangeSource.local,
+      );
+      final selection = field.controller.selection;
+      await tester.pumpWidget(screen(240, 1.5));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(find.text('Aa'));
+      await tester.pump();
+      expect(find.byTooltip('Félkövér'), findsOneWidget);
+      final tools = find.descendant(
+        of: find.byKey(const Key('editor-rail')),
+        matching: find.byType(ListView),
+      );
+      await tester.drag(tools, const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Hangmemó').hitTestable(), findsOneWidget);
+      expect(find.text('Aa').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Aa'));
+      await tester.pump();
+      expect(tester.state(find.byType(quill.QuillEditor)), same(state));
+      expect(field.controller.document, same(document));
+      expect(field.controller.selection, selection);
+      expect(editor.focusNode.hasFocus, isTrue);
+      final rail = tester.getRect(find.byKey(const Key('editor-rail')));
+      expect(rail.bottom, 400);
+      final render = field.config.editorKey!.currentState!.renderEditor;
+      final caret = render.localToGlobal(
+        render.getLocalRectForCaret(selection.extent).bottomLeft,
+      );
+      expect(caret.dy, lessThan(rail.top));
+      expect(caret.dy, greaterThan(0));
+      await tester.pumpWidget(screen(0, 3));
+      await tester.pump();
+      expect(find.text('Hangmemó').hitTestable(), findsOneWidget);
+      expect(find.text('Aa').hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('dock tracks each measured inset without double padding', (
     tester,
   ) async {

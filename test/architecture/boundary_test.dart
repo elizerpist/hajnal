@@ -715,6 +715,7 @@ void main() {
     // The reflection renderer consumes its controller; dashboard owns the module subscription.
     const reflectionImports = <String, Set<String>>{
       'lib/features/reflection/presentation/reflection_page.dart': {
+        '../../../core/artwork/reflection_dawn.dart',
         'dart:async',
         '../../../core/editor/domain/editor_document.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',

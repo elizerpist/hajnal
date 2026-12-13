@@ -118,10 +118,12 @@ class HajnalEditor extends StatefulWidget {
     required this.controller,
     required this.onChanged,
     this.placeholder,
+    this.expands = false,
   });
   final HajnalEditorController controller;
   final ValueChanged<EditorDocument> onChanged;
   final String? placeholder;
+  final bool expands;
 
   @override
   State<HajnalEditor> createState() => _HajnalEditorState();
@@ -180,6 +182,31 @@ class _HajnalEditorState extends State<HajnalEditor> {
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
+    final editor = quill.QuillEditor(
+      controller: widget.controller._quill,
+      focusNode: widget.controller.focusNode,
+      scrollController: _scroll,
+      config: quill.QuillEditorConfig(
+        expands: widget.expands,
+        minHeight: widget.expands ? null : 120,
+        maxHeight: widget.expands ? null : 280,
+        editorKey: _editorKey,
+        padding: widget.expands
+            ? const EdgeInsets.symmetric(vertical: 8)
+            : const EdgeInsets.all(14),
+        placeholder: widget.placeholder,
+        onTapOutsideEnabled: false,
+        customStyles: quill.DefaultStyles(
+          paragraph: quill.DefaultTextBlockStyle(
+            style.text(TextRole.editor),
+            const quill.HorizontalSpacing(0, 0),
+            const quill.VerticalSpacing(0, 0),
+            const quill.VerticalSpacing(0, 0),
+            null,
+          ),
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -187,28 +214,7 @@ class _HajnalEditorState extends State<HajnalEditor> {
           const Text(
             'A formázás nem olvasható; az eredeti dokumentumot megőrizzük.',
           ),
-        quill.QuillEditor(
-          controller: widget.controller._quill,
-          focusNode: widget.controller.focusNode,
-          scrollController: _scroll,
-          config: quill.QuillEditorConfig(
-            minHeight: 120,
-            maxHeight: 280,
-            editorKey: _editorKey,
-            padding: const EdgeInsets.all(14),
-            placeholder: widget.placeholder,
-            onTapOutsideEnabled: false,
-            customStyles: quill.DefaultStyles(
-              paragraph: quill.DefaultTextBlockStyle(
-                style.text(TextRole.editor),
-                const quill.HorizontalSpacing(0, 0),
-                const quill.VerticalSpacing(0, 0),
-                const quill.VerticalSpacing(0, 0),
-                null,
-              ),
-            ),
-          ),
-        ),
+        if (widget.expands) Expanded(child: editor) else editor,
       ],
     );
   }
@@ -219,9 +225,13 @@ class HajnalEditorHost extends StatefulWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.railLeading,
+    this.compactRail = false,
   });
   final HajnalEditorController controller;
   final Widget child;
+  final Widget? railLeading;
+  final bool compactRail;
   @override
   State<HajnalEditorHost> createState() => _HajnalEditorHostState();
 }
@@ -285,8 +295,13 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
       return Column(
         children: [
           Expanded(child: widget.child),
-          if (visible && widget.controller._initial.canEdit)
-            _EditorRail(controller: widget.controller),
+          if (widget.compactRail ||
+              (visible && widget.controller._initial.canEdit))
+            _EditorRail(
+              controller: widget.controller,
+              leading: widget.railLeading,
+              compact: widget.compactRail,
+            ),
           SizedBox(height: bottom),
         ],
       );
@@ -295,14 +310,21 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
 }
 
 class _EditorRail extends StatefulWidget {
-  const _EditorRail({required this.controller});
+  const _EditorRail({
+    required this.controller,
+    this.leading,
+    this.compact = false,
+  });
   final HajnalEditorController controller;
+  final Widget? leading;
+  final bool compact;
   @override
   State<_EditorRail> createState() => _EditorRailState();
 }
 
 class _EditorRailState extends State<_EditorRail> {
   String? picker;
+  bool toolsVisible = false;
 
   void _paragraphs(quill.Attribute Function(quill.Style) attribute) {
     final controller = widget.controller._quill;
@@ -362,156 +384,186 @@ class _EditorRailState extends State<_EditorRail> {
       );
     }
 
+    final tools = SizedBox(
+      height: math.max(52, 48 * MediaQuery.textScalerOf(context).scale(1)),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          button(
+            Icons.format_indent_decrease,
+            'Behúzás csökkentése',
+            () => _indent(false),
+          ),
+          button(
+            Icons.format_indent_increase,
+            'Behúzás növelése',
+            () => _indent(true),
+          ),
+          button(
+            Icons.format_list_bulleted,
+            'Felsorolás',
+            () => _block(
+              selection['list']?.value == 'bullet'
+                  ? quill.Attribute.clone(quill.Attribute.ul, null)
+                  : quill.Attribute.ul,
+            ),
+            active: selection['list']?.value == 'bullet',
+          ),
+          button(
+            Icons.format_bold,
+            'Félkövér',
+            () => toggle(quill.Attribute.bold),
+            active: selection.containsKey('bold'),
+          ),
+          button(
+            Icons.format_italic,
+            'Dőlt',
+            () => toggle(quill.Attribute.italic),
+            active: selection.containsKey('italic'),
+          ),
+          button(
+            Icons.format_underlined,
+            'Aláhúzott',
+            () => toggle(quill.Attribute.underline),
+            active: selection.containsKey('underline'),
+          ),
+          button(
+            Icons.format_color_text,
+            'Betűszín',
+            () => setState(() => picker = picker == 'color' ? null : 'color'),
+            active: selection.containsKey('color'),
+          ),
+          button(
+            Icons.format_color_fill,
+            'Kiemelőszín',
+            () => setState(
+              () => picker = picker == 'background' ? null : 'background',
+            ),
+            active: selection.containsKey('background'),
+          ),
+          if (picker == 'color' || picker == 'background')
+            for (final entry in const {
+              'Alapértelmezett': null,
+              'Fekete': '#000000',
+              'Lila': '#6549C3',
+              'Piros': '#D64264',
+              'Sárga': '#FFE082',
+            }.entries)
+              Semantics(
+                selected: selection[picker]?.value == entry.value,
+                child: TextButton(
+                  onPressed: () {
+                    controller.formatSelection(
+                      quill.Attribute.clone(
+                        picker == 'color'
+                            ? quill.Attribute.color
+                            : quill.Attribute.background,
+                        entry.value,
+                      ),
+                    );
+                    setState(() => picker = null);
+                  },
+                  child: Text(entry.key),
+                ),
+              ),
+          button(
+            Icons.format_align_left,
+            'Szövegigazítás',
+            () => setState(() => picker = picker == 'align' ? null : 'align'),
+            active: selection.containsKey('align'),
+          ),
+          if (picker == 'align') ...[
+            button(
+              Icons.format_align_left,
+              'Balra igazítás',
+              () => _block(quill.Attribute.leftAlignment),
+              active:
+                  selection['align']?.value == 'left' ||
+                  !selection.containsKey('align'),
+            ),
+            button(
+              Icons.format_align_center,
+              'Középre igazítás',
+              () => _block(quill.Attribute.centerAlignment),
+              active: selection['align']?.value == 'center',
+            ),
+            button(
+              Icons.format_align_right,
+              'Jobbra igazítás',
+              () => _block(quill.Attribute.rightAlignment),
+              active: selection['align']?.value == 'right',
+            ),
+            button(
+              Icons.format_align_justify,
+              'Sorkizárt',
+              () => _block(quill.Attribute.justifyAlignment),
+              active: selection['align']?.value == 'justify',
+            ),
+          ],
+          button(
+            Icons.format_size,
+            'Betűméret',
+            () => setState(() => picker = picker == 'size' ? null : 'size'),
+            active: selection.containsKey('size'),
+          ),
+          if (picker == 'size')
+            for (final entry in const {
+              'Kicsi': 'small',
+              'Normál': null,
+              'Nagy': 'large',
+              'Óriási': 'huge',
+            }.entries)
+              Semantics(
+                selected: selection['size']?.value == entry.value,
+                child: TextButton(
+                  onPressed: () {
+                    controller.formatSelection(
+                      quill.Attribute.clone(quill.Attribute.size, entry.value),
+                    );
+                    setState(() => picker = null);
+                  },
+                  child: Text(entry.key),
+                ),
+              ),
+        ],
+      ),
+    );
     return Material(
       key: const Key('editor-rail'),
       color: style.color('surface'),
-      child: SizedBox(
-        height: math.max(52, 48 * MediaQuery.textScalerOf(context).scale(1)),
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            button(
-              Icons.format_indent_decrease,
-              'Behúzás csökkentése',
-              () => _indent(false),
-            ),
-            button(
-              Icons.format_indent_increase,
-              'Behúzás növelése',
-              () => _indent(true),
-            ),
-            button(
-              Icons.format_list_bulleted,
-              'Felsorolás',
-              () => _block(
-                selection['list']?.value == 'bullet'
-                    ? quill.Attribute.clone(quill.Attribute.ul, null)
-                    : quill.Attribute.ul,
-              ),
-              active: selection['list']?.value == 'bullet',
-            ),
-            button(
-              Icons.format_bold,
-              'Félkövér',
-              () => toggle(quill.Attribute.bold),
-              active: selection.containsKey('bold'),
-            ),
-            button(
-              Icons.format_italic,
-              'Dőlt',
-              () => toggle(quill.Attribute.italic),
-              active: selection.containsKey('italic'),
-            ),
-            button(
-              Icons.format_underlined,
-              'Aláhúzott',
-              () => toggle(quill.Attribute.underline),
-              active: selection.containsKey('underline'),
-            ),
-            button(
-              Icons.format_color_text,
-              'Betűszín',
-              () => setState(() => picker = picker == 'color' ? null : 'color'),
-              active: selection.containsKey('color'),
-            ),
-            button(
-              Icons.format_color_fill,
-              'Kiemelőszín',
-              () => setState(
-                () => picker = picker == 'background' ? null : 'background',
-              ),
-              active: selection.containsKey('background'),
-            ),
-            if (picker == 'color' || picker == 'background')
-              for (final entry in const {
-                'Alapértelmezett': null,
-                'Fekete': '#000000',
-                'Lila': '#6549C3',
-                'Piros': '#D64264',
-                'Sárga': '#FFE082',
-              }.entries)
-                Semantics(
-                  selected: selection[picker]?.value == entry.value,
-                  child: TextButton(
-                    onPressed: () {
-                      controller.formatSelection(
-                        quill.Attribute.clone(
-                          picker == 'color'
-                              ? quill.Attribute.color
-                              : quill.Attribute.background,
-                          entry.value,
+      child: widget.compact
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (toolsVisible && !controller.readOnly) tools,
+                Row(
+                  children: [
+                    if (widget.leading != null)
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: widget.leading,
                         ),
-                      );
-                      setState(() => picker = null);
-                    },
-                    child: Text(entry.key),
-                  ),
+                      ),
+                    if (widget.leading == null) const Spacer(),
+                    Semantics(
+                      label: 'Formázás',
+                      toggled: toolsVisible,
+                      child: TextButton(
+                        onPressed: controller.readOnly
+                            ? null
+                            : () {
+                                setState(() => toolsVisible = !toolsVisible);
+                                widget.controller.revealCaret?.call();
+                              },
+                        child: const Text('Aa'),
+                      ),
+                    ),
+                  ],
                 ),
-            button(
-              Icons.format_align_left,
-              'Szövegigazítás',
-              () => setState(() => picker = picker == 'align' ? null : 'align'),
-              active: selection.containsKey('align'),
-            ),
-            if (picker == 'align') ...[
-              button(
-                Icons.format_align_left,
-                'Balra igazítás',
-                () => _block(quill.Attribute.leftAlignment),
-                active:
-                    selection['align']?.value == 'left' ||
-                    !selection.containsKey('align'),
-              ),
-              button(
-                Icons.format_align_center,
-                'Középre igazítás',
-                () => _block(quill.Attribute.centerAlignment),
-                active: selection['align']?.value == 'center',
-              ),
-              button(
-                Icons.format_align_right,
-                'Jobbra igazítás',
-                () => _block(quill.Attribute.rightAlignment),
-                active: selection['align']?.value == 'right',
-              ),
-              button(
-                Icons.format_align_justify,
-                'Sorkizárt',
-                () => _block(quill.Attribute.justifyAlignment),
-                active: selection['align']?.value == 'justify',
-              ),
-            ],
-            button(
-              Icons.format_size,
-              'Betűméret',
-              () => setState(() => picker = picker == 'size' ? null : 'size'),
-              active: selection.containsKey('size'),
-            ),
-            if (picker == 'size')
-              for (final entry in const {
-                'Kicsi': 'small',
-                'Normál': null,
-                'Nagy': 'large',
-                'Óriási': 'huge',
-              }.entries)
-                Semantics(
-                  selected: selection['size']?.value == entry.value,
-                  child: TextButton(
-                    onPressed: () {
-                      controller.formatSelection(
-                        quill.Attribute.clone(
-                          quill.Attribute.size,
-                          entry.value,
-                        ),
-                      );
-                      setState(() => picker = null);
-                    },
-                    child: Text(entry.key),
-                  ),
-                ),
-          ],
-        ),
-      ),
+              ],
+            )
+          : tools,
     );
   }
 }

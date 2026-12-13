@@ -6,6 +6,9 @@ import '../application/voice_ports.dart';
 import '../application/voice_coordinator.dart';
 import 'voice_diagnostics.dart';
 
+String _voiceTime(Duration value) =>
+    '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+
 class VoiceMemosPanel extends StatefulWidget {
   const VoiceMemosPanel({
     super.key,
@@ -17,10 +20,12 @@ class VoiceMemosPanel extends StatefulWidget {
     required this.play,
     required this.remove,
     required this.recover,
+    this.compact = false,
   });
   final VoiceCoordinator voice;
   final VoiceOwner owner;
   final bool saving;
+  final bool compact;
   final Future<void> Function() start, stop, recover;
   final Future<void> Function(String) play;
   final Future<bool> Function(String) remove;
@@ -44,12 +49,10 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
     }
   }
 
-  String _time(Duration value) =>
-      '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
   String _memoTime(Duration value) =>
       value > Duration.zero && value < const Duration(seconds: 1)
       ? '<0:01'
-      : _time(value);
+      : _voiceTime(value);
   Future<void> _delete(String id, int number) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -87,28 +90,31 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
           final disabled = voice.recording || voice.busy || widget.saving;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: widget.compact ? MainAxisSize.min : MainAxisSize.max,
             children: [
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Hangmemók',
-                      style: style.text(TextRole.cardTitle),
-                    ),
-                  ),
-                  if (voice.diagnostics.enabled)
-                    IconButton(
-                      tooltip: 'Diagnosztika',
-                      onPressed: () => showVoiceDiagnostics(context, voice),
-                      icon: Icon(
-                        Icons.monitor_heart_outlined,
-                        color: style.color('accent'),
+              if (!widget.compact) ...[
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Hangmemók',
+                        style: style.text(TextRole.cardTitle),
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 8),
+                    if (voice.diagnostics.enabled)
+                      IconButton(
+                        tooltip: 'Diagnosztika',
+                        onPressed: () => showVoiceDiagnostics(context, voice),
+                        icon: Icon(
+                          Icons.monitor_heart_outlined,
+                          color: style.color('accent'),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               for (var index = 0; index < memos.length; index++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -178,7 +184,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Text(_time(position)),
+                                    Text(_voiceTime(position)),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: LinearProgressIndicator(
@@ -204,77 +210,81 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                     ),
                   ),
                 ),
-              if (voice.recording)
-                Container(
-                  decoration: style
-                      .card(CardRole.small)
-                      .copyWith(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.errorContainer.withValues(alpha: .35),
-                      ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  child: ValueListenableBuilder<Duration>(
-                    valueListenable: voice.elapsed,
-                    builder: (context, elapsed, _) => Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: 4,
-                      children: [
-                        IntrinsicWidth(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.circle,
-                                size: 10,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  'Felvétel folyamatban',
-                                  style: style.text(TextRole.body),
-                                ),
-                              ),
-                            ],
-                          ),
+              if (!widget.compact) ...[
+                if (voice.recording)
+                  Container(
+                    decoration: style
+                        .card(CardRole.small)
+                        .copyWith(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.errorContainer.withValues(alpha: .35),
                         ),
-                        Text(_time(elapsed)),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            minimumSize: const Size(0, 48),
-                          ),
-                          onPressed: voice.busy
-                              ? null
-                              : () => unawaited(widget.stop()),
-                          icon: const Icon(Icons.stop),
-                          label: const Text('Leállítás'),
-                        ),
-                      ],
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
                     ),
+                    child: ValueListenableBuilder<Duration>(
+                      valueListenable: voice.elapsed,
+                      builder: (context, elapsed, _) => Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 4,
+                        children: [
+                          IntrinsicWidth(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.circle,
+                                  size: 10,
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'Felvétel folyamatban',
+                                    style: style.text(TextRole.body),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Text(_voiceTime(elapsed)),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              minimumSize: const Size(0, 48),
+                            ),
+                            onPressed: voice.busy
+                                ? null
+                                : () => unawaited(widget.stop()),
+                            icon: const Icon(Icons.stop),
+                            label: const Text('Leállítás'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (voice.saving)
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('Mentés…'),
+                  )
+                else
+                  OutlinedButton.icon(
+                    onPressed: disabled
+                        ? null
+                        : () {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            unawaited(widget.start());
+                          },
+                    icon: const Icon(Icons.mic_none),
+                    label: const Text('Új felvétel'),
                   ),
-                )
-              else if (voice.saving)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text('Mentés…'),
-                )
-              else
-                OutlinedButton.icon(
-                  onPressed: disabled
-                      ? null
-                      : () {
-                          FocusManager.instance.primaryFocus?.unfocus();
-                          unawaited(widget.start());
-                        },
-                  icon: const Icon(Icons.mic_none),
-                  label: const Text('Új felvétel'),
-                ),
+              ],
               if (voice.error != null) ...[
                 Text(voice.error!, style: style.text(TextRole.helper)),
                 if (!voice.recording &&
@@ -285,7 +295,9 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                         : () {
                             switch (voice.failure) {
                               case VoiceFailure.start:
-                                FocusManager.instance.primaryFocus?.unfocus();
+                                if (!widget.compact) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                }
                                 unawaited(widget.start());
                               case VoiceFailure.playback:
                                 if (voice.retryId != null) {
@@ -312,4 +324,47 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
       ),
     );
   }
+}
+
+class VoiceMemoRecordButton extends StatelessWidget {
+  const VoiceMemoRecordButton({
+    super.key,
+    required this.voice,
+    required this.saving,
+    required this.start,
+    required this.stop,
+  });
+  final VoiceCoordinator voice;
+  final bool saving;
+  final Future<void> Function() start, stop;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: voice,
+    builder: (context, _) => ValueListenableBuilder<Duration>(
+      valueListenable: voice.elapsed,
+      builder: (context, elapsed, _) {
+        final recording = voice.recording;
+        final busy = saving || voice.busy;
+        final time = _voiceTime(elapsed);
+        return Semantics(
+          liveRegion: recording,
+          label: recording ? 'Hangmemó felvétel folyamatban' : null,
+          child: TextButton.icon(
+            onPressed: busy
+                ? null
+                : () => unawaited(recording ? stop() : start()),
+            icon: Icon(recording ? Icons.stop : Icons.mic_none),
+            label: Text(
+              recording
+                  ? 'Leállítás · $time'
+                  : busy
+                  ? (saving || voice.saving ? 'Mentés…' : 'Indítás…')
+                  : 'Hangmemó',
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }

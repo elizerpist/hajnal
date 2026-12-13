@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_quill/flutter_quill.dart' as quill;
+import 'package:hajnal/core/editor/domain/editor_document.dart';
+import 'package:hajnal/core/voice/presentation/voice_memos.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
@@ -35,6 +38,159 @@ class RetryDeleteStore extends FakeStore {
 }
 
 void main() {
+  testWidgets(
+    'compact memo panel has no empty decoration and retains playback and remove rows',
+    (tester) async {
+      final store = FakeStore();
+      final audio = VoiceCoordinator(store, FakePlatform());
+      final reflection = MemoryReflection();
+      final controller = ReflectionController(reflection, voice: audio);
+      await controller.open(1, reflection.entry.date);
+      Widget screen() => MaterialApp(
+        theme: hajnalTheme(),
+        home: Scaffold(
+          body: VoiceMemosSection(
+            controller: controller,
+            reflectionId: 1,
+            compact: true,
+          ),
+        ),
+      );
+      await tester.pumpWidget(screen());
+      await tester.pumpAndSettle();
+      expect(find.text('Hangmemók'), findsNothing);
+      expect(find.text('Új felvétel'), findsNothing);
+      expect(tester.getSize(find.byType(VoiceMemosPanel)).height, 0);
+      await tester.pumpWidget(const SizedBox());
+      store.ready['a' * 32] = VoiceMemo(
+        id: 'a' * 32,
+        owner: VoiceOwner.reflection(1),
+        createdAt: DateTime.utc(2026),
+        duration: const Duration(seconds: 4),
+        byteLength: 10,
+      );
+      await tester.pumpWidget(screen());
+      await tester.pumpAndSettle();
+      expect(find.text('Hangmemó 1'), findsOneWidget);
+      expect(find.byTooltip('Hangmemó lejátszása'), findsOneWidget);
+      expect(find.byTooltip('Hangmemó 1 törlése'), findsOneWidget);
+      expect(find.text('Új felvétel'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      controller.dispose();
+      await tester.runAsync(audio.close);
+      await reflection.enabled.close();
+    },
+  );
+
+  for (final permitted in [true, false]) {
+    testWidgets(
+      'rail recording preserves editor on permission ${permitted ? 'granted and stop' : 'denied'}',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.view.viewInsets = const FakeViewPadding(bottom: 240);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetViewInsets);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final store = FakeStore();
+        final platform = FakePlatform()..permitted = permitted;
+        final audio = VoiceCoordinator(store, platform, newId: () => 'a' * 32);
+        final reflection = MemoryReflection();
+        final controller = ReflectionController(reflection, voice: audio);
+        await controller.open(1, reflection.entry.date);
+        final content = List.filled(40, 'Megmarad a szöveg').join('\n');
+        final editor = HajnalEditorController(
+          EditorDocument.open(null, content),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            localizationsDelegates: const [
+              quill.FlutterQuillLocalizations.delegate,
+            ],
+            home: Scaffold(
+              resizeToAvoidBottomInset: false,
+              body: HajnalEditorHost(
+                controller: editor,
+                compactRail: true,
+                railLeading: ReflectionVoiceButton(controller: controller),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: HajnalEditor(
+                        controller: editor,
+                        expands: true,
+                        onChanged: (_) {},
+                      ),
+                    ),
+                    VoiceMemosSection(
+                      controller: controller,
+                      reflectionId: 1,
+                      compact: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        editor.focusNode.requestFocus();
+        await tester.pump();
+        final field = tester.widget<quill.QuillEditor>(
+          find.byType(quill.QuillEditor),
+        );
+        final document = field.controller.document;
+        field.controller.updateSelection(
+          TextSelection.collapsed(offset: document.length - 1),
+          quill.ChangeSource.local,
+        );
+        await tester.pumpAndSettle();
+        final selection = field.controller.selection;
+        await tester.tap(find.text('Hangmemó'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        if (permitted) {
+          expect(find.textContaining('Leállítás'), findsOneWidget);
+          expect(platform.starts, 1);
+          expect(find.text('Felvétel folyamatban'), findsNothing);
+          await tester.tap(find.textContaining('Leállítás'));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          expect(audio.recording, isFalse);
+          expect(platform.stops, 1);
+          expect(store.ready.length, 1);
+        } else {
+          expect(platform.starts, 0);
+          expect(store.ready, isEmpty);
+          expect(store.pendingItems, isEmpty);
+          expect(find.text(audio.error!), findsOneWidget);
+          expect(find.text('Újrapróbálás'), findsOneWidget);
+        }
+        expect(field.controller.document, same(document));
+        expect(document.toPlainText().trim(), content);
+        final render = field.config.editorKey!.currentState!.renderEditor;
+        final caret = render.localToGlobal(
+          render.getLocalRectForCaret(selection.extent).bottomLeft,
+        );
+        expect(
+          caret.dy,
+          lessThan(tester.getRect(find.byKey(const Key('editor-rail'))).top),
+        );
+        expect(caret.dy, greaterThan(0));
+        expect(field.controller.selection, selection);
+        expect(editor.focusNode.hasFocus, isTrue);
+        await tester.pumpWidget(const SizedBox());
+        editor.dispose();
+        controller.dispose();
+        await tester.runAsync(audio.close);
+        await reflection.enabled.close();
+      },
+    );
+  }
+
   testWidgets('empty diagnostics cannot be copied', (tester) async {
     final audio = VoiceCoordinator(
       FakeStore(),
@@ -246,16 +402,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Új felvétel'));
+      await tester.ensureVisible(find.text('Hangmemó'));
       await tester.pumpAndSettle();
       expect(find.text('Hangmemó 1'), findsOneWidget);
       expect(find.text('Hangmemó 2'), findsOneWidget);
       expect(find.text('0:24'), findsOneWidget);
       expect(find.text('1:08'), findsOneWidget);
-      await tester.tap(find.text('Új felvétel'));
+      await tester.tap(find.text('Hangmemó'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.text('Felvétel folyamatban'), findsOneWidget);
+      expect(find.textContaining('Leállítás'), findsOneWidget);
       expect(
         tester
             .widget<IconButton>(
@@ -271,11 +427,11 @@ void main() {
       );
       expect(
         tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Mentés'))
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Mentés'))
             .onPressed,
         isNull,
       );
-      await tester.tap(find.text('Leállítás'));
+      await tester.tap(find.textContaining('Leállítás'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(audio.recording, isFalse);

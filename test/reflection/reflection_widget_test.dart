@@ -1,10 +1,15 @@
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
+import 'package:hajnal/core/voice/application/voice_coordinator.dart';
+import '../voice/voice_coordinator_test.dart' show FakeStore, FakePlatform;
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart' as svg;
+import 'package:hajnal/core/artwork/artwork_catalog.dart';
+import 'package:hajnal/core/artwork/reflection_dawn.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
@@ -191,7 +196,8 @@ void main() {
         text: 'Megállok egy pillanatra.',
       ),
     );
-    final controller = ReflectionController(store);
+    final voice = VoiceCoordinator(FakeStore(), FakePlatform());
+    final controller = ReflectionController(store, voice: voice);
     await controller.open(1, DateTime(2026));
     final capture = GlobalKey();
     final destination = Platform.environment['HAJNAL_REFLECTION_CAPTURE'];
@@ -217,13 +223,21 @@ void main() {
     );
     Future<void> take(String name) async {
       if (destination == null) return;
-      final context = tester.element(find.byType(Scaffold));
-      await tester.runAsync(
-        () => precacheImage(
-          AssetImage('assets/artwork/reflection/daily_reflection_$name.png'),
-          context,
-        ),
-      );
+      for (final element in find.byType(ReflectionDawn).evaluate()) {
+        final dawn = element.widget as ReflectionDawn;
+        await tester.runAsync(() async {
+          final picture = await svg.vg.loadPicture(
+            svg.SvgAssetLoader(
+              dawn.practice
+                  ? reflectionPracticeDawnArtwork
+                  : reflectionMoodDawnArtwork,
+              colorMapper: ReflectionDawnColorMapper(dawn.palette),
+            ),
+            element,
+          );
+          picture.picture.dispose();
+        });
+      }
       await tester.pumpAndSettle();
       final boundary =
           capture.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -240,10 +254,13 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('Hogyan érezted magad ma?'), findsOneWidget);
+    await tester.tap(find.text('Vegyes'));
+    await tester.pump();
     await take('mood');
     await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
-    expect(find.text('Mi maradt meg benned ma?'), findsOneWidget);
+    expect(find.text('Napi jegyzet'), findsOneWidget);
+    await take('writing');
     await tester.tap(find.byType(HajnalEditor));
     await tester.pump();
     tester.testTextInput.updateEditingValue(
@@ -253,21 +270,25 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('Amit megőrzök'));
+    await tester.tap(find.text('Adj egy kérdést'));
     await tester.pumpAndSettle();
     expect(controller.entry!.text, 'Az én napom');
+    await tester.tap(find.byTooltip('Kérdés elrejtése'));
+    await tester.pumpAndSettle();
     if (destination != null) {
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
       await tester.pump();
     }
-    await take('writing');
+    await take('writing-keyboard');
     if (destination != null) {
       tester.view.resetViewInsets();
       await tester.pump();
     }
-    await tester.tap(find.text('Mentés és folytatás'));
+    await tester.tap(find.text('Mentés és tovább'));
     await tester.pumpAndSettle();
     expect(find.text('Megállok egy pillanatra.'), findsOneWidget);
+    await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+    await tester.pump();
     await take('practice');
     await tester.tap(find.text('Eszembe jutott.'));
     await tester.pumpAndSettle();
@@ -280,6 +301,7 @@ void main() {
     expect(store.entry.text, 'Az én napom');
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
+    await tester.runAsync(voice.close);
     await store.enabled.close();
   });
   testWidgets(

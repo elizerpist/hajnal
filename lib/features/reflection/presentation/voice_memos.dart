@@ -8,12 +8,15 @@ class VoiceMemosSection extends StatelessWidget {
     super.key,
     required this.controller,
     required this.reflectionId,
+    this.compact = false,
   });
   final ReflectionController controller;
   final int reflectionId;
+  final bool compact;
   @override
   Widget build(BuildContext context) => VoiceMemosPanel(
     voice: controller.voice!,
+    compact: compact,
     owner: VoiceOwner.reflection(reflectionId),
     saving: controller.saving,
     start: controller.startVoice,
@@ -21,5 +24,18 @@ class VoiceMemosSection extends StatelessWidget {
     play: controller.playVoice,
     remove: controller.deleteVoice,
     recover: controller.recoverVoice,
+  );
+}
+
+class ReflectionVoiceButton extends StatelessWidget {
+  const ReflectionVoiceButton({super.key, required this.controller});
+  final ReflectionController controller;
+
+  @override
+  Widget build(BuildContext context) => VoiceMemoRecordButton(
+    voice: controller.voice!,
+    saving: controller.saving,
+    start: controller.startVoice,
+    stop: controller.stopVoice,
   );
 }

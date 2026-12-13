@@ -45,11 +45,10 @@ const survivalArtworks = [
 ];
 
 const historyArtwork = 'assets/artwork/history/current_richer.png';
-const reflectionArtworks = [
-  'assets/artwork/reflection/daily_reflection_mood.png',
-  'assets/artwork/reflection/daily_reflection_writing.png',
-  'assets/artwork/reflection/daily_reflection_practice.png',
-];
+const reflectionMoodDawnArtwork =
+    'assets/artwork/reflection/reflection_mood_dawn.svg';
+const reflectionPracticeDawnArtwork =
+    'assets/artwork/reflection/reflection_practice_dawn.svg';
 
 const meetingsArtwork = 'assets/artwork/meetings/meetings_hero_soft.png';
 const meetingMemoryArtwork = 'assets/artwork/meetings/timelinehero.png';
