@@ -1,0 +1,25 @@
+FF
+======================================================================
+FAIL: test_atop_tints_existing_alpha_and_preserves_original_source_order (export_walk_hybrid_test.OcclusionCompositeTest.test_atop_tints_existing_alpha_and_preserves_original_source_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/export_walk_hybrid_test.py", line 135, in test_atop_tints_existing_alpha_and_preserves_original_source_order
+    self.assertEqual(tinted.getchannel('A').tobytes(),render(rails).getchannel('A').tobytes(),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'ATOP glow must never expand rail alpha into later station pixels')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'\x0[167 chars]00\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01[40349 chars]\x00' != b'\x0[167 chars]00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00[48640 chars]\x00' : ATOP glow must never expand rail alpha into later station pixels
+
+======================================================================
+FAIL: test_composite_program_rejects_unknown_nested_and_root_opacity (export_walk_hybrid_test.OcclusionCompositeTest.test_composite_program_rejects_unknown_nested_and_root_opacity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/export_walk_hybrid_test.py", line 152, in test_composite_program_rejects_unknown_nested_and_root_opacity
+    with self.assertRaisesRegex(ValueError,'composite'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.019s
+
+FAILED (failures=2)

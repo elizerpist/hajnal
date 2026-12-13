@@ -317,10 +317,22 @@ void main() {
         'package:flutter/scheduler.dart',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/water_visual.dart',
+        // Immutable viewport value only; remove if Page no longer supplies it.
+        '../application/walk_camera_view.dart',
         '../application/walk_controller.dart',
         '../application/walk_tap_sequence.dart',
+        'walk_hud.dart',
         'walk_diagnostics_dialog.dart',
         'walk_painters.dart',
+      },
+      // Stateless intent/render composition extracted from WalkPage. No I/O,
+      // domain or concrete adapter imports; remove when this component retires.
+      'lib/features/walkable_path/presentation/walk_hud.dart': {
+        'package:flutter/material.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/water_visual.dart',
+        '../application/walk_controller.dart',
+        'walk_diagnostics_dialog.dart',
       },
       'lib/features/walkable_path/presentation/walk_painters.dart': {
         'package:flutter/material.dart',

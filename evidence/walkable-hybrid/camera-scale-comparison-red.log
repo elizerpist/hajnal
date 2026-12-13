@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/evidence/walkable-hybrid/compare-app-source.py", line 234, in <module>
+    main()
+    ~~~~^^
+  File "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/evidence/walkable-hybrid/compare-app-source.py", line 136, in main
+    camera_mapping(row, row['captureCropPhysical'])
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/evidence/walkable-hybrid/compare-app-source.py", line 40, in camera_mapping
+    assert len(matrix) == 16 and all(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    ), 'Camera must be scalar translation/zoom, without rotation/shear'
+    ^
+AssertionError: Camera must be scalar translation/zoom, without rotation/shear

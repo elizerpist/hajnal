@@ -1,0 +1,19 @@
+{
+  "commit": "0d8ac917bd3ed284c452d6d1d35345947a12469f",
+  "parent": "cc3948e3cbc5fa2382bfab43984b9ac7bd56772b",
+  "branch": "refs/heads/infra/hajnal-hybrid-export-36-37",
+  "files": {
+    "scripts/export_walk_hybrid.py": "aba831c69e0951335059804f1f950a123251cd05b282789cd9efda8b15b4bd20",
+    "scripts/walk_hybrid_evidence.py": "dd5af1b10e6f5415fe2657ba068aa8c5b88a05cd2ffb83c5416a44a98b96e6a7",
+    "scripts/walk_hybrid_gutters.py": "236a25ff0b01da8ca4ece3314e036bffa0b86e2400301e59ba9ef9e359939f9f",
+    "scripts/walk_hybrid_sources.py": "97636b087351ece93a2150774848ddefa55e5c2f70cb282cf9e9d891706247ec",
+    "scripts/walk_hybrid_tiles.py": "7ba20a6c01ab751a5b8eced14e9f20975a33cdb30bf1c8ce4ffc7662c2dd3afc",
+    "test/export_walk_hybrid_test.py": "8500fca492a66d2114313c73921c66db0e6e1f217ad9abf5ade27d040181c02d",
+    "evidence/walkable-hybrid/patch-occlusion.py": "5daa3f94dda744b78498f66ee2edea6b75ae7c844c1198a8fa756d7524342e1a",
+    "evidence/walkable-hybrid/prove-occlusion.py": "3dd33e0df07c310b151e1d6a74ec81385c0b4dfbc2bd925ca597bcd3a63f4019",
+    "evidence/walkable-hybrid/repair_metadata.py": "d1709c52e9b2a56aaeaa9411191fe136bf0970168d09ddf9c78fca44e38e9780",
+    "evidence/walkable-hybrid/occlusion-prior-catalog.json": "5666a76304716fe90c59f76876e7a03d67e1c0d3e0ecc7d373d23cbc0b3c8d53",
+    "evidence/walkable-hybrid/occlusion-prior-source-audit.json": "b21025b36df30e61ef448fe5fdddc57feec86ca422142223ae9cc167b2cbb463",
+    ".github/workflows/walk-hybrid-export.yml": "ae6b9a252239f0de8a71688f76beb8acd44c04e022d77e689648ebf0c5fc01d1"
+  }
+}

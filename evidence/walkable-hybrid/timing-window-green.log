@@ -1,0 +1,30 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart: opt-in fence filters build start rather than batch or raster end
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart: missing and invalid anchors fail closed only in fenced capture
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart: new capture resets exclusions and rejects preceding capture tail
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart: walk rejects delayed panel frames including crossing raster
+00:00 +4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/v131_frame_control_test.dart
+00:09 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/v131_frame_control_test.dart: bounded engine adapter exports totalSpan without input pairing
+00:10 +5: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart
+00:19 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: hybrid report snapshots map, viewport, density and cache gauges
+00:19 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: manual labels are validated by actual movement and camera events
+00:19 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: combined capture requires camera events during actual movement
+00:19 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: zoom during walk and later pan is not simultaneous pan and walk
+00:19 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: map switch marks mixed window and bounded load histories retain maps
+00:19 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: closed capture identity stays frozen through later switches
+00:19 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: bounded engine timings preserve p50/p95 and loss reporting
+00:20 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: dialog closes completely before capture and reopening stops it
+00:22 +13: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart
+00:33 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: diagnostic frame window is bounded and reports 120Hz overruns
+00:34 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: manual diagnostics window records deltas and shuts down its timer
+00:34 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: sequence stays invalid after slop or a second pointer until all UP
+00:34 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: hybrid metadata and roads prepare once; raster coverage gates usable
+00:35 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: dispose during road preparation releases completed and late pictures once
+00:35 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: dispose during a raster decode releases the late handle without publishing
+00:35 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: failure in road 0 releases every partial vector without fallback
+00:35 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: failure in road 1 releases every partial vector without fallback
+00:36 +21: All tests passed!

@@ -1,0 +1,23 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted 3 files (0 changed) in 0.78 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart
+00:00 +0: hybrid report snapshots map, viewport, density and cache gauges
+00:00 +1: manual labels are validated by actual movement and camera events
+00:00 +2: map switch marks mixed window and bounded load histories retain maps
+00:00 +3: closed capture identity stays frozen through later switches
+00:00 +4: bounded engine timings preserve p50/p95 and loss reporting
+00:01 +5: dialog closes completely before capture and reopening stops it
+00:04 +6: All tests passed!
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing 3 items...                                            
+No issues found! (ran in 27.0s)

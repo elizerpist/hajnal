@@ -1,0 +1,270 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 92.0.0 (111.0.0 available)
+  analyzer 9.0.0 (14.7.0 available)
+  build 4.0.7 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.15.1 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  built_value 8.13.0 (8.13.1 available)
+  cli_util 0.4.2 (0.6.2 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  dart_style 3.1.3 (3.1.14 available)
+  drift 2.30.0 (2.36.0 available)
+  drift_dev 2.30.0 (2.36.0 available)
+  flutter_keyboard_visibility_linux 1.0.0 (2.0.0 available)
+  flutter_keyboard_visibility_macos 1.0.0 (2.0.0 available)
+  flutter_keyboard_visibility_platform_interface 2.0.0 (3.0.0 available)
+  flutter_keyboard_visibility_windows 1.0.0 (2.0.0 available)
+  flutter_quill 11.5.0 (11.6.0 available)
+  flutter_riverpod 2.6.1 (3.5.0 available)
+  flutter_secure_storage 10.3.4 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_windows 4.1.0 (4.2.2 available)
+  flutter_svg 2.3.4 (2.5.1 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  intl 0.20.2 (0.20.3 available)
+  just_audio 0.10.5 (0.10.6 available)
+  local_auth_android 2.0.8 (2.3.2 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.17.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  petitparser 7.0.2 (7.3.0 available)
+  platform 3.1.6 (3.2.0 available)
+  quill_native_bridge 11.1.0 (11.2.0 available)
+  quill_native_bridge_android 0.0.1+2 (0.0.2 available)
+  quill_native_bridge_windows 0.0.2 (0.1.1 available)
+  record 6.2.0 (7.2.0 available)
+  record_android 1.5.2 (2.3.0 available)
+! record_ios 1.2.1 from path third_party/record_ios (overridden)
+  record_linux 1.3.1 (2.2.0 available)
+  record_macos 1.2.2 (2.1.1 available)
+  record_platform_interface 1.6.0 (2.2.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  record_web 1.3.0 (2.2.0 available)
+  record_windows 1.0.7 (2.4.0 available)
+  riverpod 2.6.1 (3.5.0 available)
+  source_gen 4.2.4 (4.3.1 available)
+  sqlite3 2.9.4 (3.9.3 available)
+  sqlite3_flutter_libs 0.5.41 (0.6.0+eol available)
+  sqlparser 0.42.1 (0.46.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  synchronized 3.4.0+1 (3.6.1+2 available)
+  test_api 0.7.10 (0.7.16 available)
+  url_launcher_android 6.3.30 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_graphics 1.3.1 (1.3.2 available)
+  vector_graphics_compiler 1.3.4 (1.3.8 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  win32 5.15.0 (6.4.0 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+66 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart
+00:00 +0: fractional density identifiers cannot impersonate required LODs
+00:01 +0 -1: fractional density identifiers cannot impersonate required LODs [E]
+  Expected: throws <Instance of 'FormatException'>
+    Actual: <Closure: () => WalkCatalog>
+     Which: returned <Instance of 'WalkCatalog'>
+  
+  package:matcher                                       expect
+  package:flutter_test/src/widget_tester.dart 473:18    expect
+  test/walkable_path_runtime_regression_test.dart 14:5  main.<fn>
+  
+00:01 +0 -1: invalid road bounds are rejected before acquiring a picture
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: ['alkony36-road-0.svg']
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:21:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart line 21
+The test description was:
+  invalid road bounds are rejected before acquiring a picture
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:06 +0 -2: invalid road bounds are rejected before acquiring a picture [E]
+  Test failed. See exception logs above.
+  The test description was: invalid road bounds are rejected before acquiring a picture
+  
+00:06 +0 -2: quiet confirmed switch expires old tile leases before pressure
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: every element(satisfies function)
+  Actual: [Instance of 'TrackedWalkImage', Instance of 'TrackedWalkImage']
+   Which: has value <Instance of 'TrackedWalkImage'> which doesn't match satisfies function at index
+0
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:32:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart line 32
+The test description was:
+  quiet confirmed switch expires old tile leases before pressure
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +0 -3: quiet confirmed switch expires old tile leases before pressure [E]
+  Test failed. See exception logs above.
+  The test description was: quiet confirmed switch expires old tile leases before pressure
+  
+00:08 +0 -3: resize between ready and commit cannot publish stale camera
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: 'alkony36'
+  Actual: 'alkony37'
+   Which: is different.
+          Expected: alkony36
+            Actual: alkony37
+                           ^
+           Differ at offset 7
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:43:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart line 43
+The test description was:
+  resize between ready and commit cannot publish stale camera
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +0 -4: resize between ready and commit cannot publish stale camera [E]
+  Test failed. See exception logs above.
+  The test description was: resize between ready and commit cannot publish stale camera
+  
+00:08 +0 -4: switch sample closes after frame confirmation and only once
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: empty
+  Actual: [({String map, int milliseconds}):(map: alkony37, milliseconds: 260)]
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:57:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart line 57
+The test description was:
+  switch sample closes after frame confirmation and only once
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +0 -5: switch sample closes after frame confirmation and only once [E]
+  Test failed. See exception logs above.
+  The test description was: switch sample closes after frame confirmation and only once
+  
+00:09 +0 -5: optional prefetch cannot hold back required usable coverage
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: true
+  Actual: <false>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:71:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart line 71
+The test description was:
+  optional prefetch cannot hold back required usable coverage
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:10 +0 -6: optional prefetch cannot hold back required usable coverage [E]
+  Test failed. See exception logs above.
+  The test description was: optional prefetch cannot hold back required usable coverage
+  
+00:10 +0 -6: painted bad background counts actor-only frames and visible duration
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <3>
+  Actual: <1>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:85:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart line 85
+The test description was:
+  painted bad background counts actor-only frames and visible duration
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -7: painted bad background counts actor-only frames and visible duration [E]
+  Test failed. See exception logs above.
+  The test description was: painted bad background counts actor-only frames and visible duration
+  
+00:11 +0 -7: beginClose cancels work and spending but keeps painted resources live
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following NoSuchMethodError was thrown running a test:
+Class 'WalkController' has no instance method 'beginClose'.
+Receiver: Instance of 'WalkController'
+Tried calling: beginClose()
+
+When the exception was thrown, this was the stack:
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38:5)
+#1      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart:111:20)
+<asynchronous suspension>
+#2      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  beginClose cancels work and spending but keeps painted resources live
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -8: beginClose cancels work and spending but keeps painted resources live [E]
+  Test failed. See exception logs above.
+  The test description was: beginClose cancels work and spending but keeps painted resources live
+  
+00:11 +0 -8: Some tests failed.

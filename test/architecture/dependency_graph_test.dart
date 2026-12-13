@@ -118,6 +118,14 @@ bool allowed(String source, String target) {
         'lib/features/milestones/presentation/dusk_shore_geometry.dart',
         // Only Color resource values; all I/O and widgets are injected adapters.
         'lib/features/milestones/presentation/forest_world_preparation_session.dart',
+        // Offline walk render contracts prepare Rect/Path/Offset values only;
+        // the domain remains platform-neutral and painters receive ready data.
+        // Remove when these values have a platform-neutral geometry contract.
+        // Exact symbol imports are guarded by walkable_path_boundary_test.
+        'lib/features/walkable_path/application/walk_view_data.dart',
+        'lib/features/walkable_path/application/walk_catalog.dart',
+        'lib/features/walkable_path/application/walk_camera_view.dart',
+        'lib/features/walkable_path/application/walk_tiles.dart',
       }.contains(source) &&
       target == 'dart:ui';
   // Only forest geometry parses the checked-in SVG path data; remove when

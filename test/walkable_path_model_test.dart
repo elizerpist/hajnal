@@ -4,9 +4,23 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/walkable_path/domain/walk_network.dart';
 import 'package:hajnal/features/walkable_path/domain/walk_session.dart';
+import 'package:hajnal/features/walkable_path/domain/walk_projection.dart';
 
 void main() {
   group('unit-cost undirected walking graph', () {
+    test('topology loads without projected geometry', () {
+      final json = _tinyNetwork();
+      json.remove('width');
+      json.remove('height');
+      json['nodes'] = (json['nodes'] as Map).keys.toList();
+      for (final row in json['segments'] as List) {
+        (row as Map).remove('samples');
+        row.remove('polygon');
+      }
+      final graph = WalkNetwork.fromJson(json);
+      expect(graph.segments.length, 5);
+      expect(graph.distancesFrom('kilato')['finish'], 3);
+    });
     test('each selection actually crosses its final edge at minimum cost', () {
       final network = WalkNetwork.fromJson(_tinyNetwork());
       final plans = network.reachablePlans('kilato', 3);
@@ -79,20 +93,12 @@ void main() {
       expect(plan.legs.last.forward, isFalse);
     });
 
-    test('unmodifiable published geometry and graph maps', () {
+    test('unmodifiable published topology and graph maps', () {
       final network = WalkNetwork.fromJson(_tinyNetwork());
       expect(() => network.nodes.clear(), throwsUnsupportedError);
       expect(() => network.vertices.clear(), throwsUnsupportedError);
       expect(() => network.segments.clear(), throwsUnsupportedError);
       expect(() => network.routes.clear(), throwsUnsupportedError);
-      expect(
-        () => network.segments['curve']!.samples.clear(),
-        throwsUnsupportedError,
-      );
-      expect(
-        () => network.segments['curve']!.polygon.clear(),
-        throwsUnsupportedError,
-      );
       expect(
         () => network.reachablePlans('kilato', 1).clear(),
         throwsUnsupportedError,
@@ -107,15 +113,6 @@ void main() {
         (json) => (json['segments'] as List).removeLast(),
         (json) => ((json['segments'] as List).first as Map)['route'] = 'absent',
         (json) => ((json['segments'] as List).first as Map)['to'] = 'wrong',
-        (json) => ((json['segments'] as List).first as Map)['samples'] = [
-          [0, 0],
-          [double.nan, 0],
-        ],
-        (json) => ((json['segments'] as List).first as Map)['samples'] = [
-          [0, 0],
-          [0, 0],
-        ],
-        (json) => ((json['segments'] as List).first as Map)['polygon'] = [],
       ]) {
         final json = _tinyNetwork();
         corrupt(json);
@@ -126,13 +123,18 @@ void main() {
 
   group('single memory session', () {
     late WalkSession session;
-    setUp(() => session = WalkSession(WalkNetwork.fromJson(_tinyNetwork())));
+    late WalkProjection projection;
+    setUp(() {
+      final json = _tinyNetwork();
+      session = WalkSession(WalkNetwork.fromJson(json));
+      projection = WalkProjection.fromJson(json, network: session.network);
+    });
 
     test('starts ready at lookout with zero and grows reachability by +1', () {
       expect(session.phase, WalkPhase.ready);
       expect(session.balance, 0);
       expect(session.vertex, 'kilato');
-      expect(session.pose, const PathPoint(0, 0));
+      expect(projection.poseAt(session.progress), const PathPoint(0, 0));
       expect(session.reachable, isEmpty);
       session.addStep();
       expect(session.balance, 1);
@@ -187,15 +189,15 @@ void main() {
       session.addStep();
       session.begin('straight');
       expect(session.advance(const Duration(milliseconds: 100)), isFalse);
-      expect(session.pose, const PathPoint(10, 10));
+      expect(projection.poseAt(session.progress), const PathPoint(10, 10));
       expect(session.vertex, 'kilato');
       session.advance(const Duration(milliseconds: 200));
-      expect(session.pose, const PathPoint(30, 10));
+      expect(projection.poseAt(session.progress), const PathPoint(30, 10));
       session.advance(const Duration(milliseconds: 201));
-      expect(session.pose.x, closeTo(30.05, 1e-8));
-      expect(session.pose.y, 10);
+      expect(projection.poseAt(session.progress).x, closeTo(30.05, 1e-8));
+      expect(projection.poseAt(session.progress).y, 10);
       expect(session.advance(const Duration(seconds: 9)), isTrue);
-      expect(session.pose, const PathPoint(40, 10));
+      expect(projection.poseAt(session.progress), const PathPoint(40, 10));
       expect(session.vertex, 'junction');
       expect(session.activePlan, isNull);
       expect(session.advance(const Duration(seconds: 10)), isFalse);
@@ -206,9 +208,9 @@ void main() {
       session.addStep();
       session.begin('curve');
       session.advance(const Duration(milliseconds: 150));
-      final pose = session.pose;
+      final pose = projection.poseAt(session.progress);
       session.advance(const Duration(milliseconds: 50));
-      expect(session.pose, pose);
+      expect(projection.poseAt(session.progress), pose);
     });
 
     test('reverse interpolation retraces the same curve', () {
@@ -218,9 +220,9 @@ void main() {
       session.addStep();
       session.begin('curve');
       session.advance(const Duration(milliseconds: 100));
-      expect(session.pose, const PathPoint(10, 10));
+      expect(projection.poseAt(session.progress), const PathPoint(10, 10));
       session.advance(const Duration(milliseconds: 200));
-      expect(session.pose, const PathPoint(0, 0));
+      expect(projection.poseAt(session.progress), const PathPoint(0, 0));
       expect(session.vertex, 'kilato');
     });
 
@@ -230,13 +232,13 @@ void main() {
         session.addStep();
         session.begin('curve');
         session.advance(const Duration(milliseconds: 80));
-        final pose = session.pose;
+        final pose = projection.poseAt(session.progress);
         session.dispose();
         session.addStep();
         expect(session.begin('curve'), isFalse);
         expect(session.advance(const Duration(seconds: 1)), isFalse);
         expect(session.phase, WalkPhase.disposed);
-        expect(session.pose, pose);
+        expect(projection.poseAt(session.progress), pose);
         expect(session.balance, 0);
         final fresh = WalkSession(session.network);
         expect(fresh.balance, 0);
@@ -264,10 +266,38 @@ void main() {
       expect(network.routes.length, 17);
       expect(network.segments.length, 170);
       final distances = network.distancesFrom('kilato');
-      expect(distances.keys, containsAll(network.nodes.keys));
+      expect(distances.keys, containsAll(network.nodes));
+      expect(network.vertices.length, 165);
       expect(distances.length, network.vertices.length);
       expect(network.reachablePlans('kilato', 170).length, 170);
       expect(parts('kilato--kertmozi').length, 6);
+    });
+
+    test('main and alternate finish costs remain 98/100, shortest walk 78', () {
+      const mainRoutes = [
+        'kilato--kertmozi',
+        'kertmozi--holdsteg',
+        'holdsteg--fenyszovo',
+        'fenyszovo--viharkertesz',
+        'viharkertesz--leghajokikoto',
+        'leghajokikoto--hegykapu',
+        'hegykapu--kockavolgy',
+        'kockavolgy--vampirkastely',
+        'vampirkastely--csillagvonat',
+        'csillagvonat--obszervatorium--main',
+      ];
+      final main = mainRoutes.fold(
+        0,
+        (sum, id) => sum + network.routes[id]!.steps,
+      );
+      expect(main, 98);
+      expect(
+        main -
+            network.routes[mainRoutes.last]!.steps +
+            network.routes['csillagvonat--obszervatorium--alt']!.steps,
+        100,
+      );
+      expect(network.distancesFrom('kilato')['obszervatorium'], 78);
     });
 
     test(
@@ -294,7 +324,7 @@ void main() {
         expect(session.balance, 0);
         session.advance(const Duration(milliseconds: 1200));
         expect(session.vertex, 'kertmozi');
-        expect(session.pose, network.nodes['kertmozi']);
+        expect(session.progress.vertex, 'kertmozi');
         final reverse = network.reachablePlans('kertmozi', 6)[route.first.id]!;
         expect(reverse.cost, 6);
         expect(reverse.destination, 'kilato');
@@ -363,7 +393,7 @@ void main() {
     test(
       'all selections end by crossing the target at the BFS minimum price',
       () {
-        for (final start in network.nodes.keys) {
+        for (final start in network.vertices) {
           final distances = network.distancesFrom(start);
           final plans = network.reachablePlans(start, 170);
           for (final segment in network.segments.values) {
@@ -378,36 +408,6 @@ void main() {
             }
             expect(plan.destination, vertex);
           }
-        }
-      },
-    );
-
-    test(
-      'shared projected boundaries are continuous, with exact move endpoints',
-      () {
-        for (final segment in network.segments.values) {
-          expect(segment.samples.first, network.vertices[segment.from]);
-          expect(segment.samples.last, network.vertices[segment.to]);
-        }
-        final plans = network.reachablePlans('kilato', 170);
-        for (final plan in plans.values) {
-          for (var index = 1; index < plan.legs.length; index++) {
-            final boundary = WalkPlan.stepDuration * index;
-            expect(
-              plan.poseAt(boundary),
-              network.vertices[plan.legs[index].from],
-            );
-            expect(
-              plan
-                  .poseAt(boundary - const Duration(microseconds: 1))
-                  .distanceTo(plan.poseAt(boundary)),
-              lessThan(0.01),
-            );
-          }
-          expect(
-            plan.poseAt(plan.duration),
-            network.vertices[plan.destination],
-          );
         }
       },
     );

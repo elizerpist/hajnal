@@ -1,0 +1,3 @@
+{"view": "overview", "density": 1, "maxRgba": [3, 3, 4, 0]}
+{"view": "road-forest", "density": 16, "maxRgba": [4, 5, 4, 0]}
+{"view": "rail-lamp-station", "density": 16, "maxRgba": [5, 4, 3, 0]}

@@ -1,0 +1,448 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted test/walkable_path_widget_test.dart
+Formatted 2 files (1 changed) in 0.31 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: map menu is accessible at Size(412.0, 892.0) / 1.0 text
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 ready
+H03 opening menu
+H03 selecting map
+H03 map prepared
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      _settle (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:814:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:111:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  map menu is accessible at Size(412.0, 892.0) / 1.0 text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:16 +0 -1: map menu is accessible at Size(412.0, 892.0) / 1.0 text [E]
+  Test failed. See exception logs above.
+  The test description was: map menu is accessible at Size(412.0, 892.0) / 1.0 text
+  
+00:16 +0 -1: map menu is accessible at Size(320.0, 640.0) / 1.5 text
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 ready
+H03 opening menu
+H03 selecting map
+H03 map prepared
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+pumpAndSettle timed out
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:717:11)
+<asynchronous suspension>
+#1      TestAsyncUtils.guard.<anonymous closure> (package:flutter_test/src/test_async_utils.dart:130:27)
+<asynchronous suspension>
+#2      _settle (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:814:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:111:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  map menu is accessible at Size(320.0, 640.0) / 1.5 text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:28 +0 -2: map menu is accessible at Size(320.0, 640.0) / 1.5 text [E]
+  Test failed. See exception logs above.
+  The test description was: map menu is accessible at Size(320.0, 640.0) / 1.5 text
+  
+00:28 +0 -2: 412px HUD keeps selector, credit and both zoom controls in its second row
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a numeric value within <1> of <88.0>
+  Actual: <144.0>
+   Which:  differs by <56.0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart line 146
+The test description was:
+  412px HUD keeps selector, credit and both zoom controls in its second row
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:33 +0 -3: 412px HUD keeps selector, credit and both zoom controls in its second row [E]
+  Test failed. See exception logs above.
+  The test description was: 412px HUD keeps selector, credit and both zoom controls in its second row
+  
+00:33 +0 -3: outside active-road tap and Back close menu without spending or leaving page
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+00:41 +1 -3: selector supports keyboard focus, activation and Escape dismissal
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+00:43 +2 -3: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+00:44 +3 -3: diagnostic controls remain scrollable at 320px and 150% text
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+00:51 +4 -3: inactive exact road blocks low-zoom reach-through at shared edge
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+00:52 +5 -3: pan bounds retain the map at maximum zoom without spending
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+00:53 +6 -3: warm drag reuses hybrid resources and graph preparation
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown while running async test code:
+TimeoutException after 0:00:10.000000: Future not completed
+
+When the exception was thrown, this was the stack:
+<asynchronous suspension>
+<asynchronous suspension>
+#2      _ready (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:757:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:360:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown while running async test code:
+TimeoutException after 0:00:10.000000: Future not completed
+
+When the exception was thrown, this was the stack:
+<asynchronous suspension>
+<asynchronous suspension>
+#2      _ready (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:762:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:360:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+WARM drag: {camera_event: 2, pan_event: 2, pinch_event: 0, movement_tick: 0, base_paint: 1, road_paint: 1, foreground_paint: 1, actor_paint: 1, static_paint: 2, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 0, stale_request: 0, active_bytes: 0, peak_bytes: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: 'Multiple exceptions (2) were detected during the running of the current test, and at
+least one was unexpected.'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:412:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart line 412
+The test description was:
+  warm drag reuses hybrid resources and graph preparation
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:15 +6 -4: warm drag reuses hybrid resources and graph preparation [E]
+  Test failed. See exception logs above.
+  The test description was: warm drag reuses hybrid resources and graph preparation
+  
+01:16 +6 -4: warm pinch reuses hybrid resources and graph preparation
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown while running async test code:
+TimeoutException after 0:00:10.000000: Future not completed
+
+When the exception was thrown, this was the stack:
+<asynchronous suspension>
+<asynchronous suspension>
+#2      _ready (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:757:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:360:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown while running async test code:
+TimeoutException after 0:00:10.000000: Future not completed
+
+When the exception was thrown, this was the stack:
+<asynchronous suspension>
+<asynchronous suspension>
+#2      _ready (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:762:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:360:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+WARM pinch: {camera_event: 4, pan_event: 0, pinch_event: 4, movement_tick: 0, base_paint: 1, road_paint: 1, foreground_paint: 1, actor_paint: 1, static_paint: 2, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 2, stale_request: 0, active_bytes: 0, peak_bytes: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: 'Multiple exceptions (2) were detected during the running of the current test, and at
+least one was unexpected.'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:412:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart line 412
+The test description was:
+  warm pinch reuses hybrid resources and graph preparation
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:41 +6 -5: warm pinch reuses hybrid resources and graph preparation [E]
+  Test failed. See exception logs above.
+  The test description was: warm pinch reuses hybrid resources and graph preparation
+  
+01:41 +6 -5: warm walk reuses hybrid resources and graph preparation
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown while running async test code:
+TimeoutException after 0:00:10.000000: Future not completed
+
+When the exception was thrown, this was the stack:
+<asynchronous suspension>
+<asynchronous suspension>
+#2      _ready (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:757:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:360:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TimeoutException was thrown while running async test code:
+TimeoutException after 0:00:10.000000: Future not completed
+
+When the exception was thrown, this was the stack:
+<asynchronous suspension>
+<asynchronous suspension>
+#2      _ready (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:762:3)
+<asynchronous suspension>
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:360:7)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+WARM walk: {camera_event: 0, pan_event: 0, pinch_event: 0, movement_tick: 1, base_paint: 0, road_paint: 0, foreground_paint: 0, actor_paint: 1, static_paint: 0, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 0, stale_request: 0, active_bytes: 0, peak_bytes: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0}
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: 'Multiple exceptions (2) were detected during the running of the current test, and at
+least one was unexpected.'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:412:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart line 412
+The test description was:
+  warm walk reuses hybrid resources and graph preparation
+════════════════════════════════════════════════════════════════════════════════════════════════════
+02:05 +6 -6: warm walk reuses hybrid resources and graph preparation [E]
+  Test failed. See exception logs above.
+  The test description was: warm walk reuses hybrid resources and graph preparation
+  
+02:05 +6 -6: warm drag+walk reuses hybrid resources and graph preparation
+H03 initial assets prepared
+H03 page built
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+H03 prep awaited
+H03 readiness begin
+H03 readiness pumped
+H03 open awaited
+unhandled error during finalization of test:
+/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart
+PathNotFoundException: Deletion failed, path = '/tmp/flutter_tools.ASBYVE/flutter_test_listener.QETVIR' (OS Error: No such file or directory, errno = 2)
+#0      _Directory._deleteSync (dart:io/directory_impl.dart:216:7)
+#1      FileSystemEntity.deleteSync (dart:io/file_system_entity.dart:425:7)
+#2      ForwardingFileSystemEntity.deleteSync (package:file/src/forwarding/forwarding_file_system_entity.dart:70:16)
+#3      ErrorHandlingDirectory.deleteSync.<anonymous closure> (package:flutter_tools/src/base/error_handling_io.dart:451:22)
+#4      _runSync (package:flutter_tools/src/base/error_handling_io.dart:552:14)
+#5      ErrorHandlingDirectory.deleteSync (package:flutter_tools/src/base/error_handling_io.dart:450:12)
+#6      FlutterPlatform._createListenerDart.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:787:15)
+#7      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:26)
+<asynchronous suspension>
+#8      asyncGuard.<anonymous closure> (package:flutter_tools/src/base/async_guard.dart:108:24)
+<asynchronous suspension>
+
+02:10 +6 -6: warm drag+walk reuses hybrid resources and graph preparation - did not complete [E]
+02:10 +6 -6: Some tests failed.

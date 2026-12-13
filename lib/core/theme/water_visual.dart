@@ -87,10 +87,11 @@ abstract final class WaterVisual {
   static final miniMapShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(14),
   );
-  static ShapeBorder panelShape(HajnalStyle style) => RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(14),
-    side: BorderSide(color: style.color('border')),
-  );
+  static RoundedRectangleBorder panelShape(HajnalStyle style) =>
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: style.color('border')),
+      );
   static BorderRadius border(double side) =>
       BorderRadius.circular(math.min(20, side / 10));
   static const background = BoxDecoration(

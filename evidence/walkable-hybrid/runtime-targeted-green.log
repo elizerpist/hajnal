@@ -1,0 +1,36 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: tile cache is byte bounded, pins viewport, reuses warm data
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: an over-budget viewport fails without retaining excess bytes
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: superseded view is not preloaded and disposal cancels publication
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: new camera priority reuses running work but never publishes a stale map
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: published frame remains pinned during replacement and memory pressure
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: estimated bytes are reserved before loading and shrinking evicts
+00:00 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: discardable excess is skipped before decoding and size mismatch is released
+00:00 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: pressure cancels discardable queued and running prediction
+00:00 +8: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart
+00:12 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: fractional density identifiers cannot impersonate required LODs
+00:12 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: invalid road bounds are rejected before acquiring a picture
+00:14 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: quiet confirmed switch expires old tile leases before pressure
+00:15 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: resize between ready and commit cannot publish stale camera
+00:15 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: switch sample closes after frame confirmation and only once
+00:15 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: optional prefetch cannot hold back required usable coverage
+00:16 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: painted bad background counts actor-only frames and visible duration
+00:16 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: beginClose cancels work and spending but keeps painted resources live
+00:16 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: manifest grid budgets two rounded LOD scenes at DPR3.0
+00:17 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart: manifest grid budgets two rounded LOD scenes at DPR4.0
+00:18 +18: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart
+00:30 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: catalog rejects missing cells instead of treating them as empty
+00:31 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: catalog keeps two named maps and explicit empty cells at all five LODs
+00:31 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: same map preserves the moving session and every prepared resource
+00:33 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: fifth boundary keeps one point and switches an entire scene only at a frame
+00:33 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: late A to B completion cannot overwrite a newer A request
+00:34 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: failed target decode keeps the old scene playable and retry reuses metadata
+00:34 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: background and map preparation are independent pause reasons
+00:34 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: leaving during a target decode releases late resources once without publication
+00:35 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: bridge 12 half-step resumes from the same phase after a delayed switch
+00:35 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_test.dart: alternate 16 reverse phases survive both switches without spending again
+00:35 +28: All tests passed!

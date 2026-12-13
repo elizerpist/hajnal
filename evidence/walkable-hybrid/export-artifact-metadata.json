@@ -1,0 +1,20 @@
+{
+  "id": 16644231492,
+  "node_id": "MDg6QXJ0aWZhY3QxNjY0NDIzMTQ5Mg==",
+  "name": "offline-hybrid-cc3948e3cbc5fa2382bfab43984b9ac7bd56772b",
+  "size_in_bytes": 176966255,
+  "url": "https://api.github.com/repos/elizerpist/hajnal/actions/artifacts/16644231492",
+  "archive_download_url": "https://api.github.com/repos/elizerpist/hajnal/actions/artifacts/16644231492/zip",
+  "expired": false,
+  "digest": "sha256:d10bb2bfb6e57cb758360de748035ed60f5bf3bd8b3a32a1df0049eb9f223d98",
+  "created_at": "2026-12-12T23:07:33Z",
+  "updated_at": "2026-12-12T23:07:33Z",
+  "expires_at": "2026-12-19T23:07:28Z",
+  "workflow_run": {
+    "id": 49025229102,
+    "repository_id": 1304936195,
+    "head_repository_id": 1304936195,
+    "head_branch": "infra/hajnal-hybrid-export-36-37",
+    "head_sha": "cc3948e3cbc5fa2382bfab43984b9ac7bd56772b"
+  }
+}

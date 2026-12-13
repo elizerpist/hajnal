@@ -1,0 +1,62 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph topology loads without projected geometry
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph each selection actually crosses its final edge at minimum cost
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph ties ignore input order and use stable route and segment order
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph reverse movement has equal cost and reversed sample direction
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph equal-cost approaches cross in a stable direction
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph unmodifiable published topology and graph maps
+00:00 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: unit-cost undirected walking graph malformed exported topology fails closed
+00:00 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session starts ready at lookout with zero and grows reachability by +1
+00:00 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session invalid and unaffordable taps leave every state untouched
+00:00 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session debits full price once and ignores taps while moving
+00:00 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session +1 during movement changes balance without graph recomputation
+00:00 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session motion follows arc length, joins continuously and ends exactly
+00:00 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session stale elapsed values cannot rewind a moving panda
+00:00 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session reverse interpolation retraces the same curve
+00:00 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: single memory session dispose cancels without ghost movement or spending; fresh entry resets
+00:00 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network (setUpAll)
+00:01 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network 12 nodes, 17 routes, 170 segments; every node really reachable
+00:01 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network main and alternate finish costs remain 98/100, shortest walk 78
+00:01 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network route 01 budgets 0/1/5/6 light exactly affordable complete pieces
+00:01 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network Kertmozi exposes reverse and both forward branches within 2
+00:01 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network parallel routes 10/16 remain distinct; cheaper reverse approach wins
+00:01 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network Holdsteg has the 4-step bridge and no added pier edge
+00:01 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network all selections end by crossing the target at the BFS minimum price
+00:02 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_model_test.dart: exported 36 Alkony network (tearDownAll)
+00:02 +22: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart
+00:10 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: (setUpAll)
+00:11 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: topology loads without projected geometry
+00:11 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: both projections use the same graph for all 165 stop positions
+00:12 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: six points reach fifth boundary leaving one, independent of projection
+00:12 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: bridge 12 half-step preserves exact logical phase across projections
+00:12 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: alternate 16 reverse phases use the same reversed arc on each projection
+00:12 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: projected boundaries stay continuous and every plan ends exactly
+00:13 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: invalid logical projection locations fail closed
+00:13 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: projection owns immutable geometry and preserves classic numbers exactly
+00:13 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: missing swapped duplicate and discontinuous projection data fail closed
+00:13 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_projection_test.dart: (tearDownAll)
+00:13 +31: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart
+00:22 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: diagnostic frame window is bounded and reports 120Hz overruns
+00:23 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: manual diagnostics window records deltas and shuts down its timer
+00:23 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: sequence stays invalid after slop or a second pointer until all UP
+00:23 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: hybrid metadata and roads prepare once; raster coverage gates usable
+00:23 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: dispose during road preparation releases completed and late pictures once
+00:23 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: dispose during a raster decode releases the late handle without publishing
+00:23 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: failure in road 0 releases every partial vector without fallback
+00:23 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_resources_test.dart: failure in road 1 releases every partial vector without fallback
+00:24 +39: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart
+00:37 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_menu_test.dart: separate old/new menu targets fit 320px with 150% text
+00:40 +40: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart
+00:47 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: hybrid report snapshots map, viewport, density and cache gauges
+00:47 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: manual labels are validated by actual movement and camera events
+00:47 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: combined capture requires camera events during actual movement
+00:47 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: zoom during walk and later pan is not simultaneous pan and walk
+00:47 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: map switch marks mixed window and bounded load histories retain maps
+00:47 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: closed capture identity stays frozen through later switches
+00:48 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: bounded engine timings preserve p50/p95 and loss reporting
+00:48 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: dialog closes completely before capture and reopening stops it
+00:51 +48: All tests passed!

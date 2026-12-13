@@ -1,0 +1,10 @@
+PASS: actual fractional camera/native crop mapping (37.11, 389.13, 1236, 2196, 2.19)
+PASS: fail closed: shear
+PASS: fail closed: scale mismatch
+PASS: fail closed: fractional crop
+PASS: fail closed: outside crop
+PASS: fail closed: native mismatch
+PASS: capture metadata fields and native/cold sourceControl attachment boundaries
+PASS: Python syntax, 232 lines
+No actual capture, Flutter test or analyzer run by this subtask. Dart file format completed separately.
+PASS: existing Renderer preserves fractional native offsets; repeated direct source is identical

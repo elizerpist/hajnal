@@ -25,6 +25,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - name: Install offline export verification libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-pil librsvg2-2 libcairo2
       - run: bash scripts/ci_verify.sh
   build-human:
     if: github.event_name == 'push' && github.ref == 'refs/heads/build/starter'
@@ -95,6 +99,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - name: Install offline export verification libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-pil librsvg2-2 libcairo2
       - name: Run local and schema checks in the release workspace
         run: bash scripts/ci_verify.sh
       - name: Capture HTML reference

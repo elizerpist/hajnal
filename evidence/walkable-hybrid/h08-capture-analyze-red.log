@@ -1,0 +1,10 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing walkable_path_visual_test.dart...                     
+
+   info • Use the null-aware marker '?' rather than a null check via an 'if' • test/walkable_path_visual_test.dart:148:11 • use_null_aware_elements
+   info • Use the null-aware marker '?' rather than a null check via an 'if' • test/walkable_path_visual_test.dart:150:11 • use_null_aware_elements
+
+2 issues found. (ran in 31.8s)

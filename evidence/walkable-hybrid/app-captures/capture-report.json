@@ -1,0 +1,7961 @@
+{
+  "kind": "Flutter software widget capture; no physical phone timing",
+  "catalogRevision": "2a1c66925abd2bfe",
+  "firstUsableMs": 7900,
+  "switches": [
+    {
+      "map": "alkony37",
+      "milliseconds": 3660
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1953
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 901
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1152
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1728
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1549
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1550
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1480
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1829
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 892
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1099
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1453
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 2319
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1610
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1845
+    }
+  ],
+  "coldAreas": [
+    {
+      "map": "alkony36",
+      "milliseconds": 2314
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 940
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1467
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 3062
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 3511
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 3437
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 2666
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 3161
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 3300
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 5079
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1063
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1066
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1732
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 4442
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 4315
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 5030
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 6479
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 4114
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 4729
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 3082
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 4561
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 5785
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 3756
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 7657
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1309
+    },
+    {
+      "map": "alkony36",
+      "milliseconds": 1178
+    },
+    {
+      "map": "alkony37",
+      "milliseconds": 1834
+    }
+  ],
+  "records": [
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-01-initial.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -287.20360000000005,
+          -783.4340000000002,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -287.20360000000005,
+        "y": -783.4340000000002
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 48578012,
+        "active_bytes": 30735772,
+        "reserved_bytes": 0,
+        "peak_bytes": 30735772,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 3
+      },
+      "counters": {
+        "camera_event": 1,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 5,
+        "decoration_paint": 5,
+        "road_paint": 2,
+        "overlay_paint": 2,
+        "foreground_paint": 5,
+        "actor_paint": 2,
+        "static_paint": 15,
+        "page_build": 2,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 40,
+        "cache_miss": 40,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 30735772,
+        "peak_bytes": 30735772,
+        "reserved_bytes": 0,
+        "cache_budget": 48578012,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 0,
+        "longest_undersampled_us": 0
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-02-open-menu.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -287.20360000000005,
+          -783.4340000000002,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -287.20360000000005,
+        "y": -783.4340000000002
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 48578012,
+        "active_bytes": 30735772,
+        "reserved_bytes": 0,
+        "peak_bytes": 30735772,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 3
+      },
+      "counters": {
+        "camera_event": 1,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 5,
+        "decoration_paint": 5,
+        "road_paint": 2,
+        "overlay_paint": 2,
+        "foreground_paint": 5,
+        "actor_paint": 2,
+        "static_paint": 15,
+        "page_build": 3,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 40,
+        "cache_miss": 40,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 30735772,
+        "peak_bytes": 30735772,
+        "reserved_bytes": 0,
+        "cache_budget": 48578012,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 0,
+        "longest_undersampled_us": 0
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-03-overview.png",
+      "camera": {
+        "matrix": [
+          0.3379819524200164,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.3379819524200164,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.3379819524200164,
+          0.0,
+          0.37,
+          263.06998359310916,
+          0.0,
+          1.0
+        ],
+        "scale": 0.3379819524200164,
+        "x": 0.37,
+        "y": 263.06998359310916
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "overview",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.3379819524200164,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 32420924,
+        "active_bytes": 30735772,
+        "reserved_bytes": 0,
+        "peak_bytes": 30735772,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 4
+      },
+      "counters": {
+        "camera_event": 2,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 7,
+        "decoration_paint": 7,
+        "road_paint": 3,
+        "overlay_paint": 3,
+        "foreground_paint": 7,
+        "actor_paint": 3,
+        "static_paint": 21,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 40,
+        "cache_miss": 40,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 30735772,
+        "peak_bytes": 30735772,
+        "reserved_bytes": 0,
+        "cache_budget": 32420924,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 0,
+        "longest_undersampled_us": 0
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-04-fractional073.png",
+      "camera": {
+        "matrix": [
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          -238.565,
+          25.410400000000017,
+          0.0,
+          1.0
+        ],
+        "scale": 0.73,
+        "x": -238.565,
+        "y": 25.410400000000017
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "fractional073",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.73,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 32420924,
+        "active_bytes": 32355916,
+        "reserved_bytes": 0,
+        "peak_bytes": 32355916,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 5
+      },
+      "counters": {
+        "camera_event": 3,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 9,
+        "decoration_paint": 9,
+        "road_paint": 4,
+        "overlay_paint": 4,
+        "foreground_paint": 9,
+        "actor_paint": 4,
+        "static_paint": 27,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 50,
+        "cache_miss": 50,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 32355916,
+        "peak_bytes": 32355916,
+        "reserved_bytes": 0,
+        "cache_budget": 32420924,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 0,
+        "longest_undersampled_us": 0
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-05-fractional137.png",
+      "camera": {
+        "matrix": [
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          -628.6450000000001,
+          -390.9224,
+          0.0,
+          1.0
+        ],
+        "scale": 1.37,
+        "x": -628.6450000000001,
+        "y": -390.9224
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "fractional137",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.37,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 47331260,
+        "active_bytes": 47249740,
+        "reserved_bytes": 0,
+        "peak_bytes": 47249740,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 6
+      },
+      "counters": {
+        "camera_event": 4,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 11,
+        "decoration_paint": 11,
+        "road_paint": 5,
+        "overlay_paint": 5,
+        "foreground_paint": 11,
+        "actor_paint": 5,
+        "static_paint": 33,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 64,
+        "cache_miss": 64,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 47249740,
+        "peak_bytes": 47249740,
+        "reserved_bytes": 0,
+        "cache_budget": 47331260,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 882063,
+        "longest_undersampled_us": 882063
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.95-moving.png",
+      "camera": {
+        "matrix": [
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          -372.655,
+          -117.70399999999991,
+          0.0,
+          1.0
+        ],
+        "scale": 0.95,
+        "x": -372.655,
+        "y": -117.70399999999991
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-0.95-moving",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.95,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 32420924,
+        "active_bytes": 32351788,
+        "reserved_bytes": 0,
+        "peak_bytes": 47249740,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 8
+      },
+      "counters": {
+        "camera_event": 6,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 14,
+        "decoration_paint": 14,
+        "road_paint": 7,
+        "overlay_paint": 7,
+        "foreground_paint": 14,
+        "actor_paint": 7,
+        "static_paint": 42,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 76,
+        "cache_miss": 76,
+        "queue_length": 3,
+        "stale_request": 0,
+        "active_bytes": 32351788,
+        "peak_bytes": 47249740,
+        "reserved_bytes": 0,
+        "cache_budget": 32420924,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 882063,
+        "longest_undersampled_us": 882063
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.99-moving.png",
+      "camera": {
+        "matrix": [
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          -397.03499999999997,
+          -143.72479999999993,
+          0.0,
+          1.0
+        ],
+        "scale": 0.99,
+        "x": -397.03499999999997,
+        "y": -143.72479999999993
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-0.99-moving",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.99,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 32420924,
+        "active_bytes": 32351788,
+        "reserved_bytes": 0,
+        "peak_bytes": 47249740,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 9
+      },
+      "counters": {
+        "camera_event": 7,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 15,
+        "decoration_paint": 15,
+        "road_paint": 8,
+        "overlay_paint": 8,
+        "foreground_paint": 15,
+        "actor_paint": 8,
+        "static_paint": 45,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 76,
+        "cache_miss": 76,
+        "queue_length": 3,
+        "stale_request": 0,
+        "active_bytes": 32351788,
+        "peak_bytes": 47249740,
+        "reserved_bytes": 0,
+        "cache_budget": 32420924,
+        "incomplete_frame": 0,
+        "undersampled_frame": 0,
+        "longest_incomplete": 0,
+        "longest_undersampled": 0,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 882063,
+        "longest_undersampled_us": 882063
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.01-moving.png",
+      "camera": {
+        "matrix": [
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          -409.225,
+          -156.73520000000005,
+          0.0,
+          1.0
+        ],
+        "scale": 1.01,
+        "x": -409.225,
+        "y": -156.73520000000005
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-1.01-moving",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.01,
+        "desired_density": 2.0,
+        "used_density": 1.0,
+        "cache_budget": 62163164,
+        "active_bytes": 32351788,
+        "reserved_bytes": 0,
+        "peak_bytes": 47249740,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 10
+      },
+      "counters": {
+        "camera_event": 8,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 16,
+        "decoration_paint": 16,
+        "road_paint": 9,
+        "overlay_paint": 9,
+        "foreground_paint": 16,
+        "actor_paint": 9,
+        "static_paint": 48,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 76,
+        "cache_miss": 76,
+        "queue_length": 15,
+        "stale_request": 0,
+        "active_bytes": 32351788,
+        "peak_bytes": 47249740,
+        "reserved_bytes": 0,
+        "cache_budget": 62163164,
+        "incomplete_frame": 0,
+        "undersampled_frame": 1,
+        "longest_incomplete": 0,
+        "longest_undersampled": 1,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 1110176,
+        "longest_undersampled_us": 882063
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.05-moving.png",
+      "camera": {
+        "matrix": [
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          -433.605,
+          -182.75600000000006,
+          0.0,
+          1.0
+        ],
+        "scale": 1.05,
+        "x": -433.605,
+        "y": -182.75600000000006
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-1.05-moving",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.05,
+        "desired_density": 2.0,
+        "used_density": 1.0,
+        "cache_budget": 61147676,
+        "active_bytes": 32351788,
+        "reserved_bytes": 1060896,
+        "peak_bytes": 47249740,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 11
+      },
+      "counters": {
+        "camera_event": 9,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 17,
+        "decoration_paint": 17,
+        "road_paint": 10,
+        "overlay_paint": 10,
+        "foreground_paint": 17,
+        "actor_paint": 10,
+        "static_paint": 51,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 76,
+        "cache_miss": 77,
+        "queue_length": 14,
+        "stale_request": 0,
+        "active_bytes": 32351788,
+        "peak_bytes": 47249740,
+        "reserved_bytes": 1060896,
+        "cache_budget": 61147676,
+        "incomplete_frame": 0,
+        "undersampled_frame": 2,
+        "longest_incomplete": 0,
+        "longest_undersampled": 2,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 1324616,
+        "longest_undersampled_us": 882063
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.1-moving.png",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -464.08000000000004,
+          -215.282,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -464.08000000000004,
+        "y": -215.282
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-1.1-moving",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.1,
+        "desired_density": 2.0,
+        "used_density": 1.0,
+        "cache_budget": 61147676,
+        "active_bytes": 33412684,
+        "reserved_bytes": 0,
+        "peak_bytes": 47249740,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 12
+      },
+      "counters": {
+        "camera_event": 10,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 18,
+        "decoration_paint": 18,
+        "road_paint": 11,
+        "overlay_paint": 11,
+        "foreground_paint": 18,
+        "actor_paint": 11,
+        "static_paint": 54,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 77,
+        "cache_miss": 77,
+        "queue_length": 13,
+        "stale_request": 0,
+        "active_bytes": 33412684,
+        "peak_bytes": 47249740,
+        "reserved_bytes": 0,
+        "cache_budget": 61147676,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 1483610,
+        "longest_undersampled_us": 882063
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-lod-ready.png",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -464.08000000000004,
+          -215.282,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -464.08000000000004,
+        "y": -215.282
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-ready",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.1,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 61147676,
+        "active_bytes": 47503612,
+        "reserved_bytes": 0,
+        "peak_bytes": 47503612,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 12
+      },
+      "counters": {
+        "camera_event": 10,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 20,
+        "decoration_paint": 20,
+        "road_paint": 11,
+        "overlay_paint": 11,
+        "foreground_paint": 20,
+        "actor_paint": 11,
+        "static_paint": 60,
+        "page_build": 4,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 91,
+        "cache_miss": 91,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 47503612,
+        "peak_bytes": 47503612,
+        "reserved_bytes": 0,
+        "cache_budget": 61147676,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 2300245,
+        "longest_undersampled_us": 1418182
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 83542076,
+        "active_bytes": 82690684,
+        "reserved_bytes": 0,
+        "peak_bytes": 85881628,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 16
+      },
+      "counters": {
+        "camera_event": 11,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 23,
+        "decoration_paint": 23,
+        "road_paint": 12,
+        "overlay_paint": 12,
+        "foreground_paint": 23,
+        "actor_paint": 12,
+        "static_paint": 69,
+        "page_build": 5,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 154,
+        "cache_miss": 154,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 82690684,
+        "peak_bytes": 85881628,
+        "reserved_bytes": 0,
+        "cache_budget": 83542076,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 5156950,
+        "longest_undersampled_us": 2856705
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "windows",
+        "rect": [
+          1013,
+          305,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-12x-source.png"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1578.0,
+          -156.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1578.0,
+        "y": -156.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 92062268,
+        "active_bytes": 91248028,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 17
+      },
+      "counters": {
+        "camera_event": 12,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 25,
+        "decoration_paint": 25,
+        "road_paint": 13,
+        "overlay_paint": 13,
+        "foreground_paint": 25,
+        "actor_paint": 13,
+        "static_paint": 75,
+        "page_build": 5,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 225,
+        "cache_miss": 225,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 91248028,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 92062268,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 8655866,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "rings",
+        "rect": [
+          401,
+          119,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-12x-source.png"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -986.0,
+          -2816.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -986.0,
+        "y": -2816.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 89932220,
+        "active_bytes": 89126236,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 18
+      },
+      "counters": {
+        "camera_event": 13,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 27,
+        "decoration_paint": 27,
+        "road_paint": 14,
+        "overlay_paint": 14,
+        "foreground_paint": 27,
+        "actor_paint": 14,
+        "static_paint": 81,
+        "page_build": 5,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 294,
+        "cache_miss": 294,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 89126236,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 89932220,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 12069108,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "road-forest",
+        "rect": [
+          253,
+          784,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-12x-source.png"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 83542076,
+        "active_bytes": 82740220,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 22
+      },
+      "counters": {
+        "camera_event": 14,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 30,
+        "decoration_paint": 30,
+        "road_paint": 15,
+        "overlay_paint": 15,
+        "foreground_paint": 30,
+        "actor_paint": 15,
+        "static_paint": 90,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 357,
+        "cache_miss": 357,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 82740220,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 83542076,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 14721194,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "windows",
+        "rect": [
+          1013,
+          305,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.1089723186728395,
+          0.10767602237654321,
+          0.10048755787037036
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1578.0,
+          -156.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1578.0,
+        "y": -156.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 92062268,
+        "active_bytes": 91248028,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 23
+      },
+      "counters": {
+        "camera_event": 15,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 32,
+        "decoration_paint": 32,
+        "road_paint": 16,
+        "overlay_paint": 16,
+        "foreground_paint": 32,
+        "actor_paint": 16,
+        "static_paint": 96,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 428,
+        "cache_miss": 428,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 91248028,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 92062268,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 17859001,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "rings",
+        "rect": [
+          401,
+          119,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-16x-source.png",
+        "maxChannelDifference": 7,
+        "meanChannelDifference": [
+          0.5736733217592592,
+          0.29520351080246915,
+          0.2289375964506173
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -986.0,
+          -2816.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -986.0,
+        "y": -2816.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 89932220,
+        "active_bytes": 89126236,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 24
+      },
+      "counters": {
+        "camera_event": 16,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 34,
+        "decoration_paint": 34,
+        "road_paint": 17,
+        "overlay_paint": 17,
+        "foreground_paint": 34,
+        "actor_paint": 17,
+        "static_paint": 102,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 497,
+        "cache_miss": 497,
+        "queue_length": 0,
+        "stale_request": 0,
+        "active_bytes": 89126236,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 89932220,
+        "incomplete_frame": 0,
+        "undersampled_frame": 3,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 21128082,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "road-forest",
+        "rect": [
+          253,
+          784,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.19864679783950617,
+          0.18318769290123457,
+          0.19335021219135803
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-cold-17-windows-moving.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "cold-native",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 1.0,
+        "cache_budget": 83542076,
+        "active_bytes": 74220028,
+        "reserved_bytes": 1065024,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 25
+      },
+      "counters": {
+        "camera_event": 17,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 35,
+        "decoration_paint": 35,
+        "road_paint": 18,
+        "overlay_paint": 18,
+        "foreground_paint": 35,
+        "actor_paint": 18,
+        "static_paint": 105,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 499,
+        "cache_miss": 500,
+        "queue_length": 46,
+        "stale_request": 0,
+        "active_bytes": 74220028,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 1065024,
+        "cache_budget": 83542076,
+        "incomplete_frame": 0,
+        "undersampled_frame": 4,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 21953974,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "windows",
+        "rect": [
+          1013,
+          305,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.1089723186728395,
+          0.10767602237654321,
+          0.10048755787037036
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-cold-18-rings-moving.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1578.0,
+          -156.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1578.0,
+        "y": -156.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "cold-native",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 1.0,
+        "cache_budget": 92062268,
+        "active_bytes": 75285052,
+        "reserved_bytes": 1065024,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 26
+      },
+      "counters": {
+        "camera_event": 18,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 36,
+        "decoration_paint": 36,
+        "road_paint": 19,
+        "overlay_paint": 19,
+        "foreground_paint": 36,
+        "actor_paint": 19,
+        "static_paint": 108,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 501,
+        "cache_miss": 502,
+        "queue_length": 55,
+        "stale_request": 1,
+        "active_bytes": 75285052,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 1065024,
+        "cache_budget": 92062268,
+        "incomplete_frame": 0,
+        "undersampled_frame": 5,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 22889452,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "rings",
+        "rect": [
+          401,
+          119,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-16x-source.png",
+        "maxChannelDifference": 7,
+        "meanChannelDifference": [
+          0.5736733217592592,
+          0.29520351080246915,
+          0.2289375964506173
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-cold-19-windows-moving.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "cold-native",
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 1.0,
+        "cache_budget": 83542076,
+        "active_bytes": 76350076,
+        "reserved_bytes": 1065024,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 27
+      },
+      "counters": {
+        "camera_event": 19,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 37,
+        "decoration_paint": 37,
+        "road_paint": 20,
+        "overlay_paint": 20,
+        "foreground_paint": 37,
+        "actor_paint": 20,
+        "static_paint": 111,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 503,
+        "cache_miss": 504,
+        "queue_length": 45,
+        "stale_request": 2,
+        "active_bytes": 76350076,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 1065024,
+        "cache_budget": 83542076,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 23695800,
+        "longest_undersampled_us": 3498916
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony36",
+        "view": "windows",
+        "rect": [
+          1013,
+          305,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.1089723186728395,
+          0.10767602237654321,
+          0.10048755787037036
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-cold-ready.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        1648.0,
+        3568.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 83542076,
+        "active_bytes": 82740220,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 0,
+        "camera_revision": 27
+      },
+      "counters": {
+        "camera_event": 19,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 39,
+        "decoration_paint": 39,
+        "road_paint": 20,
+        "overlay_paint": 20,
+        "foreground_paint": 39,
+        "actor_paint": 20,
+        "static_paint": 117,
+        "page_build": 6,
+        "overlay_compute": 1,
+        "static_creation": 1,
+        "vector_load_request": 14,
+        "vector_prepare": 14,
+        "decode": 563,
+        "cache_miss": 563,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 82740220,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 83542076,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 26198518,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        379.672,
+        987.48
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-01-initial.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -213.79000000000002,
+          -1300.1580000000001,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -213.79000000000002,
+        "y": -1300.1580000000001
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 47657800,
+        "active_bytes": 47453596,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 33
+      },
+      "counters": {
+        "camera_event": 21,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 46,
+        "decoration_paint": 46,
+        "road_paint": 23,
+        "overlay_paint": 23,
+        "foreground_paint": 46,
+        "actor_paint": 23,
+        "static_paint": 138,
+        "page_build": 9,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 627,
+        "cache_miss": 627,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 47453596,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 47657800,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 27179359,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-02-open-menu.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -213.79000000000002,
+          -1300.1580000000001,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -213.79000000000002,
+        "y": -1300.1580000000001
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 47657800,
+        "active_bytes": 47453596,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 33
+      },
+      "counters": {
+        "camera_event": 21,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 46,
+        "decoration_paint": 46,
+        "road_paint": 23,
+        "overlay_paint": 23,
+        "foreground_paint": 46,
+        "actor_paint": 23,
+        "static_paint": 138,
+        "page_build": 10,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 627,
+        "cache_miss": 627,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 47453596,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 47657800,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 27179359,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-03-overview.png",
+      "camera": {
+        "matrix": [
+          0.6112938596491228,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.6112938596491228,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.6112938596491228,
+          0.0,
+          10.755964912280712,
+          0.29,
+          0.0,
+          1.0
+        ],
+        "scale": 0.6112938596491228,
+        "x": 10.755964912280712,
+        "y": 0.29
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "overview",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.6112938596491228,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 30436192,
+        "active_bytes": 29876448,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 34
+      },
+      "counters": {
+        "camera_event": 22,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 48,
+        "decoration_paint": 48,
+        "road_paint": 24,
+        "overlay_paint": 24,
+        "foreground_paint": 48,
+        "actor_paint": 24,
+        "static_paint": 144,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 627,
+        "cache_miss": 627,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 29876448,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 30436192,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 27179359,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-04-fractional073.png",
+      "camera": {
+        "matrix": [
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          -27.229999999999993,
+          -138.8396,
+          0.0,
+          1.0
+        ],
+        "scale": 0.73,
+        "x": -27.229999999999993,
+        "y": -138.8396
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "fractional073",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.73,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 30436192,
+        "active_bytes": 30402368,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 35
+      },
+      "counters": {
+        "camera_event": 23,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 50,
+        "decoration_paint": 50,
+        "road_paint": 25,
+        "overlay_paint": 25,
+        "foreground_paint": 50,
+        "actor_paint": 25,
+        "static_paint": 150,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 640,
+        "cache_miss": 640,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 30402368,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 30436192,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 27179359,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-05-fractional137.png",
+      "camera": {
+        "matrix": [
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          -232.03000000000003,
+          -699.1724000000002,
+          0.0,
+          1.0
+        ],
+        "scale": 1.37,
+        "x": -232.03000000000003,
+        "y": -699.1724000000002
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "fractional137",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.37,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 55951360,
+        "active_bytes": 49007264,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 36
+      },
+      "counters": {
+        "camera_event": 24,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 52,
+        "decoration_paint": 52,
+        "road_paint": 26,
+        "overlay_paint": 26,
+        "foreground_paint": 52,
+        "actor_paint": 26,
+        "static_paint": 156,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 660,
+        "cache_miss": 660,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 49007264,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 55951360,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 28229129,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.95-moving.png",
+      "camera": {
+        "matrix": [
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          -97.63,
+          -331.4539999999999,
+          0.0,
+          1.0
+        ],
+        "scale": 0.95,
+        "x": -97.63,
+        "y": -331.4539999999999
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-0.95-moving",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.95,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 30436192,
+        "active_bytes": 30402368,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 38
+      },
+      "counters": {
+        "camera_event": 26,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 55,
+        "decoration_paint": 55,
+        "road_paint": 28,
+        "overlay_paint": 28,
+        "foreground_paint": 55,
+        "actor_paint": 28,
+        "static_paint": 165,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 675,
+        "cache_miss": 675,
+        "queue_length": 3,
+        "stale_request": 2,
+        "active_bytes": 30402368,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 30436192,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 28229129,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.99-moving.png",
+      "camera": {
+        "matrix": [
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          -110.43,
+          -366.4747999999999,
+          0.0,
+          1.0
+        ],
+        "scale": 0.99,
+        "x": -110.43,
+        "y": -366.4747999999999
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-0.99-moving",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 0.99,
+        "desired_density": 1.0,
+        "used_density": 1.0,
+        "cache_budget": 30436192,
+        "active_bytes": 30402368,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 39
+      },
+      "counters": {
+        "camera_event": 27,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 56,
+        "decoration_paint": 56,
+        "road_paint": 29,
+        "overlay_paint": 29,
+        "foreground_paint": 56,
+        "actor_paint": 29,
+        "static_paint": 168,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 675,
+        "cache_miss": 675,
+        "queue_length": 3,
+        "stale_request": 2,
+        "active_bytes": 30402368,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 30436192,
+        "incomplete_frame": 0,
+        "undersampled_frame": 6,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 28229129,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.01-moving.png",
+      "camera": {
+        "matrix": [
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          -116.82999999999998,
+          -383.9852,
+          0.0,
+          1.0
+        ],
+        "scale": 1.01,
+        "x": -116.82999999999998,
+        "y": -383.9852
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-1.01-moving",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.01,
+        "desired_density": 2.0,
+        "used_density": 1.0,
+        "cache_budget": 62341504,
+        "active_bytes": 30402368,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 40
+      },
+      "counters": {
+        "camera_event": 28,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 57,
+        "decoration_paint": 57,
+        "road_paint": 30,
+        "overlay_paint": 30,
+        "foreground_paint": 57,
+        "actor_paint": 30,
+        "static_paint": 171,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 675,
+        "cache_miss": 675,
+        "queue_length": 20,
+        "stale_request": 2,
+        "active_bytes": 30402368,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 62341504,
+        "incomplete_frame": 0,
+        "undersampled_frame": 7,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 28452695,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.05-moving.png",
+      "camera": {
+        "matrix": [
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          -129.63,
+          -419.00600000000003,
+          0.0,
+          1.0
+        ],
+        "scale": 1.05,
+        "x": -129.63,
+        "y": -419.00600000000003
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-1.05-moving",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.05,
+        "desired_density": 2.0,
+        "used_density": 1.0,
+        "cache_budget": 62341504,
+        "active_bytes": 31463264,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 41
+      },
+      "counters": {
+        "camera_event": 29,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 58,
+        "decoration_paint": 58,
+        "road_paint": 31,
+        "overlay_paint": 31,
+        "foreground_paint": 58,
+        "actor_paint": 31,
+        "static_paint": 174,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 676,
+        "cache_miss": 676,
+        "queue_length": 19,
+        "stale_request": 2,
+        "active_bytes": 31463264,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 62341504,
+        "incomplete_frame": 0,
+        "undersampled_frame": 8,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 28655662,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.1-moving.png",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -145.63,
+          -462.782,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -145.63,
+        "y": -462.782
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-1.1-moving",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.1,
+        "desired_density": 2.0,
+        "used_density": 1.0,
+        "cache_budget": 55951360,
+        "active_bytes": 31463264,
+        "reserved_bytes": 1065024,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 42
+      },
+      "counters": {
+        "camera_event": 30,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 59,
+        "decoration_paint": 59,
+        "road_paint": 32,
+        "overlay_paint": 32,
+        "foreground_paint": 59,
+        "actor_paint": 32,
+        "static_paint": 177,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 676,
+        "cache_miss": 677,
+        "queue_length": 14,
+        "stale_request": 2,
+        "active_bytes": 31463264,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 1065024,
+        "cache_budget": 55951360,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 28878846,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-lod-ready.png",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -145.63,
+          -462.782,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -145.63,
+        "y": -462.782
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "comparisonCropPhysical": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "comparisonCategory": "camera",
+      "comparisonView": "lod-ready",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.1,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 55951360,
+        "active_bytes": 52727008,
+        "reserved_bytes": 0,
+        "peak_bytes": 92022028,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 42
+      },
+      "counters": {
+        "camera_event": 30,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 60,
+        "decoration_paint": 60,
+        "road_paint": 32,
+        "overlay_paint": 32,
+        "foreground_paint": 60,
+        "actor_paint": 32,
+        "static_paint": 180,
+        "page_build": 11,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 701,
+        "cache_miss": 701,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 52727008,
+        "peak_bytes": 92022028,
+        "reserved_bytes": 0,
+        "cache_budget": 55951360,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 29948954,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 125227456,
+        "active_bytes": 125220448,
+        "reserved_bytes": 0,
+        "peak_bytes": 131610592,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 46
+      },
+      "counters": {
+        "camera_event": 31,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 63,
+        "decoration_paint": 63,
+        "road_paint": 33,
+        "overlay_paint": 33,
+        "foreground_paint": 63,
+        "actor_paint": 33,
+        "static_paint": 189,
+        "page_build": 12,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 805,
+        "cache_miss": 805,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 125220448,
+        "peak_bytes": 131610592,
+        "reserved_bytes": 0,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 34347992,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "windows",
+        "rect": [
+          406,
+          443,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-12x-source.png"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1034.0,
+          232.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1034.0,
+        "y": 232.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 107072512,
+        "active_bytes": 106258272,
+        "reserved_bytes": 0,
+        "peak_bytes": 131610592,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 47
+      },
+      "counters": {
+        "camera_event": 32,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 65,
+        "decoration_paint": 65,
+        "road_paint": 34,
+        "overlay_paint": 34,
+        "foreground_paint": 65,
+        "actor_paint": 34,
+        "static_paint": 195,
+        "page_build": 12,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 892,
+        "cache_miss": 892,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 106258272,
+        "peak_bytes": 131610592,
+        "reserved_bytes": 0,
+        "cache_budget": 107072512,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 38589677,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "rings",
+        "rect": [
+          265,
+          22,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-12x-source.png"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -690.0,
+          -3900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -690.0,
+        "y": -3900.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 125227456,
+        "active_bytes": 124425600,
+        "reserved_bytes": 0,
+        "peak_bytes": 131610592,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 48
+      },
+      "counters": {
+        "camera_event": 33,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 67,
+        "decoration_paint": 67,
+        "road_paint": 35,
+        "overlay_paint": 35,
+        "foreground_paint": 67,
+        "actor_paint": 35,
+        "static_paint": 201,
+        "page_build": 12,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 996,
+        "cache_miss": 996,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 124425600,
+        "peak_bytes": 131610592,
+        "reserved_bytes": 0,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 43569677,
+        "longest_undersampled_us": 5070436
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "road-forest",
+        "rect": [
+          179,
+          1055,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-12x-source.png"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1914.0,
+          -800.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1914.0,
+        "y": -800.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 157178176,
+        "active_bytes": 156376320,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 49
+      },
+      "counters": {
+        "camera_event": 34,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 69,
+        "decoration_paint": 69,
+        "road_paint": 36,
+        "overlay_paint": 36,
+        "foreground_paint": 69,
+        "actor_paint": 36,
+        "static_paint": 207,
+        "page_build": 12,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1129,
+        "cache_miss": 1129,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 156376320,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 157178176,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 50026859,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "castle-windows",
+        "rect": [
+          485,
+          280,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-12x-source.png",
+        "sha256": "cc4321aa88c2ab9fa0b2c243332d2f6dff145142f569be8e6d22496be1eb6fb9"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr3.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -686.0,
+          -4040.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -686.0,
+        "y": -4040.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "captureCropPhysical": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "comparisonCropPhysical": [
+        0,
+        360,
+        1236,
+        2316
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 3.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 123097408,
+        "active_bytes": 122295552,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 50
+      },
+      "counters": {
+        "camera_event": 35,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 71,
+        "decoration_paint": 71,
+        "road_paint": 37,
+        "overlay_paint": 37,
+        "foreground_paint": 71,
+        "actor_paint": 37,
+        "static_paint": 213,
+        "page_build": 12,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1231,
+        "cache_miss": 1231,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 122295552,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 123097408,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 54103872,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "rail-lamp-station",
+        "rect": [
+          178,
+          1090,
+          90,
+          90
+        ],
+        "density": 12,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-rail-lamp-station-12x-source.png",
+        "sha256": "573f93fdb848041da4b1a93a97975b8e75a3c16a6ba4d98624f57b6a423b2aa8"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 125227456,
+        "active_bytes": 124425600,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 54
+      },
+      "counters": {
+        "camera_event": 36,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 74,
+        "decoration_paint": 74,
+        "road_paint": 38,
+        "overlay_paint": 38,
+        "foreground_paint": 74,
+        "actor_paint": 38,
+        "static_paint": 222,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1335,
+        "cache_miss": 1335,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 124425600,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 58820558,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "windows",
+        "rect": [
+          406,
+          443,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.27578751929012346,
+          0.42971788194444444,
+          0.26785108024691356
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1034.0,
+          232.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1034.0,
+        "y": 232.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 107072512,
+        "active_bytes": 106258272,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 55
+      },
+      "counters": {
+        "camera_event": 37,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 76,
+        "decoration_paint": 76,
+        "road_paint": 39,
+        "overlay_paint": 39,
+        "foreground_paint": 76,
+        "actor_paint": 39,
+        "static_paint": 228,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1422,
+        "cache_miss": 1422,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 106258272,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 107072512,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 61883837,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "rings",
+        "rect": [
+          265,
+          22,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-16x-source.png",
+        "maxChannelDifference": 8,
+        "meanChannelDifference": [
+          0.1645968364197531,
+          0.2689959490740741,
+          0.22258632330246914
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -690.0,
+          -3900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -690.0,
+        "y": -3900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 125227456,
+        "active_bytes": 124425600,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 56
+      },
+      "counters": {
+        "camera_event": 38,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 78,
+        "decoration_paint": 78,
+        "road_paint": 40,
+        "overlay_paint": 40,
+        "foreground_paint": 78,
+        "actor_paint": 40,
+        "static_paint": 234,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1526,
+        "cache_miss": 1526,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 124425600,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 66435100,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "road-forest",
+        "rect": [
+          179,
+          1055,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.25906876929012346,
+          0.40455873842592593,
+          0.2737818287037037
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1914.0,
+          -800.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1914.0,
+        "y": -800.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 157178176,
+        "active_bytes": 156376320,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 57
+      },
+      "counters": {
+        "camera_event": 39,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 80,
+        "decoration_paint": 80,
+        "road_paint": 41,
+        "overlay_paint": 41,
+        "foreground_paint": 80,
+        "actor_paint": 41,
+        "static_paint": 240,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1659,
+        "cache_miss": 1659,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 156376320,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 157178176,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 72209731,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "castle-windows",
+        "rect": [
+          485,
+          280,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-16x-source.png",
+        "sha256": "5694e0c36d4302c2d16d6127dbf8ac80ae676735fc71b7013c171b66bbb8c062"
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr4.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -686.0,
+          -4040.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -686.0,
+        "y": -4040.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "native-closeup",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 123097408,
+        "active_bytes": 122295552,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 58
+      },
+      "counters": {
+        "camera_event": 40,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 82,
+        "decoration_paint": 82,
+        "road_paint": 42,
+        "overlay_paint": 42,
+        "foreground_paint": 82,
+        "actor_paint": 42,
+        "static_paint": 246,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1761,
+        "cache_miss": 1761,
+        "queue_length": 0,
+        "stale_request": 2,
+        "active_bytes": 122295552,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 123097408,
+        "incomplete_frame": 0,
+        "undersampled_frame": 9,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 75936181,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "rail-lamp-station",
+        "rect": [
+          178,
+          1090,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-rail-lamp-station-16x-source.png",
+        "sha256": "84120feff302708bc4ae8e3e87a62b51a4cc91f1439354d8597ca6f9d1a1988a",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.2676099537037037,
+          0.31656153549382715,
+          0.21823640046296297
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-cold-42-windows-moving.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "cold-native",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 1.0,
+        "cache_budget": 125227456,
+        "active_bytes": 107385216,
+        "reserved_bytes": 1065024,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 59
+      },
+      "counters": {
+        "camera_event": 41,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 83,
+        "decoration_paint": 83,
+        "road_paint": 43,
+        "overlay_paint": 43,
+        "foreground_paint": 83,
+        "actor_paint": 43,
+        "static_paint": 249,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1763,
+        "cache_miss": 1764,
+        "queue_length": 87,
+        "stale_request": 2,
+        "active_bytes": 107385216,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 1065024,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 10,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 77019222,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "windows",
+        "rect": [
+          406,
+          443,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.27578751929012346,
+          0.42971788194444444,
+          0.26785108024691356
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-cold-43-rings-moving.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1034.0,
+          232.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1034.0,
+        "y": 232.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "cold-native",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 1.0,
+        "cache_budget": 107072512,
+        "active_bytes": 105255168,
+        "reserved_bytes": 1060896,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 60
+      },
+      "counters": {
+        "camera_event": 42,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 84,
+        "decoration_paint": 84,
+        "road_paint": 44,
+        "overlay_paint": 44,
+        "foreground_paint": 84,
+        "actor_paint": 44,
+        "static_paint": 252,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1764,
+        "cache_miss": 1765,
+        "queue_length": 72,
+        "stale_request": 3,
+        "active_bytes": 105255168,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 1060896,
+        "cache_budget": 107072512,
+        "incomplete_frame": 0,
+        "undersampled_frame": 11,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 78046390,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "rings",
+        "rect": [
+          265,
+          22,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-16x-source.png",
+        "maxChannelDifference": 8,
+        "meanChannelDifference": [
+          0.1645968364197531,
+          0.2689959490740741,
+          0.22258632330246914
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-cold-44-windows-moving.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "comparisonCategory": "cold-native",
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 1.0,
+        "cache_budget": 125227456,
+        "active_bytes": 105255168,
+        "reserved_bytes": 1065024,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 61
+      },
+      "counters": {
+        "camera_event": 43,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 85,
+        "decoration_paint": 85,
+        "road_paint": 45,
+        "overlay_paint": 45,
+        "foreground_paint": 85,
+        "actor_paint": 45,
+        "static_paint": 255,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1765,
+        "cache_miss": 1766,
+        "queue_length": 87,
+        "stale_request": 4,
+        "active_bytes": 105255168,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 1065024,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 79073721,
+        "longest_undersampled_us": 6457182
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0,
+      "sourceControl": {
+        "map": "alkony37",
+        "view": "windows",
+        "rect": [
+          406,
+          443,
+          90,
+          90
+        ],
+        "density": 16,
+        "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+        "maxChannelDifference": 5,
+        "meanChannelDifference": [
+          0.27578751929012346,
+          0.42971788194444444,
+          0.26785108024691356
+        ]
+      }
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-cold-ready.png",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        1648.0,
+        3568.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "comparisonCropPhysical": [
+        0,
+        480,
+        1648,
+        3088
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 4.0,
+        "zoom": 4.0,
+        "desired_density": 16.0,
+        "used_density": 16.0,
+        "cache_budget": 125227456,
+        "active_bytes": 124425600,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 1,
+        "camera_revision": 61
+      },
+      "counters": {
+        "camera_event": 43,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 0,
+        "base_paint": 86,
+        "decoration_paint": 86,
+        "road_paint": 45,
+        "overlay_paint": 45,
+        "foreground_paint": 86,
+        "actor_paint": 45,
+        "static_paint": 258,
+        "page_build": 13,
+        "overlay_compute": 1,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1867,
+        "cache_miss": 1867,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 124425600,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 125227456,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 83550747,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        323.2,
+        1384.96
+      ],
+      "pandaBob": 0.0,
+      "balance": 0,
+      "moving": false,
+      "movementElapsedUs": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-06-midwalk.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -287.20360000000005,
+          -783.4340000000002,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -287.20360000000005,
+        "y": -783.4340000000002
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 48578012,
+        "active_bytes": 47880524,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 2,
+        "camera_revision": 67
+      },
+      "counters": {
+        "camera_event": 44,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 2,
+        "base_paint": 93,
+        "decoration_paint": 93,
+        "road_paint": 47,
+        "overlay_paint": 49,
+        "foreground_paint": 93,
+        "actor_paint": 49,
+        "static_paint": 279,
+        "page_build": 18,
+        "overlay_compute": 7,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1931,
+        "cache_miss": 1931,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 47880524,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 48578012,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 84803430,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        437.3216988359094,
+        1013.3268352422583
+      ],
+      "pandaBob": 1.2,
+      "balance": 1,
+      "moving": true,
+      "movementElapsedUs": 450000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-06-midwalk-same-phase.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -213.79000000000002,
+          -1300.1580000000001,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -213.79000000000002,
+        "y": -1300.1580000000001
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 47657800,
+        "active_bytes": 47453596,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 3,
+        "camera_revision": 68
+      },
+      "counters": {
+        "camera_event": 44,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 2,
+        "base_paint": 95,
+        "decoration_paint": 95,
+        "road_paint": 48,
+        "overlay_paint": 50,
+        "foreground_paint": 95,
+        "actor_paint": 50,
+        "static_paint": 285,
+        "page_build": 20,
+        "overlay_compute": 7,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1956,
+        "cache_miss": 1956,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 47453596,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 47657800,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 84803430,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        341.0824505009603,
+        1332.3790417205914
+      ],
+      "pandaBob": 1.2,
+      "balance": 1,
+      "moving": true,
+      "movementElapsedUs": 450000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-07-fifth-boundary.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -213.79000000000002,
+          -1300.1580000000001,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -213.79000000000002,
+        "y": -1300.1580000000001
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 47657800,
+        "active_bytes": 47453596,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 3,
+        "camera_revision": 68
+      },
+      "counters": {
+        "camera_event": 44,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 3,
+        "base_paint": 95,
+        "decoration_paint": 95,
+        "road_paint": 48,
+        "overlay_paint": 51,
+        "foreground_paint": 95,
+        "actor_paint": 51,
+        "static_paint": 285,
+        "page_build": 21,
+        "overlay_compute": 8,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1956,
+        "cache_miss": 1956,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 47453596,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 47657800,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 84803430,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        385.43689,
+        1275.213363
+      ],
+      "pandaBob": 0.0,
+      "balance": 1,
+      "moving": false,
+      "movementElapsedUs": 1000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-07-fifth-boundary.png",
+      "camera": {
+        "matrix": [
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.3,
+          0.0,
+          -287.20360000000005,
+          -783.4340000000002,
+          0.0,
+          1.0
+        ],
+        "scale": 1.3,
+        "x": -287.20360000000005,
+        "y": -783.4340000000002
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 1.3,
+        "desired_density": 2.0,
+        "used_density": 2.0,
+        "cache_budget": 48578012,
+        "active_bytes": 47880524,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 4,
+        "camera_revision": 69
+      },
+      "counters": {
+        "camera_event": 44,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 3,
+        "base_paint": 97,
+        "decoration_paint": 97,
+        "road_paint": 49,
+        "overlay_paint": 52,
+        "foreground_paint": 97,
+        "actor_paint": 52,
+        "static_paint": 291,
+        "page_build": 23,
+        "overlay_compute": 8,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 1975,
+        "cache_miss": 1975,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 47880524,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 48578012,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 84803430,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        507.984123,
+        971.978312
+      ],
+      "pandaBob": 0.0,
+      "balance": 1,
+      "moving": false,
+      "movementElapsedUs": 1000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-08-bridge12.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -582.441252,
+          -1663.1314232,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -582.441252,
+        "y": -1663.1314232
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 57294188,
+        "active_bytes": 57046612,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 4,
+        "camera_revision": 70
+      },
+      "counters": {
+        "camera_event": 45,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 4,
+        "base_paint": 99,
+        "decoration_paint": 99,
+        "road_paint": 50,
+        "overlay_paint": 54,
+        "foreground_paint": 99,
+        "actor_paint": 54,
+        "static_paint": 297,
+        "page_build": 24,
+        "overlay_compute": 179,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2001,
+        "cache_miss": 2001,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 57046612,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 57294188,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 85968042,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        328.671355,
+        901.425593
+      ],
+      "pandaBob": 0.0,
+      "balance": 160,
+      "moving": false,
+      "movementElapsedUs": 2200000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-08-bridge12.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -259.90704,
+          -2313.1689512,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -259.90704,
+        "y": -2313.1689512
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 68731648,
+        "active_bytes": 68167776,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 5,
+        "camera_revision": 72
+      },
+      "counters": {
+        "camera_event": 46,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 4,
+        "base_paint": 103,
+        "decoration_paint": 103,
+        "road_paint": 52,
+        "overlay_paint": 56,
+        "foreground_paint": 103,
+        "actor_paint": 56,
+        "static_paint": 309,
+        "page_build": 26,
+        "overlay_compute": 179,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2082,
+        "cache_miss": 2082,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 68167776,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 68731648,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        194.2821,
+        1172.274563
+      ],
+      "pandaBob": 0.0,
+      "balance": 160,
+      "moving": false,
+      "movementElapsedUs": 2200000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-09-viaduct15.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -1552.5330936000003,
+          -513.4503895999999,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -1552.5330936000003,
+        "y": -513.4503895999999
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 50526332,
+        "active_bytes": 50164028,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 6,
+        "camera_revision": 74
+      },
+      "counters": {
+        "camera_event": 47,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 5,
+        "base_paint": 107,
+        "decoration_paint": 107,
+        "road_paint": 54,
+        "overlay_paint": 59,
+        "foreground_paint": 107,
+        "actor_paint": 59,
+        "static_paint": 321,
+        "page_build": 29,
+        "overlay_compute": 350,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2125,
+        "cache_miss": 2125,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 50164028,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 50526332,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        732.876289,
+        422.391829
+      ],
+      "pandaBob": 0.0,
+      "balance": 297,
+      "moving": false,
+      "movementElapsedUs": 6600000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-09-viaduct15.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -186.06964800000003,
+          -881.3122615999998,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -186.06964800000003,
+        "y": -881.3122615999998
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 55951360,
+        "active_bytes": 55149504,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 7,
+        "camera_revision": 76
+      },
+      "counters": {
+        "camera_event": 48,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 5,
+        "base_paint": 111,
+        "decoration_paint": 111,
+        "road_paint": 56,
+        "overlay_paint": 61,
+        "foreground_paint": 111,
+        "actor_paint": 61,
+        "static_paint": 333,
+        "page_build": 31,
+        "overlay_compute": 350,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2164,
+        "cache_miss": 2164,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 55149504,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 55951360,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        163.51652,
+        575.667609
+      ],
+      "pandaBob": 0.0,
+      "balance": 297,
+      "moving": false,
+      "movementElapsedUs": 6600000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-10-castle-stairs.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -2228.746764,
+          -561.7262552,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -2228.746764,
+        "y": -561.7262552
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 47331260,
+        "active_bytes": 47179164,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 8,
+        "camera_revision": 78
+      },
+      "counters": {
+        "camera_event": 49,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 6,
+        "base_paint": 115,
+        "decoration_paint": 115,
+        "road_paint": 58,
+        "overlay_paint": 64,
+        "foreground_paint": 115,
+        "actor_paint": 64,
+        "static_paint": 345,
+        "page_build": 34,
+        "overlay_compute": 521,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2196,
+        "cache_miss": 2196,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 47179164,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 47331260,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        1014.631985,
+        442.506773
+      ],
+      "pandaBob": 0.0,
+      "balance": 455,
+      "moving": false,
+      "movementElapsedUs": 2400000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-10-castle-stairs.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -1008.5888879999999,
+          -799.0945303999999,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -1008.5888879999999,
+        "y": -799.0945303999999
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 55951360,
+        "active_bytes": 55694524,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 9,
+        "camera_revision": 80
+      },
+      "counters": {
+        "camera_event": 50,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 6,
+        "base_paint": 119,
+        "decoration_paint": 119,
+        "road_paint": 60,
+        "overlay_paint": 66,
+        "foreground_paint": 119,
+        "actor_paint": 66,
+        "static_paint": 357,
+        "page_build": 36,
+        "overlay_compute": 521,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2230,
+        "cache_miss": 2230,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 55694524,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 55951360,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        506.23287,
+        541.410221
+      ],
+      "pandaBob": 0.0,
+      "balance": 455,
+      "moving": false,
+      "movementElapsedUs": 2400000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-11-observatory.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -865.8928416,
+          34.14696880000006,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -865.8928416,
+        "y": 34.14696880000006
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 51570716,
+        "active_bytes": 51463324,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 10,
+        "camera_revision": 82
+      },
+      "counters": {
+        "camera_event": 51,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 7,
+        "base_paint": 123,
+        "decoration_paint": 123,
+        "road_paint": 62,
+        "overlay_paint": 69,
+        "foreground_paint": 123,
+        "actor_paint": 69,
+        "static_paint": 369,
+        "page_build": 39,
+        "overlay_compute": 692,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2254,
+        "cache_miss": 2254,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 51463324,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 51570716,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        446.776184,
+        194.226263
+      ],
+      "pandaBob": 0.0,
+      "balance": 595,
+      "moving": false,
+      "movementElapsedUs": 6000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-11-observatory.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -538.5899999999999,
+          265.2819904,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -538.5899999999999,
+        "y": 265.2819904
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 59158816,
+        "active_bytes": 48771744,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 11,
+        "camera_revision": 84
+      },
+      "counters": {
+        "camera_event": 52,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 7,
+        "base_paint": 127,
+        "decoration_paint": 127,
+        "road_paint": 64,
+        "overlay_paint": 71,
+        "foreground_paint": 127,
+        "actor_paint": 71,
+        "static_paint": 381,
+        "page_build": 41,
+        "overlay_compute": 692,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2281,
+        "cache_miss": 2281,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 48771744,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 59158816,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        310.4,
+        97.920004
+      ],
+      "pandaBob": 0.0,
+      "balance": 595,
+      "moving": false,
+      "movementElapsedUs": 6000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-0.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -865.8928416,
+          34.14696880000006,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -865.8928416,
+        "y": 34.14696880000006
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 51570716,
+        "active_bytes": 33728476,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 12,
+        "camera_revision": 85
+      },
+      "counters": {
+        "camera_event": 52,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 7,
+        "base_paint": 129,
+        "decoration_paint": 129,
+        "road_paint": 65,
+        "overlay_paint": 72,
+        "foreground_paint": 129,
+        "actor_paint": 72,
+        "static_paint": 387,
+        "page_build": 43,
+        "overlay_compute": 692,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2322,
+        "cache_miss": 2322,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 33728476,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 51570716,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        446.776184,
+        194.226263
+      ],
+      "pandaBob": 0.0,
+      "balance": 595,
+      "moving": false,
+      "movementElapsedUs": 6000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-1.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -538.5899999999999,
+          265.2819904,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -538.5899999999999,
+        "y": 265.2819904
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 59158816,
+        "active_bytes": 41316576,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 13,
+        "camera_revision": 86
+      },
+      "counters": {
+        "camera_event": 52,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 7,
+        "base_paint": 131,
+        "decoration_paint": 131,
+        "road_paint": 66,
+        "overlay_paint": 73,
+        "foreground_paint": 131,
+        "actor_paint": 73,
+        "static_paint": 393,
+        "page_build": 45,
+        "overlay_compute": 692,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2367,
+        "cache_miss": 2367,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 41316576,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 59158816,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        310.4,
+        97.920004
+      ],
+      "pandaBob": 0.0,
+      "balance": 595,
+      "moving": false,
+      "movementElapsedUs": 6000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-2.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -865.8928416,
+          34.14696880000006,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -865.8928416,
+        "y": 34.14696880000006
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony36",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 51570716,
+        "active_bytes": 33728476,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 14,
+        "camera_revision": 87
+      },
+      "counters": {
+        "camera_event": 52,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 7,
+        "base_paint": 133,
+        "decoration_paint": 133,
+        "road_paint": 67,
+        "overlay_paint": 74,
+        "foreground_paint": 133,
+        "actor_paint": 74,
+        "static_paint": 399,
+        "page_build": 47,
+        "overlay_compute": 692,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2409,
+        "cache_miss": 2409,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 33728476,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 51570716,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        446.776184,
+        194.226263
+      ],
+      "pandaBob": 0.0,
+      "balance": 595,
+      "moving": false,
+      "movementElapsedUs": 6000000
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-3.png",
+      "camera": {
+        "matrix": [
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.4,
+          0.0,
+          -538.5899999999999,
+          265.2819904,
+          0.0,
+          1.0
+        ],
+        "scale": 2.4,
+        "x": -538.5899999999999,
+        "y": 265.2819904
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "captureCropPhysical": [
+        0.0,
+        0.0,
+        412.0,
+        892.0
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        136.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        144
+      ],
+      "comparisonCropPhysical": [
+        0,
+        144,
+        412,
+        748
+      ],
+      "context": {
+        "map": "alkony37",
+        "viewport": "412.0×892.0",
+        "dpr": 1.0,
+        "zoom": 2.4,
+        "desired_density": 4.0,
+        "used_density": 4.0,
+        "cache_budget": 59158816,
+        "active_bytes": 41316576,
+        "reserved_bytes": 0,
+        "peak_bytes": 156376320,
+        "baseline_policy": "active full LOD1 protected; inactive retires after confirmed frame",
+        "frame_confirmation": "Flutter post-frame paint confirmation; not display-present",
+        "switch_revision": 15,
+        "camera_revision": 88
+      },
+      "counters": {
+        "camera_event": 52,
+        "camera_during_movement": 0,
+        "pan_during_movement": 0,
+        "pan_event": 0,
+        "pinch_event": 0,
+        "movement_tick": 7,
+        "base_paint": 135,
+        "decoration_paint": 135,
+        "road_paint": 68,
+        "overlay_paint": 75,
+        "foreground_paint": 135,
+        "actor_paint": 75,
+        "static_paint": 405,
+        "page_build": 49,
+        "overlay_compute": 692,
+        "static_creation": 2,
+        "vector_load_request": 48,
+        "vector_prepare": 48,
+        "decode": 2454,
+        "cache_miss": 2454,
+        "queue_length": 0,
+        "stale_request": 4,
+        "active_bytes": 41316576,
+        "peak_bytes": 156376320,
+        "reserved_bytes": 0,
+        "cache_budget": 59158816,
+        "incomplete_frame": 0,
+        "undersampled_frame": 12,
+        "longest_incomplete": 0,
+        "longest_undersampled": 3,
+        "total_incomplete_us": 0,
+        "longest_incomplete_us": 0,
+        "total_undersampled_us": 87725333,
+        "longest_undersampled_us": 7614566
+      },
+      "pose": [
+        310.4,
+        97.920004
+      ],
+      "pandaBob": 0.0,
+      "balance": 595,
+      "moving": false,
+      "movementElapsedUs": 6000000
+    }
+  ]
+}

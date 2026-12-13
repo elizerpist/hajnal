@@ -1,0 +1,510 @@
+﻿2026-12-12T20:56:07.1566759Z Current runner version: '2.338.2'
+2026-12-12T20:56:07.1594657Z ##[group]Runner Image Provisioner
+2026-12-12T20:56:07.1596036Z Hosted Compute Agent
+2026-12-12T20:56:07.1596673Z Version: 20261111.635
+2026-12-12T20:56:07.1597479Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T20:56:07.1598224Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T20:56:07.1598973Z Worker ID: {87d9f475-c112-4f36-817f-4e703e1814ac}
+2026-12-12T20:56:07.1599728Z Region: westcentralus
+2026-12-12T20:56:07.1600289Z Cloud: Azure
+2026-12-12T20:56:07.1600902Z ##[endgroup]
+2026-12-12T20:56:07.1602475Z ##[group]Operating System
+2026-12-12T20:56:07.1603188Z Ubuntu
+2026-12-12T20:56:07.1603779Z 24.04.5
+2026-12-12T20:56:07.1604294Z LTS
+2026-12-12T20:56:07.1604866Z ##[endgroup]
+2026-12-12T20:56:07.1605781Z ##[group]Runner Image
+2026-12-12T20:56:07.1606904Z Image: ubuntu-24.04
+2026-12-12T20:56:07.1607569Z Version: 20261129.29.1
+2026-12-12T20:56:07.1608889Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-12T20:56:07.1610480Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-12T20:56:07.1611475Z ##[endgroup]
+2026-12-12T20:56:07.1612621Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T20:56:07.1614961Z Contents: read
+2026-12-12T20:56:07.1615788Z Metadata: read
+2026-12-12T20:56:07.1616365Z ##[endgroup]
+2026-12-12T20:56:07.1619043Z Secret source: Actions
+2026-12-12T20:56:07.1620022Z Cache mode: write
+2026-12-12T20:56:07.1620875Z Prepare workflow directory
+2026-12-12T20:56:07.1999455Z Prepare all required actions
+2026-12-12T20:56:07.2048754Z Getting action download info
+2026-12-12T20:56:07.6100248Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T20:56:07.8009208Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-12T20:56:08.0238094Z Complete job name: export
+2026-12-12T20:56:08.1160611Z ##[group]Run actions/checkout@v4
+2026-12-12T20:56:08.1161563Z with:
+2026-12-12T20:56:08.1161998Z   fetch-depth: 0
+2026-12-12T20:56:08.1162473Z   persist-credentials: false
+2026-12-12T20:56:08.1163011Z   repository: elizerpist/hajnal
+2026-12-12T20:56:08.1166906Z   token: ***
+2026-12-12T20:56:08.1167346Z   ssh-strict: true
+2026-12-12T20:56:08.1167784Z   ssh-user: git
+2026-12-12T20:56:08.1168217Z   clean: true
+2026-12-12T20:56:08.1168668Z   sparse-checkout-cone-mode: true
+2026-12-12T20:56:08.1169204Z   fetch-tags: false
+2026-12-12T20:56:08.1169645Z   show-progress: true
+2026-12-12T20:56:08.1170093Z   lfs: false
+2026-12-12T20:56:08.1170515Z   submodules: false
+2026-12-12T20:56:08.1170967Z   set-safe-directory: true
+2026-12-12T20:56:08.1171474Z   allow-unsafe-pr-checkout: false
+2026-12-12T20:56:08.1172248Z ##[endgroup]
+2026-12-12T20:56:08.4700453Z Syncing repository: elizerpist/hajnal
+2026-12-12T20:56:08.4703333Z ##[group]Getting Git version info
+2026-12-12T20:56:08.4704247Z Working directory is '/home/runner/work/hajnal/hajnal'
+2026-12-12T20:56:08.4726207Z [command]/usr/bin/git version
+2026-12-12T20:56:08.4918529Z git version 2.56.1
+2026-12-12T20:56:08.4947504Z ##[endgroup]
+2026-12-12T20:56:08.4959073Z Temporarily overriding HOME='/home/runner/work/_temp/b34801d9-d47d-433e-9cf4-6ad1342c6a0f' before making global git config changes
+2026-12-12T20:56:08.4961996Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T20:56:08.4965767Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hajnal/hajnal
+2026-12-12T20:56:08.5030967Z Deleting the contents of '/home/runner/work/hajnal/hajnal'
+2026-12-12T20:56:08.5042710Z ##[group]Initializing the repository
+2026-12-12T20:56:08.5056682Z [command]/usr/bin/git init /home/runner/work/hajnal/hajnal
+2026-12-12T20:56:08.5240836Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T20:56:08.5242167Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T20:56:08.5243099Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T20:56:08.5244152Z hint: call:
+2026-12-12T20:56:08.5244558Z hint:
+2026-12-12T20:56:08.5245118Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T20:56:08.5246119Z hint:
+2026-12-12T20:56:08.5246784Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T20:56:08.5247705Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T20:56:08.5248431Z hint:
+2026-12-12T20:56:08.5248845Z hint: 	git branch -m <name>
+2026-12-12T20:56:08.5249320Z hint:
+2026-12-12T20:56:08.5249951Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T20:56:08.5254083Z Initialized empty Git repository in /home/runner/work/hajnal/hajnal/.git/
+2026-12-12T20:56:08.5270575Z [command]/usr/bin/git remote add origin https://github.com/elizerpist/hajnal
+2026-12-12T20:56:08.5342945Z ##[endgroup]
+2026-12-12T20:56:08.5344344Z ##[group]Disabling automatic garbage collection
+2026-12-12T20:56:08.5348405Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T20:56:08.5394075Z ##[endgroup]
+2026-12-12T20:56:08.5395256Z ##[group]Setting up auth
+2026-12-12T20:56:08.5402250Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T20:56:08.5449797Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T20:56:08.5959931Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T20:56:08.6006519Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T20:56:08.6260036Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T20:56:08.6308363Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T20:56:08.6561243Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T20:56:08.6616526Z ##[endgroup]
+2026-12-12T20:56:08.6617364Z ##[group]Fetching the repository
+2026-12-12T20:56:08.6630715Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-12T20:56:22.0092931Z From https://github.com/elizerpist/hajnal
+2026-12-12T20:56:22.0097596Z  * [new branch]      build/starter           -> origin/build/starter
+2026-12-12T20:56:22.0099976Z  * [new branch]      codex/v6-baseline-measurement -> origin/codex/v6-baseline-measurement
+2026-12-12T20:56:22.0102624Z  * [new branch]      codex/v6-preflight      -> origin/codex/v6-preflight
+2026-12-12T20:56:22.0105138Z  * [new branch]      design/hajnal-alkony-ii -> origin/design/hajnal-alkony-ii
+2026-12-12T20:56:22.0107909Z  * [new branch]      design/hajnal-alkony-iii -> origin/design/hajnal-alkony-iii
+2026-12-12T20:56:22.0110847Z  * [new branch]      design/hajnal-alkony-map -> origin/design/hajnal-alkony-map
+2026-12-12T20:56:22.0114302Z  * [new branch]      design/hajnal-alkony-surface-lag -> origin/design/hajnal-alkony-surface-lag
+2026-12-12T20:56:22.0117761Z  * [new branch]      design/hajnal-alkony-v4-terep -> origin/design/hajnal-alkony-v4-terep
+2026-12-12T20:56:22.0120934Z  * [new branch]      design/hajnal-csillag-allomasok -> origin/design/hajnal-csillag-allomasok
+2026-12-12T20:56:22.0124089Z  * [new branch]      design/hajnal-idovonal-nezetek -> origin/design/hajnal-idovonal-nezetek
+2026-12-12T20:56:22.0128105Z  * [new branch]      design/hajnal-osveny-hotpaths-holdsteg -> origin/design/hajnal-osveny-hotpaths-holdsteg
+2026-12-12T20:56:22.0131884Z  * [new branch]      design/hajnal-osveny-render-refactor -> origin/design/hajnal-osveny-render-refactor
+2026-12-12T20:56:22.0135046Z  * [new branch]      design/hajnal-osveny-trace-v2 -> origin/design/hajnal-osveny-trace-v2
+2026-12-12T20:56:22.0138052Z  * [new branch]      design/hajnal-osveny-v131-terheles -> origin/design/hajnal-osveny-v131-terheles
+2026-12-12T20:56:22.0140953Z  * [new branch]      design/hajnal-tarsaspalya-svg -> origin/design/hajnal-tarsaspalya-svg
+2026-12-12T20:56:22.0144460Z  * [new branch]      docs/fontos-commitok    -> origin/docs/fontos-commitok
+2026-12-12T20:56:22.0147099Z  * [new branch]      docs/hajnal-dictation-engines -> origin/docs/hajnal-dictation-engines
+2026-12-12T20:56:22.0149565Z  * [new branch]      docs/hajnal-editor-rail -> origin/docs/hajnal-editor-rail
+2026-12-12T20:56:22.0152034Z  * [new branch]      docs/hajnal-voice-diagnostics -> origin/docs/hajnal-voice-diagnostics
+2026-12-12T20:56:22.0154419Z  * [new branch]      docs/hajnal-voice-memos -> origin/docs/hajnal-voice-memos
+2026-12-12T20:56:22.0156975Z  * [new branch]      docs/osveny-debug-checkpoint -> origin/docs/osveny-debug-checkpoint
+2026-12-12T20:56:22.0159371Z  * [new branch]      feat/alkony-iii         -> origin/feat/alkony-iii
+2026-12-12T20:56:22.0161585Z  * [new branch]      feat/first-prototype-page -> origin/feat/first-prototype-page
+2026-12-12T20:56:22.0163934Z  * [new branch]      feat/hajnal-alkony-ii   -> origin/feat/hajnal-alkony-ii
+2026-12-12T20:56:22.0166370Z  * [new branch]      feat/hajnal-alkony-map  -> origin/feat/hajnal-alkony-map
+2026-12-12T20:56:22.0169404Z  * [new branch]      feat/hajnal-alkony-v4-terep -> origin/feat/hajnal-alkony-v4-terep
+2026-12-12T20:56:22.0174266Z  * [new branch]      feat/hajnal-bejarhato-osveny -> origin/feat/hajnal-bejarhato-osveny
+2026-12-12T20:56:22.0179006Z  * [new branch]      feat/hajnal-csillag-allomasok -> origin/feat/hajnal-csillag-allomasok
+2026-12-12T20:56:22.0184265Z  * [new branch]      feat/hajnal-idovonal-nezetek -> origin/feat/hajnal-idovonal-nezetek
+2026-12-12T20:56:22.0188608Z  * [new branch]      feat/hajnal-osveny-vector -> origin/feat/hajnal-osveny-vector
+2026-12-12T20:56:22.0191263Z  * [new branch]      feat/osveny-hotpaths-holdsteg -> origin/feat/osveny-hotpaths-holdsteg
+2026-12-12T20:56:22.0193785Z  * [new branch]      feat/osveny-lag-20261210 -> origin/feat/osveny-lag-20261210
+2026-12-12T20:56:22.0196456Z  * [new branch]      feat/osveny-render-refactor -> origin/feat/osveny-render-refactor
+2026-12-12T20:56:22.0199747Z  * [new branch]      feat/osveny-trace-v2    -> origin/feat/osveny-trace-v2
+2026-12-12T20:56:22.0202372Z  * [new branch]      feat/voice-to-text      -> origin/feat/voice-to-text
+2026-12-12T20:56:22.0204351Z  * [new branch]      gh-pages                -> origin/gh-pages
+2026-12-12T20:56:22.0207017Z  * [new branch]      infra/hajnal-hybrid-export-36-37 -> origin/infra/hajnal-hybrid-export-36-37
+2026-12-12T20:56:22.0209376Z  * [new branch]      main                    -> origin/main
+2026-12-12T20:56:22.0211174Z  * [new tag]         hajnal-s0-076098384b97  -> hajnal-s0-076098384b97
+2026-12-12T20:56:22.0213208Z  * [new tag]         hajnal-s0-1082be8211dd  -> hajnal-s0-1082be8211dd
+2026-12-12T20:56:22.0215178Z  * [new tag]         hajnal-s0-13d7efbed22b  -> hajnal-s0-13d7efbed22b
+2026-12-12T20:56:22.0217358Z  * [new tag]         hajnal-s0-27bf5a5e8493  -> hajnal-s0-27bf5a5e8493
+2026-12-12T20:56:22.0219261Z  * [new tag]         hajnal-s0-38e95860c5e8  -> hajnal-s0-38e95860c5e8
+2026-12-12T20:56:22.0221112Z  * [new tag]         hajnal-s0-5847c59879bd  -> hajnal-s0-5847c59879bd
+2026-12-12T20:56:22.0222960Z  * [new tag]         hajnal-s0-8e43cf78cbc9  -> hajnal-s0-8e43cf78cbc9
+2026-12-12T20:56:22.0225739Z  * [new tag]         hajnal-s0-9b7c894992cc  -> hajnal-s0-9b7c894992cc
+2026-12-12T20:56:22.0227842Z  * [new tag]         hajnal-s0-b2c913f675e9  -> hajnal-s0-b2c913f675e9
+2026-12-12T20:56:22.0230399Z  * [new tag]         hajnal-s0-cf0d858c6de3  -> hajnal-s0-cf0d858c6de3
+2026-12-12T20:56:22.0232686Z  * [new tag]         hajnal-s0-d15356962ebe  -> hajnal-s0-d15356962ebe
+2026-12-12T20:56:22.0234650Z  * [new tag]         hajnal-s0-f2bbe13f27ff  -> hajnal-s0-f2bbe13f27ff
+2026-12-12T20:56:22.0239317Z [command]/usr/bin/git branch --list --remote origin/infra/hajnal-hybrid-export-36-37
+2026-12-12T20:56:22.0242569Z   origin/infra/hajnal-hybrid-export-36-37
+2026-12-12T20:56:22.0247293Z [command]/usr/bin/git rev-parse refs/remotes/origin/infra/hajnal-hybrid-export-36-37
+2026-12-12T20:56:22.0250017Z cc3948e3cbc5fa2382bfab43984b9ac7bd56772b
+2026-12-12T20:56:22.0253116Z ##[endgroup]
+2026-12-12T20:56:22.0254632Z ##[group]Determining the checkout info
+2026-12-12T20:56:22.0256732Z ##[endgroup]
+2026-12-12T20:56:22.0257800Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T20:56:22.0328500Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T20:56:22.0377768Z ##[group]Checking out the ref
+2026-12-12T20:56:22.0383069Z [command]/usr/bin/git checkout --progress --force -B infra/hajnal-hybrid-export-36-37 refs/remotes/origin/infra/hajnal-hybrid-export-36-37
+2026-12-12T20:56:23.0619017Z Updating files:  42% (1461/3469)
+2026-12-12T20:56:23.0743754Z Updating files:  43% (1492/3469)
+2026-12-12T20:56:23.0877870Z Updating files:  44% (1527/3469)
+2026-12-12T20:56:23.1002092Z Updating files:  45% (1562/3469)
+2026-12-12T20:56:23.1268801Z Updating files:  46% (1596/3469)
+2026-12-12T20:56:23.1391609Z Updating files:  47% (1631/3469)
+2026-12-12T20:56:23.1432570Z Updating files:  48% (1666/3469)
+2026-12-12T20:56:23.1571553Z Updating files:  49% (1700/3469)
+2026-12-12T20:56:23.1656196Z Updating files:  50% (1735/3469)
+2026-12-12T20:56:23.1727710Z Updating files:  51% (1770/3469)
+2026-12-12T20:56:23.1741702Z Updating files:  52% (1804/3469)
+2026-12-12T20:56:23.2423647Z Updating files:  53% (1839/3469)
+2026-12-12T20:56:23.2488618Z Updating files:  54% (1874/3469)
+2026-12-12T20:56:23.2810026Z Updating files:  55% (1908/3469)
+2026-12-12T20:56:23.2835861Z Updating files:  56% (1943/3469)
+2026-12-12T20:56:23.2998230Z Updating files:  57% (1978/3469)
+2026-12-12T20:56:23.3120067Z Updating files:  58% (2013/3469)
+2026-12-12T20:56:23.3451452Z Updating files:  59% (2047/3469)
+2026-12-12T20:56:23.3584329Z Updating files:  60% (2082/3469)
+2026-12-12T20:56:23.3629009Z Updating files:  61% (2117/3469)
+2026-12-12T20:56:23.3778065Z Updating files:  62% (2151/3469)
+2026-12-12T20:56:23.3907038Z Updating files:  63% (2186/3469)
+2026-12-12T20:56:23.3997471Z Updating files:  64% (2221/3469)
+2026-12-12T20:56:23.4136348Z Updating files:  65% (2255/3469)
+2026-12-12T20:56:23.4289986Z Updating files:  66% (2290/3469)
+2026-12-12T20:56:23.4370863Z Updating files:  67% (2325/3469)
+2026-12-12T20:56:23.4431653Z Updating files:  68% (2359/3469)
+2026-12-12T20:56:23.4566437Z Updating files:  69% (2394/3469)
+2026-12-12T20:56:23.5039608Z Updating files:  70% (2429/3469)
+2026-12-12T20:56:23.7227152Z Updating files:  71% (2463/3469)
+2026-12-12T20:56:23.7562944Z Updating files:  72% (2498/3469)
+2026-12-12T20:56:23.7989413Z Updating files:  73% (2533/3469)
+2026-12-12T20:56:23.9226687Z Updating files:  74% (2568/3469)
+2026-12-12T20:56:23.9570728Z Updating files:  75% (2602/3469)
+2026-12-12T20:56:23.9924439Z Updating files:  76% (2637/3469)
+2026-12-12T20:56:24.0269842Z Updating files:  77% (2672/3469)
+2026-12-12T20:56:24.0493643Z Updating files:  78% (2706/3469)
+2026-12-12T20:56:24.0777382Z Updating files:  78% (2714/3469)
+2026-12-12T20:56:24.0802180Z Updating files:  79% (2741/3469)
+2026-12-12T20:56:24.0874277Z Updating files:  80% (2776/3469)
+2026-12-12T20:56:24.0893094Z Updating files:  81% (2810/3469)
+2026-12-12T20:56:24.0923336Z Updating files:  82% (2845/3469)
+2026-12-12T20:56:24.0949679Z Updating files:  83% (2880/3469)
+2026-12-12T20:56:24.0989803Z Updating files:  84% (2914/3469)
+2026-12-12T20:56:24.1038500Z Updating files:  85% (2949/3469)
+2026-12-12T20:56:24.1084114Z Updating files:  86% (2984/3469)
+2026-12-12T20:56:24.1109946Z Updating files:  87% (3019/3469)
+2026-12-12T20:56:24.1130774Z Updating files:  88% (3053/3469)
+2026-12-12T20:56:24.1156766Z Updating files:  89% (3088/3469)
+2026-12-12T20:56:24.1179046Z Updating files:  90% (3123/3469)
+2026-12-12T20:56:24.1209670Z Updating files:  91% (3157/3469)
+2026-12-12T20:56:24.1235045Z Updating files:  92% (3192/3469)
+2026-12-12T20:56:24.1255329Z Updating files:  93% (3227/3469)
+2026-12-12T20:56:24.1278768Z Updating files:  94% (3261/3469)
+2026-12-12T20:56:24.1303561Z Updating files:  95% (3296/3469)
+2026-12-12T20:56:24.1327024Z Updating files:  96% (3331/3469)
+2026-12-12T20:56:24.1349160Z Updating files:  97% (3365/3469)
+2026-12-12T20:56:24.1369965Z Updating files:  98% (3400/3469)
+2026-12-12T20:56:24.1393851Z Updating files:  99% (3435/3469)
+2026-12-12T20:56:24.1394471Z Updating files: 100% (3469/3469)
+2026-12-12T20:56:24.1394944Z Updating files: 100% (3469/3469), done.
+2026-12-12T20:56:24.1450547Z Switched to a new branch 'infra/hajnal-hybrid-export-36-37'
+2026-12-12T20:56:24.1456983Z branch 'infra/hajnal-hybrid-export-36-37' set up to track 'origin/infra/hajnal-hybrid-export-36-37'.
+2026-12-12T20:56:24.1632731Z ##[endgroup]
+2026-12-12T20:56:24.1696394Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T20:56:24.1735999Z cc3948e3cbc5fa2382bfab43984b9ac7bd56772b
+2026-12-12T20:56:24.1746980Z ##[group]Removing auth
+2026-12-12T20:56:24.1750796Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T20:56:24.1795784Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T20:56:24.2067813Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T20:56:24.2112029Z http.https://github.com/.extraheader
+2026-12-12T20:56:24.2120881Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T20:56:24.2171007Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T20:56:24.2440760Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T20:56:24.2487645Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T20:56:24.2750012Z ##[endgroup]
+2026-12-12T20:56:24.3072049Z ##[group]Run sudo apt-get update
+2026-12-12T20:56:24.3072467Z [36;1msudo apt-get update[0m
+2026-12-12T20:56:24.3072955Z [36;1msudo apt-get install -y --no-install-recommends python3-pil librsvg2-2 libcairo2[0m
+2026-12-12T20:56:24.3121497Z shell: /usr/bin/bash -e {0}
+2026-12-12T20:56:24.3121799Z ##[endgroup]
+2026-12-12T20:56:24.4061401Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-12T20:56:24.4428792Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-12T20:56:24.4432705Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-12T20:56:24.4449582Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-12T20:56:24.4500946Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-12T20:56:24.4512025Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-12T20:56:24.5788916Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [942 kB]
+2026-12-12T20:56:24.5964507Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-12T20:56:24.6013765Z Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [865 kB]
+2026-12-12T20:56:24.6437176Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1550 kB]
+2026-12-12T20:56:24.6489597Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+2026-12-12T20:56:24.6516831Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+2026-12-12T20:56:24.6654326Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+2026-12-12T20:56:24.6703699Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+2026-12-12T20:56:24.6871002Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+2026-12-12T20:56:24.6925041Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-12T20:56:24.6937183Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+2026-12-12T20:56:24.7131214Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-12T20:56:24.7709148Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1312 kB]
+2026-12-12T20:56:24.8194215Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
+2026-12-12T20:56:24.8218755Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1297 kB]
+2026-12-12T20:56:24.8282933Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [273 kB]
+2026-12-12T20:56:24.8305679Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+2026-12-12T20:56:24.8508324Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+2026-12-12T20:56:24.8573588Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-12T20:56:24.8594428Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-12T20:56:30.4772384Z Fetched 14.5 MB in 1s (10.2 MB/s)
+2026-12-12T20:56:32.2489388Z Reading package lists...
+2026-12-12T20:56:32.2918477Z Reading package lists...
+2026-12-12T20:56:32.6465406Z Building dependency tree...
+2026-12-12T20:56:32.6474210Z Reading state information...
+2026-12-12T20:56:32.9919365Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-12T20:56:32.9920044Z libcairo2 set to manually installed.
+2026-12-12T20:56:32.9920629Z The following additional packages will be installed:
+2026-12-12T20:56:32.9928993Z   libimagequant0 libraqm0
+2026-12-12T20:56:32.9939253Z Suggested packages:
+2026-12-12T20:56:32.9939671Z   librsvg2-bin python-pil-doc
+2026-12-12T20:56:32.9940710Z Recommended packages:
+2026-12-12T20:56:32.9941023Z   librsvg2-common python3-olefile
+2026-12-12T20:56:33.0195129Z The following NEW packages will be installed:
+2026-12-12T20:56:33.0203772Z   libimagequant0 libraqm0 librsvg2-2 python3-pil
+2026-12-12T20:56:33.0448650Z 0 upgraded, 4 newly installed, 0 to remove and 162 not upgraded.
+2026-12-12T20:56:33.0449106Z Need to get 2648 kB of archives.
+2026-12-12T20:56:33.0449469Z After this operation, 8753 kB of additional disk space will be used.
+2026-12-12T20:56:33.0449899Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-12T20:56:33.0682379Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libimagequant0 amd64 2.18.0-1build1 [36.3 kB]
+2026-12-12T20:56:33.0830315Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libraqm0 amd64 0.10.1-1build1 [15.0 kB]
+2026-12-12T20:56:33.0874064Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 librsvg2-2 amd64 2.58.0+dfsg-1ubuntu0.1 [2141 kB]
+2026-12-12T20:56:33.2830624Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-pil amd64 10.2.0-1ubuntu1.5 [456 kB]
+2026-12-12T20:56:33.6257841Z Fetched 2648 kB in 0s (9274 kB/s)
+2026-12-12T20:56:33.6546824Z Selecting previously unselected package libimagequant0:amd64.
+2026-12-12T20:56:33.6886846Z (Reading database ... 
+2026-12-12T20:56:33.6887509Z (Reading database ... 5%
+2026-12-12T20:56:33.6887912Z (Reading database ... 10%
+2026-12-12T20:56:33.6888285Z (Reading database ... 15%
+2026-12-12T20:56:33.6888688Z (Reading database ... 20%
+2026-12-12T20:56:33.6889039Z (Reading database ... 25%
+2026-12-12T20:56:33.6889304Z (Reading database ... 30%
+2026-12-12T20:56:33.6889662Z (Reading database ... 35%
+2026-12-12T20:56:33.6890085Z (Reading database ... 40%
+2026-12-12T20:56:33.6890909Z (Reading database ... 45%
+2026-12-12T20:56:33.6891265Z (Reading database ... 50%
+2026-12-12T20:56:33.6955988Z (Reading database ... 55%
+2026-12-12T20:56:33.7974063Z (Reading database ... 60%
+2026-12-12T20:56:33.9058128Z (Reading database ... 65%
+2026-12-12T20:56:34.0063362Z (Reading database ... 70%
+2026-12-12T20:56:34.2467678Z (Reading database ... 75%
+2026-12-12T20:56:34.3885370Z (Reading database ... 80%
+2026-12-12T20:56:34.4989031Z (Reading database ... 85%
+2026-12-12T20:56:34.6150093Z (Reading database ... 90%
+2026-12-12T20:56:34.7652274Z (Reading database ... 95%
+2026-12-12T20:56:34.7652815Z (Reading database ... 100%
+2026-12-12T20:56:34.7653448Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-12T20:56:34.7701486Z Preparing to unpack .../libimagequant0_2.18.0-1build1_amd64.deb ...
+2026-12-12T20:56:34.7742370Z Unpacking libimagequant0:amd64 (2.18.0-1build1) ...
+2026-12-12T20:56:34.8020524Z Selecting previously unselected package libraqm0:amd64.
+2026-12-12T20:56:34.8167624Z Preparing to unpack .../libraqm0_0.10.1-1build1_amd64.deb ...
+2026-12-12T20:56:34.8177827Z Unpacking libraqm0:amd64 (0.10.1-1build1) ...
+2026-12-12T20:56:34.8446923Z Selecting previously unselected package librsvg2-2:amd64.
+2026-12-12T20:56:34.8589905Z Preparing to unpack .../librsvg2-2_2.58.0+dfsg-1ubuntu0.1_amd64.deb ...
+2026-12-12T20:56:34.8599858Z Unpacking librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+2026-12-12T20:56:34.9171317Z Selecting previously unselected package python3-pil:amd64.
+2026-12-12T20:56:34.9319231Z Preparing to unpack .../python3-pil_10.2.0-1ubuntu1.5_amd64.deb ...
+2026-12-12T20:56:34.9328243Z Unpacking python3-pil:amd64 (10.2.0-1ubuntu1.5) ...
+2026-12-12T20:56:35.0126292Z Setting up librsvg2-2:amd64 (2.58.0+dfsg-1ubuntu0.1) ...
+2026-12-12T20:56:35.0152097Z Setting up libraqm0:amd64 (0.10.1-1build1) ...
+2026-12-12T20:56:35.0176368Z Setting up libimagequant0:amd64 (2.18.0-1build1) ...
+2026-12-12T20:56:35.0204021Z Setting up python3-pil:amd64 (10.2.0-1ubuntu1.5) ...
+2026-12-12T20:56:35.3080949Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-12T20:56:36.0822421Z 
+2026-12-12T20:56:36.0823155Z Running kernel seems to be up-to-date.
+2026-12-12T20:56:36.0823556Z 
+2026-12-12T20:56:36.0824133Z No services need to be restarted.
+2026-12-12T20:56:36.0824473Z 
+2026-12-12T20:56:36.0824637Z No containers need to be restarted.
+2026-12-12T20:56:36.0824926Z 
+2026-12-12T20:56:36.0825126Z No user sessions are running outdated binaries.
+2026-12-12T20:56:36.0825734Z 
+2026-12-12T20:56:36.0826074Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-12T20:56:37.5358297Z ##[group]Run python3 scripts/export_walk_hybrid.py
+2026-12-12T20:56:37.5358727Z [36;1mpython3 scripts/export_walk_hybrid.py[0m
+2026-12-12T20:56:37.5402299Z shell: /usr/bin/bash -e {0}
+2026-12-12T20:56:37.5402563Z ##[endgroup]
+2026-12-12T20:56:45.1518632Z alkony36 base 1x: 9 tiles, 0.40 MiB, 4.8s
+2026-12-12T20:56:59.1723968Z alkony36 base 2x: 25 tiles, 1.03 MiB, 14.0s
+2026-12-12T20:57:18.0027750Z   4x bands 8/9
+2026-12-12T20:57:27.0008814Z alkony36 base 4x: 90 tiles, 2.41 MiB, 27.8s
+2026-12-12T20:58:06.6114851Z   8x bands 8/17
+2026-12-12T20:58:47.8379572Z   8x bands 16/17
+2026-12-12T20:59:15.1530854Z alkony36 base 8x: 340 tiles, 5.35 MiB, 108.2s
+2026-12-12T21:00:47.4328143Z   16x bands 8/34
+2026-12-12T21:02:58.4219373Z   16x bands 16/34
+2026-12-12T21:04:54.7742150Z   16x bands 24/34
+2026-12-12T21:06:46.0568133Z   16x bands 32/34
+2026-12-12T21:08:10.0727947Z alkony36 base 16x: 1326 tiles, 11.30 MiB, 534.9s
+2026-12-12T21:08:21.5974455Z alkony36 decoration 1x: 6 tiles, 0.37 MiB, 11.3s
+2026-12-12T21:08:56.9789970Z alkony36 decoration 2x: 16 tiles, 1.07 MiB, 35.4s
+2026-12-12T21:10:01.5793655Z   4x bands 8/9
+2026-12-12T21:10:08.8474539Z alkony36 decoration 4x: 46 tiles, 2.92 MiB, 71.9s
+2026-12-12T21:12:43.8363675Z   8x bands 8/17
+2026-12-12T21:15:26.7607381Z   8x bands 16/17
+2026-12-12T21:15:58.3913831Z alkony36 decoration 8x: 134 tiles, 7.34 MiB, 349.5s
+2026-12-12T21:24:10.3636079Z   16x bands 8/34
+2026-12-12T21:33:56.0991264Z   16x bands 16/34
+2026-12-12T21:43:15.0662905Z   16x bands 24/34
+2026-12-12T21:52:22.5720027Z   16x bands 32/34
+2026-12-12T21:54:57.7620277Z alkony36 decoration 16x: 427 tiles, 17.14 MiB, 2339.4s
+2026-12-12T21:54:57.8515021Z alkony36 foreground 1x: 3 tiles, 0.00 MiB, 0.0s
+2026-12-12T21:54:57.9834388Z alkony36 foreground 2x: 5 tiles, 0.01 MiB, 0.1s
+2026-12-12T21:54:58.1754235Z   4x bands 8/9
+2026-12-12T21:54:58.3978201Z alkony36 foreground 4x: 7 tiles, 0.01 MiB, 0.4s
+2026-12-12T21:54:58.8079089Z   8x bands 8/17
+2026-12-12T21:54:59.1830185Z   8x bands 16/17
+2026-12-12T21:54:59.9925859Z alkony36 foreground 8x: 10 tiles, 0.03 MiB, 1.6s
+2026-12-12T21:55:00.8576292Z   16x bands 8/34
+2026-12-12T21:55:01.6451147Z   16x bands 16/34
+2026-12-12T21:55:02.4779385Z   16x bands 24/34
+2026-12-12T21:55:03.2795201Z   16x bands 32/34
+2026-12-12T21:55:06.1592074Z alkony36 foreground 16x: 16 tiles, 0.05 MiB, 6.2s
+2026-12-12T21:55:24.9923800Z alkony37 base 1x: 6 tiles, 0.88 MiB, 15.6s
+2026-12-12T21:56:22.6687191Z alkony37 base 2x: 18 tiles, 2.49 MiB, 57.7s
+2026-12-12T21:57:38.0833241Z   4x bands 8/12
+2026-12-12T21:58:21.8813191Z alkony37 base 4x: 60 tiles, 6.44 MiB, 119.2s
+2026-12-12T22:01:00.3512147Z   8x bands 8/23
+2026-12-12T22:03:48.3549743Z   8x bands 16/23
+2026-12-12T22:06:26.0453255Z alkony37 base 8x: 230 tiles, 15.01 MiB, 484.2s
+2026-12-12T22:13:27.4112664Z   16x bands 8/46
+2026-12-12T22:20:45.5183752Z   16x bands 16/46
+2026-12-12T22:28:04.8027986Z   16x bands 24/46
+2026-12-12T22:35:31.2276085Z   16x bands 32/46
+2026-12-12T22:42:45.6327883Z   16x bands 40/46
+2026-12-12T22:49:00.7135729Z alkony37 base 16x: 920 tiles, 33.21 MiB, 2554.7s
+2026-12-12T22:49:05.5650204Z alkony37 decoration 1x: 6 tiles, 0.63 MiB, 4.4s
+2026-12-12T22:49:21.9692562Z alkony37 decoration 2x: 18 tiles, 1.68 MiB, 16.4s
+2026-12-12T22:49:40.7107165Z   4x bands 8/12
+2026-12-12T22:49:57.1103467Z alkony37 decoration 4x: 58 tiles, 4.17 MiB, 35.1s
+2026-12-12T22:50:36.5816930Z   8x bands 8/23
+2026-12-12T22:51:14.6764156Z   8x bands 16/23
+2026-12-12T22:52:09.7906613Z alkony37 decoration 8x: 202 tiles, 9.60 MiB, 132.7s
+2026-12-12T22:53:48.1677803Z   16x bands 8/46
+2026-12-12T22:55:28.2448193Z   16x bands 16/46
+2026-12-12T22:57:08.5730964Z   16x bands 24/46
+2026-12-12T22:58:49.3519340Z   16x bands 32/46
+2026-12-12T23:00:30.2092906Z   16x bands 40/46
+2026-12-12T23:02:39.5647353Z alkony37 decoration 16x: 641 tiles, 21.09 MiB, 629.8s
+2026-12-12T23:02:41.8741819Z alkony37 foreground 1x: 6 tiles, 0.37 MiB, 2.2s
+2026-12-12T23:02:49.3492905Z alkony37 foreground 2x: 18 tiles, 0.87 MiB, 7.5s
+2026-12-12T23:02:55.3951397Z   4x bands 8/12
+2026-12-12T23:03:04.5549969Z alkony37 foreground 4x: 59 tiles, 1.95 MiB, 15.2s
+2026-12-12T23:03:16.7762999Z   8x bands 8/23
+2026-12-12T23:03:28.4928143Z   8x bands 16/23
+2026-12-12T23:03:51.2656280Z alkony37 foreground 8x: 209 tiles, 4.04 MiB, 46.7s
+2026-12-12T23:04:19.9055892Z   16x bands 8/46
+2026-12-12T23:04:47.5312947Z   16x bands 16/46
+2026-12-12T23:05:16.0025967Z   16x bands 24/46
+2026-12-12T23:05:44.9613918Z   16x bands 32/46
+2026-12-12T23:06:12.3986805Z   16x bands 40/46
+2026-12-12T23:07:01.5123986Z alkony37 foreground 16x: 725 tiles, 8.19 MiB, 190.2s
+2026-12-12T23:07:01.5605362Z Catalog 30f2f2202294b1b7, total 160.08 MiB, elapsed 7824.0s
+2026-12-12T23:07:01.6491646Z ##[group]Run PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p export_walk_hybrid_test.py
+2026-12-12T23:07:01.6492448Z [36;1mPYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p export_walk_hybrid_test.py[0m
+2026-12-12T23:07:01.6492980Z [36;1mpython3 scripts/walk_hybrid_evidence.py[0m
+2026-12-12T23:07:01.6493415Z [36;1mgit rev-parse HEAD > evidence/walkable-hybrid/export-source-commit.txt[0m
+2026-12-12T23:07:01.6534318Z shell: /usr/bin/bash -e {0}
+2026-12-12T23:07:01.6534578Z ##[endgroup]
+2026-12-12T23:07:11.6474064Z ............
+2026-12-12T23:07:11.6474616Z ----------------------------------------------------------------------
+2026-12-12T23:07:11.6475246Z Ran 12 tests in 9.931s
+2026-12-12T23:07:11.6475692Z 
+2026-12-12T23:07:11.6476256Z OK
+2026-12-12T23:07:27.8986423Z Traceback (most recent call last):
+2026-12-12T23:07:27.8987224Z   File "/home/runner/work/hajnal/hajnal/scripts/walk_hybrid_evidence.py", line 86, in <module>
+2026-12-12T23:07:27.8996440Z     if __name__=='__main__':main()
+2026-12-12T23:07:27.8996949Z                             ^^^^^^
+2026-12-12T23:07:27.8997775Z   File "/home/runner/work/hajnal/hajnal/scripts/walk_hybrid_evidence.py", line 78, in main
+2026-12-12T23:07:27.8998993Z     hybrid=compose_hybrid(entry,m,rect,density);hybrid.save(OUT/(stem+'-hybrid.png'))
+2026-12-12T23:07:27.8999852Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-12T23:07:27.9000638Z   File "/home/runner/work/hajnal/hajnal/scripts/walk_hybrid_evidence.py", line 40, in compose_hybrid
+2026-12-12T23:07:27.9001331Z     compose_raster(result,layers['base'],density,rect)
+2026-12-12T23:07:27.9002003Z   File "/home/runner/work/hajnal/hajnal/scripts/walk_hybrid_evidence.py", line 33, in compose_raster
+2026-12-12T23:07:27.9002782Z     image.alpha_composite(core,(tile['core'][0]-ox,tile['core'][1]-oy))
+2026-12-12T23:07:27.9003444Z   File "/usr/lib/python3/dist-packages/PIL/Image.py", line 1784, in alpha_composite
+2026-12-12T23:07:27.9004050Z     result = alpha_composite(background, overlay)
+2026-12-12T23:07:27.9004439Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-12T23:07:27.9004971Z   File "/usr/lib/python3/dist-packages/PIL/Image.py", line 3322, in alpha_composite
+2026-12-12T23:07:27.9005828Z     return im1._new(core.alpha_composite(im1.im, im2.im))
+2026-12-12T23:07:27.9006278Z                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-12T23:07:27.9006644Z ValueError: images do not match
+2026-12-12T23:07:27.9841625Z ##[error]Process completed with exit code 1.
+2026-12-12T23:07:27.9943976Z ##[group]Run actions/upload-artifact@v4
+2026-12-12T23:07:27.9944300Z with:
+2026-12-12T23:07:27.9944592Z   name: offline-hybrid-cc3948e3cbc5fa2382bfab43984b9ac7bd56772b
+2026-12-12T23:07:27.9944959Z   compression-level: 0
+2026-12-12T23:07:27.9945200Z   retention-days: 7
+2026-12-12T23:07:27.9946252Z   path: assets/walkable_hybrid/
+evidence/walkable-hybrid/source-audit.json
+evidence/walkable-hybrid/export-source-commit.txt
+evidence/walkable-hybrid/export-checkpoints/
+evidence/walkable-hybrid/source-controls/
+
+2026-12-12T23:07:27.9947187Z   if-no-files-found: warn
+2026-12-12T23:07:27.9947413Z   overwrite: false
+2026-12-12T23:07:27.9947631Z   include-hidden-files: false
+2026-12-12T23:07:27.9947871Z ##[endgroup]
+2026-12-12T23:07:28.1749773Z (node:4116) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T23:07:28.1750598Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T23:07:28.9299999Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-12T23:07:28.9302761Z The least common ancestor is /home/runner/work/hajnal/hajnal. This will be the root directory of the artifact
+2026-12-12T23:07:28.9303776Z With the provided path, there will be 5725 files uploaded
+2026-12-12T23:07:28.9309400Z Artifact name is valid!
+2026-12-12T23:07:28.9310217Z Root directory input is valid!
+2026-12-12T23:07:29.2957145Z Beginning upload of artifact content to blob storage
+2026-12-12T23:07:29.9328157Z (node:4116) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-12T23:07:30.7307966Z Uploaded bytes 8388608
+2026-12-12T23:07:30.9808634Z Uploaded bytes 16777216
+2026-12-12T23:07:31.0536188Z Uploaded bytes 25165824
+2026-12-12T23:07:31.2443042Z Uploaded bytes 33554432
+2026-12-12T23:07:31.2740505Z Uploaded bytes 41943040
+2026-12-12T23:07:31.3076713Z Uploaded bytes 50331648
+2026-12-12T23:07:31.3477367Z Uploaded bytes 58720256
+2026-12-12T23:07:31.5066676Z Uploaded bytes 67108864
+2026-12-12T23:07:31.5456778Z Uploaded bytes 75497472
+2026-12-12T23:07:31.5844909Z Uploaded bytes 83886080
+2026-12-12T23:07:31.6403097Z Uploaded bytes 92274688
+2026-12-12T23:07:31.7707827Z Uploaded bytes 100663296
+2026-12-12T23:07:31.8033420Z Uploaded bytes 109051904
+2026-12-12T23:07:31.8682000Z Uploaded bytes 117440512
+2026-12-12T23:07:31.9530112Z Uploaded bytes 125829120
+2026-12-12T23:07:32.0672929Z Uploaded bytes 134217728
+2026-12-12T23:07:32.1406734Z Uploaded bytes 142606336
+2026-12-12T23:07:32.2215892Z Uploaded bytes 150994944
+2026-12-12T23:07:32.4336321Z Uploaded bytes 159383552
+2026-12-12T23:07:32.5666868Z Uploaded bytes 167772160
+2026-12-12T23:07:32.7014452Z Uploaded bytes 176160768
+2026-12-12T23:07:32.7760531Z Uploaded bytes 176966255
+2026-12-12T23:07:32.8379102Z Finished uploading artifact content to blob storage!
+2026-12-12T23:07:32.8383142Z SHA256 digest of uploaded artifact zip is d10bb2bfb6e57cb758360de748035ed60f5bf3bd8b3a32a1df0049eb9f223d98
+2026-12-12T23:07:32.8385833Z Finalizing artifact upload
+2026-12-12T23:07:33.1813314Z Artifact offline-hybrid-cc3948e3cbc5fa2382bfab43984b9ac7bd56772b.zip successfully finalized. Artifact ID 16644231492
+2026-12-12T23:07:33.1815210Z Artifact offline-hybrid-cc3948e3cbc5fa2382bfab43984b9ac7bd56772b has been successfully uploaded! Final size is 176966255 bytes. Artifact ID is 16644231492
+2026-12-12T23:07:33.1817082Z Artifact download URL: https://github.com/elizerpist/hajnal/actions/runs/49025229102/artifacts/16644231492
+2026-12-12T23:07:33.2330675Z Post job cleanup.
+2026-12-12T23:07:33.3283406Z [command]/usr/bin/git version
+2026-12-12T23:07:33.3331574Z git version 2.56.1
+2026-12-12T23:07:33.3377251Z Temporarily overriding HOME='/home/runner/work/_temp/65ae51f7-3c11-48c9-aec1-eac3ebc8e87e' before making global git config changes
+2026-12-12T23:07:33.3378914Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T23:07:33.3386422Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hajnal/hajnal
+2026-12-12T23:07:33.3433897Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T23:07:33.3473841Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T23:07:33.3805255Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T23:07:33.3851035Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T23:07:33.4139941Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T23:07:33.4191163Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T23:07:33.4699295Z Cleaning up orphan processes
+2026-12-12T23:07:33.5102582Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

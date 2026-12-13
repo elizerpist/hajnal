@@ -1,0 +1,16 @@
+{
+  "run": 49025229102,
+  "sourceCommit": "cc3948e3cbc5fa2382bfab43984b9ac7bd56772b",
+  "artifactId": 16644231492,
+  "artifactDigest": "sha256:d10bb2bfb6e57cb758360de748035ed60f5bf3bd8b3a32a1df0049eb9f223d98",
+  "downloadedZipSha256": "d10bb2bfb6e57cb758360de748035ed60f5bf3bd8b3a32a1df0049eb9f223d98",
+  "catalogRevision": "30f2f2202294b1b7",
+  "runtimeFiles": 5693,
+  "uncompressedArtifactBytes": 175793297,
+  "preservedAdditionalWindowControls": true,
+  "exportCompleted": true,
+  "jobConclusion": "failure",
+  "failureStage": "subsequent offline source-control composition, RGB overlay into RGBA target",
+  "producerStampOrigin": "authenticated artifact workflow_run.head_sha; workflow stamp command was not reached",
+  "jobLogSha256": "8742933f271dd0711923e1054005b1f1e090c3c3e36c75a798b0cd8196d609d5"
+}

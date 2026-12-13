@@ -1,0 +1,47 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: hybrid report snapshots map, viewport, density and cache gauges
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: manual labels are validated by actual movement and camera events
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: combined capture requires camera events during actual movement
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: map switch marks mixed window and bounded load histories retain maps
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: closed capture identity stays frozen through later switches
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: bounded engine timings preserve p50/p95 and loss reporting
+00:01 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_hybrid_diagnostics_test.dart: dialog closes completely before capture and reopening stops it
+00:05 +7: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart
+00:14 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: (setUpAll)
+00:14 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: map menu is accessible at Size(412.0, 892.0) / 1.0 text
+00:20 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: map menu is accessible at Size(320.0, 640.0) / 1.5 text
+00:22 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: metrics before target commit invalidate its prepared viewport
+00:23 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 412px HUD keeps selector, credit and both zoom controls in its second row
+00:24 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: outside active-road tap and Back close menu without spending or leaving page
+00:25 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: selector supports keyboard focus, activation and Escape dismissal
+00:25 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: 320px/150% HUD, invalid taps, intermediate curve and exact arrival
+00:25 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: diagnostic controls remain scrollable at 320px and 150% text
+00:28 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: inactive exact road blocks low-zoom reach-through at shared edge
+00:28 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pan bounds retain the map at maximum zoom without spending
+00:28 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm drag reuses hybrid resources and graph preparation
+WARM drag: {camera_event: 2, camera_during_movement: 0, pan_event: 2, pinch_event: 0, movement_tick: 0, base_paint: 1, road_paint: 1, foreground_paint: 1, actor_paint: 1, static_paint: 2, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 0, stale_request: 0, active_bytes: 0, peak_bytes: 0, reserved_bytes: 0, cache_budget: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0, total_incomplete_us: 0, longest_incomplete_us: 0, total_undersampled_us: 0, longest_undersampled_us: 0}
+00:29 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm pinch reuses hybrid resources and graph preparation
+WARM pinch: {camera_event: 4, camera_during_movement: 0, pan_event: 0, pinch_event: 4, movement_tick: 0, base_paint: 1, road_paint: 1, foreground_paint: 1, actor_paint: 1, static_paint: 2, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 0, stale_request: 0, active_bytes: 0, peak_bytes: 0, reserved_bytes: 0, cache_budget: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0, total_incomplete_us: 0, longest_incomplete_us: 0, total_undersampled_us: 0, longest_undersampled_us: 0}
+00:30 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm walk reuses hybrid resources and graph preparation
+WARM walk: {camera_event: 0, camera_during_movement: 0, pan_event: 0, pinch_event: 0, movement_tick: 1, base_paint: 0, road_paint: 0, foreground_paint: 0, actor_paint: 1, static_paint: 0, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 0, stale_request: 0, active_bytes: 0, peak_bytes: 0, reserved_bytes: 0, cache_budget: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0, total_incomplete_us: 0, longest_incomplete_us: 0, total_undersampled_us: 0, longest_undersampled_us: 0}
+00:31 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: warm drag+walk reuses hybrid resources and graph preparation
+WARM drag+walk: {camera_event: 2, camera_during_movement: 2, pan_event: 2, pinch_event: 0, movement_tick: 1, base_paint: 1, road_paint: 1, foreground_paint: 1, actor_paint: 1, static_paint: 2, page_build: 0, overlay_compute: 0, static_creation: 0, vector_load_request: 0, vector_prepare: 0, decode: 0, cache_miss: 0, queue_length: 0, stale_request: 0, active_bytes: 0, peak_bytes: 0, reserved_bytes: 0, cache_budget: 0, incomplete_frame: 0, undersampled_frame: 0, longest_incomplete: 0, longest_undersampled: 0, total_incomplete_us: 0, longest_incomplete_us: 0, total_undersampled_us: 0, longest_undersampled_us: 0}
+00:32 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: drag beginning on an active piece pans without spending
+00:32 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pinch, second finger up, remaining finger up never becomes a tap
+00:33 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: stationary ticks spare HUD, camera stays live, second tap ignored, +1 works
+00:33 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: zoom button and pan share the transformed polygon hit location
+00:34 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: background pauses movement and resume continues without a jump
+00:35 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: reduced motion keeps the curved route and arrival without bob
+00:35 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: pop mid-walk disposes once and re-entry starts a fresh session
+WALK ROUTE reverse transition: 0:00:00.450000
+WALK ROUTE popped
+WALK ROUTE after reverse: AnimationStatus.reverse/0.0, active=false
+WALK ROUTE completed
+WALK ROUTE popped
+WALK ROUTE completed
+00:37 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart: (tearDownAll)
+00:37 +28: All tests passed!

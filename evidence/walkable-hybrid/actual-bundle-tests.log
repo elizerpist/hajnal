@@ -1,0 +1,16 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_vector_assets_test.dart
+00:00 +0: actual hybrid bundle has every catalog byte and only runtime resources
+03:10 +1: adapter rejects non-vector dependency before decoding: <image href="data:image/png;base64,abc"/>
+03:10 +2: adapter rejects non-vector dependency before decoding: <image href="#hidden"/>
+03:10 +3: adapter rejects non-vector dependency before decoding: <pattern id="p"><path d="M0 0h8v8z"/></pattern>
+03:10 +4: adapter rejects non-vector dependency before decoding: <a.b:pattern xmlns:a.b="http://www.w3.org/2000/svg" id="p"/>
+03:10 +5: adapter rejects non-vector dependency before decoding: <filter id="f"><feGaussianBlur stdDeviation="3"/></filter>
+03:10 +6: adapter rejects non-vector dependency before decoding: <foreignObject/>
+03:10 +7: adapter rejects non-vector dependency before decoding: <use href="https://example.invalid/map.svg#x"/>
+03:10 +8: adapter rejects non-vector dependency before decoding: <path fill="url(external.svg#gradient)" d="M0 0h8v8z"/>
+03:10 +9: adapter rejects unknown or raster resource path
+03:10 +10: All tests passed!

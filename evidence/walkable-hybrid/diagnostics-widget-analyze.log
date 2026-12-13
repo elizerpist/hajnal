@@ -1,0 +1,10 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing 5 items...                                            
+
+   info • The import of 'package:flutter/rendering.dart' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/material.dart' • test/walkable_path_widget_test.dart:5:8 • unnecessary_import
+   info • Statements in an if should be enclosed in a block • test/walkable_path_widget_test.dart:212:11 • curly_braces_in_flow_control_structures
+
+2 issues found. (ran in 32.2s)

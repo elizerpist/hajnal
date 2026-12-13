@@ -1,0 +1,42 @@
+{
+  "kind": "additional direct-source control, not tile export or phone benchmark",
+  "sourceBlob": "f838721950722aa7b0bc9d5983ec4ff6245e8c79",
+  "sourceCommit": "ce86561cbb48633154d7ebe7bcf5683da2cd3f88",
+  "rendererVersions": {
+    "librsvg": "2.60.0",
+    "cairo": "1.18.4",
+    "pillow": "11.3.0"
+  },
+  "limitation": "Rendered locally with these versions; final tile artifact uses the versions in source-audit.json. Differences between renderers must not be attributed to geometry loss without inspection.",
+  "relabel": {
+    "alkony37/windows": "castle-stairs"
+  },
+  "views": [
+    {
+      "map": "alkony37",
+      "view": "castle-windows",
+      "rect": [
+        485,
+        280,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-12x-source.png",
+      "sha256": "cc4321aa88c2ab9fa0b2c243332d2f6dff145142f569be8e6d22496be1eb6fb9"
+    },
+    {
+      "map": "alkony37",
+      "view": "castle-windows",
+      "rect": [
+        485,
+        280,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-16x-source.png",
+      "sha256": "5694e0c36d4302c2d16d6127dbf8ac80ae676735fc71b7013c171b66bbb8c062"
+    }
+  ]
+}

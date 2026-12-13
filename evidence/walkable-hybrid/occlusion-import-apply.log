@@ -1,0 +1,18 @@
+{
+  "artifactId": 16646778304,
+  "run": 49045599707,
+  "producerCommit": "0d8ac917bd3ed284c452d6d1d35345947a12469f",
+  "downloadedZipSha256": "7bb9758c3e27cf6a97800496c0871b8b838bd9fc64283a8562f8bed779a9524d",
+  "revision": "2a1c66925abd2bfe",
+  "catalogSha256": "fd02a88cb9b76803a3aac93356764376c113ac14a97ea328cc3fdb16fae3c4da",
+  "changedFiles": 75,
+  "removedFiles": [
+    "assets/walkable_hybrid/alkony37/foreground/16/r016-c011.webp",
+    "assets/walkable_hybrid/alkony37/foreground/16/r017-c013.webp",
+    "assets/walkable_hybrid/alkony37/foreground/16/r036-c007.webp"
+  ],
+  "unchangedFiles": 5619,
+  "currentInputsVerified": true,
+  "changedPixelScopesVerified": true,
+  "mode": "apply"
+}

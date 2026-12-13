@@ -1,0 +1,10 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Deleting build...                                                  14.1s
+Deleting .dart_tool...                                              21ms
+Deleting ephemeral...                                                2ms
+Deleting Generated.xcconfig...                                       4ms
+Deleting flutter_export_environment.sh...                            1ms
+Deleting .flutter-plugins-dependencies...                            1ms

@@ -72,6 +72,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
+      - name: Install offline export verification libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-pil librsvg2-2 libcairo2
       - name: Verify final source and schema once before the build
         run: bash scripts/ci_verify.sh
       - name: Build signed HUMAN APK

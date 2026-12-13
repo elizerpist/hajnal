@@ -1,0 +1,546 @@
+{
+  "kind": "Offline direct SVG versus final tile plus original vector road composition; not Flutter or phone evidence",
+  "catalogRevision": "86bd7b7f6d9f396a",
+  "catalogSha256": "5666a76304716fe90c59f76876e7a03d67e1c0d3e0ecc7d373d23cbc0b3c8d53",
+  "sourceAuditSha256": "b21025b36df30e61ef448fe5fdddc57feec86ca422142223ae9cc167b2cbb463",
+  "generatorSha256": "dd5af1b10e6f5415fe2657ba068aa8c5b88a05cd2ffb83c5416a44a98b96e6a7",
+  "auditScriptSha256": "76e105a8e86bdaff862e0e7048a73ea1cc779e6e6cb024c0c63ab7e16e28a4be",
+  "localRendererVersions": {
+    "librsvg": "2.60.0",
+    "cairo": "1.18.4",
+    "pillow": "11.3.0"
+  },
+  "tileProducerVersions": {
+    "librsvg": "2.58.0",
+    "cairo": "1.18.0",
+    "pillow": "10.2.0"
+  },
+  "commands": [
+    "python3 scripts/walk_hybrid_evidence.py",
+    "python3 evidence/walkable-hybrid/audit-source-controls.py"
+  ],
+  "method": "Same world rectangle, density and pixel dimensions; no resize, alignment fitting or pixel masking. Straight RGBA absolute differences are reported separately for every channel. Metrics are observations, not an automatic acceptance threshold.",
+  "limitation": "Local librsvg/Cairo/Pillow versions differ from the online tile producer. Full SVG versus separately composited layers can also differ in integer alpha rounding. Inspect visible shapes and edges before attributing a difference to lost detail. The supplemental castle-window images retain their original separately recorded provenance.",
+  "views": [
+    {
+      "map": "alkony36",
+      "view": "overview",
+      "rect": [
+        0,
+        0,
+        1219.0,
+        1084.2
+      ],
+      "density": 1,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-overview-1x-source.png",
+      "maxChannelDifference": 4,
+      "meanChannelDifference": [
+        0.07681902896912556,
+        0.07463774416591373,
+        0.08582694132457291
+      ],
+      "sha256": "2e0817932b9536a5b543004506a08c2a4253076db29d9ca54c02ca6bb685bf66",
+      "pixelSize": [
+        1219,
+        1085
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony36-overview-1x-hybrid.png",
+      "hybridSha256": "77eb72bf362cbe467b5d6ba369ba455c2c022fa213e492402a632c87c98309f4",
+      "meanRgbaDifference": [
+        0.07681902896912556,
+        0.07463774416591373,
+        0.08582694132457291,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        4,
+        4,
+        3,
+        0
+      ],
+      "changedRgbaPixels": 238553,
+      "pixelsWithAnyChannelDifferenceAbove16": 0,
+      "pixels": 1322615,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony36",
+      "view": "windows",
+      "rect": [
+        1013,
+        305,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-12x-source.png",
+      "sha256": "c2484d925001cc8a7bf9d0a6ede9aeb61951ec5177de1dcdbf129060f1a44afc",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony36",
+      "view": "windows",
+      "rect": [
+        1013,
+        305,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+      "maxChannelDifference": 5,
+      "meanChannelDifference": [
+        0.1089723186728395,
+        0.10767602237654321,
+        0.10048755787037036
+      ],
+      "sha256": "7e951be61f0aac08702f4a0939b7be7b104b4297c578409ae5fc2cfe9532f43b",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-hybrid.png",
+      "hybridSha256": "cf63b54b8e954993d33f31c4938f2927f931b888fd8531b57416380605b999bd",
+      "meanRgbaDifference": [
+        0.1089723186728395,
+        0.10767602237654321,
+        0.10048755787037036,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        5,
+        3,
+        4,
+        0
+      ],
+      "changedRgbaPixels": 401473,
+      "pixelsWithAnyChannelDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony36",
+      "view": "rings",
+      "rect": [
+        401,
+        119,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-12x-source.png",
+      "sha256": "37ccc53ca76db52d3207114b5931fe1fb57874de5ae9f7b69d7bd3297542c108",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony36",
+      "view": "rings",
+      "rect": [
+        401,
+        119,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-16x-source.png",
+      "maxChannelDifference": 7,
+      "meanChannelDifference": [
+        0.5736733217592592,
+        0.29520351080246915,
+        0.2289375964506173
+      ],
+      "sha256": "0ea9b5102a2102093d59539300c2936b88226f06e317e8b674e4a4c67cfc1dce",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony36-rings-16x-hybrid.png",
+      "hybridSha256": "be22d8c1eb2572ecbbb94034193a7f43c004642fe375955aee8b6c91d920ee19",
+      "meanRgbaDifference": [
+        0.5736733217592592,
+        0.29520351080246915,
+        0.2289375964506173,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        7,
+        4,
+        5,
+        0
+      ],
+      "changedRgbaPixels": 776519,
+      "pixelsWithAnyChannelDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony36",
+      "view": "road-forest",
+      "rect": [
+        253,
+        784,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-12x-source.png",
+      "sha256": "8bde5db6bf38cfc3282638b071014e0429c8c7137bcc987f2e29a1440cded6ad",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony36",
+      "view": "road-forest",
+      "rect": [
+        253,
+        784,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-16x-source.png",
+      "maxChannelDifference": 5,
+      "meanChannelDifference": [
+        0.19864679783950617,
+        0.18318769290123457,
+        0.19335021219135803
+      ],
+      "sha256": "6e62e7c3c5e2e56b7818c4b94ad38000e145972cca69d238e255693f2736570c",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-16x-hybrid.png",
+      "hybridSha256": "8009e94bd07e51665e8de6767cc604c118703f37feb2ee17507635259da6589b",
+      "meanRgbaDifference": [
+        0.19864679783950617,
+        0.18318769290123457,
+        0.19335021219135803,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        5,
+        3,
+        3,
+        0
+      ],
+      "changedRgbaPixels": 631197,
+      "pixelsWithAnyChannelDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "overview",
+      "rect": [
+        0,
+        0,
+        640,
+        1459.2
+      ],
+      "density": 1,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-overview-1x-source.png",
+      "maxChannelDifference": 42,
+      "meanChannelDifference": [
+        0.09433112157534247,
+        0.1256025256849315,
+        0.10765946061643836
+      ],
+      "sha256": "5f381d0a53d55035b26fe91ad5a53452053243cb424144558dfbab02b7cb36b6",
+      "pixelSize": [
+        640,
+        1460
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony37-overview-1x-hybrid.png",
+      "hybridSha256": "4cee6a84aaac890fce0b7f8bb8f544bb627eaea32b7da000c254f690e72d22dc",
+      "meanRgbaDifference": [
+        0.09433112157534247,
+        0.1256025256849315,
+        0.10765946061643836,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        42,
+        22,
+        21,
+        0
+      ],
+      "changedRgbaPixels": 202588,
+      "pixelsWithAnyChannelDifferenceAbove16": 93,
+      "pixels": 934400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "windows",
+      "rect": [
+        406,
+        443,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-12x-source.png",
+      "sha256": "fe83fb718d15ed9344e018e39c763afb896bf52efd7af415a51a5e60c6533503",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "windows",
+      "rect": [
+        406,
+        443,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+      "maxChannelDifference": 5,
+      "meanChannelDifference": [
+        0.27578751929012346,
+        0.42971788194444444,
+        0.26785108024691356
+      ],
+      "sha256": "478a3c720aeb0f172e7639a0e040c9cae6d0d40ab7cc97108923ec38c3fcecec",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-hybrid.png",
+      "hybridSha256": "737fafb9ff4718890575ea05765a5f8d367f65140c1b55e36853beedcdfdb2d7",
+      "meanRgbaDifference": [
+        0.27578751929012346,
+        0.42971788194444444,
+        0.26785108024691356,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        5,
+        5,
+        4,
+        0
+      ],
+      "changedRgbaPixels": 1238791,
+      "pixelsWithAnyChannelDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "rings",
+      "rect": [
+        265,
+        22,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-12x-source.png",
+      "sha256": "693c7b741d88e951e5cbd74fc761b441b2dc938dd5c5b0eab4651efc7d6aef42",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "rings",
+      "rect": [
+        265,
+        22,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-16x-source.png",
+      "maxChannelDifference": 8,
+      "meanChannelDifference": [
+        0.1645968364197531,
+        0.2689959490740741,
+        0.22258632330246914
+      ],
+      "sha256": "cd47544bf00d7d8e99645b5501fc0a145ae6a335efd9a282584cfa4eee6109c7",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony37-rings-16x-hybrid.png",
+      "hybridSha256": "9bbfeec960efe4726cf60d8d5e193509d70b09307695e3bf60695c3c04386013",
+      "meanRgbaDifference": [
+        0.1645968364197531,
+        0.2689959490740741,
+        0.22258632330246914,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        8,
+        7,
+        4,
+        0
+      ],
+      "changedRgbaPixels": 891493,
+      "pixelsWithAnyChannelDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "road-forest",
+      "rect": [
+        179,
+        1055,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-12x-source.png",
+      "sha256": "73bda631a368d065b4a9447d71547d95673952a3bea3cec6fe086632d121a452",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "road-forest",
+      "rect": [
+        179,
+        1055,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-16x-source.png",
+      "maxChannelDifference": 58,
+      "meanChannelDifference": [
+        0.6548519483024692,
+        0.6200091628086419,
+        0.4081018518518518
+      ],
+      "sha256": "ab5f5be8094f0c03a49b4682142ce8e9b14f6b561387797f0056df19be773120",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "hybrid": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-16x-hybrid.png",
+      "hybridSha256": "cc710a09bfe06068c39fb5812b86912df1144a7f9c8a081367d0151a970b9bd0",
+      "meanRgbaDifference": [
+        0.6548519483024692,
+        0.6200091628086419,
+        0.4081018518518518,
+        0.0
+      ],
+      "maximumRgbaDifference": [
+        58,
+        30,
+        29,
+        0
+      ],
+      "changedRgbaPixels": 1250109,
+      "pixelsWithAnyChannelDifferenceAbove16": 23978,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "hybridAlphaRange": [
+        255,
+        255
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "castle-windows",
+      "rect": [
+        485,
+        280,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-12x-source.png",
+      "sha256": "cc4321aa88c2ab9fa0b2c243332d2f6dff145142f569be8e6d22496be1eb6fb9",
+      "pixelSize": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "map": "alkony37",
+      "view": "castle-windows",
+      "rect": [
+        485,
+        280,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-16x-source.png",
+      "sha256": "5694e0c36d4302c2d16d6127dbf8ac80ae676735fc71b7013c171b66bbb8c062",
+      "pixelSize": [
+        1440,
+        1440
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart
+00:00 +0: (setUpAll)
+00:00 +0: warm walk reuses hybrid resources and graph preparation
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'decoration_paint'
+  Actual: {
+            'camera_event': 4,
+            'camera_during_movement': 0,
+            'pan_event': 0,
+            'pinch_event': 0,
+            'movement_tick': 2,
+            'base_paint': 10,
+            'road_paint': 4,
+            'foreground_paint': 10,
+            'actor_paint': 6,
+            'static_paint': 20,
+            'page_build': 7,
+            'overlay_compute': 6,
+            'static_creation': 1,
+            'vector_load_request': 2,
+            'vector_prepare': 2,
+            'decode': 9,
+            'cache_miss': 9,
+            'queue_length': 0,
+            'stale_request': 0,
+            'active_bytes': 576,
+            'peak_bytes': 576,
+            'reserved_bytes': 0,
+            'cache_budget': 16777728,
+            'incomplete_frame': 0,
+            ...
+          }
+   Which: does not contain 'decoration_paint'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart:473:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_widget_test.dart line 473
+The test description was:
+  warm walk reuses hybrid resources and graph preparation
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +0 -1: warm walk reuses hybrid resources and graph preparation [E]
+  Test failed. See exception logs above.
+  The test description was: warm walk reuses hybrid resources and graph preparation
+  
+00:05 +0 -1: (tearDownAll)
+00:06 +0 -1: Some tests failed.

@@ -1,0 +1,22 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/walkable_path_runtime_regression_test.dart
+00:00 +0: fractional density identifiers cannot impersonate required LODs
+00:00 +1: large density changes retain only the nearest hysteresis band
+00:01 +2: prediction prioritizes the pan direction and fixed zoom focus
+00:01 +3: all six painters have independent counters and only rasters are static
+00:01 +4: invalid road bounds are rejected before acquiring a picture
+00:02 +5: quiet confirmed switch expires old tile leases before pressure
+00:02 +6: resize between ready and commit cannot publish stale camera
+00:02 +7: resize after commit still prepares current target before confirmation
+00:02 +8: switch sample closes after frame confirmation and only once
+00:02 +9: optional prefetch cannot hold back required usable coverage
+00:03 +10: painted bad background counts actor-only frames and visible duration
+00:03 +11: beginClose cancels work and spending but keeps painted resources live
+00:03 +12: manifest grid budgets two rounded LOD scenes at DPR3.0
+Simulated manifest DPR3.0: budget=294311664, active=292444784, peak=292444784, reserved=0 bytes
+00:04 +13: manifest grid budgets two rounded LOD scenes at DPR4.0
+Simulated manifest DPR4.0: budget=294311664, active=292444784, peak=292444784, reserved=0 bytes
+00:05 +14: All tests passed!

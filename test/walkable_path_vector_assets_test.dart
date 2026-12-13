@@ -1,153 +1,234 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/walkable_path/data/bundle_walk_assets.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
-import 'package:hajnal/features/walkable_path/application/walk_controller.dart';
+import 'package:hajnal/features/walkable_path/application/walk_catalog.dart';
 import 'package:hajnal/features/walkable_path/presentation/walk_page.dart';
+
+import 'helpers/walk_hybrid_test_assets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  testWidgets('actual bundled walk assets compile as three nonempty vectors', (
-    tester,
-  ) async {
-    final bundle = _RecordingBundle();
-    final assets = BundleWalkAssets(bundle: bundle);
-    await tester.runAsync(() async {
-      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      expect(
-        manifest.listAssets().where(
-          (p) => p.startsWith('assets/walkable_path/'),
-        ),
-        unorderedEquals([
-          'assets/walkable_path/network.json',
-          'assets/walkable_path/map.svg',
-          'assets/walkable_path/foreground.svg',
-          'assets/walkable_path/panda.svg',
-        ]),
-      );
-      final json = await assets.loadNetwork();
-      final paths = (json['vectors'] as Map).values.cast<String>().toList();
-      expect(paths.length, 3);
-      for (final path in paths) {
-        final picture = await assets.loadVector(path);
-        final recorder = ui.PictureRecorder();
-        final canvas = ui.Canvas(recorder);
-        // Actual render endpoints: a full map overview or the 128-unit actor.
-        final factor = path.endsWith('panda.svg') ? 1.0 : .1;
-        canvas.scale(factor);
-        picture.draw(canvas);
-        final recorded = recorder.endRecording();
-        final image = await recorded.toImage(128, 128);
-        final bytes = await image.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
+  testWidgets(
+    'actual hybrid bundle has every catalog byte and only runtime resources',
+    (tester) async {
+      await tester.runAsync(() async {
+        final assets = BundleWalkAssets();
+        final raw = await assets.loadCatalog();
+        final catalog = WalkCatalog.fromJson(raw);
+        final expected = <String>{
+          'assets/walkable_hybrid/catalog.json',
+          catalog.graph,
+          catalog.panda.asset,
+        };
+        for (final map in catalog.maps) {
+          expected.addAll([map.preview, map.geometry, map.roads]);
+          final roads = await assets.loadJson(map.roads);
+          final recorder = ui.PictureRecorder();
+          final canvas = ui.Canvas(recorder)..scale(.1);
+          for (final row in roads['chunks']) {
+            expected.add(row['asset'] as String);
+            final picture = await assets.loadVector(row['asset'] as String);
+            canvas.save();
+            if (row['clipBounds'] == true) {
+              canvas.clipRect(rect(row['bounds']), doAntiAlias: false);
+            }
+            picture.draw(canvas);
+            canvas.restore();
+            picture.dispose();
+          }
+          final picture = recorder.endRecording();
+          final image = await picture.toImage(128, 160);
+          final pixels = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!.buffer.asUint8List();
+          expect(
+            [
+              for (var i = 3; i < pixels.length; i += 4)
+                if (pixels[i] > 0) 1,
+            ].length,
+            greaterThan(100),
+            reason: map.id,
+          );
+          image.dispose();
+          picture.dispose();
+          final preview = await assets.loadImage(map.preview);
+          expect(preview.image.width, 160);
+          expect(preview.image.height, 160);
+          preview.dispose();
+        }
+        for (final tile in catalog.tiles.values) {
+          if (tile.asset != null) expected.add(tile.asset!);
+        }
+        final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+        expect(
+          manifest.listAssets().where(
+            (p) => p.startsWith('assets/walkable_hybrid/'),
+          ),
+          unorderedEquals(expected),
         );
-        final pixels = bytes!.buffer.asUint8List();
-        var nonempty = 0;
-        final colors = <int>{};
-        for (var i = 0; i < pixels.length; i += 4) {
-          if (pixels[i + 3] > 0) {
-            nonempty++;
-            colors.add(
-              (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2],
+        expect(
+          manifest.listAssets().where(
+            (p) => p.startsWith('assets/walkable_path/'),
+          ),
+          isEmpty,
+        );
+        for (final path in expected) {
+          final bytes = await rootBundle.load(path);
+          expect(
+            bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+            orderedEquals(File(path).readAsBytesSync()),
+            reason: path,
+          );
+        }
+        final panda = await assets.loadImage(catalog.panda.asset);
+        expect(panda.image.width, 512);
+        expect(panda.image.height, 512);
+        panda.dispose();
+      });
+    },
+  );
+
+  for (final map in ['alkony36', 'alkony37']) {
+    testWidgets(
+      'actual $map cold coverage and four warmed operations stay isolated',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 892);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        late AsyncWalkTestController c;
+        await tester.runAsync(() async {
+          c = AsyncWalkTestController(BundleWalkAssets(), Zone.current);
+          await c.open();
+        });
+        expect(c.error, isNull);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            home: WalkPage(controller: c),
+          ),
+        );
+        Future<void> ready() async {
+          await settleWalkPage(tester, c);
+          expect(c.error, isNull);
+          expect(c.usable, isTrue);
+          expect(c.tiles.complete, isTrue);
+        }
+
+        await ready();
+        if (map == 'alkony37') {
+          await tester.runAsync(() => c.switchMap(map));
+          await tester.pump();
+          await ready();
+        }
+        final camera = tester
+            .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+            .transformationController!;
+        final initial = camera.value.clone();
+        Future<void> gesture(String operation) async {
+          if (operation.contains('drag')) {
+            final finger = await tester.startGesture(const Offset(206, 530));
+            await finger.moveBy(const Offset(24, 0));
+            await tester.pump(const Duration(milliseconds: 16));
+            await finger.moveBy(const Offset(24, 0));
+            await tester.pump(const Duration(milliseconds: 100));
+            await finger.up();
+          } else if (operation == 'pinch') {
+            final a = await tester.startGesture(
+                  const Offset(106, 530),
+                  pointer: 6,
+                ),
+                b = await tester.startGesture(
+                  const Offset(306, 530),
+                  pointer: 7,
+                );
+            await a.moveBy(const Offset(-24, 0));
+            await b.moveBy(const Offset(24, 0));
+            await tester.pump(const Duration(milliseconds: 100));
+            await a.up();
+            await b.up();
+          }
+          await tester.pump(const Duration(milliseconds: 40));
+        }
+
+        // Replay the actual above-slop camera path, then return to its start.
+        // A sub-slop drag is a tap and can legitimately select a road segment.
+        for (final operation in ['drag', 'pinch', 'drag']) {
+          await gesture(operation);
+          await ready();
+        }
+        camera.value = initial;
+        await ready();
+        for (var i = 0; i < 10; i++) {
+          c.addStep();
+        }
+        await ready();
+        final target = c.scene!.regions.singleWhere(
+          (r) => r.route == 'kilato--kertmozi' && r.index == 5,
+        );
+        for (final operation in ['drag', 'pinch', 'walk', 'drag+walk']) {
+          if (operation == 'walk') {
+            expect(c.select(target.id), isTrue);
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 20));
+          }
+          final before = c.counters();
+          await gesture(operation);
+          final after = c.counters();
+          for (final key in [
+            'vector_prepare',
+            'static_creation',
+            'overlay_compute',
+            'page_build',
+            'decode',
+            'cache_miss',
+          ]) {
+            expect(after[key], before[key], reason: '$map/$operation/$key');
+          }
+          if (operation.contains('drag')) {
+            expect(after['pan_event'], greaterThan(before['pan_event']!));
+          } else if (operation == 'pinch') {
+            expect(after['pinch_event'], greaterThan(before['pinch_event']!));
+          }
+          if (operation == 'walk') {
+            for (final key in [
+              'base_paint',
+              'decoration_paint',
+              'road_paint',
+              'foreground_paint',
+              'overlay_paint',
+            ]) {
+              expect(after[key], before[key], reason: key);
+            }
+            expect(
+              after['movement_tick'],
+              greaterThan(before['movement_tick']!),
             );
           }
+          if (operation == 'drag+walk') {
+            expect(c.moving, isTrue);
+            expect(
+              after['pan_during_movement'],
+              greaterThan(before['pan_during_movement']!),
+            );
+          }
+          debugPrint(
+            'SOFTWARE $map $operation: ${{for (final key in before.keys) key: after[key]! - before[key]!}}',
+          );
         }
-        expect(nonempty, greaterThan(5), reason: path);
-        expect(colors.length, greaterThan(2), reason: path);
-        image.dispose();
-        recorded.dispose();
-        picture.dispose();
-      }
-      expect(bundle.loads, ['assets/walkable_path/network.json', ...paths]);
-    });
-  });
-
-  testWidgets('actual vector scene has separate cold and four warm controls', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(412, 892);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final controller = WalkController(BundleWalkAssets());
-    await tester.runAsync(controller.open);
-    expect(controller.error, isNull);
-    expect(controller.vectorPreparations, 3);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: hajnalTheme(),
-        home: WalkPage(controller: controller),
-      ),
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        c.dispose();
+        expect(c.cache.bytes, 0);
+      },
     );
-    await tester.pump();
-    expect(controller.usable, isTrue);
-    expect(controller.diagnostics.firstUsableMs, isNotNull);
-    debugPrint('SOFTWARE OPEN (not phone): ${controller.diagnostics.report()}');
-    final first = controller.scene!.regions.singleWhere(
-      (r) => r.route == 'kilato--kertmozi' && r.index == 1,
-    );
-    final target = controller.scene!.regions.singleWhere(
-      (r) => r.route == first.route && r.index == 5,
-    );
-    final camera = tester
-        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
-        .transformationController!;
-    final x = first.polygon.fold(0.0, (v, p) => v + p.x) / 4;
-    final y = first.polygon.fold(0.0, (v, p) => v + p.y) / 4;
-    camera.value = Matrix4.identity()
-      ..translateByDouble(206 - x * 1.3, 500 - y * 1.3, 0, 1)
-      ..scaleByDouble(1.3, 1.3, 1, 1);
-    for (var i = 0; i < 10; i++) {
-      controller.addStep();
-    }
-    await tester.pump();
-    for (final operation in ['drag', 'pinch', 'walk', 'drag+walk']) {
-      if (operation == 'walk') {
-        expect(controller.select(target.id), isTrue);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-      final before = controller.counters();
-      if (operation.contains('drag')) {
-        await tester.dragFrom(const Offset(206, 530), const Offset(20, 0));
-      } else if (operation == 'pinch') {
-        final a = await tester.startGesture(const Offset(186, 530), pointer: 6);
-        final b = await tester.startGesture(const Offset(226, 530), pointer: 7);
-        await a.moveBy(const Offset(-10, 0));
-        await b.moveBy(const Offset(10, 0));
-        await tester.pump(const Duration(milliseconds: 20));
-        await a.up();
-        await b.up();
-      }
-      await tester.pump(const Duration(milliseconds: 50));
-      final after = controller.counters();
-      for (final key in [
-        'vector_load_request',
-        'vector_prepare',
-        'static_creation',
-        'overlay_compute',
-        'page_build',
-      ]) {
-        expect(after[key], before[key], reason: '$operation/$key');
-      }
-      if (operation == 'walk') {
-        expect(after['static_paint'], before['static_paint']);
-        expect(after['actor_paint'], greaterThan(before['actor_paint']!));
-      }
-      if (operation == 'drag+walk') expect(controller.moving, isTrue);
-      debugPrint(
-        'SOFTWARE WARM $operation: '
-        '${{for (final key in before.keys) key: after[key]! - before[key]!}}',
-      );
-    }
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-    controller.dispose();
-  });
+  }
 
   for (final content in [
     '<image href="data:image/png;base64,abc"/>',
@@ -168,7 +249,7 @@ void main() {
           ),
         );
         await expectLater(
-          assets.loadVector('assets/walkable_path/map.svg'),
+          assets.loadVector('assets/walkable_hybrid/alkony36/roads/000.svg'),
           throwsFormatException,
         );
       },
@@ -182,19 +263,10 @@ void main() {
       throwsFormatException,
     );
     await expectLater(
-      assets.loadVector('assets/walkable_path/map.png'),
+      assets.loadVector('assets/walkable_hybrid/map.png'),
       throwsFormatException,
     );
   });
-}
-
-class _RecordingBundle extends CachingAssetBundle {
-  final loads = <String>[];
-  @override
-  Future<ByteData> load(String key) {
-    loads.add(key);
-    return rootBundle.load(key);
-  }
 }
 
 class _TextBundle extends CachingAssetBundle {

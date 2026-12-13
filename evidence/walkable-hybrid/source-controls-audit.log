@@ -1,0 +1,9 @@
+{
+  "localRendererVersions": {
+    "librsvg": "2.60.0",
+    "cairo": "1.18.4",
+    "pillow": "11.3.0"
+  },
+  "sources": 18,
+  "comparisons": 9
+}

@@ -88,7 +88,41 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/walkable_path/
+    - assets/walkable_hybrid/
+    - assets/walkable_hybrid/alkony36/
+    - assets/walkable_hybrid/alkony36/roads/
+    - assets/walkable_hybrid/alkony36/base/1/
+    - assets/walkable_hybrid/alkony36/base/2/
+    - assets/walkable_hybrid/alkony36/base/4/
+    - assets/walkable_hybrid/alkony36/base/8/
+    - assets/walkable_hybrid/alkony36/base/16/
+    - assets/walkable_hybrid/alkony36/decoration/1/
+    - assets/walkable_hybrid/alkony36/decoration/2/
+    - assets/walkable_hybrid/alkony36/decoration/4/
+    - assets/walkable_hybrid/alkony36/decoration/8/
+    - assets/walkable_hybrid/alkony36/decoration/16/
+    - assets/walkable_hybrid/alkony36/foreground/1/
+    - assets/walkable_hybrid/alkony36/foreground/2/
+    - assets/walkable_hybrid/alkony36/foreground/4/
+    - assets/walkable_hybrid/alkony36/foreground/8/
+    - assets/walkable_hybrid/alkony36/foreground/16/
+    - assets/walkable_hybrid/alkony37/
+    - assets/walkable_hybrid/alkony37/roads/
+    - assets/walkable_hybrid/alkony37/base/1/
+    - assets/walkable_hybrid/alkony37/base/2/
+    - assets/walkable_hybrid/alkony37/base/4/
+    - assets/walkable_hybrid/alkony37/base/8/
+    - assets/walkable_hybrid/alkony37/base/16/
+    - assets/walkable_hybrid/alkony37/decoration/1/
+    - assets/walkable_hybrid/alkony37/decoration/2/
+    - assets/walkable_hybrid/alkony37/decoration/4/
+    - assets/walkable_hybrid/alkony37/decoration/8/
+    - assets/walkable_hybrid/alkony37/decoration/16/
+    - assets/walkable_hybrid/alkony37/foreground/1/
+    - assets/walkable_hybrid/alkony37/foreground/2/
+    - assets/walkable_hybrid/alkony37/foreground/4/
+    - assets/walkable_hybrid/alkony37/foreground/8/
+    - assets/walkable_hybrid/alkony37/foreground/16/
     - assets/brand/logo.svg
     - assets/artwork/onboarding/welcome.svg
     - assets/artwork/dashboard/placeholder.png

@@ -331,17 +331,17 @@ class _BootstrapState extends State<_Bootstrap> {
     if (_walkOpen || widget.createWalk == null) return;
     _walkOpen = true;
     final controller = widget.createWalk!();
-    final route = Navigator.of(context)
-        .push(
-          MaterialPageRoute<void>(
-            builder: (_) => WalkPage(controller: controller),
-          ),
-        )
-        .whenComplete(() {
-          controller.dispose();
-          _walkOpen = false;
-        });
-    widget.trackRoute?.call(route);
+    final route = MaterialPageRoute<void>(
+      builder: (_) => WalkPage(controller: controller),
+    );
+    final popped = Navigator.of(context).push(route);
+    final completed = popped.whenComplete(() async {
+      controller.beginClose();
+      await route.completed;
+      controller.dispose();
+      _walkOpen = false;
+    });
+    widget.trackRoute?.call(completed);
   }
 
   void _openWater() {

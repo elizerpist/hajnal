@@ -3,51 +3,106 @@ import '../../../core/theme/water_visual.dart';
 import '../application/walk_controller.dart';
 import '../application/walk_view_data.dart';
 
-/// Geometry is prepared once per scene, independently of camera and ticks.
-class WalkPainting {
-  WalkPainting(WalkScene scene) {
-    for (final region in scene.regions) {
-      final path = Path()
-        ..addPolygon(
-          region.polygon.map((p) => Offset(p.x, p.y)).toList(),
-          true,
-        );
-      paths[region.id] = path;
-      bounds[region.id] = path.getBounds();
-    }
-  }
-  final paths = <String, Path>{};
-  final bounds = <String, Rect>{};
-}
-
-Rect visibleWorld(TransformationController camera, Size size) {
-  final a = camera.toScene(Offset.zero),
-      b = camera.toScene(size.bottomRight(Offset.zero));
-  return Rect.fromPoints(a, b);
-}
+Rect visibleWorld(TransformationController camera, Size size) =>
+    Rect.fromPoints(
+      camera.toScene(Offset.zero),
+      camera.toScene(size.bottomRight(Offset.zero)),
+    );
 
 class WalkMapPainter extends CustomPainter {
-  WalkMapPainter(this.controller, this.camera, {this.foreground = false})
-    : super(repaint: camera);
-  final bool foreground;
+  WalkMapPainter(
+    this.controller,
+    this.camera, {
+    this.position = 'base',
+    this.pixelRatio,
+  }) : scene = controller.scene,
+       super(repaint: Listenable.merge([camera, controller.tilesChanged]));
+  final String position;
+  final double? pixelRatio;
   final WalkController controller;
   final TransformationController camera;
+  final WalkScene? scene;
   @override
   void paint(Canvas canvas, Size size) {
-    controller.staticPaints++;
-    final scene = controller.scene;
-    if (scene == null) return;
+    if (position == 'base') {
+      controller.basePaints++;
+    } else if (position == 'decoration') {
+      controller.decorationPaints++;
+    } else if (position == 'foreground') {
+      controller.foregroundPaints++;
+    }
+    final current = scene;
+    if (current == null) return;
+    final snapshot = controller.tiles;
+    final paint = Paint()
+      ..filterQuality = FilterQuality.low
+      ..isAntiAlias = false;
     canvas.save();
     canvas.transform(camera.value.storage);
-    (foreground ? scene.foreground : scene.map).draw(canvas);
+    for (final layer in current.definition.layers) {
+      if (layer.position != position) continue;
+      for (final tile
+          in snapshot.layers[layer.id] ?? const <WalkRasterDraw>[]) {
+        canvas.save();
+        canvas.clipRect(tile.destination, doAntiAlias: false);
+        canvas.drawImageRect(
+          tile.image.image,
+          Rect.fromLTWH(
+            0,
+            0,
+            tile.image.image.width.toDouble(),
+            tile.image.image.height.toDouble(),
+          ),
+          tile.fullDestination,
+          paint,
+        );
+        canvas.restore();
+      }
+    }
     canvas.restore();
+    if (position == 'base') {
+      controller.paintedFrame(
+        snapshot: snapshot,
+        map: current.id,
+        requiredDensity:
+            camera.value.getMaxScaleOnAxis() *
+            (pixelRatio ?? controller.currentView?.dpr ?? 1),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(WalkMapPainter old) =>
-      old.controller != controller ||
-      old.camera != camera ||
-      old.foreground != foreground;
+      old.scene != scene ||
+      old.position != position ||
+      old.pixelRatio != pixelRatio;
+}
+
+class WalkBaseRoadPainter extends CustomPainter {
+  WalkBaseRoadPainter(this.controller, this.camera)
+    : scene = controller.scene,
+      super(repaint: camera);
+  final WalkController controller;
+  final TransformationController camera;
+  final WalkScene? scene;
+  @override
+  void paint(Canvas canvas, Size size) {
+    controller.roadPaints++;
+    final visible = visibleWorld(camera, size);
+    canvas.save();
+    canvas.transform(camera.value.storage);
+    for (final road in scene?.roads ?? const <WalkRoadChunk>[]) {
+      if (!road.bounds.overlaps(visible)) continue;
+      canvas.save();
+      if (road.clipBounds) canvas.clipRect(road.bounds, doAntiAlias: false);
+      road.picture.draw(canvas);
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(WalkBaseRoadPainter old) => old.scene != scene;
 }
 
 class WalkRoadPainter extends CustomPainter {
@@ -58,6 +113,7 @@ class WalkRoadPainter extends CustomPainter {
   final WalkPainting geometry;
   @override
   void paint(Canvas canvas, Size size) {
+    controller.overlayPaints++;
     final visible = visibleWorld(camera, size);
     canvas.save();
     canvas.transform(camera.value.storage);
@@ -83,30 +139,40 @@ class WalkRoadPainter extends CustomPainter {
 
 class WalkActorPainter extends CustomPainter {
   WalkActorPainter(this.controller, this.camera)
-    : super(repaint: Listenable.merge([camera, controller.pose]));
+    : scene = controller.scene,
+      super(repaint: Listenable.merge([camera, controller.pose]));
   final WalkController controller;
   final TransformationController camera;
+  final WalkScene? scene;
   @override
   void paint(Canvas canvas, Size size) {
     controller.actorPaints++;
-    final scene = controller.scene;
-    if (scene == null) return;
-    final pose = controller.pose.value, point = controller.pose.value.point;
+    final image = controller.panda;
+    if (scene == null || image == null) return;
+    final pose = controller.pose.value, point = pose.point;
     final destination = Rect.fromLTWH(
-      point.x - scene.pandaFoot.x,
-      point.y - scene.pandaFoot.y - pose.bob,
-      scene.pandaWidth,
-      scene.pandaHeight,
+      point.x - controller.catalog!.panda.footX,
+      point.y - controller.catalog!.panda.footY - pose.bob,
+      controller.catalog!.panda.width,
+      controller.catalog!.panda.height,
     );
     if (!destination.overlaps(visibleWorld(camera, size))) return;
     canvas.save();
     canvas.transform(camera.value.storage);
-    canvas.translate(destination.left, destination.top);
-    canvas.scale(scene.pandaWidth / 128, scene.pandaHeight / 128);
-    scene.panda.draw(canvas);
+    canvas.drawImageRect(
+      image.image,
+      Rect.fromLTWH(
+        0,
+        0,
+        image.image.width.toDouble(),
+        image.image.height.toDouble(),
+      ),
+      destination,
+      Paint()..filterQuality = FilterQuality.low,
+    );
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(WalkActorPainter old) => old.controller != controller;
+  bool shouldRepaint(WalkActorPainter old) => old.scene != scene;
 }

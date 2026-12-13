@@ -1,0 +1,18 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing 11 items...                                           
+
+   info • Statements in an if should be enclosed in a block • lib/core/raster_asset_cache.dart:73:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/core/raster_asset_cache.dart:77:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_catalog.dart:244:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_controller.dart:244:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_controller.dart:256:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_controller.dart:315:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_controller.dart:375:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_controller.dart:425:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/walkable_path/application/walk_controller.dart:553:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/walkable_path_runtime_regression_test.dart:404:7 • curly_braces_in_flow_control_structures
+
+10 issues found. (ran in 43.6s)

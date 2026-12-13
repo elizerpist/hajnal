@@ -1,0 +1,46 @@
+{
+  "kind": "Direct original source control of repaired glow/rail/station ordering; not a runtime pixel producer",
+  "sourceBlob": "f838721950722aa7b0bc9d5983ec4ff6245e8c79",
+  "rendererVersions": {
+    "librsvg": "2.60.0",
+    "cairo": "1.18.4",
+    "pillow": "11.3.0"
+  },
+  "generatorSha256": "c01628114ccb7124e2ce9f57025732c3b73703713863140ff1620ce39e63fc3b",
+  "command": "python3 evidence/walkable-hybrid/refresh-occlusion-controls.py --sources",
+  "views": [
+    {
+      "map": "alkony37",
+      "view": "rail-lamp-station",
+      "rect": [
+        178,
+        1090,
+        90,
+        90
+      ],
+      "density": 12,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rail-lamp-station-12x-source.png",
+      "sha256": "573f93fdb848041da4b1a93a97975b8e75a3c16a6ba4d98624f57b6a423b2aa8"
+    },
+    {
+      "map": "alkony37",
+      "view": "rail-lamp-station",
+      "rect": [
+        178,
+        1090,
+        90,
+        90
+      ],
+      "density": 16,
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rail-lamp-station-16x-source.png",
+      "sha256": "84120feff302708bc4ae8e3e87a62b51a4cc91f1439354d8597ca6f9d1a1988a",
+      "maxChannelDifference": 5,
+      "meanChannelDifference": [
+        0.2676099537037037,
+        0.31656153549382715,
+        0.21823640046296297
+      ]
+    }
+  ],
+  "catalogRevision": "2a1c66925abd2bfe"
+}

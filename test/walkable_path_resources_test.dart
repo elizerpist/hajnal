@@ -1,13 +1,10 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hajnal/core/retained_picture.dart';
 import 'package:hajnal/features/walkable_path/application/walk_tap_sequence.dart';
-import 'package:hajnal/features/walkable_path/application/walk_assets.dart';
 import 'package:hajnal/features/walkable_path/application/walk_controller.dart';
 import 'package:hajnal/features/walkable_path/application/walk_diagnostics.dart';
+
+import 'helpers/walk_hybrid_test_assets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +19,7 @@ void main() {
       buildFinish: 10000,
       rasterStart: 10000,
       rasterFinish: 30000,
-      rasterFinishWallTime: 30000,
+      rasterFinishWallTime: DateTime.now().microsecondsSinceEpoch + 30000,
       frameNumber: 1,
     );
     tester.platformDispatcher.onReportTimings!(List.filled(4097, frame));
@@ -67,128 +64,159 @@ void main() {
       expect(gate.up(3, 10, 10), isTrue);
     },
   );
-  test(
-    'vector preparation is once per session, usable only after all layers',
-    () async {
-      final assets = _GatedAssets();
+  testWidgets(
+    'hybrid metadata and roads prepare once; raster coverage gates usable',
+    (tester) async {
+      final assets = HybridTestAssets();
       final controller = WalkController(assets);
-      final opening = controller.open();
-      expect(identical(controller.open(), opening), isTrue);
-      await Future<void>.delayed(Duration.zero);
+      late WalkAssetGate gate;
+      late Future<void> opening;
+      await tester.runAsync(() async {
+        gate = assets.gateNext('alkony36-road-1.svg');
+        opening = controller.open();
+        expect(identical(controller.open(), opening), isTrue);
+        await gate.requested;
+      });
       expect(controller.usable, isFalse);
-      for (final name in ['map', 'foreground', 'panda']) {
-        final picture = _TrackedPicture();
-        assets.pictures.add(picture);
-        assets.pending[name]!.complete(picture);
-        await Future<void>.delayed(Duration.zero);
-        if (name != 'panda') expect(controller.usable, isFalse);
-      }
-      await opening;
+      expect(assets.pictures.length, 1);
+      gate.complete();
+      await tester.runAsync(() => opening);
       expect(controller.error, isNull);
-      expect(controller.usable, isTrue);
-      expect(assets.networkLoads, 1);
-      expect(controller.counters()['vector_prepare'], 3);
+      expect(controller.usable, isFalse);
+      expect(assets.catalogLoads, 1);
+      expect(assets.jsonLoads.where((name) => name == 'graph.json').length, 1);
+      expect(assets.vectorLoads, [
+        'alkony36-road-0.svg',
+        'alkony36-road-1.svg',
+      ]);
+      late WalkAssetGate foreground;
+      await tester.runAsync(() async {
+        foreground = assets.gateNext('alkony36-foreground-1.png');
+        controller.updateViewport(hybridTestView);
+        await foreground.requested;
+      });
+      expect(controller.usable, isFalse);
+      foreground.complete();
+      await tester.runAsync(() => controller.preparation);
+      expect(controller.tiles.complete, isTrue);
       expect(controller.diagnostics.firstUsableMs, isNull);
+      await tester.pump();
       controller.confirmFrame();
+      expect(controller.usable, isTrue);
       expect(controller.diagnostics.firstUsableMs, isNotNull);
-      expect(controller.diagnostics.report(), contains('vector_prepare: 3'));
-      await controller.open();
-      expect(assets.pending.length, 3);
+      expect(controller.counters()['vector_prepare'], 2);
+      expect(
+        assets.imageLoads,
+        containsAll([
+          'panda.png',
+          'alkony36-base-1.png',
+          'alkony36-foreground-1.png',
+        ]),
+      );
+      expect(
+        assets.imageLoads.where(
+          (asset) =>
+              asset.startsWith('alkony37-') && !asset.endsWith('-preview.png'),
+        ),
+        isEmpty,
+      );
+      final before = List<String>.of(assets.imageLoads);
+      await tester.runAsync(controller.open);
+      await tester.runAsync(() async {
+        controller.updateViewport(hybridTestView);
+        await controller.preparation;
+      });
+      await tester.pump();
+      expect(assets.catalogLoads, 1);
+      expect(assets.vectorLoads.length, 2);
+      expect(assets.imageLoads, before);
       controller.dispose();
-      expect(assets.pictures.every((p) => p.disposals == 1), isTrue);
+      assets.expectDisposedOnce();
     },
   );
 
-  test(
-    'dispose during preparation releases completed and late pictures',
-    () async {
-      final assets = _GatedAssets();
+  testWidgets(
+    'dispose during road preparation releases completed and late pictures once',
+    (tester) async {
+      final assets = HybridTestAssets();
       final controller = WalkController(assets);
+      late WalkAssetGate lateRoad;
       var notifications = 0;
       controller.addListener(() => notifications++);
-      final opening = controller.open();
-      await Future<void>.delayed(Duration.zero);
-      final first = _TrackedPicture();
-      assets.pending['map']!.complete(first);
-      await Future<void>.delayed(Duration.zero);
+      late Future<void> opening;
+      await tester.runAsync(() async {
+        lateRoad = assets.gateNext('alkony36-road-1.svg');
+        opening = controller.open();
+        await lateRoad.requested;
+      });
+      expect(assets.pictures.length, 1);
       controller.dispose();
-      final latePicture = _TrackedPicture();
-      assets.pending['foreground']!.complete(latePicture);
-      await opening;
-      expect(first.disposals, 1);
-      expect(latePicture.disposals, 1);
+      lateRoad.complete();
+      await tester.runAsync(() => opening);
+      await tester.pump();
+      expect(assets.pictures.length, 2);
       expect(controller.scene, isNull);
       expect(notifications, 0);
-      expect(assets.pending.containsKey('panda'), isFalse);
+      assets.expectDisposedOnce();
     },
   );
 
-  for (final failedLayer in ['foreground', 'panda']) {
-    test(
-      'failure in $failedLayer releases all partial vectors without fallback',
-      () async {
-        final assets = _GatedAssets();
+  testWidgets(
+    'dispose during a raster decode releases the late handle without publishing',
+    (tester) async {
+      final assets = HybridTestAssets();
+      final controller = WalkController(assets);
+      await tester.runAsync(controller.open);
+      late WalkAssetGate lateImage;
+      await tester.runAsync(() async {
+        lateImage = assets.gateNext('alkony36-base-1.png');
+        controller.updateViewport(hybridTestView);
+        await lateImage.requested;
+      });
+      final pose = controller.pose.value;
+      var publications = 0;
+      controller.tilesChanged.addListener(() => publications++);
+      controller.dispose();
+      lateImage.complete();
+      await tester.runAsync(() => controller.preparation);
+      await tester.pump();
+      expect(publications, 0);
+      expect(controller.pose.value, pose);
+      expect(controller.cache.bytes, 0);
+      expect(
+        assets.images
+            .where((image) => image.asset == 'alkony36-base-1.png')
+            .length,
+        1,
+      );
+      assets.expectDisposedOnce();
+    },
+  );
+
+  for (final failedRoad in [0, 1]) {
+    testWidgets(
+      'failure in road $failedRoad releases every partial vector without fallback',
+      (tester) async {
+        final assets = HybridTestAssets();
         final controller = WalkController(assets);
-        final opening = controller.open();
-        await Future<void>.delayed(Duration.zero);
-        final completed = <_TrackedPicture>[];
-        for (final name in ['map', 'foreground', 'panda']) {
-          if (name == failedLayer) {
-            assets.pending[name]!.completeError(StateError('invalid vector'));
-            break;
-          }
-          final picture = _TrackedPicture();
-          completed.add(picture);
-          assets.pending[name]!.complete(picture);
-          await Future<void>.delayed(Duration.zero);
-        }
-        await opening;
+        late WalkAssetGate gate;
+        late Future<void> opening;
+        await tester.runAsync(() async {
+          gate = assets.gateNext('alkony36-road-$failedRoad.svg');
+          opening = controller.open();
+          await gate.requested;
+        });
+        gate.fail(StateError('invalid road vector'));
+        await tester.runAsync(() => opening);
         expect(controller.error, isA<StateError>());
         expect(controller.scene, isNull);
         expect(controller.usable, isFalse);
-        expect(completed.every((p) => p.disposals == 1), isTrue);
+        expect(assets.pictures.length, failedRoad);
+        assets.expectDisposedOnce();
+        expect(assets.imageLoads, isEmpty);
         controller.dispose();
-        expect(completed.every((p) => p.disposals == 1), isTrue);
+        assets.expectDisposedOnce();
       },
     );
   }
-}
-
-class _TrackedPicture extends RetainedPicture {
-  _TrackedPicture() : super.fromPicture(_emptyPicture());
-  int disposals = 0;
-  @override
-  void dispose() {
-    disposals++;
-    super.dispose();
-  }
-}
-
-class _GatedAssets implements WalkAssets {
-  int networkLoads = 0;
-  final pending = <String, Completer<RetainedPicture>>{};
-  final pictures = <_TrackedPicture>[];
-  @override
-  Future<Map<String, dynamic>> loadNetwork() async {
-    networkLoads++;
-    final json =
-        jsonDecode(File('assets/walkable_path/network.json').readAsStringSync())
-            as Map<String, dynamic>;
-    return {
-      ...json,
-      'vectors': {
-        for (final name in ['map', 'foreground', 'panda']) name: name,
-      },
-    };
-  }
-
-  @override
-  Future<RetainedPicture> loadVector(String asset) =>
-      pending.putIfAbsent(asset, () => Completer<RetainedPicture>()).future;
-}
-
-ui.Picture _emptyPicture() {
-  final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder);
-  return recorder.endRecording();
 }

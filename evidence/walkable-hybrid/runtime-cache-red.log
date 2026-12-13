@@ -1,0 +1,55 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart
+test/raster_asset_cache_test.dart:144:34: Error: No named parameter with the name 'estimateBytes'.
+    }, () {}, maximumBytes: 128, estimateBytes: (_) => 64);
+                                 ^^^^^^^^^^^^^
+lib/core/raster_asset_cache.dart:8:3: Context: Found this candidate, but the arguments don't match.
+  RasterAssetCache(
+  ^^^^^^^^^^^^^^^^
+test/raster_asset_cache_test.dart:161:33: Error: No named parameter with the name 'estimateBytes'.
+    }, () {}, maximumBytes: 64, estimateBytes: (_) => 64);
+                                ^^^^^^^^^^^^^
+lib/core/raster_asset_cache.dart:8:3: Context: Found this candidate, but the arguments don't match.
+  RasterAssetCache(
+  ^^^^^^^^^^^^^^^^
+test/raster_asset_cache_test.dart:168:26: Error: No named parameter with the name 'estimateBytes'.
+      maximumBytes: 128, estimateBytes: (_) => 32);
+                         ^^^^^^^^^^^^^
+lib/core/raster_asset_cache.dart:8:3: Context: Found this candidate, but the arguments don't match.
+  RasterAssetCache(
+  ^^^^^^^^^^^^^^^^
+test/raster_asset_cache_test.dart:153:18: Error: The getter 'reservedBytes' isn't defined for the type 'RasterAssetCache'.
+ - 'RasterAssetCache' is from 'package:hajnal/core/raster_asset_cache.dart' ('lib/core/raster_asset_cache.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'reservedBytes'.
+    expect(cache.reservedBytes, 0);
+                 ^^^^^^^^^^^^^
+00:00 +0 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/raster_asset_cache_test.dart: test/raster_asset_cache_test.dart:144:34: Error: No named parameter with the name 'estimateBytes'.
+      }, () {}, maximumBytes: 128, estimateBytes: (_) => 64);
+                                   ^^^^^^^^^^^^^
+  lib/core/raster_asset_cache.dart:8:3: Context: Found this candidate, but the arguments don't match.
+    RasterAssetCache(
+    ^^^^^^^^^^^^^^^^
+  test/raster_asset_cache_test.dart:161:33: Error: No named parameter with the name 'estimateBytes'.
+      }, () {}, maximumBytes: 64, estimateBytes: (_) => 64);
+                                  ^^^^^^^^^^^^^
+  lib/core/raster_asset_cache.dart:8:3: Context: Found this candidate, but the arguments don't match.
+    RasterAssetCache(
+    ^^^^^^^^^^^^^^^^
+  test/raster_asset_cache_test.dart:168:26: Error: No named parameter with the name 'estimateBytes'.
+        maximumBytes: 128, estimateBytes: (_) => 32);
+                           ^^^^^^^^^^^^^
+  lib/core/raster_asset_cache.dart:8:3: Context: Found this candidate, but the arguments don't match.
+    RasterAssetCache(
+    ^^^^^^^^^^^^^^^^
+  test/raster_asset_cache_test.dart:153:18: Error: The getter 'reservedBytes' isn't defined for the type 'RasterAssetCache'.
+   - 'RasterAssetCache' is from 'package:hajnal/core/raster_asset_cache.dart' ('lib/core/raster_asset_cache.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'reservedBytes'.
+      expect(cache.reservedBytes, 0);
+                   ^^^^^^^^^^^^^
+  .
+00:00 +0 -1: Some tests failed.

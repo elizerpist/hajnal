@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_source_adapter_keeps_glow_before_stations_and_exact_atop_derivatives (export_walk_hybrid_test.OcclusionCompositeTest.test_source_adapter_keeps_glow_before_stations_and_exact_atop_derivatives)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/export_walk_hybrid_test.py", line 153, in test_source_adapter_keeps_glow_before_stations_and_exact_atop_derivatives
+    self.assertEqual(len(markers),8)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 0 != 8
+
+----------------------------------------------------------------------
+Ran 1 test in 1.617s
+
+FAILED (failures=1)

@@ -1,0 +1,4021 @@
+{
+  "kind": "Source SVG versus actual Flutter software screenshot, same actual camera and native pixels; not a phone benchmark",
+  "catalogRevision": "2a1c66925abd2bfe",
+  "sourceProvenance": {
+    "alkony36": {
+      "rawSource": "docs/prototypes/tarsaspalya/36-alkony-eredeti-kilato.svg",
+      "rawSourceSha256": "cf8480222de397856ca2e0f4ef6d2171c2e569e28fa2af7fe3928ae790cc0dc0",
+      "rawSourceGitBlob": "fe3fd4443d720c975ae60051c86075f5ef184dac",
+      "preparedStaticSvgSha256": "94f9a4e9fd18303be8a47749ce6f5c2af58c0335acebd7eea1149093a779d57a",
+      "preparation": "load_maps original, actors removed; 36 original foreground appended as in walk_hybrid_evidence.py",
+      "preparationSha256": {
+        "walk_hybrid_sources.py": "97636b087351ece93a2150774848ddefa55e5c2f70cb282cf9e9d891706247ec",
+        "export_walkable_path.py": "aaef9186e61f107f91bf72db365adeaddad634c7d3c7656dc32a6b887f23582c",
+        "walk_vector_artwork.py": "b9e04b2e7def191f62ede2e610928bda58a7f6e7962d0bba08d5af5e41f356fc",
+        "walk_hybrid_tiles.py": "7ba20a6c01ab751a5b8eced14e9f20975a33cdb30bf1c8ce4ffc7662c2dd3afc"
+      },
+      "rendererVersions": {
+        "librsvg": "2.60.0",
+        "cairo": "1.18.4",
+        "pillow": "11.3.0"
+      }
+    },
+    "alkony37": {
+      "rawSource": "docs/prototypes/tarsaspalya/37-alkony-vektoros.svg",
+      "rawSourceSha256": "b7caf19ec311f35c909422b9269bdf9f276895b26f489b240bbc8f6016efb3f8",
+      "rawSourceGitBlob": "f838721950722aa7b0bc9d5983ec4ff6245e8c79",
+      "preparedStaticSvgSha256": "2b2abfc7f2429f8f5c322bb29600f0ac9ee167f3ddb1d4d4c25504af4c4f0c61",
+      "preparation": "load_maps original, actors removed; 36 original foreground appended as in walk_hybrid_evidence.py",
+      "preparationSha256": {
+        "walk_hybrid_sources.py": "97636b087351ece93a2150774848ddefa55e5c2f70cb282cf9e9d891706247ec",
+        "export_walkable_path.py": "aaef9186e61f107f91bf72db365adeaddad634c7d3c7656dc32a6b887f23582c",
+        "walk_vector_artwork.py": "b9e04b2e7def191f62ede2e610928bda58a7f6e7962d0bba08d5af5e41f356fc",
+        "walk_hybrid_tiles.py": "7ba20a6c01ab751a5b8eced14e9f20975a33cdb30bf1c8ce4ffc7662c2dd3afc"
+      },
+      "rendererVersions": {
+        "librsvg": "2.60.0",
+        "cairo": "1.18.4",
+        "pillow": "11.3.0"
+      }
+    }
+  },
+  "comparisonMethod": "No resize, alignment fitting or pixel masking. Integer screenshot crop below measured HUD for camera views; direct original-source render at actual scale/DPR and fractional translation. Source alpha composited over WaterVisual.walkableWater #101c58. RGB and alpha differences remain unmasked, including known dynamic panda/shadow; no whole-image pixel-equality or automatic sharpness claim. Visual inspection is required; engine antialias and sampling may differ.",
+  "comparisons": [
+    {
+      "map": "alkony36",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr3.png",
+      "sourceSha256": "c2484d925001cc8a7bf9d0a6ede9aeb61951ec5177de1dcdbf129060f1a44afc",
+      "appSha256": "72a6cba750d4605f84e32bf3e2c0a220fe372ea488e33cd9c1825b7e46e336b5",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        1.095516975308642,
+        0.9664343278463648,
+        0.45503858024691357
+      ],
+      "maximumRgbDifference": 46,
+      "pixelsRgbDifferenceAbove16": 266,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 12,
+      "worldRect": [
+        1013.0,
+        305.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr3.png",
+      "sourceSha256": "37ccc53ca76db52d3207114b5931fe1fb57874de5ae9f7b69d7bd3297542c108",
+      "appSha256": "ddc6596e7c8f92846a66a7aeed7742042a67007bc5c4dbfc7f411aa29a40a46e",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1578.0,
+          -156.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1578.0,
+        "y": -156.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        0.8046519204389575,
+        0.46115826474622773,
+        0.34106138545953363
+      ],
+      "maximumRgbDifference": 55,
+      "pixelsRgbDifferenceAbove16": 849,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rings",
+      "density": 12,
+      "worldRect": [
+        401.0,
+        119.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr3.png",
+      "sourceSha256": "8bde5db6bf38cfc3282638b071014e0429c8c7137bcc987f2e29a1440cded6ad",
+      "appSha256": "620466cdbeeda615af96d29b07f801eb76014c2e95b6bf97b591c4df68028e31",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -986.0,
+          -2816.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -986.0,
+        "y": -2816.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        1.5841100823045267,
+        1.365519547325103,
+        0.7716872427983539
+      ],
+      "maximumRgbDifference": 47,
+      "pixelsRgbDifferenceAbove16": 713,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "road-forest",
+      "density": 12,
+      "worldRect": [
+        253.0,
+        784.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr4.png",
+      "sourceSha256": "7e951be61f0aac08702f4a0939b7be7b104b4297c578409ae5fc2cfe9532f43b",
+      "appSha256": "666aef9b03aff57337bd48958033e99a1d1f3596d0a3c3cc15f5932f9cf77a32",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-windows-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.9036463155864197,
+        0.8149397183641975,
+        0.3717722800925926
+      ],
+      "maximumRgbDifference": 19,
+      "pixelsRgbDifferenceAbove16": 17,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 16,
+      "worldRect": [
+        1013.0,
+        305.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr4.png",
+      "sourceSha256": "0ea9b5102a2102093d59539300c2936b88226f06e317e8b674e4a4c67cfc1dce",
+      "appSha256": "72f41cdf74b0490f02c9b152d6130339a8b128bf1aa2cf1a36e3533702bcd6c0",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1578.0,
+          -156.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1578.0,
+        "y": -156.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-rings-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.6580690586419753,
+        0.34247733410493825,
+        0.2780902777777778
+      ],
+      "maximumRgbDifference": 14,
+      "pixelsRgbDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rings",
+      "density": 16,
+      "worldRect": [
+        401.0,
+        119.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-road-forest-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr4.png",
+      "sourceSha256": "6e62e7c3c5e2e56b7818c4b94ad38000e145972cca69d238e255693f2736570c",
+      "appSha256": "494dd36372978eb9db6a9a91e23266af4b85fc4739a32d728a606c5aa687b489",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -986.0,
+          -2816.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -986.0,
+        "y": -2816.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-road-forest-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        1.2680054012345678,
+        1.1550940393518518,
+        0.6293108603395061
+      ],
+      "maximumRgbDifference": 17,
+      "pixelsRgbDifferenceAbove16": 2,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "road-forest",
+      "density": 16,
+      "worldRect": [
+        253.0,
+        784.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr3.png",
+      "sourceSha256": "fe83fb718d15ed9344e018e39c763afb896bf52efd7af415a51a5e60c6533503",
+      "appSha256": "f22c09566fde1c736445124261c1136bada81a4810bd1d3b0ae71eff244cc443",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        0.6507544581618656,
+        1.142326817558299,
+        0.9908753429355281
+      ],
+      "maximumRgbDifference": 68,
+      "pixelsRgbDifferenceAbove16": 1312,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 12,
+      "worldRect": [
+        406.0,
+        443.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr3.png",
+      "sourceSha256": "693c7b741d88e951e5cbd74fc761b441b2dc938dd5c5b0eab4651efc7d6aef42",
+      "appSha256": "8caf7b58906bb5425f3e4a985f0b6b35d83d7160c7dbf842e1882c9852dcf627",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1034.0,
+          232.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1034.0,
+        "y": 232.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        0.4317395404663923,
+        1.14252829218107,
+        1.099080075445816
+      ],
+      "maximumRgbDifference": 63,
+      "pixelsRgbDifferenceAbove16": 1111,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rings",
+      "density": 12,
+      "worldRect": [
+        265.0,
+        22.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr3.png",
+      "sourceSha256": "73bda631a368d065b4a9447d71547d95673952a3bea3cec6fe086632d121a452",
+      "appSha256": "3c0cfc4195aa0bbc07daede9a2a463f026098517cba127ead3e9f92307cb3c6d",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -690.0,
+          -3900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -690.0,
+        "y": -3900.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        0.7341803840877915,
+        1.108531378600823,
+        0.9298131001371742
+      ],
+      "maximumRgbDifference": 70,
+      "pixelsRgbDifferenceAbove16": 2271,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "road-forest",
+      "density": 12,
+      "worldRect": [
+        179.0,
+        1055.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr3.png",
+      "sourceSha256": "cc4321aa88c2ab9fa0b2c243332d2f6dff145142f569be8e6d22496be1eb6fb9",
+      "appSha256": "18934d9141d7afb4a511ccc33f8620f93aa0a4f5adb55130913a570f6380b877",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1914.0,
+          -800.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1914.0,
+        "y": -800.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        0.525090877914952,
+        1.1425874485596708,
+        0.9857733196159122
+      ],
+      "maximumRgbDifference": 38,
+      "pixelsRgbDifferenceAbove16": 385,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "castle-windows",
+      "density": 12,
+      "worldRect": [
+        485.0,
+        280.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/additional-views.json",
+        "sha256": "a3e74ce33f50fb7bbebafc11b2fdcbd35df7ad6be665a0ed7a2b0b773b7ce71d"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1080,
+        1080
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rail-lamp-station-12x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr3.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr3.png",
+      "sourceSha256": "573f93fdb848041da4b1a93a97975b8e75a3c16a6ba4d98624f57b6a423b2aa8",
+      "appSha256": "901d38c911999b6901baf6298d0d7cd51635633d49b6228e9ff57489bd653a6e",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -686.0,
+          -4040.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -686.0,
+        "y": -4040.0
+      },
+      "dpr": 3.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1236,
+        2676
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1236,
+        360
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr3-source-difference.png",
+      "meanRgbDifference": [
+        0.6979252400548697,
+        0.8082090192043896,
+        0.6577426268861454
+      ],
+      "maximumRgbDifference": 70,
+      "pixelsRgbDifferenceAbove16": 2191,
+      "pixels": 1166400,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rail-lamp-station",
+      "density": 12,
+      "worldRect": [
+        178.0,
+        1090.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        78.0,
+        960.0,
+        1080.0,
+        1080.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/occlusion-views.json",
+        "sha256": "d1c519c0aee47220820479761b8e14f29c458fbbe5db64e56aa8ad379c0b30a4"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr4.png",
+      "sourceSha256": "478a3c720aeb0f172e7639a0e040c9cae6d0d40ab7cc97108923ec38c3fcecec",
+      "appSha256": "dab85238065368e1b41dc057cb3b9288c7520fc2393961a17c9d498c2f32cb36",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-windows-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.37784288194444443,
+        1.0183786651234568,
+        0.8860045331790124
+      ],
+      "maximumRgbDifference": 17,
+      "pixelsRgbDifferenceAbove16": 1,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 16,
+      "worldRect": [
+        406.0,
+        443.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr4.png",
+      "sourceSha256": "cd47544bf00d7d8e99645b5501fc0a145ae6a335efd9a282584cfa4eee6109c7",
+      "appSha256": "d503c4b62b931843a20ad83d2b95bb87db4d7710e70ad63e0337c43e741a410c",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1034.0,
+          232.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1034.0,
+        "y": 232.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-rings-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.20342351466049383,
+        1.016505111882716,
+        1.037394386574074
+      ],
+      "maximumRgbDifference": 8,
+      "pixelsRgbDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rings",
+      "density": 16,
+      "worldRect": [
+        265.0,
+        22.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-road-forest-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr4.png",
+      "sourceSha256": "ab5f5be8094f0c03a49b4682142ce8e9b14f6b561387797f0056df19be773120",
+      "appSha256": "ee343361a0dd2b034f5d68a4c1c170f64f9953609d394dbfc4e26f9ecb65a0d3",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -690.0,
+          -3900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -690.0,
+        "y": -3900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-road-forest-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.3258420138888889,
+        0.8601432291666666,
+        0.7929012345679012
+      ],
+      "maximumRgbDifference": 17,
+      "pixelsRgbDifferenceAbove16": 2,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "road-forest",
+      "density": 16,
+      "worldRect": [
+        179.0,
+        1055.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-castle-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr4.png",
+      "sourceSha256": "5694e0c36d4302c2d16d6127dbf8ac80ae676735fc71b7013c171b66bbb8c062",
+      "appSha256": "72de158aefb4ad3c1fb5ec26ce2373f1d56662bb9dd0da1335ef32fda429ed0f",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1914.0,
+          -800.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1914.0,
+        "y": -800.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-castle-windows-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.13379484953703705,
+        0.9476948302469136,
+        0.9075491898148148
+      ],
+      "maximumRgbDifference": 5,
+      "pixelsRgbDifferenceAbove16": 0,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "castle-windows",
+      "density": 16,
+      "worldRect": [
+        485.0,
+        280.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/additional-views.json",
+        "sha256": "a3e74ce33f50fb7bbebafc11b2fdcbd35df7ad6be665a0ed7a2b0b773b7ce71d"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "native-closeup",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rail-lamp-station-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr4.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr4.png",
+      "sourceSha256": "84120feff302708bc4ae8e3e87a62b51a4cc91f1439354d8597ca6f9d1a1988a",
+      "appSha256": "efcfc3a1c9c158576ee5b394f8fe6d06bdb74c697e0a04336d3fbf4ec4a6baff",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -686.0,
+          -4040.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -686.0,
+        "y": -4040.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-rail-lamp-station-zoom4-dpr4-source-difference.png",
+      "meanRgbDifference": [
+        0.36735098379629627,
+        0.5921315586419753,
+        0.5312712191358024
+      ],
+      "maximumRgbDifference": 17,
+      "pixelsRgbDifferenceAbove16": 2,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rail-lamp-station",
+      "density": 16,
+      "worldRect": [
+        178.0,
+        1090.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/occlusion-views.json",
+        "sha256": "d1c519c0aee47220820479761b8e14f29c458fbbe5db64e56aa8ad379c0b30a4"
+      }
+    }
+  ],
+  "coldComparisons": [
+    {
+      "map": "alkony36",
+      "category": "cold-native",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-cold-17-windows-moving.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-cold-17-windows-moving.png",
+      "sourceSha256": "7e951be61f0aac08702f4a0939b7be7b104b4297c578409ae5fc2cfe9532f43b",
+      "appSha256": "610c6e7360befd92782a62b07761b4e903be72d57770d3fb107cbfc1b37ce762",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-cold-17-windows-moving-source-difference.png",
+      "meanRgbDifference": [
+        7.424983603395062,
+        5.789300250771605,
+        3.533215663580247
+      ],
+      "maximumRgbDifference": 128,
+      "pixelsRgbDifferenceAbove16": 338477,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 16,
+      "worldRect": [
+        1013.0,
+        305.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "cold-native",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-rings-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-cold-18-rings-moving.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-cold-18-rings-moving.png",
+      "sourceSha256": "0ea9b5102a2102093d59539300c2936b88226f06e317e8b674e4a4c67cfc1dce",
+      "appSha256": "a25c3ad3c3012357740cf1ac065043393fe18eb2e6d5b80cfaf6659225d9d105",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1578.0,
+          -156.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1578.0,
+        "y": -156.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-cold-18-rings-moving-source-difference.png",
+      "meanRgbDifference": [
+        6.7930029899691355,
+        5.110271990740741,
+        3.0592023533950616
+      ],
+      "maximumRgbDifference": 218,
+      "pixelsRgbDifferenceAbove16": 326218,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rings",
+      "density": 16,
+      "worldRect": [
+        401.0,
+        119.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "cold-native",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony36-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-cold-19-windows-moving.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-cold-19-windows-moving.png",
+      "sourceSha256": "7e951be61f0aac08702f4a0939b7be7b104b4297c578409ae5fc2cfe9532f43b",
+      "appSha256": "610c6e7360befd92782a62b07761b4e903be72d57770d3fb107cbfc1b37ce762",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -4026.0,
+          -900.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -4026.0,
+        "y": -900.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-cold-19-windows-moving-source-difference.png",
+      "meanRgbDifference": [
+        7.424983603395062,
+        5.789300250771605,
+        3.533215663580247
+      ],
+      "maximumRgbDifference": 128,
+      "pixelsRgbDifferenceAbove16": 338477,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 16,
+      "worldRect": [
+        1013.0,
+        305.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "cold-native",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-cold-42-windows-moving.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-cold-42-windows-moving.png",
+      "sourceSha256": "478a3c720aeb0f172e7639a0e040c9cae6d0d40ab7cc97108923ec38c3fcecec",
+      "appSha256": "736ce2cfe6b5e123c28624056438d15707dcad2ccb3dcf9d49c674837c43c052",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-cold-42-windows-moving-source-difference.png",
+      "meanRgbDifference": [
+        9.843409529320988,
+        8.78619888117284,
+        6.073558063271605
+      ],
+      "maximumRgbDifference": 158,
+      "pixelsRgbDifferenceAbove16": 467660,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 16,
+      "worldRect": [
+        406.0,
+        443.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "cold-native",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-rings-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-cold-43-rings-moving.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-cold-43-rings-moving.png",
+      "sourceSha256": "cd47544bf00d7d8e99645b5501fc0a145ae6a335efd9a282584cfa4eee6109c7",
+      "appSha256": "39045898d316d382d63babecc6cbcc7d4340c6132473b073da561ab14eda6130",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1034.0,
+          232.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1034.0,
+        "y": 232.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-cold-43-rings-moving-source-difference.png",
+      "meanRgbDifference": [
+        9.827473958333334,
+        8.608844521604938,
+        4.972644675925926
+      ],
+      "maximumRgbDifference": 161,
+      "pixelsRgbDifferenceAbove16": 517556,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "rings",
+      "density": 16,
+      "worldRect": [
+        265.0,
+        22.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "cold-native",
+      "pixelSize": [
+        1440,
+        1440
+      ],
+      "source": "evidence/walkable-hybrid/source-controls/alkony37-windows-16x-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-cold-44-windows-moving.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-cold-44-windows-moving.png",
+      "sourceSha256": "478a3c720aeb0f172e7639a0e040c9cae6d0d40ab7cc97108923ec38c3fcecec",
+      "appSha256": "736ce2cfe6b5e123c28624056438d15707dcad2ccb3dcf9d49c674837c43c052",
+      "camera": {
+        "matrix": [
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          4.0,
+          0.0,
+          -1598.0,
+          -1452.0,
+          0.0,
+          1.0
+        ],
+        "scale": 4.0,
+        "x": -1598.0,
+        "y": -1452.0
+      },
+      "dpr": 4.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        1648,
+        3568
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        1648,
+        480
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-cold-44-windows-moving-source-difference.png",
+      "meanRgbDifference": [
+        9.843409529320988,
+        8.78619888117284,
+        6.073558063271605
+      ],
+      "maximumRgbDifference": 158,
+      "pixelsRgbDifferenceAbove16": 467660,
+      "pixels": 2073600,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "windows",
+      "density": 16,
+      "worldRect": [
+        406.0,
+        443.0,
+        90.0,
+        90.0
+      ],
+      "physicalCrop": [
+        104.0,
+        1280.0,
+        1440.0,
+        1440.0
+      ],
+      "sourceKind": "Existing direct-source control, not a regenerated tile or screenshot",
+      "sourceControlManifest": {
+        "path": "evidence/walkable-hybrid/source-controls/views.json",
+        "sha256": "e02204802357c68a3ad1a00fbcafbcb8afdf0cfd589d32af643f4d5758d70bb5"
+      }
+    }
+  ],
+  "coldComparisonLimitation": "Undrained cold frames are transient quality evidence, separately compared and never counted among the 16 ready native-detail controls (14 original plus two explicit rail/lamp/station).",
+  "cameraComparisons": [
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-03-overview-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-03-overview-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-03-overview.png",
+      "sourceSha256": "de7e2a7c3df024307d7fa93a5aebd5e1f6f5d4e8f9ccea8120f1f3dc3d2f447b",
+      "appSha256": "89572866e070ceaf850666a2d8202b1fe879fe0cc7d830f1b0365baf9fcece28",
+      "camera": {
+        "matrix": [
+          0.3379819524200164,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.3379819524200164,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.3379819524200164,
+          0.0,
+          0.37,
+          263.06998359310916,
+          0.0,
+          1.0
+        ],
+        "scale": 0.3379819524200164,
+        "x": 0.37,
+        "y": 263.06998359310916
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-03-overview-source-difference.png",
+      "meanRgbDifference": [
+        3.4369152120327984,
+        2.225438905377534,
+        1.812886714623472
+      ],
+      "maximumRgbDifference": 231,
+      "pixelsRgbDifferenceAbove16": 19688,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        0,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "overview",
+      "density": 0.3379819524200164,
+      "worldRect": [
+        -1.094733009708738,
+        -423.3065776699031,
+        1219.0,
+        2284.1456310679614
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-04-fractional073-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-04-fractional073-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-04-fractional073.png",
+      "sourceSha256": "3809649c13ce1cbba97925216ababbe16a41f1b3f8830aeb50a399dfe7576102",
+      "appSha256": "c4c0b615996dff2752ce9dd77bc12f36fb33567ebe201f90fc75e689288f5e7c",
+      "camera": {
+        "matrix": [
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          -238.565,
+          25.410400000000017,
+          0.0,
+          1.0
+        ],
+        "scale": 0.73,
+        "x": -238.565,
+        "y": 25.410400000000017
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-04-fractional073-source-difference.png",
+      "meanRgbDifference": [
+        2.126562578600533,
+        1.5322450827506413,
+        1.1596659791740027
+      ],
+      "maximumRgbDifference": 173,
+      "pixelsRgbDifferenceAbove16": 10781,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        0,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "fractional073",
+      "density": 0.73,
+      "worldRect": [
+        326.8013698630137,
+        129.57479452054793,
+        564.3835616438356,
+        1057.5342465753424
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-05-fractional137-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-05-fractional137-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-05-fractional137.png",
+      "sourceSha256": "da7d1aa23a2c71e865bd0ec2548b9c7a7365327ce06a32d3f598466fb6cf6ce0",
+      "appSha256": "7ca6161e5472e58b8a6e03b1fd4e8846afb9fc104d3c1aa3c284ac41450196fa",
+      "camera": {
+        "matrix": [
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          -628.6450000000001,
+          -390.9224,
+          0.0,
+          1.0
+        ],
+        "scale": 1.37,
+        "x": -628.6450000000001,
+        "y": -390.9224
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-05-fractional137-source-difference.png",
+      "meanRgbDifference": [
+        3.511431661552392,
+        2.581433296443483,
+        1.7618686805171286
+      ],
+      "maximumRgbDifference": 145,
+      "pixelsRgbDifferenceAbove16": 23846,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "fractional137",
+      "density": 1.37,
+      "worldRect": [
+        458.8649635036497,
+        372.93605839416057,
+        300.72992700729924,
+        563.5036496350365
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.95-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.95-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.95-moving.png",
+      "sourceSha256": "cc4397a42ce4085aa4e36352b40270aed736b7bccbb4cc62b9abccf5c69869cb",
+      "appSha256": "62c3e3df86ce09fa5fb0b248ce78e872122afe0749ad982026216880e30ada9f",
+      "camera": {
+        "matrix": [
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          -372.655,
+          -117.70399999999991,
+          0.0,
+          1.0
+        ],
+        "scale": 0.95,
+        "x": -372.655,
+        "y": -117.70399999999991
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.95-moving-source-difference.png",
+      "meanRgbDifference": [
+        3.1876289048744906,
+        2.3142669399869207,
+        1.6642971225916796
+      ],
+      "maximumRgbDifference": 109,
+      "pixelsRgbDifferenceAbove16": 20171,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-0.95-moving",
+      "density": 0.95,
+      "worldRect": [
+        392.2684210526316,
+        250.21473684210517,
+        433.68421052631584,
+        812.6315789473684
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.99-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.99-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.99-moving.png",
+      "sourceSha256": "18df56dffdad4d6645899b0fa4779c7379a267f5b03d8465b9dd84f9add08f98",
+      "appSha256": "808363084b9e2fc6a8c9294e5fc210200254886933e5c0794fc17cdcd439bb88",
+      "camera": {
+        "matrix": [
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          -397.03499999999997,
+          -143.72479999999993,
+          0.0,
+          1.0
+        ],
+        "scale": 0.99,
+        "x": -397.03499999999997,
+        "y": -143.72479999999993
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-lod-0.99-moving-source-difference.png",
+      "meanRgbDifference": [
+        5.481915589315358,
+        3.9269392323557524,
+        2.884582977010916
+      ],
+      "maximumRgbDifference": 152,
+      "pixelsRgbDifferenceAbove16": 34006,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-0.99-moving",
+      "density": 0.99,
+      "worldRect": [
+        401.0454545454545,
+        266.3886868686868,
+        416.16161616161617,
+        779.7979797979798
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.01-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.01-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.01-moving.png",
+      "sourceSha256": "91be4484170e03d449d5a35942a0f91b8fc7bce25ac44c88e9a4687d818ce5a4",
+      "appSha256": "82401f5903bcc9cdd8b29dcc3162f0878bd356e82b13b44a12b1baca63e5e96e",
+      "camera": {
+        "matrix": [
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          -409.225,
+          -156.73520000000005,
+          0.0,
+          1.0
+        ],
+        "scale": 1.01,
+        "x": -409.225,
+        "y": -156.73520000000005
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.01-moving-source-difference.png",
+      "meanRgbDifference": [
+        5.474734644599829,
+        3.909603098747422,
+        2.876713491624327
+      ],
+      "maximumRgbDifference": 162,
+      "pixelsRgbDifferenceAbove16": 33923,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-1.01-moving",
+      "density": 1.01,
+      "worldRect": [
+        405.1732673267327,
+        273.99524752475253,
+        407.9207920792079,
+        764.3564356435644
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.05-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.05-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.05-moving.png",
+      "sourceSha256": "13eff834d36b819d995c1a3427d01558b4f31a1b8ab2ebdd7f88cf2591e47a1a",
+      "appSha256": "66970a8c1a17b672ca9b8fa7f63ae34c07d53209d5d9be9d653464e3afccdc16",
+      "camera": {
+        "matrix": [
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          -433.605,
+          -182.75600000000006,
+          0.0,
+          1.0
+        ],
+        "scale": 1.05,
+        "x": -433.605,
+        "y": -182.75600000000006
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.05-moving-source-difference.png",
+      "meanRgbDifference": [
+        3.1656521957844963,
+        2.31325456511897,
+        1.6077330348609085
+      ],
+      "maximumRgbDifference": 113,
+      "pixelsRgbDifferenceAbove16": 20255,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-1.05-moving",
+      "density": 1.05,
+      "worldRect": [
+        412.95714285714286,
+        288.3390476190477,
+        392.38095238095235,
+        735.2380952380952
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.1-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.1-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.1-moving.png",
+      "sourceSha256": "45a4b16450834da4a0d5d3390666e7e4b4a3101c595640b5fe00017f7e1f6d66",
+      "appSha256": "5123671852646921889a87bdda06e4055a0b097f90e7b4f69d40d398bbf543f0",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -464.08000000000004,
+          -215.282,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -464.08000000000004,
+        "y": -215.282
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-lod-1.1-moving-source-difference.png",
+      "meanRgbDifference": [
+        5.052200186126063,
+        3.6356173600281703,
+        2.606686075758338
+      ],
+      "maximumRgbDifference": 171,
+      "pixelsRgbDifferenceAbove16": 32161,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-1.1-moving",
+      "density": 1.1,
+      "worldRect": [
+        421.8909090909091,
+        304.8018181818182,
+        374.5454545454545,
+        701.8181818181818
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony36",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony36-lod-ready-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony36-lod-ready-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony36-lod-ready.png",
+      "sourceSha256": "45a4b16450834da4a0d5d3390666e7e4b4a3101c595640b5fe00017f7e1f6d66",
+      "appSha256": "84a44df6f563a15d465284230b97a35cf971916af2b13aa655badc67716ef761",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -464.08000000000004,
+          -215.282,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -464.08000000000004,
+        "y": -215.282
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony36-lod-ready-source-difference.png",
+      "meanRgbDifference": [
+        5.352721464862418,
+        3.869532546908798,
+        2.710303586699532
+      ],
+      "maximumRgbDifference": 181,
+      "pixelsRgbDifferenceAbove16": 34098,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-ready",
+      "density": 1.1,
+      "worldRect": [
+        421.8909090909091,
+        304.8018181818182,
+        374.5454545454545,
+        701.8181818181818
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          379.672,
+          987.48
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          367.35200000000003,
+          965.9200000000001,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-03-overview-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-03-overview-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-03-overview.png",
+      "sourceSha256": "6bf3854c71de2b0e71ded2d599593c73af584b0dff2f73ac234e6605ccac24f3",
+      "appSha256": "a3d490248293c16beb5166614b3ce8242e0f29d917e92da6a6cc2a661a8c68d1",
+      "camera": {
+        "matrix": [
+          0.6112938596491228,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.6112938596491228,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.6112938596491228,
+          0.0,
+          10.755964912280712,
+          0.29,
+          0.0,
+          1.0
+        ],
+        "scale": 0.6112938596491228,
+        "x": 10.755964912280712,
+        "y": 0.29
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-03-overview-source-difference.png",
+      "meanRgbDifference": [
+        15.904478343981086,
+        12.887271115247247,
+        8.20215113939333
+      ],
+      "maximumRgbDifference": 235,
+      "pixelsRgbDifferenceAbove16": 108108,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        0,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "overview",
+      "density": 0.6112938596491228,
+      "worldRect": [
+        -17.595408071748896,
+        195.83052914798208,
+        673.980269058296,
+        1262.8950672645742
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-04-fractional073-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-04-fractional073-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-04-fractional073.png",
+      "sourceSha256": "b229f9effc641f1afe7797b1bcca72d55154429564a1c86e526a806367d764d1",
+      "appSha256": "6eca4a8985b879de064007ba5973e82c9443d0e9c875478f4612bb44562ea640",
+      "camera": {
+        "matrix": [
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.73,
+          0.0,
+          -27.229999999999993,
+          -138.8396,
+          0.0,
+          1.0
+        ],
+        "scale": 0.73,
+        "x": -27.229999999999993,
+        "y": -138.8396
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-04-fractional073-source-difference.png",
+      "meanRgbDifference": [
+        5.9597125106896724,
+        5.005307108003421,
+        3.193913803511243
+      ],
+      "maximumRgbDifference": 166,
+      "pixelsRgbDifferenceAbove16": 38795,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "fractional073",
+      "density": 0.73,
+      "worldRect": [
+        37.30136986301369,
+        354.574794520548,
+        564.3835616438356,
+        1057.5342465753424
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-05-fractional137-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-05-fractional137-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-05-fractional137.png",
+      "sourceSha256": "7a0dacfd8e0617677e5a5e9f5bae86b16f9ae64ff45d36feca5964c632886fe4",
+      "appSha256": "c8e22713a5b5c16de17fd50639f9ca8988bda41e31f621e3985ecc35aaf18995",
+      "camera": {
+        "matrix": [
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.37,
+          0.0,
+          -232.03000000000003,
+          -699.1724000000002,
+          0.0,
+          1.0
+        ],
+        "scale": 1.37,
+        "x": -232.03000000000003,
+        "y": -699.1724000000002
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-05-fractional137-source-difference.png",
+      "meanRgbDifference": [
+        9.187509432063987,
+        7.677193898083405,
+        5.055523416670859
+      ],
+      "maximumRgbDifference": 196,
+      "pixelsRgbDifferenceAbove16": 60438,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "fractional137",
+      "density": 1.37,
+      "worldRect": [
+        169.36496350364965,
+        597.9360583941607,
+        300.72992700729924,
+        563.5036496350365
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.95-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.95-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.95-moving.png",
+      "sourceSha256": "61890ccbd1187b48e0cbdd26549d61f5fc38461965de680fa105c634c7c87363",
+      "appSha256": "7a15993ee96cae852073001d8982a3ba8815233cbfc87915fb45922e9313bad8",
+      "camera": {
+        "matrix": [
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          -97.63,
+          -331.4539999999999,
+          0.0,
+          1.0
+        ],
+        "scale": 0.95,
+        "x": -97.63,
+        "y": -331.4539999999999
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.95-moving-source-difference.png",
+      "meanRgbDifference": [
+        8.249959127722722,
+        6.807736807686504,
+        4.325997283565572
+      ],
+      "maximumRgbDifference": 181,
+      "pixelsRgbDifferenceAbove16": 57065,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-0.95-moving",
+      "density": 0.95,
+      "worldRect": [
+        102.76842105263158,
+        475.2147368421052,
+        433.68421052631584,
+        812.6315789473684
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.99-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.99-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.99-moving.png",
+      "sourceSha256": "403b133684d00b033ac893be5d18c547c8674490273f09b2d14da00ba40832d4",
+      "appSha256": "86fc30c6bfefc72948bba5a9257c2373b4e1d10b100bb7da8b5ce4e83b888695",
+      "camera": {
+        "matrix": [
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.99,
+          0.0,
+          -110.43,
+          -366.4747999999999,
+          0.0,
+          1.0
+        ],
+        "scale": 0.99,
+        "x": -110.43,
+        "y": -366.4747999999999
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-lod-0.99-moving-source-difference.png",
+      "meanRgbDifference": [
+        14.510761985009307,
+        11.65869447658333,
+        7.425018235323709
+      ],
+      "maximumRgbDifference": 215,
+      "pixelsRgbDifferenceAbove16": 95776,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-0.99-moving",
+      "density": 0.99,
+      "worldRect": [
+        111.54545454545455,
+        491.38868686868676,
+        416.16161616161617,
+        779.7979797979798
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.01-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.01-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.01-moving.png",
+      "sourceSha256": "ed5fed2f1c6614e1b24925957d852b15587a451345e1b6356fdff8aa156454ed",
+      "appSha256": "74fb33b9d745adb54319b26c9eb23c310dc1b24fa3e9416af93a042ce273f561",
+      "camera": {
+        "matrix": [
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.01,
+          0.0,
+          -116.82999999999998,
+          -383.9852,
+          0.0,
+          1.0
+        ],
+        "scale": 1.01,
+        "x": -116.82999999999998,
+        "y": -383.9852
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.01-moving-source-difference.png",
+      "meanRgbDifference": [
+        14.652488178479803,
+        11.790447834398108,
+        7.489046229689622
+      ],
+      "maximumRgbDifference": 225,
+      "pixelsRgbDifferenceAbove16": 95541,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-1.01-moving",
+      "density": 1.01,
+      "worldRect": [
+        115.67326732673266,
+        498.9952475247525,
+        407.9207920792079,
+        764.3564356435644
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.05-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.05-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.05-moving.png",
+      "sourceSha256": "55bac57e5425642d9d38a43c608142d6914080cdfd5cd8e8531c0d1295e0c7b9",
+      "appSha256": "a93b28f1718b0f448911f0f2d1e769726674088ea6ce33639259b91a80346636",
+      "camera": {
+        "matrix": [
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.05,
+          0.0,
+          -129.63,
+          -419.00600000000003,
+          0.0,
+          1.0
+        ],
+        "scale": 1.05,
+        "x": -129.63,
+        "y": -419.00600000000003
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.05-moving-source-difference.png",
+      "meanRgbDifference": [
+        8.137406308164394,
+        6.729007369585995,
+        4.289749861663061
+      ],
+      "maximumRgbDifference": 181,
+      "pixelsRgbDifferenceAbove16": 56046,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-1.05-moving",
+      "density": 1.05,
+      "worldRect": [
+        123.45714285714284,
+        513.3390476190477,
+        392.38095238095235,
+        735.2380952380952
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.1-moving-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.1-moving-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.1-moving.png",
+      "sourceSha256": "7d220754d2ff66d1031db7a45e71ec755485f7cb09ebbca16acda9c11dddba76",
+      "appSha256": "9d0ebf655707d1bc73a27a59a160a8263619e955827f80f3919b2b7d45fc0e86",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -145.63,
+          -462.782,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -145.63,
+        "y": -462.782
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-lod-1.1-moving-source-difference.png",
+      "meanRgbDifference": [
+        13.39237071784295,
+        10.868259218270536,
+        6.991790960309875
+      ],
+      "maximumRgbDifference": 220,
+      "pixelsRgbDifferenceAbove16": 88299,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-1.1-moving",
+      "density": 1.1,
+      "worldRect": [
+        132.39090909090908,
+        529.801818181818,
+        374.5454545454545,
+        701.8181818181818
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    },
+    {
+      "map": "alkony37",
+      "category": "camera",
+      "pixelSize": [
+        412,
+        772
+      ],
+      "source": "evidence/walkable-hybrid/app-captures/alkony37-lod-ready-direct-source.png",
+      "app": "evidence/walkable-hybrid/app-captures/alkony37-lod-ready-map-crop.png",
+      "fullCapture": "evidence/walkable-hybrid/app-captures/alkony37-lod-ready.png",
+      "sourceSha256": "7d220754d2ff66d1031db7a45e71ec755485f7cb09ebbca16acda9c11dddba76",
+      "appSha256": "1165a07dd2c73fbd346df9416771430a9fd1eb49e83a4b0c4e4b148caf39c34b",
+      "camera": {
+        "matrix": [
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.1,
+          0.0,
+          -145.63,
+          -462.782,
+          0.0,
+          1.0
+        ],
+        "scale": 1.1,
+        "x": -145.63,
+        "y": -462.782
+      },
+      "dpr": 1.0,
+      "viewportLogical": [
+        412.0,
+        892.0
+      ],
+      "nativeSize": [
+        412,
+        892
+      ],
+      "hudBoundsLogical": [
+        8.0,
+        8.0,
+        396.0,
+        112.0
+      ],
+      "hudExclusionPhysical": [
+        0,
+        0,
+        412,
+        120
+      ],
+      "difference": "evidence/walkable-hybrid/app-captures/alkony37-lod-ready-source-difference.png",
+      "meanRgbDifference": [
+        13.962337768499422,
+        11.38397932491574,
+        7.303800492982544
+      ],
+      "maximumRgbDifference": 220,
+      "pixelsRgbDifferenceAbove16": 88764,
+      "pixels": 318064,
+      "sourceAlphaRange": [
+        255,
+        255
+      ],
+      "compositedAlphaDifferenceRange": [
+        0,
+        0
+      ],
+      "view": "lod-ready",
+      "density": 1.1,
+      "worldRect": [
+        132.39090909090908,
+        529.801818181818,
+        374.5454545454545,
+        701.8181818181818
+      ],
+      "physicalCrop": [
+        0,
+        120,
+        412,
+        772
+      ],
+      "expectedDynamicDifference": {
+        "description": "Only the single common panda sprite including its shadow is absent from the static source; pixels remain unmasked",
+        "worldFoot": [
+          323.2,
+          1384.96
+        ],
+        "bob": 0.0,
+        "worldSpriteRect": [
+          310.88,
+          1363.4,
+          24.64,
+          24.64
+        ],
+        "maskApplied": false
+      }
+    }
+  ],
+  "normalAndMenuCaptures": [
+    {
+      "map": "alkony36",
+      "state": "01-initial",
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-01-initial.png"
+    },
+    {
+      "map": "alkony36",
+      "state": "02-open-menu",
+      "image": "evidence/walkable-hybrid/app-captures/alkony36-02-open-menu.png"
+    },
+    {
+      "map": "alkony37",
+      "state": "01-initial",
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-01-initial.png"
+    },
+    {
+      "map": "alkony37",
+      "state": "02-open-menu",
+      "image": "evidence/walkable-hybrid/app-captures/alkony37-02-open-menu.png"
+    }
+  ],
+  "memoryAfterRepeatedSwitchAndPressure": [
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-0.png",
+      "map": "alkony36",
+      "active_bytes": 33728476,
+      "peak_bytes": 156376320,
+      "reserved_bytes": 0,
+      "cache_budget": 51570716,
+      "queue_length": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-1.png",
+      "map": "alkony37",
+      "active_bytes": 41316576,
+      "peak_bytes": 156376320,
+      "reserved_bytes": 0,
+      "cache_budget": 59158816,
+      "queue_length": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-2.png",
+      "map": "alkony36",
+      "active_bytes": 33728476,
+      "peak_bytes": 156376320,
+      "reserved_bytes": 0,
+      "cache_budget": 51570716,
+      "queue_length": 0
+    },
+    {
+      "image": "evidence/walkable-hybrid/app-captures/memory-switch-3.png",
+      "map": "alkony37",
+      "active_bytes": 41316576,
+      "peak_bytes": 156376320,
+      "reserved_bytes": 0,
+      "cache_budget": 59158816,
+      "queue_length": 0
+    }
+  ],
+  "qualityAtFinalCapture": {
+    "incomplete_frame": 0,
+    "undersampled_frame": 12,
+    "longest_incomplete": 0,
+    "longest_undersampled": 3,
+    "total_incomplete_us": 0,
+    "longest_incomplete_us": 0,
+    "total_undersampled_us": 87725333,
+    "longest_undersampled_us": 7614566
+  },
+  "qualityDurationLimitation": "Software capture includes PNG encoding/file I/O while a frame remains displayed. Durations are harness wall time, not physical decode or input-to-present latency."
+}

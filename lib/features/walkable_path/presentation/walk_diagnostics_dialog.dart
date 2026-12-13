@@ -5,10 +5,19 @@ import '../application/walk_diagnostics.dart';
 Future<void> showWalkDiagnostics(
   BuildContext context,
   WalkDiagnostics diagnostics,
-) => showDialog<void>(
-  context: context,
-  builder: (_) => _WalkDiagnosticsDialog(diagnostics),
-);
+) async {
+  diagnostics.stop();
+  final route = DialogRoute<(String, int)>(
+    context: context,
+    builder: (_) => _WalkDiagnosticsDialog(diagnostics),
+  );
+  final choice = await Navigator.of(context, rootNavigator: true).push(route);
+  // The result arrives before the reverse transition has left the overlay.
+  await route.completed;
+  if (choice != null && context.mounted) {
+    diagnostics.start(choice.$1, choice.$2);
+  }
+}
 
 class _WalkDiagnosticsDialog extends StatefulWidget {
   const _WalkDiagnosticsDialog(this.diagnostics);
@@ -45,18 +54,13 @@ class _WalkDiagnosticsDialogState extends State<_WalkDiagnosticsDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'Az első megnyitás ideje automatikus. Külön ablakban mérd: húzás, pinch-zoom, séta, húzás+séta. Indítás után a panel bezárul. Legfeljebb 20 mp.',
+                'Az első megnyitás ideje automatikus. Külön ablakban mérd a két térképen: húzás, pinch-zoom, séta, húzás+séta. Indítás után a panel bezárul; újranyitása lezárja a mérést. Legfeljebb 20 mp.',
               ),
               DropdownButton<String>(
                 isExpanded: true,
                 value: operation,
                 items: [
-                  for (final label in [
-                    'meleg húzás',
-                    'meleg csippentés',
-                    'meleg séta',
-                    'meleg húzás+séta',
-                  ])
+                  for (final label in WalkDiagnostics.operations)
                     DropdownMenuItem(value: label, child: Text(label)),
                 ],
                 onChanged: (v) => setState(() => operation = v!),
@@ -76,8 +80,7 @@ class _WalkDiagnosticsDialogState extends State<_WalkDiagnosticsDialog> {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () {
-                  widget.diagnostics.start(operation, hz);
-                  Navigator.pop(context);
+                  Navigator.pop(context, (operation, hz));
                 },
                 child: const Text('Mérés indítása'),
               ),

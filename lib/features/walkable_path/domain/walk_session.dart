@@ -6,9 +6,10 @@ enum WalkPhase { ready, moving, disposed }
 class WalkSession {
   WalkSession(this.network, {String startVertex = 'kilato'})
     : _vertex = startVertex {
-    final start = network.vertices[startVertex];
-    if (start == null) throw ArgumentError.value(startVertex, 'startVertex');
-    _pose = start;
+    if (!network.vertices.contains(startVertex)) {
+      throw ArgumentError.value(startVertex, 'startVertex');
+    }
+    _progress = WalkProgress.atVertex(startVertex);
     _refreshReachable();
   }
 
@@ -16,7 +17,7 @@ class WalkSession {
   WalkPhase _phase = WalkPhase.ready;
   int _balance = 0;
   String _vertex;
-  late PathPoint _pose;
+  late WalkProgress _progress;
   Map<String, WalkPlan> _reachable = const {};
   WalkPlan? _activePlan;
   Duration _movementElapsed = Duration.zero;
@@ -24,7 +25,7 @@ class WalkSession {
   WalkPhase get phase => _phase;
   int get balance => _balance;
   String get vertex => _vertex;
-  PathPoint get pose => _pose;
+  WalkProgress get progress => _progress;
   Map<String, WalkPlan> get reachable => _reachable;
   WalkPlan? get activePlan => _activePlan;
   Duration get movementElapsed => _movementElapsed;
@@ -43,6 +44,7 @@ class WalkSession {
     _activePlan = plan;
     _movementElapsed = Duration.zero;
     _phase = WalkPhase.moving;
+    _progress = plan.progressAt(Duration.zero);
     return true;
   }
 
@@ -55,10 +57,10 @@ class WalkSession {
       return false;
     }
     _movementElapsed = elapsed > plan.duration ? plan.duration : elapsed;
-    _pose = plan.poseAt(_movementElapsed);
+    _progress = plan.progressAt(_movementElapsed);
     if (_movementElapsed < plan.duration) return false;
     _vertex = plan.destination;
-    _pose = network.vertices[_vertex]!;
+    _progress = WalkProgress.atVertex(_vertex);
     _activePlan = null;
     _phase = WalkPhase.ready;
     _refreshReachable();

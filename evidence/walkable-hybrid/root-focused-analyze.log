@@ -1,0 +1,10 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing 16 items...                                           
+
+   info • Use an initializing formal to assign a parameter to a field • lib/features/walkable_path/domain/walk_network.dart:30:7 • prefer_initializing_formals
+   info • Use an initializing formal to assign a parameter to a field • lib/features/walkable_path/domain/walk_network.dart:38:8 • prefer_initializing_formals
+
+2 issues found. (ran in 23.9s)

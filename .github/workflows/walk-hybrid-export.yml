@@ -1,0 +1,42 @@
+name: Offline hybrid map export
+on:
+  push:
+    branches: ['infra/hajnal-hybrid-export-*']
+permissions:
+  contents: read
+concurrency:
+  group: offline-hybrid-export-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install official offline rendering libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-pil librsvg2-2 libcairo2
+      - name: Export every map, plane and density from pinned sources
+        timeout-minutes: 160
+        run: python3 scripts/export_walk_hybrid.py
+      - name: Verify complete catalog and source controls
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s test -p export_walk_hybrid_test.py
+          python3 scripts/walk_hybrid_evidence.py
+          git rev-parse HEAD > evidence/walkable-hybrid/export-source-commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-hybrid-${{ github.sha }}
+          compression-level: 0
+          retention-days: 7
+          path: |
+            assets/walkable_hybrid/
+            evidence/walkable-hybrid/source-audit.json
+            evidence/walkable-hybrid/export-source-commit.txt
+            evidence/walkable-hybrid/export-checkpoints/
+            evidence/walkable-hybrid/source-controls/

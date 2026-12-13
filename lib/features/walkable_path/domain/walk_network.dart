@@ -1,20 +1,8 @@
 import 'dart:math' as math;
 
-class PathPoint {
-  const PathPoint(this.x, this.y);
+import 'walk_json.dart';
 
-  final double x, y;
-
-  double distanceTo(PathPoint other) =>
-      math.sqrt(math.pow(x - other.x, 2) + math.pow(y - other.y, 2));
-
-  @override
-  bool operator ==(Object other) =>
-      other is PathPoint && x == other.x && y == other.y;
-
-  @override
-  int get hashCode => Object.hash(x, y);
-}
+export 'path_point.dart';
 
 class WalkRoute {
   const WalkRoute(this.id, this.from, this.to, this.steps);
@@ -24,53 +12,33 @@ class WalkRoute {
 }
 
 class WalkSegment {
-  WalkSegment._({
+  const WalkSegment._({
     required this.id,
     required this.route,
     required this.index,
     required this.from,
     required this.to,
-    required List<PathPoint> polygon,
-    required List<PathPoint> samples,
-  }) : polygon = List.unmodifiable(polygon),
-       samples = List.unmodifiable(samples) {
-    final lengths = <double>[0];
-    for (var i = 1; i < samples.length; i++) {
-      lengths.add(lengths.last + samples[i - 1].distanceTo(samples[i]));
-    }
-    _lengths = List.unmodifiable(lengths);
-    if (_lengths.last <= 0) {
-      throw FormatException('Zero-length walking segment: $id');
-    }
-  }
+  });
 
   final String id, route, from, to;
   final int index;
-  final List<PathPoint> polygon, samples;
-  late final List<double> _lengths;
+}
 
-  /// Samples share the corrected visible projection used by overlays and hits.
-  PathPoint pointAt(double fraction) {
-    if (fraction <= 0) return samples.first;
-    if (fraction >= 1) return samples.last;
-    final distance = fraction * _lengths.last;
-    var low = 1, high = samples.length - 1;
-    while (low < high) {
-      final middle = (low + high) ~/ 2;
-      if (_lengths[middle] < distance) {
-        low = middle + 1;
-      } else {
-        high = middle;
-      }
-    }
-    final before = samples[low - 1], after = samples[low];
-    final part =
-        (distance - _lengths[low - 1]) / (_lengths[low] - _lengths[low - 1]);
-    return PathPoint(
-      before.x + (after.x - before.x) * part,
-      before.y + (after.y - before.y) * part,
-    );
-  }
+/// A projection-independent location at rest or directed progress along one edge.
+class WalkProgress {
+  const WalkProgress.atVertex(String this.vertex)
+    : segmentId = null,
+      forward = true,
+      fraction = 0;
+  const WalkProgress.onSegment({
+    required String this.segmentId,
+    required this.forward,
+    required this.fraction,
+  }) : vertex = null;
+
+  final String? vertex, segmentId;
+  final bool forward;
+  final double fraction;
 }
 
 class WalkLeg {
@@ -90,26 +58,29 @@ class WalkPlan {
   String get destination => legs.last.to;
   Duration get duration => stepDuration * cost;
 
-  PathPoint poseAt(Duration elapsed) {
+  WalkProgress progressAt(Duration elapsed) {
+    if (elapsed >= duration) return WalkProgress.atVertex(destination);
     final progress = elapsed.inMicroseconds / stepDuration.inMicroseconds;
     final index = progress.floor().clamp(0, legs.length - 1);
     final leg = legs[index];
     final fraction = (progress - index).clamp(0.0, 1.0);
-    return leg.segment.pointAt(leg.forward ? fraction : 1 - fraction);
+    return WalkProgress.onSegment(
+      segmentId: leg.segment.id,
+      forward: leg.forward,
+      fraction: fraction,
+    );
   }
 }
 
 class WalkNetwork {
   WalkNetwork._(
-    this.width,
-    this.height,
-    Map<String, PathPoint> nodes,
-    Map<String, PathPoint> vertices,
+    Set<String> nodes,
+    Set<String> vertices,
     Map<String, WalkRoute> routes,
     Map<String, WalkSegment> segments,
     Map<String, List<WalkLeg>> adjacency,
-  ) : nodes = Map.unmodifiable(nodes),
-      vertices = Map.unmodifiable(vertices),
+  ) : nodes = Set.unmodifiable(nodes),
+      vertices = Set.unmodifiable(vertices),
       routes = Map.unmodifiable(routes),
       segments = Map.unmodifiable(segments),
       _adjacency = Map.unmodifiable({
@@ -118,47 +89,40 @@ class WalkNetwork {
       });
 
   factory WalkNetwork.fromJson(Map<String, dynamic> json) {
-    final width = _number(json['width']), height = _number(json['height']);
-    if (width <= 0 || height <= 0) {
-      throw const FormatException('Invalid walking map dimensions');
+    final nodeData = json['nodes'];
+    final nodeIds = nodeData is List
+        ? nodeData.map(walkText).toList()
+        : walkObject(nodeData).keys.map(walkText).toList();
+    final nodes = nodeIds.toSet();
+    if (nodes.length != nodeIds.length) {
+      throw const FormatException('Duplicate walking node');
     }
-    final nodes = {
-      for (final entry in _object(json['nodes']).entries)
-        entry.key: _point(entry.value),
-    };
     final routes = <String, WalkRoute>{};
-    for (final value in _list(json['routes'])) {
-      final row = _object(value);
+    for (final value in walkList(json['routes'])) {
+      final row = walkObject(value);
       final route = WalkRoute(
-        _text(row['id']),
-        _text(row['from']),
-        _text(row['to']),
-        _positiveInt(row['steps']),
+        walkText(row['id']),
+        walkText(row['from']),
+        walkText(row['to']),
+        walkPositiveInt(row['steps']),
       );
       if (routes.containsKey(route.id) ||
-          !nodes.containsKey(route.from) ||
-          !nodes.containsKey(route.to) ||
+          !nodes.contains(route.from) ||
+          !nodes.contains(route.to) ||
           route.from == route.to) {
         throw FormatException('Invalid walking route: ${route.id}');
       }
       routes[route.id] = route;
     }
     final segments = <String, WalkSegment>{};
-    for (final value in _list(json['segments'])) {
-      final row = _object(value);
-      final polygon = _list(row['polygon']).map(_point).toList();
-      final samples = _list(row['samples']).map(_point).toList();
-      if (polygon.length < 3 || samples.length < 2) {
-        throw const FormatException('Incomplete walking segment geometry');
-      }
+    for (final value in walkList(json['segments'])) {
+      final row = walkObject(value);
       final segment = WalkSegment._(
-        id: _text(row['id']),
-        route: _text(row['route']),
-        index: _positiveInt(row['index']),
-        from: _text(row['from']),
-        to: _text(row['to']),
-        polygon: polygon,
-        samples: samples,
+        id: walkText(row['id']),
+        route: walkText(row['route']),
+        index: walkPositiveInt(row['index']),
+        from: walkText(row['from']),
+        to: walkText(row['to']),
       );
       if (segments.containsKey(segment.id) ||
           !routes.containsKey(segment.route)) {
@@ -190,18 +154,7 @@ class WalkNetwork {
             segment.to != to) {
           throw FormatException('Broken walking route: ${route.id}');
         }
-        for (final endpoint in [
-          (from, segment.samples.first),
-          (to, segment.samples.last),
-        ]) {
-          final previous = vertices[endpoint.$1];
-          if (previous != null && previous.distanceTo(endpoint.$2) > 0.0001) {
-            throw FormatException(
-              'Discontinuous walking vertex: ${endpoint.$1}',
-            );
-          }
-          vertices[endpoint.$1] = endpoint.$2;
-        }
+        vertices.addAll([from, to]);
         (adjacency[from] ??= []).add(WalkLeg(segment, from, to));
         (adjacency[to] ??= []).add(WalkLeg(segment, to, from));
       }
@@ -209,17 +162,16 @@ class WalkNetwork {
     for (final legs in adjacency.values) {
       legs.sort((a, b) => _compareSegments(a.segment, b.segment));
     }
-    final network = WalkNetwork._(width, height, nodes, vertices, routes, {
+    final network = WalkNetwork._(nodes, vertices, routes, {
       for (final segment in ordered) segment.id: segment,
     }, adjacency);
-    if (network.distancesFrom(nodes.keys.first).length != vertices.length) {
+    if (network.distancesFrom(nodes.first).length != vertices.length) {
       throw const FormatException('Disconnected walking network');
     }
     return network;
   }
 
-  final double width, height;
-  final Map<String, PathPoint> nodes, vertices;
+  final Set<String> nodes, vertices;
   final Map<String, WalkRoute> routes;
   final Map<String, WalkSegment> segments;
   final Map<String, List<WalkLeg>> _adjacency;
@@ -270,7 +222,7 @@ class WalkNetwork {
   ({Map<String, int> distances, Map<String, WalkLeg> previous}) _search(
     String vertex,
   ) {
-    if (!vertices.containsKey(vertex)) {
+    if (!vertices.contains(vertex)) {
       throw ArgumentError.value(vertex, 'vertex');
     }
     final distances = <String, int>{vertex: 0};
@@ -301,43 +253,4 @@ int _comparePaths(List<WalkLeg> a, List<WalkLeg> b) {
     if (compared != 0) return compared;
   }
   return a.last.to.compareTo(b.last.to);
-}
-
-Map<String, dynamic> _object(Object? value) {
-  if (value is! Map || value.keys.any((key) => key is! String)) {
-    throw const FormatException('Expected walking data object');
-  }
-  return Map<String, dynamic>.from(value);
-}
-
-List<dynamic> _list(Object? value) {
-  if (value is! List) throw const FormatException('Expected walking data list');
-  return value;
-}
-
-String _text(Object? value) {
-  if (value is! String || value.isEmpty) {
-    throw const FormatException('Expected walking identifier');
-  }
-  return value;
-}
-
-double _number(Object? value) {
-  if (value is! num || !value.isFinite) {
-    throw const FormatException('Expected finite walking coordinate');
-  }
-  return value.toDouble();
-}
-
-int _positiveInt(Object? value) {
-  if (value is! int || value <= 0) {
-    throw const FormatException('Expected positive walking count');
-  }
-  return value;
-}
-
-PathPoint _point(Object? value) {
-  final pair = _list(value);
-  if (pair.length != 2) throw const FormatException('Expected walking point');
-  return PathPoint(_number(pair[0]), _number(pair[1]));
 }

@@ -1,0 +1,1513 @@
+diff --git a/lib/core/raster_asset_cache.dart b/lib/core/raster_asset_cache.dart
+index 13648fa..7f99819 100644
+--- a/lib/core/raster_asset_cache.dart
++++ b/lib/core/raster_asset_cache.dart
+@@ -2,7 +2,8 @@ import 'dart:async';
+ import 'async/serial_preparation.dart';
+ import 'raster_image.dart';
+ 
+-/// Serial decoding, byte-bounded LRU, with the current viewport pinned.
++/// One serial decoder and byte-bounded LRU shared by raster consumers.
++/// The caller protects published frames until their last paint has completed.
+ class RasterAssetCache {
+   RasterAssetCache(
+     this.load,
+@@ -11,19 +12,29 @@ class RasterAssetCache {
+   });
+   final Future<RasterImage> Function(String) load;
+   final void Function() changed;
+-  final int maximumBytes;
++  int maximumBytes;
+   final _images = <String, RasterImage>{};
+-  Set<String> _wanted = {};
++  Set<String> _wanted = {}, _protected = {};
+   Future<void> _queue = Future.value();
+   int _revision = 0;
+   bool _disposed = false;
+-  int bytes = 0, misses = 0, decodes = 0;
++  int bytes = 0, peakBytes = 0, misses = 0, decodes = 0, staleResponses = 0;
+   int get length => _images.length;
++  int get queueLength =>
++      _wanted.where((key) => !_images.containsKey(key)).length;
+   RasterImage? operator [](String asset) => _images[asset];
+ 
+-  Future<void> prepare(Set<String> wanted) {
++  void protect(Set<String> keys) {
++    if (_disposed) return;
++    _protected = Set.of(keys);
++  }
++
++  /// Ordered wanted keys give the newest viewport priority after an in-flight
++  /// decode. Superseded queues stop; a still-needed running decode is reused.
++  Future<void> prepare(Set<String> wanted, {Set<String>? protected}) {
+     if (_disposed) return Future.value();
+     _wanted = Set.of(wanted);
++    _protected = Set.of(protected ?? wanted);
+     for (final asset in wanted) {
+       final image = _images.remove(asset);
+       if (image != null) _images[asset] = image;
+@@ -36,7 +47,9 @@ class RasterAssetCache {
+         misses++;
+         final image = await load(asset);
+         decodes++;
+-        if (_disposed) {
++        if (_disposed ||
++            (!_wanted.contains(asset) && !_protected.contains(asset))) {
++          staleResponses++;
+           image.dispose();
+           return;
+         }
+@@ -44,39 +57,48 @@ class RasterAssetCache {
+           image.dispose();
+           throw StateError('Raster asset exceeds cache byte budget: $asset');
+         }
+-        _images[asset] = image;
+-        bytes += image.bytes;
+-        _evict();
+-        if (bytes > maximumBytes) {
+-          _images.remove(asset);
+-          bytes -= image.bytes;
++        _evict(room: image.bytes);
++        if (bytes + image.bytes > maximumBytes) {
+           image.dispose();
+-          throw StateError('Visible raster assets exceed cache byte budget');
++          if (_protected.contains(asset)) {
++            throw StateError(
++              'Published raster frames exceed cache byte budget',
++            );
++          }
++          return; // Discardable prefetch cannot evict a published frame.
+         }
+-        changed();
++        _images[asset] = image;
++        bytes += image.bytes;
++        if (bytes > peakBytes) peakBytes = bytes;
++        if (_wanted.contains(asset)) changed();
+       }, () => !_disposed && revision == _revision),
+     );
+     _queue = task.catchError((Object error, StackTrace stack) {});
+     return task;
+   }
+ 
+-  void _evict() {
++  void _evict({int room = 0, bool allUnprotected = false}) {
+     for (final asset in _images.keys.toList()) {
+-      if (bytes <= maximumBytes) break;
+-      if (_wanted.contains(asset)) continue;
++      if (!allUnprotected && bytes + room <= maximumBytes) break;
++      if (_protected.contains(asset)) continue;
+       final image = _images.remove(asset)!;
+       bytes -= image.bytes;
+       image.dispose();
+     }
+   }
+ 
++  void trim() => _evict(allUnprotected: true);
++
+   void dispose() {
++    if (_disposed) return;
+     _disposed = true;
+     _revision++;
+     for (final image in _images.values) {
+       image.dispose();
+     }
+     _images.clear();
++    _wanted = {};
++    _protected = {};
+     bytes = 0;
+   }
+ }
+diff --git a/lib/features/walkable_path/application/walk_catalog.dart b/lib/features/walkable_path/application/walk_catalog.dart
+new file mode 100644
+index 0000000..af98211
+--- /dev/null
++++ b/lib/features/walkable_path/application/walk_catalog.dart
+@@ -0,0 +1,237 @@
++import 'dart:ui' show Rect;
++import '../domain/walk_json.dart';
++
++/// Validated offline manifest. Empty cells are explicit; omissions are errors.
++class WalkCatalog {
++  WalkCatalog._(this.revision, this.graph, this.panda, this.maps, this.tiles);
++  factory WalkCatalog.fromJson(Map<String, dynamic> json) {
++    if (json['version'] != 1) {
++      throw const FormatException('Unknown walk catalog');
++    }
++    final revision = text(json['revision']);
++    final maps = <WalkMapDefinition>[];
++    final tiles = <String, WalkTile>{};
++    for (final raw in json['maps'] as List) {
++      final map = WalkMapDefinition.fromJson(
++        raw as Map<String, dynamic>,
++        revision,
++      );
++      if (maps.any((m) => m.id == map.id)) {
++        throw const FormatException('Duplicate map');
++      }
++      maps.add(map);
++      for (final layer in map.layers) {
++        for (final level in layer.levels) {
++          for (final tile in level.tiles) {
++            tiles[tile.key] = tile;
++          }
++        }
++      }
++    }
++    if (maps.map((m) => m.id).join(',') != 'alkony36,alkony37') {
++      throw const FormatException('Expected Klasszikus and Hegyvidék');
++    }
++    return WalkCatalog._(
++      revision,
++      text(json['graph']),
++      WalkPandaDefinition.fromJson(json['panda'] as Map<String, dynamic>),
++      List.unmodifiable(maps),
++      Map.unmodifiable(tiles),
++    );
++  }
++  final String revision, graph;
++  final WalkPandaDefinition panda;
++  final List<WalkMapDefinition> maps;
++  final Map<String, WalkTile> tiles;
++  WalkMapDefinition map(String id) => maps.firstWhere((m) => m.id == id);
++}
++
++class WalkMapDefinition {
++  WalkMapDefinition._(
++    this.id,
++    this.name,
++    this.preview,
++    this.geometry,
++    this.roads,
++    this.width,
++    this.height,
++    this.layers,
++  );
++  factory WalkMapDefinition.fromJson(
++    Map<String, dynamic> json,
++    String revision,
++  ) {
++    final id = text(json['id']);
++    final layers = <WalkTileLayer>[];
++    for (final raw in json['layers'] as List) {
++      final layer = raw as Map<String, dynamic>;
++      final layerId = text(layer['id']);
++      final position = text(layer['position']);
++      if (!['base', 'decoration', 'foreground'].contains(position) ||
++          layers.any((l) => l.id == layerId)) {
++        throw const FormatException('Invalid map layer');
++      }
++      final levels = <WalkTileLevel>[];
++      for (final rawLevel in layer['levels'] as List) {
++        final level = rawLevel as Map<String, dynamic>;
++        final density = positive(level['density']);
++        final columns = walkPositiveInt(level['columns']),
++            rows = walkPositiveInt(level['rows']);
++        final cells = <String>{};
++        final indexed = <int, WalkTile>{};
++        for (final rawTile in level['tiles'] as List) {
++          final tile = rawTile as Map<String, dynamic>;
++          final row = tile['row'] as int, column = tile['column'] as int;
++          if (row < 0 ||
++              row >= rows ||
++              column < 0 ||
++              column >= columns ||
++              !cells.add('$row/$column')) {
++            throw const FormatException('Invalid or duplicate tile cell');
++          }
++          final empty = tile['empty'] == true;
++          if (!empty &&
++              (!RegExp(r'^[0-9a-f]{64}$').hasMatch(text(tile['sha256'])) ||
++                  positive(tile['pixelWidth']) <= 0 ||
++                  positive(tile['pixelHeight']) <= 0)) {
++            throw const FormatException('Invalid tile image');
++          }
++          indexed[row * columns + column] = WalkTile(
++            '$revision/$id/$layerId/$density/$row/$column',
++            empty ? null : text(tile['asset']),
++            density,
++            rect(tile['dest']),
++            empty ? Rect.zero : rect(tile['source']),
++            empty,
++          );
++        }
++        if (cells.length != rows * columns) {
++          throw FormatException('Missing tile data: $id/$layerId/$density');
++        }
++        levels.add(
++          WalkTileLevel(
++            density,
++            columns,
++            rows,
++            List.unmodifiable([
++              for (var index = 0; index < rows * columns; index++)
++                indexed[index]!,
++            ]),
++          ),
++        );
++      }
++      if (levels.map((l) => l.density.toInt()).join(',') != '1,2,4,8,16') {
++        throw const FormatException('Missing LOD level');
++      }
++      layers.add(WalkTileLayer(layerId, position, List.unmodifiable(levels)));
++    }
++    if (!layers.any((l) => l.position == 'base')) {
++      throw const FormatException('Missing base layer');
++    }
++    return WalkMapDefinition._(
++      id,
++      text(json['name']),
++      text(json['preview']),
++      text(json['geometry']),
++      text(json['roads']),
++      positive(json['width']),
++      positive(json['height']),
++      List.unmodifiable(layers),
++    );
++  }
++  final String id, name, preview, geometry, roads;
++  final double width, height;
++  final List<WalkTileLayer> layers;
++}
++
++class WalkTileLayer {
++  const WalkTileLayer(this.id, this.position, this.levels);
++  final String id, position;
++  final List<WalkTileLevel> levels;
++}
++
++class WalkTileLevel {
++  const WalkTileLevel(this.density, this.columns, this.rows, this.tiles);
++  final double density;
++  final int columns, rows;
++  final List<WalkTile> tiles;
++  Iterable<WalkTile> tilesIn(Rect visible) sync* {
++    if (visible.isEmpty || tiles.isEmpty) return;
++    final w = tiles.first.destination.width, h = tiles.first.destination.height;
++    final left = (visible.left / w).floor().clamp(0, columns - 1),
++        right = (visible.right / w).floor().clamp(0, columns - 1);
++    final top = (visible.top / h).floor().clamp(0, rows - 1),
++        bottom = (visible.bottom / h).floor().clamp(0, rows - 1);
++    for (var row = top; row <= bottom; row++) {
++      for (var column = left; column <= right; column++) {
++        final tile = tiles[row * columns + column];
++        if (tile.destination.overlaps(visible)) yield tile;
++      }
++    }
++  }
++}
++
++class WalkTile {
++  const WalkTile(
++    this.key,
++    this.asset,
++    this.density,
++    this.destination,
++    this.source,
++    this.empty,
++  );
++  final String key;
++  final String? asset;
++  final double density;
++  final Rect destination, source;
++  final bool empty;
++}
++
++String text(Object? value) => walkText(value);
++
++double positive(Object? value) {
++  if (value is! num || !value.isFinite || value <= 0) {
++    throw const FormatException('Expected positive manifest number');
++  }
++  return value.toDouble();
++}
++
++Rect rect(Object? value) {
++  if (value is! List ||
++      value.length != 4 ||
++      value.any((n) => n is! num || !n.isFinite) ||
++      (value[2] as num) <= 0 ||
++      (value[3] as num) <= 0) {
++    throw const FormatException('Invalid manifest rectangle');
++  }
++  return Rect.fromLTWH(
++    (value[0] as num).toDouble(),
++    (value[1] as num).toDouble(),
++    (value[2] as num).toDouble(),
++    (value[3] as num).toDouble(),
++  );
++}
++
++class WalkPandaDefinition {
++  const WalkPandaDefinition(
++    this.asset,
++    this.width,
++    this.height,
++    this.footX,
++    this.footY,
++  );
++  factory WalkPandaDefinition.fromJson(Map<String, dynamic> json) {
++    final foot = json['foot'];
++    if (foot is! List || foot.length != 2)
++      throw const FormatException('Invalid panda foot');
++    return WalkPandaDefinition(
++      text(json['asset']),
++      positive(json['width']),
++      positive(json['height']),
++      positive(foot[0]),
++      positive(foot[1]),
++    );
++  }
++  final String asset;
++  final double width, height, footX, footY;
++}
+diff --git a/lib/features/walkable_path/application/walk_camera_view.dart b/lib/features/walkable_path/application/walk_camera_view.dart
+new file mode 100644
+index 0000000..2a5ca16
+--- /dev/null
++++ b/lib/features/walkable_path/application/walk_camera_view.dart
+@@ -0,0 +1,59 @@
++import 'dart:math' as math;
++import 'dart:ui' show Rect;
++import 'walk_view_data.dart';
++
++/// Derived camera snapshot; the TransformationController is the live owner.
++class WalkCameraView {
++  const WalkCameraView({
++    required this.scale,
++    required this.x,
++    required this.y,
++    required this.width,
++    required this.height,
++    required this.dpr,
++    this.top = 160,
++  });
++  final double scale, x, y, width, height, dpr, top;
++  Rect get visible =>
++      Rect.fromLTWH(-x / scale, -y / scale, width / scale, height / scale);
++  double minimum(double worldWidth, double worldHeight) =>
++      math.min(width / worldWidth, height / worldHeight);
++  WalkCameraView bounded(double worldWidth, double worldHeight) {
++    final zoom = scale.clamp(minimum(worldWidth, worldHeight), 4.0);
++    return WalkCameraView(
++      scale: zoom,
++      x: x.clamp(width / 2 - worldWidth * zoom, width / 2),
++      y: y.clamp(height / 2 - worldHeight * zoom, height / 2),
++      width: width,
++      height: height,
++      dpr: dpr,
++      top: top,
++    );
++  }
++
++  WalkCameraView focus(
++    WalkPoint point,
++    double worldWidth,
++    double worldHeight, {
++    bool onlyIfHidden = false,
++  }) {
++    final v = bounded(worldWidth, worldHeight);
++    final px = point.x * v.scale + v.x, py = point.y * v.scale + v.y;
++    if (onlyIfHidden &&
++        px >= 24 &&
++        px <= width - 24 &&
++        py >= top + 24 &&
++        py <= height - 24) {
++      return v;
++    }
++    return WalkCameraView(
++      scale: v.scale,
++      x: width / 2 - point.x * v.scale,
++      y: (top + height) * .5 - point.y * v.scale,
++      width: width,
++      height: height,
++      dpr: dpr,
++      top: top,
++    ).bounded(worldWidth, worldHeight);
++  }
++}
+diff --git a/lib/features/walkable_path/application/walk_tiles.dart b/lib/features/walkable_path/application/walk_tiles.dart
+new file mode 100644
+index 0000000..655c485
+--- /dev/null
++++ b/lib/features/walkable_path/application/walk_tiles.dart
+@@ -0,0 +1,105 @@
++import 'dart:math' as math;
++import 'dart:ui' show Rect;
++import '../../../core/raster_asset_cache.dart';
++import 'walk_catalog.dart';
++import 'walk_view_data.dart';
++
++/// Excludes finer coverage from coarser images, including transparent planes.
++/// Source gutters remain available for filtering; destination patches never overlap.
++WalkTileSnapshot composeWalkTiles(
++  WalkMapDefinition map,
++  Rect visible,
++  RasterAssetCache cache, {
++  double desiredDensity = 16,
++}) {
++  final view = visible.intersect(Rect.fromLTWH(0, 0, map.width, map.height));
++  if (view.isEmpty) return const WalkTileSnapshot({}, {}, true, 16);
++  final layers = <String, List<WalkRasterDraw>>{};
++  final keys = <String>{};
++  var complete = true, minDensity = double.infinity;
++  for (final layer in map.layers) {
++    var uncovered = <Rect>[view];
++    final draws = <WalkRasterDraw>[];
++    final preferred = [
++      ...layer.levels.where((l) => l.density >= desiredDensity),
++      ...layer.levels.reversed.where((l) => l.density < desiredDensity),
++    ];
++    for (final level in preferred) {
++      for (final tile in level.tilesIn(view)) {
++        if (!tile.destination.overlaps(view)) continue;
++        final image = tile.asset == null ? null : cache[tile.key];
++        if (!tile.empty && image == null) continue;
++        final next = <Rect>[];
++        for (final area in uncovered) {
++          final covered = area.intersect(tile.destination);
++          if (covered.isEmpty) {
++            next.add(area);
++            continue;
++          }
++          minDensity = math.min(minDensity, tile.density);
++          if (image != null) {
++            final ratioX = tile.source.width / tile.destination.width;
++            final ratioY = tile.source.height / tile.destination.height;
++            draws.add(
++              WalkRasterDraw(
++                tile.key,
++                image,
++                Rect.fromLTWH(
++                  tile.source.left +
++                      (covered.left - tile.destination.left) * ratioX,
++                  tile.source.top +
++                      (covered.top - tile.destination.top) * ratioY,
++                  covered.width * ratioX,
++                  covered.height * ratioY,
++                ),
++                covered,
++              ),
++            );
++            keys.add(tile.key);
++          }
++          if (area.top < covered.top) {
++            next.add(
++              Rect.fromLTRB(area.left, area.top, area.right, covered.top),
++            );
++          }
++          if (covered.bottom < area.bottom) {
++            next.add(
++              Rect.fromLTRB(area.left, covered.bottom, area.right, area.bottom),
++            );
++          }
++          if (area.left < covered.left) {
++            next.add(
++              Rect.fromLTRB(
++                area.left,
++                covered.top,
++                covered.left,
++                covered.bottom,
++              ),
++            );
++          }
++          if (covered.right < area.right) {
++            next.add(
++              Rect.fromLTRB(
++                covered.right,
++                covered.top,
++                area.right,
++                covered.bottom,
++              ),
++            );
++          }
++        }
++        uncovered = next;
++        if (uncovered.isEmpty) break;
++      }
++      if (uncovered.isEmpty) break;
++    }
++    if (uncovered.isNotEmpty) complete = false;
++    layers[layer.id] = List.unmodifiable(draws);
++  }
++  return WalkTileSnapshot(
++    Map.unmodifiable(layers),
++    Set.unmodifiable(keys),
++    complete,
++    minDensity.isFinite ? minDensity : 0,
++  );
++}
+diff --git a/lib/features/walkable_path/application/walk_view_data.dart b/lib/features/walkable_path/application/walk_view_data.dart
+index b9f7d9c..8a8c168 100644
+--- a/lib/features/walkable_path/application/walk_view_data.dart
++++ b/lib/features/walkable_path/application/walk_view_data.dart
+@@ -1,4 +1,7 @@
++import 'dart:ui' as ui;
++import '../../../core/raster_image.dart';
+ import '../../../core/retained_picture.dart';
++import 'walk_catalog.dart';
+ 
+ typedef WalkPoint = ({double x, double y});
+ typedef WalkRect = ({double x, double y, double width, double height});
+@@ -10,23 +13,77 @@ class WalkRegion {
+   final List<WalkPoint> polygon;
+ }
+ 
++class WalkRoadChunk {
++  const WalkRoadChunk(this.picture, this.bounds, this.clipBounds);
++  final RetainedPicture picture;
++  final ui.Rect bounds;
++  final bool clipBounds;
++}
++
++/// Prepared once per map. No path construction in a painter or camera update.
++class WalkPainting {
++  WalkPainting(List<WalkRegion> regions) {
++    for (final region in regions) {
++      final path = ui.Path()
++        ..addPolygon(
++          region.polygon.map((p) => ui.Offset(p.x, p.y)).toList(),
++          true,
++        );
++      paths[region.id] = path;
++      bounds[region.id] = path.getBounds();
++    }
++  }
++  final paths = <String, ui.Path>{};
++  final bounds = <String, ui.Rect>{};
++}
++
+ class WalkScene {
+-  const WalkScene({
+-    required this.width,
+-    required this.height,
++  WalkScene({
++    required this.definition,
+     required this.start,
+     required this.regions,
+-    required this.map,
+-    required this.foreground,
+-    required this.panda,
+-    required this.pandaWidth,
+-    required this.pandaHeight,
+-    required this.pandaFoot,
+-  });
+-  final double width, height, pandaWidth, pandaHeight;
+-  final WalkPoint start, pandaFoot;
++    required this.roads,
++  }) : painting = WalkPainting(regions);
++  final WalkMapDefinition definition;
++  String get id => definition.id;
++  String get name => definition.name;
++  double get width => definition.width;
++  double get height => definition.height;
++  final WalkPoint start;
+   final List<WalkRegion> regions;
+-  final RetainedPicture map, foreground, panda;
++  final List<WalkRoadChunk> roads;
++  final WalkPainting painting;
++  void dispose() {
++    for (final road in roads) {
++      road.picture.dispose();
++    }
++  }
++}
++
++class WalkRasterDraw {
++  const WalkRasterDraw(this.key, this.image, this.source, this.destination);
++  final String key;
++  final RasterImage image;
++  final ui.Rect source, destination;
++  ui.Rect get fullDestination {
++    final unitX = destination.width / source.width,
++        unitY = destination.height / source.height;
++    return ui.Rect.fromLTWH(
++      destination.left - source.left * unitX,
++      destination.top - source.top * unitY,
++      image.image.width * unitX,
++      image.image.height * unitY,
++    );
++  }
++}
++
++class WalkTileSnapshot {
++  const WalkTileSnapshot(this.layers, this.keys, this.complete, this.density);
++  static const empty = WalkTileSnapshot({}, {}, false, 0);
++  final Map<String, List<WalkRasterDraw>> layers;
++  final Set<String> keys;
++  final bool complete;
++  final double density;
+ }
+ 
+ class WalkPose {
+diff --git a/lib/features/walkable_path/application/walk_controller.dart b/lib/features/walkable_path/application/walk_controller.dart
+index 974e837..442802d 100644
+--- a/lib/features/walkable_path/application/walk_controller.dart
++++ b/lib/features/walkable_path/application/walk_controller.dart
+@@ -1,91 +1,132 @@
+ import 'dart:math' as math;
+ import 'package:flutter/foundation.dart';
+-import '../../../core/retained_picture.dart';
++import 'package:flutter/scheduler.dart';
++import '../../../core/raster_asset_cache.dart';
++import '../../../core/raster_image.dart';
+ import '../domain/walk_network.dart';
++import '../domain/walk_projection.dart';
+ import '../domain/walk_session.dart';
+ import 'walk_assets.dart';
++import 'walk_catalog.dart';
++import 'walk_camera_view.dart';
+ import 'walk_diagnostics.dart';
++import 'walk_tiles.dart';
+ import 'walk_view_data.dart';
+ 
++class _ProjectedScene {
++  const _ProjectedScene(this.projection, this.scene);
++  final WalkProjection projection;
++  final WalkScene scene;
++}
++
++/// The sole session writer and owner of atomic map/coverage publication.
+ class WalkController extends ChangeNotifier {
+   WalkController(this.assets) {
+-    diagnostics = WalkDiagnostics(counters);
++    cache = RasterAssetCache(
++      _loadImage,
++      _imagesChanged,
++      maximumBytes: 64 * 1024 * 1024,
++    );
++    diagnostics = WalkDiagnostics(counters, contextData: diagnosticContext);
+   }
+   final WalkAssets assets;
++  late final RasterAssetCache cache;
+   late final WalkDiagnostics diagnostics;
+   final pose = ValueNotifier<WalkPose>(const WalkPose((x: 0, y: 0), 0));
+-  final overlayChanged = ValueNotifier(0);
++  final overlayChanged = ValueNotifier(0), tilesChanged = ValueNotifier(0);
+   final _opening = Stopwatch()..start();
++  WalkCatalog? catalog;
+   WalkSession? _session;
++  WalkNetwork? _network;
+   WalkScene? scene;
+-  Object? error;
+-  bool _disposed = false, usable = false;
++  WalkTileSnapshot tiles = WalkTileSnapshot.empty;
++  WalkCameraView? currentView;
++  final _maps = <String, _ProjectedScene>{};
++  final _loads = <String, Future<_ProjectedScene>>{};
++  final _cameras = <String, WalkCameraView>{};
++  final _retiredKeys = <String>{};
++  Set<String> _requiredKeys = {}, _switchKeys = {};
++  bool _disposed = false, _background = false, _publicationScheduled = false;
++  bool usable = false, switching = false;
++  String? pendingMap, _retryTarget;
++  Object? error, switchError;
++  int _switchRevision = 0, _cameraRevision = 0;
+   int overlayComputations = 0,
+       pageBuilds = 0,
+-      staticPaints = 0,
++      basePaints = 0,
++      roadPaints = 0,
++      foregroundPaints = 0,
+       actorPaints = 0;
++  int cameraEvents = 0, panEvents = 0, pinchEvents = 0, movementTicks = 0;
+   int vectorLoadRequests = 0, vectorPreparations = 0, staticCreations = 0;
++  int incompleteFrames = 0,
++      undersampledFrames = 0,
++      longestIncomplete = 0,
++      longestUndersampled = 0;
++  int _incompleteRun = 0, _undersampledRun = 0;
+   int lastPrice = 0;
++  double desiredDensity = 1;
++  int get staticPaints => basePaints + foregroundPaints;
+   int get balance => _session?.balance ?? 0;
+   bool get moving => _session?.phase == WalkPhase.moving;
++  bool get canAdvance => moving && !switching && !_background;
+   Duration get movementElapsed => _session?.movementElapsed ?? Duration.zero;
++  String get mapKey => scene?.id ?? 'alkony36';
++  String get mapName => scene?.name ?? 'Klasszikus';
++  RasterImage? get panda => cache['@panda'];
++  RasterImage? preview(String id) => cache['@preview/$id'];
+   Map<String, int> _prices = const {};
+   Map<String, int> get prices => _prices;
++  Future<void>? _load;
++  Future<void> preparation = Future.value();
+   Map<String, int> counters() => {
++    'camera_event': cameraEvents,
++    'pan_event': panEvents,
++    'pinch_event': pinchEvents,
++    'movement_tick': movementTicks,
++    'base_paint': basePaints,
++    'road_paint': roadPaints,
++    'foreground_paint': foregroundPaints,
++    'actor_paint': actorPaints,
++    'static_paint': staticPaints,
++    'page_build': pageBuilds,
++    'overlay_compute': overlayComputations,
++    'static_creation': staticCreations,
+     'vector_load_request': vectorLoadRequests,
+     'vector_prepare': vectorPreparations,
+-    'static_creation': staticCreations,
+-    'overlay_compute': overlayComputations,
+-    'page_build': pageBuilds,
+-    'static_paint': staticPaints,
+-    'actor_paint': actorPaints,
++    'decode': cache.decodes,
++    'cache_miss': cache.misses,
++    'queue_length': cache.queueLength,
++    'stale_request': cache.staleResponses,
++    'active_bytes': cache.bytes,
++    'peak_bytes': cache.peakBytes,
++    'incomplete_frame': incompleteFrames,
++    'undersampled_frame': undersampledFrames,
++    'longest_incomplete': longestIncomplete,
++    'longest_undersampled': longestUndersampled,
++  };
++  Map<String, Object?> diagnosticContext() => {
++    'map': mapKey,
++    'viewport': '${currentView?.width}×${currentView?.height}',
++    'dpr': currentView?.dpr,
++    'zoom': currentView?.scale,
++    'desired_density': desiredDensity,
++    'used_density': tiles.density,
++    'cache_budget': cache.maximumBytes,
++    'switch_revision': _switchRevision,
++    'camera_revision': _cameraRevision,
+   };
+-
+-  Future<void>? _load;
+   Future<void> open() => _load ??= _open();
+   Future<void> _open() async {
+-    final loaded = <RetainedPicture>[];
+     try {
+-      final json = await assets.loadNetwork();
++      catalog = WalkCatalog.fromJson(await assets.loadCatalog());
+       if (_disposed) return;
+-      final network = WalkNetwork.fromJson(json);
+-      final pandaData = json['panda'] as Map<String, dynamic>;
+-      final vectors = json['vectors'] as Map<String, dynamic>;
+-      for (final name in ['map', 'foreground', 'panda']) {
+-        vectorLoadRequests++;
+-        final picture = await assets.loadVector(vectors[name] as String);
+-        loaded.add(picture);
+-        vectorPreparations++;
+-        if (_disposed) return;
+-      }
+-      _session = WalkSession(network);
+-      WalkPoint point(PathPoint p) => (x: p.x, y: p.y);
+-      scene = WalkScene(
+-        width: network.width,
+-        height: network.height,
+-        start: point(_session!.pose),
+-        regions: List.unmodifiable(
+-          network.segments.values.map(
+-            (s) => WalkRegion(
+-              s.id,
+-              s.route,
+-              s.index,
+-              List.unmodifiable(s.polygon.map(point)),
+-            ),
+-          ),
+-        ),
+-        map: loaded[0],
+-        foreground: loaded[1],
+-        panda: loaded[2],
+-        pandaWidth: (pandaData['width'] as num).toDouble(),
+-        pandaHeight: (pandaData['height'] as num).toDouble(),
+-        pandaFoot: (
+-          x: (pandaData['foot'][0] as num).toDouble(),
+-          y: (pandaData['foot'][1] as num).toDouble(),
+-        ),
+-      );
+-      loaded.clear(); // Ownership transfers to the complete scene.
+-      usable = true;
++      _network = WalkNetwork.fromJson(await assets.loadJson(catalog!.graph));
++      if (_disposed) return;
++      _session = WalkSession(_network!);
++      final loaded = await _loadMap('alkony36');
++      if (_disposed) return;
++      scene = loaded.scene;
+       _publishOverlay();
+       _publishPose();
+       notifyListeners();
+@@ -94,23 +135,401 @@ class WalkController extends ChangeNotifier {
+         error = e;
+         notifyListeners();
+       }
+-    } finally {
+-      for (final picture in loaded) {
+-        picture.dispose();
++    }
++  }
++
++  Future<RasterImage> _loadImage(String key) {
++    if (key == '@panda') {
++      return assets.loadImage(catalog!.panda.asset);
++    }
++    if (key.startsWith('@preview/')) {
++      return assets.loadImage(catalog!.map(key.substring(9)).preview);
++    }
++    return assets.loadImage(catalog!.tiles[key]!.asset!);
++  }
++
++  Future<_ProjectedScene> _loadMap(String id) =>
++      _loads.putIfAbsent(id, () async {
++        final roads = <WalkRoadChunk>[];
++        try {
++          final definition = catalog!.map(id);
++          final projection = WalkProjection.fromJson(
++            await assets.loadJson(definition.geometry),
++            network: _network!,
++          );
++          if (projection.width != definition.width ||
++              projection.height != definition.height) {
++            throw const FormatException('Projection/catalog dimensions differ');
++          }
++          final roadJson = await assets.loadJson(definition.roads);
++          for (final raw in roadJson['chunks'] as List) {
++            final row = raw as Map<String, dynamic>;
++            if (_disposed) throw StateError('Disposed walk route');
++            vectorLoadRequests++;
++            final picture = await assets.loadVector(row['asset'] as String);
++            roads.add(
++              WalkRoadChunk(
++                picture,
++                rect(row['bounds']),
++                row['clipBounds'] == true,
++              ),
++            );
++            vectorPreparations++;
++          }
++          if (_disposed) throw StateError('Disposed walk route');
++          WalkPoint point(PathPoint p) => (x: p.x, y: p.y);
++          final result = _ProjectedScene(
++            projection,
++            WalkScene(
++              definition: definition,
++              start: point(projection.nodes['kilato']!),
++              regions: List.unmodifiable(
++                projection.segments.values.map(
++                  (s) => WalkRegion(
++                    s.id,
++                    s.route,
++                    s.index,
++                    List.unmodifiable(s.polygon.map(point)),
++                  ),
++                ),
++              ),
++              roads: List.unmodifiable(roads),
++            ),
++          );
++          _maps[id] = result;
++          staticCreations++;
++          return result;
++        } catch (e) {
++          for (final road in roads) {
++            road.picture.dispose();
++          }
++          _loads.remove(id);
++          rethrow;
++        }
++      });
++
++  void updateViewport(
++    WalkCameraView view, {
++    bool pan = false,
++    bool pinch = false,
++  }) {
++    if (_disposed || scene == null) return;
++    final previous = currentView;
++    currentView = view.bounded(scene!.width, scene!.height);
++    final moved =
++        previous != null &&
++        (previous.x != view.x ||
++            previous.y != view.y ||
++            previous.scale != view.scale);
++    if (moved) {
++      cameraEvents++;
++      if (pinch) {
++        pinchEvents++;
++      } else if (pan)
++        panEvents++;
++    }
++    _cameraRevision++;
++    if (switching) return;
++    _publishTiles();
++    preparation = _prepareActive(_cameraRevision);
++  }
++
++  Set<String> get _sharedKeys => {
++    '@panda',
++    for (final map in catalog!.maps) '@preview/${map.id}',
++  };
++  double _density(WalkCameraView view, {bool hysteresis = true}) {
++    final need = view.scale * view.dpr;
++    var result = 16.0;
++    for (final n in [1.0, 2.0, 4.0, 8.0, 16.0]) {
++      if (n >= need) {
++        result = n;
++        break;
++      }
++    }
++    if (hysteresis && result < desiredDensity && need > result * .85) {
++      return desiredDensity;
++    }
++    return result;
++  }
++
++  Set<String> _needed(
++    WalkMapDefinition map,
++    WalkCameraView view,
++    double density, {
++    bool margin = false,
++    bool fallback = false,
++  }) {
++    final result = <String>{};
++    final visible = view.visible.inflate(margin ? 64 / view.scale : 0);
++    for (final layer in map.layers) {
++      for (final tile
++          in layer.levels
++              .firstWhere((l) => l.density == (fallback ? 1 : density))
++              .tiles) {
++        if (tile.asset != null &&
++            (fallback || tile.destination.overlaps(visible))) {
++          result.add(tile.key);
++        }
+       }
+     }
++    return result;
++  }
++
++  void _budget(WalkCameraView view) {
++    // Two scene/LOD coverages, filter halos, sparse occlusion and one decode.
++    cache.maximumBytes = math.max(
++      64 * 1024 * 1024,
++      math.min(
++        256 * 1024 * 1024,
++        (view.width * view.height * view.dpr * view.dpr * 4 * 8 +
++                16 * 1024 * 1024)
++            .ceil(),
++      ),
++    );
++  }
++
++  Future<void> _prepareActive(int revision) async {
++    final active = scene!, view = currentView!;
++    desiredDensity = _density(view);
++    _budget(view);
++    final required = {
++      ..._sharedKeys,
++      ..._needed(active.definition, view, desiredDensity),
++      ..._needed(active.definition, view, 1, fallback: true),
++    };
++    _requiredKeys = required;
++    final extra = <String>{};
++    final next = math.min(16.0, desiredDensity * 2);
++    if (view.scale * view.dpr > desiredDensity * .7) {
++      extra.addAll(_needed(active.definition, view, next, margin: true));
++    }
++    extra.addAll(
++      _needed(active.definition, view, desiredDensity, margin: true),
++    );
++    final cold = required.any((key) => cache[key] == null);
++    final watch = Stopwatch()..start();
++    try {
++      await cache.prepare(
++        {...required, ...extra},
++        protected: {...required, ...tiles.keys, ..._retiredKeys},
++      );
++      if (_disposed ||
++          switching ||
++          revision != _cameraRevision ||
++          scene != active) {
++        return;
++      }
++      _publishTiles();
++      if (required.every((key) => cache[key] != null) && tiles.complete) {
++        if (cold) diagnostics.recordCold(mapKey, watch.elapsedMilliseconds);
++        if (!usable) {
++          usable = true;
++          error = null;
++          notifyListeners();
++        }
++      }
++    } catch (e) {
++      if (!_disposed && revision == _cameraRevision && !switching) {
++        if (!usable) {
++          error = e;
++        } else {
++          switchError = e;
++        }
++        notifyListeners();
++      }
++    }
++  }
++
++  void _imagesChanged() {
++    if (_disposed || _publicationScheduled) return;
++    _publicationScheduled = true;
++    SchedulerBinding.instance.scheduleFrameCallback((_) {
++      _publicationScheduled = false;
++      if (!_disposed && !switching) _publishTiles();
++    });
++    SchedulerBinding.instance.scheduleFrame();
++  }
++
++  void _publishTiles() {
++    if (_disposed || scene == null || currentView == null) return;
++    final next = composeWalkTiles(
++      scene!.definition,
++      currentView!.visible,
++      cache,
++      desiredDensity: desiredDensity,
++    );
++    _retiredKeys.addAll(tiles.keys);
++    tiles = next;
++    cache.protect({
++      ..._requiredKeys,
++      ..._switchKeys,
++      ...next.keys,
++      ..._retiredKeys,
++    });
++    tilesChanged.value++;
++    SchedulerBinding.instance.addPostFrameCallback((_) {
++      if (_disposed) return;
++      _retiredKeys.clear();
++      cache.protect({..._requiredKeys, ..._switchKeys, ...tiles.keys});
++    });
++  }
++
++  Future<void> switchMap(String id) async {
++    if (_disposed || catalog == null || currentView == null) return;
++    catalog!.map(id);
++    final revision = ++_switchRevision;
++    if (id == mapKey) {
++      pendingMap = null;
++      switching = false;
++      _switchKeys = {};
++      switchError = null;
++      preparation = _prepareActive(_cameraRevision);
++      notifyListeners();
++      return;
++    }
++    _cameras[mapKey] = currentView!;
++    switching = true;
++    pendingMap = id;
++    _retryTarget = id;
++    switchError = null;
++    final watch = Stopwatch()..start();
++    notifyListeners();
++    try {
++      final target = await _loadMap(id);
++      if (_disposed || revision != _switchRevision) return;
++      var cameraRevision = -1;
++      late WalkCameraView targetView;
++      late Set<String> required;
++      do {
++        cameraRevision = _cameraRevision;
++        final source = currentView!;
++        final saved = _cameras[id];
++        final point = target.projection.poseAt(_session!.progress);
++        targetView =
++            WalkCameraView(
++              scale: saved?.scale ?? source.scale,
++              x: saved?.x ?? source.x,
++              y: saved?.y ?? source.y,
++              width: source.width,
++              height: source.height,
++              dpr: source.dpr,
++              top: source.top,
++            ).focus(
++              (x: point.x, y: point.y),
++              target.scene.width,
++              target.scene.height,
++              onlyIfHidden: saved != null,
++            );
++        final density = _density(targetView, hysteresis: false);
++        required = {
++          ..._sharedKeys,
++          ..._needed(target.scene.definition, targetView, density),
++          ..._needed(target.scene.definition, targetView, 1, fallback: true),
++        };
++        _switchKeys = required;
++        _budget(targetView);
++        await cache.prepare(
++          required,
++          protected: {
++            ...required,
++            ..._requiredKeys,
++            ...tiles.keys,
++            ..._retiredKeys,
++          },
++        );
++        if (_disposed || revision != _switchRevision) return;
++      } while (cameraRevision != _cameraRevision);
++      final snapshot = composeWalkTiles(
++        target.scene.definition,
++        targetView.visible,
++        cache,
++        desiredDensity: _density(targetView, hysteresis: false),
++      );
++      if (!snapshot.complete || !required.every((key) => cache[key] != null)) {
++        throw StateError('Incomplete target map');
++      }
++      SchedulerBinding.instance.scheduleFrameCallback((_) {
++        if (_disposed || revision != _switchRevision) return;
++        _retiredKeys.addAll(tiles.keys);
++        scene = target.scene;
++        currentView = targetView;
++        tiles = snapshot;
++        desiredDensity = _density(targetView, hysteresis: false);
++        _requiredKeys = required;
++        _switchKeys = {};
++        pendingMap = null;
++        usable = true;
++        _publishPose();
++        overlayChanged.value++;
++        tilesChanged.value++;
++        diagnostics.recordSwitch(id, watch.elapsedMilliseconds);
++        notifyListeners();
++      });
++      SchedulerBinding.instance.scheduleFrame();
++    } catch (e) {
++      if (!_disposed && revision == _switchRevision) {
++        switching = false;
++        pendingMap = null;
++        _switchKeys = {};
++        switchError = e;
++        preparation = _prepareActive(_cameraRevision);
++        notifyListeners();
++      }
++    }
++  }
++
++  Future<void> retryMap() =>
++      _retryTarget == null ? Future.value() : switchMap(_retryTarget!);
++  void setBackground(bool value) {
++    if (_disposed) return;
++    _background = value;
++  }
++
++  void memoryPressure() {
++    cache.protect({
++      ..._requiredKeys,
++      ..._switchKeys,
++      ...tiles.keys,
++      ..._retiredKeys,
++    });
++    cache.trim();
+   }
+ 
+   void confirmFrame() {
+-    if (!_disposed && usable && diagnostics.firstUsableMs == null) {
++    if (_disposed || !usable || !tiles.complete) return;
++    if (diagnostics.firstUsableMs == null) {
+       diagnostics.firstUsableMs = _opening.elapsedMilliseconds;
+       diagnostics.openingCounters = Map.unmodifiable(counters());
+       _opening.stop();
+     }
++    if (switching && pendingMap == null) {
++      switching = false;
++      notifyListeners();
++    }
++  }
++
++  void paintedFrame() {
++    if (!usable) return;
++    if (!tiles.complete) {
++      incompleteFrames++;
++      _incompleteRun++;
++    } else {
++      _incompleteRun = 0;
++    }
++    if (tiles.density + 1e-8 <
++        (currentView?.scale ?? 1) * (currentView?.dpr ?? 1)) {
++      undersampledFrames++;
++      _undersampledRun++;
++    } else {
++      _undersampledRun = 0;
++    }
++    longestIncomplete = math.max(longestIncomplete, _incompleteRun);
++    longestUndersampled = math.max(longestUndersampled, _undersampledRun);
+   }
+ 
+   void addStep() {
+-    if (_disposed || _session == null) return;
++    if (_disposed || _session == null || switching) return;
+     _session!.addStep();
+     if (!moving) _publishOverlay();
+     notifyListeners();
+@@ -118,6 +537,7 @@ class WalkController extends ChangeNotifier {
+ 
+   bool select(String segmentId) {
+     if (_disposed ||
++        switching ||
+         !usable ||
+         _session == null ||
+         !_session!.begin(segmentId)) {
+@@ -130,34 +550,35 @@ class WalkController extends ChangeNotifier {
+   }
+ 
+   bool tap(double x, double y, double scale) {
+-    if (moving || scene == null) return false;
+-    final active = prices;
+-    final candidates = scene!.regions;
++    if (moving || switching || scene == null) return false;
+     WalkRegion? best;
+     var bestEdge = double.infinity, bestDistance = double.infinity;
+     final tolerance = scale < 1 ? 3 / scale : 0.0;
+-    for (final region in candidates) {
+-      final inside = _inside(region.polygon, x, y);
+-      final edge = _edgeDistance(region.polygon, x, y);
++    for (final region in scene!.regions) {
++      final inside = _inside(region.polygon, x, y),
++          edge = _edgeDistance(region.polygon, x, y);
+       if (!inside && edge > tolerance) continue;
+       final cx =
+-          region.polygon.fold(0.0, (v, p) => v + p.x) / region.polygon.length;
+-      final cy =
+-          region.polygon.fold(0.0, (v, p) => v + p.y) / region.polygon.length;
+-      final rank = inside ? -1.0 : edge;
+-      final distance = (cx - x) * (cx - x) + (cy - y) * (cy - y);
++              region.polygon.fold(0.0, (v, p) => v + p.x) /
++              region.polygon.length,
++          cy =
++              region.polygon.fold(0.0, (v, p) => v + p.y) /
++              region.polygon.length;
++      final rank = inside ? -1.0 : edge,
++          distance = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+       if (rank < bestEdge || (rank == bestEdge && distance < bestDistance)) {
+         bestEdge = rank;
+         bestDistance = distance;
+         best = region;
+       }
+     }
+-    return best != null && active.containsKey(best.id) && select(best.id);
++    return best != null && prices.containsKey(best.id) && select(best.id);
+   }
+ 
+   void advance(Duration elapsed, {bool reducedMotion = false}) {
+-    if (_disposed || !moving) return;
++    if (_disposed || !canAdvance) return;
+     final arrived = _session!.advance(elapsed);
++    movementTicks++;
+     _publishPose(reducedMotion: reducedMotion);
+     if (arrived) {
+       _publishOverlay();
+@@ -174,7 +595,7 @@ class WalkController extends ChangeNotifier {
+   }
+ 
+   void _publishPose({bool reducedMotion = false}) {
+-    final point = _session!.pose;
++    final point = _maps[mapKey]!.projection.poseAt(_session!.progress);
+     final bob = moving && !reducedMotion
+         ? math
+                   .sin(movementElapsed.inMicroseconds / 200000 * math.pi * 2)
+@@ -200,8 +621,7 @@ class WalkController extends ChangeNotifier {
+     var distance = double.infinity;
+     for (var i = 0; i < polygon.length; i++) {
+       final a = polygon[i], b = polygon[(i + 1) % polygon.length];
+-      final dx = b.x - a.x, dy = b.y - a.y;
+-      final length = dx * dx + dy * dy;
++      final dx = b.x - a.x, dy = b.y - a.y, length = dx * dx + dy * dy;
+       final t = length == 0
+           ? 0
+           : (((x - a.x) * dx + (y - a.y) * dy) / length).clamp(0, 1);
+@@ -217,15 +637,20 @@ class WalkController extends ChangeNotifier {
+ 
+   @override
+   void dispose() {
++    if (_disposed) return;
+     _disposed = true;
++    _switchRevision++;
+     _opening.stop();
+     _session?.dispose();
+-    scene?.map.dispose();
+-    scene?.foreground.dispose();
+-    scene?.panda.dispose();
++    for (final map in _maps.values) {
++      map.scene.dispose();
++    }
++    _maps.clear();
++    cache.dispose();
+     diagnostics.dispose();
+     pose.dispose();
+     overlayChanged.dispose();
++    tilesChanged.dispose();
+     super.dispose();
+   }
+ }
+diff --git a/lib/features/walkable_path/presentation/walk_painters.dart b/lib/features/walkable_path/presentation/walk_painters.dart
+index 7a5a3d3..364a735 100644
+--- a/lib/features/walkable_path/presentation/walk_painters.dart
++++ b/lib/features/walkable_path/presentation/walk_painters.dart
+@@ -3,51 +3,88 @@ import '../../../core/theme/water_visual.dart';
+ import '../application/walk_controller.dart';
+ import '../application/walk_view_data.dart';
+ 
+-/// Geometry is prepared once per scene, independently of camera and ticks.
+-class WalkPainting {
+-  WalkPainting(WalkScene scene) {
+-    for (final region in scene.regions) {
+-      final path = Path()
+-        ..addPolygon(
+-          region.polygon.map((p) => Offset(p.x, p.y)).toList(),
+-          true,
++Rect visibleWorld(TransformationController camera, Size size) =>
++    Rect.fromPoints(
++      camera.toScene(Offset.zero),
++      camera.toScene(size.bottomRight(Offset.zero)),
++    );
++
++class WalkMapPainter extends CustomPainter {
++  WalkMapPainter(this.controller, this.camera, {this.position = 'base'})
++    : scene = controller.scene,
++      super(repaint: Listenable.merge([camera, controller.tilesChanged]));
++  final String position;
++  final WalkController controller;
++  final TransformationController camera;
++  final WalkScene? scene;
++  @override
++  void paint(Canvas canvas, Size size) {
++    if (position == 'base') {
++      controller.basePaints++;
++      controller.paintedFrame();
++    } else if (position == 'foreground') {
++      controller.foregroundPaints++;
++    }
++    final current = scene;
++    if (current == null) return;
++    final paint = Paint()
++      ..filterQuality = FilterQuality.low
++      ..isAntiAlias = false;
++    canvas.save();
++    canvas.transform(camera.value.storage);
++    for (final layer in current.definition.layers) {
++      if (layer.position != position) continue;
++      for (final tile
++          in controller.tiles.layers[layer.id] ?? const <WalkRasterDraw>[]) {
++        canvas.save();
++        canvas.clipRect(tile.destination, doAntiAlias: false);
++        canvas.drawImageRect(
++          tile.image.image,
++          Rect.fromLTWH(
++            0,
++            0,
++            tile.image.image.width.toDouble(),
++            tile.image.image.height.toDouble(),
++          ),
++          tile.fullDestination,
++          paint,
+         );
+-      paths[region.id] = path;
+-      bounds[region.id] = path.getBounds();
++        canvas.restore();
++      }
+     }
++    canvas.restore();
+   }
+-  final paths = <String, Path>{};
+-  final bounds = <String, Rect>{};
+-}
+ 
+-Rect visibleWorld(TransformationController camera, Size size) {
+-  final a = camera.toScene(Offset.zero),
+-      b = camera.toScene(size.bottomRight(Offset.zero));
+-  return Rect.fromPoints(a, b);
++  @override
++  bool shouldRepaint(WalkMapPainter old) =>
++      old.scene != scene || old.position != position;
+ }
+ 
+-class WalkMapPainter extends CustomPainter {
+-  WalkMapPainter(this.controller, this.camera, {this.foreground = false})
+-    : super(repaint: camera);
+-  final bool foreground;
++class WalkBaseRoadPainter extends CustomPainter {
++  WalkBaseRoadPainter(this.controller, this.camera)
++    : scene = controller.scene,
++      super(repaint: camera);
+   final WalkController controller;
+   final TransformationController camera;
++  final WalkScene? scene;
+   @override
+   void paint(Canvas canvas, Size size) {
+-    controller.staticPaints++;
+-    final scene = controller.scene;
+-    if (scene == null) return;
++    controller.roadPaints++;
++    final visible = visibleWorld(camera, size);
+     canvas.save();
+     canvas.transform(camera.value.storage);
+-    (foreground ? scene.foreground : scene.map).draw(canvas);
++    for (final road in scene?.roads ?? const <WalkRoadChunk>[]) {
++      if (!road.bounds.overlaps(visible)) continue;
++      canvas.save();
++      if (road.clipBounds) canvas.clipRect(road.bounds, doAntiAlias: false);
++      road.picture.draw(canvas);
++      canvas.restore();
++    }
+     canvas.restore();
+   }
+ 
+   @override
+-  bool shouldRepaint(WalkMapPainter old) =>
+-      old.controller != controller ||
+-      old.camera != camera ||
+-      old.foreground != foreground;
++  bool shouldRepaint(WalkBaseRoadPainter old) => old.scene != scene;
+ }
+ 
+ class WalkRoadPainter extends CustomPainter {
+@@ -83,30 +120,40 @@ class WalkRoadPainter extends CustomPainter {
+ 
+ class WalkActorPainter extends CustomPainter {
+   WalkActorPainter(this.controller, this.camera)
+-    : super(repaint: Listenable.merge([camera, controller.pose]));
++    : scene = controller.scene,
++      super(repaint: Listenable.merge([camera, controller.pose]));
+   final WalkController controller;
+   final TransformationController camera;
++  final WalkScene? scene;
+   @override
+   void paint(Canvas canvas, Size size) {
+     controller.actorPaints++;
+-    final scene = controller.scene;
+-    if (scene == null) return;
+-    final pose = controller.pose.value, point = controller.pose.value.point;
++    final image = controller.panda;
++    if (scene == null || image == null) return;
++    final pose = controller.pose.value, point = pose.point;
+     final destination = Rect.fromLTWH(
+-      point.x - scene.pandaFoot.x,
+-      point.y - scene.pandaFoot.y - pose.bob,
+-      scene.pandaWidth,
+-      scene.pandaHeight,
++      point.x - controller.catalog!.panda.footX,
++      point.y - controller.catalog!.panda.footY - pose.bob,
++      controller.catalog!.panda.width,
++      controller.catalog!.panda.height,
+     );
+     if (!destination.overlaps(visibleWorld(camera, size))) return;
+     canvas.save();
+     canvas.transform(camera.value.storage);
+-    canvas.translate(destination.left, destination.top);
+-    canvas.scale(scene.pandaWidth / 128, scene.pandaHeight / 128);
+-    scene.panda.draw(canvas);
++    canvas.drawImageRect(
++      image.image,
++      Rect.fromLTWH(
++        0,
++        0,
++        image.image.width.toDouble(),
++        image.image.height.toDouble(),
++      ),
++      destination,
++      Paint()..filterQuality = FilterQuality.low,
++    );
+     canvas.restore();
+   }
+ 
+   @override
+-  bool shouldRepaint(WalkActorPainter old) => old.controller != controller;
++  bool shouldRepaint(WalkActorPainter old) => old.scene != scene;
+ }

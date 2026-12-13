@@ -1,0 +1,52 @@
+# Ösvény hibrid – widget/menü részfeladat
+
+Forrás: a jóváhagyott hibrid prompt §2–5, H03/H06 és az eredeti Ösvény-próbák. Tulajdonolt teszt: `test/walkable_path_widget_test.dart`. A fő végrehajtó és a fixture eredeti tulajdonosa később átadta a közös `test/helpers/walk_hybrid_test_assets.dart` tesztidőzítési adapterének és képméret-metaadatának módosítását is. Produkciós kód e widget-részfeladatban nem változott.
+
+A korábbi viselkedési próbák minden érdemi assertionje megmarad: szűk/nagybetűs HUD és diagnosztikai panel, érvénytelen/hit/tolerancia választás, 200 ms-os köztes és pontos célpozíció, kamera és lépéskeret, slop/pinch, +1 séta közben, második tap tiltása, csökkentett mozgás, háttér/pause/resume, pop/dispose/újrabelépés. A geometriai oracle a régi korrigált JSON-ból készített `WalkProjection`, a topológia az új `graph.json`; így az új domainből kivett képi mezőket nem hozzuk vissza.
+
+Újrahasználat: `test/helpers/walk_hybrid_test_assets.dart`, tényleges `WalkController`/`WalkPage`, csomagolt Roboto és MaterialIcons. Az új `AsyncWalkTestController(assets, ioZone)` a `tester.runAsync` alatt rögzített `Zone.current` zónában indítja az open/updateViewport/switchMap I/O-előkészítést; a test error-zone megmarad, nincs `Zone.root`-delegálás. A tracked alosztály csak a dispose-számot figyeli; a readiness közvetlenül a controller aktuális preparation Future-jét várja. A 4×4-es valódi `ui.Image` fixture `toImageSync`-ot használ, és tényleges pixelméretét a fake catalog is közli. Nem cserél állapotgépet, árképzést, geometriát vagy kameraműködést. A hibrid előkészítés vége és a widget-frame megvárása a usability ellenőrzés előtt történik.
+
+| ID | Forrás / kód | Elfogadási feltétel | Bizonyíték | Státusz |
+|---|---|---|---|---|
+| W-H03-01 | §2 / menü | Mindkét név és 40×40-es kész üvegház-előnézet; aktuális kiválasztás szemantikája | Végső28/28: mindkét méret, sorrend/pipa, új37 és kiválasztási szemantika PASS | DONE |
+| W-H03-02 | §2 / menü | Megnyitás pontosan megtartja a kamerát, nem indít másik mapasset-betöltést | Képmátrix + asset request lista assertion mindkét méreten sikeres | DONE |
+| W-H03-03 | §2 / interakció | Aktív sor, külső aktív-út tap, Back költség nélkül csuk; keyboard focus/Enter/Escape | Aktív sor assertion sikeres; külön outside/Back és keyboard próbák PASS | DONE |
+| W-H03-04 | §2 / HUD | 412×892-n a selector/+1/−/+ azonos második sorban, 48 pontos célok; szűk és 150% nézetben nincs overflow | RED után a közös 24PASS/3RED körben a normál második sor +48-as célok és szűk/150% nézet PASS | DONE |
+| W-H06-01 | §3–5 / regresszió | Minden eredeti mozgás/hit/gesztus/lifecycle assertion megmarad | Végső28/28: eredeti viselkedések és route.completed után egyszeri dispose/újrabelépés PASS | DONE |
+| W-H09-01 | §5–6 / warm kontroll | 1,6×-ig előkészített tartományon drag/pinch/walk/kombinált alatt nulla decode/miss/build/overlay; álló kamerán nulla statikus/út/előtérrender | Négy warm PASS, majd `runtime-static-counters-green.log`1/1 PASS az új decoration/overlay-counterrel és háromsíkos összeggel | DONE |
+| W-H03-05 | Runtime review / Page metrics | Kész target-előkészítés és commit közti méret/DPR-váltás érvényteleníti a régi target viewportot; teljes friss fedésig régi scene marad, utána320×640/DPR2 és pontos37-póz | `widget-metrics-red.log` érdemi RED után `diagnostics-widget-verified.log` PASS | DONE |
+
+A szoftveres fixture képei szintetikusak; ez a részfeladat nem vizuális artwork-átvétel vagy telefonos teljesítménymérés. Teljes suite, build és commit nem része a részfeladatnak. A végleges célzott eredmények a záradékba kerülnek.
+
+## Első teljes célzott futás
+
+`widget-adapter.log`: 20 próbából 16 PASS / 4 RED, Ubuntu/proot, `flutter test --no-pub test/walkable_path_widget_test.dart --reporter expanded`. A két menüváltásnál az awaitelt switch Future után a `pumpAndSettle` nem áll le; a következő próbában az első frame utáni map/pending/switching/coverage/error állapot külön látható lesz. A harmadik RED a fenti konkrét HUD-sorszélesség; ezt a fő végrehajtó javítja. A negyedik RED a route.completed megvárása utáni dispose assertion: 400 ms-os pump után még 0, elvárt 1. Következő pump hozzáadva a route-finalizáció frame-jének megvárására, még nem ellenőrzött; a futás közbeni pose fagyasztását a runtime-javítás véglegesíti.
+
+A négy meleg kontrollban minden decode/cache_miss/vector_prepare/static_creation/page_build/overlay_compute delta nulla. Álló kamerás sétában base/road/foreground paint delta nulla, actor paint 1 és movement_tick 1. Drag/pinch/kombinált alatt valós kameraváltozás történik. Ezek render- és erőforrás-működési bizonyítékok, nem telefonos raster-idő vagy fizikai input-to-present mérések.
+
+Korábbi várakozások a régi fixture async zónáihoz tartoztak; megszakított logjuk nem UI-eredmény. A `menu-overlap-red.log` futást a fő végrehajtó runtime RED prioritása miatt még startup közben leállítottuk; tesztassertion nem futott. A Flutter slot ezután a runtime-javítóé. A közös fixture változása miatt a korábbi resources+hybrid 18/18 eredményt a végső integrációs kapuban újra kell futtatni.
+
+## Második célzott futás és a fennmaradó tesztidőzítési okok
+
+`diagnostics-widget-green.log`: 7/7 diagnosztikai és 17/20 widgetpróba sikeres, összesen 24 PASS / 3 RED. A HUD paddingjavítása után a normál két sor, minden 48 pontos szélesség/magasság, a 320/150% nézet és mind a négy változatlan nulla-decode kontroll sikeres. A kombinált kontroll valós `camera_during_movement` deltája 2, a tiszta húzás/csippentés/séta deltája 0.
+
+A két menü RED első frame állapota régi map36 / pending37 / switching=true / teljes régi coverage / error=null. A runtime R02 szerződés szerint a commit előtti új viewport-revízió cserélheti a `controller.preparation` Future-t. A régi `lastSwitch` után indított `pumpAndSettle` csak fake időben pörgette a spinnert, az új natív I/O-fázist nem várta meg. Az új `_ready` maximum tíz frame/I/O váltásban várja az aktuális preparationt és optional queue-t, ellenőrzi a runAsync sikerét, a Future változatlanságát, a switching végét és a hibamentes állapotot. Ha nem stabilizálódik, konkrét diagnosticContexttel bukik; az új map37 és annak menü-szemantikája továbbra is kötelező assertion.
+
+A pop RED konkrét oka az installált Flutter3.41.4 Android `FadeForwardsPageTransitionsBuilder` 450 ms-os animációja (`page_transitions_theme.dart:470/473`), amely 400 ms-nál még helyesen életben tartja a route-ot. A teszt most a valódi route `reverseTransitionDuration` értékét menti pop előtt, ezt és a finalizáló frame-et várja; az első reverse frame alatt továbbra is 0 dispose és élő erőforrás kötelező. Az új readiness és duration megvárás még célzott újrafuttatásra vár. A runtime módosítás későbbi actual-painted/DPR minőségparamétereit a fő integrációs kapu is ellenőrzi.
+
+A fő végrehajtó további Page-metrics regressziót kért. Az új próba előkészíti37-et, a commitpump előtt `tester.view` méretét640×1280-ra és DPR-jét2-re állítja, és az első frame-ben még36-ot követel. A [RED](widget-metrics-red.log) ténylegesen37-et kapott, tehát a régi viewportú target korán publikálódott. A runtime tulajdonosa csak e RED után adja hozzá a korai didChangeMetrics közlést. A teszt későbbi része teljes új coverage-et,320×640/DPR2 viewportot, elegendő képsűrűséget és a37-es pontos panda-startot követel; nem vár előkészítést a kritikus első assertion előtt.
+
+## Végső célzott átvétel
+
+[`diagnostics-widget-verified.log`](diagnostics-widget-verified.log): **28/28 PASS** (7 diagnosztikai +21 widget), Ubuntu/proot, `--no-pub --no-test-assets --concurrency=1`,37 másodperc tényleges tesztidő. A tesztbundle az előző, asseteket építő futásból maradt; a Roboto appforrás és bundle SHA-256-ja egyaránt `d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134`, a MaterialIcons is a változatlan installált SDK-ból származik. A normál CI továbbra is az asseteket építő alapértelmezett tesztparancsot futtatja.
+
+Az utolsó két menühívás minden behavior-assertionje már sikeres volt, amikor a Flutter belső end-of-test ellenőrzése jelezte a SemanticsHandle túl késői `addTearDown` felszabadítását. A `try/finally` közvetlenül a tesztben adja vissza a handle-t, assertion gyengítése nélkül. A route trace megmutatta: a névleges450 ms után még `AnimationStatus.reverse/0.0` és függő finalizáció is lehet; a korlátos animáció-settle után `route.completed` valóban teljesül, és csak ezután történik egyszeri dispose. Az első reverse-frame erőforrásainak élettartama és a panda fagyasztása külön assertion maradt.
+
+A readiness egyetlen közös `settleWalkPage` implementációja a helperben van; a widget és a fő végrehajtó realasset/capture próbái ezt használják, a `AsyncWalkTestController` I/O-zóna adapterével. A végső teljes feature boundary/suite, valódi artwork-képek és fizikai telefonos teljesítmény a fő átvételi kapu feladata. E részfeladat nem futtatott teljes suite-ot, buildet vagy commitot.
+
+[`diagnostics-widget-analyze-final.log`](diagnostics-widget-analyze-final.log): az öt tulajdonolt Dart-fájl célzott elemzése tiszta,23,7 s; diff whitespace ellenőrzés is tiszta. A28/28 után a fő végrehajtó még külön `decoration_paint` és `overlay_paint` jelenlétet, álló kamerás sétánál nulla deltát és `static_paint=base+decoration+foreground` összeget kért. Az assertion fail-closed: a [kis RED](widget-static-counters-red.log) valóban a hiányzó decoration kulcson bukik, nem engedi a null==null összehasonlítást. E telemetry-only producer hozzáadása és az egyetlen meleg séta-próba GREEN-je a runtime tulajdonosához került; nincs új teljes28-as kör előírva emiatt. A W-H09-01 sor e kis GREEN megérkezéséig PARTIAL.
+
+A runtime tulajdonos által futtatott [`runtime-static-counters-green.log`](runtime-static-counters-green.log) **1/1 PASS** lezárta a későbbi telemetry-kiegészítést: base/decoration/road/overlay/foreground/static delta egyaránt0, actor1, movement_tick1. A három rasztersík összegének assertionje is sikeres; W-H09-01 így DONE. A teljes feature további vizuális és telefonos kapuit ez nem helyettesíti.
+
+
+A végső appképi összevetésből származó, 1× alatti XYZ kamera-regressziót a root külön zárta: [kártya és bizonyíték](camera-scale-plan.md), [27/27 PASS és tiszta analyze](camera-scale-green.log). Ez a teljes végleges 22 widgetet és az öt feature boundary-t futtatja, tehát a fenti korábbi 21-es csomagnál újabb. Az eredeti menü/320×640–150%/gesztus/pop/metrics assertionök változatlanul sikeresek.

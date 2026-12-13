@@ -1,0 +1,48 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart
+00:00 +0: walk rejects delayed panel frames including crossing raster
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: contains 'UI: n=0'
+  Actual: 'Bejárható Ösvény · hibrid profile kontroll\n'
+            'Build: helyi teszt\n'
+            'Művelet: meleg séta; 60 Hz; lezárva\n'
+            'Műveletazonosítás: nincs esemény\n'
+            'Kezdő környezet: {}\n'
+            'Záró környezet: {}\n'
+            'Első megnyitás → első használható frame: függőben ms\n'
+            'Első megnyitás előkészítése: {}\n'
+            'Térképválasztás → kész új kép (utolsó 32): nincs lezárt minta\n'
+            'Hideg terület → fedett kép (utolsó 32): nincs lezárt minta\n'
+            'UI: n=2, p50=0.10 ms, p95=0.10 ms; >16.67 ms: 0/2 (0.0%); egymás után max=0\n'
+            'Raster: n=2, p50=1.28 ms, p95=2.37 ms; >16.67 ms: 0/2 (0.0%); egymás után max=0\n'
+            'Elveszett timing: 0\n'
+            'Számlálóváltozás: {}\n'
+            'Záró számlálók / cache és minőség: {}\n'
+            'Engine FrameTiming, művelethez nem párosított; nem fizikai input-to-present mérés. A
+húzást, pinch-zoomot, sétát és húzás+sétát külön ablakban mérd. A szoftveres teszt nem telefonos
+eredmény.'
+   Which: does not contain 'UI: n=0'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart:32:5)
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/diagnostic_frame_timings_test.dart line 32
+The test description was:
+  walk rejects delayed panel frames including crossing raster
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: walk rejects delayed panel frames including crossing raster [E]
+  Test failed. See exception logs above.
+  The test description was: walk rejects delayed panel frames including crossing raster
+  
+00:00 +0 -1: Some tests failed.
