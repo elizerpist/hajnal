@@ -61,8 +61,15 @@ review-ban reprodukált, A-ról B-re átvitt régi pointer hibája session-kulcs
 subtree-vel javítva; a forrásváltás/seek/semantika/lezárás/reflexiós határ és
 történeti hangfájltörlés célzott utóköre 15/15 zöld.
 
-A forrástény, a fake porttal reprodukált A→B pozícióhiba és a még futtatandó
-natív kontroll külön szerepel a [hangvizsgálatban](voice-investigation.md).
+A forrástény, a fake porttal reprodukált A→B pozícióhiba és a natív
+v142/V4 kontroll külön szerepel a [hangvizsgálatban](voice-investigation.md).
 A telefonon észlelt visszaugrás oka nincs bizonyítva. Mikrofonhoz és személyes
 mentéshez nem történt hozzáférés; fizikai Android/iPhone IME és telefonos
 lejátszás nem lett tesztelve.
+
+A javított [natív candidate kontroll](https://github.com/elizerpist/hajnal/actions/runs/49169869877)
+zöld. A v142 és V4 emulátoros 16 mintája mindhárom rétegben egyezett,
+visszaugrás nélkül; a V4 27 s-os szüneteltetett seekje nem indított hangot,
+resume után 27573 ms. A `native/` fájlok a letöltött artifactokból ellenőrzöttek.
+Az eredeti telefonos visszaugrás oka továbbra is nyitott. Az 5. pont és a HUMAN
+APK a külön kért v22-jóváhagyásra vár; kész csomagot nem jelentünk.

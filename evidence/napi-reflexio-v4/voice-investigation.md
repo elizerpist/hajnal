@@ -20,6 +20,15 @@ Az új diagnosztikai sorok csak numerikus session-helyettesítőt, eseménykódo
 
 A [49168278034 futás](https://github.com/elizerpist/hajnal/actions/runs/49168278034) v142 jobja Android API35/x86_64 emulátoron sikerült: 16 mintában 349→8189 ms, a nyers AudioPlayer-, coordinator- és ténylegesen renderelt érték minden mintában egyezett (legnagyobb eltérés 0 ms). Ebben a rövid próbában nincs visszaugrás; ez nem bizonyítja az eredeti telefonos jelenség okát vagy hiányát. A v142 port nem ad natív player-state-et: ezt a trace elérhetetlenként jelöli, a `playing` külön a coordinator állapota. A [tisztított konzoltrace](native/v142-trace.txt) és [összegzése](native/v142-summary.json) megőrzött.
 
-A futás candidate jobját a harness dinamikus enum-`.name` hívása állította meg, nem mért app-regresszió. Statikus `Enum` casttal javítva, alkalmazáskód módosítása nélkül. A `flutter test` eltávolította a tesztappot, így az utólagos `run-as` kiolvasás hibaszövege nem trace. A konzolos kinyerés most exact-SHA/header/pass ellenőrzéssel zár; négy pozitív/negatív önellenőrzés igazolta. A sikeres v142 mérés megismétlése nélkül csak a javított candidate kontrollja következik. A widget fake-jei továbbra sem AudioPlayer-/telefonos eredmények.
+A futás candidate jobját a harness dinamikus enum-`.name` hívása állította meg, nem mért app-regresszió. Statikus `Enum` casttal javítva, alkalmazáskód módosítása nélkül. A `flutter test` eltávolította a tesztappot, így az utólagos `run-as` kiolvasás hibaszövege nem trace. A konzolos kinyerés most exact-SHA/header/pass ellenőrzéssel zár; négy pozitív/negatív önellenőrzés igazolta. A sikeres v142 mérés megismétlése nélkül csak a javított candidate kontrollját indítottuk. A widget fake-jei továbbra sem AudioPlayer-/telefonos eredmények.
+
+A javított kontroll [49169869877 futása](https://github.com/elizerpist/hajnal/actions/runs/49169869877) **sikeres**, forrás `8f4c7a3dbae315f0ad828de7050ebda86724060a`; a production appkód megegyezik a `07cdf308` WIP-pel. A [candidate trace](native/candidate-trace.txt) és [összegzés](native/candidate-summary.json) a ténylegesen letöltött artifactból ellenőrzött. Ez rövid lejátszásdiagnosztika, nem teljesítménybenchmark vagy telefonos elfogadás.
+
+| Android API35/x86_64 emulátoros kontroll | Minták | Pozíciótartomány | Player/coordinator/render legnagyobb eltérés | Visszaugrás |
+|---|---:|---:|---:|---|
+| v142, `93da73ce1178` | 16 | 349–8189 ms | 0 ms | nem reprodukált |
+| V4, `8f4c7a3dbae3` | 16 | 349–8189 ms | 0 ms | nem reprodukált |
+
+A V4 szüneteltetett seekje natív playeren és coordinatoron is 27000 ms, `playing=false`; resume után 27573 ms. A v142 és V4 pause-tartási assertje sikerült. A telefonon észlelt ismétlődő visszaugrás eredeti oka továbbra is **nyitott**, a kontroll azt nem reprodukálta és nem cáfolja. Fizikai Android/iPhone IME és telefonos lejátszás nem tesztelt.
 
 API-forrás: [just_audio AudioPlayer](https://pub.dev/documentation/just_audio/latest/just_audio/AudioPlayer-class.html), különösen a `positionStream`, `duration`, `seek`, `pause` és `dispose` szerződése.

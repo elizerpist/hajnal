@@ -193,8 +193,8 @@ koordinátából számol, előnézetet és garantált végső célt ad. A parent
 már pointer-downkor kizárja a seekben induló gesztust, kifutó ujj mellett is.
 A valódi reflexió-widget seek/swipe integrációja zöld. A kompakt reflexiós
 kártya a normál hangulatkártya fedő témaszerepét kapta; más panel megjelenése
-megmarad. A szintetikus, ismert hosszú hang natív kontrollja előkészített,
-de még nem futott; a telefonon látott visszaugrás okát nem állítjuk igazoltnak.
+megmarad. A szintetikus, ismert hosszú hang natív kontrollját az első helyi
+kör után futtattuk; az alábbi eredmény nem igazolja a telefonos visszaugrás okát.
 
 A három fókuszmód ugyanazt a Quill-state-et, címcontrollert és a meglévő
 IME-inset/layout tulajdonost használja. Az adott reflexió választása az app
@@ -223,7 +223,7 @@ Ez a még ki nem adott V4 jelöltben talált UI-hiba; nem minősítjük a v142
 telefonos visszaugrásának okaként.
 
 A javítások utáni teljes `flutter analyze --no-pub` hibamentes. A natív
-hangkontrollhoz pusholt WIP forrás készül; a szükséges v22 sémaengedély és a
+hangkontrollhoz WIP forrást pusholtunk; a szükséges v22 sémaengedély és a
 point-5 befejezése továbbra is a végső HUMAN kiadás feltétele.
 
 A mérési WIP `07cdf308b3b62c31b566a2e4fd7e8b2f57d7b78b` pusholva.
@@ -244,6 +244,23 @@ alkalmazáskód-változás nincs. A már sikeres v142 kontrollt nem ismételjük
 a kézi diagnosztikai workflow ezután a kiválasztott egyetlen forrást futtatja.
 Ez még nem HUMAN kiadás, és az A/B tartós válasz/teljes UI továbbra is a külön
 sémaengedélyhez kötött.
+
+A javított [49169869877 candidate kontroll](https://github.com/elizerpist/hajnal/actions/runs/49169869877)
+sikerült a `8f4c7a3dbae315f0ad828de7050ebda86724060a` forráson. A letöltött,
+exact-SHA-val ellenőrzött artifact 16 mintája 349→8189 ms, minden pontban
+player=coordinator=render (legnagyobb eltérés 0 ms), visszaugrás nélkül.
+A szüneteltetett natív seek 27000 ms, nem indít hangot; resume után 27573 ms.
+A nyers minták és összegzések az `evidence/napi-reflexio-v4/native/` alatt.
+Az emulátoros rövid kontroll egyik appváltozatban sem reprodukálta és nem
+cáfolja a telefonos jelenséget; eredeti oka továbbra is nyitott.
+
+A sémafüggetlen V4-01/02/03/04/06 szoftveres átvétele kész. Az 5. pont A/B
+válaszainak tartós tárolása és teljes UI-ja, a v21→v22 migráció, a kötelező
+valódi appút GREEN lezárása, a teljes végső HUMAN gate és az APK továbbra is
+nyitott. A kért külön sémaengedély még nem érkezett meg. A szükséges új tábla
+mezői/kapcsolatai és a kizárólag additív migráció az átvételi mátrixban konkrétan
+szerepelnek; a production v21 séma/gate változatlan, nincs HUMAN foglalás.
+A következő lépés a külön v22 engedély után az 5. pont és a teljes kiadás.
 
 Fizikai Android/iPhone IME-animációt és telefonos lejátszást nem teszteltünk.
 A Google automatikus mentés tiltása változatlan. Személyes mentést, Ösvényt,

@@ -22,7 +22,7 @@ Forrás: `HAJNAL_NAPI_REFLEXIO_V4_JAVITAS_PROMPT.md`, design commit `0581747ef51
 | ID | Forrás | Kód | Feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
 | V4-01 | prompt 1 | compact VoiceMemosPanel, téma | fedő, normál hangulatkártya-felület; többi panel megmarad | téma/widget + kép | DONE |
-| V4-02 | prompt 2 | VoicePlatform/Coordinator | címkézett player pozíció és valódi duration, késő frame/failure/completion kizárva, pause helyőrző | unit + ismert hang tisztított trace | PARTIAL |
+| V4-02 | prompt 2 | VoicePlatform/Coordinator | címkézett player pozíció és valódi duration, késő frame/failure/completion kizárva, pause helyőrző | unit + ismert hang tisztított trace | DONE |
 | V4-03 | prompt 2 | track és wizard recognizer | tap/drag seek, végső cél, paused marad, semantika/0 hossz; gesztus nem lapoz | widget/unit, A→B/lock/hiba/törlés/felvétel | DONE |
 | V4-04 | prompt 3 | ReflectionPage/EditorHost | 1→2→3→1; átalakuló/fix/felcsúszó ugyanazzal editorral és állapottal | widget, inset/motion/Android+iOS szimuláció, képek | DONE |
 | V4-05 | prompt 3 | natív IME | valódi eszközös animáció | fizikai Android/iPhone; hiányát jelöljük | PARTIAL |
@@ -40,7 +40,7 @@ A DONE szoftveres tesztet jelöl, nem fizikai telefonos elfogadást. V4-05 eszk�
 
 - V4-01/06: normál fedő témakártya widget-összehasonlítása zöld; editor 21/21, előtte–utána kivágások közvetlenül ellenőrizve.
 - V4-04: 320×640, 150%, Android/iOS × normál/csökkentett mozgás, ugyanaz a Quill-state és címcontroller, kijelölés/kompozíció/piszkozat/scroll; körbeválasztás és új route-controller preferenciája zöld. Három kép megnyitva és ellenőrizve. A választás app-munkameneten belül marad meg.
-- V4-02/03: a session, seek és gesztus elkülönítése helyileg tesztelt; a közös voice/editor, teljes boundary és érintett reflexiós widgetregresszió 232/232 zöld. A fókusz képrögzítés nélkül is zöld. Az ismert 90 s szintetikus hang natív kontrollja előkészített, nem lefuttatott mérés.
+- V4-02/03: a session, seek és gesztus elkülönítése helyileg tesztelt; a közös voice/editor, teljes boundary és érintett reflexiós widgetregresszió 232/232 zöld. A fókusz képrögzítés nélkül is zöld. Az ismert 90 s szintetikus hang natív v142/V4 kontrollja sikerült; a telefonos ok nyitott.
 - V4-07/10: v142 valós SQLite + Practice UI → Dashboard → harmadik lap RED rögzítve. Az új olvasási API 2/2 SQLite-próbája zöld és adatot nem ír; teljes UI és válasz-mentési út még nincs kész.
 - V4-08/09/12: a külön kért v22-jóváhagyásra vár. Nincs production séma-/gate-módosítás vagy HUMAN foglalás/futás. A natív méréshez külön, WIP feature-commit készül; ez nem a teljes öt pont kiadási jelöltje. A v142 régi foglalását nem használjuk újra.
 - V4-05: valódi Android/iPhone IME és lejátszás nem tesztelt. A prompt ezt őszintén jelölendő telefonos elfogadási határként engedi; a szoftveres képkocka nem fizikai bizonyíték.
@@ -86,4 +86,20 @@ A v142 jobja sikeres (16× egyező player/coordinator/render, 349→8189 ms,
 statikus `Enum` cast javítja, appkód változtatása nélkül. A konzoltrace
 kinyerése exact-SHA/header/pass feltételekkel ellenőrzött; a nemüres fájlnak
 látszó `run-as` hibaszöveg nem bizonyíték. A valid/hiányzó pass/eltérő SHA/üres
-napló négy önellenőrzése zöld. V4-02 még PARTIAL a javított candidate méréséig.
+napló négy önellenőrzése zöld. Ezt a harnesshibát a következő kontroll lezárta; az alkalmazáskód változatlan.
+
+### A sémafüggetlen kör lezárása
+
+A [49169869877 candidate kontroll](https://github.com/elizerpist/hajnal/actions/runs/49169869877)
+**zöld** a `8f4c7a3dbae315f0ad828de7050ebda86724060a` forráson. A letöltött,
+ellenőrzött trace 16 mintában 349→8189 ms: player/coordinator/render eltérés
+0 ms, visszaugrás nincs. Szüneteltetett seek 27000 ms, nem indít lejátszást;
+resume 27573 ms. A v142 kontroll már korábban ugyancsak zöld volt. Ezek
+Android API35/x86_64 emulátoros eredmények; a telefonos ok nyitott.
+
+V4-01/02/03/04/06 szoftveresen DONE. V4-07/10/11 PARTIAL, V4-08/09/12
+BLOCKED: az 5. pont A/B tartós válaszait, teljes UI-ját, migrációját és az
+APK-t a külön v22-jóváhagyás nélkül nem tekintjük késznek. A mai tiszta
+olvasás 2/2 SQLite-próbája már zöld; a kötelező valódi appút RED→GREEN
+lezárása még hátravan. A v21 schema/gate és minden régi adat változatlan.
+Fizikai Android/iPhone IME és lejátszás nem tesztelt; ez nem állított elfogadás.
