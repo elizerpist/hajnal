@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="312" viewBox="0 580 412 312">
+  <title>Hajnal · közös reflexiós háttér</title>
+  <defs>
+    <linearGradient id="sky-rose-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop id="sky-rose-start" offset="0" stop-color="#EED8E7"/><stop id="sky-rose-end" offset="1" stop-color="#EED8E7" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dawn-peach-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop id="dawn-peach-start" offset="0" stop-color="#F4D6CF"/><stop id="dawn-peach-end" offset="1" stop-color="#F4D6CF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="ridge-far-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop id="ridge-far-start" offset="0" stop-color="#D9CCE9"/><stop id="ridge-far-end" offset="1" stop-color="#D9CCE9" stop-opacity="0"/></linearGradient>
+    <linearGradient id="ridge-near-gradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop id="ridge-near-start" offset="0" stop-color="#E1D2E8"/><stop id="ridge-near-end" offset="1" stop-color="#E1D2E8" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path fill="url(#sky-rose-gradient)" d="M0 629 C66 579 110 591 180 634 S284 640 338 609 Q377 589 412 599 V892 H0Z"/>
+  <path fill="url(#dawn-peach-gradient)" d="M0 647C65 620 110 636 160 660S261 661 319 637 381 621 412 632V855H0Z"/>
+  <path fill="url(#ridge-far-gradient)" d="M0 679 Q58 611 127 638 C181 660 209 691 258 682 Q320 665 358 655 Q390 647 412 657V862H0Z"/>
+  <path fill="url(#ridge-near-gradient)" d="M0 698 C78 659 127 680 180 709 S278 715 348 690 Q389 675 412 687V885H0Z"/>
+  <path fill="url(#sky-rose-gradient)" d="M0 727 C82 689 134 705 191 726 S300 739 353 719 Q395 704 412 718V883H0Z"/>
+  <g fill="none" stroke-linecap="round">
+    <path id="horizon-light" stroke="#ECC2C2" stroke-width="2" d="M159 659q40 16 84 11"/>
+    <path id="contour-light" stroke="#FCF3FA" stroke-width="1.3" d="M0 700q75 -48 152 -7m166 -3q57 -24 94 -16"/>
+    <path id="contour-soft" stroke="#F9EDF6" stroke-width="1.3" d="M6 732q65 -38 134 -15m126 26q47 0 101 -20"/>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="20" viewBox="0 0 172 20">
+  <title>Hajnal · hangkártyadísz</title>
+  <path id="wave-accent" fill="none" stroke="#AF93D2" stroke-width="1.6" stroke-linecap="round" d="M1 8 v4 M6 6.5 v7 M11 7.5 v5 M36 8 v4 M41 5.5 v9 M46 3.5 v13 M71 4 v12 M76 6 v8 M81 8.5 v3 M106 7 v6 M111 8.5 v3 M116 6 v8 M141 8 v4 M146 5.5 v9 M151 7 v6"/>
+  <path id="wave-muted" fill="none" stroke="#CDB9DF" stroke-width="1.6" stroke-linecap="round" d="M16 4 v12 M21 6.5 v7 M26 2.5 v15 M31 4.5 v11 M51 6 v8 M56 7.5 v5 M61 4.5 v11 M66 1.5 v17 M86 6.5 v7 M91 3.5 v13 M96 7.5 v5 M101 5 v10 M121 5 v10 M126 7 v6 M131 4 v12 M136 7 v6 M156 8.5 v3 M161 6 v8 M166 8 v4 M171 8.5 v3"/>
+</svg>
