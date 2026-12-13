@@ -25,4 +25,43 @@ void main() {
     log.begin();
     expect(log.snapshot, isEmpty);
   });
+  test(
+    'playback layers use numeric source aliases and distinguish drag previews',
+    () {
+      final log = VoiceDiagnostics(enabled: true);
+      for (final event in [
+        VoiceEvent.playbackLoad,
+        VoiceEvent.playerFrame,
+        VoiceEvent.coordinatorFrame,
+        VoiceEvent.renderFrame,
+        VoiceEvent.playbackSeek,
+      ]) {
+        log.event(
+          0,
+          event,
+          session: 2,
+          positionMs: 1200,
+          durationMs: 90000,
+          playbackState: 2,
+          preview: event == VoiceEvent.renderFrame,
+        );
+      }
+      final trace = log.copySnapshot();
+      expect(trace, contains('playback.player'));
+      expect(trace, contains('playback.coordinator'));
+      expect(trace, contains('playback.render'));
+      expect(
+        trace,
+        contains('session=S2 position_ms=1200 state_code=2 preview=true'),
+      );
+      for (final forbidden in [
+        '.m4a',
+        '/voice/',
+        'memo_id=',
+        'display_title=',
+      ]) {
+        expect(trace, isNot(contains(forbidden)));
+      }
+    },
+  );
 }

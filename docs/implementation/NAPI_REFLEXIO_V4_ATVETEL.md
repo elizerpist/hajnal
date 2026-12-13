@@ -1,0 +1,80 @@
+# Napi reflexió V4 – terv és átvétel
+
+Forrás: `HAJNAL_NAPI_REFLEXIO_V4_JAVITAS_PROMPT.md`, design commit `0581747ef51758fadee01f05fdc36863064b9c0b`. Alap: HUMAN v142, `93da73ce11786512f6ccdfbddc6f9ab6ac11123e`. Külön ág: `feat/hajnal-reflexio-v4`. Referencia: `docs/prototypes/napi-reflexio/v2/`, különösen az írás és hangmemómenü PNG; V3 fókuszrajz/állapot: `evidence/napi-reflexio-v3/title-focus.png`. A V4 felülírja a V3 gradient kártyáját. Személyes adatot nem használunk.
+
+## Architektúrakártya
+
+- Mai gyakorlat: PracticeStore az élő forrás; ReflectionRepository csak olvasó nézetet készít, történeti snapshotot nem frissít. A ReflectionController birtokolja a megjelenített kártyát és a kártyaazonosítóhoz kötött szerkesztési intentet. Mentés egyetlen útja ReflectionStore → ReflectionRepository → tranzakció. A korábbi snapshot ismeretlen ID-ját nem következtetjük cím/szöveg alapján.
+- Javasolt, jóváhagyásra váró v22: reflexióhoz tartozó válasz-tábla (reflexió ID, kártya ID, mentett cím/szöveg, observation, note és noteDocument). Nincs FK a törölhető kártyára; reflexió törlésekor a válasz is törlődik. A v21 rekordokat nem írjuk át; legacy megjelenítés egyszer. Kártyaváltás nem ment és nem teljesít.
+- Lejátszás: a meglévő VoicePlatform és VoiceCoordinator tulajdona, forrás/session azonosítóval címkézett valódi player frame-ekkel és betöltött időtartammal. Seek ugyanebben a portban; UI csak előnézetet és intentet kezel. A progress csak a stabil tracket frissíti. A wizard indulási kivételt kap a track tényleges hitboxára, pointer-downkor, nem utólagos visszavonást.
+- Fókusz: a v142 ReflectionPage és HajnalEditorHost marad az egyetlen layout/inset-tulajdonos; egy címmező és egy Quill-editor él mindhárom variáns alatt. Csak a fejléc térfoglalása/mozgatása különbözik. Meglévő UI-preferencia út felkutatása; ha nincs, az adott íráshoz a controllerben élő választás. Közös rail ikonok egyetlen témázott indikátorral.
+- Határok: UI nem végez I/O-t; repository nem függ UI-tól; egy voice session/seek mechanizmus és egy editor. Boundary-tesztek a viselkedési tesztektől külön futnak. A 800 sor feletti ReflectionPage a meglévő három lap prezentációját, fókuszát és wizard-gesztusát komponálja; a tartós állapot és az I/O a controller/store mögött marad. A közös editor, voice és IME-mechanizmust nem másolja. A mai gyakorlat összetettebb V4 megjelenítője külön prezentációs fájlba kerülhet, a controller marad az egyetlen állapottulajdonos.
+
+## Végrehajtás és fájltulajdon
+
+1. Követelmények, források és referenciák; reprodukáló RED teszt v142 viselkedésére; schema engedély kérése. A terv meglévő, konkrét V4 tervet hajt végre, új termékdöntés nélkül.
+2. Két független delegált rész: V) `lib/core/voice/**`, voice tesztek, voice mérési bizonyíték; E) `lib/core/editor/**`, editor tesztek és ikon-kép. V kibővíti a panelt opcionális `GlobalKey? seekTrackKey`-vel, amit a gyökér a wizard hitbox-kivételéhez beköt. A reflexió saját kártyafelületét csak a compact reflection-fogyasztó kapja.
+3. Gyökér: `lib/features/reflection/**`, practice tesztek, fókuszmódok, seek–wizard integráció, célzott tesztkoordináció. S külön tulajdon: `hajnal_database.dart/.g.dart`, új v22 fixture/gate és migrációs tesztek, kizárólag sémaengedély után. Addig csak vizsgálat és tesztterv. A közös fájlokat a delegált részek nem szerkesztik. Egy Flutter SDK tesztsáv fut egyszerre Ubuntu/proot alatt.
+4. Integrált review, célzott tesztek és reprezentatív vizuális bizonyíték. Journal és checklist tényszerű frissítése; commit és push. Teljes végső ellenőrzés egyszer az exact-SHA jóváhagyott HUMAN workflow-ban, azután aláírás. Letölthető APK bájtjain hash/aláírás/csomag/verzió/SHA ellenőrzés, helyi letöltés és átadás. Nincs helyi teljes kör vagy APK-build.
+
+## Elfogadási lista
+
+| ID | Forrás | Kód | Feltétel | Igazolás | Állapot |
+|---|---|---|---|---|---|
+| V4-01 | prompt 1 | compact VoiceMemosPanel, téma | fedő, normál hangulatkártya-felület; többi panel megmarad | téma/widget + kép | DONE |
+| V4-02 | prompt 2 | VoicePlatform/Coordinator | címkézett player pozíció és valódi duration, késő frame/failure/completion kizárva, pause helyőrző | unit + ismert hang tisztított trace | PARTIAL |
+| V4-03 | prompt 2 | track és wizard recognizer | tap/drag seek, végső cél, paused marad, semantika/0 hossz; gesztus nem lapoz | widget/unit, A→B/lock/hiba/törlés/felvétel | DONE |
+| V4-04 | prompt 3 | ReflectionPage/EditorHost | 1→2→3→1; átalakuló/fix/felcsúszó ugyanazzal editorral és állapottal | widget, inset/motion/Android+iOS szimuláció, képek | DONE |
+| V4-05 | prompt 3 | natív IME | valódi eszközös animáció | fizikai Android/iPhone; hiányát jelöljük | PARTIAL |
+| V4-06 | prompt 4 | közös editor | külön egy színcsík, glyph sötét csík nélkül, paletta/kijelölés marad | widget és vizuális kivágás | DONE |
+| V4-07 | prompt 5 | repository/controller/UI | ma completed/null snapshot mellett élő aktív; history nyitás egyezik; nincs mellékhatás | RED→GREEN valódi SQLite + Practice UI → Dashboard → 3. oldal | PARTIAL |
+| V4-08 | prompt 5 | válaszmodell/tárolás | A/B saját tartós válasz, régi válasz külön; gyors váltás nem párosít át, legacy egyszer | unit/SQLite/widget roundtrip | BLOCKED |
+| V4-09 | prompt 5 | schema/migráció | jóváhagyott additív v22; teljes v21 fixture és régi adatok/kapcsolatok megőrzése | szintetikus nem üres v21→v22, rollback, schema gate | BLOCKED |
+| V4-10 | prompt 5 | régi nap/lezárt időszak | múlt nem köt élő PracticeStore-hoz; hiba külön retry, null draft és üres állapot helyes | unit/SQLite/widget | PARTIAL |
+| V4-11 | prompt/AGENTS | határok és regresszió | nincs extra reward/timeline; backup tiltva, lock/Ösvény/archívum érintetlen | boundary + regressziós tesztek/forrásdiff | PARTIAL |
+| V4-12 | átadás | GitHub HUMAN | pusholt kód/journal, teljes zöld exact-SHA gate, egy aláírt updateable APK, tényleges hash és letöltés | Actions, signer/package/version/SHA/APK bájtok | BLOCKED |
+
+A DONE szoftveres tesztet jelöl, nem fizikai telefonos elfogadást. V4-05 eszközzel igazolásig nyitott; V4-08/09 a külön kért sémaengedélyig blokkolt.
+
+## Ellenőrzési állapot
+
+- V4-01/06: normál fedő témakártya widget-összehasonlítása zöld; editor 21/21, előtte–utána kivágások közvetlenül ellenőrizve.
+- V4-04: 320×640, 150%, Android/iOS × normál/csökkentett mozgás, ugyanaz a Quill-state és címcontroller, kijelölés/kompozíció/piszkozat/scroll; körbeválasztás és új route-controller preferenciája zöld. Három kép megnyitva és ellenőrizve. A választás app-munkameneten belül marad meg.
+- V4-02/03: a session, seek és gesztus elkülönítése helyileg tesztelt; a közös voice/editor, teljes boundary és érintett reflexiós widgetregresszió 232/232 zöld. A fókusz képrögzítés nélkül is zöld. Az ismert 90 s szintetikus hang natív kontrollja előkészített, nem lefuttatott mérés.
+- V4-07/10: v142 valós SQLite + Practice UI → Dashboard → harmadik lap RED rögzítve. Az új olvasási API 2/2 SQLite-próbája zöld és adatot nem ír; teljes UI és válasz-mentési út még nincs kész.
+- V4-08/09/12: a külön kért v22-jóváhagyásra vár. Nincs production séma-/gate-módosítás vagy HUMAN foglalás/futás. A natív méréshez külön, WIP feature-commit készül; ez nem a teljes öt pont kiadási jelöltje. A v142 régi foglalását nem használjuk újra.
+- V4-05: valódi Android/iPhone IME és lejátszás nem tesztelt. A prompt ezt őszintén jelölendő telefonos elfogadási határként engedi; a szoftveres képkocka nem fizikai bizonyíték.
+
+## A kért szűk sémaengedély tárgya
+
+Új `reflection_practice_answers` tábla: `reflection_id`, stabil `card_id`,
+mentett `title`, `card_text`, `observation`, `note`, `note_document`;
+összetett elsődleges kulcs `(reflection_id, card_id)`. Kizárólag a reflexióra
+mutató cascade FK, nincs FK a törölhető gyakorlatkártyára. A 21→22 migráció
+tranzakcióban csak ezt az üres táblát hozza létre; semmilyen régi oszlopot,
+rekordot, ID-t vagy kapcsolatot nem ír át. Nem következtet régi kártya-ID-ra.
+A v21 szintetikus fixture minden régi sorát/rowid-ját és a rollbacket ellenőrző
+`test/reflection/reflection_practice_answer_migration_test.dart` előkészítve;
+engedély nélkül a v22-re vonatkozó teszt szükségszerűen piros.
+
+### Célzott végső helyi regresszió (schema nélkül)
+
+Ubuntu/proot, `flutter test --no-pub --reporter expanded`: `test/voice`,
+`test/editor`, a teljes `test/architecture`, valamint
+`reflection_widget_test`, `reflection_swipe_test`, `reflection_v3_layout_test`,
+`reflection_v2_session_test`, `reflection_v4_focus_test`,
+`reflection_v4_seek_test`, `reflection_practice_view_v4_test` és
+`app_lock/backup_configuration_test`: **232/232 zöld**, exit 0.
+A fókuszpróbához nincs capture környezeti változó; a hangkártya két képe
+betöltött valódi fonttal, külön capture opcióval készült és megnyitva ellenőrzött.
+A production v21 séma/gate érintetlen. A teljes alkalmazásos kör nem zöldként
+jelentett: a kötelező point-5 reprodukció és a még nem engedélyezett v22-tesztek
+nem részei ennek a szűk, önálló regressziós csomagnak.
+
+A 232-es kör utáni review külön RED próbája az A-n kezdett pointert a közös
+GlobalKey-jal B-re vitte, ahol 72000 ms-os téves seek történt. A hitbox alatt
+session-azonosságú subtree megszakítja a korábbi recognizert. Az ezt követő
+seek/semantika, interrupt/close, reflexiós gesztushatár, history-deletion és
+voice-boundary célzott kör **15/15 zöld**, exit 0. Új B-tap továbbra is működik.
+
+A fenti javítások utáni teljes `flutter analyze --no-pub` hibamentes, exit 0.

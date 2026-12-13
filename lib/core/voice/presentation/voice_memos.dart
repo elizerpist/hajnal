@@ -6,9 +6,8 @@ import '../../theme/hajnal_theme.dart';
 import '../application/voice_ports.dart';
 import '../application/voice_coordinator.dart';
 import 'voice_diagnostics.dart';
-
-String _voiceTime(Duration value) =>
-    '${value.inMinutes}:${(value.inSeconds % 60).toString().padLeft(2, '0')}';
+import 'voice_seek_track.dart';
+import 'voice_time.dart';
 
 String _memoTitle(VoiceMemo memo, int number) =>
     memo.displayTitle ?? 'Hangmemó $number';
@@ -28,6 +27,7 @@ class VoiceMemosPanel extends StatefulWidget {
     required this.recover,
     this.compact = false,
     this.rename,
+    this.seekTrackKey,
   });
   final VoiceCoordinator voice;
   final VoiceOwner owner;
@@ -37,6 +37,7 @@ class VoiceMemosPanel extends StatefulWidget {
   final Future<void> Function(String) play;
   final Future<bool> Function(String) remove;
   final Future<bool> Function(String id, String title)? rename;
+  final GlobalKey? seekTrackKey;
   @override
   State<VoiceMemosPanel> createState() => _VoiceMemosPanelState();
 }
@@ -60,7 +61,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
   String _memoTime(Duration value) =>
       value > Duration.zero && value < const Duration(seconds: 1)
       ? '<0:01'
-      : _voiceTime(value);
+      : voiceTime(value);
 
   Future<void> _rename(String id, String title) async {
     var edited = title;
@@ -176,12 +177,15 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
               ],
               for (var index = 0; index < memos.length; index++)
                 Padding(
+                  key: ValueKey('voice-memo-${memos[index].id}'),
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Opacity(
-                    opacity: disabled ? .45 : 1,
+                    opacity: !widget.compact && disabled ? .45 : 1,
                     child: Container(
                       key: const Key('voice-memo-card'),
-                      decoration: style.voiceMemoCard(),
+                      decoration: widget.compact
+                          ? style.card(CardRole.small)
+                          : style.voiceMemoCard(),
                       child: Column(
                         children: [
                           Row(
@@ -192,7 +196,9 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                         voice.isPlaying
                                     ? 'Hangmemó szüneteltetése'
                                     : 'Hangmemó lejátszása',
-                                onPressed: disabled
+                                onPressed:
+                                    !voice.canPlay(memos[index].id) ||
+                                        widget.saving
                                     ? null
                                     : () => unawaited(
                                         widget.play(memos[index].id),
@@ -218,15 +224,18 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                   ],
                                 ),
                               ),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 72),
-                                child: Text(
-                                  _memoTime(memos[index].duration),
-                                  style: style.text(TextRole.helper),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                              if (voice.playingId != memos[index].id)
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 72,
+                                  ),
+                                  child: Text(
+                                    _memoTime(memos[index].duration),
+                                    style: style.text(TextRole.helper),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
-                              ),
                               if (widget.compact)
                                 PopupMenuButton<_MemoAction>(
                                   tooltip: 'Hangmemó ${index + 1} menüje',
@@ -324,37 +333,11 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                             ],
                           ),
                           if (voice.playingId == memos[index].id)
-                            ValueListenableBuilder<Duration>(
-                              valueListenable: voice.position,
-                              builder: (context, position, _) => Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  8,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Text(_voiceTime(position)),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: LinearProgressIndicator(
-                                        value:
-                                            memos[index]
-                                                    .duration
-                                                    .inMilliseconds ==
-                                                0
-                                            ? 0
-                                            : (position.inMilliseconds /
-                                                      memos[index]
-                                                          .duration
-                                                          .inMilliseconds)
-                                                  .clamp(0, 1),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                            VoiceSeekTrack(
+                              key: ValueKey('voice-seek-${memos[index].id}'),
+                              voice: voice,
+                              hitboxKey: widget.seekTrackKey,
+                              disabled: widget.saving,
                             ),
                         ],
                       ),
@@ -401,7 +384,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                               ],
                             ),
                           ),
-                          Text(_voiceTime(elapsed)),
+                          Text(voiceTime(elapsed)),
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
@@ -499,7 +482,7 @@ class VoiceMemoRecordButton extends StatelessWidget {
       builder: (context, elapsed, _) {
         final recording = voice.recording;
         final busy = saving || voice.busy;
-        final time = _voiceTime(elapsed);
+        final time = voiceTime(elapsed);
         final onPressed = busy
             ? null
             : () => unawaited(recording ? stop() : start());

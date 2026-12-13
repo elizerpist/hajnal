@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:hajnal/core/database/hajnal_database.dart' hide VoiceMemo;
@@ -11,6 +12,7 @@ import 'package:hajnal/features/practice/data/practice_repository.dart';
 import 'package:hajnal/features/recovery/data/recovery_repository.dart';
 import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/core/theme/domain/style_roles.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/core/voice/application/voice_ports.dart';
 import 'package:hajnal/core/voice/presentation/voice_memos.dart';
@@ -331,8 +333,16 @@ void main() {
     await tester.runAsync(voice.close);
   });
   testWidgets(
-    'memo gradient and rounded anchored menu remain usable at large text',
+    'reflection memo uses the normal opaque mood card and anchored menu',
     (tester) async {
+      if (Platform.environment['HAJNAL_V4_CAPTURE'] == '1') {
+        await (FontLoader(
+          'Roboto',
+        )..addFont(rootBundle.load('assets/fonts/roboto/Roboto.ttf'))).load();
+        await (FontLoader(
+          'MaterialIcons',
+        )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+      }
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = 1.5;
@@ -352,6 +362,7 @@ void main() {
         RepaintBoundary(
           key: const Key('voice-capture'),
           child: MaterialApp(
+            debugShowCheckedModeBanner: false,
             theme: hajnalTheme(),
             home: Scaffold(
               body: Align(
@@ -377,27 +388,34 @@ void main() {
       final card = tester.widget<Container>(
         find.byKey(const Key('voice-memo-card')),
       );
-      expect(
-        (card.decoration! as BoxDecoration).gradient,
-        isA<LinearGradient>(),
+      final decoration = card.decoration! as BoxDecoration;
+      final style = HajnalStyle.of(
+        tester.element(find.byType(VoiceMemosPanel)),
       );
-      await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
-      await tester.pumpAndSettle();
-      if (Platform.environment['HAJNAL_V3_CAPTURE'] == '1') {
+      expect(decoration, style.card(CardRole.small));
+      expect(decoration.color!.a, 1);
+      expect(decoration.gradient, isNull);
+      Future<void> capture(String name) async {
+        if (Platform.environment['HAJNAL_V4_CAPTURE'] != '1') return;
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(const Key('voice-capture')),
         );
         await tester.runAsync(() async {
           final image = await boundary.toImage(pixelRatio: 1);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          final directory = Directory('evidence/napi-reflexio-v3');
+          final directory = Directory('evidence/napi-reflexio-v4');
           await directory.create(recursive: true);
           await File(
-            '${directory.path}/voice-popup.png',
+            '${directory.path}/$name.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           image.dispose();
         });
       }
+
+      await capture('voice-card');
+      await tester.tap(find.byTooltip('Hangmemó 1 menüje'));
+      await tester.pumpAndSettle();
+      await capture('voice-popup');
       expect(find.byType(PopupMenuDivider), findsOneWidget);
       expect(find.text('Átnevezés').hitTestable(), findsOneWidget);
       expect(find.text('Törlés').hitTestable(), findsOneWidget);

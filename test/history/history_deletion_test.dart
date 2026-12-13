@@ -51,11 +51,7 @@ class FilePlatform implements VoicePlatform {
   @override
   Stream<VoiceInterruption> get interruptions => const Stream.empty();
   @override
-  Stream<void> get playbackFinished => const Stream.empty();
-  @override
-  Stream<void> get playbackFailures => const Stream.empty();
-  @override
-  Stream<Duration> get positions => const Stream.empty();
+  Stream<VoicePlaybackFrame> get playbackFrames => const Stream.empty();
   @override
   Future<void> stopPlayback() async {}
   @override

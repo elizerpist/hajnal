@@ -838,6 +838,17 @@ void main() {
         '../application/voice_ports.dart',
         '../application/voice_coordinator.dart',
         'voice_diagnostics.dart',
+        'voice_seek_track.dart',
+        'voice_time.dart',
+      },
+      // Shared voice presentation owns seek geometry/preview and the sole time formatter.
+      'lib/core/voice/presentation/voice_seek_track.dart': {
+        'dart:async',
+        'package:flutter/material.dart',
+        '../application/voice_coordinator.dart',
+        '../application/voice_diagnostics.dart',
+        '../application/voice_ports.dart',
+        'voice_time.dart',
       },
       'lib/core/voice/presentation/voice_diagnostics.dart': {
         'package:flutter/material.dart',

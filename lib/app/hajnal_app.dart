@@ -399,6 +399,7 @@ class _BootstrapState extends State<_Bootstrap> {
   }
 
   bool _reflectionOpen = false;
+  final _reflectionFocusPreferences = ReflectionFocusPreferences();
   void _openReflection([int? id]) {
     final store = widget.reflection;
     final periodId = widget.controller.activePeriod?.id;
@@ -406,7 +407,11 @@ class _BootstrapState extends State<_Bootstrap> {
       return;
     }
     _reflectionOpen = true;
-    final controller = ReflectionController(store, voice: widget.voice);
+    final controller = ReflectionController(
+      store,
+      voice: widget.voice,
+      focusPreferences: _reflectionFocusPreferences,
+    );
     final opening = id == null
         ? controller.open(periodId!, DateTime.now())
         : controller.openById(id);

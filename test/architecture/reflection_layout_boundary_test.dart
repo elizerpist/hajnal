@@ -2,6 +2,23 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('V4 keeps one editor and a read-only live practice projection', () {
+    final controller = File(
+      'lib/features/reflection/application/reflection_controller.dart',
+    ).readAsStringSync();
+    final repository = File(
+      'lib/features/reflection/data/reflection_repository.dart',
+    ).readAsStringSync();
+    expect(controller, contains('ReflectionFocusMode'));
+    expect(repository, contains('_practiceView('));
+    final page = File(
+      'lib/features/reflection/presentation/reflection_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('seekTrackKey:'));
+    expect('HajnalEditorController('.allMatches(page), hasLength(2));
+    expect('HajnalEditorHost('.allMatches(page), hasLength(1));
+    expect(page, isNot(contains('PracticeRepository(')));
+  });
   test(
     'v2 reflection opts into the shared keyboard rail and keeps storage out of UI',
     () {

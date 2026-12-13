@@ -109,6 +109,34 @@ class ReflectionRepository implements ReflectionStore {
     return _entry(row);
   }
 
+  Future<ReflectionPracticeView> _practiceView(DailyReflection row) async {
+    final now = DateTime.now();
+    if (row.localDate != validatedStartDate(now, now)) {
+      return const ReflectionPracticeView(live: false);
+    }
+    final period =
+        await (_db.select(
+              _db.recoveryPeriods,
+            )..where((p) => p.id.equals(row.periodId) & p.closedAtUtc.isNull()))
+            .getSingleOrNull();
+    if (period == null) return const ReflectionPracticeView(live: false);
+    final active = (await _practice.watch().first).where(
+      (card) => card.status == 'active',
+    );
+    return ReflectionPracticeView(
+      live: true,
+      activeCard: active.isEmpty ? null : active.single,
+    );
+  }
+
+  @override
+  Future<ReflectionPracticeView> loadPractice(int reflectionId) async {
+    final row = await (_db.select(
+      _db.dailyReflections,
+    )..where((r) => r.id.equals(reflectionId))).getSingle();
+    return _practiceView(row);
+  }
+
   Future<void> _write(
     ReflectionEntry entry,
     bool complete, {

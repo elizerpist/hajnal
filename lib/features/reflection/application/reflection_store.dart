@@ -60,10 +60,17 @@ class ReflectionEntry {
   );
 }
 
+class ReflectionPracticeView {
+  const ReflectionPracticeView({required this.live, this.activeCard});
+  final bool live;
+  final PracticeCard? activeCard;
+}
+
 abstract interface class ReflectionStore {
   Stream<bool> watchEnabled();
   Future<ReflectionEntry> open(int periodId, DateTime date);
   Future<ReflectionEntry> openById(int id);
+  Future<ReflectionPracticeView> loadPractice(int reflectionId);
   Future<void> saveDraft(ReflectionEntry entry);
   Future<void> finish(ReflectionEntry entry);
 }

@@ -55,6 +55,27 @@ class VoiceMedia {
   final int byteLength;
 }
 
+enum VoicePlaybackState { loading, playing, paused, completed, failed }
+
+class VoicePlaybackFrame {
+  const VoicePlaybackFrame({
+    required this.session,
+    required this.position,
+    required this.duration,
+    required this.state,
+  });
+  final int session;
+  final Duration position;
+  final Duration? duration;
+  final VoicePlaybackState state;
+  bool get isPlaying => state == VoicePlaybackState.playing;
+  bool get canSeek =>
+      duration != null &&
+      duration! > Duration.zero &&
+      state != VoicePlaybackState.loading &&
+      state != VoicePlaybackState.failed;
+}
+
 abstract interface class VoiceStore {
   Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner);
   Future<void> createPendingFor(String id, VoiceOwner owner, DateTime now);
@@ -83,13 +104,12 @@ abstract interface class VoicePlatform {
   Future<List<String>> stagingIds();
   Future<void> removeStaging(String id);
   Future<void> remove(String id);
-  Future<void> play(String id);
-  Future<void> pausePlayback();
-  Future<void> resumePlayback();
+  Future<void> play(String id, int session);
+  Future<void> pausePlayback(int session);
+  Future<void> resumePlayback(int session);
+  Future<void> seekPlayback(int session, Duration position);
   Future<void> stopPlayback();
-  Stream<Duration> get positions;
+  Stream<VoicePlaybackFrame> get playbackFrames;
   Stream<VoiceInterruption> get interruptions;
-  Stream<void> get playbackFinished;
-  Stream<void> get playbackFailures;
   Future<void> dispose();
 }

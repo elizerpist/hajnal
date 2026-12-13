@@ -258,9 +258,16 @@ class HajnalImeVisibility extends InheritedWidget {
   const HajnalImeVisibility({
     super.key,
     required this.visible,
+    this.inset = 0,
     required super.child,
   });
   final bool visible;
+  final double inset;
+  static double insetOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<HajnalImeVisibility>()
+          ?.inset ??
+      0;
   static bool of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<HajnalImeVisibility>()
@@ -268,7 +275,7 @@ class HajnalImeVisibility extends InheritedWidget {
       false;
   @override
   bool updateShouldNotify(HajnalImeVisibility oldWidget) =>
-      visible != oldWidget.visible;
+      visible != oldWidget.visible || inset != oldWidget.inset;
 }
 
 class _HajnalEditorHostState extends State<HajnalEditorHost> {
@@ -320,7 +327,11 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
       return Column(
         children: [
           Expanded(
-            child: HajnalImeVisibility(visible: inset > 0, child: widget.child),
+            child: HajnalImeVisibility(
+              visible: inset > 0,
+              inset: inset,
+              child: widget.child,
+            ),
           ),
           if (showRail)
             ExcludeFocus(
@@ -588,9 +599,9 @@ class _EditorRailState extends State<_EditorRail> {
             () => toggle(quill.Attribute.underline),
             active: selection.containsKey('underline'),
           ),
-          colorButton(Icons.format_color_text, 'Betűszín', 'color', textColor),
+          colorButton(Icons.text_fields, 'Betűszín', 'color', textColor),
           colorButton(
-            Icons.format_color_fill,
+            Icons.highlight,
             'Kiemelőszín',
             'background',
             backgroundColor,

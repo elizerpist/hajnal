@@ -35,37 +35,28 @@ class VoiceCoordinator extends ChangeNotifier {
         unawaited(interrupt(event.reason));
       }
     });
-    _finished = _platform.playbackFinished.listen((_) {
-      playingId = null;
-      isPlaying = false;
-      notifyListeners();
-    });
-    _playbackFailure = _platform.playbackFailures.listen((_) {
-      retryId = playingId;
-      playingId = null;
-      isPlaying = false;
-      error = 'A hangfelvétel nem érhető el.';
-      failure = VoiceFailure.playback;
-      notifyListeners();
-    });
-    _position = _platform.positions.listen((value) {
-      position.value = value;
-    });
+    _frames = _platform.playbackFrames.listen(_acceptPlaybackFrame);
   }
   final VoiceStore _store;
   final VoicePlatform _platform;
   final String Function() _newId;
   final VoiceDiagnostics diagnostics;
   late final StreamSubscription<VoiceInterruption> _interrupt;
-  late final StreamSubscription<void> _finished, _playbackFailure;
-  late final StreamSubscription<Duration> _position;
+  late final StreamSubscription<VoicePlaybackFrame> _frames;
   final elapsed = ValueNotifier<Duration>(Duration.zero);
-  final position = ValueNotifier<Duration>(Duration.zero);
+  final playback = ValueNotifier<VoicePlaybackFrame?>(null);
+  int _nextPlaybackSession = 0;
+  int? _playbackSession;
+  ({int session, Duration target})? _pendingSeek;
   String? _recordingId;
   _Attempt? _attempt;
   String? playingId;
   bool isPlaying = false;
-  Future<void>? _starting, _stopping, _interrupting, _playbackOperation;
+  Future<void>? _starting,
+      _stopping,
+      _interrupting,
+      _playbackOperation,
+      _seekOperation;
   final _operations = OperationTracker();
   Future<void>? _closeOperation;
   bool _removing = false,
@@ -84,13 +75,83 @@ class VoiceCoordinator extends ChangeNotifier {
       saving ||
       _starting != null ||
       _stopping != null ||
+      _interrupting != null ||
       _playbackOperation != null ||
+      _seekOperation != null ||
       _removing;
   Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner) =>
       _store.watchOwner(owner);
 
+  bool canPlay(String id) =>
+      !_operations.closed &&
+      !_closed &&
+      !_suspended &&
+      !recording &&
+      !saving &&
+      _starting == null &&
+      _stopping == null &&
+      _interrupting == null &&
+      _seekOperation == null &&
+      !_removing &&
+      (_playbackOperation == null || playingId != id);
+
+  bool canSeek(int session) =>
+      !_operations.closed &&
+      !_closed &&
+      !_suspended &&
+      !recording &&
+      !saving &&
+      _starting == null &&
+      _stopping == null &&
+      _interrupting == null &&
+      _playbackOperation == null &&
+      !_removing &&
+      session == _playbackSession &&
+      playback.value?.canSeek == true;
+
   Future<void> copyDiagnostics() =>
       _platform.copyDiagnostics(diagnostics.copySnapshot());
+
+  void _acceptPlaybackFrame(VoicePlaybackFrame frame) {
+    if (frame.session != _playbackSession || playingId == null) return;
+    diagnostics.event(
+      0,
+      VoiceEvent.coordinatorFrame,
+      session: frame.session,
+      positionMs: frame.position.inMilliseconds,
+      durationMs: frame.duration?.inMilliseconds,
+      playbackState: frame.state.index,
+    );
+    final wasPlaying = isPlaying;
+    playback.value = frame;
+    isPlaying = frame.isPlaying;
+    if (frame.state == VoicePlaybackState.failed) {
+      _playbackFailed(playingId);
+    } else if (wasPlaying != isPlaying) {
+      notifyListeners();
+    }
+  }
+
+  void _clearPlayback() {
+    _pendingSeek = null;
+    _playbackSession = null;
+    playingId = null;
+    isPlaying = false;
+    playback.value = null;
+  }
+
+  void _playbackFailed(String? id) {
+    _clearPlayback();
+    retryId = id;
+    error = 'A hangfelvétel nem érhető el.';
+    failure = VoiceFailure.playback;
+    unawaited(
+      _interruptNow(VoiceOutcome.nativeError).catchError((Object _) {
+        // The visible error remains retryable if native disposal fails.
+      }),
+    );
+    notifyListeners();
+  }
 
   static String _randomId() {
     final random = Random.secure();
@@ -122,10 +183,9 @@ class VoiceCoordinator extends ChangeNotifier {
     error = null;
     failure = null;
     try {
+      _clearPlayback();
       await _platform.stopPlayback();
       if (attempt.cancelled) return;
-      playingId = null;
-      isPlaying = false;
       diagnostics.event(attempt.number, VoiceEvent.permissionBegin);
       final permitted = await _platform.requestPermission();
       diagnostics.event(
@@ -364,9 +424,8 @@ class VoiceCoordinator extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
+      _clearPlayback();
       await _platform.stopPlayback();
-      playingId = null;
-      isPlaying = false;
       final pending = await _store.pending();
       for (final memo in await _store.starting()) {
         await _store.discard(memo.id);
@@ -431,9 +490,8 @@ class VoiceCoordinator extends ChangeNotifier {
   Future<bool> _removeMemo(String id, VoiceOwner owner) async {
     try {
       if (playingId == id) {
+        _clearPlayback();
         await _platform.stopPlayback();
-        playingId = null;
-        isPlaying = false;
       }
       final completed = await _store.removeFor(id, owner);
       try {
@@ -455,7 +513,7 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   Future<void> play(String id) {
-    if (_operations.closed || _closed || _suspended || busy || recording) {
+    if (!canPlay(id)) {
       return Future.value();
     }
     return _operations.run(() {
@@ -463,40 +521,95 @@ class VoiceCoordinator extends ChangeNotifier {
       _playbackOperation = operation;
       notifyListeners();
       return operation.whenComplete(() {
-        _playbackOperation = null;
-        notifyListeners();
+        if (identical(_playbackOperation, operation)) {
+          _playbackOperation = null;
+          notifyListeners();
+        }
       });
     });
   }
 
   Future<void> _play(String id) async {
+    int? session = _playbackSession;
     try {
       if (playingId == id) {
         if (isPlaying) {
-          await _platform.pausePlayback();
+          await _platform.pausePlayback(session!);
+          if (_playbackSession != session) return;
           isPlaying = false;
         } else {
-          isPlaying = true;
-          await _platform.resumePlayback();
-          if (playingId != id) return;
+          if (playback.value?.state == VoicePlaybackState.completed) {
+            await _platform.seekPlayback(session!, Duration.zero);
+          }
+          if (_playbackSession != session) return;
+          await _platform.resumePlayback(session!);
+          if (_playbackSession != session) return;
         }
       } else {
-        await _platform.stopPlayback();
+        _clearPlayback();
+        session = ++_nextPlaybackSession;
+        _playbackSession = session;
         playingId = id;
-        isPlaying = true;
-        await _platform.play(id);
-        if (playingId != id) return;
+        playback.value = VoicePlaybackFrame(
+          session: session,
+          position: Duration.zero,
+          duration: null,
+          state: VoicePlaybackState.loading,
+        );
+        await _platform.stopPlayback();
+        if (_playbackSession != session) return;
+        await _platform.play(id, session);
+        if (_playbackSession != session) return;
       }
       error = null;
       failure = null;
     } catch (_) {
-      playingId = null;
-      isPlaying = false;
-      error = 'A hangfelvétel nem érhető el.';
-      failure = VoiceFailure.playback;
-      retryId = id;
+      if (session != null && _playbackSession != session) return;
+      _playbackFailed(id);
     }
     notifyListeners();
+  }
+
+  Future<void> seek(Duration target, {required int session}) {
+    final frame = playback.value;
+    if (!canSeek(session) || frame == null) {
+      return Future.value();
+    }
+    final duration = frame.duration!;
+    final clamped = Duration(
+      microseconds: target.inMicroseconds.clamp(0, duration.inMicroseconds),
+    );
+    _pendingSeek = (session: session, target: clamped);
+    if (_seekOperation case final operation?) return operation;
+    final operation = _operations.run(_drainSeeks);
+    _seekOperation = operation;
+    notifyListeners();
+    return operation;
+  }
+
+  Future<void> _drainSeeks() async {
+    try {
+      while (_pendingSeek != null) {
+        final request = _pendingSeek!;
+        _pendingSeek = null;
+        if (request.session == _playbackSession) {
+          await _seek(request.session, request.target);
+        }
+      }
+    } finally {
+      _seekOperation = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _seek(int session, Duration target) async {
+    final id = playingId;
+    try {
+      await _platform.seekPlayback(session, target);
+    } catch (_) {
+      if (_playbackSession != session) return;
+      _playbackFailed(id);
+    }
   }
 
   /// Blocks new audio work while a destructive transaction is in progress.
@@ -536,10 +649,15 @@ class VoiceCoordinator extends ChangeNotifier {
     if (_interrupting case final current?) return current;
     final operation = _doInterrupt(reason);
     _interrupting = operation;
-    return operation.whenComplete(() => _interrupting = null);
+    return operation.whenComplete(() {
+      if (identical(_interrupting, operation)) _interrupting = null;
+      if (!_closed) notifyListeners();
+    });
   }
 
   Future<void> _doInterrupt(VoiceOutcome reason) async {
+    _clearPlayback();
+    await _platform.stopPlayback();
     if (_stopping case final current?) {
       await current;
     } else {
@@ -552,9 +670,8 @@ class VoiceCoordinator extends ChangeNotifier {
       }
     }
     await _playbackOperation;
-    await _platform.stopPlayback();
-    playingId = null;
-    isPlaying = false;
+    await _seekOperation;
+    _clearPlayback();
     notifyListeners();
   }
 
@@ -578,12 +695,10 @@ class VoiceCoordinator extends ChangeNotifier {
     }
     _closed = true;
     await _interrupt.cancel();
-    await _finished.cancel();
-    await _playbackFailure.cancel();
-    await _position.cancel();
+    await _frames.cancel();
     await _platform.dispose();
     elapsed.dispose();
-    position.dispose();
+    playback.dispose();
     super.dispose();
   }
 }

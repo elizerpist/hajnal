@@ -164,6 +164,73 @@ A javított hangmemós és átnevezési célzott kör 15 tesztje Ubuntu/proot k�
 
 A javított `699a88126d48b0a52a2efaea4e19285d742a4a72` jelölt [49122868938 HUMAN futása](https://github.com/elizerpist/hajnal/actions/runs/49122868938) teljes ellenőrzéssel és aláírással sikerült. A letöltött v141 APK SHA-256: `dc0d68d432d8f5a76183fa3144208285ad9f07de8bc2b5a1f6b027ef33baac08`; az aláírás, csomagnév, build SHA és `allowBackup=false` ellenőrzött. Az elkülönített, Google-fiókos Android reinstall és a külön adatmegőrző install-r próba nem történt meg. [Átvételi jegyzék](implementation/NAPI_REFLEXIO_SWIPE_BACKUP_ATVETEL.md).
 
+## Napi reflexió V4 – folyamatban, külön sémaengedélyre vár
+
+Alap a HUMAN v142 alkalmazáscommitja,
+`93da73ce11786512f6ccdfbddc6f9ab6ac11123e`; külön ág:
+`feat/hajnal-reflexio-v4`. A specifikációt a kért
+`0581747ef51758fadee01f05fdc36863064b9c0b` commitból olvastuk.
+[Terv, tulajdonosok és átvételi mátrix](implementation/NAPI_REFLEXIO_V4_ATVETEL.md).
+
+A valódi Practice UI → Dashboard → harmadik lap úton, szintetikus SQLite-tal
+a v142-en piros a mai befejezett, null-snapshotú reflexió aktív gyakorlatának
+megjelenítése. A történeti sor helyes megőrzése nem bizonyítja a képernyő
+helyességét. Elkészült az ettől különálló, csak olvasó mai gyakorlatnézet;
+két SQLite-próba igazolja, hogy a mai sor nem változik, és a régi/lezárt
+bejegyzés nem olvas élő PracticeStore-t. A teljes UI-bekötés és az A/B saját
+válaszainak tartós tárolása még nincs kész. A prompt 5. pontjának megfelelően
+külön jóváhagyást kértünk a v21→v22 additív, tranzakciós válasz-táblához.
+Engedély még nincs; a production séma, generált adatbázis, v21 fixture és
+schema gate változatlan. Az előkészített migrációs teszt ezért szándékosan
+piros, nem jelentünk teljes zöld csomagot.
+
+A közös hangkezelő sessionhöz címkézett valódi player-frame-et és betöltött
+időtartamot ad. A felvétel hosszpróbája külön playert használ; késő régi
+frame/failure/completion nem írhat az új forrásra. A coordinator fake portos
+v142-próbájában A 9000 ms-os pozíciója B-n is megmaradt az elvárt 0 helyett;
+ez nem natív vagy telefonos reprodukció. A tap/drag seek abszolút track-
+koordinátából számol, előnézetet és garantált végső célt ad. A parent wizard
+már pointer-downkor kizárja a seekben induló gesztust, kifutó ujj mellett is.
+A valódi reflexió-widget seek/swipe integrációja zöld. A kompakt reflexiós
+kártya a normál hangulatkártya fedő témaszerepét kapta; más panel megjelenése
+megmarad. A szintetikus, ismert hosszú hang natív kontrollja előkészített,
+de még nem futott; a telefonon látott visszaugrás okát nem állítjuk igazoltnak.
+
+A három fókuszmód ugyanazt a Quill-state-et, címcontrollert és a meglévő
+IME-inset/layout tulajdonost használja. Az adott reflexió választása az app
+munkamenetében újranyitáskor is megmarad. A 320×640/150% Android és iOS
+widgetpróbák normál és csökkentett mozgással, eltérő és gyorsan változó
+IME-insettel sikerültek; kijelölés, kompozíció, piszkozat és visszatérő
+scrollpozíció megmaradt. A közös editor két glyphjének saját sötét
+aláhúzását eltávolítottuk, külön az aktív színes csík maradt. Az editor
+21/21 célzott tesztje és a betöltött MaterialIcons-fontos kivágások zöldek.
+[Képek és ellenőrzési határok](../evidence/napi-reflexio-v4/README.md).
+
+A sémafüggetlen helyi regresszió Ubuntu/proot alatt 232/232 zöld: közös
+voice/editor, a teljes architekturális boundary-csomag, érintett reflexiós
+widgetek és backup-konfiguráció. A fókuszpróba képrögzítés nélkül, normál
+CI-beállítással is sikerült. Ez nem a teljes alkalmazás végső zöld köre:
+a nyitott point-5 appreprodukció és a jóváhagyásra váró v22 migráció még nincs
+lezárva. A 232 teszt körét az átvételi mátrix felsorolja.
+
+A push előtti utolsó review új seek-hibát reprodukált: az A csíkján kezdett,
+lent maradó pointer a közös GlobalKey-jal B-re kerülve 72000 ms-os seeket
+küldött B-nek. A hitbox alatt session-kulcsú subtree szakítja meg a régi
+recognizert forrásváltáskor. Az új pointeres próba, a többi seek/semantika,
+interrupt/close, valódi reflexiós swipe-határ, történeti hangfájltörlés és
+voice-boundary célzott utóköre **15/15 zöld**. A friss B-tap továbbra is működik.
+Ez a még ki nem adott V4 jelöltben talált UI-hiba; nem minősítjük a v142
+telefonos visszaugrásának okaként.
+
+A javítások utáni teljes `flutter analyze --no-pub` hibamentes. A natív
+hangkontrollhoz pusholt WIP forrás készül; a szükséges v22 sémaengedély és a
+point-5 befejezése továbbra is a végső HUMAN kiadás feltétele.
+
+Fizikai Android/iPhone IME-animációt és telefonos lejátszást nem teszteltünk.
+A Google automatikus mentés tiltása változatlan. Személyes mentést, Ösvényt,
+appzárat és hordozható archívumot nem módosítunk. A szükséges sémaengedély és
+a teljes öt pont elkészülte előtt nincs végső HUMAN build vagy félkész APK.
+
 ## Napi reflexió V3 – folyamatban
 
 Kiindulás a v141 alkalmazáscommit és az azt követő journal; specifikáció:

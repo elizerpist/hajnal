@@ -1,0 +1,64 @@
+name: Reflection V4 native audio control
+on:
+  push:
+    branches: [feat/hajnal-reflexio-v4]
+    paths: [.github/workflows/reflection-v4-audio.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  known-audio:
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [v142, candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select measured source and retain identical synthetic control
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          cp integration_test/voice_playback_trace_test.dart "$RUNNER_TEMP/voice-control.dart"
+          cp scripts/reflection_v4_audio_control.sh "$RUNNER_TEMP/voice-control.sh"
+          if [ "$SOURCE" = v142 ]; then
+            git checkout --detach 93da73ce11786512f6ccdfbddc6f9ab6ac11123e
+          fi
+          cp "$RUNNER_TEMP/voice-control.dart" integration_test/voice_playback_trace_test.dart
+          git rev-parse HEAD > "$RUNNER_TEMP/measured-sha"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.4
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-hajnal-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Measure native player, coordinator and rendered track
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SOURCE: ${{ matrix.source }}
+        with:
+          api-level: 35
+          arch: x86_64
+          disk-size: 3072M
+          disable-animations: true
+          emulator-boot-timeout: 420
+          script: bash "$RUNNER_TEMP/voice-control.sh"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-audio-${{ matrix.source }}
+          path: evidence/native-audio/

@@ -24,7 +24,13 @@ enum VoiceEvent {
   mediaProbe('media.probe'),
   dbPending('db.pending'),
   dbReady('db.ready'),
-  dbDiscard('db.discard');
+  dbDiscard('db.discard'),
+  playbackLoad('playback.load'),
+  playerFrame('playback.player'),
+  coordinatorFrame('playback.coordinator'),
+  renderFrame('playback.render'),
+  playbackSeek('playback.seek'),
+  playbackStop('playback.stop');
 
   const VoiceEvent(this.code);
   final String code;
@@ -60,6 +66,10 @@ class VoiceDiagnosticEntry {
     this.durationMs,
     this.exists,
     this.nativeError,
+    this.session,
+    this.positionMs,
+    this.playbackState,
+    this.preview,
   });
   final int sequence, elapsedMs, attempt;
   final VoiceEvent event;
@@ -67,12 +77,18 @@ class VoiceDiagnosticEntry {
   final int? bytes, durationMs;
   final bool? exists;
   final VoiceNativeError? nativeError;
+  final int? session, positionMs, playbackState;
+  final bool? preview;
   String get line =>
       '#$sequence +${elapsedMs}ms attempt=$attempt ${event.code}'
       '${outcome == null ? '' : ' result=${outcome!.name}'}'
       '${exists == null ? '' : ' exists=$exists'}'
       '${bytes == null ? '' : ' bytes=$bytes'}'
       '${durationMs == null ? '' : ' duration_ms=$durationMs'}'
+      '${session == null ? '' : ' session=S$session'}'
+      '${positionMs == null ? '' : ' position_ms=$positionMs'}'
+      '${playbackState == null ? '' : ' state_code=$playbackState'}'
+      '${preview == null ? '' : ' preview=$preview'}'
       '${nativeError == null ? '' : ' error_class=${nativeError == VoiceNativeError.other ? 'other' : 'platform'} error_code=${nativeError!.name}'}';
 }
 
@@ -104,6 +120,10 @@ class VoiceDiagnostics {
     int? durationMs,
     bool? exists,
     VoiceNativeError? nativeError,
+    int? session,
+    int? positionMs,
+    int? playbackState,
+    bool? preview,
   }) {
     if (!enabled) return;
     if (_events.length == capacity) _events.removeFirst();
@@ -118,6 +138,10 @@ class VoiceDiagnostics {
         durationMs: durationMs,
         exists: exists,
         nativeError: nativeError,
+        session: session,
+        positionMs: positionMs,
+        playbackState: playbackState,
+        preview: preview,
       ),
     );
   }

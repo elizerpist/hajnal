@@ -107,7 +107,38 @@ class FakePlatform implements VoicePlatform {
   final finals = <String>{};
   String? active;
   final onInterrupt = StreamController<VoiceInterruption>.broadcast();
-  final onPlaybackFailure = StreamController<void>.broadcast();
+  final onFrames = StreamController<VoicePlaybackFrame>.broadcast();
+  int? session;
+  Duration playerPosition = Duration.zero;
+  Duration? loadedDuration = const Duration(seconds: 2);
+  VoicePlaybackState playerState = VoicePlaybackState.playing;
+  final seeks = <Duration>[];
+
+  void emitFrame({
+    int? session,
+    Duration? position,
+    Duration? duration = const Duration(seconds: 2),
+    VoicePlaybackState? state,
+  }) {
+    final targetSession = session ?? this.session;
+    if (targetSession == null) return;
+    final targetPosition = position ?? playerPosition;
+    final targetState = state ?? playerState;
+    if (targetSession == this.session) {
+      playerPosition = targetPosition;
+      loadedDuration = duration;
+      playerState = targetState;
+    }
+    onFrames.add(
+      VoicePlaybackFrame(
+        session: targetSession,
+        position: targetPosition,
+        duration: duration,
+        state: targetState,
+      ),
+    );
+  }
+
   @override
   Future<bool> requestPermission() async => permitted;
   @override
@@ -159,30 +190,52 @@ class FakePlatform implements VoicePlatform {
   }
 
   @override
-  Future<void> play(String id) async {
+  Future<void> play(String id, int session) async {
+    this.session = session;
     plays++;
+    emitFrame(
+      position: Duration.zero,
+      duration: media.duration,
+      state: VoicePlaybackState.playing,
+    );
   }
 
   @override
-  Future<void> pausePlayback() async {
+  Future<void> pausePlayback(int session) async {
+    if (this.session != session) return;
     pauses++;
+    emitFrame(duration: loadedDuration, state: VoicePlaybackState.paused);
   }
 
   @override
-  Future<void> resumePlayback() async {
+  Future<void> resumePlayback(int session) async {
+    if (this.session != session) return;
     resumes++;
+    emitFrame(duration: loadedDuration, state: VoicePlaybackState.playing);
   }
 
   @override
-  Future<void> stopPlayback() async {}
+  Future<void> seekPlayback(int session, Duration position) async {
+    if (this.session != session) return;
+    seeks.add(position);
+    emitFrame(
+      position: position,
+      duration: loadedDuration,
+      state: position == loadedDuration
+          ? VoicePlaybackState.completed
+          : playerState,
+    );
+  }
+
   @override
-  Stream<Duration> get positions => const Stream.empty();
+  Future<void> stopPlayback() async {
+    session = null;
+  }
+
+  @override
+  Stream<VoicePlaybackFrame> get playbackFrames => onFrames.stream;
   @override
   Stream<VoiceInterruption> get interruptions => onInterrupt.stream;
-  @override
-  Stream<void> get playbackFinished => const Stream.empty();
-  @override
-  Stream<void> get playbackFailures => onPlaybackFailure.stream;
   @override
   Future<void> dispose() => Future.value();
 }
@@ -269,9 +322,10 @@ class FailsFirstStopPlatform extends FakePlatform {
 class SlowPlaybackPlatform extends FakePlatform {
   final gate = Completer<void>();
   @override
-  Future<void> play(String id) async {
+  Future<void> play(String id, int session) async {
+    this.session = session;
     await gate.future;
-    await super.play(id);
+    if (this.session == session) await super.play(id, session);
   }
 }
 
@@ -297,6 +351,16 @@ class FailsFirstSlowStartPlatform extends SlowStartPlatform {
 }
 
 void main() {
+  test('a previous memo position must not overwrite the next memo', () async {
+    final platform = FakePlatform();
+    final audio = VoiceCoordinator(FakeStore(), platform);
+    await audio.play('a' * 32);
+    platform.emitFrame(position: const Duration(seconds: 9));
+    await Future<void>.delayed(Duration.zero);
+    await audio.play('b' * 32);
+    expect(audio.playback.value!.position, Duration.zero);
+    await audio.close();
+  });
   test('failed native stop keeps unconfirmed memo for retry', () async {
     final store = FakeStore();
     final platform = FailsFirstSlowStartPlatform();
@@ -389,7 +453,7 @@ void main() {
     await audio.play('b' * 32);
     platform.gate.complete();
     await Future.wait([playing, closing]);
-    expect(platform.plays, 1);
+    expect(platform.plays, 0);
     expect(closed, isTrue);
   });
 
@@ -735,21 +799,23 @@ void main() {
     },
   );
   test(
-    'pending playback cannot race with a second play or recording',
+    'pending playback switches to the latest memo and still blocks recording',
     () async {
       final store = FakeStore();
       final platform = SlowPlaybackPlatform();
       final audio = VoiceCoordinator(store, platform);
       final first = audio.play('a' * 32);
       await Future<void>.delayed(Duration.zero);
-      await audio.play('b' * 32);
+      final second = audio.play('b' * 32);
+      await Future<void>.delayed(Duration.zero);
       await audio.startFor(VoiceOwner.reflection(1));
       expect(store.pendingItems, isEmpty);
       expect(platform.starts, 0);
-      final interruption = audio.interrupt();
       platform.gate.complete();
-      await Future.wait([first, interruption]);
+      await Future.wait([first, second]);
       expect(platform.plays, 1);
+      expect(audio.playingId, 'b' * 32);
+      await audio.interrupt();
       expect(audio.playingId, isNull);
       await audio.close();
     },
@@ -760,7 +826,7 @@ void main() {
       final platform = FakePlatform();
       final audio = VoiceCoordinator(FakeStore(), platform);
       await audio.play('a' * 32);
-      platform.onPlaybackFailure.add(null);
+      platform.emitFrame(state: VoicePlaybackState.failed);
       await Future<void>.delayed(Duration.zero);
       expect(audio.failure, VoiceFailure.playback);
       expect(audio.retryId, 'a' * 32);
@@ -815,7 +881,7 @@ void main() {
       final audio = VoiceCoordinator(FakeStore(), platform);
       final playing = audio.play('a' * 32);
       await Future<void>.delayed(Duration.zero);
-      platform.onPlaybackFailure.add(null);
+      platform.emitFrame(state: VoicePlaybackState.failed);
       await Future<void>.delayed(Duration.zero);
       platform.gate.complete();
       await playing;

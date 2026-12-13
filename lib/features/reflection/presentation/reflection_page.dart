@@ -42,7 +42,11 @@ class _ReflectionPageState extends State<ReflectionPage>
     }
   }
 
+  final _outerScroll = ScrollController();
+  double _normalScrollOffset = 0;
+  bool _imeWasVisible = false;
   final _headerKey = GlobalKey();
+  final _seekTrackKey = GlobalKey();
   final _titleKey = GlobalKey();
   final _titleFocus = FocusNode();
   TextEditingController? _title;
@@ -118,6 +122,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_syncStep);
     _pages.dispose();
+    _outerScroll.dispose();
     unawaited(widget.controller.flush());
     unawaited(widget.controller.interruptVoice());
     text?.dispose();
@@ -154,6 +159,14 @@ class _ReflectionPageState extends State<ReflectionPage>
   };
 
   bool get _blocked => widget.controller.navigationBlocked;
+
+  bool _startsInSeek(PointerEvent event) {
+    final box = _seekTrackKey.currentContext?.findRenderObject();
+    return box is RenderBox &&
+        box.attached &&
+        box.hasSize &&
+        (Offset.zero & box.size).contains(box.globalToLocal(event.position));
+  }
 
   void _titleFocusChanged() {
     if (_titleFocus.hasFocus) return;
@@ -231,6 +244,17 @@ class _ReflectionPageState extends State<ReflectionPage>
             ),
             const SizedBox(width: 8),
             Flexible(flex: 2, child: _date(context, style)),
+            IconButton(
+              tooltip:
+                  'Fókusznézet: ${widget.controller.focusMode.label} (${widget.controller.focusMode.index + 1}/3)',
+              onPressed: widget.controller.cycleFocusMode,
+              icon: Badge(
+                backgroundColor: style.color('selected'),
+                textColor: style.color('accent'),
+                label: Text('${widget.controller.focusMode.index + 1}'),
+                child: const Icon(Icons.view_compact_alt_outlined),
+              ),
+            ),
           ],
         ),
         Row(
@@ -506,8 +530,21 @@ class _ReflectionPageState extends State<ReflectionPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!focus) _titleField(style, focus: false),
-          if (_promptIndex == null)
+          if (!focus || c.focusMode != ReflectionFocusMode.morph)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _titleField(style, focus: false)),
+                if (focus)
+                  IconButton(
+                    tooltip: 'Gépelés bezárása',
+                    onPressed: () =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
+                    icon: const Icon(Icons.keyboard_hide_outlined),
+                  ),
+              ],
+            ),
+          if (!focus && _promptIndex == null)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
@@ -515,7 +552,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                 child: const Text('Adj egy kérdést'),
               ),
             )
-          else
+          else if (!focus)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -563,6 +600,7 @@ class _ReflectionPageState extends State<ReflectionPage>
               controller: c,
               reflectionId: c.entry!.id,
               compact: true,
+              seekTrackKey: _seekTrackKey,
             ),
           );
     return LayoutBuilder(
@@ -572,10 +610,12 @@ class _ReflectionPageState extends State<ReflectionPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Visibility(
-              visible: !focus,
+              visible: !focus || c.focusMode != ReflectionFocusMode.morph,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxHeight: constraints.maxHeight * (compact ? .22 : .3),
+                  maxHeight: focus
+                      ? constraints.maxHeight
+                      : constraints.maxHeight * (compact ? .22 : .3),
                 ),
                 child: SingleChildScrollView(child: heading),
               ),
@@ -701,6 +741,41 @@ class _ReflectionPageState extends State<ReflectionPage>
               child: Builder(
                 builder: (context) {
                   final focus = c.step == 1 && HajnalImeVisibility.of(context);
+                  if (focus != _imeWasVisible) {
+                    _imeWasVisible = focus;
+                    if (focus && _outerScroll.hasClients) {
+                      _normalScrollOffset = _outerScroll.offset;
+                    } else if (!focus) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted &&
+                            !_imeWasVisible &&
+                            _outerScroll.hasClients) {
+                          _outerScroll.jumpTo(
+                            _normalScrollOffset.clamp(
+                              0,
+                              _outerScroll.position.maxScrollExtent,
+                            ),
+                          );
+                        }
+                      });
+                    }
+                  }
+                  final morph =
+                      focus && c.focusMode == ReflectionFocusMode.morph;
+                  final headerBox = _headerKey.currentContext
+                      ?.findRenderObject();
+                  final headerHeight =
+                      headerBox is RenderBox && headerBox.hasSize
+                      ? headerBox.size.height
+                      : 100.0;
+                  // Move one header-height with the real inset; no second IME timer/inset.
+                  final imeProgress = c.step != 1
+                      ? 0.0
+                      : MediaQuery.disableAnimationsOf(context)
+                      ? (focus ? 1.0 : 0.0)
+                      : (HajnalImeVisibility.insetOf(context) /
+                                math.max(1, headerHeight))
+                            .clamp(0.0, 1.0);
                   return RawGestureDetector(
                     key: const Key('reflection-page-swipe'),
                     behavior: HitTestBehavior.translucent,
@@ -712,6 +787,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                             () => _ReflectionHorizontalDragRecognizer(),
                             (recognizer) => recognizer
                               ..screenWidth = MediaQuery.sizeOf(context).width
+                              ..excludesStart = _startsInSeek
                               ..onStart = (details) {
                                 _swipeDistance =
                                     details.globalPosition.dx -
@@ -750,10 +826,12 @@ class _ReflectionPageState extends State<ReflectionPage>
                           ),
                     },
                     child: CustomScrollView(
+                      key: const Key('reflection-outer-scroll'),
+                      controller: _outerScroll,
                       primary: false,
                       slivers: [
                         SliverToBoxAdapter(
-                          child: focus
+                          child: morph
                               ? Padding(
                                   padding: const EdgeInsets.fromLTRB(
                                     12,
@@ -780,7 +858,32 @@ class _ReflectionPageState extends State<ReflectionPage>
                                     ],
                                   ),
                                 )
-                              : _header(context, style),
+                              : ClipRect(
+                                  child: Align(
+                                    alignment: Alignment.topCenter,
+                                    heightFactor:
+                                        c.focusMode ==
+                                            ReflectionFocusMode.slideUp
+                                        ? 1 - imeProgress
+                                        : 1,
+                                    child: Transform.translate(
+                                      offset: Offset(
+                                        0,
+                                        c.focusMode ==
+                                                ReflectionFocusMode.slideUp
+                                            ? -headerHeight * imeProgress
+                                            : 0,
+                                      ),
+                                      child: ExcludeSemantics(
+                                        excluding:
+                                            c.focusMode ==
+                                                ReflectionFocusMode.slideUp &&
+                                            focus,
+                                        child: _header(context, style),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                         ),
                         SliverLayoutBuilder(
                           builder: (context, constraints) {
@@ -809,7 +912,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                                             412,
                                       ),
                                       child: Opacity(
-                                        opacity: focus ? .25 : 1,
+                                        opacity: 1 - .75 * imeProgress,
                                         child: RepaintBoundary(
                                           child: ReflectionDawn(
                                             practice: c.step == 2,
@@ -902,6 +1005,7 @@ class _KeepPageAliveState extends State<_KeepPageAlive>
 class _ReflectionHorizontalDragRecognizer
     extends HorizontalDragGestureRecognizer {
   double screenWidth = 0;
+  bool Function(PointerEvent)? excludesStart;
   double startX = 0;
 
   @override
@@ -912,6 +1016,7 @@ class _ReflectionHorizontalDragRecognizer
 
   @override
   bool isPointerAllowed(PointerEvent event) =>
+      !(excludesStart?.call(event) ?? false) &&
       event.position.dx >= 24 &&
       event.position.dx <= screenWidth - 24 &&
       super.isPointerAllowed(event);

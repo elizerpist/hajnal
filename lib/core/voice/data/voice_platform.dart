@@ -20,16 +20,15 @@ class MobileVoicePlatform implements VoicePlatform {
   final VoiceDiagnostics diagnostics;
   final Duration startTimeout;
   AudioRecorder _recorder = AudioRecorder();
-  final AudioPlayer _player = AudioPlayer(
-    handleInterruptions: false,
-    useProxyForRequestHeaders: false,
-  );
+  AudioPlayer? _player;
+  int? _playbackSession;
+  int _loadGeneration = 0;
+  Future<void>? _playerStopping;
+  final _retiredPlayers = <AudioPlayer>{};
+  final List<StreamSubscription<dynamic>> _playerSubscriptions = [];
   final _interruptions = StreamController<VoiceInterruption>.broadcast();
-  final _finished = StreamController<void>.broadcast();
-  final _playbackFailures = StreamController<void>.broadcast();
-  int _playGeneration = 0;
-  bool _playing = false;
-  bool _recorderDisposed = false, _playerDisposed = false;
+  final _playbackFrames = StreamController<VoicePlaybackFrame>.broadcast();
+  bool _recorderDisposed = false;
   VoiceNativeError _safeError(Object error) => error is PlatformException
       ? switch (error.code) {
           'record' => VoiceNativeError.record,
@@ -128,22 +127,6 @@ class MobileVoicePlatform implements VoicePlatform {
         _interruptions.add(
           VoiceInterruption(_activeAttempt ?? 0, VoiceOutcome.focus),
         );
-      }),
-    );
-    _subscriptions.add(
-      _player.playerStateStream.listen((state) {
-        if (_playing && state.processingState == ProcessingState.completed) {
-          _playing = false;
-          _finished.add(null);
-        }
-      }),
-    );
-    _subscriptions.add(
-      _player.errorStream.listen((_) {
-        if (_playing) {
-          _playing = false;
-          _playbackFailures.add(null);
-        }
       }),
     );
   }
@@ -311,9 +294,14 @@ class MobileVoicePlatform implements VoicePlatform {
       return null;
     }
     Duration? duration;
+    // Probing a recording must never reset the active playback source.
+    final probe = AudioPlayer(
+      handleInterruptions: false,
+      handleAudioSessionActivation: false,
+      useProxyForRequestHeaders: false,
+    );
     try {
-      duration = await _player.setFilePath(file.path);
-      await _player.stop();
+      duration = await probe.setFilePath(file.path);
       if (duration == null || duration <= Duration.zero) {
         diagnostics.event(
           attempt,
@@ -339,6 +327,8 @@ class MobileVoicePlatform implements VoicePlatform {
         outcome: VoiceOutcome.invalid,
       );
       rethrow;
+    } finally {
+      await probe.dispose();
     }
     return VoiceMedia(duration, bytes);
   }
@@ -379,56 +369,160 @@ class MobileVoicePlatform implements VoicePlatform {
   }
 
   @override
-  Future<void> play(String id) async {
+  Future<void> play(String id, int session) async {
+    final request = ++_loadGeneration;
     await _init();
+    if (request != _loadGeneration) return;
+    await _stopPlayer();
+    if (request != _loadGeneration) return;
     final file = _file(id, true);
     if (!await file.exists()) throw StateError('Memo missing');
-    await _player.setFilePath(file.path);
-    _playInBackground();
+    if (request != _loadGeneration) return;
+    // Each callback closes over one player/source, never a mutable current ID.
+    final player = _player = AudioPlayer(
+      handleInterruptions: false,
+      useProxyForRequestHeaders: false,
+    );
+    _playbackSession = session;
+    diagnostics.event(0, VoiceEvent.playbackLoad, session: session);
+    _playerSubscriptions.addAll([
+      player.positionStream.listen((_) => _emitPlayer(player, session)),
+      player.durationStream.listen((_) => _emitPlayer(player, session)),
+      player.playerStateStream.listen((_) => _emitPlayer(player, session)),
+      player.errorStream.listen(
+        (_) => _emitPlayer(player, session, failed: true),
+      ),
+    ]);
+    await player.setFilePath(file.path);
+    if (request != _loadGeneration ||
+        !identical(_player, player) ||
+        _playbackSession != session) {
+      return;
+    }
+    _emitPlayer(player, session);
+    _playInBackground(player, session);
   }
 
-  void _playInBackground() {
-    final generation = ++_playGeneration;
-    _playing = true;
+  void _emitPlayer(AudioPlayer player, int session, {bool failed = false}) {
+    if (!identical(_player, player) ||
+        _playbackSession != session ||
+        _playbackFrames.isClosed) {
+      return;
+    }
+    final state = failed
+        ? VoicePlaybackState.failed
+        : switch (player.processingState) {
+            ProcessingState.idle ||
+            ProcessingState.loading => VoicePlaybackState.loading,
+            ProcessingState.completed => VoicePlaybackState.completed,
+            _ =>
+              player.playing
+                  ? VoicePlaybackState.playing
+                  : VoicePlaybackState.paused,
+          };
+    final frame = VoicePlaybackFrame(
+      session: session,
+      position: player.position,
+      duration: player.duration,
+      state: state,
+    );
+    diagnostics.event(
+      0,
+      VoiceEvent.playerFrame,
+      session: session,
+      positionMs: frame.position.inMilliseconds,
+      durationMs: frame.duration?.inMilliseconds,
+      playbackState: state.index,
+    );
+    _playbackFrames.add(frame);
+  }
+
+  void _playInBackground(AudioPlayer player, int session) {
     unawaited(
-      _player.play().catchError((Object _) {
-        if (generation == _playGeneration &&
-            _playing &&
-            !_playbackFailures.isClosed) {
-          _playing = false;
-          _playbackFailures.add(null);
-        }
-      }),
+      player.play().catchError(
+        (Object _) => _emitPlayer(player, session, failed: true),
+      ),
     );
   }
 
   @override
-  Future<void> pausePlayback() {
-    _playing = false;
-    _playGeneration++;
-    return _player.pause();
+  Future<void> pausePlayback(int session) async {
+    final player = _player;
+    if (player == null || _playbackSession != session) return;
+    await player.pause();
+    _emitPlayer(player, session);
   }
 
   @override
-  Future<void> resumePlayback() async {
-    _playInBackground();
+  Future<void> resumePlayback(int session) async {
+    final player = _player;
+    if (player == null || _playbackSession != session) return;
+    _playInBackground(player, session);
+  }
+
+  @override
+  Future<void> seekPlayback(int session, Duration position) async {
+    final player = _player;
+    if (player == null || _playbackSession != session) return;
+    final duration = player.duration;
+    if (duration == null || duration <= Duration.zero) return;
+    if (player.processingState == ProcessingState.completed) {
+      await player.pause();
+    }
+    if (!identical(_player, player) || _playbackSession != session) return;
+    final target = Duration(
+      microseconds: position.inMicroseconds.clamp(0, duration.inMicroseconds),
+    );
+    diagnostics.event(
+      0,
+      VoiceEvent.playbackSeek,
+      session: session,
+      positionMs: target.inMilliseconds,
+      durationMs: duration.inMilliseconds,
+    );
+    await player.seek(target);
+    _emitPlayer(player, session);
   }
 
   @override
   Future<void> stopPlayback() {
-    _playing = false;
-    _playGeneration++;
-    return _player.stop();
+    _loadGeneration++;
+    return _stopPlayer();
+  }
+
+  Future<void> _stopPlayer() {
+    if (_playerStopping case final stopping?) return stopping;
+    final operation = _disposePlayer();
+    _playerStopping = operation;
+    return operation.whenComplete(() {
+      if (identical(_playerStopping, operation)) _playerStopping = null;
+    });
+  }
+
+  Future<void> _disposePlayer() async {
+    final player = _player;
+    if (player != null) _retiredPlayers.add(player);
+    final subscriptions = List.of(_playerSubscriptions);
+    _playerSubscriptions.clear();
+    final session = _playbackSession;
+    _player = null;
+    _playbackSession = null;
+    if (session != null) {
+      diagnostics.event(0, VoiceEvent.playbackStop, session: session);
+    }
+    for (final subscription in subscriptions) {
+      await subscription.cancel();
+    }
+    for (final retired in List.of(_retiredPlayers)) {
+      await retired.dispose();
+      _retiredPlayers.remove(retired);
+    }
   }
 
   @override
-  Stream<Duration> get positions => _player.positionStream;
+  Stream<VoicePlaybackFrame> get playbackFrames => _playbackFrames.stream;
   @override
   Stream<VoiceInterruption> get interruptions => _interruptions.stream;
-  @override
-  Stream<void> get playbackFinished => _finished.stream;
-  @override
-  Stream<void> get playbackFailures => _playbackFailures.stream;
   @override
   Future<void> dispose() async {
     _activeAttempt = null;
@@ -446,12 +540,8 @@ class MobileVoicePlatform implements VoicePlatform {
       await _recorder.dispose();
       _recorderDisposed = true;
     }
-    if (!_playerDisposed) {
-      await _player.dispose();
-      _playerDisposed = true;
-    }
+    await stopPlayback();
     await _interruptions.close();
-    await _finished.close();
-    await _playbackFailures.close();
+    await _playbackFrames.close();
   }
 }

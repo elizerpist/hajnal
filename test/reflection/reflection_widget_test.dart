@@ -35,6 +35,9 @@ class MemoryReflection implements ReflectionStore {
   @override
   Future<ReflectionEntry> openById(int id) async => entry;
   @override
+  Future<ReflectionPracticeView> loadPractice(int reflectionId) async =>
+      const ReflectionPracticeView(live: false);
+  @override
   Future<void> saveDraft(ReflectionEntry value) async {
     entry = value;
   }

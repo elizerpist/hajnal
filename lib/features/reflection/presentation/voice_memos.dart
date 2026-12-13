@@ -9,14 +9,17 @@ class VoiceMemosSection extends StatelessWidget {
     required this.controller,
     required this.reflectionId,
     this.compact = false,
+    this.seekTrackKey,
   });
   final ReflectionController controller;
   final int reflectionId;
   final bool compact;
+  final GlobalKey? seekTrackKey;
   @override
   Widget build(BuildContext context) => VoiceMemosPanel(
     voice: controller.voice!,
     compact: compact,
+    seekTrackKey: seekTrackKey,
     owner: VoiceOwner.reflection(reflectionId),
     saving: controller.saving || controller.navigating,
     start: controller.startVoice,

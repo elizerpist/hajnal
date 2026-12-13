@@ -6,8 +6,28 @@ import '../../../core/voice/application/voice_coordinator.dart';
 import '../../../core/voice/application/voice_ports.dart';
 import 'reflection_store.dart';
 
+enum ReflectionFocusMode {
+  morph('Átalakuló'),
+  fixedHeader('Fix fejléc'),
+  slideUp('Felcsúszó');
+
+  const ReflectionFocusMode(this.label);
+  final String label;
+}
+
+// UI choices survive closing/reopening a writing in this app session.
+class ReflectionFocusPreferences {
+  final _modes = <int, ReflectionFocusMode>{};
+  ReflectionFocusMode read(int id) => _modes[id] ?? ReflectionFocusMode.morph;
+  void write(int id, ReflectionFocusMode mode) => _modes[id] = mode;
+}
+
 class ReflectionController extends ChangeNotifier {
-  ReflectionController(this._store, {this.voice}) {
+  ReflectionController(
+    this._store, {
+    this.voice,
+    ReflectionFocusPreferences? focusPreferences,
+  }) : _focusPreferences = focusPreferences ?? ReflectionFocusPreferences() {
     _saver = DraftSaver<ReflectionEntry>(
       (value) async {
         _writingDraft = true;
@@ -30,12 +50,22 @@ class ReflectionController extends ChangeNotifier {
     );
   }
   final ReflectionStore _store;
+  final ReflectionFocusPreferences _focusPreferences;
   final VoiceCoordinator? voice;
   late final DraftSaver<ReflectionEntry> _saver;
   ReflectionEntry? _entry;
   Object? _error;
   Object? _practiceError;
   int _step = 0;
+  ReflectionFocusMode _focusMode = ReflectionFocusMode.morph;
+  ReflectionFocusMode get focusMode => _focusMode;
+  void cycleFocusMode() {
+    _focusMode = ReflectionFocusMode
+        .values[(_focusMode.index + 1) % ReflectionFocusMode.values.length];
+    if (_entry != null) _focusPreferences.write(_entry!.id, _focusMode);
+    _notify();
+  }
+
   bool _saving = false;
   bool _writingDraft = false;
   bool _changingStep = false;
@@ -72,6 +102,7 @@ class ReflectionController extends ChangeNotifier {
   Future<void> open(int periodId, DateTime date) async {
     try {
       _entry = await _store.open(periodId, date);
+      _focusMode = _focusPreferences.read(_entry!.id);
       await voice?.recover();
     } catch (e) {
       _error = e;
@@ -82,6 +113,7 @@ class ReflectionController extends ChangeNotifier {
   Future<void> openById(int id) async {
     try {
       _entry = await _store.openById(id);
+      _focusMode = _focusPreferences.read(_entry!.id);
       await voice?.recover();
     } catch (e) {
       _error = e;
