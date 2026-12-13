@@ -42,6 +42,8 @@ class _ReflectionPageState extends State<ReflectionPage>
   bool _noteExpanded = false;
   bool _allowPop = false;
   bool _closing = false;
+  double _swipeDistance = 0;
+  bool _swipeBlocked = false;
   HajnalEditorController? text;
   HajnalEditorController? note;
 
@@ -130,7 +132,6 @@ class _ReflectionPageState extends State<ReflectionPage>
       );
       return;
     }
-    if (index == 2 && c.entry!.snapshot == null) return;
     final navigation = c.navigateTo(index);
     text?.focusNode.unfocus();
     note?.focusNode.unfocus();
@@ -147,8 +148,7 @@ class _ReflectionPageState extends State<ReflectionPage>
   Future<void> _advance() async {
     final c = widget.controller;
     if (_blocked) return;
-    final count = c.entry!.snapshot == null ? 2 : 3;
-    if (c.step < count - 1) {
+    if (c.step < 2) {
       _selectStep(c.step + 1);
     } else {
       await _finish(c);
@@ -165,7 +165,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     style: style.text(TextRole.helper),
   );
 
-  Widget _header(BuildContext context, HajnalStyle style, int count) => Padding(
+  Widget _header(BuildContext context, HajnalStyle style) => Padding(
     key: _headerKey,
     padding: const EdgeInsets.fromLTRB(12, 4, 18, 0),
     child: Column(
@@ -190,7 +190,6 @@ class _ReflectionPageState extends State<ReflectionPage>
         Row(
           children: List.generate(3, (i) {
             final c = widget.controller;
-            final available = i != 2 || count == 3;
             final active = c.step == i;
             final label = const ['Hangulat', 'Írás', 'Gyakorlat'][i];
             final color = style
@@ -204,24 +203,18 @@ class _ReflectionPageState extends State<ReflectionPage>
                 );
             return Expanded(
               child: Semantics(
-                label:
-                    '$label, ${i + 1} / 3${available ? '' : ', nem érhető el: nincs aktív gyakorlat'}',
-                button: true,
+                key: Key('reflection-step-$i'),
+                label: '$label, ${i + 1} / 3',
                 selected: active,
-                enabled: available,
-                child: InkWell(
-                  key: Key('reflection-step-$i'),
-                  onTap: available ? () => _selectStep(i) : null,
-                  child: SizedBox(
-                    height: 48,
-                    child: Center(
-                      child: Container(
-                        height: 4,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: ReflectionVisual.progressRadius,
-                        ),
+                child: SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: Container(
+                      height: 4,
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: ReflectionVisual.progressRadius,
                       ),
                     ),
                   ),
@@ -309,6 +302,9 @@ class _ReflectionPageState extends State<ReflectionPage>
   Widget _practice(HajnalStyle style) {
     final c = widget.controller;
     final entry = c.entry!;
+    if (entry.snapshot == null) {
+      return Text('Nincs aktív gyakorlatod.', style: style.text(TextRole.body));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -421,7 +417,7 @@ class _ReflectionPageState extends State<ReflectionPage>
         ],
       );
 
-  Widget _actions(HajnalStyle style, int count) => Padding(
+  Widget _actions(HajnalStyle style) => Padding(
     padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -443,9 +439,7 @@ class _ReflectionPageState extends State<ReflectionPage>
               widget.controller.step == 0
                   ? 'Tovább'
                   : widget.controller.step == 1
-                  ? count == 3
-                        ? 'Mentés és tovább'
-                        : 'Mentés'
+                  ? 'Mentés és tovább'
                   : 'Befejezés',
               textAlign: TextAlign.center,
             ),
@@ -605,7 +599,6 @@ class _ReflectionPageState extends State<ReflectionPage>
       text!.onBlur = () => unawaited(c.flush());
       note!.onBlur = () => unawaited(c.flush());
       final style = HajnalStyle.of(context);
-      final count = entry.snapshot == null ? 2 : 3;
       return PopScope(
         canPop: _allowPop,
         onPopInvokedWithResult: (didPop, _) {
@@ -619,69 +612,85 @@ class _ReflectionPageState extends State<ReflectionPage>
             child: HajnalEditorHost(
               controller: c.step == 2 ? note! : text!,
               keyboardOnlyRail: true,
-              child: CustomScrollView(
-                primary: false,
-                slivers: [
-                  SliverToBoxAdapter(child: _header(context, style, count)),
-                  SliverLayoutBuilder(
-                    builder: (context, constraints) {
-                      // A short IME viewport scrolls complete controls instead of clipping them.
-                      final minimum =
-                          440 * MediaQuery.textScalerOf(context).scale(1);
-                      final height = math.max(
-                        minimum,
-                        constraints.viewportMainAxisExtent -
-                            constraints.precedingScrollExtent,
-                      );
-                      return SliverToBoxAdapter(
-                        child: SizedBox(
-                          height: height,
-                          child: Stack(
-                            children: [
-                              if (c.step != 1)
-                                Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  height: math.min(
-                                    height * .6,
-                                    MediaQuery.sizeOf(context).width *
-                                        312 /
-                                        412,
-                                  ),
-                                  child: ReflectionDawn(
-                                    practice: c.step == 2,
-                                    palette: ReflectionVisual.dawnFor(style),
-                                  ),
-                                ),
-                              Column(
-                                children: [
-                                  if (c.error != null)
-                                    Text(
-                                      'A mentés nem sikerült. Próbáld újra.',
-                                      style: style.text(TextRole.helper),
+              child: GestureDetector(
+                key: const Key('reflection-page-swipe'),
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragStart: (_) {
+                  _swipeDistance = 0;
+                  _swipeBlocked = _blocked;
+                },
+                onHorizontalDragUpdate: (details) {
+                  _swipeDistance += details.primaryDelta ?? 0;
+                  _swipeBlocked = _swipeBlocked || _blocked;
+                },
+                onHorizontalDragEnd: (_) {
+                  if (_swipeBlocked || _swipeDistance.abs() < 40) return;
+                  final next = c.step + (_swipeDistance < 0 ? 1 : -1);
+                  if (next >= 0 && next <= 2) _selectStep(next);
+                },
+                child: CustomScrollView(
+                  primary: false,
+                  slivers: [
+                    SliverToBoxAdapter(child: _header(context, style)),
+                    SliverLayoutBuilder(
+                      builder: (context, constraints) {
+                        // A short IME viewport scrolls complete controls instead of clipping them.
+                        final minimum =
+                            440 * MediaQuery.textScalerOf(context).scale(1);
+                        final height = math.max(
+                          minimum,
+                          constraints.viewportMainAxisExtent -
+                              constraints.precedingScrollExtent,
+                        );
+                        return SliverToBoxAdapter(
+                          child: SizedBox(
+                            height: height,
+                            child: Stack(
+                              children: [
+                                if (c.step != 1)
+                                  Positioned(
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    height: math.min(
+                                      height * .6,
+                                      MediaQuery.sizeOf(context).width *
+                                          312 /
+                                          412,
                                     ),
-                                  Expanded(
-                                    child: IndexedStack(
-                                      index: c.step,
-                                      children: [
-                                        _choices(style, practice: false),
-                                        _writing(style),
-                                        if (entry.snapshot != null)
+                                    child: ReflectionDawn(
+                                      practice: c.step == 2,
+                                      palette: ReflectionVisual.dawnFor(style),
+                                    ),
+                                  ),
+                                Column(
+                                  children: [
+                                    if (c.error != null)
+                                      Text(
+                                        'A mentés nem sikerült. Próbáld újra.',
+                                        style: style.text(TextRole.helper),
+                                      ),
+                                    Expanded(
+                                      child: IndexedStack(
+                                        index: c.step,
+                                        children: [
+                                          _choices(style, practice: false),
+                                          _writing(style),
                                           _choices(style, practice: true),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  _actions(style, count),
-                                ],
-                              ),
-                            ],
+                                    _actions(style),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

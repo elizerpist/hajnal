@@ -122,7 +122,7 @@ void main() {
       await pumpTheme();
       await tester.pumpAndSettle();
       await take('01-hangulat');
-      await tester.tap(find.byKey(const Key('reflection-step-1')));
+      await tester.tap(find.text('Tovább'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Hangmemó rögzítése'), findsOneWidget);
       await take('02-iras');
@@ -159,7 +159,7 @@ void main() {
       await take('04-hangmemo-menu');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('reflection-step-2')));
+      await tester.tap(find.text('Mentés és tovább'));
       await tester.pumpAndSettle();
       expect(controller.step, 2);
       await take('05-gyakorlat');
@@ -175,7 +175,8 @@ void main() {
       await pumpTheme();
       await tester.pumpAndSettle();
       await take('06-huvos-gyakorlat');
-      await tester.tap(find.byKey(const Key('reflection-step-0')));
+      controller.move(-1);
+      controller.move(-1);
       await tester.pumpAndSettle();
       await take('07-huvos-hangulat');
       expect(controller.entry!.completed, isFalse);

@@ -1,0 +1,111 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hajnal/core/database/hajnal_database.dart';
+import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/features/history/data/history_repository.dart';
+import 'package:hajnal/features/practice/application/practice_store.dart';
+import 'package:hajnal/features/practice/data/practice_repository.dart';
+import 'package:hajnal/features/recovery/data/recovery_repository.dart';
+import 'package:hajnal/features/reflection/application/reflection_controller.dart';
+import 'package:hajnal/features/reflection/data/reflection_repository.dart';
+import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
+
+void main() {
+  for (final viaSwipe in [true, false]) {
+    testWidgets(
+      'real SQLite active practice opens from writing by ${viaSwipe ? 'swipe' : 'CTA'}',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 892);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final db = HajnalDatabase(NativeDatabase.memory());
+        final practice = PracticeRepository(db);
+        final store = ReflectionRepository(db, practice);
+        final controller = ReflectionController(store);
+        await tester.runAsync(() async {
+          final period = await RecoveryRepository(
+            db,
+          ).initialize(DateTime(2026, 1, 1), DateTime(2026, 1, 2));
+          await practice.add(
+            const PracticeContent(
+              title: 'Az aktív gyakorlat címe',
+              text: 'Ez az adatbázisból betöltött gyakorlat szövege.',
+            ),
+            activate: true,
+          );
+          await controller.open(period.id, DateTime(2026, 1, 2));
+        });
+        expect(controller.entry?.snapshot?.title, 'Az aktív gyakorlat címe');
+        final id = controller.entry!.id;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            home: ReflectionPage(controller: controller),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tovább'));
+        await tester.pumpAndSettle();
+        expect(controller.step, 1);
+        if (viaSwipe) {
+          await tester.dragFrom(const Offset(320, 175), const Offset(-250, 0));
+        } else {
+          await tester.tap(find.text('Mentés és tovább'));
+        }
+        await tester.pumpAndSettle();
+        expect(controller.step, 2);
+        expect(
+          find.text('Az aktív gyakorlat címe').hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          find
+              .text('Ez az adatbázisból betöltött gyakorlat szövege.')
+              .hitTestable(),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Megpróbáltam alkalmazni.').hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.text('Befejezés').hitTestable(), findsOneWidget);
+        await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+        await tester.pump();
+        await tester.runAsync(() async {
+          await controller.idle;
+          final saved = await store.openById(id);
+          expect(saved.observation, 'attempted');
+          expect(saved.completed, isFalse);
+          expect(
+            (await HistoryRepository(db).watch().first).single.reflections,
+            isEmpty,
+          );
+          expect(await db.select(db.waterRewards).get(), isEmpty);
+        });
+        await tester.pumpAndSettle();
+        await tester.dragFrom(const Offset(70, 175), const Offset(250, 0));
+        await tester.pumpAndSettle();
+        expect(controller.step, 1);
+        await tester.dragFrom(const Offset(320, 175), const Offset(-250, 0));
+        await tester.pumpAndSettle();
+        expect(controller.step, 2);
+        expect(controller.entry!.observation, 'attempted');
+        expect(
+          find.text('Az aktív gyakorlat címe').hitTestable(),
+          findsOneWidget,
+        );
+        expect(find.text('Befejezés').hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await controller.close();
+          controller.dispose();
+          await db.close();
+        });
+      },
+    );
+  }
+}

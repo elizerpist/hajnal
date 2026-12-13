@@ -149,7 +149,7 @@ void main() {
     await store.enabled.close();
   });
   testWidgets(
-    'two-step flow saves a mood without practice and can deselect it',
+    'three-step flow saves a mood without practice and can deselect it',
     (tester) async {
       final store = MemoryReflection();
       final controller = ReflectionController(store);
@@ -171,8 +171,11 @@ void main() {
       await tester.tap(find.text('Jó volt'));
       await tester.tap(find.text('Tovább'));
       await tester.pumpAndSettle();
-      expect(find.text('Mentés'), findsOneWidget);
-      await tester.tap(find.text('Mentés'));
+      expect(find.text('Mentés és tovább'), findsOneWidget);
+      await tester.tap(find.text('Mentés és tovább'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nincs aktív gyakorlatod.'), findsOneWidget);
+      await tester.tap(find.text('Befejezés'));
       await tester.pumpAndSettle();
       expect(store.entry.completed, isTrue);
       expect(store.entry.mood, 5);

@@ -36,41 +36,59 @@ class ReflectionRepository implements ReflectionStore {
           .map((period) => period != null);
 
   @override
-  Future<ReflectionEntry> open(
-    int periodId,
-    DateTime date,
-  ) => _db.transaction(() async {
-    final day = validatedStartDate(date, DateTime.now());
-    final query = _db.select(_db.dailyReflections)
-      ..where((r) => r.periodId.equals(periodId) & r.localDate.equals(day));
-    var row = await query.getSingleOrNull();
-    if (row == null) {
-      final active =
-          await (_db.select(_db.recoveryPeriods)
-                ..where((p) => p.id.equals(periodId) & p.closedAtUtc.isNull()))
-              .getSingleOrNull();
-      if (active == null) throw StateError('Az aktív időszak megváltozott.');
-      final cards = await _practice.watch().first;
-      final activeCards = cards.where((c) => c.status == 'active');
-      final card = activeCards.isEmpty ? null : activeCards.single;
-      final snapshot = card == null
-          ? null
-          : jsonEncode(card.snapshot().toJson());
-      final id = await _db
-          .into(_db.dailyReflections)
-          .insert(
-            DailyReflectionsCompanion.insert(
-              periodId: periodId,
-              localDate: day,
-              practiceSnapshot: Value(snapshot),
-            ),
-          );
-      row = await (_db.select(
-        _db.dailyReflections,
-      )..where((r) => r.id.equals(id))).getSingle();
-    }
-    return _entry(row);
-  });
+  Future<ReflectionEntry> open(int periodId, DateTime date) =>
+      _db.transaction(() async {
+        final now = DateTime.now();
+        final day = validatedStartDate(date, now);
+        final query = _db.select(_db.dailyReflections)
+          ..where((r) => r.periodId.equals(periodId) & r.localDate.equals(day));
+        var row = await query.getSingleOrNull();
+        final today = validatedStartDate(now, now);
+        if (row == null ||
+            (!row.completed && row.practiceSnapshot == null && day == today)) {
+          final active =
+              await (_db.select(_db.recoveryPeriods)..where(
+                    (p) => p.id.equals(periodId) & p.closedAtUtc.isNull(),
+                  ))
+                  .getSingleOrNull();
+          if (active == null) {
+            if (row == null) throw StateError('Az aktív időszak megváltozott.');
+            return _entry(row);
+          }
+          final cards = await _practice.watch().first;
+          final activeCards = cards.where((c) => c.status == 'active');
+          final card = activeCards.isEmpty ? null : activeCards.single;
+          final snapshot = card == null
+              ? null
+              : jsonEncode(card.snapshot().toJson());
+          if (row == null) {
+            final id = await _db
+                .into(_db.dailyReflections)
+                .insert(
+                  DailyReflectionsCompanion.insert(
+                    periodId: periodId,
+                    localDate: day,
+                    practiceSnapshot: Value(snapshot),
+                  ),
+                );
+            row = await (_db.select(
+              _db.dailyReflections,
+            )..where((r) => r.id.equals(id))).getSingle();
+          } else if (snapshot != null) {
+            await (_db.update(_db.dailyReflections)..where(
+                  (r) =>
+                      r.id.equals(row!.id) &
+                      r.completed.equals(false) &
+                      r.practiceSnapshot.isNull(),
+                ))
+                .write(
+                  DailyReflectionsCompanion(practiceSnapshot: Value(snapshot)),
+                );
+            row = await query.getSingle();
+          }
+        }
+        return _entry(row);
+      });
 
   @override
   Future<ReflectionEntry> openById(int id) async => _entry(

@@ -11,6 +11,10 @@ void main() {
       expect(page, contains('keyboardOnlyRail: true'));
       expect(page, isNot(contains('railLeading:')));
       expect(page, contains('IndexedStack('));
+      expect(page, contains('c.navigateTo(index)'));
+      expect(page, isNot(contains('c.move(')));
+      expect(page, isNot(contains('ReflectionRepository(')));
+      expect(page, isNot(contains('PracticeRepository(')));
       final controller = File(
         'lib/features/reflection/application/reflection_controller.dart',
       ).readAsStringSync();

@@ -68,20 +68,30 @@ void main() {
   }
 
   testWidgets(
-    'segments navigate 1-3-2-1-3 and preserve dated draft and editor',
+    'swipes preserve dated draft, editor and selection across pages',
     (tester) async {
       tester.view.physicalSize = const Size(412, 892);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final (c, store) = await open(tester);
+      Future<void> goTo(int target) async {
+        for (var attempt = 0; attempt < 3 && c.step != target; attempt++) {
+          final forward = c.step < target;
+          await tester.dragFrom(
+            Offset(forward ? 320 : 90, 175),
+            Offset(forward ? -220 : 220, 0),
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(c.step, target);
+      }
+
       await tester.tap(find.text('Jó volt'));
-      await tester.tap(find.byKey(const Key('reflection-step-2')));
-      await tester.pumpAndSettle();
+      await goTo(2);
       expect(c.step, 2);
       await tester.tap(find.text('Megpróbáltam alkalmazni.'));
-      await tester.tap(find.byKey(const Key('reflection-step-1')));
-      await tester.pumpAndSettle();
+      await goTo(1);
       final editor = tester.widget<quill.QuillEditor>(
         find.byType(quill.QuillEditor),
       );
@@ -97,8 +107,7 @@ void main() {
       final document = editor.controller.document;
       final selection = editor.controller.selection;
       for (final i in [0, 2, 1]) {
-        await tester.tap(find.byKey(Key('reflection-step-$i')));
-        await tester.pumpAndSettle();
+        await goTo(i);
         expect(c.step, i);
       }
       expect(tester.state(find.byType(quill.QuillEditor)), same(state));
@@ -117,7 +126,7 @@ void main() {
       await c.flush();
       expect(store.entry.completed, isFalse);
       expect(store.finishes, 0);
-      await tester.tap(find.byKey(const Key('reflection-step-2')));
+      await goTo(2);
       await tester.tap(find.byKey(const Key('reflection-step-2')));
       await tester.pumpAndSettle();
       expect(c.step, 2);
@@ -132,37 +141,30 @@ void main() {
     },
   );
 
-  testWidgets('unavailable practice remains labelled and cannot be selected', (
+  testWidgets('indicator taps do not navigate when there is no practice', (
     tester,
   ) async {
     final (c, _) = await open(tester, practice: false);
-    final segment = find.byKey(const Key('reflection-step-2'));
-    expect(segment, findsOneWidget);
-    await tester.tap(segment);
+    await tester.tap(find.byKey(const Key('reflection-step-2')));
     await tester.pump();
     expect(c.step, 0);
-    expect(
-      find.bySemanticsLabel(RegExp('Gyakorlat.*nem érhető el')),
-      findsOneWidget,
-    );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('active recording blocks segment changes and retains draft', (
+  testWidgets('active recording blocks swipes and retains draft', (
     tester,
   ) async {
     final voice = VoiceCoordinator(FakeStore(), FakePlatform());
     addTearDown(voice.dispose);
     final (c, store) = await open(tester, voice: voice);
-    await tester.tap(find.byKey(const Key('reflection-step-1')));
+    await tester.tap(find.text('Tovább'));
     await tester.pumpAndSettle();
     await c.startVoice();
     await tester.pump();
     expect(voice.recording, isTrue);
-    await tester.tap(find.byKey(const Key('reflection-step-2')));
+    await tester.dragFrom(const Offset(320, 175), const Offset(-220, 0));
     await tester.pump();
     expect(c.step, 1);
-    expect(find.textContaining('Előbb állítsd le'), findsOneWidget);
     expect(store.finishes, 0);
     await c.stopVoice();
     await tester.pumpAndSettle();

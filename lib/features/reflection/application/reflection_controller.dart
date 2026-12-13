@@ -96,8 +96,7 @@ class ReflectionController extends ChangeNotifier {
 
   void move(int delta) {
     if (navigationBlocked || _operations.closed || entry == null) return;
-    final maxStep = entry?.snapshot == null ? 1 : 2;
-    final next = (step + delta).clamp(0, maxStep);
+    final next = (step + delta).clamp(0, 2);
     if (next == step) return;
     _setStep(next);
   }
@@ -114,7 +113,7 @@ class ReflectionController extends ChangeNotifier {
         _operations.closed ||
         entry == null ||
         index < 0 ||
-        index > (entry!.snapshot == null ? 1 : 2)) {
+        index > 2) {
       return false;
     }
     _changingStep = true;

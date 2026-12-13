@@ -150,3 +150,10 @@ helyes. [Átadási jegyzék](../evidence/napi-reflexio-v2/HUMAN_V140_RECEIPT.md)
 Az utóbejegyzés csak dokumentáció; az alkalmazáscommit változatlan.
 Fizikai mikrofon- és billentyűzettesztet a tulajdonos végez, ilyen eredményt
 nem jelentettünk. A személyes mentés érintetlen.
+
+
+### Napi reflexió — lapozás, gyakorlat és Android-mentés
+
+A három felső jelző már nem vezérlő; a swipe egy gesztusonként egy lapot vált a meglévő mentési/felvételi őrön át. A harmadik lap aktív gyakorlattal és anélkül is elérhető. Reprodukáltuk, hogy a gyakorlat nélkül megnyitott mai piszkozat a később aktivált gyakorlatot korábban nem kapta meg: az első pillanatkép most kizárólag az aktív időszak mai, befejezetlen üres snapshotú piszkozatához társul. Korábbi vagy lezárt időszak, befejezett reflexió és létező snapshot változatlan. A v20 sémához, hangmemó-átnevezéshez, Ösvényhez és kézi export/importhoz nem nyúltunk.
+
+Az app manifestje tiltja az Android-mentést, a modern cloud és device-transfer, valamint a régi szabályzat minden app-adattartományt kizár. A célzott Ubuntu/proot tesztcsomag 43 tesztje sikerült, beleértve a SQLite adatmegőrzést, a valódi widgetes swipe/CTA, szerkesztő, görgetés, szemantika és backup-konfiguráció ellenőrzését. További két widgetteszt valódi, szintetikus SQLite-adatból külön igazolta az aktív gyakorlat swipe-os és gombos megnyitását és a válasz megtartását. A célzott statikus elemzés hibamentes. Ezek nem helyettesítik a valódi Google-mentéses Android próbát: csatlakoztatott teszteszköz és Google-fiókos elkülönített emulátor nem áll rendelkezésre. A külön uninstall/reinstall és install-r elfogadás nyitott. Részletek: [követelmények és státusz](implementation/NAPI_REFLEXIO_SWIPE_BACKUP_ATVETEL.md).
