@@ -300,7 +300,12 @@ extension AppDelegate: CNContactPickerDelegate {
   }
 }
 
-// UIKit owns completion; Flutter remains the only source of keyboard geometry.
+// UIKit supplies target bounds/completion; Flutter supplies each painted inset.
+private func imeKeyWindow() -> UIWindow? {
+  return UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    .flatMap { $0.windows }.first { $0.isKeyWindow }
+}
+
 private final class HajnalImeCompletionStream: NSObject, FlutterStreamHandler {
   private var sink: FlutterEventSink?
   private var observers: [NSObjectProtocol] = []
@@ -317,7 +322,14 @@ private final class HajnalImeCompletionStream: NSObject, FlutterStreamHandler {
                  UIResponder.keyboardWillHideNotification] {
       let observer = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
         guard (notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? NSNumber)?.boolValue != false else { return }
-        self?.motionGeneration += 1
+        guard let self = self else { return }
+        self.motionGeneration += 1
+        guard let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue,
+              let window = imeKeyWindow() else { return }
+        let local = window.convert(frame, from: nil)
+        let overlap = local.maxY >= window.bounds.maxY ? min(window.bounds.height, max(0, window.bounds.maxY - local.minY)) : 0
+        self.sink?(["stage": "metrics", "generation": self.motionGeneration,
+                    "target": overlap * window.screen.scale])
       }
       observers.append(observer)
     }

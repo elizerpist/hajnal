@@ -1,3 +1,4 @@
+import '../editor/ime_fixture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +48,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: hajnalTheme(),
-        home: ReflectionPage(controller: controller),
+        home: withImeTarget(ReflectionPage(controller: controller), 240),
       ),
     );
     await tester.pumpAndSettle();

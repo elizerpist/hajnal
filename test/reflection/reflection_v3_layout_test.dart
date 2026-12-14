@@ -1,3 +1,4 @@
+import '../editor/ime_fixture.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -58,7 +59,7 @@ void main() {
         ),
         home: RepaintBoundary(
           key: const Key('v3-capture'),
-          child: ReflectionPage(controller: controller),
+          child: withImeTarget(ReflectionPage(controller: controller), 260),
         ),
       ),
     );

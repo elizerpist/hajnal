@@ -1,3 +1,4 @@
+import '../editor/ime_fixture.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -81,7 +82,7 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: hajnalTheme(definitions),
-            home: ReflectionPage(controller: controller),
+            home: withImeTarget(ReflectionPage(controller: controller), 280),
           ),
         ),
       );

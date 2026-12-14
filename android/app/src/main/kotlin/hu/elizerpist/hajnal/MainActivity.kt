@@ -18,9 +18,6 @@ import android.system.Os
 import android.system.OsConstants
 import android.provider.Settings
 import android.view.WindowManager
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsAnimationCompat
-import androidx.core.view.WindowInsetsCompat
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -42,6 +39,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
         }
+        RecentsPrivacy.apply(this, getColor(R.color.privacy_background))
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -109,25 +107,7 @@ class MainActivity : FlutterFragmentActivity() {
                     "os" to "API ${Build.VERSION.SDK_INT}", "version" to "${info.versionName}+$code"))
             }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/ime_insets")
-            .setStreamHandler(object : EventChannel.StreamHandler {
-                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
-                    ViewCompat.setWindowInsetsAnimationCallback(window.decorView,
-                        object : WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
-                            override fun onProgress(insets: WindowInsetsCompat, runningAnimations: MutableList<WindowInsetsAnimationCompat>): WindowInsetsCompat {
-                                if (runningAnimations.any { it.typeMask and WindowInsetsCompat.Type.ime() != 0 }) {
-                                    events.success(insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
-                                }
-                                return insets
-                            }
-                            override fun onEnd(animation: WindowInsetsAnimationCompat) {
-                                if (animation.typeMask and WindowInsetsCompat.Type.ime() != 0) events.success(null)
-                            }
-                        })
-                }
-                override fun onCancel(arguments: Any?) {
-                    ViewCompat.setWindowInsetsAnimationCallback(window.decorView, null)
-                }
-            })
+            .setStreamHandler(HajnalImeInsetsStream(window.decorView))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/lock_guard")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -140,7 +120,11 @@ class MainActivity : FlutterFragmentActivity() {
                         if (privacyResumed) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         result.success(null)
                     }
-                    "privacyColors" -> result.success(null)
+                    "privacyColors" -> {
+                        val background = call.argument<Number>("background")
+                        if (background != null) RecentsPrivacy.apply(this, background.toInt())
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }

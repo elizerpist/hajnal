@@ -1,3 +1,4 @@
+import '../editor/ime_fixture.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -61,7 +62,10 @@ void main() {
               ),
               home: RepaintBoundary(
                 key: const Key('v4-capture'),
-                child: ReflectionPage(controller: controller),
+                child: withImeTarget(
+                  ReflectionPage(controller: controller),
+                  260,
+                ),
               ),
             ),
           );
@@ -126,7 +130,7 @@ void main() {
             await tester.pumpAndSettle();
             if (mode == 0) {
               expect(find.text('Kész').hitTestable(), findsOneWidget);
-              expect(find.text('Napi reflexió'), findsNothing);
+              expect(find.text('Napi reflexió').hitTestable(), findsNothing);
             } else if (mode == 1) {
               expect(find.text('Napi reflexió').hitTestable(), findsOneWidget);
               expect(button.hitTestable(), findsOneWidget);

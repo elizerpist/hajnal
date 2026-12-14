@@ -1,3 +1,4 @@
+import '../editor/ime_fixture.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -68,7 +69,7 @@ void main() {
         theme: hajnalTheme(),
         home: RepaintBoundary(
           key: const Key('v5-capture'),
-          child: ReflectionPage(controller: controller),
+          child: withImeTarget(ReflectionPage(controller: controller), 260),
         ),
       ),
     );

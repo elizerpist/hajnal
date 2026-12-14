@@ -4,4 +4,10 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application>
+        <activity android:name=".RecentsPrivacyProbeActivity"
+            android:exported="true"
+            android:taskAffinity="hu.elizerpist.hajnal.privacy_probe"
+            android:theme="@style/PrivacyProbeTheme" />
+    </application>
 </manifest>

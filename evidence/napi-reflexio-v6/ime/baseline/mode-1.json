@@ -1,0 +1,30 @@
+[
+  {
+    "mode": 1,
+    "frame": 0,
+    "physical_device_claim": false,
+    "inset": 0.0,
+    "flutter": 280,
+    "progress": 0.0,
+    "headerY": 5.0,
+    "headerPaintedHeight": 100.0,
+    "titleY": 104.0,
+    "waveY": 892.0,
+    "railY": 892.0,
+    "scroll": 0.0
+  },
+  {
+    "mode": 1,
+    "frame": 1,
+    "physical_device_claim": false,
+    "inset": 20.0,
+    "flutter": 280,
+    "progress": 0.07142857142857142,
+    "headerY": -15.0,
+    "headerPaintedHeight": 80.0,
+    "titleY": 84.0,
+    "waveY": 852.0,
+    "railY": 852.0,
+    "scroll": 0.0
+  }
+]

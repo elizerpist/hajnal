@@ -50,6 +50,7 @@ class _ReflectionPageState extends State<ReflectionPage>
   bool _writingImeSession = false;
   final _headerKey = GlobalKey();
   double _headerHeight = 100;
+  final _headerMotion = HajnalImeHeaderMotion();
   final _seekTrackKey = GlobalKey();
   final _titleKey = GlobalKey();
   final _titleFocus = FocusNode();
@@ -849,7 +850,7 @@ class _ReflectionPageState extends State<ReflectionPage>
         if (c.voice == null) return content();
         final fab = Padding(
           key: const Key('reflection-voice-fab-area'),
-          padding: const EdgeInsets.fromLTRB(8, 8, 16, 12),
+          padding: const EdgeInsets.fromLTRB(24, 8, 16, 12),
           child: ReflectionVoiceButton(controller: c),
         );
         // The same element tree preserves editor state across IME layout changes.
@@ -1014,7 +1015,8 @@ class _ReflectionPageState extends State<ReflectionPage>
                   }
                   final headerBox = _headerKey.currentContext
                       ?.findRenderObject();
-                  if (headerBox is RenderBox &&
+                  if (!transition.active &&
+                      headerBox is RenderBox &&
                       headerBox.hasSize &&
                       headerBox.size.height > 0) {
                     _headerHeight = headerBox.size.height;
@@ -1023,19 +1025,19 @@ class _ReflectionPageState extends State<ReflectionPage>
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (!mounted) return;
                     final box = _headerKey.currentContext?.findRenderObject();
-                    if (box is RenderBox &&
+                    if (!transition.active &&
+                        box is RenderBox &&
                         box.hasSize &&
                         box.size.height > 0 &&
                         box.size.height != _headerHeight) {
                       setState(() => _headerHeight = box.size.height);
                     }
                   });
-                  // Header and title share the same actual IME displacement.
-                  final imeProgress =
-                      (transition.inset / math.max(1, headerHeight)).clamp(
-                        0.0,
-                        1.0,
-                      );
+                  // Freeze layout anchors until this keyboard motion has ended.
+                  final imeProgress = _headerMotion.sample(
+                    transition,
+                    headerHeight,
+                  );
                   final headerTravel =
                       !_writingImeSession ||
                           c.focusMode == ReflectionFocusMode.fixedHeader
@@ -1134,15 +1136,11 @@ class _ReflectionPageState extends State<ReflectionPage>
                                   maxHeight: double.infinity,
                                   child: Transform.translate(
                                     offset: Offset(0, -headerTravel),
-                                    child: Visibility(
-                                      visible: headerTravel < headerHeight,
-                                      maintainState: true,
-                                      child: IgnorePointer(
-                                        ignoring: headerTravel > 0,
-                                        child: ExcludeSemantics(
-                                          excluding: headerTravel > 0,
-                                          child: _header(context, style),
-                                        ),
+                                    child: IgnorePointer(
+                                      ignoring: headerTravel > 0,
+                                      child: ExcludeSemantics(
+                                        excluding: headerTravel > 0,
+                                        child: _header(context, style),
                                       ),
                                     ),
                                   ),

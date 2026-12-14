@@ -106,6 +106,8 @@ class _WavePainter extends CustomPainter {
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
     final paint = Paint()
       ..color = color
       ..strokeWidth = 2
@@ -124,6 +126,7 @@ class _WavePainter extends CustomPainter {
         paint,
       );
     }
+    canvas.restore();
   }
 
   @override

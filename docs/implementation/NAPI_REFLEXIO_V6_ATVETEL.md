@@ -1,0 +1,136 @@
+# Napi reflexió V6 – terv és átvétel
+
+Előírás: `bdf7660ccaa5117c866fa5d2296143f6cec9fa5d` commit
+`HAJNAL_NAPI_REFLEXIO_V6_JAVITAS_PROMPT.md`, mindhárom pont együtt.
+Alap: V5 HUMAN v144, `1383347547d9b94feb62482cfd45f02c10cebfb1`.
+Az alap őse a munkának; a V5 dokumentációs lezárását is megtartjuk.
+Munkaág: `feat/hajnal-reflexio-v6`, meglévő linked worktree.
+
+## Architektúrakártya
+
+A felhasználó konkrét végrehajtási terve a jóváhagyott terv; nincs új design.
+AGENTS, teljes részletes specifikáció (kiemelten §§7,12,15,20,25), Flutter
+specifikáció §§2,6,8.3,10–14,16, V5 átvétel áttekintve. Mind a hét kötelező
+`docs/references/source-of-truth/` PNG közvetlenül megnyitva: `logo.png`,
+`onboarding.png`, `designnkovetelmenyek.png`, `checkin_visszaeses_panik.png`,
+`haladas_naptar_stat.png`, `eszkozok_12lepes_naplo.png`,
+`sponzor_profil_beallitasok.png`. A megőrzendő V5 képekből közvetlenül
+átnézve `evidence/napi-reflexio-v5/focus/mode-3-closing.png` és
+`mode-2-open.png`. A legfrissebb telefonkép közvetlenül megnyitva:
+`/storage/emulated/0/Pictures/Screenshots/Screenshot_20261214-154106.png`:
+a felvételi csík valóban csak a jobb oldali rövid szakaszt használja.
+
+| Állapot / mechanizmus | Egyetlen tulajdonos és írási út | Változás |
+|---|---|---|
+| IME fázis, forrás, generáció, inset/progress | natív adapter → közös EditorHost/tracker → örökölt snapshot | teljes utazásra normalizált nyitás; natív prepare/start/end tulajdonlás |
+| fejléc/cím geometriája | ReflectionPage a közös snapshotból | 1/3 nyitás azonos fázis; 2 és a jó zárás megőrzése |
+| dokumentum/fókusz/scroll | meglévő editor és scroll controller | nincs csere, újramount vagy tárolási módosítás |
+| felvételi szint és idő | meglévő VoiceCoordinator/VoiceRecordingLevels | nincs új puffer vagy ticker; renderer kapja a rendelkezésre álló szélességet |
+| Recents szín / live cover | Android task metadata / meglévő app lock | publikus TaskDescription, védelmek változatlanul; launcher korlát külön mérve |
+| perzisztencia | meglévő controller → store/repository | változatlan séma, mentés, backup, unlock |
+
+A ReflectionPage nagy, de itt prezentációt komponál; az IME állapotgép nem
+kerül bele. A platformadatot a közös adapter dolgozza fel, a waveform a már
+meglévő renderer marad. A nyomkövetés opt-in, korlátos, csak szintetikus
+geometria/állapot; nincs jegyzetszöveg.
+
+## Végrehajtás és fájltulajdon
+
+Három többnyire független feladat van, világos fájlhatárokkal; párhuzamos
+vizsgálat/implementáció indokolt. A git, CI és az egyetlen Flutter SDK tesztsáv
+a gyökér koordinációjában marad. Egyik rész sem készít külön APK-t.
+
+1. Gyökér: közös IME adapter/tracker/EditorHost, ReflectionPage és kapcsolódó
+   tesztek, Android MainActivity integráció. Először boundary és RED köztes
+   geometria/forrásverseny, majd a minimális közös javítás és trace.
+2. Waveform: `voice_recording_waveform.dart`, `voice_memos.dart`, voice
+   tesztek/boundary; a root módosítja a ReflectionPage szükséges külső margóját.
+   Két szélesség, csend/kifutás/stop és változatlan mikrofonhely ellenőrzése.
+3. Privacy: natív task metadata/probe külön helperben és privacy tesztek;
+   MainActivity hookját a root illeszti. Egy A/B/C szintetikus kontroll két
+   útvonallal; fizikai Nothing hozzáférés hiányát nem minősítjük passnak.
+4. Integrált review, célzott és teljes kapuk, egy exact-SHA signed HUMAN v145+.
+   Letöltés a Download/fluvi helyre, teljes hash/cert/pkg/verzió/source
+   ellenőrzés, pusholt journal. CI-blokknál pontos ok és link, nincs build-loop.
+
+## Elfogadási lista
+
+| ID | Forrás | Kód | Elfogadási feltétel | Igazolás | Állapot |
+|---|---|---|---|---|---|
+| V6-01 | prompt 1 | IME/Reflection trace | bounded opt-in baseline és javított köztes frame; valódi telefonos ok külön | szintetikus baseline + 9 javított JSON; natív trace CI-re vár | PARTIAL |
+| V6-02 | prompt 1 | közös IME modell/native/host | teljes 280dp nyitás, 100dp még nem végpont; korai Flutter/native handoff, generáció/end/reversal helyes | 6 új unit, 9 widget, boundary zöld; natív fordítás/mérés CI-re vár | PARTIAL |
+| V6-03 | prompt 1 | ReflectionPage | 1 morph, 3 közös header–cím; 2 fix; zárás, rail/artwork/CTA/Quill megmarad | 49/49 célzott PASS; 6 köztes/végső kép közvetlenül átnézve; natív próba függőben | PARTIAL |
+| V6-04 | prompt 2 | natív task metadata/probe | külön live/cached útvonal, A/B/C bizonyíték; ikon támogatás vagy őszinte platformkorlát + biztonságos fallback | Android/AOSP forrás + boundary PASS; egy natív kontroll CI-re vár | PARTIAL |
+| V6-05 | prompt 2 | app lock/platformok | FLAG_SECURE/Recents tiltás/takaró/unlock ép; nincs privát frame | meglévő privacy/lock regresszió és új boundary PASS; fizikai mátrix nem mért | PARTIAL |
+| V6-06 | prompt 3 | waveform/reflection row | bal tartalmi margótól stop előtti résig; két szélesség, valós szint, folyamatos csend/kifutás, változatlan gomb | 320/412dp: bal24, szélesség224/316, stop56 jobb16; 3/3 célzott PASS, képek | DONE |
+| V6-07 | user/AGENTS | teljes diff | nincs séma/backup/auth változás; közös tulajdonlás és összes regressziós kapu | teljes architecture suite PASS, védett fájlok változatlanok; teljes CI-re vár | PARTIAL |
+| V6-08 | átadás | CI/APK/journal | egy aláírt rátelepíthető HUMAN, exact SHA/hash/link, helyi fájl, pusholt journal | exact-SHA CI és tényleges APK-bájtok | NOT DONE |
+
+Fizikai Nothing és iPhone mérés csak valódi eszközbizonyítékkal lehet DONE;
+emulátor vagy modellteszt nem helyettesíti. A szoftveres és eszközös hatókör
+eredményét külön rögzítjük, a nem mért részeket az átadás előtt megnevezzük.
+
+## RED és tervezési pontosítás
+
+A köztes képkockás RED teszt az 1-es és 3-as módban elbukott: 20dp IME
+mellett a 100dp fejléc festett magassága 80dp volt, az arányos 92,857dp
+helyett. A közös snapshot eközben helyesen 20/280 progresszt tartalmazott.
+Ez elkülöníti a forrásból igazolt korai geometriai telítődést a telefonos
+forrássorrend még nem mért kérdésétől. A baseline JSON az `ime/baseline/`
+könyvtárban van; nincs felhasználói szöveg.
+
+A független review felhívta a figyelmet az Android prepare utáni, start nélküli
+megszakításra. A natív adapter az első valódi preDraw után generációvédetten
+feloldja ezt a foglalást; API31+ start nélküli end ugyanígy cancel. Nincs
+fix időzítő. Dokumentált callback-sorrend:
+https://developer.android.com/reference/androidx/core/view/WindowInsetsAnimationCompat.Callback
+A teljes nyitás utáni jó V5 zárási geometria megmarad; részleges nyitás és
+visszafordítás az utoljára festett progresszből folytatódik.
+
+iOS első nyitásán a Flutter-metrika önmagában nem ad előre végpontot. Ezért a
+meglévő UIKit WILL jel a tényleges ablakkoordinátára konvertált célátfedést
+adja ugyanazon csatornán; a festett inset továbbra is kizárólag a Flutteré.
+Az Apple UIWindow.convert(_:from:) dokumentáció szerint a nil screen
+koordinátát jelent; egyszeri scale/DPR konverzió. Fizikai iOS próba nyitott.
+
+A régi statikus képernyőtesztekhez közös `test/editor/ime_fixture.dart` adja
+az ismert fizikai célmagasságot a Flutter minták elé, ahogyan a platform WILL
+jel teszi. Célmagasság nélküli első köztes mintából nem találunk ki végpontot.
+A fejléc folyamatosan mountolva marad, a clip igazolja eltűnését; a régi
+`findsNothing` elvárás a nem kattintható/ki nem festett végpontra módosul,
+a szöveg és szerkesztő megőrzését az új geometriai teszt külön ellenőrzi.
+
+## Helyi ellenőrzés, CI előtt
+
+Minden Flutter teszt/elemzés Ubuntu prootban futott; helyi APK-build nem volt.
+A széles célzott kör 263 PASS / 13 FAIL eredményt adott: hét régi tesztből
+hiányzott az új WILL célérték fixture, hat új geometriai mérés pedig az
+eltűnt slivert az alapértelmezett offstage-szűrés miatt nem találta. Ezek
+javítása után az érintett teljes kör **49/49 PASS**, exit0 (`recheck.log`).
+Az első körben az összes architecture és privacy/lock teszt is átment.
+A waveform külön célzott köre **3/3 PASS**, exit0 (`voice-green-geometry.log`).
+Nem nevezzük a korábbi teljes célzott futást zöldnek.
+
+Az `ime/mode-{1,2,3}-{first,long,scroll}.json` kilenc szintetikus nyomvonala
+köztes geometriát és zárást is mér. Az 1/3 fejléc 100dp insetnél még
+35,714% úton jár, nem végállapotban. A `focus/` köztes és végállapotok
+közvetlenül átnézve, a V5 megőrzendő állapotokhoz visszahasonlítva.
+A waveform két képe geometriai bizonyíték; az Ahem tesztbetű nem termékdesign.
+
+A read-only független review hibáit javítottuk: a natív tap valódi Quill
+belépési pontot használ, az első frame-től mintáz, minden első/második nyitás
+saját köztes natív mintákat és end-et igényel. Sikertelen teszt is kiírja a
+korlátos szintetikus trace-t; nem keletkezik személyes adat. A végső review
+nem talált új determinisztikus hibát. Natív SDK-fordítást nem helyettesít.
+
+A következő kapu egy exact-SHA natív IME + privacy kontroll és a teljes
+`ci_verify.sh`. HUMAN build csak ezek sikere után indul. CI-blokknál a pontos
+hiba és futáslink kerül ide, ismételt build-loop nélkül.
+
+A végső helyi `flutter analyze --no-pub` **No issues found**, exit0
+(121,7s, `evidence/napi-reflexio-v6/analyze-final.log`). A statikus shell/XML
+ellenőrzések és a diff whitespace kapu zöld. A prompt tartalma byte-pontosan
+megegyezik a megadott bdf7660c commit fájljával. A védett adatbázis/séma,
+függőség, Android manifest és iOS SceneDelegate diffje üres a V5 HUMAN-hoz.
+A teljes formázásellenőrzés 642 fájlon 0 változást talált, exit0
+(`format-check.log`).

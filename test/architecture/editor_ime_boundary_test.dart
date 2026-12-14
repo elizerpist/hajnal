@@ -23,9 +23,41 @@ void main() {
     expect(editor, isNot(contains('Timer(')));
     expect(editor, isNot(contains('AnimationController(')));
     expect(
-      RegExp(r'/ View\.of\(context\)\.devicePixelRatio').allMatches(editor),
-      hasLength(1),
+      editor,
+      contains('platformSample(sample, View.of(context).devicePixelRatio)'),
     );
+    expect(transition, contains('pixels / devicePixelRatio'));
+    expect(transition, isNot(contains('SafeArea')));
+  });
+  test('V6 header opening consumes full shared progress without local timer', () {
+    final page = File(
+      'lib/features/reflection/presentation/reflection_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('HajnalImeHeaderMotion('));
+    expect(
+      page,
+      isNot(contains('transition.inset / math.max(1, headerHeight)')),
+    );
+    final native = File(
+      'android/app/src/main/kotlin/hu/elizerpist/hajnal/MainActivity.kt',
+    ).readAsStringSync();
+    expect(native, contains('HajnalImeInsetsStream('));
+    final adapter = File(
+      'android/app/src/main/kotlin/hu/elizerpist/hajnal/HajnalImeInsetsStream.kt',
+    ).readAsStringSync();
+    for (final contract in [
+      'override fun onPrepare',
+      'override fun onStart',
+      'override fun onProgress',
+      'override fun onEnd',
+      'OnPreDrawListener',
+      'current == prepared && !started',
+      'if (id != current) return',
+    ]) {
+      expect(adapter, contains(contract));
+    }
+    expect(adapter, isNot(contains('postDelayed')));
+    expect(adapter, isNot(contains('Timer')));
   });
   test('iOS reports completion metadata through the existing IME channel', () {
     final delegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
@@ -57,7 +89,8 @@ void main() {
     expect(stream, contains('func onCancel(withArguments'));
     expect(stream, contains('deinit { stop() }'));
     expect(stream, contains('removeObserver(observer)'));
-    expect(stream, isNot(contains('keyboardFrameEndUserInfoKey')));
+    expect(stream, contains('keyboardFrameEndUserInfoKey'));
+    expect(stream, contains('"stage": "metrics"'));
     expect(stream, isNot(contains('Timer')));
     expect(stream, isNot(contains('CADisplayLink')));
     expect(adapter, contains('Platform.isAndroid || Platform.isIOS'));

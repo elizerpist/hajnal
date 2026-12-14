@@ -10,7 +10,8 @@ import '../../theme/hajnal_theme.dart';
 import '../domain/editor_document.dart';
 import 'ime_transition.dart';
 
-export 'ime_transition.dart' show HajnalImePhase, HajnalImeTransition;
+export 'ime_transition.dart'
+    show HajnalImePhase, HajnalImeTransition, HajnalImeHeaderMotion;
 
 class HajnalEditorController extends ChangeNotifier {
   HajnalEditorController(EditorDocument initial, {bool readOnly = false}) {
@@ -249,8 +250,8 @@ class HajnalImeInsets extends InheritedWidget {
     required this.stream,
     required super.child,
   });
-  final Stream<double?>? stream;
-  static Stream<double?>? of(BuildContext context) =>
+  final Stream<Object?>? stream;
+  static Stream<Object?>? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<HajnalImeInsets>()?.stream;
   @override
   bool updateShouldNotify(HajnalImeInsets oldWidget) =>
@@ -299,40 +300,30 @@ class HajnalImeVisibility extends InheritedWidget {
 }
 
 class _HajnalEditorHostState extends State<HajnalEditorHost> {
-  StreamSubscription<double?>? _subscription;
-  Stream<double?>? _source;
-  double? _nativePixels;
+  StreamSubscription<Object?>? _subscription;
+  Stream<Object?>? _source;
   double? _lastBottom;
   final _ime = HajnalImeTransitionTracker();
-  double? _lastMetrics;
-  bool _settled = true;
-  bool _nativeEndpointPending = false;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final source = HajnalImeInsets.of(context);
     if (identical(source, _source)) return;
     unawaited(_subscription?.cancel());
+    if (_source != null) _ime.platformError();
     _source = source;
-    _nativePixels = null;
-    _settled = true;
-    _nativeEndpointPending = false;
     _subscription = source?.listen(
       (sample) {
         if (mounted) {
           setState(() {
-            _nativePixels = sample;
-            _settled = sample == null;
-            _nativeEndpointPending = sample == null;
+            _ime.platformSample(sample, View.of(context).devicePixelRatio);
           });
         }
       },
       onError: (Object _) {
         if (mounted) {
           setState(() {
-            _nativePixels = null;
-            _settled = false;
-            _nativeEndpointPending = false;
+            _ime.platformError();
           });
         }
       },
@@ -350,22 +341,7 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
     listenable: widget.controller,
     builder: (context, _) {
       final metrics = MediaQuery.viewInsetsOf(context).bottom;
-      final inset = _nativePixels == null
-          ? metrics
-          : _nativePixels! / View.of(context).devicePixelRatio;
-      if (_lastMetrics != metrics) {
-        final firstMetrics = _lastMetrics == null;
-        _lastMetrics = metrics;
-        if (_nativePixels == null && !firstMetrics && !_nativeEndpointPending) {
-          _settled = false;
-        }
-      }
-      _nativeEndpointPending = false;
-      final transition = _ime.sample(
-        inset,
-        targetInset: _nativePixels != null ? metrics : null,
-        settled: _settled,
-      );
+      final transition = _ime.resolve(metrics);
       final visible = widget.controller.focusNode.hasFocus || transition.active;
       final showRail = widget.keyboardOnlyRail
           ? transition.active && !widget.controller._quill.readOnly

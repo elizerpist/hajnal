@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 
 final _platformSamples = const EventChannel(
   'hu.elizerpist.hajnal/ime_insets',
-).receiveBroadcastStream().map((value) => (value as num?)?.toDouble());
+).receiveBroadcastStream();
 
-/// Android emits physical inset samples; iOS emits only UIKit DID completions.
+/// Android emits generation-tagged physical samples; iOS emits UIKit metadata.
 /// A null event marks completion and leaves geometry to Flutter window metrics.
-Stream<double?>? platformImeInsets() =>
+Stream<Object?>? platformImeInsets() =>
     Platform.isAndroid || Platform.isIOS ? _platformSamples : null;

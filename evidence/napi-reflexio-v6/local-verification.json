@@ -1,0 +1,39 @@
+{
+  "base_human_sha": "1383347547d9b94feb62482cfd45f02c10cebfb1",
+  "prompt_sha": "bdf7660ccaa5117c866fa5d2296143f6cec9fa5d",
+  "local_environment": "Ubuntu proot; no local APK build",
+  "corrected_targeted": {
+    "passed": 49,
+    "failed": 0,
+    "exit_code": 0,
+    "log": "recheck.log"
+  },
+  "voice_focused": {
+    "passed": 3,
+    "failed": 0,
+    "exit_code": 0,
+    "log": "voice-green-geometry.log"
+  },
+  "analyze": {
+    "issues": 0,
+    "exit_code": 0,
+    "log": "analyze-final.log"
+  },
+  "initial_broad_targeted": {
+    "passed": 263,
+    "failed": 13,
+    "resolution": "WILL-target fixtures and skipOffstage:false geometry finder; all affected tests rechecked green"
+  },
+  "protected_paths_identical_to_base": [
+    "lib/core/database",
+    "drift_schemas",
+    "pubspec.yaml",
+    "pubspec.lock",
+    "android/app/src/main/AndroidManifest.xml",
+    "ios/Runner/SceneDelegate.swift"
+  ],
+  "review": "independent source review complete; no remaining deterministic finding",
+  "physical_device_claim": false,
+  "nothing_cached_center_eye_support": "unverified; safe fallback preserved",
+  "native_ci": "pending"
+}

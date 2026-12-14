@@ -28,7 +28,12 @@ void main() {
     final samples = platformImeInsets();
     expect(samples, isNotNull);
     final insets = <double?>[];
-    final subscription = samples!.listen(insets.add);
+    final subscription = samples!.listen((event) {
+      if (event is num) insets.add(event.toDouble());
+      if (event is Map && event['stage'] == 'progress') {
+        insets.add((event['inset'] as num).toDouble());
+      }
+    });
     final directory = await getApplicationSupportDirectory();
     final reflectionStore = MemoryReflection();
     final reflection = ReflectionController(reflectionStore);
