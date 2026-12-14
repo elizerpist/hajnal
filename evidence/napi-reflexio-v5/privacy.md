@@ -36,7 +36,7 @@ közvetlenül megnyitva; a V5 nem kér új alkalmazásképernyőt vagy HTML-t.
 
 | ID | Forrás | Kód | Feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
-| P-01 | V5 §7 | Android themes/drawables | Egy opaque Hajnal-háttér, középen áthúzott szem; launch/normal/night/API31 ugyanazt használja | source boundary GREEN; natív render még nincs | PARTIAL |
+| P-01 | V5 §7 | Android themes/drawables | Egy opaque Hajnal-háttér, középen áthúzott szem; launch/normal/night/API31 ugyanazt használja | source boundary és API35 resource-build GREEN; OEM render nem mért | DONE |
 | P-02 | V5 §7 | MainActivity/manifest | Recents screenshot tiltott API33+, FLAG_SECURE pause előtt, reveal csak resumed; nincs Recents kizárás | lifecycle boundary GREEN | DONE |
 | P-03 | V5 §7 | SceneDelegate/AppDelegate/LockGate | meglévő live és iOS takaró, feloldási sorrend változatlan | boundary + existing widget/controller 20/20 GREEN | DONE |
 | P-04 | V5 §7 | OS/device | közvetlen és cache-elt kártya, régi processz, billentyűzet, visszalépés/feloldás; Android33+, régebbi és iOS | nincs csatlakozott Android / elérhető iOS cél | BLOCKED |
@@ -131,3 +131,9 @@ LockGate, lock_guard és minden auth/backup/schema/map forrás változatlan.
 Nem indult helyi APK-build, commit, push vagy CI-dispatch.
 
 Végső natív build-ellenőrzés BLOCKED: Actions [49267843252](https://github.com/elizerpist/hajnal/actions/runs/49267843252), Kotlin 2.0.21 Maven HTTP429 miatt assembleDebug exit1. Nem jutott el resource-buildhez vagy OS-méréshez; P-01 PARTIAL, P-04 BLOCKED marad. Teljes helyi boundary 83/83 PASS; nincs új HUMAN build vagy retry.
+
+
+A folytatásban a 49294535230 API35 natív build és teszt zöld, az összes
+Android resource fordult. P-01 DONE a natív erőforrás/szerződés hatókörére.
+P-04 fizikai/OEM mátrix továbbra is BLOCKED/elérhetetlen; a cache-elt szemikon
+megjelenését nem következtetjük ki a buildből. Capture-védelem érintetlen.

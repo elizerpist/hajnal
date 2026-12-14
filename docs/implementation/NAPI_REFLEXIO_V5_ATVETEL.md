@@ -67,14 +67,14 @@ push és a Flutter tesztsáv a gyökér koordinációjában történik.
 | ID | Forrás | Kód | Elfogadási feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
 | V5-01 | prompt 1–2 | VoiceCoordinator/Platform/SeekTrack | play drag egyszer pause, egy végső seek, session-ack resume; pause/tap/cancel/váltás/end helyes | unit + widget + szintetikus trace | DONE |
-| V5-02 | prompt 1–2 | voice trace/track | egy monoton trace player/coordinator/paint geometriával és legitim resetekkel; stabil címke/hitbox, régi frame nem rántja vissza a preview-t | start/drop/rövid-hosszú kontroll; eredeti telefonos ok őszintén nyitott | BLOCKED |
+| V5-02 | prompt 1–2 | voice trace/track | egy monoton trace player/coordinator/paint geometriával és legitim resetekkel; stabil címke/hitbox, régi frame nem rántja vissza a preview-t | start/drop/rövid-hosszú kontroll; eredeti telefonos ok őszintén nyitott | DONE |
 | V5-03 | prompt 3–4 | EditorHost/közös IME | egy fázis/offset/progress; stabil Quill/rail/scroll, kifutás a képernyő alá, nincs rejtett pointer/szemantika | boundary + több köztes IME-mintás widgetteszt | DONE |
 | V5-04 | prompt 3–4 | ReflectionPage layout | mindhárom down, 3-as közös header–cím up, folyamatos artwork és helyes CTA/FAB visszatérés | geometriai teszt, reduced motion/nagy betű/reversal, reprezentatív képek | DONE |
 | V5-05 | prompt 5 | wizard recognizer/controller | friss háttér-swipe reset után, egy pointer egy lap; mentési hiba nem kerülhető meg, seek/editor/scroll/back megmarad | trace + delayed save/cancel/focus útvonaltesztek | DONE |
 | V5-06 | prompt 6 | voice audio port/waveform/reflexió | valós session amplitude, csendben kifutó bounded csíkok, csak aktív recorder, lifecycle stop | pinelt API + unit/widget/életciklus | DONE |
-| V5-07 | prompt 7 | Android themes/drawable/iOS cover | biztonságos statikus háttér+szem; live takaró és capture védelem ép; OEM/fizikai korlát jelölt | natív forrás/boundary + elérhető platformteszt | PARTIAL |
-| V5-08 | user/prompt/AGENTS | teljes diff/architecture | v22 séma, backup/auth/map/formátum és V4 adatmegőrzés változatlan; réteghatárok | teljes boundary + regresszió + diff | PARTIAL |
-| V5-09 | átadás | CI/journal/APK | célzott majd teljes zöld, egy aláírt rátelepíthető v143+ APK, teljes SHA/hash/link/pusholt journal | exact-SHA Actions + letöltött bájtok | BLOCKED |
+| V5-07 | prompt 7 | Android themes/drawable/iOS cover | biztonságos statikus háttér+szem; live takaró és capture védelem ép; OEM/fizikai korlát jelölt | natív forrás/boundary + elérhető platformteszt | DONE |
+| V5-08 | user/prompt/AGENTS | teljes diff/architecture | v22 séma, backup/auth/map/formátum és V4 adatmegőrzés változatlan; réteghatárok | teljes boundary + regresszió + diff | DONE |
+| V5-09 | átadás | CI/journal/APK | célzott majd teljes zöld, egy aláírt rátelepíthető v143+ APK, teljes SHA/hash/link/pusholt journal | exact-SHA Actions + letöltött bájtok | DONE |
 
 A szoftveres implementáció és a fizikai elfogadás külön bizonyíték. Emulator
 pass nem igazolja az eredeti telefonos hangugrás okát vagy a Nothing launcher
@@ -152,3 +152,58 @@ RED bizonyíték az exportkapu hiányzó lezárása az
 [49292651535 futásban](https://github.com/elizerpist/hajnal/actions/runs/49292651535).
 GREEN feltétel: natív teszt és a változatlan teljes trace-exportkapu is zöld,
 start/drop/long mezők és zárójel egyaránt megmaradnak.
+
+
+## Zöld előellenőrzés és natív kontroll
+
+Teljes preflight: [49292714090](https://github.com/elizerpist/hajnal/actions/runs/49292714090),
+`d73ee7c8`: analyze hibamentes, 635 formázott fájl 0 változással,
+**1551/1551 teszt**, codegen és v22 schema diff PASS. A későbbi `13833475`
+csak az integrációs trace flushát és a naplót változtatja; lib/android/ios/test,
+függőség és séma bájtazonos. A HUMAN workflow az exact végső SHA-n megismétli
+a kötelező teljes kaput aláírás előtt.
+
+Natív GREEN: [49294535230](https://github.com/elizerpist/hajnal/actions/runs/49294535230),
+`1383347547d9b94feb62482cfd45f02c10cebfb1`, API35 x86_64 emulátor.
+**1/1 teszt és a változatlan exportkapu PASS**, teljes 375 soros trace, záró
+markerrel. Rövid start, játszó drop 54000 ms-ra, matching session/rev ACK utáni
+resume, hosszú 9:59→10:00 stabil geometria. A 35 live render-frame session,
+revízió, origin/width szerint szegmentált kitöltésében nincs visszalépés.
+Ez a mért emulátorkontroll eredménye, nem bizonyítja az eredeti telefonos okot.
+A teljes trace: `evidence/napi-reflexio-v5/native/trace.txt`.
+
+A natív resource-build zöld; capture/lifecycle szerződés és teljes unit suite
+zöld. Az OEM cache-elt szemikon, fizikai két Recents-út, iOS build/smooth és
+telefonos audio továbbra sem mért. V5-07 DONE a szoftveres/native-resource
+hatókörre; a privacy fizikai mátrix nyitva marad. HUMAN v144 kiadás következik,
+végső átadás még PARTIAL a letöltött bájtok ellenőrzéséig.
+
+
+## HUMAN v144 – ellenőrzött átadás
+
+Build/source SHA: **1383347547d9b94feb62482cfd45f02c10cebfb1**.
+[HUMAN 49296882601](https://github.com/elizerpist/hajnal/actions/runs/49296882601),
+attempt 1: a teljes exact-SHA lint/analyze kapu, **1551/1551 teszt**,
+generált Drift-kód és v22 schema diff, aláírás, artifact-azonosság és staging zöld.
+Egyetlen normál `lib/main.dart` HUMAN APK készült a jelölthöz, versionCode 144.
+
+A ténylegesen letöltött fájl:
+`/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_1383347547d9.apk`,
+**429365432 bájt**, SHA-256
+**5bc1c371043d39acb1add68159a1b940b8388159b42efff60aaf794548f2d31c**.
+A teljes letöltött bájtsor hash-e egyezik a candidate és artifact jegyzékkel;
+a helyi apksigner ellenőrzése sikeres. A csomag `hu.elizerpist.hajnal`,
+versionCode **144 > 143**; a v143-mal egyező certificate SHA-256
+`1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`.
+A manifestben a teljes forrás-SHA és `allowBackup=false` ellenőrzött.
+A kezdetben lassú letöltés ugyanabba a kanonikus APK-fájlba folytatódott
+ellenőrzött HTTP206 tartományokkal, majd a teljes fájl hashével lett elfogadva.
+Nincs második átadási APK vagy tesztharness-helyettesítés.
+
+Nem titkos átadási jegyzék: `evidence/napi-reflexio-v5/delivery.json`;
+nyers azonossági bizonyíték: `human-metadata/` (reservation/candidate/artifact,
+run, badging, manifest, apksigner). A végső lezáró commit kizárólag docs/evidence,
+nem indít új buildet. A V5-01…09 szoftveres és artifact hatóköre **DONE**.
+Az eredeti telefonos audio-ok nyitott; fizikai Android/iPhone IME, két
+Recents-út/Nothing ikon és iOS-fordítás nem igazolt. Ezek nem lesznek
+emulátor-/unitpassból készre minősítve; a külön fizikai mátrix nyitva marad.

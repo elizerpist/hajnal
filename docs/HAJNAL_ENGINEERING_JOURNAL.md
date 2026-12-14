@@ -495,3 +495,38 @@ Ez mérési exporthiba, nem bizonyított lejátszási hiba. A harness most a
 meglévő Flutter debugPrintDone Future-t várja ki teardown előtt. Nem lett
 új logger vagy alkalmazáskód-változás. A változatlan exportkapu újramérése
 következik. A telefonos tünet oka továbbra sem igazolt.
+
+
+### HUMAN v144 – V5 ellenőrzött átadás
+
+Az egyetlen normál `lib/main.dart` HUMAN build forrása
+**`1383347547d9b94feb62482cfd45f02c10cebfb1`**.
+A [49296882601 kiadási futás](https://github.com/elizerpist/hajnal/actions/runs/49296882601)
+attempt 1: exact-SHA/verzió/foglalás, teljes analyze, **1551/1551 teszt**,
+codegen és v22 séma, aláírt build, artifact-azonosság és feltöltés mind zöld.
+Az önálló [49292714090 preflight](https://github.com/elizerpist/hajnal/actions/runs/49292714090)
+szintén zöld. A [49294535230 natív kontroll](https://github.com/elizerpist/hajnal/actions/runs/49294535230)
+1/1 teszt és teljes exportkapu PASS; [375 soros teljes trace](../evidence/napi-reflexio-v5/native/trace.txt).
+35 live render-frame session/revízió/origin/width szerint: nincs negatív
+fill-end lépés. A szintetikus rövid start/drop és hosszú címkeváltás átment;
+az eredeti telefonos hangugrás oka ettől **továbbra is nyitott**.
+
+Letöltött kanonikus fájl: `Download/fluvi/hajnal_S0_HUMAN_1383347547d9.apk`,
+**429365432 bájt**, SHA-256:
+`5bc1c371043d39acb1add68159a1b940b8388159b42efff60aaf794548f2d31c`.
+A teljes fájl hash-e a két kiadási jegyzékkel egyezik. A helyi aapt és Java
+apksigner is a ténylegesen letöltött APK-t vizsgálta: package
+`hu.elizerpist.hajnal`, versionCode **144 > 143**, teljes forrás-SHA a
+manifestben, `allowBackup=false`, sikeres APK-v2 aláírásellenőrzés.
+A certificate SHA-256 a v143-mal és a pinelt Hajnal-aláíróval egyezik:
+`1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`.
+Ez azonos csomagú/aláírójú, magasabb verziójú rátelepíthető jelölt;
+fizikai telepítési próba nem történt.
+
+[Átadási jegyzék](../evidence/napi-reflexio-v5/delivery.json),
+[elfogadási lista](implementation/NAPI_REFLEXIO_V5_ATVETEL.md).
+A hét kért pont implementációja és szoftveres ellenőrzése elkészült,
+a sémát, backup/auth/map/hangformátumot és capture-védelmet nem változtattuk.
+A záró commit csak dokumentáció/bizonyíték, nincs új appváltozás vagy új build.
+Fizikai Android/iPhone mozgás, a két Recents-út/Nothing ikon és iOS-build
+nem ellenőrzött; a telefonos tünetet nem nevezzük igazoltan javítottnak.

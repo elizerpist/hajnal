@@ -1,0 +1,375 @@
+HAJNAL_VOICE_PLAYBACK_SYNTHETIC_V1
+source_sha=1383347547d9b94feb62482cfd45f02c10cebfb1
+runtime=android physical_device_claim=false
+fixture=generated_pcm_tone duration_ms=90000 sample_rate=8000 mono=true
+memo=A session=S1 source_load=probe
+memo=A session=S1 source_load=play explicit_seek=false
+memo=A session=S1 sample=0 state=playing playing=true duration_ms=90000 native_ms=463 coordinator_ms=463 rendered_ms=463 explicit_seek=false
+memo=A session=S1 sample=1 state=playing playing=true duration_ms=90000 native_ms=1023 coordinator_ms=1023 rendered_ms=1023 explicit_seek=false
+memo=A session=S1 sample=2 state=playing playing=true duration_ms=90000 native_ms=1583 coordinator_ms=1583 rendered_ms=1583 explicit_seek=false
+memo=A session=S1 sample=3 state=playing playing=true duration_ms=90000 native_ms=2031 coordinator_ms=2031 rendered_ms=2031 explicit_seek=false
+memo=A session=S1 sample=4 state=playing playing=true duration_ms=90000 native_ms=2591 coordinator_ms=2591 rendered_ms=2591 explicit_seek=false
+memo=A session=S1 sample=5 state=playing playing=true duration_ms=90000 native_ms=3151 coordinator_ms=3151 rendered_ms=3151 explicit_seek=false
+memo=A session=S1 sample=6 state=playing playing=true duration_ms=90000 native_ms=3599 coordinator_ms=3599 rendered_ms=3599 explicit_seek=false
+memo=A session=S1 sample=7 state=playing playing=true duration_ms=90000 native_ms=4159 coordinator_ms=4159 rendered_ms=4159 explicit_seek=false
+memo=A session=S1 sample=8 state=playing playing=true duration_ms=90000 native_ms=4607 coordinator_ms=4607 rendered_ms=4607 explicit_seek=false
+memo=A session=S1 sample=9 state=playing playing=true duration_ms=90000 native_ms=5167 coordinator_ms=5167 rendered_ms=5167 explicit_seek=false
+memo=A session=S1 sample=10 state=playing playing=true duration_ms=90000 native_ms=5727 coordinator_ms=5727 rendered_ms=5727 explicit_seek=false
+memo=A session=S1 sample=11 state=playing playing=true duration_ms=90000 native_ms=6175 coordinator_ms=6175 rendered_ms=6175 explicit_seek=false
+memo=A session=S1 sample=12 state=playing playing=true duration_ms=90000 native_ms=6735 coordinator_ms=6735 rendered_ms=6735 explicit_seek=false
+memo=A session=S1 sample=13 state=playing playing=true duration_ms=90000 native_ms=7295 coordinator_ms=7295 rendered_ms=7295 explicit_seek=false
+memo=A session=S1 sample=14 state=playing playing=true duration_ms=90000 native_ms=7743 coordinator_ms=7743 rendered_ms=7743 explicit_seek=false
+memo=A session=S1 sample=15 state=playing playing=true duration_ms=90000 native_ms=8303 coordinator_ms=8303 rendered_ms=8303 explicit_seek=false
+memo=A session=S1 explicit_seek=true target_ms=27000 playing=false native_ms=27000 coordinator_ms=27000
+memo=A session=S1 state=resume position_ms=27573
+fixture=short operation=drop target_ms=54000 state=confirmed_resume
+fixture=long duration_ms=601000 digit_transition=9:59_to_10:00 geometry_stable=true
+HAJNAL_VOICE_CAPTURE_V1
+build=unknown app=unknown platform=unknown model=unknown os=unknown
+#1 +1483ms attempt=0 playback.load session=S1 memo=M1 reset=sourceChange
+#2 +1654ms attempt=0 playback.load session=S1 memo=M1
+#3 +1658ms attempt=0 playback.player session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#4 +1659ms attempt=0 playback.player session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#5 +1659ms attempt=0 playback.player session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#6 +1660ms attempt=0 playback.coordinator session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#7 +1661ms attempt=0 playback.player session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#8 +1661ms attempt=0 playback.coordinator session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#9 +1663ms attempt=0 playback.coordinator session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#10 +1663ms attempt=0 playback.coordinator session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#11 +1664ms attempt=0 playback.player session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#12 +1665ms attempt=0 playback.coordinator session=S1 position_ms=0 state_code=0 seek_revision=0 memo=M1
+#13 +1738ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=0 state_code=2 seek_revision=0 memo=M1
+#14 +1738ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=0 state_code=2 seek_revision=0 memo=M1
+#15 +1738ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=0 state_code=2 seek_revision=0 memo=M1
+#16 +1738ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=0 state_code=2 seek_revision=0 memo=M1
+#17 +1740ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=0 state_code=2 seek_revision=0 memo=M1
+#18 +1746ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=0 state_code=2 seek_revision=0 memo=M1
+#19 +1746ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2 state_code=1 seek_revision=0 memo=M1
+#20 +1747ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2 state_code=1 seek_revision=0 memo=M1
+#21 +1747ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3 state_code=1 seek_revision=0 memo=M1
+#22 +1747ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3 state_code=1 seek_revision=0 memo=M1
+#23 +1814ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=15 state_code=1 seek_revision=0 memo=M1
+#24 +1814ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=15 state_code=1 seek_revision=0 memo=M1
+#25 +1927ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=128 state_code=1 seek_revision=0 memo=M1
+#26 +1927ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=128 state_code=1 seek_revision=0 memo=M1
+#27 +2038ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=239 state_code=1 seek_revision=0 memo=M1
+#28 +2038ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=239 state_code=1 seek_revision=0 memo=M1
+#29 +2150ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=351 state_code=1 seek_revision=0 memo=M1
+#30 +2150ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=351 state_code=1 seek_revision=0 memo=M1
+#31 +2262ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=463 state_code=1 seek_revision=0 memo=M1
+#32 +2262ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=463 state_code=1 seek_revision=0 memo=M1
+#33 +2354ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=463 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=57.07004444444444
+#34 +2375ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=575 state_code=1 seek_revision=0 memo=M1
+#35 +2375ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=575 state_code=1 seek_revision=0 memo=M1
+#36 +2486ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=687 state_code=1 seek_revision=0 memo=M1
+#37 +2486ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=687 state_code=1 seek_revision=0 memo=M1
+#38 +2598ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=799 state_code=1 seek_revision=0 memo=M1
+#39 +2599ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=799 state_code=1 seek_revision=0 memo=M1
+#40 +2710ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=911 state_code=1 seek_revision=0 memo=M1
+#41 +2710ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=911 state_code=1 seek_revision=0 memo=M1
+#42 +2822ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1023 state_code=1 seek_revision=0 memo=M1
+#43 +2822ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1023 state_code=1 seek_revision=0 memo=M1
+#44 +2887ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=1023 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=58.364266666666666
+#45 +2934ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1135 state_code=1 seek_revision=0 memo=M1
+#46 +2934ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1135 state_code=1 seek_revision=0 memo=M1
+#47 +3046ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1247 state_code=1 seek_revision=0 memo=M1
+#48 +3046ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1247 state_code=1 seek_revision=0 memo=M1
+#49 +3158ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1359 state_code=1 seek_revision=0 memo=M1
+#50 +3158ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1359 state_code=1 seek_revision=0 memo=M1
+#51 +3270ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1471 state_code=1 seek_revision=0 memo=M1
+#52 +3270ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1471 state_code=1 seek_revision=0 memo=M1
+#53 +3382ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1583 state_code=1 seek_revision=0 memo=M1
+#54 +3382ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1583 state_code=1 seek_revision=0 memo=M1
+#55 +3401ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=1583 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=59.65848888888889
+#56 +3495ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1695 state_code=1 seek_revision=0 memo=M1
+#57 +3495ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1695 state_code=1 seek_revision=0 memo=M1
+#58 +3606ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1807 state_code=1 seek_revision=0 memo=M1
+#59 +3607ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1807 state_code=1 seek_revision=0 memo=M1
+#60 +3718ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=1919 state_code=1 seek_revision=0 memo=M1
+#61 +3719ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=1919 state_code=1 seek_revision=0 memo=M1
+#62 +3830ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2031 state_code=1 seek_revision=0 memo=M1
+#63 +3830ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2031 state_code=1 seek_revision=0 memo=M1
+#64 +3929ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=2031 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=60.693866666666665
+#65 +3942ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2143 state_code=1 seek_revision=0 memo=M1
+#66 +3943ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2143 state_code=1 seek_revision=0 memo=M1
+#67 +4054ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2255 state_code=1 seek_revision=0 memo=M1
+#68 +4054ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2255 state_code=1 seek_revision=0 memo=M1
+#69 +4166ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2367 state_code=1 seek_revision=0 memo=M1
+#70 +4166ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2367 state_code=1 seek_revision=0 memo=M1
+#71 +4278ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2479 state_code=1 seek_revision=0 memo=M1
+#72 +4278ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2479 state_code=1 seek_revision=0 memo=M1
+#73 +4390ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2591 state_code=1 seek_revision=0 memo=M1
+#74 +4390ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2591 state_code=1 seek_revision=0 memo=M1
+#75 +4453ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=2591 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=61.98808888888889
+#76 +4502ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2703 state_code=1 seek_revision=0 memo=M1
+#77 +4502ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2703 state_code=1 seek_revision=0 memo=M1
+#78 +4614ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2815 state_code=1 seek_revision=0 memo=M1
+#79 +4614ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2815 state_code=1 seek_revision=0 memo=M1
+#80 +4726ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=2927 state_code=1 seek_revision=0 memo=M1
+#81 +4726ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=2927 state_code=1 seek_revision=0 memo=M1
+#82 +4838ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3039 state_code=1 seek_revision=0 memo=M1
+#83 +4838ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3039 state_code=1 seek_revision=0 memo=M1
+#84 +4950ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3151 state_code=1 seek_revision=0 memo=M1
+#85 +4950ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3151 state_code=1 seek_revision=0 memo=M1
+#86 +4969ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=3151 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=63.28231111111111
+#87 +5062ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3263 state_code=1 seek_revision=0 memo=M1
+#88 +5063ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3263 state_code=1 seek_revision=0 memo=M1
+#89 +5174ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3375 state_code=1 seek_revision=0 memo=M1
+#90 +5174ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3375 state_code=1 seek_revision=0 memo=M1
+#91 +5286ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3487 state_code=1 seek_revision=0 memo=M1
+#92 +5286ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3487 state_code=1 seek_revision=0 memo=M1
+#93 +5398ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3599 state_code=1 seek_revision=0 memo=M1
+#94 +5398ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3599 state_code=1 seek_revision=0 memo=M1
+#95 +5484ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=3599 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=64.31768888888888
+#96 +5510ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3711 state_code=1 seek_revision=0 memo=M1
+#97 +5510ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3711 state_code=1 seek_revision=0 memo=M1
+#98 +5622ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3823 state_code=1 seek_revision=0 memo=M1
+#99 +5622ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3823 state_code=1 seek_revision=0 memo=M1
+#100 +5734ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=3935 state_code=1 seek_revision=0 memo=M1
+#101 +5734ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=3935 state_code=1 seek_revision=0 memo=M1
+#102 +5846ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4047 state_code=1 seek_revision=0 memo=M1
+#103 +5846ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4047 state_code=1 seek_revision=0 memo=M1
+#104 +5958ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4159 state_code=1 seek_revision=0 memo=M1
+#105 +5958ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4159 state_code=1 seek_revision=0 memo=M1
+#106 +6002ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=4159 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=65.61191111111111
+#107 +6070ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4271 state_code=1 seek_revision=0 memo=M1
+#108 +6070ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4271 state_code=1 seek_revision=0 memo=M1
+#109 +6182ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4383 state_code=1 seek_revision=0 memo=M1
+#110 +6182ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4383 state_code=1 seek_revision=0 memo=M1
+#111 +6294ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4495 state_code=1 seek_revision=0 memo=M1
+#112 +6294ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4495 state_code=1 seek_revision=0 memo=M1
+#113 +6406ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4607 state_code=1 seek_revision=0 memo=M1
+#114 +6406ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4607 state_code=1 seek_revision=0 memo=M1
+#115 +6517ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=4607 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=66.6472888888889
+#116 +6519ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4720 state_code=1 seek_revision=0 memo=M1
+#117 +6519ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4720 state_code=1 seek_revision=0 memo=M1
+#118 +6630ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4831 state_code=1 seek_revision=0 memo=M1
+#119 +6630ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4831 state_code=1 seek_revision=0 memo=M1
+#120 +6742ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=4943 state_code=1 seek_revision=0 memo=M1
+#121 +6742ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=4943 state_code=1 seek_revision=0 memo=M1
+#122 +6854ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5055 state_code=1 seek_revision=0 memo=M1
+#123 +6854ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5055 state_code=1 seek_revision=0 memo=M1
+#124 +6966ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5167 state_code=1 seek_revision=0 memo=M1
+#125 +6966ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5167 state_code=1 seek_revision=0 memo=M1
+#126 +7035ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=5167 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=67.94151111111111
+#127 +7078ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5279 state_code=1 seek_revision=0 memo=M1
+#128 +7078ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5279 state_code=1 seek_revision=0 memo=M1
+#129 +7190ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5391 state_code=1 seek_revision=0 memo=M1
+#130 +7190ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5391 state_code=1 seek_revision=0 memo=M1
+#131 +7302ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5503 state_code=1 seek_revision=0 memo=M1
+#132 +7303ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5503 state_code=1 seek_revision=0 memo=M1
+#133 +7414ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5615 state_code=1 seek_revision=0 memo=M1
+#134 +7414ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5615 state_code=1 seek_revision=0 memo=M1
+#135 +7526ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5727 state_code=1 seek_revision=0 memo=M1
+#136 +7526ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5727 state_code=1 seek_revision=0 memo=M1
+#137 +7551ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=5727 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=69.23573333333333
+#138 +7638ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5839 state_code=1 seek_revision=0 memo=M1
+#139 +7638ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5839 state_code=1 seek_revision=0 memo=M1
+#140 +7750ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=5951 state_code=1 seek_revision=0 memo=M1
+#141 +7750ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=5951 state_code=1 seek_revision=0 memo=M1
+#142 +7863ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6063 state_code=1 seek_revision=0 memo=M1
+#143 +7863ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6063 state_code=1 seek_revision=0 memo=M1
+#144 +7975ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6175 state_code=1 seek_revision=0 memo=M1
+#145 +7975ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6175 state_code=1 seek_revision=0 memo=M1
+#146 +8069ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=6175 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=70.27111111111111
+#147 +8086ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6287 state_code=1 seek_revision=0 memo=M1
+#148 +8086ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6287 state_code=1 seek_revision=0 memo=M1
+#149 +8198ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6399 state_code=1 seek_revision=0 memo=M1
+#150 +8198ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6399 state_code=1 seek_revision=0 memo=M1
+#151 +8310ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6511 state_code=1 seek_revision=0 memo=M1
+#152 +8310ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6511 state_code=1 seek_revision=0 memo=M1
+#153 +8422ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6623 state_code=1 seek_revision=0 memo=M1
+#154 +8422ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6623 state_code=1 seek_revision=0 memo=M1
+#155 +8534ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6735 state_code=1 seek_revision=0 memo=M1
+#156 +8535ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6735 state_code=1 seek_revision=0 memo=M1
+#157 +8585ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=6735 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=71.56533333333333
+#158 +8649ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6850 state_code=1 seek_revision=0 memo=M1
+#159 +8649ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6850 state_code=1 seek_revision=0 memo=M1
+#160 +8758ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=6959 state_code=1 seek_revision=0 memo=M1
+#161 +8759ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=6959 state_code=1 seek_revision=0 memo=M1
+#162 +8870ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7071 state_code=1 seek_revision=0 memo=M1
+#163 +8870ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7071 state_code=1 seek_revision=0 memo=M1
+#164 +8982ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7183 state_code=1 seek_revision=0 memo=M1
+#165 +8982ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7183 state_code=1 seek_revision=0 memo=M1
+#166 +9094ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7295 state_code=1 seek_revision=0 memo=M1
+#167 +9094ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7295 state_code=1 seek_revision=0 memo=M1
+#168 +9103ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=7295 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=72.85955555555556
+#169 +9207ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7407 state_code=1 seek_revision=0 memo=M1
+#170 +9207ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7407 state_code=1 seek_revision=0 memo=M1
+#171 +9318ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7519 state_code=1 seek_revision=0 memo=M1
+#172 +9319ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7519 state_code=1 seek_revision=0 memo=M1
+#173 +9430ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7631 state_code=1 seek_revision=0 memo=M1
+#174 +9431ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7631 state_code=1 seek_revision=0 memo=M1
+#175 +9542ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7743 state_code=1 seek_revision=0 memo=M1
+#176 +9543ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7743 state_code=1 seek_revision=0 memo=M1
+#177 +9618ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=7743 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=73.89493333333334
+#178 +9655ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7855 state_code=1 seek_revision=0 memo=M1
+#179 +9655ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7855 state_code=1 seek_revision=0 memo=M1
+#180 +9766ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=7967 state_code=1 seek_revision=0 memo=M1
+#181 +9766ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=7967 state_code=1 seek_revision=0 memo=M1
+#182 +9878ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8079 state_code=1 seek_revision=0 memo=M1
+#183 +9878ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8079 state_code=1 seek_revision=0 memo=M1
+#184 +9990ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8191 state_code=1 seek_revision=0 memo=M1
+#185 +9990ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8191 state_code=1 seek_revision=0 memo=M1
+#186 +10102ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8303 state_code=1 seek_revision=0 memo=M1
+#187 +10102ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8303 state_code=1 seek_revision=0 memo=M1
+#188 +10136ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=8303 state_code=1 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=75.18915555555556
+#189 +10137ms attempt=0 playback.pause session=S1 seek_revision=0 memo=M1
+#190 +10138ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8338 state_code=2 seek_revision=0 memo=M1
+#191 +10138ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8338 state_code=2 seek_revision=0 memo=M1
+#192 +10139ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8338 state_code=2 seek_revision=0 memo=M1
+#193 +10139ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8338 state_code=2 seek_revision=0 memo=M1
+#194 +10141ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8356 state_code=2 seek_revision=0 memo=M1
+#195 +10141ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8356 state_code=2 seek_revision=0 memo=M1
+#196 +10142ms attempt=0 playback.ack session=S1 seek_revision=0 memo=M1
+#197 +10142ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=8356 state_code=2 seek_revision=0 memo=M1
+#198 +10142ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=8356 state_code=2 seek_revision=0 memo=M1
+#199 +10157ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=8356 state_code=2 preview=false seek_revision=0 memo=M1 origin_x=56.0 width=208.0 fill_end_x=75.31164444444444
+#200 +10866ms attempt=0 playback.seek session=S1 position_ms=27000 seek_revision=1 memo=M1
+#201 +10866ms attempt=0 playback.seek duration_ms=90000 session=S1 position_ms=27000 seek_revision=1 memo=M1
+#202 +10869ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27000 state_code=2 seek_revision=0 memo=M1
+#203 +10874ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27000 state_code=2 seek_revision=0 memo=M1
+#204 +10877ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27000 state_code=2 seek_revision=0 memo=M1
+#205 +10878ms attempt=0 playback.ack duration_ms=90000 session=S1 position_ms=27000 seek_revision=1 memo=M1
+#206 +10878ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27000 state_code=2 seek_revision=1 memo=M1
+#207 +10878ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27000 state_code=2 seek_revision=1 memo=M1
+#208 +10893ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=27000 state_code=2 preview=false seek_revision=1 memo=M1 origin_x=56.0 width=208.0 fill_end_x=118.4
+#209 +10894ms attempt=0 playback.resume session=S1 seek_revision=1 memo=M1
+#210 +10895ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27001 state_code=1 seek_revision=1 memo=M1
+#211 +10896ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27001 state_code=1 seek_revision=1 memo=M1
+#212 +10896ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27001 state_code=1 seek_revision=1 memo=M1
+#213 +10896ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27001 state_code=1 seek_revision=1 memo=M1
+#214 +11004ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27012 state_code=1 seek_revision=1 memo=M1
+#215 +11004ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27012 state_code=1 seek_revision=1 memo=M1
+#216 +11117ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27125 state_code=1 seek_revision=1 memo=M1
+#217 +11117ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27125 state_code=1 seek_revision=1 memo=M1
+#218 +11230ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27237 state_code=1 seek_revision=1 memo=M1
+#219 +11230ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27237 state_code=1 seek_revision=1 memo=M1
+#220 +11341ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27349 state_code=1 seek_revision=1 memo=M1
+#221 +11341ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27349 state_code=1 seek_revision=1 memo=M1
+#222 +11453ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27461 state_code=1 seek_revision=1 memo=M1
+#223 +11453ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27461 state_code=1 seek_revision=1 memo=M1
+#224 +11565ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27573 state_code=1 seek_revision=1 memo=M1
+#225 +11565ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27573 state_code=1 seek_revision=1 memo=M1
+#226 +11624ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=27573 state_code=1 preview=false seek_revision=1 memo=M1 origin_x=56.0 width=208.0 fill_end_x=119.72426666666667
+#227 +11676ms attempt=0 playback.drag.start session=S1 position_ms=27573 state_code=1 preview=true seek_revision=1 memo=M1
+#228 +11676ms attempt=0 playback.pause session=S1 seek_revision=1 memo=M1
+#229 +11678ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27683 state_code=2 seek_revision=1 memo=M1
+#230 +11678ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27683 state_code=2 seek_revision=1 memo=M1
+#231 +11678ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27683 state_code=2 seek_revision=1 memo=M1
+#232 +11678ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27683 state_code=2 seek_revision=1 memo=M1
+#233 +11680ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27684 state_code=2 seek_revision=1 memo=M1
+#234 +11680ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27684 state_code=2 seek_revision=1 memo=M1
+#235 +11680ms attempt=0 playback.ack session=S1 seek_revision=1 memo=M1
+#236 +11680ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=27684 state_code=2 seek_revision=1 memo=M1
+#237 +11681ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=27684 state_code=2 seek_revision=1 memo=M1
+#238 +11713ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=36000 state_code=2 preview=true seek_revision=1 memo=M1 origin_x=56.0 width=208.0 fill_end_x=139.2
+#239 +11893ms attempt=0 playback.drag.drop session=S1 position_ms=54000 preview=true seek_revision=1 memo=M1
+#240 +11893ms attempt=0 playback.seek session=S1 position_ms=54000 seek_revision=2 memo=M1
+#241 +11893ms attempt=0 playback.seek duration_ms=90000 session=S1 position_ms=54000 seek_revision=2 memo=M1
+#242 +11894ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54000 state_code=2 seek_revision=1 memo=M1
+#243 +11900ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54000 state_code=2 seek_revision=1 memo=M1
+#244 +11904ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54000 state_code=2 seek_revision=1 memo=M1
+#245 +11905ms attempt=0 playback.ack duration_ms=90000 session=S1 position_ms=54000 seek_revision=2 memo=M1
+#246 +11905ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54000 state_code=2 seek_revision=2 memo=M1
+#247 +11905ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54000 state_code=2 seek_revision=2 memo=M1
+#248 +11905ms attempt=0 playback.resume session=S1 seek_revision=2 memo=M1
+#249 +11905ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54000 state_code=1 seek_revision=2 memo=M1
+#250 +11906ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54000 state_code=1 seek_revision=2 memo=M1
+#251 +11906ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54001 state_code=1 seek_revision=2 memo=M1
+#252 +11906ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54001 state_code=1 seek_revision=2 memo=M1
+#253 +11925ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54001 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=180.80231111111112
+#254 +12004ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54013 state_code=1 seek_revision=2 memo=M1
+#255 +12004ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54013 state_code=1 seek_revision=2 memo=M1
+#256 +12117ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54013 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=180.83004444444444
+#257 +12118ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54128 state_code=1 seek_revision=2 memo=M1
+#258 +12118ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54128 state_code=1 seek_revision=2 memo=M1
+#259 +12228ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54238 state_code=1 seek_revision=2 memo=M1
+#260 +12228ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54238 state_code=1 seek_revision=2 memo=M1
+#261 +12234ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54238 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=181.35004444444445
+#262 +12340ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54350 state_code=1 seek_revision=2 memo=M1
+#263 +12340ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54350 state_code=1 seek_revision=2 memo=M1
+#264 +12350ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54350 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=181.60888888888888
+#265 +12452ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54462 state_code=1 seek_revision=2 memo=M1
+#266 +12453ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54462 state_code=1 seek_revision=2 memo=M1
+#267 +12468ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54462 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=181.86773333333332
+#268 +12564ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54574 state_code=1 seek_revision=2 memo=M1
+#269 +12564ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54574 state_code=1 seek_revision=2 memo=M1
+#270 +12585ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54574 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=182.12657777777778
+#271 +12676ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54686 state_code=1 seek_revision=2 memo=M1
+#272 +12676ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54686 state_code=1 seek_revision=2 memo=M1
+#273 +12700ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54686 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=182.38542222222222
+#274 +12788ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54798 state_code=1 seek_revision=2 memo=M1
+#275 +12788ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54798 state_code=1 seek_revision=2 memo=M1
+#276 +12817ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54798 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=182.64426666666668
+#277 +12900ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=54910 state_code=1 seek_revision=2 memo=M1
+#278 +12900ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=54910 state_code=1 seek_revision=2 memo=M1
+#279 +12934ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=54910 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=182.90311111111112
+#280 +13013ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55022 state_code=1 seek_revision=2 memo=M1
+#281 +13013ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55022 state_code=1 seek_revision=2 memo=M1
+#282 +13052ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=55022 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=183.16195555555555
+#283 +13124ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55134 state_code=1 seek_revision=2 memo=M1
+#284 +13124ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55134 state_code=1 seek_revision=2 memo=M1
+#285 +13166ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=55134 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=183.42079999999999
+#286 +13236ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55246 state_code=1 seek_revision=2 memo=M1
+#287 +13236ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55246 state_code=1 seek_revision=2 memo=M1
+#288 +13283ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=55246 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=183.67964444444445
+#289 +13422ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55432 state_code=1 seek_revision=2 memo=M1
+#290 +13422ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55432 state_code=1 seek_revision=2 memo=M1
+#291 +13466ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55476 state_code=1 seek_revision=2 memo=M1
+#292 +13466ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55476 state_code=1 seek_revision=2 memo=M1
+#293 +13586ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55595 state_code=1 seek_revision=2 memo=M1
+#294 +13586ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55595 state_code=1 seek_revision=2 memo=M1
+#295 +13684ms attempt=0 playback.player duration_ms=90000 session=S1 position_ms=55694 state_code=1 seek_revision=2 memo=M1
+#296 +13684ms attempt=0 playback.coordinator duration_ms=90000 session=S1 position_ms=55694 state_code=1 seek_revision=2 memo=M1
+#297 +13728ms attempt=0 playback.render duration_ms=90000 session=S1 position_ms=55694 state_code=1 preview=false seek_revision=2 memo=M1 origin_x=56.0 width=208.0 fill_end_x=184.71502222222222
+#298 +13729ms attempt=0 playback.load session=S2 memo=M2 reset=sourceChange
+#299 +13729ms attempt=0 playback.stop session=S1 memo=M1
+#300 +13744ms attempt=0 playback.load session=S2 memo=M2
+#301 +13745ms attempt=0 playback.player session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#302 +13746ms attempt=0 playback.player session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#303 +13746ms attempt=0 playback.player session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#304 +13746ms attempt=0 playback.coordinator session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#305 +13746ms attempt=0 playback.player session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#306 +13746ms attempt=0 playback.coordinator session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#307 +13747ms attempt=0 playback.coordinator session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#308 +13747ms attempt=0 playback.coordinator session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#309 +13749ms attempt=0 playback.player session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#310 +13749ms attempt=0 playback.coordinator session=S2 position_ms=0 state_code=0 seek_revision=0 memo=M2
+#311 +13774ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=0 state_code=2 seek_revision=0 memo=M2
+#312 +13774ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=0 state_code=2 seek_revision=0 memo=M2
+#313 +13774ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=0 state_code=2 seek_revision=0 memo=M2
+#314 +13774ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=0 state_code=2 seek_revision=0 memo=M2
+#315 +13775ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=0 state_code=2 seek_revision=0 memo=M2
+#316 +13776ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=0 state_code=2 seek_revision=0 memo=M2
+#317 +13776ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=0 state_code=1 seek_revision=0 memo=M2
+#318 +13776ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=0 state_code=1 seek_revision=0 memo=M2
+#319 +13776ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=1 state_code=1 seek_revision=0 memo=M2
+#320 +13776ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=1 state_code=1 seek_revision=0 memo=M2
+#321 +13802ms attempt=0 playback.render duration_ms=601000 session=S2 position_ms=1 state_code=1 preview=false seek_revision=0 memo=M2 origin_x=65.0 width=190.0 fill_end_x=65.00031613976705
+#322 +13802ms attempt=0 playback.seek session=S2 position_ms=599500 seek_revision=3 memo=M2
+#323 +13802ms attempt=0 playback.seek duration_ms=601000 session=S2 position_ms=599500 seek_revision=3 memo=M2
+#324 +13804ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599501 state_code=1 seek_revision=0 memo=M2
+#325 +13808ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599500 state_code=1 seek_revision=0 memo=M2
+#326 +13808ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599500 state_code=1 seek_revision=0 memo=M2
+#327 +13808ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599500 state_code=1 seek_revision=0 memo=M2
+#328 +13822ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599502 state_code=1 seek_revision=0 memo=M2
+#329 +13822ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599502 state_code=1 seek_revision=0 memo=M2
+#330 +13822ms attempt=0 playback.ack duration_ms=601000 session=S2 position_ms=599502 seek_revision=3 memo=M2
+#331 +13822ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599502 state_code=1 seek_revision=3 memo=M2
+#332 +13822ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=599502 state_code=1 seek_revision=3 memo=M2
+#333 +13850ms attempt=0 playback.render duration_ms=601000 session=S2 position_ms=599502 state_code=1 preview=false seek_revision=3 memo=M2 origin_x=65.0 width=190.0 fill_end_x=254.52642262895174
+#334 +13920ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599511 state_code=1 seek_revision=3 memo=M2
+#335 +13920ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=599511 state_code=1 seek_revision=3 memo=M2
+#336 +14120ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599712 state_code=1 seek_revision=3 memo=M2
+#337 +14120ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=599712 state_code=1 seek_revision=3 memo=M2
+#338 +14320ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=599912 state_code=1 seek_revision=3 memo=M2
+#339 +14320ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=599912 state_code=1 seek_revision=3 memo=M2
+#340 +14520ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=600112 state_code=1 seek_revision=3 memo=M2
+#341 +14520ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=600112 state_code=1 seek_revision=3 memo=M2
+#342 +14720ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=600312 state_code=1 seek_revision=3 memo=M2
+#343 +14720ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=600312 state_code=1 seek_revision=3 memo=M2
+#344 +14920ms attempt=0 playback.player duration_ms=601000 session=S2 position_ms=600512 state_code=1 seek_revision=3 memo=M2
+#345 +14920ms attempt=0 playback.coordinator duration_ms=601000 session=S2 position_ms=600512 state_code=1 seek_revision=3 memo=M2
+#346 +14970ms attempt=0 playback.render duration_ms=601000 session=S2 position_ms=600512 state_code=1 preview=false seek_revision=3 memo=M2 origin_x=65.0 width=190.0 fill_end_x=254.8457237936772
+result=pass backward_jump_reproduced=false original_phone_cause=unproven
