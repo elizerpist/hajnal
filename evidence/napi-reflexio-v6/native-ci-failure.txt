@@ -1,0 +1,79 @@
+run=https://github.com/elizerpist/hajnal/actions/runs/49323767627
+commit=0f1245a7c6cb48a599a0beffe4f64837cc051cc9
+Raw log: native-audio-v6 artifact, ime-native/run.log
+Excerpt: first scheduler exception and final result.
+
+The following assertion was thrown during a scheduler callback:
+Guarded function conflict.
+You must use "await" with all Future-returning test APIs.
+The guarded method "pump" from class WidgetTester was called from
+file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart on line 152.
+Then, the "element" method from class WidgetController was called from
+file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart on line 67.
+The first method (WidgetTester.pump) had not yet finished executing at the time that the second
+method (WidgetController.element) was called. Since both are guarded, and the second was not a
+nested call inside the first, the first must complete its execution before the second can be called.
+Typically, this is achieved by putting an "await" statement in front of the call to the first.
+
+When the first method (WidgetTester.pump) was called, this was the stack:
+#0      TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:72:42)
+#1      WidgetTester.pump (package:flutter_test/src/widget_tester.dart:652:27)
+#2      main.<anonymous closure>.frames (file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart:152:22)
+#3      main.<anonymous closure> (file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart:182:17)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+When the exception was thrown, this was the stack:
+#0      TestAsyncUtils.guardSync (package:flutter_test/src/test_async_utils.dart:312:5)
+#1      WidgetController.element (package:flutter_test/src/controller.dart:882:20)
+#2      main.<anonymous closure>.sampleFrame (file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart:67:57)
+#3      SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#4      SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1357:11)
+#5      LiveTestWidgetsFlutterBinding.handleDrawFrame (package:flutter_test/src/binding.dart:2511:13)
+#6      SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#10     _invoke (dart:ui/hooks.dart:358:10)
+#11     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:444:5)
+#12     _drawFrame (dart:ui/hooks.dart:328:31)
+(elided 3 frames from dart:async)
+
+HAJNAL_V6_IME_SYNTHETIC_V1
+source_sha=0f1245a7c6cb48a599a0beffe4f64837cc051cc9 platform=android physical_device_claim=false
+violations=[]
+HAJNAL_V6_IME_RESULT_FAIL
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a value greater than <0>
+  Actual: <0.0>
+   Which: is not a value greater than <0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart:183:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/runner/work/hajnal/hajnal/integration_test/reflection_v6_ime_test.dart line 183
+The test description was:
+  synthetic native IME opening geometry in modes 1 and 3
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (46) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Test failed. See exception logs above.
+The test description was: synthetic native IME opening geometry in modes 1 and 3
+
+::endgroup::
+
+::error::0 tests passed, 1 failed.

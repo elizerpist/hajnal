@@ -57,14 +57,14 @@ a gyökér koordinációjában marad. Egyik rész sem készít külön APK-t.
 
 | ID | Forrás | Kód | Elfogadási feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
-| V6-01 | prompt 1 | IME/Reflection trace | bounded opt-in baseline és javított köztes frame; valódi telefonos ok külön | szintetikus baseline + 9 javított JSON; natív trace CI-re vár | PARTIAL |
-| V6-02 | prompt 1 | közös IME modell/native/host | teljes 280dp nyitás, 100dp még nem végpont; korai Flutter/native handoff, generáció/end/reversal helyes | 6 új unit, 9 widget, boundary zöld; natív fordítás/mérés CI-re vár | PARTIAL |
-| V6-03 | prompt 1 | ReflectionPage | 1 morph, 3 közös header–cím; 2 fix; zárás, rail/artwork/CTA/Quill megmarad | 49/49 célzott PASS; 6 köztes/végső kép közvetlenül átnézve; natív próba függőben | PARTIAL |
-| V6-04 | prompt 2 | natív task metadata/probe | külön live/cached útvonal, A/B/C bizonyíték; ikon támogatás vagy őszinte platformkorlát + biztonságos fallback | Android/AOSP forrás + boundary PASS; egy natív kontroll CI-re vár | PARTIAL |
+| V6-01 | prompt 1 | IME/Reflection trace | bounded opt-in baseline és javított köztes frame; valódi telefonos ok külön | baseline + 9 widget JSON; natív trace üres a callback teszthibája miatt | BLOCKED |
+| V6-02 | prompt 1 | közös IME modell/native/host | teljes 280dp nyitás, 100dp még nem végpont; korai Flutter/native handoff, generáció/end/reversal helyes | unit/widget/boundary PASS, Android debug compile PASS; érvényes natív mérés nincs | BLOCKED |
+| V6-03 | prompt 1 | ReflectionPage | 1 morph, 3 közös header–cím; 2 fix; zárás, rail/artwork/CTA/Quill megmarad | 49/49 helyi PASS + képek; natív nyitási kapu FAIL, nem termékbizonyíték | BLOCKED |
+| V6-04 | prompt 2 | natív task metadata/probe | külön live/cached útvonal, A/B/C bizonyíték; ikon támogatás vagy őszinte platformkorlát + biztonságos fallback | AOSP + boundary PASS; natív privacy kontroll a korábbi IME-teszthiba miatt nem indult | BLOCKED |
 | V6-05 | prompt 2 | app lock/platformok | FLAG_SECURE/Recents tiltás/takaró/unlock ép; nincs privát frame | meglévő privacy/lock regresszió és új boundary PASS; fizikai mátrix nem mért | PARTIAL |
 | V6-06 | prompt 3 | waveform/reflection row | bal tartalmi margótól stop előtti résig; két szélesség, valós szint, folyamatos csend/kifutás, változatlan gomb | 320/412dp: bal24, szélesség224/316, stop56 jobb16; 3/3 célzott PASS, képek | DONE |
-| V6-07 | user/AGENTS | teljes diff | nincs séma/backup/auth változás; közös tulajdonlás és összes regressziós kapu | teljes architecture suite PASS, védett fájlok változatlanok; teljes CI-re vár | PARTIAL |
-| V6-08 | átadás | CI/APK/journal | egy aláírt rátelepíthető HUMAN, exact SHA/hash/link, helyi fájl, pusholt journal | exact-SHA CI és tényleges APK-bájtok | NOT DONE |
+| V6-07 | user/AGENTS | teljes diff | nincs séma/backup/auth változás; közös tulajdonlás és összes regressziós kapu | teljes CI SUCCESS: 1572 PASS, analyze/format/codegen/v22 séma zöld; védett fájlok változatlanok | DONE |
+| V6-08 | átadás | CI/APK/journal | egy aláírt rátelepíthető HUMAN, exact SHA/hash/link, helyi fájl, pusholt journal | natív kapu FAIL; HUMAN nem indult, nincs átadható V6 APK | BLOCKED |
 
 Fizikai Nothing és iPhone mérés csak valódi eszközbizonyítékkal lehet DONE;
 emulátor vagy modellteszt nem helyettesíti. A szoftveres és eszközös hatókör
@@ -134,3 +134,63 @@ megegyezik a megadott bdf7660c commit fájljával. A védett adatbázis/séma,
 függőség, Android manifest és iOS SceneDelegate diffje üres a V5 HUMAN-hoz.
 A teljes formázásellenőrzés 642 fájlon 0 változást talált, exit0
 (`format-check.log`).
+
+## Push és online kapuk
+
+Alkalmazáscommit: `0f1245a7c6cb48a599a0beffe4f64837cc051cc9`,
+`feat/hajnal-reflexio-v6`, push ellenőrizve. Mindkét indított futás headSha-ja
+pontosan ez a commit; nincs második próbálkozás vagy külön rész-APK.
+
+- [Natív IME + privacy kontroll, 49323767627](https://github.com/elizerpist/hajnal/actions/runs/49323767627)
+- [Teljes repo-kapu, 49323777242](https://github.com/elizerpist/hajnal/actions/runs/49323777242)
+
+A natív kapu FAIL. A teljes repo-kapu SUCCESS (1572 PASS). HUMAN build nem indult.
+
+### Natív kapu: BLOCKED, mérőteszt-hiba
+
+A [49323767627 / known-audio](https://github.com/elizerpist/hajnal/actions/runs/49323767627/job/151773884833)
+2026-12-14 15:45 UTC-kor FAIL eredménnyel lezárult, első próbálkozás.
+A production Android debug fordítás és telepítés sikeres (362,2s compile),
+de ez nem HUMAN és nem átadási APK. A build eleji Kotlin daemon startup
+figyelmeztetések után a fordítás befejeződött; nem ezek blokkoltak.
+
+Pontos első hiba: **`Guarded function conflict`**. A natív live binding
+postFrame callbackjében a `sampleFrame` hívja a `tester.element`-et
+(`integration_test/reflection_v6_ime_test.dart:67`), miközben a `frames`
+`WidgetTester.pump` hívása (`:152`) még guard alatt fut. Ez a mérőteszt
+hibája; 45 ilyen scheduler kivétel után az `inset > 0` ellenőrzés is
+elbukott (`:183`, actual `0.0`). A trace marker és FAIL megmaradt, **0 használható
+geometriai sorral**. Ebből nem szabad a fejléc javulását vagy telefonos okot
+igazoltnak tekinteni. `violations=[]` üres mintázás mellett nem PASS.
+
+A privacy JUnit fordítása/mérése az előtte elbukó IME-kapu miatt nem indult;
+A/B/C útvonal-, cached ikon- vagy process-gone eredmény nincs. Az AOSP
+forrás alapján a rendezett opaque témaszín biztonságos fallback; Nothing
+középre tett szem továbbra sincs igazolva. Capture-védelmet nem oldottunk fel.
+
+Bizonyíték: Actions `native-audio-v6` artifact, ID `16773474039`, eredeti
+`ime-native/run.log`; a pontos első stack és végső eredmény kivonata:
+`evidence/napi-reflexio-v6/native-ci-failure.txt`. Összesítő:
+`evidence/napi-reflexio-v6/ci-verification.json`.
+
+A felhasználó „CI-blokknál pontos ok és Actions-link; ne indíts build-loopot”
+utasítása alapján nincs ismételt dispatch, újabb build vagy sikertelen
+kaput megkerülő HUMAN. A mérőteszt javítását és egy új érvényes natív futást
+igényel a folytatás; enélkül ez a csomag nem teljes és V6 APK nincs.
+
+### Teljes repo-kapu: SUCCESS
+
+A [49323777242 / verify](https://github.com/elizerpist/hajnal/actions/runs/49323777242/job/151773936917)
+2026-12-14 15:50 UTC-kor SUCCESS, ugyanazon exact app SHA első próbálkozása:
+642 fájl formázása 0 változás, `No issues found`, **1572 teszt PASS**,
+build_runner sikeres, generált adatbáziskód diff üres, drift v22 dump diff
+üres. Kivonat: `evidence/napi-reflexio-v6/full-ci-result.txt`.
+A workflow build/publish jobjai a manual verify eseményen szabályosan skipped;
+nem készítettek HUMAN APK-t.
+
+Végső státusz: **a csomag BLOCKED, nem teljes**. A waveform helyi és teljes
+regressziós kapuja zöld; a fejléc és privacy natív elfogadása a mérőteszt miatt
+hiányzik. Nincs V6 HUMAN build-SHA, APK-hash vagy letöltési link, mert HUMAN
+buildet nem indítottunk. A vizsgált/pusholt alkalmazás-SHA:
+`0f1245a7c6cb48a599a0beffe4f64837cc051cc9`. V5 APK-t nem nevezünk V6-nak.
+Ez a lezárás csak dokumentáció/bizonyíték; nem indít új APK-kört.

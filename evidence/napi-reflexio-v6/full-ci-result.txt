@@ -1,0 +1,9 @@
+run=https://github.com/elizerpist/hajnal/actions/runs/49323777242
+commit=0f1245a7c6cb48a599a0beffe4f64837cc051cc9
+conclusion=success
+Excerpt from the successful ci_verify.sh job:
+verify	Run bash scripts/ci_verify.sh	2026-12-14T15:39:21.8195238Z Formatted 642 files (0 changed) in 2.73 seconds.
+verify	Run bash scripts/ci_verify.sh	2026-12-14T15:39:50.9324877Z No issues found! (ran in 28.8s)
+verify	Run bash scripts/ci_verify.sh	2026-12-14T15:48:38.4166495Z 08:35 +1572: All tests passed!
+verify	Run bash scripts/ci_verify.sh	2026-12-14T15:49:22.1393849Z   Built with build_runner/aot in 40s; wrote 1235 outputs.
+verify	Run bash scripts/ci_verify.sh	2026-12-14T15:50:19.8287505Z Wrote to /home/runner/work/_temp/hajnal-schema/drift_schema_v22.json

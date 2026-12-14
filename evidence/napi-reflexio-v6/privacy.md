@@ -115,8 +115,8 @@ indult.
 | Hatókör | Állapot | Bizonyíték / korlát |
 |---|---|---|
 | Publikus opaque task háttér és változatlan appikon/címke | PARTIAL | új boundary PASS; natív fordítás és effektív metadata CI-re vár |
-| Capture/lifecycle/iOS megőrzése | PARTIAL | source diff + meglévő privacy/lock regresszió PASS; natív/valódi eszközös mérés külön |
-| A/B/C két út, billentyűzet, visszatérés, processz nélkül | NOT DONE | futtatható natív kontroll elkészült; nem volt elérhető ADB eszköz |
+| Capture/lifecycle/iOS megőrzése | PARTIAL | source diff + teljes CI 1572 PASS; natív/valódi eszközös mérés nem történt |
+| A/B/C két út, billentyűzet, visszatérés, processz nélkül | BLOCKED | az előző IME mérőteszt elbukott, privacy kontroll nem indult |
 | Nothing középre tett háttérszem támogatás | BLOCKED | fizikai Nothing nélkül nincs igazolt megoldás; safe fallback marad |
 | Fizikai iPhone és régebbi Android | BLOCKED | nincs eszköz; a megőrzött forrás és modellteszt nem eszközbizonyíték |
 
@@ -131,3 +131,12 @@ nem számít színes bizonyítéknak. A natív teszt minden próbaszínt 1,0×/0
 fényerővel önellenőriz; háttérforrás csak legalább a kép 1%-át fedő színből
 jelölhető, a fejléc ikonja önmagában nem elég. Az ismeretlen rendszerkártya és
 a nem látható task továbbra is elkülönítetlen eredmény, nem ikonhiba-állítás.
+
+## Online kapu eredménye
+
+A [49323767627](https://github.com/elizerpist/hajnal/actions/runs/49323767627)
+futásban a production debug app lefordult, de a korábbi IME integration test
+`Guarded function conflict` hibával elbukott. A privacy androidTest compile
+és A/B/C mérés ezért **nem futott le**. Ez nem launcher- vagy ikoneredmény.
+Nincs újrapróbált build-loop és nincs HUMAN dispatch. Pontos stack és állapot:
+`native-ci-failure.txt`, `ci-verification.json`, pusholt V6 átvételi journal.

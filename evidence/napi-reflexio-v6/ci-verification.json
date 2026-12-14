@@ -1,0 +1,35 @@
+{
+  "commit": "0f1245a7c6cb48a599a0beffe4f64837cc051cc9",
+  "native": {
+    "run": 49323767627,
+    "attempt": 1,
+    "conclusion": "failure",
+    "artifact_id": 16773474039,
+    "artifact_name": "native-audio-v6",
+    "debug_assemble": "success",
+    "ime_test": {
+      "passed": 0,
+      "failed": 1,
+      "first_error": "Guarded function conflict: postFrame sampleFrame tester.element line67 overlaps WidgetTester.pump line152",
+      "final_expectation": "inset greater than 0; actual 0.0",
+      "usable_trace_frames": 0
+    },
+    "privacy_probe": "not reached"
+  },
+  "full_verify": {
+    "run": 49323777242,
+    "attempt": 1,
+    "conclusion": "success",
+    "head_sha": "0f1245a7c6cb48a599a0beffe4f64837cc051cc9",
+    "tests_passed": 1572,
+    "analyze": "No issues found",
+    "format_files": 642,
+    "format_changed": 0,
+    "generated_database_diff": "empty",
+    "schema_version": 22,
+    "schema_diff": "empty"
+  },
+  "human_build": "not dispatched; required native gate failed",
+  "retry_count": 0,
+  "physical_device_claim": false
+}
