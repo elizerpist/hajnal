@@ -67,14 +67,14 @@ push és a Flutter tesztsáv a gyökér koordinációjában történik.
 | ID | Forrás | Kód | Elfogadási feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
 | V5-01 | prompt 1–2 | VoiceCoordinator/Platform/SeekTrack | play drag egyszer pause, egy végső seek, session-ack resume; pause/tap/cancel/váltás/end helyes | unit + widget + szintetikus trace | DONE |
-| V5-02 | prompt 1–2 | voice trace/track | egy monoton trace player/coordinator/paint geometriával és legitim resetekkel; stabil címke/hitbox, régi frame nem rántja vissza a preview-t | start/drop/rövid-hosszú kontroll; eredeti telefonos ok őszintén nyitott | PARTIAL |
+| V5-02 | prompt 1–2 | voice trace/track | egy monoton trace player/coordinator/paint geometriával és legitim resetekkel; stabil címke/hitbox, régi frame nem rántja vissza a preview-t | start/drop/rövid-hosszú kontroll; eredeti telefonos ok őszintén nyitott | BLOCKED |
 | V5-03 | prompt 3–4 | EditorHost/közös IME | egy fázis/offset/progress; stabil Quill/rail/scroll, kifutás a képernyő alá, nincs rejtett pointer/szemantika | boundary + több köztes IME-mintás widgetteszt | DONE |
 | V5-04 | prompt 3–4 | ReflectionPage layout | mindhárom down, 3-as közös header–cím up, folyamatos artwork és helyes CTA/FAB visszatérés | geometriai teszt, reduced motion/nagy betű/reversal, reprezentatív képek | DONE |
 | V5-05 | prompt 5 | wizard recognizer/controller | friss háttér-swipe reset után, egy pointer egy lap; mentési hiba nem kerülhető meg, seek/editor/scroll/back megmarad | trace + delayed save/cancel/focus útvonaltesztek | DONE |
 | V5-06 | prompt 6 | voice audio port/waveform/reflexió | valós session amplitude, csendben kifutó bounded csíkok, csak aktív recorder, lifecycle stop | pinelt API + unit/widget/életciklus | DONE |
 | V5-07 | prompt 7 | Android themes/drawable/iOS cover | biztonságos statikus háttér+szem; live takaró és capture védelem ép; OEM/fizikai korlát jelölt | natív forrás/boundary + elérhető platformteszt | PARTIAL |
 | V5-08 | user/prompt/AGENTS | teljes diff/architecture | v22 séma, backup/auth/map/formátum és V4 adatmegőrzés változatlan; réteghatárok | teljes boundary + regresszió + diff | PARTIAL |
-| V5-09 | átadás | CI/journal/APK | célzott majd teljes zöld, egy aláírt rátelepíthető v143+ APK, teljes SHA/hash/link/pusholt journal | exact-SHA Actions + letöltött bájtok | PARTIAL |
+| V5-09 | átadás | CI/journal/APK | célzott majd teljes zöld, egy aláírt rátelepíthető v143+ APK, teljes SHA/hash/link/pusholt journal | exact-SHA Actions + letöltött bájtok | BLOCKED |
 
 A szoftveres implementáció és a fizikai elfogadás külön bizonyíték. Emulator
 pass nem igazolja az eredeti telefonos hangugrás okát vagy a Nothing launcher
@@ -105,3 +105,30 @@ hibát nem talált. A prompt bájtazonos az előírt commit fájljával (SHA-256
 `6302101fb1a71a9121fce7bb5f624ae89c470d60fd70d06e9f07a1bc6582939d`).
 A v143-hoz képest adatbázis/sémák, pubspec/lockfile, MainActivity/manifest és
 SceneDelegate érintetlen. A teljes codegen/v22 schema diff kapu a HUMAN CI része.
+
+## CI-blokk — 2026-12-14
+
+Alkalmazáscommit: `c001a4e1218115f7a57c00e0e2b5b4e467c87e63`, pusholva.
+A teljes helyi boundary újrapróba **83/83 PASS**, 1:59, exit 0.
+A széles helyi kör működési tesztjei zöldek, a korábbi egyetlen importlista-hiba
+az újrapróbában megszűnt. A javított teljes analyze helyben nem zárult le;
+nem számít zöldnek. Teljes friss assetes test/codegen/schema CI nem futott.
+
+Az egyetlen [natív candidate futás](https://github.com/elizerpist/hajnal/actions/runs/49267843252)
+(attempt 1, exact alkalmazáscommit) a `known-audio` job
+`Measure native player, coordinator and rendered track` lépésén megállt:
+`dev.flutter.flutter-plugin-loader:1.0.0` konfigurálása közben a Kotlin
+`2.0.21` Maven-függőségei HTTP **429 Too Many Requests** választ kaptak a
+`repo.maven.apache.org` kiszolgálótól. Végső hiba:
+`Gradle task assembleDebug failed with exit code 1`; **0 natív teszt futott**.
+A Kotlin stdlib, Gradle plugin/API/BOM azonos okkal nem tölthető le.
+Ez külső dependency-letöltési blokk; nem audio-mérés és nem alkalmazásteszt-hiba.
+A Flutter tool ugyanazon jobon belüli beépített letöltési újrapróbája látható
+az eredeti logban; nem indítottunk új workflow-t vagy új commit-buildet.
+
+V5-02 natív mérés BLOCKED; V5-07 resource-build/OS-rendelés PARTIAL;
+V5-08 teljes lint/test/codegen/schema PARTIAL; V5-09 HUMAN átadás BLOCKED.
+Nincs újrapróbált Actions-futás, release draft, HUMAN build vagy új APK;
+a kiadási vezérlőág változatlan. APK SHA-256 és letöltés ezért nincs.
+Az eredeti telefonos visszaugrás oka és a fizikai elfogadás továbbra is nyitott.
+A felhasználó kifejezett utasítása szerint nincs build-loop.

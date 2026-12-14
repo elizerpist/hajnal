@@ -450,3 +450,34 @@ A javított helyi analyze több mint tíz perc után eredmény nélkül megszak�
 nem számít passnak (a Flutter SIGTERM-re visszatérő exitkódja sem bizonyíték).
 A teljes analyze és a friss assetes teljes teszt/codegen/schema ellenőrzés
 hiteles lezárása a kötelező GitHub HUMAN kapu lesz. Helyben nincs APK-build.
+
+### V5 kiadási blokk – nincs HUMAN APK
+
+Pusholt alkalmazáscommit: **`c001a4e1218115f7a57c00e0e2b5b4e467c87e63`**.
+A teljes helyi architektúra-újrapróba **83/83 PASS**, 1:59, exit 0;
+a korábbi importlista-találat megszűnt. A javított teljes analyze, a teljes
+friss assetes teszt, codegen és v22 schema CI eredménye hiányzik; nincs teljes
+zöld kapu, ezért a csomag nincs készre minősítve.
+
+Az egyetlen [natív candidate CI-futás](https://github.com/elizerpist/hajnal/actions/runs/49267843252)
+attempt 1, exact alkalmazáscommit. A `known-audio` job
+`Measure native player, coordinator and rendered track` lépésén a
+`dev.flutter.flutter-plugin-loader:1.0.0` feloldása megállt: a Kotlin
+`2.0.21` stdlib/Gradle plugin/API/BOM Maven-letöltései
+**HTTP 429 Too Many Requests** választ kaptak a `repo.maven.apache.org`
+kiszolgálótól. Végső hiba: **`Gradle task assembleDebug failed with exit code 1`**.
+**0 natív teszt futott**, nincs audio/geometria mérési eredmény.
+[Run-azonosság](../evidence/napi-reflexio-v5/ci-block.json) és
+[pontos hibakivonat](../evidence/napi-reflexio-v5/ci-block.md).
+
+V5-02 mérés és V5-09 átadás **BLOCKED**; V5-07 natív build/fizikai arculat
+és V5-08 teljes ellenőrzés **PARTIAL**. A kért hét pont implementációja az
+ágon van, az ellenőrzési és átadási hiányokat nem váltja ki az unit pass.
+A felhasználó kifejezett utasítása szerint nem indítottunk új workflow-t,
+HUMAN buildet vagy release draftot. A kiadási vezérlőág változatlan.
+Nincs új APK, letöltési URL vagy APK SHA-256. A Flutter tool jobon belüli
+beépített hálózati retry-ja nem kézi CI-újraindítás; a futás nem lett rerunolva.
+
+Az eredeti telefonos hangugrás oka nyitott. Fizikai Android/iPhone mozgás,
+Nothing Recents-szemikon és új Swift-kód iOS-fordítása nem ellenőrzött.
+A záró commit kizárólag dokumentáció/bizonyíték; nem indít új buildet.

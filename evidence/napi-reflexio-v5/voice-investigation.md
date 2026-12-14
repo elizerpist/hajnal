@@ -20,10 +20,10 @@ csak izolált painter; nem indít recorderfolyamot, nem tárol idősorokat.
 
 | ID | Forrás | Terület | Feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
-| V-01 | prompt 1–2 | coordinator/port/platform | drag pause egyszer, drop seek egyszer, ACK után resume; cancel/pause/end/váltás érvényes | unit + widget; widget cancel javítás integrált újrafuttatásra vár | PARTIAL |
-| V-02 | prompt 1–2 | seek track/diagnostics | rev-ACK handoff, fix címke/hitbox, közös trace raw/coordinator/render geometriával | widget + synthetic start/drop/long harness, natív futtatás még nincs | PARTIAL |
-| V-03 | prompt 6 | recorder/port/waveform | valódi bounded minta, silence kifut, stop/restart/lifecycle tisztít, izolált paint | unit + widget + pinned API; szintetikus kép megnyitva; véges ticker újratesztre vár | PARTIAL |
-| V-04 | architektúra | teljes voice | egy owner, UI-ban nincs platform/I/O/recorder; nincs másolt seek | külön boundary suite, formázásfüggetlen assertion újrafuttatásra vár | PARTIAL |
+| V-01 | prompt 1–2 | coordinator/port/platform | drag pause egyszer, drop seek egyszer, ACK után resume; cancel/pause/end/váltás érvényes | unit + widget + hat handoff-regresszió zöld | DONE |
+| V-02 | prompt 1–2 | seek track/diagnostics | rev-ACK handoff, fix címke/hitbox, közös trace raw/coordinator/render geometriával | widget zöld; natív start/drop/long HTTP429 miatt BLOCKED | BLOCKED |
+| V-03 | prompt 6 | recorder/port/waveform | valódi bounded minta, silence kifut, stop/restart/lifecycle tisztít, izolált paint | unit + widget + pinned API; kép és véges ticker ellenőrzött | DONE |
+| V-04 | architektúra | teljes voice | egy owner, UI-ban nincs platform/I/O/recorder; nincs másolt seek | teljes külön boundary újrapróba 83/83 PASS | DONE |
 | V-05 | telefonos tünet | fizikai telefon | sima start/drop, hang ténye/stream/pixel külön mérve | felhasználói telefonpróba | NOT DONE |
 
 ## Bizonyított és nyitott
@@ -138,3 +138,11 @@ monoton idő szerinti kiürülését a determinisztikus pure levels teszt külö
 A cancel-handoff az elfogadott UI drag referenciáját a végéig megtartja, így
 kontroll-eltávolítás/voice-csere alatt a meglévő abandon út letiltja a késői
 resume-ot is; erre külön késleltetett pause melletti widgetkontroll készült.
+
+
+Végső integráció: az összes voice unit/widget és handoff kontroll zöld a
+széles körben; a teljes boundary újrapróba 83/83 PASS. A korábbi PARTIAL
+megjegyzések a fenti történeti körök állapotai; a szoftveres V-01/03/04 DONE.
+A natív candidate mérés BLOCKED: Actions 49267843252, Kotlin 2.0.21 Maven
+HTTP429, assembleDebug exit1, 0 teszt. Nem indult új workflow/HUMAN build.
+V-02 nem elfogadott mérés; V-05 telefonos ok továbbra is NOT DONE/nyitott.

@@ -129,3 +129,5 @@ nem bizonyított Nothing-ikonjavítás. A gyökér végzi a teljes boundary/CI �
 APK-átadási kaput. MainActivity, manifest, SceneDelegate, AppDelegate,
 LockGate, lock_guard és minden auth/backup/schema/map forrás változatlan.
 Nem indult helyi APK-build, commit, push vagy CI-dispatch.
+
+Végső natív build-ellenőrzés BLOCKED: Actions [49267843252](https://github.com/elizerpist/hajnal/actions/runs/49267843252), Kotlin 2.0.21 Maven HTTP429 miatt assembleDebug exit1. Nem jutott el resource-buildhez vagy OS-méréshez; P-01 PARTIAL, P-04 BLOCKED marad. Teljes helyi boundary 83/83 PASS; nincs új HUMAN build vagy retry.
