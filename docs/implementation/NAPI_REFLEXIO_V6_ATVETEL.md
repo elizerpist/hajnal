@@ -238,3 +238,25 @@ A következő kapu `:app:compileDebugAndroidTestKotlin` fordításán elbukott:
 `ActivityManager.TaskDescription?` receiver. Egyetlen javítás: az effektív
 metaadatot `requireNotNull` ellenőrzi, hiánya továbbra is hiba. Nem állítunk
 appváltó-eredményt a le nem futott JUnit alapján. Az éles kód változatlan.
+
+### Appváltó-próba állapotbelépésének pontosítása
+
+[49335827052](https://github.com/elizerpist/hajnal/actions/runs/49335827052),
+`d35d11983598883e44406d0a7354558c286ae218`: IME ismét PASS,
+androidTest Kotlin compile PASS. A legelső pixelszám-assert D-t talált.
+A tényleges `direct-normal-0.png` közvetlenül megnyitva: a teljes képernyős
+szintetikus Activity, normál navigációs sávval, **még nem appváltókártya**.
+A `pressRecentApps()` utáni azonnali screenshot a bemeneti esemény előtt
+készült; ebből nem állítható privát Recents-frame. Ezt a képet
+`privacy-control-before-overview.png` őrzi. Az éles védelem változatlan.
+
+A kontroll most az elfogadott Recents-bemenet után az aktuális launcher
+`overview_panel` elemét várja (feltétel, nem fix késleltetés), és UI XML-t
+ment. Sikertelen belépés külön hibakép; a D=0 pixelszabály minden tényleges
+Recents-mintára változatlan. Az Android15 AOSP `overview_panel.xml` és a TAPL
+forrás alapján ez a dedikált AOSP emulátor overview azonosítója:
+https://android.googlesource.com/platform/packages/apps/Launcher3/+/refs/tags/android-15.0.0_r1/quickstep/res/layout/overview_panel.xml
+A billentyűzetes eset a valódi IME-csomag láthatóságát is megköveteli.
+A process-gone út `am start -W` és külön shell UI-dump segítségével várja
+az elindult Activityt/overview-t; a screenshot előtt nem indítjuk újra az
+alkalmazás processzét. Nincs production változás vagy capture-engedmény.

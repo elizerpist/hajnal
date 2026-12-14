@@ -16,9 +16,9 @@ run_test twoRoutesAndLockedReturn
 adb -s "$serial" shell dumpsys activity activities > "$out/effective-tasks.txt"
 adb -s "$serial" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME > "$out/launcher.txt"
 # Keep a new synthetic task in Recents, then kill only its background process.
-adb -s "$serial" shell am start -n "hu.elizerpist.hajnal/$probe" -f 0x18000000
+adb -s "$serial" shell am start -W -n "hu.elizerpist.hajnal/$probe" -f 0x18000000
 adb -s "$serial" shell input keyevent KEYCODE_HOME
-adb -s "$serial" shell am start -a android.settings.SETTINGS
+adb -s "$serial" shell am start -W -a android.settings.SETTINGS
 adb -s "$serial" shell am kill hu.elizerpist.hajnal
 for attempt in $(seq 1 30); do
   pid="$(adb -s "$serial" shell pidof hu.elizerpist.hajnal | tr -d '\r' || true)"
@@ -29,6 +29,8 @@ done
 adb -s "$serial" shell "pidof hu.elizerpist.hajnal > '$remote/process-gone.pid' || true"
 adb -s "$serial" shell input keyevent KEYCODE_APP_SWITCH
 sleep 1
+adb -s "$serial" shell uiautomator dump "$remote/process-gone-ui.xml"
+adb -s "$serial" shell cat "$remote/process-gone-ui.xml" | grep -Fq 'id/overview_panel'
 size="$(adb -s "$serial" shell wm size | tail -1 | tr -d '\r' | awk '{print $NF}')"
 width="${size%x*}"
 height="${size#*x}"

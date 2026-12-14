@@ -25,6 +25,15 @@ class RecentsPrivacyProbeTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val directory get() = File(context.getExternalFilesDir(null), "privacy-v6").apply { mkdirs() }
 
+    private fun openRecents(name: String) {
+        assertTrue("Recents input must be accepted", device.pressRecentApps())
+        val launcher = requireNotNull(device.launcherPackageName)
+        val entered = device.wait(Until.hasObject(By.res(launcher, "overview_panel")), 10000)
+        device.dumpWindowHierarchy(File(directory, "$name-ui.xml"))
+        if (!entered) device.takeScreenshot(File(directory, "$name-not-entered.png"))
+        assertTrue("Launcher overview must be visible before sampling", entered)
+    }
+
     // Normalized chroma survives the launcher's brightness/scrim filter.
     private fun matches(pixel: Int, expected: Int): Boolean {
         val r = pixel ushr 16 and 255
@@ -106,7 +115,7 @@ class RecentsPrivacyProbeTest {
             .put("effective_background", Integer.toHexString(description.backgroundColor))
             .put("effective_label", description.label)
             .put("expected_manifest_icon_resource", context.applicationInfo.icon)
-        device.pressRecentApps()
+        openRecents("direct-normal")
         val normalFrames = org.json.JSONArray()
         repeat(8) { normalFrames.put(capture("direct-normal-$it")) }
         report.put("direct_frames", normalFrames)
@@ -116,16 +125,18 @@ class RecentsPrivacyProbeTest {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK))
         assertTrue(device.wait(Until.hasObject(By.text("SYNTHETIC ONLY: protected content D")), 10000))
         device.findObject(By.clazz("android.widget.EditText")).click()
-        device.waitForIdle(1000)
-        device.pressRecentApps()
+        val imePackage = requireNotNull(Settings.Secure.getString(context.contentResolver,
+            Settings.Secure.DEFAULT_INPUT_METHOD)).substringBefore('/')
+        assertTrue("Real IME must be visible", device.wait(Until.hasObject(By.pkg(imePackage)), 10000))
+        report.put("keyboard_package", imePackage)
+        openRecents("direct-keyboard")
         val frames = org.json.JSONArray()
         repeat(8) { frames.put(capture("direct-keyboard-$it")) }
         report.put("keyboard_frames", frames)
         device.pressHome()
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), 10000))
-        device.pressRecentApps()
-        device.waitForIdle(1000)
+        openRecents("from-other-app")
         // The Settings card is newest; expose the preceding synthetic task.
         device.swipe(device.displayWidth / 5, device.displayHeight / 2,
             device.displayWidth * 4 / 5, device.displayHeight / 2, 30)
