@@ -15,6 +15,14 @@ import 'package:hajnal/features/reflection/application/reflection_controller.dar
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 import '../test/reflection/reflection_widget_test.dart' show MemoryReflection;
 
+// Read painted objects from a frame callback, outside WidgetTester async scopes.
+Element paintedElement(Finder finder) => finder.evaluate().single;
+
+Rect paintedRect(Finder finder) {
+  final box = paintedElement(finder).findRenderObject()! as RenderBox;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('synthetic native IME opening geometry in modes 1 and 3', (
@@ -22,6 +30,17 @@ void main() {
   ) async {
     final samples = platformImeInsets();
     final trace = <String>[];
+    final nativeEvents = <Object?>[];
+    final nativeSubscription = samples?.listen(
+      (event) {
+        if (nativeEvents.length < 128) nativeEvents.add(event);
+      },
+      onError: (Object error) {
+        if (nativeEvents.length < 128) {
+          nativeEvents.add({'error': error.toString()});
+        }
+      },
+    );
     final watch = Stopwatch()..start();
     final store = MemoryReflection();
     final c = ReflectionController(store);
@@ -64,7 +83,7 @@ void main() {
       final mode = activeMode;
       final scenario = activeScenario;
       final field = find.byType(quill.QuillEditor);
-      final v = HajnalImeVisibility.transitionOf(tester.element(field));
+      final v = HajnalImeVisibility.transitionOf(paintedElement(field));
       if (v.phase == HajnalImePhase.opening &&
           v.progress > 0 &&
           v.progress < 1 &&
@@ -74,15 +93,16 @@ void main() {
         final name = '$mode/$scenario';
         (openingCounts[name] ??= <double>{}).add(v.inset);
       }
-      final clip = tester.getRect(
+      final clip = paintedRect(
         find.byKey(const Key('reflection-header-motion'), skipOffstage: false),
       );
-      final scroll = tester
-          .widget<CustomScrollView>(
-            find.byKey(const Key('reflection-outer-scroll')),
-          )
-          .controller!
-          .offset;
+      final scroll =
+          (paintedElement(
+                    find.byKey(const Key('reflection-outer-scroll')),
+                  ).widget
+                  as CustomScrollView)
+              .controller!
+              .offset;
       if (trace.length < 1024) {
         trace.add(
           jsonEncode({
@@ -97,24 +117,25 @@ void main() {
             'chosen_inset': v.inset,
             'progress': v.progress,
             'phase': v.phase.name,
-            'header_y': tester
-                .getTopLeft(find.text('Napi reflexió', skipOffstage: false))
-                .dy,
+            'editor_focus': (paintedElement(field).widget as quill.QuillEditor)
+                .focusNode
+                .hasFocus,
+            'header_y': paintedRect(
+              find.text('Napi reflexió', skipOffstage: false),
+            ).top,
             'header_painted_height': clip.height,
-            'title_height': tester
-                .getSize(find.byKey(const Key('reflection-title')))
-                .height,
-            'wave_height': tester.getSize(find.byType(ReflectionDawn)).height,
-            'rail_height': tester
-                .getSize(find.byKey(const Key('editor-rail')))
-                .height,
-            'title_y': tester
-                .getTopLeft(find.byKey(const Key('reflection-title')))
-                .dy,
-            'wave_y': tester.getRect(find.byType(ReflectionDawn)).bottom,
-            'rail_y': tester
-                .getTopLeft(find.byKey(const Key('editor-rail')))
-                .dy,
+            'title_height': paintedRect(
+              find.byKey(const Key('reflection-title')),
+            ).height,
+            'wave_height': paintedRect(find.byType(ReflectionDawn)).height,
+            'rail_height': paintedRect(
+              find.byKey(const Key('editor-rail')),
+            ).height,
+            'title_y': paintedRect(
+              find.byKey(const Key('reflection-title')),
+            ).top,
+            'wave_y': paintedRect(find.byType(ReflectionDawn)).bottom,
+            'rail_y': paintedRect(find.byKey(const Key('editor-rail'))).top,
             'scroll_offset': scroll,
           }),
         );
@@ -134,10 +155,8 @@ void main() {
           }
         }
       }
-      final host = tester.getRect(find.byKey(const Key('editor-host-clip')));
-      final railTop = tester
-          .getTopLeft(find.byKey(const Key('editor-rail')))
-          .dy;
+      final host = paintedRect(find.byKey(const Key('editor-host-clip')));
+      final railTop = paintedRect(find.byKey(const Key('editor-rail'))).top;
       if ((railTop - (host.bottom - v.inset - v.inset.clamp(0, 52))).abs() >
           2) {
         violation('$mode/$scenario changed V5 rail geometry');
@@ -177,8 +196,14 @@ void main() {
           final q = tester.widget<quill.QuillEditor>(
             find.byType(quill.QuillEditor),
           );
-          q.focusNode.requestFocus();
           await tester.tap(find.byType(HajnalEditor));
+          await tester.pump();
+          expect(
+            q.focusNode.hasFocus,
+            isTrue,
+            reason: 'real editor tap must focus Quill',
+          );
+          q.config.editorKey!.currentState!.requestKeyboard();
           await frames(mode, scenario);
           expect(
             HajnalImeVisibility.transitionOf(
@@ -232,6 +257,7 @@ void main() {
         'source_sha=${const String.fromEnvironment('HAJNAL_BUILD_SHA')} platform=${Platform.operatingSystem} physical_device_claim=false',
       );
       debugPrint('violations=${jsonEncode(violations)}');
+      debugPrint('native_events=${jsonEncode(nativeEvents)}');
       for (final row in trace) {
         debugPrint(row);
       }
@@ -240,6 +266,7 @@ void main() {
       );
       await tester.runAsync(() => debugPrintDone);
       await tester.pumpWidget(const SizedBox());
+      await nativeSubscription?.cancel();
       c.dispose();
       await store.enabled.close();
     }

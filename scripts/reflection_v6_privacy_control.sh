@@ -7,6 +7,7 @@ serial="${ANDROID_SERIAL:-emulator-5554}"
 probe='hu.elizerpist.hajnal.RecentsPrivacyProbeActivity'
 runner='hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner'
 remote='/sdcard/Android/data/hu.elizerpist.hajnal/files/privacy-v6'
+trap 'adb -s "$serial" pull "$remote/." "$out/" || true' EXIT
 run_test() {
   adb -s "$serial" shell am instrument -w -e class "hu.elizerpist.hajnal.RecentsPrivacyProbeTest#$1" "$runner" | tee "$out/$1.log"
   grep -Eq '^OK \(1 test\)' "$out/$1.log"

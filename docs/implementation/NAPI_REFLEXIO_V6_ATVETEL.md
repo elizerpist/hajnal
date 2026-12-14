@@ -194,3 +194,32 @@ hiányzik. Nincs V6 HUMAN build-SHA, APK-hash vagy letöltési link, mert HUMAN
 buildet nem indítottunk. A vizsgált/pusholt alkalmazás-SHA:
 `0f1245a7c6cb48a599a0beffe4f64837cc051cc9`. V5 APK-t nem nevezünk V6-nak.
 Ez a lezárás csak dokumentáció/bizonyíték; nem indít új APK-kört.
+
+## Folytatás a felhasználó kifejezett utasítására
+
+A felhasználó az első blokkolt kör után újra kérte: „addig ne állj le még
+nincs apk”. Ez felhatalmaz a bizonyított mérőteszt-hiba javítására és a
+kapuk új exact-SHA futtatására; a korábbi hiba és eredmény megmarad fent.
+Nem ismétlünk változatlan hibás futást. A feladat kis, egymásra épülő
+harnessjavítás, inline végrehajtással.
+
+Kompakt szerkezeti kapu: a módosított tulajdonos a szintetikus V6 mérőteszt;
+a production IME/privacy állapotgazdák változatlanok. A callback a meglévő
+Element/RenderBox adatokból olvas, a WidgetTester async guardját nem némítja.
+Célzott regressziós teszt külső zone-ból futó postFrame olvasással. Az online
+script a softkeyboard környezeti beállítását és a hiba esetén releváns OS
+állapotot rögzíti; a két független natív ellenőrzés eredményét együtt kapuzza.
+A nulla IME-inset okát a guard-hiba önmagában nem magyarázza meg; külön
+mérjük a fókuszt, a platformüzeneteket és az emulátor IME-állapotát.
+
+A célzott `reflection_frame_probe_test.dart` PASS, exit0. A teszt a callback
+külső zone-jából, folyamatban lévő pump közben olvas Element/RenderBox
+geometriát; nincs guard-ütközés és a várt 120×40-es középre tett rectet kapja.
+A két érintett Dart fájl elemzése `No issues found`, exit0; formázás és
+mindkét shell script `bash -n` zöld. A Quill valódi tap fókuszát külön
+asserteli a natív teszt, majd a Quill meglévő `requestKeyboard()` API-ját
+használja. A `show_ime_with_hard_keyboard=1` dedikált emulátorbeállítás,
+nem production módosítás; a korábbi nulla inset okát csak a futás dönti el.
+A production `lib/`, `android/`, `ios/` diffje üres az előző zöld teljes
+repo-kapu SHA-jához képest. Új végső teljes kapu a HUMAN workflow buildet
+megelőző `ci_verify.sh` lépése lesz, a natív siker után, egy builddel.
