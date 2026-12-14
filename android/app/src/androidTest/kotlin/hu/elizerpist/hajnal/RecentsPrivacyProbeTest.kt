@@ -98,7 +98,7 @@ class RecentsPrivacyProbeTest {
         assertTrue(device.wait(Until.hasObject(By.text("SYNTHETIC ONLY: protected content D")), 10000))
         val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val task = manager.appTasks.first { it.taskInfo.baseActivity?.className?.endsWith(".RecentsPrivacyProbeActivity") == true }
-        val description = task.taskInfo.taskDescription
+        val description = requireNotNull(task.taskInfo.taskDescription) { "Missing effective task metadata" }
         assertEquals(0xff00c8e8.toInt(), description.backgroundColor)
         assertEquals(context.applicationInfo.loadLabel(context.packageManager).toString(), description.label)
         val report = JSONObject().put("api", Build.VERSION.SDK_INT).put("model", Build.MODEL)

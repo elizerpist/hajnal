@@ -223,3 +223,18 @@ nem production módosítás; a korábbi nulla inset okát csak a futás dönti e
 A production `lib/`, `android/`, `ios/` diffje üres az előző zöld teljes
 repo-kapu SHA-jához képest. Új végső teljes kapu a HUMAN workflow buildet
 megelőző `ci_verify.sh` lépése lesz, a natív siker után, egy builddel.
+
+### Javított natív mérés, c0f7ea42
+
+[49333491828](https://github.com/elizerpist/hajnal/actions/runs/49333491828),
+exact SHA `c0f7ea4231006181fe2109c10124c337c634bf19`:
+**IME PASS**, minden mód saját első/második nyitási köztes mintákkal és enddel,
+üres geometriai violations listával, érvényes frame-trace-szel. A guard-hiba
+megszűnt; a valódi Quill-fókusz és softkeyboard-kontroll sikeres. Ez emulátoros
+bizonyíték, nem a korábbi Nothing baseline fizikai reprodukciója.
+
+A következő kapu `:app:compileDebugAndroidTestKotlin` fordításán elbukott:
+`RecentsPrivacyProbeTest.kt:102/103/106/107` nullable
+`ActivityManager.TaskDescription?` receiver. Egyetlen javítás: az effektív
+metaadatot `requireNotNull` ellenőrzi, hiánya továbbra is hiba. Nem állítunk
+appváltó-eredményt a le nem futott JUnit alapján. Az éles kód változatlan.
