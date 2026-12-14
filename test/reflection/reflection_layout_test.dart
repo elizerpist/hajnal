@@ -221,8 +221,8 @@ void main() {
     editorWidget.focusNode.requestFocus();
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     await tester.pumpAndSettle();
-    expect(find.text('Kihagyom'), findsNothing);
-    expect(find.text('Mentés és tovább'), findsNothing);
+    expect(find.text('Kihagyom').hitTestable(), findsNothing);
+    expect(find.text('Mentés és tovább').hitTestable(), findsNothing);
     expect(find.text('Adj egy kérdést'), findsNothing);
     final longText = List.generate(
       40,
@@ -257,7 +257,7 @@ void main() {
     editorWidget.focusNode.unfocus();
     tester.view.resetViewInsets();
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('editor-rail')), findsNothing);
+    expect(find.byKey(const Key('editor-rail')).hitTestable(), findsNothing);
     expect(find.text('Mentés és tovább'), findsOneWidget);
     for (final finder in [
       find.text('Adj egy kérdést'),

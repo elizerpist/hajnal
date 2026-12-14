@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Static platform equivalents of StyleDefinitions.defaults(), checked by the privacy boundary test. -->
+    <color name="privacy_background">#f9f1f7</color>
+    <color name="privacy_accent">#6d52ae</color>
+</resources>

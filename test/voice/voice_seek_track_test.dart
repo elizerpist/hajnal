@@ -97,6 +97,24 @@ void main() {
       expect(voice.playback.value!.session, bSession);
       expect(voice.playingId, b);
       expect(tester.takeException(), isNull);
+
+      // A held pointer must not retain ownership of B's next cancellation.
+      final resumesBeforeCancel = platform.resumes;
+      final bDrag = await tester.startGesture(
+        Offset(bRect.left + bRect.width * .2, bRect.center.dy),
+      );
+      await bDrag.moveTo(
+        Offset(bRect.left + bRect.width * .8, bRect.center.dy),
+      );
+      await tester.pump();
+      await bDrag.cancel();
+      await tester.pumpAndSettle();
+      expect(platform.seeks, hasLength(1));
+      expect(platform.resumes, resumesBeforeCancel + 1);
+      expect(voice.playingId, b);
+      expect(voice.playback.value!.session, bSession);
+      expect(voice.isPlaying, isTrue);
+      expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
   );

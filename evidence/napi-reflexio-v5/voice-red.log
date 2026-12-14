@@ -1,0 +1,522 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart: V5 keeps one seek owner and the active recorder supplies amplitude
+test/voice/voice_v5_test.dart:15:61: Error: No named parameter with the name 'seekRevision'.
+    emitFrame(position: position, duration: loadedDuration, seekRevision: revision);
+                                                            ^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:25:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    final drag = voice.beginSeekDrag(session)!;
+                       ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:26:24: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    final drop = voice.finishSeekDrag(drag, const Duration(seconds: 30));
+                       ^^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:28:97: Error: No named parameter with the name 'seekRevision'.
+    platform.emitFrame(position: const Duration(seconds: 1), duration: platform.loadedDuration, seekRevision: 0);
+                                                                                          ^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:33:34: Error: The getter 'seekRevision' isn't defined for the type 'VoicePlaybackFrame'.
+ - 'VoicePlaybackFrame' is from 'package:hajnal/core/voice/application/voice_ports.dart' ('lib/core/voice/application/voice_ports.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'seekRevision'.
+    expect(voice.playback.value!.seekRevision, 1);
+                                 ^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:35:97: Error: No named parameter with the name 'seekRevision'.
+    platform.emitFrame(position: const Duration(seconds: 1), duration: platform.loadedDuration, seekRevision: 0);
+                                                                                          ^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:47:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    final drag = voice.beginSeekDrag(session)!;
+                       ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:48:24: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    final drop = voice.finishSeekDrag(drag, const Duration(seconds: 30));
+                       ^^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:64:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    final drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                       ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:68:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    await voice.finishSeekDrag(drag, const Duration(seconds: 30));
+                ^^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:80:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    final drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                       ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:81:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    await voice.finishSeekDrag(drag, null);
+                ^^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:84:31: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    final interrupted = voice.beginSeekDrag(voice.playback.value!.session)!;
+                              ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:86:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    await voice.finishSeekDrag(interrupted, null);
+                ^^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:96:22: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    var drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                     ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:97:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    await voice.finishSeekDrag(drag, const Duration(seconds: 1));
+                ^^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:101:18: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+    drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                 ^^^^^^^^^^^^^
+test/voice/voice_v5_test.dart:102:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+    await voice.finishSeekDrag(drag, const Duration(seconds: 900));
+                ^^^^^^^^^^^^^^
+00:00 +0 -2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_test.dart: test/voice/voice_v5_test.dart:15:61: Error: No named parameter with the name 'seekRevision'.
+      emitFrame(position: position, duration: loadedDuration, seekRevision: revision);
+                                                              ^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:25:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      final drag = voice.beginSeekDrag(session)!;
+                         ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:26:24: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      final drop = voice.finishSeekDrag(drag, const Duration(seconds: 30));
+                         ^^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:28:97: Error: No named parameter with the name 'seekRevision'.
+      platform.emitFrame(position: const Duration(seconds: 1), duration: platform.loadedDuration, seekRevision: 0);
+                                                                                                  ^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:33:34: Error: The getter 'seekRevision' isn't defined for the type 'VoicePlaybackFrame'.
+   - 'VoicePlaybackFrame' is from 'package:hajnal/core/voice/application/voice_ports.dart' ('lib/core/voice/application/voice_ports.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'seekRevision'.
+      expect(voice.playback.value!.seekRevision, 1);
+                                   ^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:35:97: Error: No named parameter with the name 'seekRevision'.
+      platform.emitFrame(position: const Duration(seconds: 1), duration: platform.loadedDuration, seekRevision: 0);
+                                                                                                  ^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:47:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      final drag = voice.beginSeekDrag(session)!;
+                         ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:48:24: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      final drop = voice.finishSeekDrag(drag, const Duration(seconds: 30));
+                         ^^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:64:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      final drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                         ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:68:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      await voice.finishSeekDrag(drag, const Duration(seconds: 30));
+                  ^^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:80:24: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      final drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                         ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:81:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      await voice.finishSeekDrag(drag, null);
+                  ^^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:84:31: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      final interrupted = voice.beginSeekDrag(voice.playback.value!.session)!;
+                                ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:86:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      await voice.finishSeekDrag(interrupted, null);
+                  ^^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:96:22: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      var drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                       ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:97:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      await voice.finishSeekDrag(drag, const Duration(seconds: 1));
+                  ^^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:101:18: Error: The method 'beginSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'beginSeekDrag'.
+      drag = voice.beginSeekDrag(voice.playback.value!.session)!;
+                   ^^^^^^^^^^^^^
+  test/voice/voice_v5_test.dart:102:17: Error: The method 'finishSeekDrag' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing method, or defining a method named 'finishSeekDrag'.
+      await voice.finishSeekDrag(drag, const Duration(seconds: 900));
+                  ^^^^^^^^^^^^^^
+  .
+00:00 +0 -3: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+  
+00:00 +0 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart: V5 keeps one seek owner and the active recorder supplies amplitude [E]
+  Expected: contains 'seekRevision'
+    Actual: 'import \'dart:async\';\n'
+              'import \'voice_diagnostics.dart\';\n'
+              '\n'
+              'enum VoiceStartResult {\n'
+              '  confirmed,\n'
+              '  nativeError,\n'
+              '  nativeStop,\n'
+              '  timeout,\n'
+              '  focusDenied,\n'
+              '  cancelled,\n'
+              '}\n'
+              '\n'
+              'enum VoiceStopResult { expected, missing, unexpected }\n'
+              '\n'
+              'class VoiceInterruption {\n'
+              '  const VoiceInterruption(this.attempt, this.reason);\n'
+              '  final int attempt;\n'
+              '  final VoiceOutcome reason;\n'
+              '}\n'
+              '\n'
+              'enum VoiceOwnerKind { reflection, meeting }\n'
+              '\n'
+              'class VoiceOwner {\n'
+              '  const VoiceOwner.reflection(this.id) : kind = VoiceOwnerKind.reflection;\n'
+              '  const VoiceOwner.meeting(this.id) : kind = VoiceOwnerKind.meeting;\n'
+              '  final VoiceOwnerKind kind;\n'
+              '  final int id;\n'
+              '  @override\n'
+              '  bool operator ==(Object other) =>\n'
+              '      other is VoiceOwner && kind == other.kind && id == other.id;\n'
+              '  @override\n'
+              '  int get hashCode => Object.hash(kind, id);\n'
+              '}\n'
+              '\n'
+              'class VoiceMemo {\n'
+              '  const VoiceMemo({\n'
+              '    required this.id,\n'
+              '    required this.owner,\n'
+              '    required this.createdAt,\n'
+              '    required this.duration,\n'
+              '    required this.byteLength,\n'
+              '    this.displayTitle,\n'
+              '  });\n'
+              '  final String id;\n'
+              '  final VoiceOwner owner;\n'
+              '  final DateTime createdAt;\n'
+              '  final Duration duration;\n'
+              '  final int byteLength;\n'
+              '  final String? displayTitle;\n'
+              '}\n'
+              '\n'
+              'class VoiceMedia {\n'
+              '  const VoiceMedia(this.duration, this.byteLength);\n'
+              '  final Duration duration;\n'
+              '  final int byteLength;\n'
+              '}\n'
+              '\n'
+              'enum VoicePlaybackState { loading, playing, paused, completed, failed }\n'
+              '\n'
+              'class VoicePlaybackFrame {\n'
+              '  const VoicePlaybackFrame({\n'
+              '    required this.session,\n'
+              '    required this.position,\n'
+              '    required this.duration,\n'
+              '    required this.state,\n'
+              '  });\n'
+              '  final int session;\n'
+              '  final Duration position;\n'
+              '  final Duration? duration;\n'
+              '  final VoicePlaybackState state;\n'
+              '  bool get isPlaying => state == VoicePlaybackState.playing;\n'
+              '  bool get canSeek =>\n'
+              '      duration != null &&\n'
+              '      duration! > Duration.zero &&\n'
+              '      state != VoicePlaybackState.loading &&\n'
+              '      state != VoicePlaybackState.failed;\n'
+              '}\n'
+              '\n'
+              'abstract interface class VoiceStore {\n'
+              '  Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner);\n'
+              '  Future<void> createPendingFor(String id, VoiceOwner owner, DateTime now);\n'
+              '  Future<bool> confirmStarted(String id);\n'
+              '  Future<List<VoiceMemo>> starting();\n'
+              '  Future<List<VoiceMemo>> pending();\n'
+              '  Future<bool> markReady(String id, VoiceMedia media);\n'
+              '  Future<void> discard(String id);\n'
+              '  Future<bool> removeFor(String id, VoiceOwner owner);\n'
+              '  Future<void> renameFor(String id, VoiceOwner owner, String title);\n'
+              '  Future<List<String>> cleanupTasks();\n'
+              '  Future<void> finishCleanup(String id);\n'
+              '}\n'
+              '\n'
+              'abstract interface class VoicePlatform {\n'
+              '  Future<void> copyDiagnostics(String snapshot);\n'
+              '  Future<bool> requestPermission();\n'
+              '  Future<VoiceStartResult> start(String id, int attempt);\n'
+              '  Future<VoiceStopResult> stopRecording();\n'
+              '  Future<VoiceMedia?> inspect(\n'
+              '    String id, {\n'
+              '    required bool finalFile,\n'
+              '    int attempt = 0,\n'
+              '  });\n'
+              '  Future<void> promote(String id);\n'
+              '  Future<List<String>> stagingIds();\n'
+              '  Future<void> removeStaging(String id);\n'
+              '  Future<void> remove(String id);\n'
+              '  Future<void> play(String id, int session);\n'
+              '  Future<void> pausePlayback(int session);\n'
+              '  Future<void> resumePlayback(int session);\n'
+              '  Future<void> seekPlayback(int session, Duration position);\n'
+              '  Future<void> stopPlayback();\n'
+              '  Stream<VoicePlaybackFrame> get playbackFrames;\n'
+              '  Stream<VoiceInterruption> get interruptions;\n'
+              '  Future<void> dispose();\n'
+              '}\n'
+              ''
+     Which: does not contain 'seekRevision'
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/voice_v5_boundary_test.dart 7:5   main.<fn>
+  
+test/voice/voice_recording_waveform_test.dart:6:8: Error: Error when reading 'lib/core/voice/presentation/voice_recording_waveform.dart': No such file or directory
+import 'package:hajnal/core/voice/presentation/voice_recording_waveform.dart';
+       ^
+test/voice/voice_recording_waveform_test.dart:9:57: Error: Type 'VoiceAmplitudeSource' not found.
+class AmplitudePlatform extends FakePlatform implements VoiceAmplitudeSource {
+                                                        ^^^^^^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:18:10: Error: Type 'VoiceAmplitude' not found.
+  Stream<VoiceAmplitude> get amplitudes => samples.stream;
+         ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:10:36: Error: 'VoiceAmplitude' isn't a type.
+  final samples = StreamController<VoiceAmplitude>.broadcast();
+                                   ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:25:47: Error: Method not found: 'VoiceRecordingWaveform'.
+    await tester.pumpWidget(MaterialApp(home: VoiceRecordingWaveform(voice: voice)));
+                                              ^^^^^^^^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:30:26: Error: Method not found: 'VoiceAmplitude'.
+    platform.samples.add(VoiceAmplitude(attempt, -80));
+                         ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:33:26: Error: Method not found: 'VoiceAmplitude'.
+    platform.samples.add(VoiceAmplitude(attempt, -12));
+                         ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:38:26: Error: Method not found: 'VoiceAmplitude'.
+    platform.samples.add(VoiceAmplitude(attempt, -80));
+                         ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:47:26: Error: Method not found: 'VoiceAmplitude'.
+    platform.samples.add(VoiceAmplitude(attempt, -4));
+                         ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:50:26: Error: Method not found: 'VoiceAmplitude'.
+    platform.samples.add(VoiceAmplitude(platform.attempt, -4));
+                         ^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:32:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, isEmpty);
+                 ^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:35:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, hasLength(1));
+                 ^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:40:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, hasLength(1));
+                 ^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:44:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, isEmpty);
+                 ^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:49:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, isEmpty);
+                 ^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:52:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, hasLength(1));
+                 ^^^^^^^^^^^^^^^
+test/voice/voice_recording_waveform_test.dart:56:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+ - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+    expect(voice.recordingLevels.bars, isEmpty);
+                 ^^^^^^^^^^^^^^^
+00:09 +0 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart: long-file elapsed digit transitions keep track and hitbox fixed
+00:09 +0 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_recording_waveform_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_recording_waveform_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_recording_waveform_test.dart: test/voice/voice_recording_waveform_test.dart:6:8: Error: Error when reading 'lib/core/voice/presentation/voice_recording_waveform.dart': No such file or directory
+  import 'package:hajnal/core/voice/presentation/voice_recording_waveform.dart';
+         ^
+  test/voice/voice_recording_waveform_test.dart:9:57: Error: Type 'VoiceAmplitudeSource' not found.
+  class AmplitudePlatform extends FakePlatform implements VoiceAmplitudeSource {
+                                                          ^^^^^^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:18:10: Error: Type 'VoiceAmplitude' not found.
+    Stream<VoiceAmplitude> get amplitudes => samples.stream;
+           ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:10:36: Error: 'VoiceAmplitude' isn't a type.
+    final samples = StreamController<VoiceAmplitude>.broadcast();
+                                     ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:25:47: Error: Method not found: 'VoiceRecordingWaveform'.
+      await tester.pumpWidget(MaterialApp(home: VoiceRecordingWaveform(voice: voice)));
+                                                ^^^^^^^^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:30:26: Error: Method not found: 'VoiceAmplitude'.
+      platform.samples.add(VoiceAmplitude(attempt, -80));
+                           ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:33:26: Error: Method not found: 'VoiceAmplitude'.
+      platform.samples.add(VoiceAmplitude(attempt, -12));
+                           ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:38:26: Error: Method not found: 'VoiceAmplitude'.
+      platform.samples.add(VoiceAmplitude(attempt, -80));
+                           ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:47:26: Error: Method not found: 'VoiceAmplitude'.
+      platform.samples.add(VoiceAmplitude(attempt, -4));
+                           ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:50:26: Error: Method not found: 'VoiceAmplitude'.
+      platform.samples.add(VoiceAmplitude(platform.attempt, -4));
+                           ^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:32:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, isEmpty);
+                   ^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:35:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, hasLength(1));
+                   ^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:40:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, hasLength(1));
+                   ^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:44:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, isEmpty);
+                   ^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:49:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, isEmpty);
+                   ^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:52:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, hasLength(1));
+                   ^^^^^^^^^^^^^^^
+  test/voice/voice_recording_waveform_test.dart:56:18: Error: The getter 'recordingLevels' isn't defined for the type 'VoiceCoordinator'.
+   - 'VoiceCoordinator' is from 'package:hajnal/core/voice/application/voice_coordinator.dart' ('lib/core/voice/application/voice_coordinator.dart').
+  Try correcting the name to the name of an existing getter, or defining a getter or field named 'recordingLevels'.
+      expect(voice.recordingLevels.bars, isEmpty);
+                   ^^^^^^^^^^^^^^^
+  .
+00:11 +0 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart: long-file elapsed digit transitions keep track and hitbox fixed
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: Rect:<Rect.fromLTRB(81.0, 0.0, 240.5, 48.0)>
+  Actual: Rect:<Rect.fromLTRB(95.3, 0.0, 240.5, 48.0)>
+elapsed=600
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart:20:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart line 20
+The test description was:
+  long-file elapsed digit transitions keep track and hitbox fixed
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart: long-file elapsed digit transitions keep track and hitbox fixed [E]
+  Test failed. See exception logs above.
+  The test description was: long-file elapsed digit transitions keep track and hitbox fixed
+  
+00:11 +0 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart: playing drag pauses on win and cancel resumes without a seek
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <1>
+  Actual: <0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart:37:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart line 37
+The test description was:
+  playing drag pauses on win and cancel resumes without a seek
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_v5_geometry_test.dart: playing drag pauses on win and cancel resumes without a seek [E]
+  Test failed. See exception logs above.
+  The test description was: playing drag pauses on win and cancel resumes without a seek
+  
+test/voice/voice_recording_levels_test.dart:2:8: Error: Error when reading 'lib/core/voice/application/voice_recording_levels.dart': No such file or directory
+import 'package:hajnal/core/voice/application/voice_recording_levels.dart';
+       ^
+test/voice/voice_recording_levels_test.dart:7:20: Error: Method not found: 'VoiceRecordingLevels'.
+    final levels = VoiceRecordingLevels(now: () => now);
+                   ^^^^^^^^^^^^^^^^^^^^
+00:14 +0 -7: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_recording_levels_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_recording_levels_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_recording_levels_test.dart: test/voice/voice_recording_levels_test.dart:2:8: Error: Error when reading 'lib/core/voice/application/voice_recording_levels.dart': No such file or directory
+  import 'package:hajnal/core/voice/application/voice_recording_levels.dart';
+         ^
+  test/voice/voice_recording_levels_test.dart:7:20: Error: Method not found: 'VoiceRecordingLevels'.
+      final levels = VoiceRecordingLevels(now: () => now);
+                     ^^^^^^^^^^^^^^^^^^^^
+  .
+00:14 +0 -7: Some tests failed.

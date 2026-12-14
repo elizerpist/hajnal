@@ -8,6 +8,9 @@ import 'package:flutter_quill/flutter_quill.dart' as quill;
 import '../../theme/domain/style_roles.dart';
 import '../../theme/hajnal_theme.dart';
 import '../domain/editor_document.dart';
+import 'ime_transition.dart';
+
+export 'ime_transition.dart' show HajnalImePhase, HajnalImeTransition;
 
 class HajnalEditorController extends ChangeNotifier {
   HajnalEditorController(EditorDocument initial, {bool readOnly = false}) {
@@ -259,10 +262,25 @@ class HajnalImeVisibility extends InheritedWidget {
     super.key,
     required this.visible,
     this.inset = 0,
+    this.transition,
     required super.child,
   });
   final bool visible;
   final double inset;
+  final HajnalImeTransition? transition;
+  static HajnalImeTransition transitionOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<HajnalImeVisibility>();
+    return scope?.transition ??
+        HajnalImeTransition(
+          phase: scope?.visible == true
+              ? HajnalImePhase.open
+              : HajnalImePhase.closed,
+          inset: scope?.inset ?? 0,
+          progress: scope?.visible == true ? 1 : 0,
+        );
+  }
+
   static double insetOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<HajnalImeVisibility>()
@@ -275,7 +293,9 @@ class HajnalImeVisibility extends InheritedWidget {
       false;
   @override
   bool updateShouldNotify(HajnalImeVisibility oldWidget) =>
-      visible != oldWidget.visible || inset != oldWidget.inset;
+      visible != oldWidget.visible ||
+      inset != oldWidget.inset ||
+      transition != oldWidget.transition;
 }
 
 class _HajnalEditorHostState extends State<HajnalEditorHost> {
@@ -283,6 +303,10 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
   Stream<double?>? _source;
   double? _nativePixels;
   double? _lastBottom;
+  final _ime = HajnalImeTransitionTracker();
+  double? _lastMetrics;
+  bool _settled = true;
+  bool _nativeEndpointPending = false;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -291,12 +315,26 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
     unawaited(_subscription?.cancel());
     _source = source;
     _nativePixels = null;
+    _settled = true;
+    _nativeEndpointPending = false;
     _subscription = source?.listen(
       (sample) {
-        if (mounted) setState(() => _nativePixels = sample);
+        if (mounted) {
+          setState(() {
+            _nativePixels = sample;
+            _settled = sample == null;
+            _nativeEndpointPending = sample == null;
+          });
+        }
       },
       onError: (Object _) {
-        if (mounted) setState(() => _nativePixels = null);
+        if (mounted) {
+          setState(() {
+            _nativePixels = null;
+            _settled = false;
+            _nativeEndpointPending = false;
+          });
+        }
       },
     );
   }
@@ -311,66 +349,116 @@ class _HajnalEditorHostState extends State<HajnalEditorHost> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.controller,
     builder: (context, _) {
+      final metrics = MediaQuery.viewInsetsOf(context).bottom;
       final inset = _nativePixels == null
-          ? MediaQuery.viewInsetsOf(context).bottom
+          ? metrics
           : _nativePixels! / View.of(context).devicePixelRatio;
-      final visible = widget.controller.focusNode.hasFocus || inset > 0;
+      if (_lastMetrics != metrics) {
+        final firstMetrics = _lastMetrics == null;
+        _lastMetrics = metrics;
+        if (_nativePixels == null && !firstMetrics && !_nativeEndpointPending) {
+          _settled = false;
+        }
+      }
+      _nativeEndpointPending = false;
+      final transition = _ime.sample(
+        inset,
+        targetInset: _nativePixels != null ? metrics : null,
+        settled: _settled,
+      );
+      final visible = widget.controller.focusNode.hasFocus || transition.active;
       final showRail = widget.keyboardOnlyRail
-          ? inset > 0 && !widget.controller._quill.readOnly
+          ? transition.active && !widget.controller._quill.readOnly
           : widget.compactRail ||
                 (visible && widget.controller._initial.canEdit);
-      final bottom = math.max(inset, MediaQuery.viewPaddingOf(context).bottom);
+      // The final rail-height of IME travel carries the whole rail below the
+      // host clip; safe-area clearance belongs to the child, never the rail.
+      final railFraction = widget.keyboardOnlyRail
+          ? widget.controller._quill.readOnly
+                ? 0.0
+                : (transition.inset / _EditorRail.rowHeight).clamp(0.0, 1.0)
+          : showRail
+          ? 1.0
+          : 0.0;
+      final railInteractive = showRail && widget.railEnabled;
+      final safeArea = MediaQuery.viewPaddingOf(context).bottom;
+      final bottom = widget.keyboardOnlyRail
+          ? transition.inset
+          : math.max(transition.inset, safeArea);
       if (_lastBottom != bottom) {
         _lastBottom = bottom;
         widget.controller.revealCaret?.call();
       }
-      return Column(
-        children: [
-          Expanded(
-            child: HajnalImeVisibility(
-              visible: inset > 0,
-              inset: inset,
-              child: widget.child,
+      return ClipRect(
+        key: const Key('editor-host-clip'),
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: widget.keyboardOnlyRail
+                      ? safeArea * (1 - railFraction)
+                      : 0,
+                ),
+                child: HajnalImeVisibility(
+                  visible: transition.active,
+                  inset: transition.inset,
+                  transition: transition,
+                  child: widget.child,
+                ),
+              ),
             ),
-          ),
-          if (showRail)
-            ExcludeFocus(
-              excluding: !widget.railEnabled,
-              child: ExcludeSemantics(
-                excluding: !widget.railEnabled,
-                child: IgnorePointer(
-                  key: const Key('editor-rail-input-guard'),
-                  ignoring: !widget.railEnabled,
-                  child: Opacity(
-                    opacity: widget.railEnabled ? 1 : .5,
-                    child: _EditorRail(
-                      controller: widget.controller,
-                      leading: widget.railLeading,
-                      compact: widget.compactRail,
-                      keyboardOnly: widget.keyboardOnlyRail,
+            Align(
+              heightFactor: railFraction,
+              alignment: Alignment.topCenter,
+              child: ExcludeFocus(
+                excluding: !railInteractive,
+                child: ExcludeSemantics(
+                  excluding: !railInteractive,
+                  child: IgnorePointer(
+                    key: const Key('editor-rail-input-guard'),
+                    ignoring: !railInteractive,
+                    child: Opacity(
+                      opacity: !showRail
+                          ? 0
+                          : widget.railEnabled
+                          ? 1
+                          : .5,
+                      child: _EditorRail(
+                        controller: widget.controller,
+                        leading: widget.railLeading,
+                        compact: widget.compactRail,
+                        keyboardOnly: widget.keyboardOnlyRail,
+                        active: showRail,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          SizedBox(height: bottom),
-        ],
+            SizedBox(height: bottom),
+          ],
+        ),
       );
     },
   );
 }
 
 class _EditorRail extends StatefulWidget {
+  static const rowHeight = 52.0;
+
   const _EditorRail({
     required this.controller,
     this.leading,
     this.compact = false,
     this.keyboardOnly = false,
+    this.active = true,
   });
   final HajnalEditorController controller;
   final Widget? leading;
   final bool compact;
   final bool keyboardOnly;
+  final bool active;
   @override
   State<_EditorRail> createState() => _EditorRailState();
 }
@@ -394,7 +482,8 @@ class _EditorRailState extends State<_EditorRail> {
   @override
   void didUpdateWidget(covariant _EditorRail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.keyboardOnly && oldWidget.controller != widget.controller) {
+    if (widget.keyboardOnly &&
+        (!widget.active || oldWidget.controller != widget.controller)) {
       picker = null;
     }
   }
@@ -556,8 +645,11 @@ class _EditorRailState extends State<_EditorRail> {
     final tools = SizedBox(
       key: const Key('editor-format-tools'),
       height: widget.keyboardOnly
-          ? 52
-          : math.max(52, 48 * MediaQuery.textScalerOf(context).scale(1)),
+          ? _EditorRail.rowHeight
+          : math.max(
+              _EditorRail.rowHeight,
+              48 * MediaQuery.textScalerOf(context).scale(1),
+            ),
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -691,7 +783,7 @@ class _EditorRailState extends State<_EditorRail> {
                 if (picker == 'color' || picker == 'background')
                   SizedBox(
                     key: const Key('editor-color-palette'),
-                    height: 52,
+                    height: _EditorRail.rowHeight,
                     child: Row(
                       children: [
                         Expanded(

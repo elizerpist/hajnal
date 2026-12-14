@@ -7,6 +7,7 @@ import ContactsUI
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let imeCompletions = HajnalImeCompletionStream()
   private var pendingDate: FlutterResult?
   private weak var pickerAlert: UIAlertController?
   private var pendingTime: FlutterResult?
@@ -23,6 +24,8 @@ import ContactsUI
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let imeChannel = FlutterEventChannel(name: "hu.elizerpist.hajnal/ime_insets", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    imeChannel.setStreamHandler(imeCompletions)
     let resetMarker = FlutterMethodChannel(name: "hu.elizerpist.hajnal/reset_marker", binaryMessenger: engineBridge.applicationRegistrar.messenger())
     resetMarker.setMethodCallHandler { call, result in
       do {
@@ -295,4 +298,59 @@ extension AppDelegate: CNContactPickerDelegate {
     let name = CNContactFormatter.string(from: contactProperty.contact, style: .fullName) ?? ""
     finishContact(["name": name, "phone": phone.stringValue])
   }
+}
+
+// UIKit owns completion; Flutter remains the only source of keyboard geometry.
+private final class HajnalImeCompletionStream: NSObject, FlutterStreamHandler {
+  private var sink: FlutterEventSink?
+  private var observers: [NSObjectProtocol] = []
+  private var subscriptionGeneration = 0
+  private var motionGeneration = 0
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    stop()
+    sink = events
+    let generation = subscriptionGeneration
+    // A newer keyboard transition invalidates an already queued completion.
+    for name in [UIResponder.keyboardWillShowNotification,
+                 UIResponder.keyboardWillChangeFrameNotification,
+                 UIResponder.keyboardWillHideNotification] {
+      let observer = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+        guard (notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? NSNumber)?.boolValue != false else { return }
+        self?.motionGeneration += 1
+      }
+      observers.append(observer)
+    }
+    for name in [UIResponder.keyboardDidShowNotification,
+                 UIResponder.keyboardDidChangeFrameNotification,
+                 UIResponder.keyboardDidHideNotification] {
+      let observer = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
+        guard (notification.userInfo?[UIResponder.keyboardIsLocalUserInfoKey] as? NSNumber)?.boolValue != false else { return }
+        guard let self = self else { return }
+        let motion = self.motionGeneration
+        // Finish the current UIKit notification dispatch before publishing its endpoint.
+        DispatchQueue.main.async { [weak self] in
+          guard let self = self, self.subscriptionGeneration == generation,
+                self.motionGeneration == motion else { return }
+          self.sink?(nil)
+        }
+      }
+      observers.append(observer)
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    stop()
+    return nil
+  }
+
+  private func stop() {
+    subscriptionGeneration += 1
+    sink = nil
+    for observer in observers { NotificationCenter.default.removeObserver(observer) }
+    observers.removeAll()
+  }
+
+  deinit { stop() }
 }

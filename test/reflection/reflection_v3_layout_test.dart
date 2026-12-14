@@ -260,7 +260,7 @@ void main() {
       expect(find.text('Kész'), findsOneWidget);
       expect(find.byKey(const Key('reflection-step-1')), findsNothing);
       expect(find.text('Adj egy kérdést'), findsNothing);
-      expect(find.text('Mentés és tovább'), findsNothing);
+      expect(find.text('Mentés és tovább').hitTestable(), findsNothing);
       expect(find.byKey(const Key('editor-rail')), findsOneWidget);
       expect(tester.state(find.byType(quill.QuillEditor)), same(state));
       await tester.tap(find.text('Kész'));

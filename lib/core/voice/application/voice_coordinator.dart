@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../lifecycle/operation_tracker.dart';
 import 'voice_ports.dart';
 import 'voice_diagnostics.dart';
+import 'voice_recording_levels.dart';
 
 enum VoiceFailure { start, saving, playback, deletion, interrupted }
 
@@ -18,6 +19,14 @@ class _Attempt {
   VoiceOutcome? reason;
   Future<void>? closing;
   Future<bool>? confirmation;
+}
+
+class VoiceSeekDrag {
+  VoiceSeekDrag._(this.session, this.position, this.wasPlaying);
+  final int session;
+  final Duration position;
+  final bool wasPlaying;
+  Future<void> _pause = Future.value();
 }
 
 class VoiceCoordinator extends ChangeNotifier {
@@ -36,6 +45,13 @@ class VoiceCoordinator extends ChangeNotifier {
       }
     });
     _frames = _platform.playbackFrames.listen(_acceptPlaybackFrame);
+    if (_platform case VoiceAmplitudeSource source) {
+      _amplitudes = source.amplitudes.listen((sample) {
+        if (recording && _attempt?.confirmed == true) {
+          recordingLevels.add(sample.attempt, sample.decibels);
+        }
+      });
+    }
   }
   final VoiceStore _store;
   final VoicePlatform _platform;
@@ -43,9 +59,14 @@ class VoiceCoordinator extends ChangeNotifier {
   final VoiceDiagnostics diagnostics;
   late final StreamSubscription<VoiceInterruption> _interrupt;
   late final StreamSubscription<VoicePlaybackFrame> _frames;
+  StreamSubscription<VoiceAmplitude>? _amplitudes;
+  final recordingLevels = VoiceRecordingLevels();
   final elapsed = ValueNotifier<Duration>(Duration.zero);
   final playback = ValueNotifier<VoicePlaybackFrame?>(null);
   int _nextPlaybackSession = 0;
+  int _nextSeekRevision = 0, _expectedSeekRevision = 0;
+  Completer<VoicePlaybackFrame?>? _seekAcknowledged;
+  VoiceSeekDrag? _drag;
   int? _playbackSession;
   ({int session, Duration target})? _pendingSeek;
   String? _recordingId;
@@ -91,7 +112,8 @@ class VoiceCoordinator extends ChangeNotifier {
       _starting == null &&
       _stopping == null &&
       _interrupting == null &&
-      _seekOperation == null &&
+      (_seekOperation == null || playingId != id) &&
+      (_drag == null || playingId != id) &&
       !_removing &&
       (_playbackOperation == null || playingId != id);
 
@@ -114,16 +136,28 @@ class VoiceCoordinator extends ChangeNotifier {
 
   void _acceptPlaybackFrame(VoicePlaybackFrame frame) {
     if (frame.session != _playbackSession || playingId == null) return;
+    if (frame.state != VoicePlaybackState.failed &&
+        frame.seekRevision < _expectedSeekRevision) {
+      return;
+    }
     diagnostics.event(
       0,
       VoiceEvent.coordinatorFrame,
       session: frame.session,
+      seekRevision: frame.seekRevision,
+      reset: frame.state == VoicePlaybackState.completed
+          ? VoiceReset.completed
+          : null,
       positionMs: frame.position.inMilliseconds,
       durationMs: frame.duration?.inMilliseconds,
       playbackState: frame.state.index,
     );
     final wasPlaying = isPlaying;
     playback.value = frame;
+    if (_seekAcknowledged case final ack?
+        when frame.seekRevision == _expectedSeekRevision && !ack.isCompleted) {
+      ack.complete(frame);
+    }
     isPlaying = frame.isPlaying;
     if (frame.state == VoicePlaybackState.failed) {
       _playbackFailed(playingId);
@@ -133,6 +167,10 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   void _clearPlayback() {
+    _drag = null;
+    _expectedSeekRevision = 0;
+    final ack = _seekAcknowledged;
+    if (ack != null && !ack.isCompleted) ack.complete(null);
     _pendingSeek = null;
     _playbackSession = null;
     playingId = null;
@@ -228,6 +266,7 @@ class VoiceCoordinator extends ChangeNotifier {
       attempt.confirmed = true;
       attempt.confirmation = _store.confirmStarted(id);
       _recordingId = id;
+      recordingLevels.start(attempt.number);
       _recordingClock
         ..reset()
         ..start();
@@ -251,6 +290,7 @@ class VoiceCoordinator extends ChangeNotifier {
       }
       if (_recordingId == attempt.id) {
         _recordingId = null;
+        recordingLevels.clear();
         _timer?.cancel();
         _recordingClock.stop();
       }
@@ -289,6 +329,7 @@ class VoiceCoordinator extends ChangeNotifier {
       failure = VoiceFailure.start;
     }
     _recordingId = null;
+    recordingLevels.clear();
     _timer?.cancel();
     _recordingClock.stop();
     saving = confirmed;
@@ -539,7 +580,13 @@ class VoiceCoordinator extends ChangeNotifier {
           isPlaying = false;
         } else {
           if (playback.value?.state == VoicePlaybackState.completed) {
-            await _platform.seekPlayback(session!, Duration.zero);
+            diagnostics.event(
+              0,
+              VoiceEvent.playbackSeek,
+              session: session,
+              reset: VoiceReset.restart,
+            );
+            await _seek(session!, Duration.zero);
           }
           if (_playbackSession != session) return;
           await _platform.resumePlayback(session!);
@@ -548,6 +595,12 @@ class VoiceCoordinator extends ChangeNotifier {
       } else {
         _clearPlayback();
         session = ++_nextPlaybackSession;
+        diagnostics.event(
+          0,
+          VoiceEvent.playbackLoad,
+          session: session,
+          reset: VoiceReset.sourceChange,
+        );
         _playbackSession = session;
         playingId = id;
         playback.value = VoicePlaybackFrame(
@@ -604,11 +657,96 @@ class VoiceCoordinator extends ChangeNotifier {
 
   Future<void> _seek(int session, Duration target) async {
     final id = playingId;
+    final revision = ++_nextSeekRevision;
+    _expectedSeekRevision = revision;
+    final ack = _seekAcknowledged = Completer<VoicePlaybackFrame?>();
+    diagnostics.event(
+      0,
+      VoiceEvent.playbackSeek,
+      session: session,
+      seekRevision: revision,
+      positionMs: target.inMilliseconds,
+      reset: target < (playback.value?.position ?? Duration.zero)
+          ? VoiceReset.backwardSeek
+          : null,
+    );
     try {
-      await _platform.seekPlayback(session, target);
+      await _platform
+          .seekPlayback(session, target, revision: revision)
+          .timeout(const Duration(seconds: 3));
+      if (_playbackSession != session) return;
+      await ack.future.timeout(const Duration(seconds: 2));
     } catch (_) {
       if (_playbackSession != session) return;
       _playbackFailed(id);
+    } finally {
+      if (identical(_seekAcknowledged, ack)) _seekAcknowledged = null;
+    }
+  }
+
+  VoiceSeekDrag? beginSeekDrag(int session) {
+    final frame = playback.value;
+    if (!canSeek(session) || frame == null || _drag != null) return null;
+    final drag = _drag = VoiceSeekDrag._(
+      session,
+      frame.position,
+      frame.isPlaying,
+    );
+    diagnostics.event(
+      0,
+      VoiceEvent.seekDragStart,
+      session: session,
+      seekRevision: frame.seekRevision,
+      positionMs: drag.position.inMilliseconds,
+      playbackState: frame.state.index,
+      preview: true,
+    );
+    if (drag.wasPlaying) {
+      drag._pause = _operations.run(() async {
+        try {
+          await _platform
+              .pausePlayback(session)
+              .timeout(const Duration(seconds: 3));
+        } catch (_) {
+          if (_playbackSession == session) _playbackFailed(playingId);
+        }
+      });
+    }
+    return drag;
+  }
+
+  /// Removed controls must not resume a source after navigation or teardown.
+  void abandonSeekDrag(VoiceSeekDrag drag) {
+    if (identical(_drag, drag)) _drag = null;
+  }
+
+  /// A null target cancels visual preview without committing a seek.
+  Future<void> finishSeekDrag(VoiceSeekDrag drag, Duration? target) async {
+    try {
+      await drag._pause;
+      if (!identical(_drag, drag) || !canSeek(drag.session)) return;
+      diagnostics.event(
+        0,
+        target == null ? VoiceEvent.seekDragCancel : VoiceEvent.seekDragDrop,
+        session: drag.session,
+        seekRevision: _expectedSeekRevision,
+        positionMs: (target ?? drag.position).inMilliseconds,
+        preview: target != null,
+      );
+      if (target != null) await seek(target, session: drag.session);
+      if (!identical(_drag, drag) || !canSeek(drag.session)) return;
+      final frame = playback.value!;
+      if (drag.wasPlaying && frame.position < frame.duration!) {
+        try {
+          await _platform
+              .resumePlayback(drag.session)
+              .timeout(const Duration(seconds: 3));
+        } catch (_) {
+          if (_playbackSession == drag.session) _playbackFailed(playingId);
+        }
+      }
+    } finally {
+      if (identical(_drag, drag)) _drag = null;
     }
   }
 
@@ -649,6 +787,7 @@ class VoiceCoordinator extends ChangeNotifier {
     if (_interrupting case final current?) return current;
     final operation = _doInterrupt(reason);
     _interrupting = operation;
+    notifyListeners();
     return operation.whenComplete(() {
       if (identical(_interrupting, operation)) _interrupting = null;
       if (!_closed) notifyListeners();
@@ -656,6 +795,10 @@ class VoiceCoordinator extends ChangeNotifier {
   }
 
   Future<void> _doInterrupt(VoiceOutcome reason) async {
+    _recordingId = null;
+    recordingLevels.clear();
+    _timer?.cancel();
+    _recordingClock.stop();
     _clearPlayback();
     await _platform.stopPlayback();
     if (_stopping case final current?) {
@@ -696,7 +839,9 @@ class VoiceCoordinator extends ChangeNotifier {
     _closed = true;
     await _interrupt.cancel();
     await _frames.cancel();
+    await _amplitudes?.cancel();
     await _platform.dispose();
+    recordingLevels.dispose();
     elapsed.dispose();
     playback.dispose();
     super.dispose();

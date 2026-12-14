@@ -105,13 +105,15 @@ class ReflectionController extends ChangeNotifier {
   bool get saving => _saving;
   bool get navigating => _changingStep;
   Set<int> get visitedSteps => Set.unmodifiable(_visitedSteps);
-  bool get navigationBlocked =>
-      saving ||
-      _writingDraft ||
-      _writingPractice ||
-      _changingStep ||
-      voice?.recording == true ||
-      voice?.busy == true;
+  // Trace bits: save, draft, practice, step, recording, voice operation.
+  int get navigationBlockReasons =>
+      (saving ? 1 : 0) |
+      (_writingDraft ? 2 : 0) |
+      (_writingPractice ? 4 : 0) |
+      (_changingStep ? 8 : 0) |
+      (voice?.recording == true ? 16 : 0) |
+      (voice?.busy == true ? 32 : 0);
+  bool get navigationBlocked => navigationBlockReasons != 0;
   Future<void> get idle async {
     await flush();
   }

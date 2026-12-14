@@ -1,0 +1,107 @@
+# Napi reflexió V5 – végrehajtási terv és átvétel
+
+Forrás: `3222381eb375537ffc44bea49cc29b91c5d530ef`,
+`HAJNAL_NAPI_REFLEXIO_V5_JAVITAS_PROMPT.md` teljes hét pontja.
+Alap: HUMAN v143 `6867e394ae2876dc176b9f26981b2ffa19af6f09`;
+munkaág: `feat/hajnal-reflexio-v5`, a V4 dokumentációs lezárásának
+`be6518a9` leszármazottja. Az ősviszony ellenőrzött. A meglévő
+`idovonal-nezetek` linked worktree-t használjuk; a kiinduló három
+nem követett cache/evidence könyvtár nem része a változtatásnak.
+
+## Architektúrakártya és források
+
+A felhasználó a konkrét V5 végrehajtását engedélyezte; nincs új termékterv.
+Flutter specifikáció §§2,6,8.3,10–14,16; régi részletes specifikáció teljesen
+áttekintve, különösen §§7,12,15,20,25. A V4 átvétel és tesztjei irányadók.
+A hét `docs/references/source-of-truth/` PNG közvetlenül megnyitva:
+`logo.png`, `onboarding.png`, `designnkovetelmenyek.png`,
+`checkin_visszaeses_panik.png`, `haladas_naptar_stat.png`,
+`eszkozok_12lepes_naplo.png`, `sponzor_profil_beallitasok.png`.
+Nincs új HTML-komponens vagy új design; a V5 mozgás- és viselkedésszabályai
+elsőbbséget élveznek. V4 képek: `evidence/napi-reflexio-v4/focus-1.png`,
+`focus-2.png`, `focus-3.png`, `voice-card.png`.
+
+| Állapot | Egyetlen tulajdonos / írási út | Újrafelhasználás |
+|---|---|---|
+| audio/session/seek/felvétel | VoiceCoordinator → VoiceAudioPort → VoicePlatform | meglévő sessiones playback és recorder; UI csak intent/preview |
+| felvételi szint | ugyanaz az aktív recorder, porton át, session-kötött | bounded gyűrűpuffer, külön painter; nincs tartós idősor |
+| IME átmenet | közös EditorHost átmenetmodell → örökölt állapot | Android natív fizikai inset egyszer konvertálva; iOS Flutter metrika + UIKit DID végjel ugyanazon csatornán |
+| editor/scroll/kijelölés | meglévő HajnalEditorController és scrollok | egy stabil Quill mindhárom módban |
+| wizard gesztus | ReflectionPage recognizer, controller mentési tiltással | minden pointer vége/cancel/lifecycle reset; seek hitbox kivétel |
+| tartós reflexió | ReflectionController → meglévő Store/Repository | nincs séma-, mentési vagy jutalmazási változás |
+| Recents takarás | natív activity téma + meglévő live/SceneDelegate takaró | FLAG_SECURE és screenshot tiltás megmarad |
+
+UI nem kap platform-, storage- vagy audio-I/O workflow-t. A 800 sor feletti
+meglévő ReflectionPage három lap prezentációját komponálja; az új IME állapot
+közös, önálló felelősségű egységbe kerül, nem másolódik a feature-be.
+
+## Végrehajtási terv és fájltulajdon
+
+A három stream többnyire független; párhuzamos delegálás csökkenti a teljes
+időt. Ugyanabban a worktree-ben, elkülönített fájlokkal dolgozunk. Git commit,
+push és a Flutter tesztsáv a gyökér koordinációjában történik.
+
+1. **V / audio és hangkígyó:** `lib/core/voice/**`, `test/voice/**`,
+   `test/architecture/voice*`, szintetikus audio harness és V5 voice evidence.
+   Hívók és pinelt recorder API felkutatása; előbb boundary és RED tesztek,
+   majd sessiones drag-pause/seek/handoff, stabil geometria és bekapcsolható,
+   tisztított trace. Amplitude az aktív recorderből; külön újrahasználható
+   `VoiceRecordingWaveform` renderer. A root köti a mikrofon mellé.
+2. **K / editor + reflexió (gyökér):** `lib/core/editor/**`,
+   `lib/features/reflection/**`, editor/reflection és layout boundary tesztek.
+   Több IME-mintás RED geometriai teszt; egy közös fázis/offset/progress,
+   stabil rail/CTA/artwork és 3-as közös header–cím eltolás. Pointer trace és
+   latch reset; fókusz→lapozás→vissza→friss swipe regresszió. Waveform bekötés.
+3. **P / natív privacy:** `android/**`, `ios/**`, `test/app_lock/**`
+   szükséges szűk privacy tesztjei, V5 privacy evidence. Előbb a jelenlegi
+   lifecycle és API szerződés, majd statikus, biztonságos theme drawable.
+   Nem változik a screenshot-tiltás, unlock vagy backup. Az iOS takaró védelme.
+4. **Integráció és átadás (gyökér):** review a prompt ellen, célzott tesztek,
+   reprezentatív geometriai képek, analyze + teljes CI a normál HUMAN kapun.
+   Journal push, egy exact-SHA signed HUMAN v144+, letöltés és bájt/hash/
+   csomag/aláíró/verzió/source-SHA ellenőrzés. Valódi CI-blokknál pontos gate
+   és Actions-link; nincs ismételt build-loop.
+
+## Elfogadási lista
+
+| ID | Forrás | Kód | Elfogadási feltétel | Igazolás | Állapot |
+|---|---|---|---|---|---|
+| V5-01 | prompt 1–2 | VoiceCoordinator/Platform/SeekTrack | play drag egyszer pause, egy végső seek, session-ack resume; pause/tap/cancel/váltás/end helyes | unit + widget + szintetikus trace | DONE |
+| V5-02 | prompt 1–2 | voice trace/track | egy monoton trace player/coordinator/paint geometriával és legitim resetekkel; stabil címke/hitbox, régi frame nem rántja vissza a preview-t | start/drop/rövid-hosszú kontroll; eredeti telefonos ok őszintén nyitott | PARTIAL |
+| V5-03 | prompt 3–4 | EditorHost/közös IME | egy fázis/offset/progress; stabil Quill/rail/scroll, kifutás a képernyő alá, nincs rejtett pointer/szemantika | boundary + több köztes IME-mintás widgetteszt | DONE |
+| V5-04 | prompt 3–4 | ReflectionPage layout | mindhárom down, 3-as közös header–cím up, folyamatos artwork és helyes CTA/FAB visszatérés | geometriai teszt, reduced motion/nagy betű/reversal, reprezentatív képek | DONE |
+| V5-05 | prompt 5 | wizard recognizer/controller | friss háttér-swipe reset után, egy pointer egy lap; mentési hiba nem kerülhető meg, seek/editor/scroll/back megmarad | trace + delayed save/cancel/focus útvonaltesztek | DONE |
+| V5-06 | prompt 6 | voice audio port/waveform/reflexió | valós session amplitude, csendben kifutó bounded csíkok, csak aktív recorder, lifecycle stop | pinelt API + unit/widget/életciklus | DONE |
+| V5-07 | prompt 7 | Android themes/drawable/iOS cover | biztonságos statikus háttér+szem; live takaró és capture védelem ép; OEM/fizikai korlát jelölt | natív forrás/boundary + elérhető platformteszt | PARTIAL |
+| V5-08 | user/prompt/AGENTS | teljes diff/architecture | v22 séma, backup/auth/map/formátum és V4 adatmegőrzés változatlan; réteghatárok | teljes boundary + regresszió + diff | PARTIAL |
+| V5-09 | átadás | CI/journal/APK | célzott majd teljes zöld, egy aláírt rátelepíthető v143+ APK, teljes SHA/hash/link/pusholt journal | exact-SHA Actions + letöltött bájtok | PARTIAL |
+
+A szoftveres implementáció és a fizikai elfogadás külön bizonyíték. Emulator
+pass nem igazolja az eredeti telefonos hangugrás okát vagy a Nothing launcher
+ikonját, illetve az Android/iPhone smooth átmenetet. Ezeket külön jelöljük.
+
+## Helyi integrációs ellenőrzés
+
+Az első széles kör a valódi kis kijelzős cím-clippinget, a megmaradó rejtett
+elemekhez elavult tesztelvárásokat és az üres waveform végtelen tickerét
+találta. Ezek javítása után a végső célzott kör **346 pass / 1 fail**:
+az egyetlen hiba az új waveform-renderer még nem deklarált pontos importlistája
+volt a fail-closed boundary suite-ban. Ez nem allowlist-szélesítést kapott:
+csak az új fájl négy tényleges render/model függősége és a reflexiós hívó
+egyetlen importja került a meglévő fájlonkénti szerződésbe. A teljes boundary
+újrafuttatás és analyze eredménye az átadási lezárásban szerepel.
+
+A működési részben az összes új V5 kontroll zöld: pause/drop/ACK/cancel/váltás,
+late Future/dispose, valós mintára induló véges waveform, IME-visszafordítás,
+UIKit végpontjel, lifecycle reset, mentési késleltetés utáni friss swipe,
+2→3→2 és 2→1→2 út, lapozás közben lezáródó IME. A régi három fókuszmód
+320×640/nagybetű/reduced-motion Android+iOS modellezett próbái is zöldek.
+`focus/mode-{1,2,3}-{open,closing,closed}.png` új szoftveres képkockák;
+a megváltozott reprezentatív állapotokat közvetlenül átnéztük. Nem fizikai
+képek és nem IME-smooth bizonyítékok.
+
+A forrásreview a két talált versenyhelyzet javítása után új Critical/Important
+hibát nem talált. A prompt bájtazonos az előírt commit fájljával (SHA-256
+`6302101fb1a71a9121fce7bb5f624ae89c470d60fd70d06e9f07a1bc6582939d`).
+A v143-hoz képest adatbázis/sémák, pubspec/lockfile, MainActivity/manifest és
+SceneDelegate érintetlen. A teljes codegen/v22 schema diff kapu a HUMAN CI része.

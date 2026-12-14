@@ -109,6 +109,7 @@ class FakePlatform implements VoicePlatform {
   final onInterrupt = StreamController<VoiceInterruption>.broadcast();
   final onFrames = StreamController<VoicePlaybackFrame>.broadcast();
   int? session;
+  int seekRevision = 0;
   Duration playerPosition = Duration.zero;
   Duration? loadedDuration = const Duration(seconds: 2);
   VoicePlaybackState playerState = VoicePlaybackState.playing;
@@ -119,12 +120,15 @@ class FakePlatform implements VoicePlatform {
     Duration? position,
     Duration? duration = const Duration(seconds: 2),
     VoicePlaybackState? state,
+    int? seekRevision,
   }) {
     final targetSession = session ?? this.session;
     if (targetSession == null) return;
     final targetPosition = position ?? playerPosition;
     final targetState = state ?? playerState;
-    if (targetSession == this.session) {
+    if (targetSession == this.session &&
+        (seekRevision ?? this.seekRevision) >= this.seekRevision) {
+      this.seekRevision = seekRevision ?? this.seekRevision;
       playerPosition = targetPosition;
       loadedDuration = duration;
       playerState = targetState;
@@ -132,6 +136,7 @@ class FakePlatform implements VoicePlatform {
     onFrames.add(
       VoicePlaybackFrame(
         session: targetSession,
+        seekRevision: seekRevision ?? this.seekRevision,
         position: targetPosition,
         duration: duration,
         state: targetState,
@@ -192,6 +197,7 @@ class FakePlatform implements VoicePlatform {
   @override
   Future<void> play(String id, int session) async {
     this.session = session;
+    seekRevision = 0;
     plays++;
     emitFrame(
       position: Duration.zero,
@@ -215,10 +221,15 @@ class FakePlatform implements VoicePlatform {
   }
 
   @override
-  Future<void> seekPlayback(int session, Duration position) async {
+  Future<void> seekPlayback(
+    int session,
+    Duration position, {
+    int revision = 0,
+  }) async {
     if (this.session != session) return;
     seeks.add(position);
     emitFrame(
+      seekRevision: revision,
       position: position,
       duration: loadedDuration,
       state: position == loadedDuration

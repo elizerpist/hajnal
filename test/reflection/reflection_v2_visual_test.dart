@@ -140,8 +140,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(editor.controller.selection, selection);
       expect(find.byKey(const Key('editor-color-palette')), findsOneWidget);
-      expect(find.text('Kihagyom'), findsNothing);
-      expect(find.text('Mentés és tovább'), findsNothing);
+      expect(find.text('Kihagyom').hitTestable(), findsNothing);
+      expect(find.text('Mentés és tovább').hitTestable(), findsNothing);
       expect(find.byType(FloatingActionButton), findsNothing);
       expect(editor.controller.selection, selection);
       expect(editor.focusNode.hasFocus, isTrue);

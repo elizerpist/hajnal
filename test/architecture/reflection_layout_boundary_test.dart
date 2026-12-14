@@ -2,6 +2,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('V5 consumes one IME transition and clears every gesture lifecycle', () {
+    final page = File(
+      'lib/features/reflection/presentation/reflection_page.dart',
+    ).readAsStringSync();
+    expect(page, contains('HajnalImeVisibility.transitionOf(context)'));
+    expect(page, contains('_resetSwipe('));
+    expect(page, isNot(contains('final minimum = focus')));
+    expect(page, contains("Key('reflection-header-motion')"));
+    expect('_titleField(style,'.allMatches(page), hasLength(1));
+  });
   test('V4 keeps one editor and a read-only live practice projection', () {
     final controller = File(
       'lib/features/reflection/application/reflection_controller.dart',

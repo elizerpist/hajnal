@@ -96,7 +96,7 @@ class _AppScope extends ConsumerWidget {
   final void Function(Future<void>) trackRoute;
   @override
   Widget build(BuildContext context, WidgetRef ref) => HajnalImeInsets(
-    stream: androidImeInsets(),
+    stream: platformImeInsets(),
     child: HajnalApp(
       controller: ref.watch(bootstrapProvider),
       waterBoard: ref.watch(waterBoardProvider),

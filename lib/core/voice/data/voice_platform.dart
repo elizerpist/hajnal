@@ -10,7 +10,7 @@ import '../application/voice_ports.dart';
 import '../application/voice_diagnostics.dart';
 import '../application/voice_start_gate.dart';
 
-class MobileVoicePlatform implements VoicePlatform {
+class MobileVoicePlatform implements VoicePlatform, VoiceAmplitudeSource {
   MobileVoicePlatform(
     this._root, {
     VoiceDiagnostics? diagnostics,
@@ -23,6 +23,10 @@ class MobileVoicePlatform implements VoicePlatform {
   AudioPlayer? _player;
   int? _playbackSession;
   int _loadGeneration = 0;
+  int _seekRevision = 0;
+  int? _seekingRevision;
+  final _amplitudeFrames = StreamController<VoiceAmplitude>.broadcast();
+  StreamSubscription<Amplitude>? _amplitudes;
   Future<void>? _playerStopping;
   final _retiredPlayers = <AudioPlayer>{};
   final List<StreamSubscription<dynamic>> _playerSubscriptions = [];
@@ -225,6 +229,22 @@ class MobileVoicePlatform implements VoicePlatform {
           ),
     );
     return gate.result(startTimeout).then((value) {
+      if (value == VoiceStartResult.confirmed && _activeAttempt == attempt) {
+        _amplitudes = _recorder
+            .onAmplitudeChanged(const Duration(milliseconds: 80))
+            .listen(
+              (sample) {
+                if (_activeAttempt == attempt &&
+                    !_stopPending &&
+                    sample.current.isFinite) {
+                  _amplitudeFrames.add(VoiceAmplitude(attempt, sample.current));
+                }
+              },
+              onError: (Object _) {
+                /* Amplitude is optional; recording remains valid. */
+              },
+            );
+      }
       if (gate.timedOut && _activeAttempt == attempt) {
         diagnostics.event(
           attempt,
@@ -244,6 +264,8 @@ class MobileVoicePlatform implements VoicePlatform {
     _activeAttempt = null;
     _activeId = null;
     _startGate?.cancel();
+    await _amplitudes?.cancel();
+    _amplitudes = null;
     await _recordStates?.cancel();
     _recordStates = null;
     await _startGate?.settled();
@@ -384,6 +406,8 @@ class MobileVoicePlatform implements VoicePlatform {
       useProxyForRequestHeaders: false,
     );
     _playbackSession = session;
+    _seekRevision = 0;
+    _seekingRevision = null;
     diagnostics.event(0, VoiceEvent.playbackLoad, session: session);
     _playerSubscriptions.addAll([
       player.positionStream.listen((_) => _emitPlayer(player, session)),
@@ -422,6 +446,7 @@ class MobileVoicePlatform implements VoicePlatform {
           };
     final frame = VoicePlaybackFrame(
       session: session,
+      seekRevision: _seekRevision,
       position: player.position,
       duration: player.duration,
       state: state,
@@ -430,11 +455,13 @@ class MobileVoicePlatform implements VoicePlatform {
       0,
       VoiceEvent.playerFrame,
       session: session,
+      seekRevision: _seekRevision,
       positionMs: frame.position.inMilliseconds,
       durationMs: frame.duration?.inMilliseconds,
       playbackState: state.index,
     );
-    _playbackFrames.add(frame);
+    // Keep raw events in trace, but do not publish pre-ACK seek positions.
+    if (_seekingRevision == null || failed) _playbackFrames.add(frame);
   }
 
   void _playInBackground(AudioPlayer player, int session) {
@@ -449,7 +476,19 @@ class MobileVoicePlatform implements VoicePlatform {
   Future<void> pausePlayback(int session) async {
     final player = _player;
     if (player == null || _playbackSession != session) return;
+    diagnostics.event(
+      0,
+      VoiceEvent.playbackPause,
+      session: session,
+      seekRevision: _seekRevision,
+    );
     await player.pause();
+    diagnostics.event(
+      0,
+      VoiceEvent.playbackAck,
+      session: session,
+      seekRevision: _seekRevision,
+    );
     _emitPlayer(player, session);
   }
 
@@ -457,11 +496,21 @@ class MobileVoicePlatform implements VoicePlatform {
   Future<void> resumePlayback(int session) async {
     final player = _player;
     if (player == null || _playbackSession != session) return;
+    diagnostics.event(
+      0,
+      VoiceEvent.playbackResume,
+      session: session,
+      seekRevision: _seekRevision,
+    );
     _playInBackground(player, session);
   }
 
   @override
-  Future<void> seekPlayback(int session, Duration position) async {
+  Future<void> seekPlayback(
+    int session,
+    Duration position, {
+    int revision = 0,
+  }) async {
     final player = _player;
     if (player == null || _playbackSession != session) return;
     final duration = player.duration;
@@ -477,11 +526,30 @@ class MobileVoicePlatform implements VoicePlatform {
       0,
       VoiceEvent.playbackSeek,
       session: session,
+      seekRevision: revision,
       positionMs: target.inMilliseconds,
       durationMs: duration.inMilliseconds,
     );
-    await player.seek(target);
-    _emitPlayer(player, session);
+    _seekingRevision = revision;
+    try {
+      await player.seek(target);
+      if (!identical(_player, player) || _playbackSession != session) return;
+      _seekRevision = revision;
+      _seekingRevision = null;
+      diagnostics.event(
+        0,
+        VoiceEvent.playbackAck,
+        session: session,
+        seekRevision: revision,
+        positionMs: player.position.inMilliseconds,
+        durationMs: player.duration?.inMilliseconds,
+      );
+      _emitPlayer(player, session);
+    } finally {
+      if (identical(_player, player) && _seekingRevision == revision) {
+        _seekingRevision = null;
+      }
+    }
   }
 
   @override
@@ -520,6 +588,8 @@ class MobileVoicePlatform implements VoicePlatform {
   }
 
   @override
+  Stream<VoiceAmplitude> get amplitudes => _amplitudeFrames.stream;
+  @override
   Stream<VoicePlaybackFrame> get playbackFrames => _playbackFrames.stream;
   @override
   Stream<VoiceInterruption> get interruptions => _interruptions.stream;
@@ -532,6 +602,7 @@ class MobileVoicePlatform implements VoicePlatform {
     } else {
       await _startGate?.settled();
     }
+    await _amplitudes?.cancel();
     await _recordStates?.cancel();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
@@ -543,5 +614,6 @@ class MobileVoicePlatform implements VoicePlatform {
     await stopPlayback();
     await _interruptions.close();
     await _playbackFrames.close();
+    await _amplitudeFrames.close();
   }
 }

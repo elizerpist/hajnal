@@ -25,7 +25,7 @@ import '../test/reflection/reflection_widget_test.dart' show MemoryReflection;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('real Android keyboard tracks both editor docks', (tester) async {
-    final samples = androidImeInsets();
+    final samples = platformImeInsets();
     expect(samples, isNotNull);
     final insets = <double?>[];
     final subscription = samples!.listen(insets.add);
@@ -92,6 +92,22 @@ void main() {
           }
           final sample = insets.last! / tester.view.devicePixelRatio;
           final context = tester.element(find.byKey(const Key('editor-rail')));
+          final rail = tester.getRect(find.byKey(const Key('editor-rail')));
+          final host = tester.widget<HajnalEditorHost>(
+            find.byType(HajnalEditorHost),
+          );
+          if (host.keyboardOnlyRail) {
+            final clip = tester.getRect(
+              find.byKey(const Key('editor-host-clip')),
+            );
+            // The final rail-height travels beyond the host clip, including safe area.
+            expect(
+              rail.top,
+              closeTo(clip.bottom - sample - sample.clamp(0, rail.height), 2),
+            );
+            observed++;
+            continue;
+          }
           final bottom = math.max(
             sample,
             MediaQuery.viewPaddingOf(context).bottom,
@@ -99,10 +115,7 @@ void main() {
           final expected =
               tester.view.physicalSize.height / tester.view.devicePixelRatio -
               bottom;
-          expect(
-            tester.getRect(find.byKey(const Key('editor-rail'))).bottom,
-            closeTo(expected, 2),
-          );
+          expect(rail.bottom, closeTo(expected, 2));
           observed++;
         }
       }

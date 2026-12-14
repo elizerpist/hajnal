@@ -33,6 +33,8 @@ class _ReflectionPageState extends State<ReflectionPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
+      _traceGesture(6);
+      _resetSwipe(immediate: true);
       unawaited(widget.controller.flush());
       if (state == AppLifecycleState.paused ||
           state == AppLifecycleState.hidden ||
@@ -45,7 +47,9 @@ class _ReflectionPageState extends State<ReflectionPage>
   final _outerScroll = ScrollController();
   double _normalScrollOffset = 0;
   bool _imeWasVisible = false;
+  bool _writingImeSession = false;
   final _headerKey = GlobalKey();
+  double _headerHeight = 100;
   final _seekTrackKey = GlobalKey();
   final _titleKey = GlobalKey();
   final _titleFocus = FocusNode();
@@ -57,20 +61,26 @@ class _ReflectionPageState extends State<ReflectionPage>
     final step = widget.controller.step;
     if (step == _shownStep) return;
     _shownStep = step;
+    _resetSwipe(settle: false);
     _settlePage(step);
   }
 
   void _settlePage(int step) {
     if (!_pages.hasClients) return;
+    _traceGesture(5, settling: true);
     if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
       _pages.jumpToPage(step);
     } else {
       unawaited(
-        _pages.animateToPage(
-          step,
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-        ),
+        _pages
+            .animateToPage(
+              step,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+            )
+            .whenComplete(() {
+              if (mounted) _traceGesture(5, settling: false);
+            }),
       );
     }
   }
@@ -82,11 +92,51 @@ class _ReflectionPageState extends State<ReflectionPage>
   bool _closing = false;
   double _swipeDistance = 0;
   bool _swipeBlocked = false;
+  int? _swipePointer;
+  int _imePhase = 0;
+  double _imeInset = 0;
+  double _focusProgress = 0;
+
+  // Codes: down/start/update/end/cancel/settle/lifecycle/IME; owners: wizard=1, seek=2, child=3, system edge=4.
+  void _traceGesture(
+    int code, {
+    int? pointer,
+    int? owner,
+    bool? settling,
+    bool? hitbox,
+  }) {
+    widget.controller.voice?.diagnostics.interaction(
+      code,
+      pointer: pointer ?? _swipePointer,
+      ownerCode: owner,
+      imePhase: _imePhase,
+      blockedReasons: widget.controller.navigationBlockReasons,
+      page: widget.controller.step,
+      settling: settling,
+      hitbox: hitbox,
+      imeInset: _imeInset,
+      imeProgress: _focusProgress,
+    );
+  }
+
+  void _resetSwipe({bool settle = true, bool immediate = false}) {
+    _swipePointer = null;
+    _swipeDistance = 0;
+    _swipeBlocked = false;
+    if (!settle || !_pages.hasClients) return;
+    if (immediate) {
+      _pages.jumpToPage(widget.controller.step);
+    } else {
+      _settlePage(widget.controller.step);
+    }
+  }
+
   HajnalEditorController? text;
   HajnalEditorController? note;
 
   Future<void> _close(ReflectionController controller) async {
     if (_closing) return;
+    _resetSwipe(immediate: true);
     _closing = true;
     final wasRecording =
         controller.voice?.recording == true || controller.voice?.busy == true;
@@ -178,6 +228,7 @@ class _ReflectionPageState extends State<ReflectionPage>
 
   Future<void> _selectStep(int index) async {
     final c = widget.controller;
+    _resetSwipe(settle: false);
     if (index == c.step) return;
     if (_blocked) {
       _settlePage(c.step);
@@ -642,58 +693,105 @@ class _ReflectionPageState extends State<ReflectionPage>
     ),
   );
 
-  Widget _writing(HajnalStyle style, {required bool focus}) {
+  Widget _writing(
+    HajnalStyle style, {
+    required bool focus,
+    required double progress,
+  }) {
     final c = widget.controller;
+    final morph = c.focusMode == ReflectionFocusMode.morph;
     final heading = Padding(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!focus || c.focusMode != ReflectionFocusMode.morph)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _titleField(style, focus: false)),
-                if (focus)
-                  IconButton(
-                    tooltip: 'Gépelés bezárása',
-                    onPressed: () =>
-                        FocusManager.instance.primaryFocus?.unfocus(),
-                    icon: const Icon(Icons.keyboard_hide_outlined),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (morph)
+                SizedBox(
+                  width: 48 * progress,
+                  height: 48,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.centerLeft,
+                      minWidth: 48,
+                      maxWidth: 48,
+                      child: Visibility(
+                        visible: progress > 0,
+                        maintainState: true,
+                        child: BackButton(
+                          onPressed: () => unawaited(_close(c)),
+                        ),
+                      ),
+                    ),
                   ),
-              ],
-            ),
-          if (!focus && _promptIndex == null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => _setPrompt(0),
-                child: const Text('Adj egy kérdést'),
+                ),
+              Expanded(
+                child: _titleField(style, progress: morph ? progress : 0),
               ),
-            )
-          else if (!focus)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    _prompts[_promptIndex!],
-                    style: style.text(TextRole.helper),
+              SizedBox(
+                width: (morph ? 64 : 48) * progress,
+                height: 48,
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.centerRight,
+                    minWidth: morph ? 64 : 48,
+                    maxWidth: morph ? 64 : 48,
+                    child: Visibility(
+                      visible: progress > 0,
+                      maintainState: true,
+                      child: morph
+                          ? TextButton(
+                              onPressed: () =>
+                                  FocusManager.instance.primaryFocus?.unfocus(),
+                              child: const Text('Kész'),
+                            )
+                          : IconButton(
+                              tooltip: 'Gépelés bezárása',
+                              onPressed: () =>
+                                  FocusManager.instance.primaryFocus?.unfocus(),
+                              icon: const Icon(Icons.keyboard_hide_outlined),
+                            ),
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Másik kérdés',
-                  onPressed: () =>
-                      _setPrompt((_promptIndex! + 1) % _prompts.length),
-                  icon: const Icon(Icons.refresh),
-                ),
-                IconButton(
-                  tooltip: 'Kérdés elrejtése',
-                  onPressed: () => _setPrompt(null),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          _focusReveal(
+            progress: progress,
+            child: _promptIndex == null
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () => _setPrompt(0),
+                      child: const Text('Adj egy kérdést'),
+                    ),
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _prompts[_promptIndex!],
+                          style: style.text(TextRole.helper),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Másik kérdés',
+                        onPressed: () =>
+                            _setPrompt((_promptIndex! + 1) % _prompts.length),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                      IconButton(
+                        tooltip: 'Kérdés elrejtése',
+                        onPressed: () => _setPrompt(null),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+          ),
         ],
       ),
     );
@@ -728,21 +826,17 @@ class _ReflectionPageState extends State<ReflectionPage>
         Widget content() => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Visibility(
-              visible: !focus || c.focusMode != ReflectionFocusMode.morph,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: focus
-                      ? constraints.maxHeight
-                      : constraints.maxHeight * (compact ? .22 : .3),
-                ),
-                child: SingleChildScrollView(child: heading),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    constraints.maxHeight *
+                    ((compact ? .22 : .3) + .7 * progress),
               ),
+              child: SingleChildScrollView(child: heading),
             ),
             Expanded(child: editor()),
-            Visibility(
-              visible: !focus,
-              maintainState: true,
+            _focusReveal(
+              progress: progress,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: constraints.maxHeight * .25,
@@ -759,22 +853,13 @@ class _ReflectionPageState extends State<ReflectionPage>
           child: ReflectionVoiceButton(controller: c),
         );
         // The same element tree preserves editor state across IME layout changes.
-        return Flex(
-          direction: compact ? Axis.horizontal : Axis.vertical,
-          crossAxisAlignment: compact
-              ? CrossAxisAlignment.end
-              : CrossAxisAlignment.stretch,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(child: content()),
-            Visibility(
-              visible: !focus || c.voice!.recording || c.voice!.busy,
-              maintainState: true,
-              child: Align(
-                alignment: compact
-                    ? Alignment.bottomRight
-                    : Alignment.centerRight,
-                child: fab,
-              ),
+            _focusReveal(
+              progress: c.voice!.recording || c.voice!.busy ? 0 : progress,
+              child: Align(alignment: Alignment.centerRight, child: fab),
             ),
           ],
         );
@@ -782,29 +867,50 @@ class _ReflectionPageState extends State<ReflectionPage>
     );
   }
 
-  Widget _titleField(HajnalStyle style, {required bool focus}) => KeyedSubtree(
-    key: _titleKey,
-    child: TextField(
-      key: const Key('reflection-title'),
-      controller: _title,
-      focusNode: _titleFocus,
-      enabled: !widget.controller.saving,
-      maxLines: 1,
-      style: style.text(focus ? TextRole.cardTitle : TextRole.title1),
-      decoration: const InputDecoration(
-        hintText: 'Napi jegyzet',
-        border: InputBorder.none,
-        isDense: true,
-      ),
-      textInputAction: TextInputAction.next,
-      onSubmitted: (_) => text?.focusNode.requestFocus(),
-      onChanged: (value) => widget.controller.update(
-        widget.controller.entry!.copyWith(
-          title: value.trim().isEmpty ? '' : value,
+  Widget _focusReveal({required double progress, required Widget child}) =>
+      ClipRect(
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: 1 - progress,
+          child: Visibility(
+            visible: progress < 1,
+            maintainState: true,
+            child: IgnorePointer(
+              ignoring: progress > 0,
+              child: ExcludeSemantics(excluding: progress > 0, child: child),
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
+
+  Widget _titleField(HajnalStyle style, {required double progress}) =>
+      KeyedSubtree(
+        key: _titleKey,
+        child: TextField(
+          key: const Key('reflection-title'),
+          controller: _title,
+          focusNode: _titleFocus,
+          enabled: !widget.controller.saving,
+          maxLines: 1,
+          style: TextStyle.lerp(
+            style.text(TextRole.title1),
+            style.text(TextRole.cardTitle),
+            progress,
+          ),
+          decoration: const InputDecoration(
+            hintText: 'Napi jegyzet',
+            border: InputBorder.none,
+            isDense: true,
+          ),
+          textInputAction: TextInputAction.next,
+          onSubmitted: (_) => text?.focusNode.requestFocus(),
+          onChanged: (value) => widget.controller.update(
+            widget.controller.entry!.copyWith(
+              title: value.trim().isEmpty ? '' : value,
+            ),
+          ),
+        ),
+      );
 
   void _setPrompt(int? index) {
     setState(() => _promptIndex = index);
@@ -872,7 +978,21 @@ class _ReflectionPageState extends State<ReflectionPage>
               railEnabled: !_titleFocus.hasFocus,
               child: Builder(
                 builder: (context) {
-                  final focus = c.step == 1 && HajnalImeVisibility.of(context);
+                  final transition = HajnalImeVisibility.transitionOf(context);
+                  final traceIme =
+                      _imePhase != transition.phase.index ||
+                      _imeInset != transition.inset;
+                  if (traceIme) {
+                    _imePhase = transition.phase.index;
+                    _imeInset = transition.inset;
+                  }
+                  if (!transition.active) {
+                    _writingImeSession = false;
+                  } else if (c.step == 1) {
+                    _writingImeSession = true;
+                  }
+                  final focus =
+                      _writingImeSession && HajnalImeVisibility.of(context);
                   if (focus != _imeWasVisible) {
                     _imeWasVisible = focus;
                     if (focus && _outerScroll.hasClients) {
@@ -892,22 +1012,37 @@ class _ReflectionPageState extends State<ReflectionPage>
                       });
                     }
                   }
-                  final morph =
-                      focus && c.focusMode == ReflectionFocusMode.morph;
                   final headerBox = _headerKey.currentContext
                       ?.findRenderObject();
-                  final headerHeight =
-                      headerBox is RenderBox && headerBox.hasSize
-                      ? headerBox.size.height
-                      : 100.0;
-                  // Move one header-height with the real inset; no second IME timer/inset.
-                  final imeProgress = c.step != 1
+                  if (headerBox is RenderBox &&
+                      headerBox.hasSize &&
+                      headerBox.size.height > 0) {
+                    _headerHeight = headerBox.size.height;
+                  }
+                  final headerHeight = _headerHeight;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (!mounted) return;
+                    final box = _headerKey.currentContext?.findRenderObject();
+                    if (box is RenderBox &&
+                        box.hasSize &&
+                        box.size.height > 0 &&
+                        box.size.height != _headerHeight) {
+                      setState(() => _headerHeight = box.size.height);
+                    }
+                  });
+                  // Header and title share the same actual IME displacement.
+                  final imeProgress =
+                      (transition.inset / math.max(1, headerHeight)).clamp(
+                        0.0,
+                        1.0,
+                      );
+                  final headerTravel =
+                      !_writingImeSession ||
+                          c.focusMode == ReflectionFocusMode.fixedHeader
                       ? 0.0
-                      : MediaQuery.disableAnimationsOf(context)
-                      ? (focus ? 1.0 : 0.0)
-                      : (HajnalImeVisibility.insetOf(context) /
-                                math.max(1, headerHeight))
-                            .clamp(0.0, 1.0);
+                      : headerHeight * imeProgress;
+                  _focusProgress = imeProgress;
+                  if (traceIme) _traceGesture(7);
                   return RawGestureDetector(
                     key: const Key('reflection-page-swipe'),
                     behavior: HitTestBehavior.translucent,
@@ -920,15 +1055,31 @@ class _ReflectionPageState extends State<ReflectionPage>
                             (recognizer) => recognizer
                               ..screenWidth = MediaQuery.sizeOf(context).width
                               ..excludesStart = _startsInSeek
+                              ..onPointerDecision = (event, owner) {
+                                _traceGesture(
+                                  0,
+                                  pointer: event.pointer,
+                                  owner: owner,
+                                  hitbox: owner == 2,
+                                );
+                              }
+                              ..onPointerStart = (event) {
+                                _resetSwipe(immediate: true);
+                                _swipePointer = event.pointer;
+                              }
                               ..onStart = (details) {
+                                if (_swipePointer == null) return;
+                                _traceGesture(1, owner: 1);
                                 _swipeDistance =
                                     details.globalPosition.dx -
                                     recognizer.startX;
                                 _swipeBlocked = _blocked;
                               }
                               ..onUpdate = (details) {
+                                if (_swipePointer == null) return;
                                 _swipeDistance += details.primaryDelta ?? 0;
                                 _swipeBlocked = _swipeBlocked || _blocked;
+                                _traceGesture(2, owner: 1);
                                 if (!_swipeBlocked && _pages.hasClients) {
                                   final width =
                                       _pages.position.viewportDimension;
@@ -941,164 +1092,159 @@ class _ReflectionPageState extends State<ReflectionPage>
                                 }
                               }
                               ..onCancel = () {
-                                _settlePage(c.step);
+                                _traceGesture(4, owner: 3);
+                                _resetSwipe();
                               }
                               ..onEnd = (_) {
+                                if (_swipePointer == null) return;
+                                _traceGesture(3, owner: 1);
                                 final next =
                                     c.step + (_swipeDistance < 0 ? 1 : -1);
                                 if (_swipeBlocked ||
                                     _swipeDistance.abs() < 40 ||
                                     next < 0 ||
                                     next > 2) {
-                                  _settlePage(c.step);
+                                  _resetSwipe();
                                 } else {
+                                  _resetSwipe(settle: false);
                                   unawaited(_selectStep(next));
                                 }
                               },
                           ),
                     },
-                    child: CustomScrollView(
-                      key: const Key('reflection-outer-scroll'),
-                      controller: _outerScroll,
-                      primary: false,
-                      slivers: [
-                        SliverToBoxAdapter(
-                          child: morph
-                              ? Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    12,
-                                    4,
-                                    18,
-                                    0,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      BackButton(
-                                        color: style.color('accent'),
-                                        onPressed: () => unawaited(_close(c)),
-                                      ),
-                                      Expanded(
-                                        child: _titleField(style, focus: true),
-                                      ),
-                                      TextButton(
-                                        onPressed: () => FocusManager
-                                            .instance
-                                            .primaryFocus
-                                            ?.unfocus(),
-                                        child: const Text('Kész'),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : ClipRect(
-                                  child: Align(
-                                    alignment: Alignment.topCenter,
-                                    heightFactor:
-                                        c.focusMode ==
-                                            ReflectionFocusMode.slideUp
-                                        ? 1 - imeProgress
-                                        : 1,
-                                    child: Transform.translate(
-                                      offset: Offset(
-                                        0,
-                                        c.focusMode ==
-                                                ReflectionFocusMode.slideUp
-                                            ? -headerHeight * imeProgress
-                                            : 0,
-                                      ),
-                                      child: ExcludeSemantics(
-                                        excluding:
-                                            c.focusMode ==
-                                                ReflectionFocusMode.slideUp &&
-                                            focus,
-                                        child: _header(context, style),
+                    child: Listener(
+                      onPointerCancel: (event) {
+                        if (event.pointer != _swipePointer) return;
+                        _traceGesture(4, owner: 1);
+                        _resetSwipe(immediate: true);
+                      },
+                      child: CustomScrollView(
+                        key: const Key('reflection-outer-scroll'),
+                        controller: _outerScroll,
+                        primary: false,
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: ClipRect(
+                              key: const Key('reflection-header-motion'),
+                              child: SizedBox(
+                                height: headerHeight - headerTravel,
+                                child: OverflowBox(
+                                  alignment: Alignment.topCenter,
+                                  minHeight: 0,
+                                  maxHeight: double.infinity,
+                                  child: Transform.translate(
+                                    offset: Offset(0, -headerTravel),
+                                    child: Visibility(
+                                      visible: headerTravel < headerHeight,
+                                      maintainState: true,
+                                      child: IgnorePointer(
+                                        ignoring: headerTravel > 0,
+                                        child: ExcludeSemantics(
+                                          excluding: headerTravel > 0,
+                                          child: _header(context, style),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                        ),
-                        SliverLayoutBuilder(
-                          builder: (context, constraints) {
-                            final minimum = focus
-                                ? 0.0
-                                : 440 *
-                                      MediaQuery.textScalerOf(context).scale(1);
-                            final height = math.max(
-                              minimum,
-                              constraints.viewportMainAxisExtent -
-                                  constraints.precedingScrollExtent,
-                            );
-                            return SliverToBoxAdapter(
-                              child: SizedBox(
-                                height: height,
-                                child: Stack(
-                                  children: [
-                                    Positioned(
-                                      left: 0,
-                                      right: 0,
-                                      bottom: 0,
-                                      height: math.min(
-                                        height * .6,
-                                        MediaQuery.sizeOf(context).width *
-                                            312 /
-                                            412,
-                                      ),
-                                      child: Opacity(
-                                        opacity: 1 - .75 * imeProgress,
-                                        child: RepaintBoundary(
-                                          child: ReflectionDawn(
-                                            practice: c.step == 2,
-                                            palette: ReflectionVisual.dawnFor(
-                                              style,
+                              ),
+                            ),
+                          ),
+                          SliverLayoutBuilder(
+                            builder: (context, constraints) {
+                              final minimum =
+                                  440 *
+                                  MediaQuery.textScalerOf(context).scale(1) *
+                                  (1 - imeProgress);
+                              final height = math.max(
+                                minimum,
+                                constraints.viewportMainAxisExtent -
+                                    constraints.precedingScrollExtent,
+                              );
+                              return SliverToBoxAdapter(
+                                child: SizedBox(
+                                  height: height,
+                                  child: Stack(
+                                    children: [
+                                      Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        height: math.min(
+                                          height * .6,
+                                          MediaQuery.sizeOf(context).width *
+                                              312 /
+                                              412,
+                                        ),
+                                        child: Opacity(
+                                          opacity: 1 - .75 * imeProgress,
+                                          child: RepaintBoundary(
+                                            child: ReflectionDawn(
+                                              practice: c.step == 2,
+                                              palette: ReflectionVisual.dawnFor(
+                                                style,
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    Column(
-                                      children: [
-                                        if (c.error != null)
-                                          Text(
-                                            'A mentés nem sikerült. Próbáld újra.',
-                                            style: style.text(TextRole.helper),
+                                      Column(
+                                        children: [
+                                          if (c.error != null)
+                                            Text(
+                                              'A mentés nem sikerült. Próbáld újra.',
+                                              style: style.text(
+                                                TextRole.helper,
+                                              ),
+                                            ),
+                                          Expanded(
+                                            child: PageView(
+                                              controller: _pages,
+                                              physics:
+                                                  const NeverScrollableScrollPhysics(),
+                                              children: [
+                                                _KeepPageAlive(
+                                                  child: _choices(
+                                                    style,
+                                                    practice: false,
+                                                  ),
+                                                ),
+                                                _KeepPageAlive(
+                                                  child: _writing(
+                                                    style,
+                                                    focus: focus,
+                                                    progress: imeProgress,
+                                                  ),
+                                                ),
+                                                _KeepPageAlive(
+                                                  child: _choices(
+                                                    style,
+                                                    practice: true,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
-                                        Expanded(
-                                          child: PageView(
-                                            controller: _pages,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            children: [
-                                              _KeepPageAlive(
-                                                child: _choices(
-                                                  style,
-                                                  practice: false,
-                                                ),
-                                              ),
-                                              _KeepPageAlive(
-                                                child: _writing(
-                                                  style,
-                                                  focus: focus,
-                                                ),
-                                              ),
-                                              _KeepPageAlive(
-                                                child: _choices(
-                                                  style,
-                                                  practice: true,
-                                                ),
-                                              ),
-                                            ],
+                                          _focusReveal(
+                                            progress: imeProgress,
+                                            child: Visibility(
+                                              visible: !transition.active,
+                                              maintainState: true,
+                                              maintainSize: true,
+                                              maintainAnimation: true,
+                                              child: _actions(style),
+                                            ),
                                           ),
-                                        ),
-                                        if (!focus) _actions(style),
-                                      ],
-                                    ),
-                                  ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -1133,18 +1279,29 @@ class _ReflectionHorizontalDragRecognizer
     extends HorizontalDragGestureRecognizer {
   double screenWidth = 0;
   bool Function(PointerEvent)? excludesStart;
+  ValueChanged<PointerDownEvent>? onPointerStart;
+  void Function(PointerEvent, int)? onPointerDecision;
   double startX = 0;
 
   @override
   void addAllowedPointer(PointerDownEvent event) {
     startX = event.position.dx;
+    onPointerStart?.call(event);
     super.addAllowedPointer(event);
   }
 
   @override
-  bool isPointerAllowed(PointerEvent event) =>
-      !(excludesStart?.call(event) ?? false) &&
-      event.position.dx >= 24 &&
-      event.position.dx <= screenWidth - 24 &&
-      super.isPointerAllowed(event);
+  bool isPointerAllowed(PointerEvent event) {
+    final seek = excludesStart?.call(event) ?? false;
+    final edge = event.position.dx < 24 || event.position.dx > screenWidth - 24;
+    onPointerDecision?.call(
+      event,
+      seek
+          ? 2
+          : edge
+          ? 4
+          : 1,
+    );
+    return !seek && !edge && super.isPointerAllowed(event);
+  }
 }

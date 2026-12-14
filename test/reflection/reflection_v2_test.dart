@@ -218,7 +218,7 @@ void main() {
       final (c, _) = await open(tester, voice: voice);
       c.move(1);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('editor-rail')), findsNothing);
+      expect(find.byKey(const Key('editor-rail')).hitTestable(), findsNothing);
       final q = tester.widget<quill.QuillEditor>(
         find.byType(quill.QuillEditor),
       );
@@ -227,8 +227,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('Félkövér'), findsOneWidget);
       expect(find.text('Aa'), findsNothing);
-      expect(find.text('Mentés és tovább'), findsNothing);
-      expect(find.text('Kihagyom'), findsNothing);
+      expect(find.text('Mentés és tovább').hitTestable(), findsNothing);
+      expect(find.text('Kihagyom').hitTestable(), findsNothing);
       expect(find.byTooltip('Hangmemó rögzítése'), findsNothing);
       expect(find.text('Hangmemó 1'), findsNothing);
       expect(find.text('Kész'), findsOneWidget);

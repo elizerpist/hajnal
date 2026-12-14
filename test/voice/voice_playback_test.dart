@@ -9,12 +9,16 @@ class HeldSeekPlatform extends FakePlatform {
   final gate = Completer<void>();
   int calls = 0;
   @override
-  Future<void> seekPlayback(int session, Duration position) async {
+  Future<void> seekPlayback(
+    int session,
+    Duration position, {
+    int revision = 0,
+  }) async {
     if (++calls == 1) {
       entered.complete();
       await gate.future;
     }
-    await super.seekPlayback(session, position);
+    await super.seekPlayback(session, position, revision: revision);
   }
 }
 

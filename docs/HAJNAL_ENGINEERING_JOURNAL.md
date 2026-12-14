@@ -390,3 +390,63 @@ részen. A pontosított teszt valóban érinthető mikrofont, felvétel közbeni
 tiltásokat és leállítást ellenőriz, majd mindkét kártyát külön görgetéssel
 és érinthetőséggel vizsgálja. A teljes érintett hangmemó-widgetteszt 10/10
 sikerült Ubuntu/proot környezetben.
+
+## Napi reflexió V5 – hétpontos javítás és mérési határ
+
+Forrás a `3222381eb375537ffc44bea49cc29b91c5d530ef` commit
+`HAJNAL_NAPI_REFLEXIO_V5_JAVITAS_PROMPT.md` fájlja; ellenőrzött alap a HUMAN
+v143 `6867e394ae2876dc176b9f26981b2ffa19af6f09`. A meglévő linked worktree
+új `feat/hajnal-reflexio-v5` ágán készült. [Terv és elfogadási lista](implementation/NAPI_REFLEXIO_V5_ATVETEL.md).
+
+A megnyert hangcsík-drag a közös audio coordinatorban egyszer pause-ol;
+a végső drop egy seeket küld, és csak az adott session/revízió visszaigazolt
+pozíciója után folytat. A cancel, elavult frame, forrásváltás, lifecycle és
+késői native Future külön regressziót kapott. A preview-handoff alatt új
+pointer nem vehet át hamis draget, eltávolított vezérlő sem indíthat újra
+hangot. A címke fix helyigénye és a közös monoton trace elválasztja a natív
+player-, coordinator- és tényleges render-geometriát. A natív kontroll csak
+generált szintetikus rövid/hosszú hangot használ; nem logol szöveget, hangot
+vagy útvonalat. [Hangvizsgálat](../evidence/napi-reflexio-v5/voice-investigation.md).
+
+A közös editor valódi IME-mintákat követő fázis/offset/progress állapotot ad.
+Androidon az eddigi fizikai inset egyszer osztódik DPR-rel; iOS-en a geometria
+Flutter-metrika, a végpont UIKit DID értesítés ugyanazon meglévő csatornán.
+Nincs új natív animáció vagy időzített billentyűzet-szimuláció. A Quill, cím,
+scroll és rail stabil elemfa; a rail a host vágásán túl fut ki, a CTA csak
+nulla inset után érinthető. Mindhárom fókuszmód köztes zárást/visszafordulást
+kapott, a 3-asban a fejléc és cím közös eltolást. A wizard pointer/cancel és
+lifecycle resetje törli az átmeneti page offsetet, a valódi mentési tiltás
+megmarad. [Editor-bizonyíték](../evidence/napi-reflexio-v5/editor.md).
+
+A mikrofon mellett kizárólag a valódi aktív recorder 80 ms-os dBFS mintáiból
+rajzol a 32 elemű, 2,56 s ablakú izolált waveform. Csend nem ad új csíkot;
+az utolsó csíkok után a repaint is leáll. Stop/cancel/interruption/background
+üríti a sessiont. Nincs második mikrofonfolyam vagy tartós amplitúdó-idősor.
+
+Android launch/normal/day/night/API31 natív biztonságos háttér és áthúzott
+szem került a fallback útba; FLAG_SECURE, Recents screenshot-tiltás, live
+takaró, iOS SceneDelegate és feloldási sorrend változatlan.
+[Privacy-mátrix és AOSP-korlát](../evidence/napi-reflexio-v5/privacy.md).
+Séma v22, backup, auth, térkép, hangformátum és régi adatok írási útja nem
+változott. A végső forrásreview nem talált Critical/Important hibát.
+
+A szerkezeti hibák és a tesztes reprodukciók bizonyítottak; az eredeti
+telefonos sima-start/drop visszaugrás oka továbbra is nyitott. Widget- vagy
+emulátorpass nem bizonyít telefonos smooth mozgást. Nem elérhető fizikai
+Android/iPhone, Nothing launcher és iOS fordító: a három slide-down, a 3-as
+slide-up, háttér-swipe, valódi amplitude/zajküszöb, közvetlen és cache-elt
+Recents-kártya, régi processz és unlock telefonos ellenőrzése külön nyitott.
+Az AOSP színalapú cache-helyettesítőjén szemikon nem ígérhető; a capture
+védelem ettől megmarad. A teljes teszt/CI és az exact-SHA APK átadási eredménye
+az alábbi lezárásba kerül, a forrásreview önmagában nem kiadási engedély.
+
+A helyi széles kontroll **346 pass / 1 fail** eredményében a megmaradt hiba
+az új közös waveform-renderer fájlonkénti importnyilvántartása volt; a pontos
+függőségek deklarálva, az egész boundary suite újraindítva. Az első teljes
+analyze egy kimaradt integrációsteszt-hívást és hét kapcsoszárójel-lintet
+talált; mind javítva. A natív IME-harness a végső rail-szakasz képernyő alá
+kifutását is követi, a másik editor korábbi geometriai szerződése megmarad.
+A javított helyi analyze több mint tíz perc után eredmény nélkül megszakítva;
+nem számít passnak (a Flutter SIGTERM-re visszatérő exitkódja sem bizonyíték).
+A teljes analyze és a friss assetes teljes teszt/codegen/schema ellenőrzés
+hiteles lezárása a kötelező GitHub HUMAN kapu lesz. Helyben nincs APK-build.

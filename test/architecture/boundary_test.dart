@@ -739,6 +739,7 @@ void main() {
       '../../../core/voice/application/voice_ports.dart',
       '../../../core/voice/application/voice_coordinator.dart',
       '../../../core/voice/presentation/voice_memos.dart',
+      '../../../core/voice/presentation/voice_recording_waveform.dart',
       '../application/reflection_controller.dart',
       'voice_diagnostics.dart',
     };
@@ -850,6 +851,13 @@ void main() {
         '../application/voice_ports.dart',
         'voice_time.dart',
       },
+      // Recorder waveform renders the shared bounded model and theme; no I/O.
+      'lib/core/voice/presentation/voice_recording_waveform.dart': {
+        'package:flutter/material.dart',
+        '../../theme/hajnal_theme.dart',
+        '../application/voice_coordinator.dart',
+        '../application/voice_recording_levels.dart',
+      },
       'lib/core/voice/presentation/voice_diagnostics.dart': {
         'package:flutter/material.dart',
         '../../theme/domain/style_roles.dart',
@@ -905,6 +913,7 @@ void main() {
       '../../theme/domain/style_roles.dart',
       '../../theme/hajnal_theme.dart',
       '../domain/editor_document.dart',
+      'ime_transition.dart', // Shared editor owns the measured IME snapshot.
     };
     final imports = RegExp(r"""^import\s+['"]([^'"]+)['"]""", multiLine: true);
     final files = Directory('lib')

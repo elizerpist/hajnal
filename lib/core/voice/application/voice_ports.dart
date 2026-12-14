@@ -63,8 +63,10 @@ class VoicePlaybackFrame {
     required this.position,
     required this.duration,
     required this.state,
+    this.seekRevision = 0,
   });
   final int session;
+  final int seekRevision;
   final Duration position;
   final Duration? duration;
   final VoicePlaybackState state;
@@ -74,6 +76,16 @@ class VoicePlaybackFrame {
       duration! > Duration.zero &&
       state != VoicePlaybackState.loading &&
       state != VoicePlaybackState.failed;
+}
+
+class VoiceAmplitude {
+  const VoiceAmplitude(this.attempt, this.decibels);
+  final int attempt;
+  final double decibels;
+}
+
+abstract interface class VoiceAmplitudeSource {
+  Stream<VoiceAmplitude> get amplitudes;
 }
 
 abstract interface class VoiceStore {
@@ -107,7 +119,7 @@ abstract interface class VoicePlatform {
   Future<void> play(String id, int session);
   Future<void> pausePlayback(int session);
   Future<void> resumePlayback(int session);
-  Future<void> seekPlayback(int session, Duration position);
+  Future<void> seekPlayback(int session, Duration position, {int revision = 0});
   Future<void> stopPlayback();
   Stream<VoicePlaybackFrame> get playbackFrames;
   Stream<VoiceInterruption> get interruptions;

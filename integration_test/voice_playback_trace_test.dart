@@ -17,8 +17,8 @@ import 'package:hajnal/core/voice/presentation/voice_memos.dart';
 import '../test/voice/voice_coordinator_test.dart' show FakeStore;
 
 // Generated 90 s, 8 kHz mono PCM tone; no recording, bundled or private audio.
-Uint8List _knownTone() {
-  const samples = 90 * 8000;
+Uint8List _knownTone({int seconds = 90}) {
+  final samples = seconds * 8000;
   final bytes = Uint8List(44 + samples * 2);
   final data = ByteData.sublistView(bytes);
   void text(int offset, String value) =>
@@ -51,9 +51,9 @@ void main() {
     tester,
   ) async {
     final support = await getApplicationSupportDirectory();
-    final root = await support.createTemp('synthetic-voice-v4-');
+    final root = await support.createTemp('synthetic-voice-control-');
     final store = FakeStore();
-    final diagnostics = VoiceDiagnostics(enabled: true, capacity: 256);
+    final diagnostics = VoiceDiagnostics(enabled: true, capacity: 2048);
     final platform = MobileVoicePlatform(root, diagnostics: diagnostics);
     final voice = VoiceCoordinator(store, platform, diagnostics: diagnostics);
     final trace = <String>[
@@ -125,6 +125,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    var passed = false;
     try {
       trace.add('memo=A session=S1 source_load=play explicit_seek=false');
       await tester.runAsync(() => voice.play(memo));
@@ -193,12 +194,105 @@ void main() {
         trace.add(
           'memo=A session=S1 state=resume position_ms=${coordinatorPosition().inMilliseconds}',
         );
+        // A real pointer drop on the same short source, while playing.
+        final track = find.byKey(const Key('voice-playback-track'));
+        final rect = tester.getRect(track);
+        final drag = await tester.startGesture(
+          Offset(rect.left + rect.width * .2, rect.center.dy),
+        );
+        await drag.moveTo(Offset(rect.left + rect.width * .4, rect.center.dy));
+        await tester.pump();
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
+        await tester.pump();
+        expect(voice.isPlaying, isFalse);
+        await drag.moveTo(Offset(rect.left + rect.width * .6, rect.center.dy));
+        await drag.up();
+        for (var index = 0; index < 12; index++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump();
+        }
+        expect(voice.isPlaying, isTrue);
+        expect(
+          coordinatorPosition().inMilliseconds,
+          inInclusiveRange(53500, 56500),
+        );
+        trace.add(
+          'fixture=short operation=drop target_ms=54000 state=confirmed_resume',
+        );
+
+        // The long fixture crosses 9:59 -> 10:00 using the native clock.
+        const longMemo = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+        await File(
+          '${files.path}/$longMemo.m4a',
+        ).writeAsBytes(_knownTone(seconds: 601), flush: true);
+        final longMedia = await platform.inspect(longMemo, finalFile: true);
+        expect(longMedia, isNotNull);
+        store.ready[longMemo] = VoiceMemo(
+          id: longMemo,
+          owner: const VoiceOwner.reflection(1),
+          createdAt: DateTime.utc(2026),
+          duration: longMedia!.duration,
+          byteLength: 44 + 601 * 16000,
+        );
+        // FakeStore emits one snapshot; remount only the synthetic panel to expose B.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: hajnalTheme(),
+            home: Scaffold(
+              body: VoiceMemosPanel(
+                voice: voice,
+                owner: const VoiceOwner.reflection(1),
+                compact: true,
+                saving: false,
+                start: () async {},
+                stop: () async {},
+                play: voice.play,
+                remove: (_) async => false,
+                recover: () async {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.runAsync(() => voice.play(longMemo));
+        await tester.pump();
+        final dynamic current = voice;
+        final int longSession = current.playback.value.session as int;
+        await tester.runAsync(() async {
+          await current.seek(
+            const Duration(milliseconds: 599500),
+            session: longSession,
+          );
+        });
+        await tester.pump();
+        final longRect = tester.getRect(
+          find.byKey(const Key('voice-playback-track')),
+        );
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 1100)),
+        );
+        await tester.pump();
+        expect(
+          tester.getRect(find.byKey(const Key('voice-playback-track'))),
+          longRect,
+        );
+        trace.add(
+          'fixture=long duration_ms=601000 digit_transition=9:59_to_10:00 geometry_stable=true',
+        );
       }
-      trace.add(
-        'result=pass backward_jump_reproduced=false original_phone_cause=unproven',
-      );
+      passed = true;
     } finally {
       trace.addAll(diagnostics.copySnapshot().split('\n'));
+      if (passed) {
+        trace.add(
+          'result=pass backward_jump_reproduced=false original_phone_cause=unproven',
+        );
+      }
       final output = await getExternalStorageDirectory();
       await File(
         '${output!.path}/voice-v4-trace.txt',

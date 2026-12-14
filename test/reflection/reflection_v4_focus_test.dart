@@ -154,7 +154,7 @@ void main() {
                 findsOneWidget,
               );
             }
-            expect(find.text('Mentés és tovább'), findsNothing);
+            expect(find.text('Mentés és tovább').hitTestable(), findsNothing);
             expect(find.text('Adj egy kérdést'), findsNothing);
             if (Platform.environment['HAJNAL_V4_FOCUS_CAPTURE'] == '1' &&
                 platform == TargetPlatform.android &&

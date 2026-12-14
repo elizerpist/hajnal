@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep the same 48 dp eye inside the Android 12+ 288 dp splash icon canvas. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/privacy_eye"
+    android:insetLeft="120dp"
+    android:insetTop="120dp"
+    android:insetRight="120dp"
+    android:insetBottom="120dp" />

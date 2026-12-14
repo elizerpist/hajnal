@@ -57,7 +57,8 @@ void main() {
     editor.focusNode.requestFocus();
     await tester.pump();
     expect(editor.focusNode.hasFocus, isTrue);
-    expect(find.byKey(const Key('editor-rail')), findsNothing);
+    expect(find.byKey(const Key('editor-rail')), findsOneWidget);
+    expect(find.byTooltip('Félkövér').hitTestable(), findsNothing);
 
     await tester.pumpWidget(screen(editor));
     await tester.pump();
@@ -69,7 +70,8 @@ void main() {
     await tester.pumpWidget(screen(editor, inset: 0));
     await tester.pump();
     expect(editor.focusNode.hasFocus, isTrue);
-    expect(find.byKey(const Key('editor-rail')), findsNothing);
+    expect(find.byKey(const Key('editor-rail')), findsOneWidget);
+    expect(find.byTooltip('Félkövér').hitTestable(), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -214,7 +216,8 @@ void main() {
     insets.add(0);
     await tester.pump();
     await tester.pump();
-    expect(find.byKey(const Key('editor-rail')), findsNothing);
+    expect(find.byKey(const Key('editor-rail')), findsOneWidget);
+    expect(find.byTooltip('Félkövér').hitTestable(), findsNothing);
     insets.add(null);
     await tester.pump();
     await tester.pump();
