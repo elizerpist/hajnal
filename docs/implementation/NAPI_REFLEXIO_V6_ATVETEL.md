@@ -286,3 +286,26 @@ A frissített privacy boundary suite **2/2 PASS**, exit0; `bash -n` és
 whitespace gate zöld. A production `lib/`, main Android, iOS és adatbázis
 változatlan az első teljes zöld kapuhoz képest. A debug kontroll módosítása
 nem kerül a profile HUMAN variánsba.
+
+### Két útvonal zöld; processz nélküli kontroll pontosítása
+
+[49341408569](https://github.com/elizerpist/hajnal/actions/runs/49341408569),
+`d1e5510df90677d0fabb42d36f0e0c14330289ca`: IME PASS, native androidTest
+compile PASS, **twoRoutesAndLockedReturn OK (1 test)**. A tényleges képek
+közvetlenül átnézve: közvetlenül C live magenta takaró; másik app felől a
+cache-elt kártyák A opaque cián háttérrel. Mind a 16 közvetlen mintán, a
+másik app felőli és a zárolt képen D=0; zárolt visszatéréskor C szemantika
+igazolt, a screenshot secure fekete. Az effektív háttér `ff00c8e8`, label
+Hajnal, eredeti appikon. B arany háttér pixelszáma minden képen 0: a header
+ikonját nem tekintjük középre tett szemnek. A billentyűzetes képen a korábbi
+és új task miatt A és C egyszerre jelen van; a nyers pixelszámok megőrzik ezt,
+a prioritásos source labelt nem értelmezzük egyetlen kártya eredményeként.
+
+A kapu a shell process-gone lépésen állt meg: `am kill` után a PID nem tűnt
+el, ezért nem készült hamis „processz nélkül” bizonyíték. A dedikált emulátor
+(`ro.kernel.qemu=1` kötelező) ellenőrzött, egyetlen numerikus PID-jét és
+`/proc/PID/cmdline` csomagnevét vizsgálva, saját debug UID-val zárjuk le a
+szintetikus processzt. Ez megtartja a taskot és fájlokat, nem töröl adatot,
+nem állít stopped package állapotot. Utána továbbra is üres PID kell a
+screenshot előtt. Személyes telefonon a script a qemu guardon megáll.
+A production védelem és alkalmazáskód továbbra is változatlan.

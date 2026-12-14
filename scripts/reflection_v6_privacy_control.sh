@@ -4,6 +4,7 @@ set -euo pipefail
 out=evidence/napi-reflexio-v6/privacy-native
 mkdir -p "$out"
 serial="${ANDROID_SERIAL:-emulator-5554}"
+[ "$(adb -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ]
 probe='hu.elizerpist.hajnal.RecentsPrivacyProbeActivity'
 runner='hu.elizerpist.hajnal.test/androidx.test.runner.AndroidJUnitRunner'
 remote='/sdcard/Android/data/hu.elizerpist.hajnal/files/privacy-v6'
@@ -20,6 +21,14 @@ adb -s "$serial" shell am start -W -n "hu.elizerpist.hajnal/$probe" -f 0x1800000
 adb -s "$serial" shell input keyevent KEYCODE_HOME
 adb -s "$serial" shell am start -W -a android.settings.SETTINGS
 adb -s "$serial" shell am kill hu.elizerpist.hajnal
+pid="$(adb -s "$serial" shell pidof hu.elizerpist.hajnal | tr -d '\r' || true)"
+if [ -n "$pid" ]; then
+  [[ "$pid" =~ ^[0-9]+$ ]]
+  process_name="$(adb -s "$serial" shell run-as hu.elizerpist.hajnal cat "/proc/$pid/cmdline" | tr -d '\000\r')"
+  [ "$process_name" = hu.elizerpist.hajnal ]
+  # Terminate only this synthetic emulator process, keeping its task and files.
+  adb -s "$serial" shell run-as hu.elizerpist.hajnal kill -9 "$pid" || true
+fi
 for attempt in $(seq 1 30); do
   pid="$(adb -s "$serial" shell pidof hu.elizerpist.hajnal | tr -d '\r' || true)"
   if [ -z "$pid" ]; then break; fi
