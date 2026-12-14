@@ -1,0 +1,177 @@
+{
+  "api": 35,
+  "model": "Android SDK built for x86_64",
+  "fingerprint": "Android\/sdk_phone64_x86_64\/emu64x:15\/AE3A.240806.019\/12368160:userdebug\/test-keys",
+  "task_id": 9,
+  "effective_background": "ff00c8e8",
+  "effective_label": "Hajnal",
+  "expected_manifest_icon_resource": 2131558400,
+  "direct_frames": [
+    {
+      "file": "direct-normal-0.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-1.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-2.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-3.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-4.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-5.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-6.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    },
+    {
+      "file": "direct-normal-7.png",
+      "A_background_pixels": 0,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "C_live_cover"
+    }
+  ],
+  "keyboard_package": "com.android.inputmethod.latin",
+  "keyboard_frames": [
+    {
+      "file": "direct-keyboard-0.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-1.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-2.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-3.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-4.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-5.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-6.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    },
+    {
+      "file": "direct-keyboard-7.png",
+      "A_background_pixels": 17926,
+      "B_drawable_pixels": 0,
+      "B_eye_pixels": 37,
+      "C_live_pixels": 69919,
+      "D_protected_pixels": 0,
+      "source": "A_task_background_only"
+    }
+  ],
+  "from_other_app": {
+    "file": "from-other-app.png",
+    "A_background_pixels": 85634,
+    "B_drawable_pixels": 0,
+    "B_eye_pixels": 37,
+    "C_live_pixels": 72,
+    "D_protected_pixels": 0,
+    "source": "A_task_background_only"
+  },
+  "locked_cover_semantics_visible": true,
+  "locked_return": {
+    "file": "locked-return.png",
+    "A_background_pixels": 0,
+    "B_drawable_pixels": 0,
+    "B_eye_pixels": 0,
+    "C_live_pixels": 0,
+    "D_protected_pixels": 0,
+    "source": "safe_system_card_or_task_not_visible"
+  }
+}

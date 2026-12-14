@@ -1,0 +1,11 @@
+run=https://github.com/elizerpist/hajnal/actions/runs/49348080286
+commit=a7736a6eb43fae3f744fc5526710fdeb5d0584c2
+conclusion=success
+human-candidate	Verify final source and schema once before the build	2026-12-14T17:30:54.2879464Z Formatted 643 files (0 changed) in 3.91 seconds.
+human-candidate	Verify final source and schema once before the build	2026-12-14T17:31:31.0501891Z No issues found! (ran in 36.3s)
+human-candidate	Verify final source and schema once before the build	2026-12-14T17:43:47.5609193Z 11:57 +1573: All tests passed!
+human-candidate	Verify final source and schema once before the build	2026-12-14T17:44:49.8756602Z   Built with build_runner/aot in 57s; wrote 1237 outputs.
+human-candidate	Verify final source and schema once before the build	2026-12-14T17:46:19.0577504Z Wrote to /home/runner/work/_temp/***-schema/drift_schema_v22.json
+human-candidate	Check built artifact identity, version, signer and hash	2026-12-14T17:49:27.6673100Z   "versionCode": 145,
+human-candidate	Check built artifact identity, version, signer and hash	2026-12-14T17:49:27.6674143Z   "sha256": "7569fa0e279b0a473923849446347953ec6d6aa4b7cc19c3f1106e315793cbe4",
+human-candidate	Check built artifact identity, version, signer and hash	2026-12-14T17:49:27.6677030Z   "entrypoint": "lib/main.dart",

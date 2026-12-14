@@ -1,5 +1,13 @@
 # Napi reflexió V6 – terv és átvétel
 
+**Átadás: HUMAN v145, letöltve és bájtonként ellenőrizve.**
+Build/source SHA: `a7736a6eb43fae3f744fc5526710fdeb5d0584c2`.
+APK SHA-256: `7569fa0e279b0a473923849446347953ec6d6aa4b7cc19c3f1106e315793cbe4`.
+[Zöld HUMAN futás](https://github.com/elizerpist/hajnal/actions/runs/49348080286)
+– 1573 teszt PASS, teljes lint/analyze/codegen/v22 séma kapu, egy aláírt build.
+A fizikai Nothing/iPhone elfogadás még az owner próbája; a cached kártya
+középre tett szemének támogatását Nothingon nem állítjuk igazoltnak.
+
 Előírás: `bdf7660ccaa5117c866fa5d2296143f6cec9fa5d` commit
 `HAJNAL_NAPI_REFLEXIO_V6_JAVITAS_PROMPT.md`, mindhárom pont együtt.
 Alap: V5 HUMAN v144, `1383347547d9b94feb62482cfd45f02c10cebfb1`.
@@ -57,14 +65,14 @@ a gyökér koordinációjában marad. Egyik rész sem készít külön APK-t.
 
 | ID | Forrás | Kód | Elfogadási feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
-| V6-01 | prompt 1 | IME/Reflection trace | bounded opt-in baseline és javított köztes frame; valódi telefonos ok külön | baseline + 9 widget JSON; natív trace üres a callback teszthibája miatt | BLOCKED |
-| V6-02 | prompt 1 | közös IME modell/native/host | teljes 280dp nyitás, 100dp még nem végpont; korai Flutter/native handoff, generáció/end/reversal helyes | unit/widget/boundary PASS, Android debug compile PASS; érvényes natív mérés nincs | BLOCKED |
-| V6-03 | prompt 1 | ReflectionPage | 1 morph, 3 közös header–cím; 2 fix; zárás, rail/artwork/CTA/Quill megmarad | 49/49 helyi PASS + képek; natív nyitási kapu FAIL, nem termékbizonyíték | BLOCKED |
-| V6-04 | prompt 2 | natív task metadata/probe | külön live/cached útvonal, A/B/C bizonyíték; ikon támogatás vagy őszinte platformkorlát + biztonságos fallback | AOSP + boundary PASS; natív privacy kontroll a korábbi IME-teszthiba miatt nem indult | BLOCKED |
-| V6-05 | prompt 2 | app lock/platformok | FLAG_SECURE/Recents tiltás/takaró/unlock ép; nincs privát frame | meglévő privacy/lock regresszió és új boundary PASS; fizikai mátrix nem mért | PARTIAL |
+| V6-01 | prompt 1 | IME/Reflection trace | bounded opt-in baseline és javított köztes frame; valódi telefonos ok külön | baseline + 9 widget JSON + 369 natív frame; fizikai Nothing ok továbbra sem mért | DONE |
+| V6-02 | prompt 1 | közös IME modell/native/host | teljes 280dp nyitás, 100dp még nem végpont; korai Flutter/native handoff, generáció/end/reversal helyes | unit/widget/boundary + érvényes natív négy nyitás és zárás PASS; egyszeri DPR, generáció/end/reversal | DONE |
+| V6-03 | prompt 1 | ReflectionPage | 1 morph, 3 közös header–cím; 2 fix; zárás, rail/artwork/CTA/Quill megmarad | 49/49 helyi PASS + képek + natív 1/3 geometria PASS; fix2 és V5 zárás regresszió zöld | DONE |
+| V6-04 | prompt 2 | natív task metadata/probe | külön live/cached útvonal, A/B/C bizonyíték; ikon támogatás vagy őszinte platformkorlát + biztonságos fallback | API35: live C, cached A, process-gone A, B háttér=0; Nothing unverified, safe fallback megőrizve | DONE |
+| V6-05 | prompt 2 | app lock/platformok | FLAG_SECURE/Recents tiltás/takaró/unlock ép; nincs privát frame | meglévő lock/privacy regresszió + natív D=0 a 18 route/locked és process-gone mintán; fizikai próba külön | DONE |
 | V6-06 | prompt 3 | waveform/reflection row | bal tartalmi margótól stop előtti résig; két szélesség, valós szint, folyamatos csend/kifutás, változatlan gomb | 320/412dp: bal24, szélesség224/316, stop56 jobb16; 3/3 célzott PASS, képek | DONE |
-| V6-07 | user/AGENTS | teljes diff | nincs séma/backup/auth változás; közös tulajdonlás és összes regressziós kapu | teljes CI SUCCESS: 1572 PASS, analyze/format/codegen/v22 séma zöld; védett fájlok változatlanok | DONE |
-| V6-08 | átadás | CI/APK/journal | egy aláírt rátelepíthető HUMAN, exact SHA/hash/link, helyi fájl, pusholt journal | natív kapu FAIL; HUMAN nem indult, nincs átadható V6 APK | BLOCKED |
+| V6-07 | user/AGENTS | teljes diff | nincs séma/backup/auth változás; közös tulajdonlás és összes regressziós kapu | exact-SHA HUMAN CI SUCCESS: 1573 PASS, analyze/format/codegen/v22 séma zöld; védett fájlok változatlanok | DONE |
+| V6-08 | átadás | CI/APK/journal | egy aláírt rátelepíthető HUMAN, exact SHA/hash/link, helyi fájl, pusholt journal | HUMAN v145, exact SHA, helyi fájl/hash/cert/pkg/verzió/manifest ellenőrizve, pusholt journal | DONE |
 
 Fizikai Nothing és iPhone mérés csak valódi eszközbizonyítékkal lehet DONE;
 emulátor vagy modellteszt nem helyettesíti. A szoftveres és eszközös hatókör
@@ -188,7 +196,7 @@ build_runner sikeres, generált adatbáziskód diff üres, drift v22 dump diff
 A workflow build/publish jobjai a manual verify eseményen szabályosan skipped;
 nem készítettek HUMAN APK-t.
 
-Végső státusz: **a csomag BLOCKED, nem teljes**. A waveform helyi és teljes
+Első kör lezárása, a későbbi folytatás előtt: **a csomag BLOCKED, nem teljes**. A waveform helyi és teljes
 regressziós kapuja zöld; a fejléc és privacy natív elfogadása a mérőteszt miatt
 hiányzik. Nincs V6 HUMAN build-SHA, APK-hash vagy letöltési link, mert HUMAN
 buildet nem indítottunk. A vizsgált/pusholt alkalmazás-SHA:
@@ -309,3 +317,83 @@ szintetikus processzt. Ez megtartja a taskot és fájlokat, nem töröl adatot,
 nem állít stopped package állapotot. Utána továbbra is üres PID kell a
 screenshot előtt. Személyes telefonon a script a qemu guardon megáll.
 A production védelem és alkalmazáskód továbbra is változatlan.
+
+### Külső Maven 429, változatlan source egyszeri újrafuttatása
+
+[49344039899](https://github.com/elizerpist/hajnal/actions/runs/49344039899),
+`a7736a6eb43fae3f744fc5526710fdeb5d0584c2`: a kör a mérés előtt elbukott,
+Maven Central HTTP429 a Kotlin 2.0.21 stdlib/plugin API/BOM POM-letöltésein.
+Ez külső dependency transport hiba, nem új alkalmazás- vagy próbaviselkedési
+regresszió. Helyi hálózatról a canonical repo.maven.apache.org, repo1.maven.org
+és Google Central mirror ugyanarra a stdlib POM-ra mind HTTP200/2322 bájt,
+azonos SHA-256: `fcbada4cd2e9f39658293570ef613752331db69fd1dad1cabaa60548403e17da`.
+Ez nem bizonyítja a következő Actions runner hálózatát; egyszer új,
+változatlan source futás indul a friss elérhetőségi kontroll után. Nincs
+verzió-, repository-, aláírási vagy alkalmazáskód-változtatás, nincs automatikus
+újraindítási ciklus. A felhasználó folytatási utasítása szerint az APK-ig
+visszük a munkát.
+
+## Natív GREEN – a7736a6e
+
+[49345689100](https://github.com/elizerpist/hajnal/actions/runs/49345689100),
+exact source `a7736a6eb43fae3f744fc5526710fdeb5d0584c2`: mindkét funkcionális
+kapu exit0 (`ime_status=0`, `privacy_status=0`), eredményartifact feltöltve.
+369 érvényes IME-frame, üres violations. Első/második nyitás saját natív
+köztes magasságainak száma: mód1 2/4, mód3 3/4; mind a négy saját end és
+progress1 végponttal, zárások inset0-val. Az emulátor nem fizikai baseline.
+
+Két privacy JUnit külön **OK (1 test)**. A 16 közvetlen frame, a másik app
+felőli kép és zárolt visszatérés mind D=0. Az `am kill` után ellenőrzött saját
+PID lezárása sikeres, a screenshot előtt PID ténylegesen hiányzik; a külön
+utólagos osztályozás `process_was_absent=true`, D=0, A=87599, B=0.
+A végső négy route-kép közvetlenül átnézve: közvetlen C takaró, billentyűzetes
+C középen korábbi A-kártyával, másik app felől és processz nélkül A cián
+kártya. Nincs B statikus szem. A 37 „eye” árnyalatú pixel a task fejlécikonja,
+nem középre tett szem; a screenshoton is ez látszik. Az effektív AppTask
+háttér `ff00c8e8`, label Hajnal; a megőrzött eredeti fejlécikon vizuálisan is
+látszik. Az instrumentation utáni dumpsys már csak Settings taskot tartalmaz;
+a runtime háttér/label bizonyítéka a tesztben kiolvasott AppTask és assert,
+nem ez az utólagos dump.
+
+Ezen az API35 AOSP launcheren a cache-elt kártya színt támogat, B szem nincs
+igazolva. A production helper a meglévő Hajnal-témaszínt adja, a szem a live
+takarón marad. Fizikai Nothing/iPhone nélkül nincs telefonos ikon- vagy
+frame-garancia; ezt az APK átadásánál is kimondjuk. A szoftveres átvételi
+lista elérhető ellenőrzései zöldek, a fizikai elfogadás az owner APK utáni
+próbája. A következő kapu a HUMAN workflow teljes exact-SHA ellenőrzése.
+
+
+## HUMAN v145 átadás és tényleges fájlellenőrzés
+
+[49348080286](https://github.com/elizerpist/hajnal/actions/runs/49348080286),
+source `a7736a6eb43fae3f744fc5526710fdeb5d0584c2`, **attempt1 SUCCESS**.
+A teljes `ci_verify.sh` a build előtt befejeződött: 643 fájl 0 formázási
+eltéréssel, No issues found, **1573/1573 PASS**, codegen és drift v22 diff
+üres. A jóváhagyott workflow egyetlen normál `--target lib/main.dart`
+profile HUMAN APK-t épített/aláírt, versionCode 145. A kiadási vezérlőág
+fast-forwarddal jutott az exact SHA-ra; force push és második HUMAN nem volt.
+
+Ténylegesen letöltött fájl:
+`/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_a7736a6eb43f.apk`
+(**429365432 bájt**). A teljes helyi bájtsor SHA-256:
+`7569fa0e279b0a473923849446347953ec6d6aa4b7cc19c3f1106e315793cbe4`.
+Egyezik a candidate/artifact JSON-nal és a GitHub release-asset digesttel.
+A fájl nem a natív debug/harness APK.
+
+Ubuntu proot `aapt` és `apksigner verify --verbose --print-certs` exit0:
+csomag `hu.elizerpist.hajnal`, versionCode **145 > V5 144**, ARM64 támogatás;
+ugyanaz a Hajnal aláíró, certificate SHA-256
+`1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`.
+A tényleges manifest BUILD_COMMIT értéke a teljes a7736a6e source SHA,
+allowBackup=false, a debug RecentsPrivacyProbeActivity nincs benne.
+A foglalás, exact draft, run/attempt, candidate/artifact hash, aláíró és
+build előtti teljes verify sorrend külön összevetve; minden assert PASS.
+Metaadatok és nyers aapt/apksigner bizonyíték: `human-metadata/`.
+Összesítők: `delivery.json`, `ci-verification.json`, `human-ci-result.txt`.
+
+Az elérhető szoftveres átvételi feltételek DONE. Fizikai Nothing/iOS próba és
+a Nothing cached középső szemének pozitív támogatása nincs mérve; az AOSP
+kontroll szín-fallbackjét nem általánosítjuk telefonos bizonyítékká. A valódi
+app capture-védelme, feloldása, mentése, backupja és adatbázissémája megmaradt.
+Az APK-t az agent nem telepítette és személyes alkalmazásadatot nem törölt.
+Ez a lezáró commit kizárólag journal/bizonyíték; nem indít új APK-kört.

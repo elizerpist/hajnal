@@ -1,35 +1,68 @@
 {
-  "commit": "0f1245a7c6cb48a599a0beffe4f64837cc051cc9",
+  "commit": "a7736a6eb43fae3f744fc5526710fdeb5d0584c2",
   "native": {
-    "run": 49323767627,
-    "attempt": 1,
-    "conclusion": "failure",
-    "artifact_id": 16773474039,
-    "artifact_name": "native-audio-v6",
-    "debug_assemble": "success",
-    "ime_test": {
-      "passed": 0,
-      "failed": 1,
-      "first_error": "Guarded function conflict: postFrame sampleFrame tester.element line67 overlaps WidgetTester.pump line152",
-      "final_expectation": "inset greater than 0; actual 0.0",
-      "usable_trace_frames": 0
-    },
-    "privacy_probe": "not reached"
-  },
-  "full_verify": {
-    "run": 49323777242,
+    "run": 49345689100,
     "attempt": 1,
     "conclusion": "success",
-    "head_sha": "0f1245a7c6cb48a599a0beffe4f64837cc051cc9",
-    "tests_passed": 1572,
+    "ime_test": {
+      "passed": 1,
+      "frames": 369,
+      "violations": [],
+      "intermediate_counts": {
+        "1/first": 2,
+        "1/second": 4,
+        "3/first": 3,
+        "3/second": 4
+      }
+    },
+    "privacy_tests_passed": 2,
+    "process_was_absent": true,
+    "all_protected_pixels": 0,
+    "cached_source": "A_task_background_only",
+    "B_drawable_pixels": 0
+  },
+  "human": {
+    "run": 49348080286,
+    "attempt": 1,
+    "conclusion": "success",
+    "full_tests_passed": 1573,
     "analyze": "No issues found",
-    "format_files": 642,
+    "format_files": 643,
     "format_changed": 0,
     "generated_database_diff": "empty",
     "schema_version": 22,
-    "schema_diff": "empty"
+    "schema_diff": "empty",
+    "version_code": 145,
+    "entrypoint": "lib/main.dart",
+    "download": "complete; hash/signature/package/version/manifest verified",
+    "sha256": "7569fa0e279b0a473923849446347953ec6d6aa4b7cc19c3f1106e315793cbe4"
   },
-  "human_build": "not dispatched; required native gate failed",
-  "retry_count": 0,
-  "physical_device_claim": false
+  "history": [
+    {
+      "run": 49323767627,
+      "result": "guarded frame callback failure; zero valid native frames"
+    },
+    {
+      "run": 49333491828,
+      "result": "IME PASS; nullable androidTest compile error"
+    },
+    {
+      "run": 49335827052,
+      "result": "IME PASS; screenshot preceded overview"
+    },
+    {
+      "run": 49338278208,
+      "result": "IME PASS; incomplete debug inactive cover and multiwindow overview lookup"
+    },
+    {
+      "run": 49341408569,
+      "result": "IME and two routes PASS; am kill left PID alive"
+    },
+    {
+      "run": 49344039899,
+      "result": "Maven Central HTTP429 before measurement"
+    }
+  ],
+  "physical_device_claim": false,
+  "nothing_cached_center_eye_support": "unverified; safe fallback preserved"
 }

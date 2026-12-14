@@ -114,9 +114,9 @@ indult.
 
 | Hatókör | Állapot | Bizonyíték / korlát |
 |---|---|---|
-| Publikus opaque task háttér és változatlan appikon/címke | PARTIAL | új boundary PASS; natív fordítás és effektív metadata CI-re vár |
-| Capture/lifecycle/iOS megőrzése | PARTIAL | source diff + teljes CI 1572 PASS; natív/valódi eszközös mérés nem történt |
-| A/B/C két út, billentyűzet, visszatérés, processz nélkül | BLOCKED | az előző IME mérőteszt elbukott, privacy kontroll nem indult |
+| Publikus opaque task háttér és változatlan appikon/címke | PARTIAL | DONE: API35 native AppTask háttér/label PASS, eredeti fejlécikon képen megőrizve |
+| Capture/lifecycle/iOS megőrzése | PARTIAL | source diff + exact-SHA HUMAN 1573 PASS, szintetikus natív D=0; fizikai eszköz nem mért |
+| A/B/C két út, billentyűzet, visszatérés, processz nélkül | DONE | 49345689100: 2 JUnit PASS, PID hiánya igazolt, cached A és D=0 |
 | Nothing középre tett háttérszem támogatás | BLOCKED | fizikai Nothing nélkül nincs igazolt megoldás; safe fallback marad |
 | Fizikai iPhone és régebbi Android | BLOCKED | nincs eszköz; a megőrzött forrás és modellteszt nem eszközbizonyíték |
 
@@ -140,3 +140,23 @@ futásban a production debug app lefordult, de a korábbi IME integration test
 és A/B/C mérés ezért **nem futott le**. Ez nem launcher- vagy ikoneredmény.
 Nincs újrapróbált build-loop és nincs HUMAN dispatch. Pontos stack és állapot:
 `native-ci-failure.txt`, `ci-verification.json`, pusholt V6 átvételi journal.
+
+
+## Végső zöld eredmény
+
+A [49345689100](https://github.com/elizerpist/hajnal/actions/runs/49345689100)
+exact a7736a6e natív kontrollban az IME és mindkét privacy JUnit zöld.
+A korábbi debug próba hiányzó inactive C-takarása és az overview/PID mérési
+feltételei javítva; a production LockGate/capture állapotgép változatlan.
+A képek közvetlenül átnézve: közvetlenül C live takaró; másik app felől és
+processz nélkül A task háttér. B arany háttér=0, D=0, a 37 eye-árnyalatú pixel
+a fejléc eredeti appikonja. A billentyűzetes képen a korábbi task A-ja és az
+aktuális C egyszerre szerepel, ezt nem nevezzük egyetlen kártya forrásának.
+A cached képen nincs középre tett szem. Runtime AppTask háttér ff00c8e8,
+label Hajnal; a task fejlécikonját a screenshot is őrzi. Fizikai Nothing
+nélkül itt nincs pozitív centered-eye támogatás, safe fallback marad.
+
+A [HUMAN 49348080286](https://github.com/elizerpist/hajnal/actions/runs/49348080286)
+SUCCESS; teljes 1573-as suite és normál main.dart v145. A helyi APK aláírása,
+csomagja, verziója, full SHA-ja és allowBackup=false manifestje ellenőrizve;
+a probe hiányzik a HUMAN-ból. Végső fájlazonosság: `delivery.json`.

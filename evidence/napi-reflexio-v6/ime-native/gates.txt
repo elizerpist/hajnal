@@ -1,0 +1,2 @@
+ime_status=0
+privacy_status=0

@@ -1,0 +1,10 @@
+{
+  "file": "process-gone.png",
+  "A_background_pixels": 87599,
+  "B_drawable_pixels": 0,
+  "B_eye_pixels": 37,
+  "C_live_pixels": 72,
+  "D_protected_pixels": 0,
+  "source": "A_task_background_only",
+  "process_was_absent": true
+}
