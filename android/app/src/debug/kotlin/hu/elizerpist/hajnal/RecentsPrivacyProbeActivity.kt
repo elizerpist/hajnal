@@ -12,6 +12,7 @@ import android.widget.TextView
 
 /** A new, isolated debug task. It never opens Flutter or the user's data. */
 class RecentsPrivacyProbeActivity : Activity() {
+    private var covered = false
     companion object {
         const val BACKGROUND_A = 0xff00c8e8.toInt()
         const val COVER_C = 0xffff00b8.toInt()
@@ -41,8 +42,9 @@ class RecentsPrivacyProbeActivity : Activity() {
         setContentView(content)
     }
 
-    override fun onPause() {
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    private fun cover() {
+        if (covered) return
+        covered = true
         setContentView(TextView(this).apply {
             text = "C: LIVE SYNTHETIC COVER"
             gravity = Gravity.CENTER
@@ -50,6 +52,17 @@ class RecentsPrivacyProbeActivity : Activity() {
             setTextColor(Color.BLACK)
             setBackgroundColor(COVER_C)
         })
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        // Flutter maps a resumed but unfocused window to inactive; mirror its live cover.
+        if (!hasFocus) cover()
+        super.onWindowFocusChanged(hasFocus)
+    }
+
+    override fun onPause() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        cover()
         super.onPause()
     }
 }

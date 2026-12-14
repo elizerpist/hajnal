@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import kotlin.math.abs
+import javax.xml.parsers.DocumentBuilderFactory
 
 @RunWith(AndroidJUnit4::class)
 class RecentsPrivacyProbeTest {
@@ -25,11 +27,25 @@ class RecentsPrivacyProbeTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val directory get() = File(context.getExternalFilesDir(null), "privacy-v6").apply { mkdirs() }
 
+    private fun hasOverview(file: File): Boolean {
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(file).getElementsByTagName("node")
+        return (0 until nodes.length).any {
+            val attributes = nodes.item(it).attributes
+            attributes.getNamedItem("resource-id")?.nodeValue?.endsWith(":id/overview_panel") == true &&
+                attributes.getNamedItem("visible-to-user")?.nodeValue == "true"
+        }
+    }
+
     private fun openRecents(name: String) {
         assertTrue("Recents input must be accepted", device.pressRecentApps())
-        val launcher = requireNotNull(device.launcherPackageName)
-        val entered = device.wait(Until.hasObject(By.res(launcher, "overview_panel")), 10000)
-        device.dumpWindowHierarchy(File(directory, "$name-ui.xml"))
+        val hierarchy = File(directory, "$name-ui.xml")
+        val deadline = SystemClock.uptimeMillis() + 10000
+        var entered: Boolean
+        do {
+            device.dumpWindowHierarchy(hierarchy)
+            entered = hasOverview(hierarchy)
+        } while (!entered && SystemClock.uptimeMillis() < deadline)
         if (!entered) device.takeScreenshot(File(directory, "$name-not-entered.png"))
         assertTrue("Launcher overview must be visible before sampling", entered)
     }

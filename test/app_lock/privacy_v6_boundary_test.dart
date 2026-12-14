@@ -64,6 +64,11 @@ void main() {
       );
       expect(probe, contains('RecentsPrivacy.apply(this, BACKGROUND_A)'));
       expect(probe, contains('C: LIVE SYNTHETIC COVER'));
+      expect(
+        probe,
+        contains('override fun onWindowFocusChanged(hasFocus: Boolean)'),
+      );
+      expect(probe, contains('if (!hasFocus) cover()'));
       for (final forbidden in [
         'SQLite',
         'sharedPreferences',

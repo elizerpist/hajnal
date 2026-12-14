@@ -260,3 +260,29 @@ A billentyűzetes eset a valódi IME-csomag láthatóságát is megköveteli.
 A process-gone út `am start -W` és külön shell UI-dump segítségével várja
 az elindult Activityt/overview-t; a screenshot előtt nem indítjuk újra az
 alkalmazás processzét. Nincs production változás vagy capture-engedmény.
+
+### A debug live kontroll és a többablakos overview olvasása
+
+[49338278208](https://github.com/elizerpist/hajnal/actions/runs/49338278208),
+`5d502fb5fe6d9f17007ac2a50b12dedfd4b5abea`: IME ismét PASS. A mentett XML-ben
+és képen tényleges `com.android.launcher3:id/overview_panel`/Hajnal task van,
+de a UiDevice selector nem jelezte; az XML egyszerre taskbar, launcher és
+SystemUI ablakgyökereket tartalmaz. A kontroll ezért az általa már mentett
+nyilvános UI-hierarchia tényleges látható overview node-ját ellenőrzi,
+nem a lekérdezett default launcher csomagnévből következtet a belépésre.
+
+A screenshoton a szintetikus D a Recents élő csempéjén maradt. Ez a debug
+kontroll hiányossága: a plain Activity csak pause-nál tett C takarót, miközben
+Android overview-ban az ablak már fókuszt vesztett, de az Activity még élhet.
+A production app ezzel szemben Flutter inactive-nál már elrejti a tartalmat:
+`hajnal_app.dart` → `LockController.inactive()` → `LockGate` Offstage + cover.
+A használt Flutter SDK `LifecycleChannel.java` közvetlenül olvasva igazolja:
+Resumed + window focus false → inactive. A kontroll ezt a meglévő live cover
+viselkedést tükrözi `onWindowFocusChanged(false)` C-takarással; a FLAG_SECURE
+pause-védelme és a screenshot-tiltás változatlan. Az éles kódhoz nem nyúltunk.
+Az előző kör nem tekinthető adatvédelmi PASS-nak. Az új boundary teszt a debug
+kontroll korai C-takarását is megköveteli; a D=0 kapu megmarad.
+A frissített privacy boundary suite **2/2 PASS**, exit0; `bash -n` és
+whitespace gate zöld. A production `lib/`, main Android, iOS és adatbázis
+változatlan az első teljes zöld kapuhoz képest. A debug kontroll módosítása
+nem kerül a profile HUMAN variánsba.
