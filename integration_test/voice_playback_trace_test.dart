@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrintDone;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -300,6 +301,8 @@ void main() {
       for (final line in trace) {
         debugPrint(line);
       }
+      // The throttled Android log must finish before the test app is removed.
+      await tester.runAsync(() => debugPrintDone);
       await tester.pumpWidget(const SizedBox());
       await native.cancel();
       await tester.runAsync(voice.close);

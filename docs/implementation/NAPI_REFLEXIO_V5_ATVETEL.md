@@ -132,3 +132,23 @@ Nincs újrapróbált Actions-futás, release draft, HUMAN build vagy új APK;
 a kiadási vezérlőág változatlan. APK SHA-256 és letöltés ezért nincs.
 Az eredeti telefonos visszaugrás oka és a fizikai elfogadás továbbra is nyitott.
 A felhasználó kifejezett utasítása szerint nincs build-loop.
+
+
+## Folytatás a HUMAN APK-ig
+
+A felhasználó új utasítása: „addig ne állj meg még nincs apk”; ez felülírja
+az előző CI-blokknál történő megállást. A `d73ee7c8` forráson új natív
+kontroll és teljes verify indult. A korábbi HTTP429 ezúttal nem jelentkezett.
+A natív teszt 1/1 PASS: rövid start/drop és hosszú címkeváltás átment, de
+az exportkapu hibázott. A 108 soros artifact trace-ből hiányzott az utolsó
+`result=pass` jel és a késői diagnosztikai sorok; a log csak #77-ig jutott.
+
+Kompakt kapu a tesztharness javításához: tulajdonos az egyetlen natív
+`voice_playback_trace_test.dart`; a meglévő Flutter `debugPrintDone` Future-t
+várja ki teardown előtt. Nem írunk második loggert, nem módosul alkalmazás,
+audio-állapot vagy capture-védelem. A pinelt Flutter `foundation/print.dart`
+forrása szerint a debugPrint throttled, külön completion Future-rel.
+RED bizonyíték az exportkapu hiányzó lezárása az
+[49292651535 futásban](https://github.com/elizerpist/hajnal/actions/runs/49292651535).
+GREEN feltétel: natív teszt és a változatlan teljes trace-exportkapu is zöld,
+start/drop/long mezők és zárójel egyaránt megmaradnak.

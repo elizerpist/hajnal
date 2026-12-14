@@ -481,3 +481,17 @@ beépített hálózati retry-ja nem kézi CI-újraindítás; a futás nem lett r
 Az eredeti telefonos hangugrás oka nyitott. Fizikai Android/iPhone mozgás,
 Nothing Recents-szemikon és új Swift-kód iOS-fordítása nem ellenőrzött.
 A záró commit kizárólag dokumentáció/bizonyíték; nem indít új buildet.
+
+
+### V5 folytatás – felhasználói utasításra az APK-ig
+
+Az új „addig ne állj meg még nincs apk” utasítás feloldotta az előző stopot.
+A [49292651535 natív kontroll](https://github.com/elizerpist/hajnal/actions/runs/49292651535)
+a `d73ee7c82b1b1b6206098c130e5a5b98ff93310b` forráson már buildelt és
+**1 natív teszt átment**: a rövid hang start/drop és a hosszú címkeváltás is.
+A job mégis piros, mert a throttled debugPrint a test-app eltávolítása előtt
+csak #77-ig írta ki a trace-t; a lezáró marker hiányzott (108 soros artifact).
+Ez mérési exporthiba, nem bizonyított lejátszási hiba. A harness most a
+meglévő Flutter debugPrintDone Future-t várja ki teardown előtt. Nem lett
+új logger vagy alkalmazáskód-változás. A változatlan exportkapu újramérése
+következik. A telefonos tünet oka továbbra sem igazolt.
