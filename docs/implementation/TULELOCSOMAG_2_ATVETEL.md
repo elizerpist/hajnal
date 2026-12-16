@@ -213,3 +213,18 @@ Az utolsó helyi P2 képernyő/paritás/record-stop kör 7/7 PASS, a Gyakorlás
 öt vizuális próbája is átment. A teljes közös online regresszió, Android
 natív kontroll és HUMAN APK még hátravan. A táblázatot csak a tényleges
 kapueredményekkel zárjuk.
+
+Az első közös online CI (`49771643300`, forrás `ef8dbe258360b834906ba12a26eb9fdc71a1c7c1`)
+1673 PASS / 4 FAIL eredménye négy régi migrációs fixture összehasonlítását
+jelölte. Az eltérés kizárólag az új, üres practice_entries tábla SQLite által
+létrehozott nulla AUTOINCREMENT számlálója volt; a régi sorok, rowid-k és
+számlálók egyeztek. Közös, tesztoldali projekció csak ezt az egy, igazoltan
+üres/seq=0 sort veszi ki a régi snapshotból. Negatív kontroll ellenőrzi,
+hogy régi számláló változása megmarad az összehasonlításban, új nemnulla
+számláló vagy új tartalom pedig hibát dob. A régi rollback-ellenőrzés
+változatlanul minden sort vizsgál. Egy később elért cím-séma elvárás a cím
+név szerinti oszlopát ellenőrzi az utolsó oszlop feltételezése helyett.
+Az alkalmazáskód e korrekcióban változatlan. Képfájlmentés nélkül, a CI
+beállításával futtatva is 7/7 PASS a P2 célzott köre.
+A javított migrációs fixture-k és a két negatív kontroll közös újrafuttatása
+10/10 PASS; a teljes online ellenőrzés az új commiton ismét szükséges.

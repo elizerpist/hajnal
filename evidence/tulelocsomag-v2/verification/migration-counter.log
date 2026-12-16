@@ -1,0 +1,16 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/helpers/migration_row_projection_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/helpers/migration_row_projection_test.dart: only the absent or new zero counter is outside the old snapshot
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/helpers/migration_row_projection_test.dart: nonzero new counter and nonempty new table fail closed
+00:04 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_title_migration_test.dart: v19 upgrade adds nullable titles and answer table preserving every old row and schema object
+00:08 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/reflection_title_migration_test.dart: v20 upgrade adds nullable reflection title and answer table preserving every old row and schema object
+00:11 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/voice_title_migration_test.dart: failed v20 title upgrade keeps the old version and all data
+00:12 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/voice/reflection_title_migration_test.dart: failed v21 reflection title upgrade keeps the old version and all data
+00:22 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/alkony_v4_v19_migration_test.dart: station rowids survive a non-contiguous v18 save
+00:24 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/alkony_v4_v19_migration_test.dart: old application v18 save upgrades with every table row preserved
+00:24 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/alkony_v4_v19_migration_test.dart: new edge stations persist and 3x3 beyond the board is rejected
+00:25 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/milestones/alkony_v4_v19_migration_test.dart: failed v19 rebuild rolls back all rows, schema and version
+00:26 +10: All tests passed!

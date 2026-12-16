@@ -10,6 +10,7 @@ import 'package:hajnal/features/milestones/domain/milestone_definition.dart';
 import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+import '../helpers/migration_row_projection.dart';
 
 // Generated with the aa10bb3 app and its v18 schema, not a personal save.
 const _fixture = 'test/fixtures/alkony_v4/synthetic_v18.db';
@@ -71,7 +72,7 @@ void main() {
     await WaterBoardRepository(db).load();
     await db.close();
     final upgraded = sqlite.sqlite3.open(fixture.path);
-    expect(_allRows(upgraded), {
+    expect(projectEmptyPracticeEntryCounter(upgraded, _allRows(upgraded)), {
       ...before,
       'reflection_practice_answers': <String>[],
       'practice_entries': <String>[],
@@ -112,7 +113,7 @@ void main() {
         'ok',
       );
       expect(upgraded.select('PRAGMA foreign_key_check'), isEmpty);
-      expect(_allRows(upgraded), {
+      expect(projectEmptyPracticeEntryCounter(upgraded, _allRows(upgraded)), {
         ...before,
         'reflection_practice_answers': <String>[],
         'practice_entries': <String>[],

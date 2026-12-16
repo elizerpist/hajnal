@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+import '../helpers/migration_row_projection.dart';
 
 // Frozen original v19 schema and synthetic data; never a personal save.
 File _legacy(Directory directory) {
@@ -111,7 +112,10 @@ void main() {
       final upgraded = sqlite.sqlite3.open(file.path);
       addTearDown(upgraded.dispose);
       expect(upgraded.select('PRAGMA user_version').single.values.single, 24);
-      expect(_rows(upgraded, columns), before);
+      expect(
+        projectEmptyPracticeEntryCounter(upgraded, _rows(upgraded, columns)),
+        before,
+      );
       final newDefinitions = _columnDefinitions(upgraded);
       for (final table in oldDefinitions.keys) {
         expect(
