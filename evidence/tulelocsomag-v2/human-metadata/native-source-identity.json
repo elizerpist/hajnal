@@ -1,0 +1,34 @@
+{
+  "measuredSha": "ff773889c9dd7c3b68126899ad1a9aaccd05ebdd",
+  "nativeRun": 49799295902,
+  "buildSha": "c026391ee0cf125225169e94327dd96c9a5d00f7",
+  "changedPaths": [
+    "docs/implementation/TULELOCSOMAG_2_ARTWORK_ELLENORZES.md",
+    "docs/implementation/TULELOCSOMAG_2_ATVETEL.md",
+    "evidence/tulelocsomag-v2/verification/image-provider-fix.json",
+    "evidence/tulelocsomag-v2/verification/native-archive.json",
+    "evidence/tulelocsomag-v2/verification/native-final.json",
+    "test/milestones/support/reward_test_helpers.dart",
+    "test/milestones/v5_reward_pixels_test.dart",
+    "test/milestones/v6_snow_visual_test.dart"
+  ],
+  "identicalTrees": {
+    "lib": "a38219d39b22de95279a74e61cf4294eef6813fe",
+    "android": "546a4954b9cbcfaf329da9c4241f99df22c8086d",
+    "assets": "613d505e3c908505ba920e23506290abd113c695",
+    "pubspec.yaml": "a4496f23116b13ebf58c7b68b1b91e85889f353c",
+    "pubspec.lock": "698ee3167c0ce4c1bd309add3061d9991f6a558a",
+    "drift_schemas": "0bf5b18e42847facab5f10e9386bd8a28f312cec",
+    "integration_test": "91804de0a75f1d0247705da2221ca74bfe4bf404",
+    "scripts": "95aa9b7bacc92a11635119a09b0ddebf7ca1df8c",
+    ".github": "ea2a8d8424d3bcca9b4dd93c7fc09021b11d3974",
+    "test/reflection": "5cd9099a078d4c2a4e19562c33eaa287ddb8a67f",
+    "test/voice": "e99143b6a1464e143caf17878931638fe25be61f",
+    "test/dashboard": "e56c989db018de4f133c879951bea7d4261c5af3",
+    "test/panic": "923a8ade34166f33548c7d03e530541cd3c9c40e",
+    "test/widget_test.dart": "3f3166b68313ae321b1f5bcbcf34862129dee5e9",
+    "test/theme": "de289bdc83a32fee476bec0199c98fc8064b4390"
+  },
+  "verifiedAtUtc": "2026-12-16T13:32:32.718864+00:00",
+  "meaning": "Identical production and native measurement inputs; original native SHA retained. Not an APK byte-identity claim."
+}

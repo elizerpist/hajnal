@@ -1,0 +1,42 @@
+{
+  "commit": "c026391ee0cf125225169e94327dd96c9a5d00f7",
+  "package": "hu.elizerpist.hajnal",
+  "versionCode": 146,
+  "versionName": "1.0.0",
+  "sha256": "a444b52f7d01fc0d35137d8b16cde2406a10aa7fc1b64f14f6b302658346ff24",
+  "signingCertificateSha256": "1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383",
+  "buildTime": "2026-12-16T13:50:10Z",
+  "run": "49808710971",
+  "attempt": "1",
+  "entrypoint": "lib/main.dart",
+  "candidateOnly": true,
+  "bytes": 430190678,
+  "localPath": "/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_c026391ee0cf.apk",
+  "assetApiUrl": "https://api.github.com/repos/elizerpist/hajnal/releases/assets/890694931",
+  "tag": "hajnal-s0-c026391ee0cf",
+  "workflowUrl": "https://github.com/elizerpist/hajnal/actions/runs/49808710971",
+  "downloadedBytesVerified": true,
+  "signatureVerified": true,
+  "allowBackup": false,
+  "probeAbsentFromHuman": true,
+  "nativeRun": 49799295902,
+  "nativeMeasuredSha": "ff773889c9dd7c3b68126899ad1a9aaccd05ebdd",
+  "nativeSourceIdentityVerified": true,
+  "nativeNavigationModes": [
+    "gesture",
+    "threebutton"
+  ],
+  "preflightRun": 49808710971,
+  "physicalPhoneTest": false,
+  "verifiedAtUtc": "2026-12-16T13:53:53.758504+00:00",
+  "publicApkUrl": "https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-c026391ee0cf/hajnal_S0_HUMAN_c026391ee0cf.apk",
+  "publicLinkVerifiedWithoutAuthentication": true,
+  "publicJournalUrl": "https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-c026391ee0cf/TULELOCSOMAG_2_ATADAS.md",
+  "publicJournalVerifiedWithoutAuthentication": true,
+  "combinedScopes": [
+    "survival-kit-2",
+    "practice",
+    "history-reader-and-titles",
+    "calendar"
+  ]
+}

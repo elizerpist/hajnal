@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Hajnal Development, O=Hajnal, C=HU
+Signer #1 certificate SHA-256 digest: 1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383
+Signer #1 certificate SHA-1 digest: 4b8e3d293dd59a1381bf78ac5dd320069ffb57d6
+Signer #1 certificate MD5 digest: 8b7936e1001f6d26f629d02e38083942
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 4096
+Signer #1 public key SHA-256 digest: 41f994e393330d9a0d378b5903d46260590f94df04874462003987381063ad19
+Signer #1 public key SHA-1 digest: 65ba3f95a5e0699e47c5a0d87ebc0d581f0ae117
+Signer #1 public key MD5 digest: 82f6c51f7e7a9e4b7fce202c6270d4b3

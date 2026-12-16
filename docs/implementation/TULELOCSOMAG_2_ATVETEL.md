@@ -78,7 +78,7 @@ az egyetlen Flutter SDK tesztsávot, git/CI/build integrációt; agent nem épí
 | P2-06 | prompt4 | teljes viewport background/legacy5 | négy V2 + legacy5, nincs saját opaque footer/sáv, CTA safe area, theme system fallback | vágatlan képek 2 szélesség, gesture/3button/iOS inset, IME fel/le | DONE |
 | P2-07 | prompt4 | SVG loader/theme/assets | négy valódi SVG, data-role remap, két paletta, cache nincs frame parse/hittest | unit/boundary és natív Flutter renderképek | DONE |
 | P2-08 | prompt2,5 | help, lock/history/style/reflection | segítség1/4 és írás shell, modulok/személyes emlék, reduced motion/nagybetű, capture/Recents és teljes regresszió ép | widget/boundary/full CI, natív kontroll | DONE |
-| P2-09 | prompt5/user | release/journal | egy aláírt normál HUMAN, exact source/hash/cert, tényleges letöltés + pusholt napló | Actions + APK bájt/metaadat | NOT DONE |
+| P2-09 | prompt5/user | release/journal | egy aláírt normál HUMAN, exact source/hash/cert, tényleges letöltés + pusholt napló | Actions + APK bájt/metaadat | DONE |
 
 A fizikai Nothing elfogadást Gergely végzi. Az agent nem távolítja el az appot,
 nem töröl személyes adatot; minden próba szintetikus tárolással fut.
@@ -140,7 +140,7 @@ Többnyire független ownership szerinti munka:
 | N2 | újpromptN2 | shared day style | körselected/today, normál nap keret nélkül, semantics/tapméret | widget/kép | DONE |
 | B1 | újpromptB1 | összes tárolás | kombinációk/törlés/migráció/title/export/reward regresszió | célzott/full suite | DONE |
 | B2 | újpromptB2 | összes UI | kiválasztó/3mód/reader→rename→editor/kalendár, kiskijelző+nagyfont, reprezentatív képek | widget/native + őszinte platformhatár | DONE |
-| B3 | újpromptB3–4/user | közös release | P2+G/D/T/N együtt exactSHA signedHUMAN, elérhető letöltés/hash/signer/ver, Actions és napló | teljesCI+APK bájt/metaadat | NOT DONE |
+| B3 | újpromptB3–4/user | közös release | P2+G/D/T/N együtt exactSHA signedHUMAN, elérhető letöltés/hash/signer/ver, Actions és napló | teljesCI+APK bájt/metaadat | DONE |
 
 ### Közös ellenőrzés közbeni döntések
 
@@ -416,3 +416,24 @@ folytatás szerint nem indítunk új natív vagy vizuális auditot: a zöld
 `49799295902` valódi forrás-SHA-jával és bizonyított inputazonossággal marad
 érvényben. A javított SHA-ra egyetlen HUMAN146 futás indul, változatlan teljes
 CI-/pixel-/aláírási kapukkal; újabb hiba esetén nem következik vak újraindítás.
+
+### Közös HUMAN146 átadás lezárása – 2026-12-16
+
+Build SHA: `c026391ee0cf125225169e94327dd96c9a5d00f7`. Az egyetlen új
+HUMAN futás `49808710971`, attempt1: **SUCCESS**. Teljes ci_verify: 1680/1680
+PASS, statikus elemzés/codegen/schema24 zöld, építés előtt lezárva. A normál
+lib/main.dart aláírt APK 430190678 bájt, helyben teljesen letöltve a
+Download/fluvi mappába. SHA-256:
+`a444b52f7d01fc0d35137d8b16cde2406a10aa7fc1b64f14f6b302658346ff24`.
+Helyi apksigner/aapt: egyező csomag/signer, versionCode146>145, helyes beágyazott
+SHA/ARM64, allowBackup=false, nincs privacy-probe. A public APK-link hitelesítés
+nélkül azonos assetre/méretre/ZIP-prefixre ellenőrizve. A rövid átadási napló
+a release-be feltöltve és teljes tartalmával bejelentkezés nélkül visszaolvasva.
+
+A natív eredmény eredeti forrása ff773889… és futása 49799295902 maradt; a
+buildhez mért inputazonosságot native-source-identity.json rögzíti. Új natív
+vagy vizuális audit és újabb build nem indult. P2-01–09, G1–5, D1–3, T1–3,
+N1–2, B1–3 **DONE**, a dokumentált fizikai Android/native iOS korlátokkal.
+A záró push csak dokumentációt/bizonyítékot tartalmaz, új APK-t nem kér.
+Rövid átadó: TULELOCSOMAG_2_ATADAS.md; gépi bizonyíték: evidence/tulelocsomag-v2/
+delivery.json és human-metadata/.
