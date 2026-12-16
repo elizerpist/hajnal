@@ -1,0 +1,22 @@
+{
+  "hajnal": {
+    "surface": "#F8F1F7",
+    "mist": "#F1DDE9",
+    "warm": "#F6CFBF",
+    "ridge": "#C7AFD9",
+    "depth": "#AA96C8",
+    "water": "#C2BEDF",
+    "leaf": "#91A39A",
+    "light": "#FFF7EF"
+  },
+  "zsalyaproba": {
+    "surface": "#EFF5F1",
+    "mist": "#D6E8DD",
+    "warm": "#F5E0BA",
+    "ridge": "#ACC9BF",
+    "depth": "#82AAA2",
+    "water": "#BED9DE",
+    "leaf": "#6B9482",
+    "light": "#FFF6E7"
+  }
+}
