@@ -300,3 +300,20 @@ hiányának elutasítását és a régi bizonyíték törlését. A watchdog 120
 határát szintetikus időbélyeggel, külön függvényen ellenőrzi. Az eredeti
 11 design input újra byte-azonos; az alkalmazás- és Android-kód változatlan.
 A végső teljes CI és mindkét natív profil még hátravan a HUMAN előtt.
+
+A `fd0236f9f9f8854e3902d085ee267edc8c631f79` natív futásban
+(`49790266156`) a V6 ismét PASS. A P2 első navigációs kérését a gyűjtő
+előtérellenőrzése tévesen elutasította: az Android35 `dumpsys window windows`
+kimenete nem tartalmaz `mCurrentFocus` mezőt. Az ugyanakkor mentett
+`dumpsys activity activities` az app MainActivity-jét mutatja topResumed és
+currentFocus állapotban, a PID él, a közvetlen rendszerképen a V2 első
+állomása látszik. A javítás ezt a tényleges fókuszmezőt tartalmazó lekérdezést
+használja, változatlan exact-package előtérkövetelménnyel és határidővel.
+A fake adb már reprodukálja a mező nélküli window-dumpot, amelyben a puszta
+app-ablak jelenléte nem előtérbizonyíték; az aktivitás külön launcher-fókuszt
+is ad a negatív kontrollhoz. A happy-path az egysoros javítás előtt RED.
+Alkalmazáskód és adatvédelmi feltétel nem változik. Új közös forrásellenőrzés
+és mindkét natív profil szükséges; ebből a futásból P2/G még nem elfogadott.
+
+A fókuszlekérdezés javítása után a teljes hatos harness-kör 6/6 PASS
+(31,486 s); a valóban háttérben lévő app változatlanul elutasítva.

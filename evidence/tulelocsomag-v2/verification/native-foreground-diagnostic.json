@@ -1,0 +1,22 @@
+{
+  "sourceSha": "fd0236f9f9f8854e3902d085ee267edc8c631f79",
+  "actionsRun": "https://github.com/elizerpist/hajnal/actions/runs/49790266156",
+  "accepted": false,
+  "v6Control": "PASS",
+  "panicPracticeGate": "NOT RUN past first navigation request",
+  "lastPhase": {
+    "owner": "panic",
+    "phase": "request-panic-nav-gesture-begin",
+    "us": 299575
+  },
+  "collectorError": "panic-nav-gesture: Synthetic app is not foreground",
+  "windowWindowsHasCurrentFocus": false,
+  "activityCurrentFocus": [
+    "topResumedActivity=ActivityRecord{92b30ab u0 hu.elizerpist.hajnal/.MainActivity t8}",
+    "mCurrentFocus=Window{a5a39d3 u0 hu.elizerpist.hajnal/hu.elizerpist.hajnal.MainActivity}"
+  ],
+  "pid": "2433",
+  "directScreenshotInspection": "Panic V2 stage1 is visible; synthetic debug emulator, not physical acceptance",
+  "fix": "Read actual mCurrentFocus from dumpsys activity activities; require same exact foreground package, retain deadline and failure diagnostics",
+  "regression": "Android35 window-only dump contains an app window but no mCurrentFocus; activity dump either app focus or launcher focus. Existing happy-path test fails before one-line collector fix."
+}

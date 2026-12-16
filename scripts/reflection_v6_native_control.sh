@@ -114,7 +114,7 @@ def foreground(name):
     deadline = time.monotonic() + 5
     state = ''
     while time.monotonic() < deadline:
-        state = adb('shell', 'dumpsys', 'window', 'windows', timeout=3)
+        state = adb('shell', 'dumpsys', 'activity', 'activities', timeout=3)
         if re.search(r'mCurrentFocus=.*hu\.elizerpist\.hajnal/', state):
             return state
         time.sleep(.1)

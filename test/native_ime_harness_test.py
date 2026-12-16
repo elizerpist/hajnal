@@ -98,6 +98,9 @@ elif args[:5] == ['shell', 'settings', 'get', 'secure', 'navigation_mode']:
     actual = '0' if (root / 'navigation.txt').read_text() == 'threebutton' else '2'
     print(('9' if reads == 0 else actual) + '\r')
 elif args[:4] == ['shell', 'dumpsys', 'window', 'windows']:
+    # Android 35 lists app windows here but omits the current-focus field.
+    print('Window #0 Window{123 hu.elizerpist.hajnal/MainActivity}')
+elif args[:4] == ['shell', 'dumpsys', 'activity', 'activities']:
     package = 'hu.elizerpist.hajnal' if os.environ['NATIVE_TEST_FOREGROUND'] == 'yes' else 'launcher'
     print('mCurrentFocus=Window{123 ' + package + '/MainActivity}')
 elif args[:3] == ['shell', 'wm', 'size']:
