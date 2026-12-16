@@ -1,0 +1,20 @@
+{
+  "failedRun": 49802799694,
+  "failedSource": "ff773889c9dd7c3b68126899ad1a9aaccd05ebdd",
+  "apkBuildWasSkipped": true,
+  "cause": "Test precached bare AssetImage rather than the mounted ResizeImage provider; exact-provider wait and explicit decode error assertion replace the wrong readiness condition.",
+  "productionChanged": false,
+  "pixelAssertionsRelaxed": false,
+  "negativeControlPreserved": true,
+  "targetedTests": {
+    "passed": 15,
+    "failed": 0,
+    "seconds": 52
+  },
+  "analysis": {
+    "issues": 0,
+    "seconds": 19.4
+  },
+  "nativeRunReused": 49799295902,
+  "nativeMeasuredSource": "ff773889c9dd7c3b68126899ad1a9aaccd05ebdd"
+}

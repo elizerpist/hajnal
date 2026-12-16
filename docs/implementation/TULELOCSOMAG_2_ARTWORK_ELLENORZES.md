@@ -123,3 +123,17 @@ a háromgombos sötétítő réteghez a contrast-enforced false szabályt írja 
 Ettől nem változik a képrögzítés, a Recents vagy az alkalmazászár védelme.
 A stílusmezők widgettesztje nem állítja, hogy minden launcher/OS engedi ugyanazt;
 a natív képeknek kell igazolniuk az adott platform kimenetét.
+
+## Végső natív kiegészítés – 2026-12-16
+
+Forrás ff773889c9dd7c3b68126899ad1a9aaccd05ebdd, Actions 49799295902: minden
+natív és privacy kapu PASS. Közvetlenül átnézett 24 rendszerkép és 7 Flutter-pár
+igazolja mind a 4 állomást, a 3 fókuszmódot és mindkét Android navigációt, a
+háromgombos IME fel/le párt is. Saját footer-csík vagy kemény háttérvágás nincs.
+Az Android IME a saját fekete alsó rendszerfelületét adja; csukott IME-nél
+az app témaszínű kompozitja tér vissza. A 8 állomáskép rendszerhatárán legfeljebb
+1/255 csatornaeltérés, a legalsó pixel a témaszíntől is legfeljebb 1/255-re van.
+A 2 natív MP4 hibamentesen dekódolható (17,124 s / 484 és 14,397 s / 417 frame), a
+valós IME-frame/állapot kapu mind a 3 módban és megszakításnál PASS. A korábbi
+natív bizonyítási hiány lezárult. Fizikai Nothing és natív iOS továbbra sem
+ellenőrzött; a korábbi iOS képek szimulált insets-kontrollok.

@@ -363,13 +363,13 @@ void main() {
             ),
           ),
         );
-        await tester.runAsync(
-          () => precacheImage(
-            const AssetImage(_card),
-            tester.element(find.byType(StationCardArt)),
+        await waitForDecodedImage(
+          tester,
+          find.descendant(
+            of: find.byType(StationCardArt),
+            matching: find.byType(Image),
           ),
         );
-        await tester.pumpAndSettle();
         final (image, rgba) = (await tester.runAsync(
           () => _capture(
             tester,
@@ -471,13 +471,13 @@ void main() {
             ),
           ),
         );
-        await tester.runAsync(
-          () => precacheImage(
-            const AssetImage(_card),
-            tester.element(find.byType(StationCardArt)),
+        await waitForDecodedImage(
+          tester,
+          find.descendant(
+            of: find.byType(StationCardArt),
+            matching: find.byType(Image),
           ),
         );
-        await tester.pumpAndSettle();
         final (image, rgba) = (await tester.runAsync(
           () => _capture(tester, 'kartya-negative-$active-$dpr', dpr: dpr),
         ))!;

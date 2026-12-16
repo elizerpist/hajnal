@@ -306,13 +306,13 @@ void main() {
               ),
             ),
           );
-          await tester.runAsync(
-            () => precacheImage(
-              AssetImage(asset),
-              tester.element(find.byType(StationCardArt)),
+          await waitForDecodedImage(
+            tester,
+            find.descendant(
+              of: find.byType(StationCardArt),
+              matching: find.byType(Image),
             ),
           );
-          await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           final data = (await tester.runAsync(() => _save(tester, name, dpr)))!;
           data['outerRectPhysical'] = [16 * dpr, 16 * dpr, 48 * dpr, 48 * dpr];

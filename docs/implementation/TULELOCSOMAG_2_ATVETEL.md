@@ -70,14 +70,14 @@ az egyetlen Flutter SDK tesztsávot, git/CI/build integrációt; agent nem épí
 
 | ID | Forrás | Kódterület | Elfogadási feltétel | Igazolás | Állapot |
 |---|---|---|---|---|---|
-| P2-01 | prompt1 | PanicPage, PanicController | két egymást követő azonos komponensű belépés, 7/4, rapid tap guard | valós menü widget teszt | PARTIAL |
-| P2-02 | prompt2 | SurvivalController, V2 page | négy állomás, opcionális légzés/javaslatok, három külön ág, restart explicit | unit + widget | PARTIAL |
-| P2-03 | prompt1–2 | session/store/saver | külön kulcs, abszolút idő/draft/ID, expiry nem léptet, save/update/skip/failure/idempotencia | unit/repository + menüből váltott újranyitás | PARTIAL |
-| P2-04 | prompt3 | közös editor shell + voice + panic repo | azonos inline teljes oldal/title/prompt/rail/FAB/memo, panic owner, audio-only, nincs modal/daily write | boundary/widget/repository/migration | PARTIAL |
-| P2-05 | prompt3 | shared shell/IME/preference/button | ugyanott 1→2→3→1, köztes nyitás/zárás/reversal, stabil dokumentum/fókusz/kurzor/kompozíció/recording | régi V6 és új paritás/frame teszt | PARTIAL |
-| P2-06 | prompt4 | teljes viewport background/legacy5 | négy V2 + legacy5, nincs saját opaque footer/sáv, CTA safe area, theme system fallback | vágatlan képek 2 szélesség, gesture/3button/iOS inset, IME fel/le | PARTIAL |
-| P2-07 | prompt4 | SVG loader/theme/assets | négy valódi SVG, data-role remap, két paletta, cache nincs frame parse/hittest | unit/boundary és natív Flutter renderképek | PARTIAL |
-| P2-08 | prompt2,5 | help, lock/history/style/reflection | segítség1/4 és írás shell, modulok/személyes emlék, reduced motion/nagybetű, capture/Recents és teljes regresszió ép | widget/boundary/full CI, natív kontroll | PARTIAL |
+| P2-01 | prompt1 | PanicPage, PanicController | két egymást követő azonos komponensű belépés, 7/4, rapid tap guard | valós menü widget teszt | DONE |
+| P2-02 | prompt2 | SurvivalController, V2 page | négy állomás, opcionális légzés/javaslatok, három külön ág, restart explicit | unit + widget | DONE |
+| P2-03 | prompt1–2 | session/store/saver | külön kulcs, abszolút idő/draft/ID, expiry nem léptet, save/update/skip/failure/idempotencia | unit/repository + menüből váltott újranyitás | DONE |
+| P2-04 | prompt3 | közös editor shell + voice + panic repo | azonos inline teljes oldal/title/prompt/rail/FAB/memo, panic owner, audio-only, nincs modal/daily write | boundary/widget/repository/migration | DONE |
+| P2-05 | prompt3 | shared shell/IME/preference/button | ugyanott 1→2→3→1, köztes nyitás/zárás/reversal, stabil dokumentum/fókusz/kurzor/kompozíció/recording | régi V6 és új paritás/frame teszt | DONE |
+| P2-06 | prompt4 | teljes viewport background/legacy5 | négy V2 + legacy5, nincs saját opaque footer/sáv, CTA safe area, theme system fallback | vágatlan képek 2 szélesség, gesture/3button/iOS inset, IME fel/le | DONE |
+| P2-07 | prompt4 | SVG loader/theme/assets | négy valódi SVG, data-role remap, két paletta, cache nincs frame parse/hittest | unit/boundary és natív Flutter renderképek | DONE |
+| P2-08 | prompt2,5 | help, lock/history/style/reflection | segítség1/4 és írás shell, modulok/személyes emlék, reduced motion/nagybetű, capture/Recents és teljes regresszió ép | widget/boundary/full CI, natív kontroll | DONE |
 | P2-09 | prompt5/user | release/journal | egy aláírt normál HUMAN, exact source/hash/cert, tényleges letöltés + pusholt napló | Actions + APK bájt/metaadat | NOT DONE |
 
 A fizikai Nothing elfogadást Gergely végzi. Az agent nem távolítja el az appot,
@@ -125,21 +125,21 @@ Többnyire független ownership szerinti munka:
 
 | ID | Forrás | Kódhely | Elfogadás | Ellenőrzés | Állapot |
 |---|---|---|---|---|---|
-| G1 | újpromptG1 | ReflectionController/Page | Gyakorlás cím/kérdés, aktív csak kezdőérték, választék/üres/historikus saját választás | unit/widget | PARTIAL |
-| G2 | újpromptG2 | PracticeManager, controller | explicit egytapos selection, nincs aktiválás/editor; külön kártyadraft | widget/repository | PARTIAL |
-| G3 | újpromptG3 | practice artwork + ReflectionPage | világos kártya, ugyanaz az ID dekor .decoration | kép/widget | PARTIAL |
-| G4 | újpromptG4 | practice entry/model/UI | két explicit válasz, nincs default; pozitív opcionális szöveg, negatívnál nincs láthatatlan publikált szöveg, draft megmarad | unit/widget | PARTIAL |
-| G5 | újpromptG5 | shared shell/ReflectionPage | teljes oldalas háttéren editor, ugyanaz3IME/rail/CTA/wizardswipe, nincs statevesztés | paritás/frame/widget | PARTIAL |
-| D1 | újpromptD1 | practice entry repo/schema | független ID/snapshot/cím, kétirányú törlésizoláció, időszaktörlés és hordozás | repository/migráció/snapshot | PARTIAL |
-| D2 | újpromptD2 | ReflectionRepository | két független atomikus kimenet, nincs üres/dupla event vagy új jutalom | kombinációs tesztek | PARTIAL |
-| D3 | újpromptD3 | migration24 | éles22 és branch23 megőrzése, régi válaszok/címek igazolt szemantika nélkül, voice megmarad | mentett fixture/fresh/upgrade/portable snapshot | PARTIAL |
-| T1 | újpromptT1 | typed history mapper/UI | Gyakorlat típus/szűrő/statikon+név, két külön esemény ugyanazon napon | unit/widget | PARTIAL |
-| T2 | újpromptT2 | shared reader/app editor routes | egytap reader, scroll/playback/close/edit exactID+type, lista pozíció/szűrő megmarad | widget/integráció | PARTIAL |
-| T3 | újpromptT3 | rename repository+reader+editors | három típus saját egyetlen címe, menü rename/delete, whitespace fallback | repo/widget | PARTIAL |
-| N1 | újpromptN1 | history calendar | felsőváltó megmarad, calendar belsőSáv törölve, nap/hónap/filter/otherlist megmarad | widget | PARTIAL |
-| N2 | újpromptN2 | shared day style | körselected/today, normál nap keret nélkül, semantics/tapméret | widget/kép | PARTIAL |
-| B1 | újpromptB1 | összes tárolás | kombinációk/törlés/migráció/title/export/reward regresszió | célzott/full suite | PARTIAL |
-| B2 | újpromptB2 | összes UI | kiválasztó/3mód/reader→rename→editor/kalendár, kiskijelző+nagyfont, reprezentatív képek | widget/native + őszinte platformhatár | PARTIAL |
+| G1 | újpromptG1 | ReflectionController/Page | Gyakorlás cím/kérdés, aktív csak kezdőérték, választék/üres/historikus saját választás | unit/widget | DONE |
+| G2 | újpromptG2 | PracticeManager, controller | explicit egytapos selection, nincs aktiválás/editor; külön kártyadraft | widget/repository | DONE |
+| G3 | újpromptG3 | practice artwork + ReflectionPage | világos kártya, ugyanaz az ID dekor .decoration | kép/widget | DONE |
+| G4 | újpromptG4 | practice entry/model/UI | két explicit válasz, nincs default; pozitív opcionális szöveg, negatívnál nincs láthatatlan publikált szöveg, draft megmarad | unit/widget | DONE |
+| G5 | újpromptG5 | shared shell/ReflectionPage | teljes oldalas háttéren editor, ugyanaz3IME/rail/CTA/wizardswipe, nincs statevesztés | paritás/frame/widget | DONE |
+| D1 | újpromptD1 | practice entry repo/schema | független ID/snapshot/cím, kétirányú törlésizoláció, időszaktörlés és hordozás | repository/migráció/snapshot | DONE |
+| D2 | újpromptD2 | ReflectionRepository | két független atomikus kimenet, nincs üres/dupla event vagy új jutalom | kombinációs tesztek | DONE |
+| D3 | újpromptD3 | migration24 | éles22 és branch23 megőrzése, régi válaszok/címek igazolt szemantika nélkül, voice megmarad | mentett fixture/fresh/upgrade/portable snapshot | DONE |
+| T1 | újpromptT1 | typed history mapper/UI | Gyakorlat típus/szűrő/statikon+név, két külön esemény ugyanazon napon | unit/widget | DONE |
+| T2 | újpromptT2 | shared reader/app editor routes | egytap reader, scroll/playback/close/edit exactID+type, lista pozíció/szűrő megmarad | widget/integráció | DONE |
+| T3 | újpromptT3 | rename repository+reader+editors | három típus saját egyetlen címe, menü rename/delete, whitespace fallback | repo/widget | DONE |
+| N1 | újpromptN1 | history calendar | felsőváltó megmarad, calendar belsőSáv törölve, nap/hónap/filter/otherlist megmarad | widget | DONE |
+| N2 | újpromptN2 | shared day style | körselected/today, normál nap keret nélkül, semantics/tapméret | widget/kép | DONE |
+| B1 | újpromptB1 | összes tárolás | kombinációk/törlés/migráció/title/export/reward regresszió | célzott/full suite | DONE |
+| B2 | újpromptB2 | összes UI | kiválasztó/3mód/reader→rename→editor/kalendár, kiskijelző+nagyfont, reprezentatív képek | widget/native + őszinte platformhatár | DONE |
 | B3 | újpromptB3–4/user | közös release | P2+G/D/T/N együtt exactSHA signedHUMAN, elérhető letöltés/hash/signer/ver, Actions és napló | teljesCI+APK bájt/metaadat | NOT DONE |
 
 ### Közös ellenőrzés közbeni döntések
@@ -366,3 +366,53 @@ három közös P2/reflexió geometriai nyitás/zárás/megszakítás próba 3/3 
 Az ezt követő forrásban kizárólag a tesztbeli offstage-lookup és e mérési
 napló változik. Új natív mérés kell; a végső teljes exact-SHA ci_verify kapu
 az engedélyezett HUMAN workflow-ban, az aláírt build előtt fut majd le.
+
+A végső `ff773889c9dd7c3b68126899ad1a9aaccd05ebdd` natív kontroll
+(`49799295902`) **PASS**: V6, P2, Gyakorlat, háromgombos P2 és privacy kapu
+mind zöld, minden geometriai hibajegyzék üres. A tényleges Android navmode
+2/0, safe-bottom 24/48 dp, IME 270/294 dp. Elkészült 24 Flutter/rendszer képpár.
+A külön vizuális review mind a 24 rendszerképet és 7 Flutter-párt közvetlenül
+átnézte, érdemi hibát nem talált; a root további 6 rendszerképet ellenőrzött.
+A saját 03-as tópart mindhárom módban megmarad, a CTA visszatér, normál
+állapotban nincs külön footer-csík. Nyitott IME-nél a fekete navigációs
+felület az Android billentyűzeté; bezárás után a rendszerkompozit témaszínű.
+Mind a 8 normál állomásképen a safe-area határa két oldalán legfeljebb 1/255
+csatornaeltérés mérhető; az alsó él is a téma színe, legfeljebb 1/255 eltéréssel.
+A két teljes natív animációs MP4 dekódolása hibamentes: P2 17,124 s / 484 frame,
+G 14,397 s / 417 frame. A festett geometriában P2 371, G 309, háromgombos 99 minta;
+minden teljes nyitás/zárás legalább 2 különböző valós köztes insetet adott,
+a megszakítás is PASS. Emulátor, nem fizikai Nothing és nem natív iOS.
+A funkcionális/vizuális követelmények lezárhatók. P2-09/B3 csak a végső
+exact-SHA HUMAN ci_verify, aláírás/hash és helyi/nyilvános letöltés után DONE.
+
+### HUMAN előellenőrzés: képszolgáltató-kulcs javítása
+
+A `49802799694` HUMAN futás a teljes ellenőrzés alatt állt meg
+(`ff773889c9dd7c3b68126899ad1a9aaccd05ebdd`), **APK-építés előtt**.
+1679 teszt átment; egy korábbi StationCardArt pixeltesztben a photo helyén
+[182,41,215,255] jelent meg. Ez pontosan a félátlátszó kártyaárnyék és a
+magenta őrháttér keveréke. A kártya 96×96-os `ResizeImage`-et rajzol, míg a
+teszt egy külön kulcsú, sima `AssetImage`-re várt. A Flutter dokumentált
+kulcsképzése alapján az utóbbi dekódolása nem igazolja az előbbi készültségét.
+
+A meglévő közös képváró segéd most a tényleges `Image.image` providert várja,
+és dekódolási hibánál kifejezetten elbukik. A V5 pixelteszt és a V6 két
+kártyatesztje használja; minden pixelminta, tolerancia és az egy pixeles rést
+előidéző negatív kontroll változatlan. Az alkalmazáskód nem változott.
+A sikertelen, APK nélküli futást nem ismételjük meg ugyanazzal a foglalással.
+
+A natív mérés valódi forrása továbbra is `ff773889c9dd7c3b68126899ad1a9aaccd05ebdd`,
+futása `49799295902`. Az új build-forrással külön blob/tree-azonossági manifest
+igazolja az összes production input, natív harness és annak tesztfixture-jei
+azonosságát. Csak a három felsorolt milestone-teszt és dokumentáció/bizonyíték
+változhat. Ez mérési tartalomazonosság, nem új SHA-n futott natív mérés és
+nem APK-bájtazonosság. Az új HUMAN SHA teljes `ci_verify.sh` kapuja építés
+előtt ismét lefut.
+
+A pixel-provider javítás célzott, négy fájlos regressziója **15/15 PASS**
+(52 s), a három módosított tesztfájl statikus elemzése **No issues found**
+(19,4 s). A formátum és diff whitespace kapu zöld. A 2026-12-16-i felhasználói
+folytatás szerint nem indítunk új natív vagy vizuális auditot: a zöld
+`49799295902` valódi forrás-SHA-jával és bizonyított inputazonossággal marad
+érvényben. A javított SHA-ra egyetlen HUMAN146 futás indul, változatlan teljes
+CI-/pixel-/aláírási kapukkal; újabb hiba esetén nem következik vak újraindítás.

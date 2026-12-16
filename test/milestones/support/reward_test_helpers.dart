@@ -3,11 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/features/milestones/presentation/reward_page.dart';
 
 /// Wait for the chosen viewport-sized provider, then decode that exact image.
-Future<void> waitForRewardImage(WidgetTester tester) async {
-  final image = find.descendant(
-    of: find.byType(RewardPage),
-    matching: find.byType(Image),
-  );
+Future<void> waitForRewardImage(WidgetTester tester) => waitForDecodedImage(
+  tester,
+  find.descendant(of: find.byType(RewardPage), matching: find.byType(Image)),
+);
+
+Future<void> waitForDecodedImage(WidgetTester tester, Finder image) async {
   final stopwatch = Stopwatch()..start();
   while (image.evaluate().isEmpty &&
       stopwatch.elapsed < const Duration(seconds: 15)) {
@@ -16,8 +17,16 @@ Future<void> waitForRewardImage(WidgetTester tester) async {
     );
     await tester.pump();
   }
-  expect(image, findsOneWidget, reason: 'reward image provider did not load');
+  expect(image, findsOneWidget, reason: 'image provider did not load');
   final provider = tester.widget<Image>(image).image;
-  await tester.runAsync(() => precacheImage(provider, tester.element(image)));
+  Object? decodeError;
+  await tester.runAsync(
+    () => precacheImage(
+      provider,
+      tester.element(image),
+      onError: (error, stackTrace) => decodeError = error,
+    ),
+  );
+  expect(decodeError, isNull, reason: 'image must decode before pixel checks');
   await tester.pumpAndSettle();
 }

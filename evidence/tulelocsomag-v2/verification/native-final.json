@@ -1,0 +1,192 @@
+{
+  "sourceSha": "ff773889c9dd7c3b68126899ad1a9aaccd05ebdd",
+  "run": 49799295902,
+  "physicalDevice": false,
+  "nativeIos": false,
+  "profiles": {
+    "gesture": {
+      "pairedCaptures": 18,
+      "fullBottomEdge": [
+        {
+          "file": "panic-gesture-stage-1-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            246,
+            236,
+            245
+          ],
+          "belowSystemBoundaryRGB": [
+            245,
+            236,
+            244
+          ]
+        },
+        {
+          "file": "panic-gesture-stage-2-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            246,
+            237,
+            245
+          ],
+          "belowSystemBoundaryRGB": [
+            246,
+            236,
+            244
+          ]
+        },
+        {
+          "file": "panic-gesture-stage-3-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            249,
+            241,
+            247
+          ],
+          "belowSystemBoundaryRGB": [
+            249,
+            241,
+            247
+          ]
+        },
+        {
+          "file": "panic-gesture-stage-4-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            246,
+            237,
+            245
+          ],
+          "belowSystemBoundaryRGB": [
+            246,
+            236,
+            244
+          ]
+        }
+      ]
+    },
+    "threebutton": {
+      "pairedCaptures": 6,
+      "fullBottomEdge": [
+        {
+          "file": "panic-threebutton-stage-1-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            241,
+            231,
+            242
+          ],
+          "belowSystemBoundaryRGB": [
+            240,
+            230,
+            241
+          ]
+        },
+        {
+          "file": "panic-threebutton-stage-2-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            243,
+            232,
+            242
+          ],
+          "belowSystemBoundaryRGB": [
+            242,
+            231,
+            241
+          ]
+        },
+        {
+          "file": "panic-threebutton-stage-3-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            249,
+            241,
+            247
+          ],
+          "belowSystemBoundaryRGB": [
+            249,
+            241,
+            247
+          ]
+        },
+        {
+          "file": "panic-threebutton-stage-4-system.png",
+          "bottomRGB": [
+            249,
+            241,
+            247
+          ],
+          "aboveSystemBoundaryRGB": [
+            242,
+            232,
+            242
+          ],
+          "belowSystemBoundaryRGB": [
+            242,
+            231,
+            241
+          ]
+        }
+      ]
+    }
+  },
+  "videos": {
+    "panic-ime-all-modes.mp4": {
+      "duration": "17.124167",
+      "decodedFrames": 484,
+      "sampledFrames": 34,
+      "distinctSampledFrames": 24,
+      "codec": "h264"
+    },
+    "practice-ime-all-modes.mp4": {
+      "duration": "14.396778",
+      "decodedFrames": 417,
+      "sampledFrames": 29,
+      "distinctSampledFrames": 19,
+      "codec": "h264"
+    }
+  },
+  "allNativeGatesPass": true,
+  "geometryViolations": [],
+  "directVisualAudit": {
+    "systemImages": 24,
+    "flutterPairs": 7,
+    "rootAdditionalSystemImages": 6,
+    "materialIssues": []
+  },
+  "frameCounts": {
+    "panic": 371,
+    "practice": 309,
+    "threebuttonPanic": 99
+  },
+  "minimumFullTransitionIntermediateInsets": 2
+}
