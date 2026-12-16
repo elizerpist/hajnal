@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show debugPrintDone;
+import 'package:flutter/foundation.dart'
+    show debugPrintDone, debugPrintSynchronously;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart' as quill;
@@ -14,7 +15,8 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 import '../test/reflection/reflection_widget_test.dart' show MemoryReflection;
-import 'survival_v2_ime_test.dart' show registerSurvivalV2NativeTests;
+import 'survival_v2_ime_test.dart'
+    show nativeWritingNavigation, registerSurvivalV2NativeTests;
 
 // Read painted objects from a frame callback, outside WidgetTester async scopes.
 Element paintedElement(Finder finder) => finder.evaluate().single;
@@ -28,9 +30,17 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   // Paint native-requested IME frames between explicit pumps, as the app does.
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  if (nativeWritingNavigation == 'gesture') _registerReflectionV6NativeTest();
+  registerSurvivalV2NativeTests();
+}
+
+void _registerReflectionV6NativeTest() {
   testWidgets('synthetic native IME opening geometry in modes 1 and 3', (
     tester,
   ) async {
+    debugPrintSynchronously(
+      'HAJNAL_P2_NATIVE_PHASE {"owner":"reflection","phase":"begin"}',
+    );
     final samples = platformImeInsets();
     final trace = <String>[];
     final nativeEvents = <Object?>[];
@@ -274,5 +284,4 @@ void main() {
       await store.enabled.close();
     }
   });
-  registerSurvivalV2NativeTests();
 }

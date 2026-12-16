@@ -1,0 +1,21 @@
+{
+  "sourceSha": "637f07a1beffb9daacc4fe0f76da8bba55feea37",
+  "ciRun": 49784725540,
+  "ciStatus": "success",
+  "flutterTests": 1679,
+  "nativeRun": 49784730957,
+  "nativeStatus": "cancelled",
+  "v6MeasuredPass": true,
+  "openingIntermediateCounts": {
+    "1/first_open": 2,
+    "1/second_open": 3,
+    "3/first_open": 4,
+    "3/second_open": 4
+  },
+  "p2ObservedNavigationAck": true,
+  "p2CaptureCount": 0,
+  "p2PracticeAccepted": false,
+  "overlayError": "bad color buffer handle 89",
+  "exactDartWaitProven": false,
+  "nextControl": "navigation overlay setup before separate sequential test launches"
+}

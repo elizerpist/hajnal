@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show debugPrintDone;
+import 'package:flutter/foundation.dart'
+    show debugPrintDone, debugPrintSynchronously;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -24,8 +25,19 @@ import 'package:hajnal/features/reflection/presentation/practice_entry_page.dart
 import '../test/panic/panic_flow_test.dart' show FakeDialer, FakeRestart;
 import '../test/panic/survival_controller_test.dart' show MemoryPanicStore;
 
+const nativeWritingNavigation = String.fromEnvironment(
+  'HAJNAL_NATIVE_NAVIGATION',
+  defaultValue: 'gesture',
+);
+
 // Dedicated CI emulator only: every document and screenshot is synthetic.
 void registerSurvivalV2NativeTests() {
+  if (!const ['gesture', 'threebutton'].contains(nativeWritingNavigation)) {
+    throw ArgumentError.value(
+      nativeWritingNavigation,
+      'nativeWritingNavigation',
+    );
+  }
   testWidgets(
     'P2 native four stages and three shared IME modes',
     (tester) async {
@@ -45,6 +57,10 @@ void registerSurvivalV2NativeTests() {
         v2Store: store,
       );
       final flow = panic.createSurvival(variant: SurvivalVariant.v2);
+      final preferences = WritingFocusPreferences();
+      if (nativeWritingNavigation == 'threebutton') {
+        preferences.write(('panic', now), WritingFocusMode.slideUp);
+      }
       final proof = await _NativeWritingProof.create(tester, 'panic');
       var passed = false;
       try {
@@ -52,21 +68,28 @@ void registerSurvivalV2NativeTests() {
           SurvivalV2Page(
             controller: flow,
             panic: panic,
-            focusPreferences: WritingFocusPreferences(),
+            focusPreferences: preferences,
           ),
         );
-        for (final navigation in ['gesture', 'threebutton']) {
+        for (final navigation in [nativeWritingNavigation]) {
           await proof.navigation(navigation);
           for (final step in [0, 1, 2, 3]) {
+            proof.phase('navigate-$step-begin');
             if (flow.session!.step == 2 && step == 3) {
               expect(await flow.skipWrite(), isTrue);
             } else {
               expect(await flow.navigateTo(step), isTrue);
             }
+            proof.phase('navigate-$step-complete');
+            proof.phase('settle-$step-begin');
             await tester.pumpAndSettle();
+            proof.phase('settle-$step-complete');
             await proof.capture('$navigation-stage-${step + 1}');
             if (step == 2 && navigation == 'gesture') {
               await proof.exerciseModes(panicArtwork: true);
+            }
+            if (step == 2 && navigation == 'threebutton') {
+              await proof.exerciseThreeButtonPair();
             }
           }
         }
@@ -89,6 +112,7 @@ void registerSurvivalV2NativeTests() {
     timeout: const Timeout(Duration(minutes: 5)),
   );
 
+  if (nativeWritingNavigation != 'gesture') return;
   testWidgets(
     'G practice entry uses the same native IME in all three modes',
     (tester) async {
@@ -179,6 +203,10 @@ class _NativeWritingProof {
   double _normalHeaderHeight = 0;
   double? _previousInset, _previousHeader;
 
+  void phase(String value) => debugPrintSynchronously(
+    'HAJNAL_P2_NATIVE_PHASE ${jsonEncode({'owner': owner, 'phase': value, 'us': _watch.elapsedMicroseconds})}',
+  );
+
   static Future<_NativeWritingProof> create(
     WidgetTester tester,
     String owner,
@@ -199,6 +227,7 @@ class _NativeWritingProof {
   }
 
   Future<void> mount(Widget child) async {
+    phase('mount-begin');
     await tester.pumpWidget(
       HajnalImeInsets(
         stream: samples,
@@ -213,12 +242,14 @@ class _NativeWritingProof {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    phase('mount-complete');
   }
 
   Future<void> _handshake(Map<String, Object?> request) async {
     if (_collectorFailed) throw StateError('Native collector is unavailable');
     final name = request['name']! as String;
     final ack = File('${directory.path}/$name.ack');
+    phase('request-$name-begin');
     debugPrint(
       'HAJNAL_P2_NATIVE_REQUEST ${jsonEncode({...request, 'ack': ack.path})}',
     );
@@ -232,9 +263,12 @@ class _NativeWritingProof {
         if (!await ack.exists()) {
           throw StateError('Native collector did not acknowledge $owner/$name');
         }
+        phase('ack-$name-observed');
       }, timeout: const Duration(seconds: 25));
+      phase('request-$name-complete');
     } catch (_) {
       _collectorFailed = true;
+      phase('request-$name-failed');
       rethrow;
     }
   }
@@ -265,6 +299,7 @@ class _NativeWritingProof {
   }
 
   Future<void> unmount() async {
+    phase('unmount-begin');
     _capturing = false;
     for (final element in find.byType(TextField).evaluate()) {
       (element.widget as TextField).controller?.clearComposing();
@@ -287,6 +322,7 @@ class _NativeWritingProof {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
+    phase('unmount-complete');
   }
 
   Future<void> navigation(String mode) async {
@@ -295,18 +331,23 @@ class _NativeWritingProof {
       'name': '$owner-nav-$mode',
       'mode': mode,
     });
-    // Let the real configuration change reach Flutter before measuring it.
+    // Verify the prelaunch OS configuration still paints the foreground app.
     for (var i = 0; i < 10; i++) {
+      phase('navigation-$mode-pump-$i-begin');
       await tester.pump(const Duration(milliseconds: 50));
+      phase('navigation-$mode-pump-$i-complete');
     }
   }
 
   Future<void> capture(String state) async {
     final name = '$owner-$state';
+    phase('capture-$name-pump-begin');
     await tester.pump();
+    phase('capture-$name-pump-complete');
     final boundary =
         _captureKey.currentContext!.findRenderObject()!
             as RenderRepaintBoundary;
+    phase('capture-$name-image-begin');
     await _realAsync('Flutter frame $name', () async {
       final image = await boundary.toImage(pixelRatio: 1);
       try {
@@ -318,6 +359,7 @@ class _NativeWritingProof {
         image.dispose();
       }
     });
+    phase('capture-$name-image-complete');
     final context = _captureKey.currentContext!;
     if (!context.mounted) throw StateError('Synthetic capture was unmounted');
     final size = MediaQuery.sizeOf(context);
@@ -407,8 +449,71 @@ class _NativeWritingProof {
   }
 
   Future<void> _frames() async {
+    phase('frames-$_mode-$_phase-begin');
     for (var i = 0; i < 45; i++) {
       await tester.pump(const Duration(milliseconds: 16));
+    }
+    phase('frames-$_mode-$_phase-complete');
+  }
+
+  Future<void> exerciseThreeButtonPair() async {
+    final field = find.byType(quill.QuillEditor);
+    final editorState = tester.state(field);
+    final q = tester.widget<quill.QuillEditor>(field);
+    final document = q.controller.document.toDelta().toJson();
+    final title = tester
+        .widget<TextField>(find.byKey(const Key('reflection-title')))
+        .controller!;
+    final titleValue = title.value;
+    expect(
+      tester
+          .widget<WritingFocusModeButton>(find.byType(WritingFocusModeButton))
+          .mode,
+      WritingFocusMode.slideUp,
+    );
+    expect(find.byType(SurvivalWritingArtwork), findsOneWidget);
+    _mode = 3;
+    _phase = 'threebutton_open';
+    _normalHeaderHeight = _paintedRect(
+      find.byKey(const Key('reflection-header-motion'), skipOffstage: false),
+    ).height;
+    final generationBefore = transition.generation;
+    _capturing = true;
+    WidgetsBinding.instance.addPostFrameCallback(_frame);
+    try {
+      await tester.tap(find.byType(HajnalEditor));
+      await tester.pump();
+      expect(q.focusNode.hasFocus, isTrue);
+      final selection = q.controller.selection;
+      q.config.editorKey!.currentState!.requestKeyboard();
+      await _frames();
+      final open = transition;
+      expect(open.nativeStage, 'end');
+      expect(open.generation, greaterThan(generationBefore));
+      expect(open.progress, 1);
+      expect(open.inset, greaterThan(0));
+      expect(tester.state(field), same(editorState));
+      expect(q.controller.document.toDelta().toJson(), document);
+      expect(q.controller.selection, selection);
+      expect(title.value, titleValue);
+      await capture('threebutton-mode-3-open');
+
+      _phase = 'threebutton_close';
+      await SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
+      q.focusNode.unfocus();
+      await _frames();
+      expect(transition.inset, 0);
+      expect(transition.nativeStage, 'end');
+      expect(transition.generation, greaterThan(open.generation));
+      expect(tester.state(field), same(editorState));
+      expect(q.controller.document.toDelta().toJson(), document);
+      expect(q.controller.selection, selection);
+      expect(title.value, titleValue);
+      await capture('threebutton-mode-3-closed');
+      expect(_violations, isEmpty, reason: _violations.join('; '));
+      expect(_trace.length, lessThan(1536));
+    } finally {
+      _capturing = false;
     }
   }
 
@@ -584,6 +689,7 @@ class _NativeWritingProof {
 
   Future<void> finish(bool passed) async {
     _capturing = false;
+    phase('finish-begin');
     debugPrint('HAJNAL_P2_G_IME_SYNTHETIC_V1 owner=$owner');
     debugPrint(
       'source_sha=${const String.fromEnvironment('HAJNAL_BUILD_SHA')} physical_device_claim=false',
@@ -600,5 +706,6 @@ class _NativeWritingProof {
       () => debugPrintDone,
       timeout: const Duration(seconds: 90),
     );
+    phase('finish-complete');
   }
 }

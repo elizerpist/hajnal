@@ -268,3 +268,35 @@ változik Android animációidő, appkód, pumpciklus vagy geometriai küszöb;
 nincs bemelegítő nyitás vagy automatikus ismétlés. A konfiguráció egyetlen
 tulajdonosát a normál Python harness-kör külön ellenőrzi. Az új forráson
 új teljes CI és natív kontroll szükséges a HUMAN előtt.
+
+A végső fedettségi audit külön hiányt azonosított: a négy állomás mindkét
+Android navigációval kapott képet, de valódi IME fel/le pár csak gesztusos
+nézetből készült volna. A háromgombos írásállomás ezért saját, név szerint
+elkülönített 3-as módú nyitott/zárt Flutter- és rendszerképet is kér.
+Mindkét átmenet új natív generationt és end állapotot, pozitív/majd nulla
+insetet, változatlan editort/dokumentumot/kijelölést/címet követel. Ez a
+meglévő mérési és capture/ACK segédet használja, új motor nélkül. A négy
+Python harness-kontroll és a célzott Dart-elemzés zöld; a friss képi
+bizonyítékot a kiegészített forrás natív futása adja.
+
+A `637f07a1beffb9daacc4fe0f76da8bba55feea37` teljes CI-je is zöld
+(`49784725540`, 1679 teszt, elemzés/codegen/schema egyezés). A natív körben
+(`49784730957`) a V6 kontroll PASS volt; a P2 első navigációs kérését a
+gyűjtő ACK-olta, majd nem érkezett kép vagy további Dart-jelzés. Közvetlenül
+a futó app alatti rendszer-overlay váltás után az emulátor `bad color buffer
+handle 89` hibát adott. A pontos Dart-várakozás nem igazolt; a navigateTo(0)
+viszont kód szerint azonnal visszatér, nem lép a mentési útba. A régebbi,
+háromgombos IME-pár nélküli futást résznaplóért megszakítottuk. P2/G kapuk
+ebből sem elfogadottak. A két OS-navigációt most külön, egymás utáni appindítás
+előtt állítja be a szintetikus teszt; a futó app mellett a gyűjtő csak
+ellenőrzi a navigációt. Fázisjelölők és külső watchdog mentik az esetleges
+következő elakadás rendszerállapotát. Appkód és minden elfogadási küszöb ép.
+
+A kétindításos mérőcsomag célzott Dart-elemzése hibamentes. Hat Python
+regresszió (6/6 PASS) tényleges fake adb/Flutter folyamatokon igazolja a
+prelaunch sorrendet, az aszinkron OS-beállítás kivárását, a CR-normalizálást,
+a foreground-hiba korai leállítását/diagnosztikáját, a háromgombos PASS
+hiányának elutasítását és a régi bizonyíték törlését. A watchdog 120 s-os
+határát szintetikus időbélyeggel, külön függvényen ellenőrzi. Az eredeti
+11 design input újra byte-azonos; az alkalmazás- és Android-kód változatlan.
+A végső teljes CI és mindkét natív profil még hátravan a HUMAN előtt.
