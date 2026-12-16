@@ -2,21 +2,31 @@
 set -euo pipefail
 out=evidence/napi-reflexio-v6/ime-native
 mkdir -p "$out"
+printf 'source_sha=%s\nime_status=not_run\ncollector_status=not_run\nprivacy_status=not_run\n' \
+  "$GITHUB_SHA" > "$out/gates.txt"
+: > "$out/run.log"
+rm -f "$out/trace.txt" "$out/p2-panic-trace.txt" "$out/p2-practice-trace.txt" "$out/flutter-finished"
+rm -rf "$out/p2-g-native"
 serial="${ANDROID_SERIAL:-emulator-5554}"
-[ "$(adb -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ]
+[ "$(timeout 15s adb -s "$serial" shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ]
 # This dedicated emulator has a hardware keyboard; explicitly allow the real soft IME.
-adb shell settings put secure show_ime_with_hard_keyboard 1
+timeout 15s adb -s "$serial" shell settings put secure show_ime_with_hard_keyboard 1
 {
-  adb shell settings get secure show_ime_with_hard_keyboard
-  adb shell settings get secure default_input_method
-  adb shell settings get global animator_duration_scale
+  timeout 15s adb -s "$serial" shell settings get secure show_ime_with_hard_keyboard
+  timeout 15s adb -s "$serial" shell settings get secure default_input_method
+  timeout 15s adb -s "$serial" shell settings get global animator_duration_scale
 } > "$out/emulator-settings.txt"
 collect_os_state() {
-  adb shell dumpsys input_method > "$out/input-method.txt" || true
-  adb shell dumpsys window windows > "$out/windows.txt" || true
+  timeout 15s adb -s "$serial" shell dumpsys input_method > "$out/input-method.txt" || true
+  timeout 15s adb -s "$serial" shell dumpsys window windows > "$out/windows.txt" || true
 }
 collector_pid=''
+flutter_pid=''
 cleanup() {
+  if [ -n "$flutter_pid" ]; then
+    kill "$flutter_pid" 2>/dev/null || true
+    wait "$flutter_pid" 2>/dev/null || true
+  fi
   if [ -n "$collector_pid" ]; then
     kill "$collector_pid" 2>/dev/null || true
     wait "$collector_pid" 2>/dev/null || true
@@ -24,8 +34,6 @@ cleanup() {
   collect_os_state
 }
 trap cleanup EXIT
-: > "$out/run.log"
-rm -f "$out/flutter-finished"
 # Keep the app foreground while taking OS-composited frames, before flutter
 # test removes its synthetic debug install. No capture/privacy flags change.
 python3 -u - "$out" "$serial" <<'PY' > "$out/p2-collector.log" 2>&1 &
@@ -44,9 +52,9 @@ overlays = {
     'threebutton': 'com.android.internal.systemui.navbar.threebutton',
 }
 
-def adb(*args, binary=False):
+def adb(*args, binary=False, timeout=15):
     result = subprocess.run(['adb', '-s', serial, *args],
-                            capture_output=True, timeout=15, check=True)
+                            capture_output=True, timeout=timeout, check=True)
     return result.stdout if binary else result.stdout.decode().replace('\r', '')
 
 def safe_path(path):
@@ -59,6 +67,17 @@ def safe_path(path):
 def save_png(name, data):
     assert data.startswith(b'\x89PNG\r\n\x1a\n'), (name, data[:80])
     (frames / name).write_bytes(data)
+
+def foreground(name):
+    deadline = time.monotonic() + 5
+    state = ''
+    while time.monotonic() < deadline:
+        state = adb('shell', 'dumpsys', 'window', 'windows', timeout=3)
+        if re.search(r'mCurrentFocus=.*hu\.elizerpist\.hajnal/', state):
+            return state
+        time.sleep(.1)
+    (frames / f'{name}-foreground-failure.txt').write_text(state)
+    raise AssertionError('Synthetic app is not foreground')
 
 deadline = time.monotonic() + 1800
 position = 0
@@ -94,15 +113,16 @@ while time.monotonic() < deadline:
                     adb('shell', 'settings', 'get', 'secure', 'navigation_mode'))
             elif kind == 'capture':
                 path = safe_path(request['path'])
+                request['foreground_before'] = foreground(name)
                 save_png(f'{name}-flutter.png', adb('exec-out', 'run-as', package, 'cat', path, binary=True))
                 save_png(f'{name}-system.png', adb('exec-out', 'screencap', '-p', binary=True))
                 request['navigation_overlay'] = navigation
                 request['wm_size'] = adb('shell', 'wm', 'size').strip()
-                request['foreground'] = adb('shell', 'dumpsys', 'window', 'windows')
-                assert re.search(r'mCurrentFocus=.*hu\.elizerpist\.hajnal/', request['foreground']), 'Synthetic app is not foreground'
+                request['foreground'] = foreground(name)
                 (frames / f'{name}.json').write_text(json.dumps(request, indent=2) + '\n')
             elif kind == 'record_start':
                 assert recording is None, 'Only one bounded recording may run'
+                foreground(name)
                 owner = name.split('-', 1)[0]
                 assert owner in ('panic', 'practice'), owner
                 remote = f'/sdcard/hajnal-p2-native-{owner}.mp4'
@@ -140,11 +160,39 @@ assert recording is None, 'Native recording was not finalized'
 PY
 collector_pid=$!
 ime_status=0
-flutter test integration_test/reflection_v6_ime_test.dart -d emulator-5554 --no-pub \
-  --dart-define=HAJNAL_BUILD_SHA="$GITHUB_SHA" 2>&1 | tee "$out/run.log" || ime_status=$?
-touch "$out/flutter-finished"
+# GitHub's default reporter buffers print messages until each test completes.
+# Expanded emits the live requests while the foreground test waits for ACKs.
+export HAJNAL_NATIVE_OUT="$out"
+timeout --signal=TERM --kill-after=15s 25m bash -o pipefail -c \
+  'flutter test "$@" 2>&1 | tee "$HAJNAL_NATIVE_OUT/run.log"' \
+  bash integration_test/reflection_v6_ime_test.dart -d "$serial" --no-pub \
+  --reporter expanded --fail-fast --dart-define=HAJNAL_BUILD_SHA="$GITHUB_SHA" &
+flutter_pid=$!
 collector_status=0
-wait "$collector_pid" || collector_status=$?
+while kill -0 "$flutter_pid" 2>/dev/null; do
+  if ! kill -0 "$collector_pid" 2>/dev/null; then
+    wait "$collector_pid" || collector_status=$?
+    collector_pid=''
+    ime_status=1
+    kill "$flutter_pid" 2>/dev/null || true
+    break
+  fi
+  sleep .2
+done
+wait "$flutter_pid" || ime_status=$?
+flutter_pid=''
+touch "$out/flutter-finished"
+if [ -n "$collector_pid" ]; then
+  for attempt in $(seq 1 150); do
+    if ! kill -0 "$collector_pid" 2>/dev/null; then break; fi
+    sleep .2
+  done
+  if kill -0 "$collector_pid" 2>/dev/null; then
+    kill "$collector_pid" 2>/dev/null || true
+    collector_status=124
+  fi
+  wait "$collector_pid" || collector_status=$?
+fi
 collector_pid=''
 awk '/^HAJNAL_V6_IME_SYNTHETIC_V1$/{capture=1} capture{print} /^HAJNAL_V6_IME_RESULT_PASS$/{exit}' "$out/run.log" > "$out/trace.txt"
 grep -Fxq 'HAJNAL_V6_IME_RESULT_PASS' "$out/trace.txt" || ime_status=1
@@ -159,5 +207,6 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb install -r "$(find build/app/outputs/apk/androidTest -name '*.apk' -print -quit)"
 privacy_status=0
 bash scripts/reflection_v6_privacy_control.sh || privacy_status=$?
-printf 'ime_status=%s\ncollector_status=%s\nprivacy_status=%s\n' "$ime_status" "$collector_status" "$privacy_status" > "$out/gates.txt"
+printf 'source_sha=%s\nime_status=%s\ncollector_status=%s\nprivacy_status=%s\n' \
+  "$GITHUB_SHA" "$ime_status" "$collector_status" "$privacy_status" > "$out/gates.txt"
 [ "$ime_status" -eq 0 ] && [ "$privacy_status" -eq 0 ]

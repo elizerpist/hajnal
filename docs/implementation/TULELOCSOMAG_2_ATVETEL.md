@@ -228,3 +228,24 @@ Az alkalmazáskód e korrekcióban változatlan. Képfájlmentés nélkül, a CI
 beállításával futtatva is 7/7 PASS a P2 célzott köre.
 A javított migrációs fixture-k és a két negatív kontroll közös újrafuttatása
 10/10 PASS; a teljes online ellenőrzés az új commiton ismét szükséges.
+
+A második közös CI (`49775635994`, `91ac49b52543dcca6ab2b08e0f6fed2b65c3e309`)
+statikus elemzése hibamentes, teljes tesztköre **1679/1679 PASS**. A kaput
+két index SQL-szóköze miatt eltérő schema24 pillanatkép állította meg.
+A hivatalos `drift_dev schema dump` helyben újragenerálta a fájlt; kizárólag
+a két jelzett szóköz változott, runtime séma vagy migráció nem.
+
+Az első natív futás (`49771652945`, korábbi `ef8dbe2…` forrás) résznaplója
+igazolta a mérőeszköz hibáját: a GitHub reporter csak a teszt végén írta ki
+a képkéréseket, miközben a teszt a gyűjtő ACK-jára várt. A gyűjtő ezért már
+előtér nélküli appot talált. A régi V6 IME-kontroll PASS, az új P2/G kapu
+ebből a futásból nem igazolt. A beragadt futást megszakítottuk. A javítás
+élő expanded riportert, továbbdobott runAsync-hibát, véges teszt/folyamat
+várakozást és mounted editoron végzett tesztvégi kompozíciólezárást használ.
+Minden geometriai, előtér- és adatvédelmi állítás változatlan. Az új közös
+forrás teljes CI- és natív ellenőrzése még szükséges; HUMAN build nem indult.
+
+A javított natív teszt célzott elemzése hibamentes. Két SDK/emulátor nélküli
+shell-regresszió igazolja az élő ACK-folyamatot, a régi bizonyíték törlését
+és a gyűjtőhiba miatti korai hibaleállást; 2/2 PASS. Ez a kis kontroll a
+normál ci_verify.sh része. Nem helyettesíti a valódi Android-mérést.

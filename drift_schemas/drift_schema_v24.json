@@ -2574,7 +2574,7 @@
       "data": {
         "on": 21,
         "name": "voice_meeting_order",
-        "sql": "CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)",
+        "sql": "CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos (meeting_memory_id, created_at_utc, memo_id)",
         "unique": false,
         "columns": []
       }
@@ -2588,7 +2588,7 @@
       "data": {
         "on": 21,
         "name": "voice_reflection_order",
-        "sql": "CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)",
+        "sql": "CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos (reflection_id, created_at_utc, memo_id)",
         "unique": false,
         "columns": []
       }

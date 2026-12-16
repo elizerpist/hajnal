@@ -1,0 +1,12 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Formatted integration_test/survival_v2_ime_test.dart
+Formatted 1 file (1 changed) in 0.27 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing survival_v2_ime_test.dart...
+No issues found! (ran in 54.0s)

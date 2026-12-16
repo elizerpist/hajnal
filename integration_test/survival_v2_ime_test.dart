@@ -26,88 +26,102 @@ import '../test/panic/survival_controller_test.dart' show MemoryPanicStore;
 
 // Dedicated CI emulator only: every document and screenshot is synthetic.
 void registerSurvivalV2NativeTests() {
-  testWidgets('P2 native four stages and three shared IME modes', (
-    tester,
-  ) async {
-    final now = DateTime.utc(2026, 12, 16);
-    final store = MemoryPanicStore()
-      ..saved = SurvivalSession(
-        startedAt: now,
-        title: 'Synthetic panic title',
-        note: List.filled(35, 'Synthetic panic line.').join('\n'),
+  testWidgets(
+    'P2 native four stages and three shared IME modes',
+    (tester) async {
+      final now = DateTime.utc(2026, 12, 16);
+      final store = MemoryPanicStore()
+        ..saved = SurvivalSession(
+          startedAt: now,
+          title: 'Synthetic panic title',
+          note: List.filled(35, 'Synthetic panic line.').join('\n'),
+        );
+      final panic = PanicController(
+        MemoryPanicStore(),
+        RestartRecovery(FakeRestart(), () => now),
+        FakeDialer(),
+        () => 1,
+        () => now,
+        v2Store: store,
       );
-    final panic = PanicController(
-      MemoryPanicStore(),
-      RestartRecovery(FakeRestart(), () => now),
-      FakeDialer(),
-      () => 1,
-      () => now,
-      v2Store: store,
-    );
-    final flow = panic.createSurvival(variant: SurvivalVariant.v2);
-    final proof = await _NativeWritingProof.create(tester, 'panic');
-    var passed = false;
-    try {
-      await proof.mount(
-        SurvivalV2Page(
-          controller: flow,
-          panic: panic,
-          focusPreferences: WritingFocusPreferences(),
-        ),
-      );
-      for (final navigation in ['gesture', 'threebutton']) {
-        await proof.navigation(navigation);
-        for (final step in [0, 1, 2, 3]) {
-          if (flow.session!.step == 2 && step == 3) {
-            expect(await flow.skipWrite(), isTrue);
-          } else {
-            expect(await flow.navigateTo(step), isTrue);
-          }
-          await tester.pumpAndSettle();
-          await proof.capture('$navigation-stage-${step + 1}');
-          if (step == 2 && navigation == 'gesture') {
-            await proof.exerciseModes(panicArtwork: true);
+      final flow = panic.createSurvival(variant: SurvivalVariant.v2);
+      final proof = await _NativeWritingProof.create(tester, 'panic');
+      var passed = false;
+      try {
+        await proof.mount(
+          SurvivalV2Page(
+            controller: flow,
+            panic: panic,
+            focusPreferences: WritingFocusPreferences(),
+          ),
+        );
+        for (final navigation in ['gesture', 'threebutton']) {
+          await proof.navigation(navigation);
+          for (final step in [0, 1, 2, 3]) {
+            if (flow.session!.step == 2 && step == 3) {
+              expect(await flow.skipWrite(), isTrue);
+            } else {
+              expect(await flow.navigateTo(step), isTrue);
+            }
+            await tester.pumpAndSettle();
+            await proof.capture('$navigation-stage-${step + 1}');
+            if (step == 2 && navigation == 'gesture') {
+              await proof.exerciseModes(panicArtwork: true);
+            }
           }
         }
+        expect(
+          store.notes,
+          isEmpty,
+          reason: 'Capturing must not publish drafts',
+        );
+        passed = true;
+      } finally {
+        try {
+          await proof.finish(passed);
+        } finally {
+          await proof.unmount();
+          await panic.close();
+          panic.dispose();
+        }
       }
-      expect(store.notes, isEmpty, reason: 'Capturing must not publish drafts');
-      passed = true;
-    } finally {
-      await proof.finish(passed);
-      await tester.pumpWidget(const SizedBox());
-      await panic.close();
-      panic.dispose();
-    }
-  });
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
 
-  testWidgets('G practice entry uses the same native IME in all three modes', (
-    tester,
-  ) async {
-    final store = _SyntheticPracticeEntryStore();
-    final controller = PracticeEntryController(store);
-    await controller.openById(store.entry.id);
-    final proof = await _NativeWritingProof.create(tester, 'practice');
-    var passed = false;
-    try {
-      await proof.mount(
-        PracticeEntryPage(
-          controller: controller,
-          focusPreferences: WritingFocusPreferences(),
-        ),
-      );
-      await proof.navigation('gesture');
-      await proof.capture('gesture-normal');
-      await proof.exerciseModes(panicArtwork: false);
-      expect(controller.entry!.id, store.entry.id);
-      expect(controller.entry!.cardText, 'Synthetic practice snapshot.');
-      passed = true;
-    } finally {
-      await proof.finish(passed);
-      await tester.pumpWidget(const SizedBox());
-      await controller.close();
-      controller.dispose();
-    }
-  });
+  testWidgets(
+    'G practice entry uses the same native IME in all three modes',
+    (tester) async {
+      final store = _SyntheticPracticeEntryStore();
+      final controller = PracticeEntryController(store);
+      await controller.openById(store.entry.id);
+      final proof = await _NativeWritingProof.create(tester, 'practice');
+      var passed = false;
+      try {
+        await proof.mount(
+          PracticeEntryPage(
+            controller: controller,
+            focusPreferences: WritingFocusPreferences(),
+          ),
+        );
+        await proof.navigation('gesture');
+        await proof.capture('gesture-normal');
+        await proof.exerciseModes(panicArtwork: false);
+        expect(controller.entry!.id, store.entry.id);
+        expect(controller.entry!.cardText, 'Synthetic practice snapshot.');
+        passed = true;
+      } finally {
+        try {
+          await proof.finish(passed);
+        } finally {
+          await proof.unmount();
+          await controller.close();
+          controller.dispose();
+        }
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
 }
 
 class _SyntheticPracticeEntryStore implements PracticeEntryStore {
@@ -159,6 +173,7 @@ class _NativeWritingProof {
   final _violations = <String>[];
   final _captureKey = GlobalKey();
   bool _capturing = false;
+  bool _collectorFailed = false;
   int _mode = 1;
   String _phase = 'idle';
   double _normalHeaderHeight = 0;
@@ -201,21 +216,77 @@ class _NativeWritingProof {
   }
 
   Future<void> _handshake(Map<String, Object?> request) async {
+    if (_collectorFailed) throw StateError('Native collector is unavailable');
     final name = request['name']! as String;
     final ack = File('${directory.path}/$name.ack');
     debugPrint(
       'HAJNAL_P2_NATIVE_REQUEST ${jsonEncode({...request, 'ack': ack.path})}',
     );
-    await tester.runAsync(() async {
-      await debugPrintDone;
-      final deadline = DateTime.now().add(const Duration(seconds: 25));
-      while (!await ack.exists() && DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
-      if (!await ack.exists()) {
-        throw StateError('Native collector did not acknowledge $owner/$name');
+    try {
+      await _realAsync('collector ACK $name', () async {
+        final deadline = DateTime.now().add(const Duration(seconds: 25));
+        await debugPrintDone;
+        while (!await ack.exists() && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        if (!await ack.exists()) {
+          throw StateError('Native collector did not acknowledge $owner/$name');
+        }
+      }, timeout: const Duration(seconds: 25));
+    } catch (_) {
+      _collectorFailed = true;
+      rethrow;
+    }
+  }
+
+  // runAsync reports callback errors and returns null. Rethrow outside it so
+  // a missing ACK or failed capture stops this test immediately.
+  Future<void> _realAsync(
+    String phase,
+    Future<void> Function() operation, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    Object? failure;
+    StackTrace? failureStack;
+    final completed = await tester.runAsync<bool>(() async {
+      try {
+        await operation().timeout(timeout);
+        return true;
+      } catch (error, stack) {
+        failure = error;
+        failureStack = stack;
+        return false;
       }
     });
+    if (failure != null) {
+      Error.throwWithStackTrace(failure!, failureStack!);
+    }
+    if (completed != true) throw StateError('$owner/$phase did not complete');
+  }
+
+  Future<void> unmount() async {
+    _capturing = false;
+    for (final element in find.byType(TextField).evaluate()) {
+      (element.widget as TextField).controller?.clearComposing();
+    }
+    for (final element in find.byType(quill.QuillEditor).evaluate()) {
+      final editor = element.widget as quill.QuillEditor;
+      final raw = editor.config.editorKey?.currentState;
+      if (raw is quill.QuillRawEditorState) {
+        // Quill closes its composing notifier during dispose; do so while its
+        // element is still mounted, after every state-preservation assertion.
+        raw.closeConnectionIfNeeded();
+        expect(raw.composingRange.value, TextRange.empty);
+      }
+      editor.focusNode.unfocus();
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    await SystemChannels.textInput
+        .invokeMethod<void>('TextInput.hide')
+        .timeout(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
   }
 
   Future<void> navigation(String mode) async {
@@ -236,7 +307,7 @@ class _NativeWritingProof {
     final boundary =
         _captureKey.currentContext!.findRenderObject()!
             as RenderRepaintBoundary;
-    await tester.runAsync(() async {
+    await _realAsync('Flutter frame $name', () async {
       final image = await boundary.toImage(pixelRatio: 1);
       try {
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -505,7 +576,9 @@ class _NativeWritingProof {
       );
     } finally {
       _capturing = false;
-      await _handshake({'kind': 'record_stop', 'name': '$owner-record-stop'});
+      if (!_collectorFailed) {
+        await _handshake({'kind': 'record_stop', 'name': '$owner-record-stop'});
+      }
     }
   }
 
@@ -522,6 +595,10 @@ class _NativeWritingProof {
     debugPrint(
       'HAJNAL_P2_G_IME_RESULT_${passed ? 'PASS' : 'FAIL'} owner=$owner',
     );
-    await tester.runAsync(() => debugPrintDone);
+    await _realAsync(
+      'trace flush',
+      () => debugPrintDone,
+      timeout: const Duration(seconds: 90),
+    );
   }
 }
