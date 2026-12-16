@@ -317,3 +317,28 @@ Alkalmazáskód és adatvédelmi feltétel nem változik. Új közös forrásell
 
 A fókuszlekérdezés javítása után a teljes hatos harness-kör 6/6 PASS
 (31,486 s); a valóban háttérben lévő app változatlanul elutasítva.
+
+A `76da2a73127b9a6c72d1df92b432256fba6161ad` natív körben
+(`49792210333`) az előtér és ACK már működik; a V6 PASS, a P2 első három
+állomásának képpárja elkészült. Az első nyitás két köztes insetje 202/260,
+végállapota 270; a geometriai hibajegyzék üres. A teszt ezután a változatlan
+107-es kurzor upstream→downstream affinity-eltérésén állt meg. Az exact
+Flutter3.41.4 Android TextInputChannel kódja nem küld affinity mezőt, a Dart
+fromJSON downstreamot használ, a Quill11.5.0 ezt adja át a vezérlőnek.
+A középre tap ezért a tesztben sorvégi upstream-pillanatképet hozott létre,
+amelyet az első valódi platform-visszaüzenet normalizált. Apphiba ebből nem
+igazolt. A fixture egyszer, fókusz és IME nélkül seedel egy 2..6 downstream,
+nem irányított tartományt, az SDK meglévő skipRequestKeyboard kapcsolójával;
+a flag felhasználását és a nulla insetet külön ellenőrzi. Ezután valós
+requestFocus/requestKeyboard nyit, újraseedelés és bemelegítő nyitás nélkül.
+A végig elvárt kijelölés maga az eredeti seed; minden végponton a teljes
+TextSelection mellett külön affinity és isDirectional egyezés is kötelező.
+A bezárás és megszakítás kijelöléskapuja is szigorodott. Dokumentum/title/
+kompozíció/state, geometria és köztesmintaszám nem lazult. A valódi tapból
+nyitást a változatlan V6 kontroll továbbra is méri. Új teljes natív kapu
+szükséges; a félbemaradt P2/G mérés nem elfogadott.
+
+A kijelölés-fixture javítása után az editor widget-kör 14/14 PASS, a
+hatos harness-kör 6/6 PASS (29,534 s), a két érintett Dart-fájl statikus
+elemzése hibamentes (31,6 s). A független review nem talált további
+javítandó hibát. App/Android/runtime kód továbbra is változatlan.

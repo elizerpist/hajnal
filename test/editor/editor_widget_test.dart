@@ -8,6 +8,25 @@ import 'package:hajnal/core/editor/domain/editor_document.dart';
 import 'package:hajnal/core/editor/presentation/hajnal_editor.dart';
 
 void main() {
+  test('Android input wire preserves a downstream selection range', () {
+    TextEditingValue echo(TextSelection selection) =>
+        TextEditingValue.fromJSON({
+          'text': 'Synthetic input\n',
+          'selectionBase': selection.baseOffset,
+          'selectionExtent': selection.extentOffset,
+          'composingBase': -1,
+          'composingExtent': -1,
+        });
+    const range = TextSelection(baseOffset: 2, extentOffset: 6);
+    expect(echo(range).selection, range);
+    const tappedLineEnd = TextSelection.collapsed(
+      offset: 6,
+      affinity: TextAffinity.upstream,
+    );
+    expect(echo(tappedLineEnd).selection.baseOffset, 6);
+    expect(echo(tappedLineEnd).selection.affinity, TextAffinity.downstream);
+  });
+
   testWidgets(
     'protected legacy document keeps recording available without formatting',
     (tester) async {

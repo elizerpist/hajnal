@@ -1,0 +1,30 @@
+{
+  "sourceSha": "76da2a73127b9a6c72d1df92b432256fba6161ad",
+  "actionsRun": "https://github.com/elizerpist/hajnal/actions/runs/49792210333",
+  "accepted": false,
+  "v6Control": "PASS",
+  "panicGeometryViolations": [],
+  "capturedNormalStages": [
+    1,
+    2,
+    3
+  ],
+  "firstOpeningIntermediateInsets": [
+    202.0,
+    260.0
+  ],
+  "firstOpeningEndInset": 270.0,
+  "failure": {
+    "offset": 107,
+    "expectedAffinity": "upstream",
+    "actualAffinity": "downstream"
+  },
+  "exactSdkProof": {
+    "android": "TextInputChannel.java createEditingStateJSON sends selectionBase/Extent and composingBase/Extent; no selectionAffinity/isDirectional",
+    "flutter": "TextEditingValue.fromJSON defaults omitted affinity to downstream and directional=false",
+    "quill": "updateEditingValue forwards the decoded selection"
+  },
+  "fixtureCorrection": "Seed one downstream non-directional range2..6 with skipRequestKeyboard, assert no focus/inset before/after seed; real focus/requestKeyboard without relocating tap; retain exact expected seed throughout every endpoint. Full TextSelection plus explicit affinity/isDirectional assertions; no reseed/warmup/threshold change.",
+  "productionChanged": false,
+  "remainingGate": "Fresh complete native both navigation profiles and common-source CI still required"
+}

@@ -186,6 +186,8 @@ Rect _paintedRect(Finder finder) {
 }
 
 class _NativeWritingProof {
+  // Android's input wire has no affinity field; preserve a canonical range.
+  static const _selection = TextSelection(baseOffset: 2, extentOffset: 6);
   _NativeWritingProof(this.tester, this.owner, this.directory, this.samples);
   final WidgetTester tester;
   final String owner;
@@ -456,10 +458,33 @@ class _NativeWritingProof {
     phase('frames-$_mode-$_phase-complete');
   }
 
+  void _expectSelection(TextSelection actual) {
+    expect(actual, _selection);
+    // TextSelection equality omits affinity for a noncollapsed range.
+    expect(actual.affinity, _selection.affinity);
+    expect(actual.isDirectional, _selection.isDirectional);
+  }
+
+  void _seedSelection(quill.QuillEditor editor) {
+    expect(editor.focusNode.hasFocus, isFalse);
+    expect(transition.inset, 0);
+    editor.controller.skipRequestKeyboard = true;
+    try {
+      editor.controller.updateSelection(_selection, quill.ChangeSource.local);
+      expect(editor.controller.skipRequestKeyboard, isFalse);
+    } finally {
+      editor.controller.skipRequestKeyboard = false;
+    }
+    expect(editor.focusNode.hasFocus, isFalse);
+    expect(transition.inset, 0);
+    _expectSelection(editor.controller.selection);
+  }
+
   Future<void> exerciseThreeButtonPair() async {
     final field = find.byType(quill.QuillEditor);
     final editorState = tester.state(field);
     final q = tester.widget<quill.QuillEditor>(field);
+    _seedSelection(q);
     final document = q.controller.document.toDelta().toJson();
     final title = tester
         .widget<TextField>(find.byKey(const Key('reflection-title')))
@@ -481,10 +506,11 @@ class _NativeWritingProof {
     _capturing = true;
     WidgetsBinding.instance.addPostFrameCallback(_frame);
     try {
-      await tester.tap(find.byType(HajnalEditor));
+      q.focusNode.requestFocus();
       await tester.pump();
       expect(q.focusNode.hasFocus, isTrue);
-      final selection = q.controller.selection;
+      _expectSelection(q.controller.selection);
+
       q.config.editorKey!.currentState!.requestKeyboard();
       await _frames();
       final open = transition;
@@ -494,7 +520,7 @@ class _NativeWritingProof {
       expect(open.inset, greaterThan(0));
       expect(tester.state(field), same(editorState));
       expect(q.controller.document.toDelta().toJson(), document);
-      expect(q.controller.selection, selection);
+      _expectSelection(q.controller.selection);
       expect(title.value, titleValue);
       await capture('threebutton-mode-3-open');
 
@@ -507,7 +533,7 @@ class _NativeWritingProof {
       expect(transition.generation, greaterThan(open.generation));
       expect(tester.state(field), same(editorState));
       expect(q.controller.document.toDelta().toJson(), document);
-      expect(q.controller.selection, selection);
+      _expectSelection(q.controller.selection);
       expect(title.value, titleValue);
       await capture('threebutton-mode-3-closed');
       expect(_violations, isEmpty, reason: _violations.join('; '));
@@ -521,6 +547,7 @@ class _NativeWritingProof {
     final field = find.byType(quill.QuillEditor);
     final editorState = tester.state(field);
     final q = tester.widget<quill.QuillEditor>(field);
+    _seedSelection(q);
     final document = q.controller.document.toDelta().toJson();
     final title = tester
         .widget<TextField>(find.byKey(const Key('reflection-title')))
@@ -555,10 +582,11 @@ class _NativeWritingProof {
         _phase = 'open';
         _previousInset = null;
         _previousHeader = null;
-        await tester.tap(find.byType(HajnalEditor));
+        q.focusNode.requestFocus();
         await tester.pump();
         expect(q.focusNode.hasFocus, isTrue);
-        final selection = q.controller.selection;
+        _expectSelection(q.controller.selection);
+
         q.config.editorKey!.currentState!.requestKeyboard();
         await _frames();
         final open = transition;
@@ -577,13 +605,12 @@ class _NativeWritingProof {
         );
         expect(tester.state(field), same(editorState));
         expect(q.controller.document.toDelta().toJson(), document);
-        expect(q.controller.selection, selection);
+        _expectSelection(q.controller.selection);
         expect(title.value, titleValue);
         expect(find.byType(FilledButton).hitTestable(), findsNothing);
         await capture('mode-$mode-open');
         if (mode == 2) {
           final generation = transition.generation;
-          final currentSelection = q.controller.selection;
           _phase = 'focused_mode_cycle';
           for (var i = 0; i < 3; i++) {
             final cycle = tester.widget<WritingFocusModeButton>(
@@ -595,7 +622,7 @@ class _NativeWritingProof {
             expect(q.focusNode.hasFocus, isTrue);
             expect(tester.state(field), same(editorState));
             expect(q.controller.document.toDelta().toJson(), document);
-            expect(q.controller.selection, currentSelection);
+            _expectSelection(q.controller.selection);
             expect(title.value, titleValue);
             expect(
               transition.generation,
@@ -627,14 +654,14 @@ class _NativeWritingProof {
         );
         expect(tester.state(field), same(editorState));
         expect(q.controller.document.toDelta().toJson(), document);
+        _expectSelection(q.controller.selection);
         expect(title.value, titleValue);
         expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
         await capture('mode-$mode-closed');
-        final beforeCycleSelection = q.controller.selection;
         await tester.tap(find.byType(WritingFocusModeButton));
         await tester.pump();
         expect(tester.state(field), same(editorState));
-        expect(q.controller.selection, beforeCycleSelection);
+        _expectSelection(q.controller.selection);
         expect(title.value, titleValue);
       }
       if (panicArtwork) {
@@ -645,7 +672,7 @@ class _NativeWritingProof {
         }
         _mode = 3;
         _phase = 'interrupted_open';
-        await tester.tap(find.byType(HajnalEditor));
+        q.focusNode.requestFocus();
         await tester.pump();
         q.config.editorKey!.currentState!.requestKeyboard();
         var reversed = false;
@@ -670,6 +697,7 @@ class _NativeWritingProof {
         expect(transition.nativeStage, 'end');
         expect(tester.state(field), same(editorState));
         expect(q.controller.document.toDelta().toJson(), document);
+        _expectSelection(q.controller.selection);
         expect(title.value, titleValue);
         await capture('mode-3-interrupted-closed');
       }
