@@ -342,3 +342,27 @@ A kijelölés-fixture javítása után az editor widget-kör 14/14 PASS, a
 hatos harness-kör 6/6 PASS (29,534 s), a két érintett Dart-fájl statikus
 elemzése hibamentes (31,6 s). A független review nem talált további
 javítandó hibát. App/Android/runtime kód továbbra is változatlan.
+
+A `76da2a73…` teljes CI-je (`49792788702`) zöld: 1679 teszt, elemzés,
+codegen és schema24. Az `aa410332…` első natív kísérlete (`49795386510`)
+a tesztek előtt Maven Central HTTP429 Kotlin2.0.21 hibán állt meg. A két
+érintett hivatalos URL újra HTTP200 válasza után egyetlen változatlan
+forrású újrapróba következett (`49796431664`). Ebben a V6 PASS, a seed
+nem nyitott IME-t, az 1-es mód nyitás/zárás és a 2-es nyitás minden
+kijelölés/state/title kapuja átment. Az első fókusz alatti 2→3 váltás is
+megőrizte ezeket és a native generationt. A következő tesztbeli lookup
+`No element` hibát adott: az alapértelmezett Finder a 0 magasra kicsúszott
+fejlécet kihagyja. A megmaradó gombhoz a geometriai fixture-ben már használt
+`skipOffstage:false` kell; kizárólag a teszt belső ciklushívása kapja ezt,
+nem állítjuk rejtett gomb fizikai megnyomását. Az utolsó festett mintában
+mode3, header0, inset270, focus=true, ugyanaz a generation12 látszik;
+a geometriai hibajegyzék továbbra is üres. Appkód és küszöb nem változik.
+A teljes P2/G és háromgombos mérés még nem elfogadott.
+
+Az egysoros keresőjavítás statikus elemzése hibamentes (24,0 s), a meglévő
+három közös P2/reflexió geometriai nyitás/zárás/megszakítás próba 3/3 PASS
+(30 s), változatlan toleranciával. Az `aa410332…` közös teljes CI-je
+(`49796437171`) is zöld: **1680/1680 teszt**, elemzés/codegen/schema24 egyezés.
+Az ezt követő forrásban kizárólag a tesztbeli offstage-lookup és e mérési
+napló változik. Új natív mérés kell; a végső teljes exact-SHA ci_verify kapu
+az engedélyezett HUMAN workflow-ban, az aláírt build előtt fut majd le.

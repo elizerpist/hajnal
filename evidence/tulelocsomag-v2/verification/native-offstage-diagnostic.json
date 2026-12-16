@@ -1,0 +1,61 @@
+{
+  "sourceSha": "aa41033241e2b6959537b65ab0b7aa5bb06d0fda",
+  "actionsRun": "https://github.com/elizerpist/hajnal/actions/runs/49796431664",
+  "accepted": false,
+  "v6Control": "PASS",
+  "panicGeometryViolations": [],
+  "lastPaintedFrame": {
+    "owner": "panic",
+    "mode": 3,
+    "scenario": "focused_mode_cycle",
+    "us": 11780686,
+    "generation": 12,
+    "native_phase": "end",
+    "native_fraction": 1.0,
+    "native_inset": null,
+    "flutter_inset": 270.0,
+    "chosen_inset": 270.0,
+    "progress": 1.0,
+    "phase": "open",
+    "header_painted_height": 0.0,
+    "title_y": 28.0,
+    "rail_y": 318.0,
+    "host_bottom": 640.0,
+    "editor_focus": true
+  },
+  "intermediateInsets": {
+    "1/open": [
+      116.0,
+      240.0,
+      263.0
+    ],
+    "1/close": [
+      6.0,
+      86.0,
+      258.0
+    ],
+    "2/open": [
+      11.0,
+      183.0,
+      240.0,
+      255.0,
+      269.0
+    ]
+  },
+  "completedSelectionPreservationGates": [
+    "initial seed unfocused/inset0/skip flag consumed",
+    "mode1 real open",
+    "mode1 real close",
+    "mode2 real open",
+    "first focused mode2 to3 change including exact selection affinity and directional flag"
+  ],
+  "error": "Bad state: No element at test cycle lookup after focused mode2 to3 change",
+  "cause": "Default Finder skips the now zero-height sliver. Same existing widget is retained, matching writingGeometry fixture skipOffstage:false policy.",
+  "fix": "Use skipOffstage:false only for the test-internal focused cycle callback lookup; no hidden tap is claimed. Native generation, all state and geometry assertions unchanged.",
+  "productionChanged": false,
+  "externalEarlierAttempt": {
+    "run": 49795386510,
+    "failure": "Maven Central HTTP429 Kotlin2.0.21 before tests",
+    "recovery": "Both official dependency URLs returned200; one unchanged-source retry then reached native measurements"
+  }
+}

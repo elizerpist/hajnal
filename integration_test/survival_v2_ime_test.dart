@@ -613,8 +613,9 @@ class _NativeWritingProof {
           final generation = transition.generation;
           _phase = 'focused_mode_cycle';
           for (var i = 0; i < 3; i++) {
+            // Modes 1/3 retain their button in the fully clipped header.
             final cycle = tester.widget<WritingFocusModeButton>(
-              find.byType(WritingFocusModeButton),
+              find.byType(WritingFocusModeButton, skipOffstage: false),
             );
             _mode = cycle.mode.index == 2 ? 1 : cycle.mode.index + 2;
             cycle.onPressed();
