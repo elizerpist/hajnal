@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/hajnal_theme.dart';
+import '../../../core/editor/application/writing_title.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
 
@@ -45,6 +46,12 @@ class HistoryEventAppearance {
       HistoryVisual.reflectionNode,
       HistoryVisual.reflectionIcon,
     ),
+    HistoryEventType.practice => HistoryEventAppearance(
+      'Gyakorlat',
+      Icons.eco_outlined,
+      style.color('selected'),
+      style.color('accent'),
+    ),
     HistoryEventType.sponsor => const HistoryEventAppearance(
       'Szponzorral megbeszélve',
       Icons.forum_outlined,
@@ -52,6 +59,11 @@ class HistoryEventAppearance {
       HistoryVisual.sponsorIcon,
     ),
   };
+}
+
+String historyEventTitle(HistoryEvent event, HajnalStyle style) {
+  return normalizedWritingTitle(event.title) ??
+      HistoryEventAppearance.of(event.type, style).label;
 }
 
 class HistoryEventIcon extends StatelessWidget {

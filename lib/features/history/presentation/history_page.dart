@@ -13,17 +13,24 @@ import 'history_deletion_dialog.dart';
 import 'history_event_appearance.dart';
 import 'history_switch.dart';
 import 'history_timeline.dart';
+import '../../../core/voice/application/voice_coordinator.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({
     super.key,
     required this.controller,
+    this.onPanicNote,
     this.onReflection,
     this.onMeeting,
+    this.onPractice,
+    this.voice,
   });
   final HistoryController controller;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onPanicNote;
   final ValueChanged<int>? onMeeting;
+  final ValueChanged<int>? onPractice;
+  final VoiceCoordinator? voice;
   @override
   State<HistoryPage> createState() => _HistoryPageState();
 }
@@ -95,8 +102,11 @@ class _HistoryPageState extends State<HistoryPage> {
                   period: period,
                   calendar: _calendar,
                   layout: _layout,
+                  onPanicNote: widget.onPanicNote,
                   onReflection: widget.onReflection,
                   onMeeting: widget.onMeeting,
+                  onPractice: widget.onPractice,
+                  voice: widget.voice,
                 );
               },
             ),
@@ -173,15 +183,21 @@ class _HistoryChapter extends StatefulWidget {
     required this.period,
     required this.calendar,
     required this.layout,
+    this.onPanicNote,
     this.onReflection,
     this.onMeeting,
+    this.onPractice,
+    this.voice,
   });
   final HistoryController controller;
   final HistoryPeriod period;
   final bool calendar;
   final HistoryListLayout layout;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onPanicNote;
   final ValueChanged<int>? onMeeting;
+  final ValueChanged<int>? onPractice;
+  final VoiceCoordinator? voice;
   @override
   State<_HistoryChapter> createState() => _HistoryChapterState();
 }
@@ -322,6 +338,8 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                       type: type,
                                       count: switch (type) {
                                         HistoryEventType.note => p.notes.length,
+                                        HistoryEventType.practice =>
+                                          p.practices.length,
                                         HistoryEventType.reflection =>
                                           p.reflections.length,
                                         HistoryEventType.meeting =>
@@ -344,7 +362,7 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                     context,
                                     title: 'Időszak törlése?',
                                     message:
-                                        '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
+                                        '${historyDate(context, p.start)} – ${historyDate(context, p.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma, Gyakorlat és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
                                     action: 'Időszak törlése',
                                     onConfirm: () =>
                                         widget.controller.deletePeriod(p.id),
@@ -451,16 +469,28 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                           onTypeTap: c.toggleFilter,
                           onDelete: c.deletion == null ? null : c.deleteEvent,
                           onMeeting: widget.onMeeting,
+                          onPractice: p.isScrollFixture
+                              ? null
+                              : widget.onPractice,
+                          voice: widget.voice,
+                          controller: c,
+                          onRename: c.renaming == null || p.isScrollFixture
+                              ? null
+                              : c.renameEvent,
+                          onPanicNote: p.isScrollFixture
+                              ? null
+                              : widget.onPanicNote,
                           onReflection: p.isScrollFixture
                               ? null
                               : widget.onReflection,
+                          today: widget.controller.now(),
                           initialDate: p.active
                               ? widget.controller.now()
                               : p.start,
                         )
                       : widget.layout != HistoryListLayout.original
                       ? HistoryTimeline(
-                          key: ValueKey((p.id, filter, widget.layout, events)),
+                          key: ValueKey((p.id, filter, widget.layout)),
                           events: events,
                           layout: widget.layout,
                           rows: _rows(events),
@@ -469,6 +499,17 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                           onTypeTap: widget.controller.toggleFilter,
                           onDelete: c.deletion == null ? null : c.deleteEvent,
                           onMeeting: widget.onMeeting,
+                          onPractice: p.isScrollFixture
+                              ? null
+                              : widget.onPractice,
+                          voice: widget.voice,
+                          controller: c,
+                          onRename: c.renaming == null || p.isScrollFixture
+                              ? null
+                              : c.renameEvent,
+                          onPanicNote: p.isScrollFixture
+                              ? null
+                              : widget.onPanicNote,
                           onReflection: p.isScrollFixture
                               ? null
                               : widget.onReflection,
@@ -481,6 +522,17 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                           onTypeTap: widget.controller.toggleFilter,
                           onDelete: c.deletion == null ? null : c.deleteEvent,
                           onMeeting: widget.onMeeting,
+                          onPractice: p.isScrollFixture
+                              ? null
+                              : widget.onPractice,
+                          voice: widget.voice,
+                          controller: c,
+                          onRename: c.renaming == null || p.isScrollFixture
+                              ? null
+                              : c.renameEvent,
+                          onPanicNote: p.isScrollFixture
+                              ? null
+                              : widget.onPanicNote,
                           onReflection: p.isScrollFixture
                               ? null
                               : widget.onReflection,

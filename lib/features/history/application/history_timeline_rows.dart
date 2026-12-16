@@ -1,7 +1,7 @@
 import 'history_store.dart';
 
 String historyEventKey(HistoryEvent event) =>
-    'history-event-${event.type.name}-${event.noteId ?? event.reflectionId ?? event.meetingOccurrenceId ?? event.sponsorTopicId ?? event.date.toIso8601String()}';
+    'history-event-${event.type.name}-${event.noteId ?? event.reflectionId ?? event.practiceEntryId ?? event.meetingOccurrenceId ?? event.sponsorTopicId ?? event.date.toIso8601String()}';
 
 enum HistoryTimelineRowKind { month, day, event }
 

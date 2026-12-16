@@ -34,7 +34,13 @@ void main() {
 
   test('deletion goes through an application contract and one adapter', () {
     final ui = File(
+      'lib/features/history/presentation/history_event_menu.dart',
+    ).readAsStringSync();
+    final tile = File(
       'lib/features/history/presentation/history_event_tile.dart',
+    ).readAsStringSync();
+    final reader = File(
+      'lib/features/history/presentation/history_event_reader.dart',
     ).readAsStringSync();
     final page = File(
       'lib/features/history/presentation/history_page.dart',
@@ -46,6 +52,10 @@ void main() {
       'lib/features/history/data/history_deletion_repository.dart',
     ).readAsStringSync();
     expect(ui, contains('onConfirm: () => onDelete!(event)'));
+    expect(tile, contains('HistoryEventMenu('));
+    expect(reader, contains('HistoryEventMenu('));
+    expect(tile, isNot(contains('confirmHistoryDeletion(')));
+    expect(reader, isNot(contains('confirmHistoryDeletion(')));
     expect(page, contains('deletePeriod(p.id)'));
     expect(controller, contains('HistoryDeletion'));
     expect(adapter, contains('_db.transaction('));

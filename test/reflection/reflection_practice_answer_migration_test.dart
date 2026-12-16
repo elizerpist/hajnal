@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show MigrationStrategy;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
@@ -78,18 +78,40 @@ File _v21(Directory directory) {
 
 List<String> _schema(sqlite.Database db) => [
   for (final row in db.select(
-    'SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name',
+    "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE NOT(type='table' AND name IN ('survival_notes','voice_memos','daily_reflections','practice_entries')) AND name NOT IN ('voice_panic_order','voice_memo_cleanup','practice_entry_day_card') ORDER BY type,name",
   ))
     jsonEncode(row.values.toList()),
 ];
 
 Map<String, List<String>> _rows(sqlite.Database db) => {
   for (final table in db.select(
-    "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name",
+    "SELECT name FROM sqlite_master WHERE type='table' AND name <> 'practice_entries' ORDER BY name",
   ))
     table['name'] as String: [
       for (final row in db.select('SELECT rowid,* FROM "${table['name']}"'))
-        jsonEncode(row.values.toList()),
+        if (!(table['name'] == 'sqlite_sequence' &&
+            row['name'] == 'practice_entries'))
+          jsonEncode([
+            for (final entry in row.entries)
+              if (!(table['name'] == 'survival_notes' &&
+                      ['title', 'published'].contains(entry.key)) &&
+                  !(table['name'] == 'voice_memos' &&
+                      entry.key == 'survival_note_id') &&
+                  !(table['name'] == 'daily_reflections' &&
+                      entry.key == 'practice_selected_card_id') &&
+                  // Exact synthetic legacy row moves its practice fields to
+                  // the independent entry; assert every moved value below.
+                  !(table['name'] == 'daily_reflections' &&
+                      row['id'] == 38 &&
+                      [
+                        'practice_snapshot',
+                        'observation',
+                        'note',
+                        'note_document',
+                        'completed',
+                      ].contains(entry.key)))
+                entry.value,
+          ]),
     ]..sort(),
 };
 
@@ -117,7 +139,7 @@ class _FailAfterUpgradeDatabase extends HajnalDatabase {
 
 void main() {
   test(
-    'v21 adds only answer table and preserves every existing record and schema',
+    'v21 adds answer table and panic ownership preserving every existing value',
     () async {
       final dir = await Directory.systemTemp.createTemp(
         'reflection-answer-v21-',
@@ -134,10 +156,35 @@ void main() {
       await db.close();
       final upgraded = sqlite.sqlite3.open(file.path);
       addTearDown(upgraded.dispose);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 22);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 24);
       final after = _rows(upgraded);
       expect(after.remove('reflection_practice_answers'), isEmpty);
       expect(after, before);
+      expect(
+        upgraded
+            .select('SELECT completed FROM daily_reflections WHERE id=38')
+            .single['completed'],
+        0,
+      );
+      final migrated = upgraded.select('SELECT * FROM practice_entries').single;
+      expect(migrated['answer'], 'remembered');
+      expect(migrated['card_id'], isNull);
+      expect(migrated['title'], isNull);
+      expect(migrated['card_title'], 'Same title');
+      expect(migrated['period_id'], 10);
+      expect(migrated['local_date'], '2025-01-02');
+      expect(migrated['card_text'], 'Legacy practice');
+      expect(migrated['note'], 'Legacy answer');
+      expect(
+        migrated['note_document'],
+        '{"version":1,"format":"quill-delta","ops":[{"insert":"Legacy answer\\n"}]}',
+      );
+      final moved = upgraded
+          .select(
+            'SELECT practice_snapshot,observation,note,note_document FROM daily_reflections WHERE id=38',
+          )
+          .single;
+      expect(moved.values, [null, null, '', null]);
       expect(
         _schema(
           upgraded,
@@ -267,6 +314,24 @@ void main() {
       expect(failed.select('PRAGMA user_version').single.values.single, 21);
       expect(_rows(failed), before);
       expect(_schema(failed), schema);
+      expect(
+        failed.select(
+          "SELECT name FROM sqlite_master WHERE name='practice_entries'",
+        ),
+        isEmpty,
+      );
+      expect(
+        failed
+            .select('PRAGMA table_info(daily_reflections)')
+            .any((c) => c['name'] == 'practice_selected_card_id'),
+        isFalse,
+      );
+      expect(
+        failed
+            .select('SELECT completed FROM daily_reflections WHERE id=38')
+            .single['completed'],
+        1,
+      );
     },
   );
 }

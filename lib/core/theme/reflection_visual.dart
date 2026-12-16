@@ -13,12 +13,7 @@ abstract final class ReflectionVisual {
   );
   static ReflectionDawnPalette dawnFor(HajnalStyle style) {
     final accent = style.color('accent');
-    // Tint all roles together; source SVG stop opacity remains intact.
-    final shift = ((HSLColor.fromColor(accent).hue - 270).abs() / 120).clamp(
-      0.0,
-      .35,
-    );
-    Color tint(Color source) => Color.lerp(source, accent, shift)!;
+    Color tint(Color source) => style.artworkColor(source);
     return ReflectionDawnPalette(
       skyHaze: tint(dawnPalette.skyHaze),
       dawnPeach: tint(dawnPalette.dawnPeach),

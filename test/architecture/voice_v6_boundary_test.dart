@@ -10,14 +10,25 @@ void main() {
     final adapter = File(
       'lib/features/reflection/presentation/voice_memos.dart',
     ).readAsStringSync();
-    expect(adapter, contains('Expanded('));
-    expect(adapter, contains('constraints.hasBoundedWidth'));
+    final control = File(
+      'lib/core/voice/presentation/voice_recording_control.dart',
+    ).readAsStringSync();
+    final panic = File(
+      'lib/features/panic/presentation/survival_v2_page.dart',
+    ).readAsStringSync();
+    expect(adapter, contains('VoiceMemoFloatingControl('));
+    expect(panic, contains('VoiceMemoFloatingControl('));
+    expect(adapter, isNot(contains('VoiceRecordingWaveform(')));
+    expect(panic, isNot(contains('VoiceRecordingWaveform(')));
+    expect('VoiceRecordingWaveform('.allMatches(control), hasLength(1));
+    expect(control, contains('Expanded(child: waveform)'));
+    expect(control, contains('constraints.hasBoundedWidth'));
     expect(waveform, contains('canvas.clipRect('));
     expect(waveform, contains('size.width *'));
     expect(waveform, contains("HajnalStyle.of(context).color('accent')"));
     expect(waveform, contains('VoiceRecordingLevels.window'));
     expect(waveform, contains('RepaintBoundary('));
-    for (final source in [waveform, adapter]) {
+    for (final source in [waveform, control, adapter]) {
       for (final forbidden in [
         'dart:io',
         '/data/',
@@ -33,7 +44,9 @@ void main() {
         expect(source, isNot(contains(forbidden)), reason: forbidden);
       }
     }
-    expect(adapter, isNot(contains('AnimationController(')));
-    expect(adapter, isNot(contains('CustomPainter')));
+    for (final source in [control, adapter]) {
+      expect(source, isNot(contains('AnimationController(')));
+      expect(source, isNot(contains('CustomPainter')));
+    }
   });
 }

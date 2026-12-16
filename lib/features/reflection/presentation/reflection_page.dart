@@ -1,3 +1,9 @@
+import '../../practice/presentation/practice_snapshot_surface.dart';
+import '../../practice/application/practice_controller.dart';
+import '../../practice/application/practice_store.dart';
+import '../../practice/presentation/practice_manager.dart';
+import '../../../core/editor/presentation/full_page_writing_shell.dart';
+import '../../../core/editor/presentation/writing_editor_pane.dart';
 import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter/gestures.dart';
@@ -9,11 +15,19 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/reflection_visual.dart';
 import '../application/reflection_controller.dart';
+import '../application/practice_entry_store.dart' show practiceAnswerLabel;
 import 'voice_memos.dart';
 
 class ReflectionPage extends StatefulWidget {
-  const ReflectionPage({super.key, required this.controller});
+  const ReflectionPage({
+    super.key,
+    required this.controller,
+    this.practiceController,
+    this.writingOnly = false,
+  });
   final ReflectionController controller;
+  final PracticeController? practiceController;
+  final bool writingOnly;
   @override
   State<ReflectionPage> createState() => _ReflectionPageState();
 }
@@ -28,6 +42,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     _pages = PageController(initialPage: _shownStep);
     widget.controller.addListener(_syncStep);
     _titleFocus.addListener(_titleFocusChanged);
+    _practiceTitleFocus.addListener(_titleFocusChanged);
   }
 
   @override
@@ -45,14 +60,8 @@ class _ReflectionPageState extends State<ReflectionPage>
   }
 
   final _outerScroll = ScrollController();
-  double _normalScrollOffset = 0;
-  bool _imeWasVisible = false;
-  bool _writingImeSession = false;
   final _headerKey = GlobalKey();
-  double _headerHeight = 100;
-  final _headerMotion = HajnalImeHeaderMotion();
   final _seekTrackKey = GlobalKey();
-  final _titleKey = GlobalKey();
   final _titleFocus = FocusNode();
   TextEditingController? _title;
   late final PageController _pages;
@@ -86,9 +95,9 @@ class _ReflectionPageState extends State<ReflectionPage>
     }
   }
 
-  int? _promptIndex;
-  bool _noteExpanded = false;
-  int? _noteCardId;
+  final _practiceEditors = <int, HajnalEditorController>{};
+  final _practiceTitles = <int, TextEditingController>{};
+  final _practiceTitleFocus = FocusNode();
   bool _allowPop = false;
   bool _closing = false;
   double _swipeDistance = 0;
@@ -153,11 +162,16 @@ class _ReflectionPageState extends State<ReflectionPage>
     if (mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _finish(ReflectionController controller) async {
+  Future<void> _finish(
+    ReflectionController controller, {
+    bool skipPractice = false,
+  }) async {
     text?.setReadOnly(true);
     note?.setReadOnly(true);
     await controller.interruptVoice();
-    final saved = await controller.finish();
+    final saved = widget.writingOnly || skipPractice
+        ? await controller.saveWriting()
+        : await controller.finish();
     if (!mounted) return;
     if (saved) {
       setState(() => _allowPop = true);
@@ -178,7 +192,14 @@ class _ReflectionPageState extends State<ReflectionPage>
     unawaited(widget.controller.flush());
     unawaited(widget.controller.interruptVoice());
     text?.dispose();
-    note?.dispose();
+    for (final editor in _practiceEditors.values) {
+      editor.dispose();
+    }
+    for (final title in _practiceTitles.values) {
+      title.dispose();
+    }
+    _practiceTitleFocus.removeListener(_titleFocusChanged);
+    _practiceTitleFocus.dispose();
     _titleFocus.removeListener(_titleFocusChanged);
     _title?.dispose();
     _titleFocus.dispose();
@@ -204,12 +225,6 @@ class _ReflectionPageState extends State<ReflectionPage>
     Icons.sentiment_satisfied,
     Icons.sentiment_very_satisfied,
   ];
-  static const _observations = {
-    'remembered': 'Eszembe jutott.',
-    'attempted': 'Megpróbáltam alkalmazni.',
-    'no_opportunity': 'Ma nem volt rá alkalom.',
-  };
-
   bool get _blocked => widget.controller.navigationBlocked;
 
   bool _startsInSeek(PointerEvent event) {
@@ -221,7 +236,7 @@ class _ReflectionPageState extends State<ReflectionPage>
   }
 
   void _titleFocusChanged() {
-    if (_titleFocus.hasFocus) return;
+    if (_titleFocus.hasFocus || _practiceTitleFocus.hasFocus) return;
     final title = _title;
     if (title != null && title.text.trim().isEmpty) title.clear();
     unawaited(widget.controller.flush());
@@ -231,7 +246,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     final c = widget.controller;
     _resetSwipe(settle: false);
     if (index == c.step) return;
-    if (_blocked) {
+    if (widget.writingOnly || _blocked) {
       _settlePage(c.step);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -260,7 +275,9 @@ class _ReflectionPageState extends State<ReflectionPage>
   Future<void> _advance() async {
     final c = widget.controller;
     if (_blocked) return;
-    if (c.step < 2) {
+    if (widget.writingOnly) {
+      await _finish(c);
+    } else if (c.step < 2) {
       await _selectStep(c.step + 1);
     } else {
       await _finish(c);
@@ -296,56 +313,50 @@ class _ReflectionPageState extends State<ReflectionPage>
               ),
             ),
             const SizedBox(width: 8),
-            Flexible(flex: 2, child: _date(context, style)),
-            IconButton(
-              tooltip:
-                  'Fókusznézet: ${widget.controller.focusMode.label} (${widget.controller.focusMode.index + 1}/3)',
+            Expanded(flex: 2, child: _date(context, style)),
+            WritingFocusModeButton(
+              mode: widget.controller.focusMode,
               onPressed: widget.controller.cycleFocusMode,
-              icon: Badge(
-                backgroundColor: style.color('selected'),
-                textColor: style.color('accent'),
-                label: Text('${widget.controller.focusMode.index + 1}'),
-                child: const Icon(Icons.view_compact_alt_outlined),
-              ),
             ),
           ],
         ),
-        Row(
-          children: List.generate(3, (i) {
-            final c = widget.controller;
-            final active = c.step == i;
-            final label = const ['Hangulat', 'Írás', 'Gyakorlat'][i];
-            final color = style
-                .color('accent')
-                .withValues(
-                  alpha: active
-                      ? 1
-                      : c.visitedSteps.contains(i)
-                      ? .5
-                      : .16,
-                );
-            return Expanded(
-              child: Semantics(
-                key: Key('reflection-step-$i'),
-                label: '$label, ${i + 1} / 3',
-                selected: active,
-                child: SizedBox(
-                  height: 48,
-                  child: Center(
-                    child: Container(
-                      height: 4,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: ReflectionVisual.progressRadius,
+        if (!widget.writingOnly)
+          Row(
+            children: List.generate(3, (i) {
+              final c = widget.controller;
+              final active = c.step == i;
+              final label = const ['Hangulat', 'Írás', 'Gyakorlás'][i];
+              final color = style
+                  .color('accent')
+                  .withValues(
+                    alpha: active
+                        ? 1
+                        : c.visitedSteps.contains(i)
+                        ? .5
+                        : .16,
+                  );
+              return Expanded(
+                child: Semantics(
+                  key: Key('reflection-step-$i'),
+                  label: '$label, ${i + 1} / 3',
+                  selected: active,
+                  child: SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: ReflectionVisual.progressRadius,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }),
-        ),
+              );
+            }),
+          ),
       ],
     ),
   );
@@ -422,51 +433,43 @@ class _ReflectionPageState extends State<ReflectionPage>
     },
   );
 
-  Widget _savedPractice(
-    HajnalStyle style, {
-    required Key key,
-    required String title,
-    required String question,
-    required String? observation,
-    required String noteText,
-    required String? document,
-  }) => Padding(
-    key: key,
-    padding: const EdgeInsets.only(top: 20),
-    child: Column(
+  Future<void> _selectPractice() async {
+    final manager = widget.practiceController;
+    if (manager == null ||
+        widget.controller.navigationBlocked ||
+        widget.controller.practiceView?.live != true) {
+      return;
+    }
+    final selected = await showDialog<PracticeCard>(
+      context: context,
+      builder: (_) => PracticeManager(controller: manager, selectionMode: true),
+    );
+    if (selected == null || !mounted) return;
+    note?.focusNode.unfocus();
+    _practiceTitleFocus.unfocus();
+    await widget.controller.selectPractice(selected);
+  }
+
+  Widget _practiceIntroduction(HajnalStyle style) {
+    final c = widget.controller;
+    final view = c.practiceView;
+    final answer = c.practiceAnswer;
+    final selectable = view?.live == true && widget.practiceController != null;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: style.text(TextRole.cardTitle)),
-        if (question.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(question, style: style.text(TextRole.body)),
-        ],
-        if (observation != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            _observations[observation] ?? observation,
-            style: style.text(TextRole.body),
-          ),
-        ],
-        if (noteText.trim().isNotEmpty) ...[
-          const SizedBox(height: 8),
-          HajnalEditorReader(
-            key: ValueKey((key, document, noteText)),
-            text: noteText,
-            document: document,
-          ),
-        ],
-      ],
-    ),
-  );
-
-  Widget _practice(HajnalStyle style) {
-    final c = widget.controller;
-    final entry = c.entry!;
-    if (c.practiceError != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        Text(
+          '03 / GYAKORLÁS',
+          style: style
+              .text(TextRole.helper)
+              .copyWith(color: style.color('accent')),
+        ),
+        const SizedBox(height: 12),
+        Text('Gyakorlás', style: style.text(TextRole.title1)),
+        const SizedBox(height: 12),
+        Text('Melyik gyakorlatról írsz ma?', style: style.text(TextRole.body)),
+        const SizedBox(height: 12),
+        if (c.practiceError != null) ...[
           Text(
             'A gyakorlat nem tölthető be. Próbáld újra.',
             style: style.text(TextRole.body),
@@ -475,148 +478,100 @@ class _ReflectionPageState extends State<ReflectionPage>
             onPressed: c.navigationBlocked ? null : c.reloadPractice,
             child: const Text('Újrapróbálás'),
           ),
-        ],
-      );
-    }
-    final view = c.practiceView;
-    if (view == null) return const Center(child: CircularProgressIndicator());
-    final card = view.activeCard;
-    final answer = c.practiceAnswer;
-    final previous = view.answers
-        .where((a) => !view.live || a.cardId != card?.id)
-        .toList();
-    final legacy =
-        entry.snapshot != null ||
-        entry.observation != null ||
-        entry.note.trim().isNotEmpty;
-    final showLegacy =
-        legacy &&
-        (!view.live ||
-            entry.observation != null ||
-            entry.note.trim().isNotEmpty);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (view.live && card != null && answer != null) ...[
-          Text('Mai gyakorlat', style: style.text(TextRole.helper)),
-          const SizedBox(height: 4),
-          Text(
-            card.title ?? 'A mai gyakorlatom',
-            style: style.text(TextRole.cardTitle),
-          ),
-          const SizedBox(height: 8),
-          Text(card.text, style: style.text(TextRole.body)),
-          const SizedBox(height: 24),
-          Text(
-            'Hogyan találkoztál vele ma?',
-            style: style.text(TextRole.cardTitle),
-          ),
-          const SizedBox(height: 8),
-          for (final option in _observations.entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Material(
-                color: answer.observation == option.key
-                    ? style.color('selected')
-                    : Colors.transparent,
-                borderRadius:
-                    style.card(CardRole.small).borderRadius as BorderRadius?,
-                child: ListTile(
-                  key: ValueKey('reflection-observation-${option.key}'),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  leading: Icon(
-                    answer.observation == option.key
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                    color: style.color('accent'),
-                  ),
-                  title: Text(option.value, style: style.text(TextRole.body)),
-                  onTap: c.saving
-                      ? null
-                      : () {
-                          final current = c.practiceAnswer;
-                          if (current == null ||
-                              current.cardId != answer.cardId) {
-                            return;
-                          }
-                          c.updatePractice(
-                            current.copyWith(
-                              observation: option.key,
-                              clearObservation:
-                                  current.observation == option.key,
-                            ),
-                          );
-                        },
-                ),
-              ),
+        ] else if (view == null)
+          const Center(child: CircularProgressIndicator())
+        else if (answer == null)
+          TextButton(
+            key: const Key('practice-selected-card'),
+            onPressed: selectable && view.cards.isNotEmpty
+                ? _selectPractice
+                : null,
+            child: Text(
+              view.cards.isEmpty
+                  ? 'Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.'
+                  : 'Válassz egy gyakorlatot',
             ),
-          if (!_noteExpanded && answer.note.trim().isEmpty)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => setState(() => _noteExpanded = true),
-                icon: const Icon(Icons.add),
-                label: const Text('Hozzáfűzök valamit'),
+          )
+        else ...[
+          PracticeSnapshotSurface(
+            key: const Key('practice-selected-card'),
+            cardId: answer.cardId,
+            title: answer.title,
+            text: answer.cardText,
+            onTap: selectable ? _selectPractice : null,
+          ),
+          const SizedBox(height: 12),
+          if (view.live == true)
+            RadioGroup<String>(
+              groupValue: answer.observation,
+              onChanged: (value) {
+                if (!c.saving) {
+                  c.updatePractice(answer.copyWith(observation: value));
+                }
+              },
+              child: Column(
+                children: [
+                  for (final option in const ['applied', 'not_applied'])
+                    RadioListTile<String>(
+                      key: ValueKey('reflection-observation-$option'),
+                      title: Text(
+                        practiceAnswerLabel(option),
+                        style: style.text(TextRole.body),
+                      ),
+                      value: option,
+                      enabled: !c.saving,
+                    ),
+                ],
               ),
             )
-          else ...[
-            const SizedBox(height: 12),
-            Text('Hozzáfűzök valamit', style: style.text(TextRole.helper)),
-            HajnalEditor(
-              key: ValueKey(answer.cardId),
-              controller: note!,
-              placeholder: 'Írj, ha szeretnél…',
-              onChanged: (v) {
-                final current = c.practiceAnswer;
-                if (current == null || current.cardId != answer.cardId) {
-                  return;
-                }
-                c.updatePractice(
-                  current.copyWith(note: v.plainText, noteDocument: v.json),
-                );
-              },
-            ),
-          ],
-        ] else if (view.live)
-          Text('Nincs aktív gyakorlatod.', style: style.text(TextRole.body)),
-        if (!view.live || previous.isNotEmpty || showLegacy) ...[
-          const SizedBox(height: 24),
-          Text(
-            view.live ? 'Korábbi válaszaim' : 'Ezt gyakoroltam',
-            style: style.text(TextRole.helper),
-          ),
-          if (previous.isEmpty && !showLegacy)
+          else
             Text(
-              'Erre a napra nincs elmentett gyakorlatválasz.',
+              practiceAnswerLabel(answer.observation),
               style: style.text(TextRole.body),
             ),
-          for (final saved in previous)
-            _savedPractice(
-              style,
-              key: ValueKey('practice-answer-${saved.cardId}'),
-              title: saved.title ?? 'Korábbi gyakorlat',
-              question: saved.cardText,
-              observation: saved.observation,
-              noteText: saved.note,
-              document: saved.noteDocument,
-            ),
-          if (showLegacy)
-            _savedPractice(
-              style,
-              key: const ValueKey('practice-legacy'),
-              title:
-                  entry.snapshot?.title ??
-                  'Korábbi gyakorlat (azonosító nélkül)',
-              question: entry.snapshot?.text ?? '',
-              observation: entry.observation,
-              noteText: entry.note,
-              document: entry.noteDocument,
+          if (view.live &&
+              answer.observation != null &&
+              answer.observation != 'applied' &&
+              answer.observation != 'not_applied')
+            Text(
+              practiceAnswerLabel(answer.observation),
+              style: style.text(TextRole.helper),
             ),
         ],
       ],
+    );
+  }
+
+  Widget _practice(HajnalStyle style, {required double progress}) {
+    final c = widget.controller;
+    final answer = c.practiceAnswer;
+    final title = answer == null ? null : _practiceTitles[answer.cardId];
+    if (answer != null && title != null) {
+      final applied = answer.observation == 'applied';
+      return WritingEditorPane(
+        editor: note!,
+        title: title,
+        titleFocus: _practiceTitleFocus,
+        introduction: _practiceIntroduction(style),
+        editorVisible: applied,
+        promptLabel: applied ? 'Mikor sikerült, és mit tettél?' : null,
+        promptHelper: applied ? 'Akár egyetlen helyzet is elég.' : null,
+        focusMode: c.focusMode,
+        progress: progress,
+        saving: c.saving || c.practiceView?.live != true,
+        titleHint: 'Gyakorlat',
+        onTitleChanged: (value) =>
+            c.updatePractice(c.practiceAnswer!.copyWith(ownTitle: value)),
+        onChanged: (v) => c.updatePractice(
+          c.practiceAnswer!.copyWith(note: v.plainText, noteDocument: v.json),
+        ),
+        onClose: () => unawaited(_close(c)),
+        prompts: const [],
+      );
+    }
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+      child: _practiceIntroduction(style),
     );
   }
 
@@ -631,14 +586,14 @@ class _ReflectionPageState extends State<ReflectionPage>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    practice ? '03 / GYAKORLAT' : '01 / HANGULAT',
+                    practice ? '03 / GYAKORLÁS' : '01 / HANGULAT',
                     style: style
                         .text(TextRole.helper)
                         .copyWith(color: style.color('accent')),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    practice ? 'Amit gyakorlok' : 'Hogyan érezted magad ma?',
+                    practice ? 'Gyakorlás' : 'Hogyan érezted magad ma?',
                     style: style.text(TextRole.title1),
                   ),
                   const SizedBox(height: 12),
@@ -650,7 +605,7 @@ class _ReflectionPageState extends State<ReflectionPage>
                     const SizedBox(height: 24),
                     _moods(context, style),
                   ] else
-                    _practice(style),
+                    _practice(style, progress: 0),
                 ],
               ),
             ),
@@ -664,32 +619,28 @@ class _ReflectionPageState extends State<ReflectionPage>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DecoratedBox(
+        WritingPrimaryAction(
           key: const Key('reflection-primary-action'),
-          decoration: ReflectionVisual.primaryButton(style),
-          child: FilledButton(
-            style: style
-                .button(ButtonRole.primary)
-                .copyWith(
-                  backgroundColor: const WidgetStatePropertyAll(
-                    Colors.transparent,
-                  ),
-                ),
-            onPressed: _blocked ? null : () => unawaited(_advance()),
-            child: Text(
-              widget.controller.step == 0
-                  ? 'Tovább'
-                  : widget.controller.step == 1
-                  ? 'Mentés és tovább'
-                  : 'Befejezés',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        TextButton(
           onPressed: _blocked ? null : () => unawaited(_advance()),
-          child: const Text('Kihagyom'),
+          label: widget.writingOnly
+              ? 'Mentés'
+              : widget.controller.step == 0
+              ? 'Tovább'
+              : widget.controller.step == 1
+              ? 'Mentés és tovább'
+              : 'Befejezés',
         ),
+        if (!widget.writingOnly)
+          TextButton(
+            onPressed: _blocked
+                ? null
+                : () => unawaited(
+                    widget.controller.step == 2
+                        ? _finish(widget.controller, skipPractice: true)
+                        : _advance(),
+                  ),
+            child: const Text('Kihagyom'),
+          ),
       ],
     ),
   );
@@ -700,222 +651,35 @@ class _ReflectionPageState extends State<ReflectionPage>
     required double progress,
   }) {
     final c = widget.controller;
-    final morph = c.focusMode == ReflectionFocusMode.morph;
-    final heading = Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (morph)
-                SizedBox(
-                  width: 48 * progress,
-                  height: 48,
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: Alignment.centerLeft,
-                      minWidth: 48,
-                      maxWidth: 48,
-                      child: Visibility(
-                        visible: progress > 0,
-                        maintainState: true,
-                        child: BackButton(
-                          onPressed: () => unawaited(_close(c)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: _titleField(style, progress: morph ? progress : 0),
+    return WritingEditorPane(
+      editor: text!,
+      title: _title!,
+      titleFocus: _titleFocus,
+      focusMode: c.focusMode,
+      progress: progress,
+      saving: c.saving,
+      onClose: () => unawaited(_close(c)),
+      prompts: _prompts,
+      onTitleChanged: (value) =>
+          c.update(c.entry!.copyWith(title: value.trim().isEmpty ? '' : value)),
+      onChanged: (v) =>
+          c.update(c.entry!.copyWith(text: v.plainText, textDocument: v.json)),
+      memos: c.voice == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: VoiceMemosSection(
+                controller: c,
+                reflectionId: c.entry!.id,
+                compact: true,
+                seekTrackKey: _seekTrackKey,
               ),
-              SizedBox(
-                width: (morph ? 64 : 48) * progress,
-                height: 48,
-                child: ClipRect(
-                  child: OverflowBox(
-                    alignment: Alignment.centerRight,
-                    minWidth: morph ? 64 : 48,
-                    maxWidth: morph ? 64 : 48,
-                    child: Visibility(
-                      visible: progress > 0,
-                      maintainState: true,
-                      child: morph
-                          ? TextButton(
-                              onPressed: () =>
-                                  FocusManager.instance.primaryFocus?.unfocus(),
-                              child: const Text('Kész'),
-                            )
-                          : IconButton(
-                              tooltip: 'Gépelés bezárása',
-                              onPressed: () =>
-                                  FocusManager.instance.primaryFocus?.unfocus(),
-                              icon: const Icon(Icons.keyboard_hide_outlined),
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          _focusReveal(
-            progress: progress,
-            child: _promptIndex == null
-                ? Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton(
-                      onPressed: () => _setPrompt(0),
-                      child: const Text('Adj egy kérdést'),
-                    ),
-                  )
-                : Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _prompts[_promptIndex!],
-                          style: style.text(TextRole.helper),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Másik kérdés',
-                        onPressed: () =>
-                            _setPrompt((_promptIndex! + 1) % _prompts.length),
-                        icon: const Icon(Icons.refresh),
-                      ),
-                      IconButton(
-                        tooltip: 'Kérdés elrejtése',
-                        onPressed: () => _setPrompt(null),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
-          ),
-        ],
-      ),
+            ),
+      voiceButton: c.voice == null
+          ? null
+          : ReflectionVoiceButton(controller: c),
+      voiceActive: c.voice?.recording == true || c.voice?.busy == true,
     );
-    Widget editor() => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: AbsorbPointer(
-        absorbing: c.saving,
-        child: HajnalEditor(
-          controller: text!,
-          expands: true,
-          placeholder: 'Kezdj el írni…',
-          onChanged: (v) => c.update(
-            c.entry!.copyWith(text: v.plainText, textDocument: v.json),
-          ),
-        ),
-      ),
-    );
-    final memos = c.voice == null
-        ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: VoiceMemosSection(
-              controller: c,
-              reflectionId: c.entry!.id,
-              compact: true,
-              seekTrackKey: _seekTrackKey,
-            ),
-          );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxHeight < 250;
-        Widget content() => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight:
-                    constraints.maxHeight *
-                    ((compact ? .22 : .3) + .7 * progress),
-              ),
-              child: SingleChildScrollView(child: heading),
-            ),
-            Expanded(child: editor()),
-            _focusReveal(
-              progress: progress,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: constraints.maxHeight * .25,
-                ),
-                child: SingleChildScrollView(child: memos),
-              ),
-            ),
-          ],
-        );
-        if (c.voice == null) return content();
-        final fab = Padding(
-          key: const Key('reflection-voice-fab-area'),
-          padding: const EdgeInsets.fromLTRB(24, 8, 16, 12),
-          child: ReflectionVoiceButton(controller: c),
-        );
-        // The same element tree preserves editor state across IME layout changes.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(child: content()),
-            _focusReveal(
-              progress: c.voice!.recording || c.voice!.busy ? 0 : progress,
-              child: Align(alignment: Alignment.centerRight, child: fab),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _focusReveal({required double progress, required Widget child}) =>
-      ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: 1 - progress,
-          child: Visibility(
-            visible: progress < 1,
-            maintainState: true,
-            child: IgnorePointer(
-              ignoring: progress > 0,
-              child: ExcludeSemantics(excluding: progress > 0, child: child),
-            ),
-          ),
-        ),
-      );
-
-  Widget _titleField(HajnalStyle style, {required double progress}) =>
-      KeyedSubtree(
-        key: _titleKey,
-        child: TextField(
-          key: const Key('reflection-title'),
-          controller: _title,
-          focusNode: _titleFocus,
-          enabled: !widget.controller.saving,
-          maxLines: 1,
-          style: TextStyle.lerp(
-            style.text(TextRole.title1),
-            style.text(TextRole.cardTitle),
-            progress,
-          ),
-          decoration: const InputDecoration(
-            hintText: 'Napi jegyzet',
-            border: InputBorder.none,
-            isDense: true,
-          ),
-          textInputAction: TextInputAction.next,
-          onSubmitted: (_) => text?.focusNode.requestFocus(),
-          onChanged: (value) => widget.controller.update(
-            widget.controller.entry!.copyWith(
-              title: value.trim().isEmpty ? '' : value,
-            ),
-          ),
-        ),
-      );
-
-  void _setPrompt(int? index) {
-    setState(() => _promptIndex = index);
-    text?.revealCaret?.call();
   }
 
   @override
@@ -923,6 +687,7 @@ class _ReflectionPageState extends State<ReflectionPage>
     listenable: Listenable.merge([
       widget.controller,
       _titleFocus,
+      _practiceTitleFocus,
       if (widget.controller.voice != null) widget.controller.voice!,
     ]),
     builder: (context, _) {
@@ -944,21 +709,20 @@ class _ReflectionPageState extends State<ReflectionPage>
       text ??= HajnalEditorController(
         EditorDocument.open(entry.textDocument, entry.text),
       );
-      if (note == null || _noteCardId != c.practiceAnswer?.cardId) {
-        final previousNote = note;
-        _noteCardId = c.practiceAnswer?.cardId;
-        _noteExpanded = false;
-        note = HajnalEditorController(
-          EditorDocument.open(
-            c.practiceAnswer?.noteDocument,
-            c.practiceAnswer?.note ?? '',
+      final practice = c.practiceAnswer;
+      if (practice != null) {
+        note = _practiceEditors.putIfAbsent(
+          practice.cardId,
+          () => HajnalEditorController(
+            EditorDocument.open(practice.noteDocument, practice.note),
           ),
         );
-        if (previousNote != null) {
-          WidgetsBinding.instance.addPostFrameCallback(
-            (_) => previousNote.dispose(),
-          );
-        }
+        _practiceTitles.putIfAbsent(
+          practice.cardId,
+          () => TextEditingController(text: practice.ownTitle ?? ''),
+        );
+      } else {
+        note ??= text;
       }
       text!.onBlur = () => unawaited(c.flush());
       note!.onBlur = () => unawaited(c.flush());
@@ -968,285 +732,112 @@ class _ReflectionPageState extends State<ReflectionPage>
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) unawaited(_close(c));
         },
-        child: Scaffold(
-          backgroundColor: style.color('background'),
-          resizeToAvoidBottomInset: false,
-          body: SafeArea(
-            bottom: false,
-            child: HajnalEditorHost(
-              controller: c.step == 2 ? note! : text!,
-              keyboardOnlyRail: true,
-              railEnabled: !_titleFocus.hasFocus,
-              child: Builder(
-                builder: (context) {
-                  final transition = HajnalImeVisibility.transitionOf(context);
-                  final traceIme =
-                      _imePhase != transition.phase.index ||
-                      _imeInset != transition.inset;
-                  if (traceIme) {
-                    _imePhase = transition.phase.index;
-                    _imeInset = transition.inset;
-                  }
-                  if (!transition.active) {
-                    _writingImeSession = false;
-                  } else if (c.step == 1) {
-                    _writingImeSession = true;
-                  }
-                  final focus =
-                      _writingImeSession && HajnalImeVisibility.of(context);
-                  if (focus != _imeWasVisible) {
-                    _imeWasVisible = focus;
-                    if (focus && _outerScroll.hasClients) {
-                      _normalScrollOffset = _outerScroll.offset;
-                    } else if (!focus) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted &&
-                            !_imeWasVisible &&
-                            _outerScroll.hasClients) {
-                          _outerScroll.jumpTo(
-                            _normalScrollOffset.clamp(
-                              0,
-                              _outerScroll.position.maxScrollExtent,
-                            ),
-                          );
-                        }
-                      });
-                    }
-                  }
-                  final headerBox = _headerKey.currentContext
-                      ?.findRenderObject();
-                  if (!transition.active &&
-                      headerBox is RenderBox &&
-                      headerBox.hasSize &&
-                      headerBox.size.height > 0) {
-                    _headerHeight = headerBox.size.height;
-                  }
-                  final headerHeight = _headerHeight;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (!mounted) return;
-                    final box = _headerKey.currentContext?.findRenderObject();
-                    if (!transition.active &&
-                        box is RenderBox &&
-                        box.hasSize &&
-                        box.size.height > 0 &&
-                        box.size.height != _headerHeight) {
-                      setState(() => _headerHeight = box.size.height);
-                    }
-                  });
-                  // Freeze layout anchors until this keyboard motion has ended.
-                  final imeProgress = _headerMotion.sample(
-                    transition,
-                    headerHeight,
-                  );
-                  final headerTravel =
-                      !_writingImeSession ||
-                          c.focusMode == ReflectionFocusMode.fixedHeader
-                      ? 0.0
-                      : headerHeight * imeProgress;
-                  _focusProgress = imeProgress;
-                  if (traceIme) _traceGesture(7);
-                  return RawGestureDetector(
-                    key: const Key('reflection-page-swipe'),
-                    behavior: HitTestBehavior.translucent,
-                    gestures: {
-                      _ReflectionHorizontalDragRecognizer:
-                          GestureRecognizerFactoryWithHandlers<
-                            _ReflectionHorizontalDragRecognizer
-                          >(
-                            () => _ReflectionHorizontalDragRecognizer(),
-                            (recognizer) => recognizer
-                              ..screenWidth = MediaQuery.sizeOf(context).width
-                              ..excludesStart = _startsInSeek
-                              ..onPointerDecision = (event, owner) {
-                                _traceGesture(
-                                  0,
-                                  pointer: event.pointer,
-                                  owner: owner,
-                                  hitbox: owner == 2,
-                                );
-                              }
-                              ..onPointerStart = (event) {
-                                _resetSwipe(immediate: true);
-                                _swipePointer = event.pointer;
-                              }
-                              ..onStart = (details) {
-                                if (_swipePointer == null) return;
-                                _traceGesture(1, owner: 1);
-                                _swipeDistance =
-                                    details.globalPosition.dx -
-                                    recognizer.startX;
-                                _swipeBlocked = _blocked;
-                              }
-                              ..onUpdate = (details) {
-                                if (_swipePointer == null) return;
-                                _swipeDistance += details.primaryDelta ?? 0;
-                                _swipeBlocked = _swipeBlocked || _blocked;
-                                _traceGesture(2, owner: 1);
-                                if (!_swipeBlocked && _pages.hasClients) {
-                                  final width =
-                                      _pages.position.viewportDimension;
-                                  final offset =
-                                      (c.step * width - _swipeDistance).clamp(
-                                        0.0,
-                                        2 * width,
-                                      );
-                                  _pages.jumpTo(offset);
-                                }
-                              }
-                              ..onCancel = () {
-                                _traceGesture(4, owner: 3);
-                                _resetSwipe();
-                              }
-                              ..onEnd = (_) {
-                                if (_swipePointer == null) return;
-                                _traceGesture(3, owner: 1);
-                                final next =
-                                    c.step + (_swipeDistance < 0 ? 1 : -1);
-                                if (_swipeBlocked ||
-                                    _swipeDistance.abs() < 40 ||
-                                    next < 0 ||
-                                    next > 2) {
-                                  _resetSwipe();
-                                } else {
-                                  _resetSwipe(settle: false);
-                                  unawaited(_selectStep(next));
-                                }
-                              },
-                          ),
-                    },
-                    child: Listener(
-                      onPointerCancel: (event) {
-                        if (event.pointer != _swipePointer) return;
-                        _traceGesture(4, owner: 1);
-                        _resetSwipe(immediate: true);
-                      },
-                      child: CustomScrollView(
-                        key: const Key('reflection-outer-scroll'),
-                        controller: _outerScroll,
-                        primary: false,
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: ClipRect(
-                              key: const Key('reflection-header-motion'),
-                              child: SizedBox(
-                                height: headerHeight - headerTravel,
-                                child: OverflowBox(
-                                  alignment: Alignment.topCenter,
-                                  minHeight: 0,
-                                  maxHeight: double.infinity,
-                                  child: Transform.translate(
-                                    offset: Offset(0, -headerTravel),
-                                    child: IgnorePointer(
-                                      ignoring: headerTravel > 0,
-                                      child: ExcludeSemantics(
-                                        excluding: headerTravel > 0,
-                                        child: _header(context, style),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          SliverLayoutBuilder(
-                            builder: (context, constraints) {
-                              final minimum =
-                                  440 *
-                                  MediaQuery.textScalerOf(context).scale(1) *
-                                  (1 - imeProgress);
-                              final height = math.max(
-                                minimum,
-                                constraints.viewportMainAxisExtent -
-                                    constraints.precedingScrollExtent,
-                              );
-                              return SliverToBoxAdapter(
-                                child: SizedBox(
-                                  height: height,
-                                  child: Stack(
-                                    children: [
-                                      Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        bottom: 0,
-                                        height: math.min(
-                                          height * .6,
-                                          MediaQuery.sizeOf(context).width *
-                                              312 /
-                                              412,
-                                        ),
-                                        child: Opacity(
-                                          opacity: 1 - .75 * imeProgress,
-                                          child: RepaintBoundary(
-                                            child: ReflectionDawn(
-                                              practice: c.step == 2,
-                                              palette: ReflectionVisual.dawnFor(
-                                                style,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Column(
-                                        children: [
-                                          if (c.error != null)
-                                            Text(
-                                              'A mentés nem sikerült. Próbáld újra.',
-                                              style: style.text(
-                                                TextRole.helper,
-                                              ),
-                                            ),
-                                          Expanded(
-                                            child: PageView(
-                                              controller: _pages,
-                                              physics:
-                                                  const NeverScrollableScrollPhysics(),
-                                              children: [
-                                                _KeepPageAlive(
-                                                  child: _choices(
-                                                    style,
-                                                    practice: false,
-                                                  ),
-                                                ),
-                                                _KeepPageAlive(
-                                                  child: _writing(
-                                                    style,
-                                                    focus: focus,
-                                                    progress: imeProgress,
-                                                  ),
-                                                ),
-                                                _KeepPageAlive(
-                                                  child: _choices(
-                                                    style,
-                                                    practice: true,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          _focusReveal(
-                                            progress: imeProgress,
-                                            child: Visibility(
-                                              visible: !transition.active,
-                                              maintainState: true,
-                                              maintainSize: true,
-                                              maintainAnimation: true,
-                                              child: _actions(style),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
+        child: FullPageWritingShell(
+          editor: !widget.writingOnly && c.step == 2 ? note! : text!,
+          railEnabled: !_titleFocus.hasFocus && !_practiceTitleFocus.hasFocus,
+          writingActive: widget.writingOnly || c.step == 1 || c.step == 2,
+          focusMode: c.focusMode,
+          headerKey: _headerKey,
+          header: _header(context, style),
+          scrollController: _outerScroll,
+          error: c.error,
+          artwork: ReflectionDawn(
+            practice: c.step == 2,
+            palette: ReflectionVisual.dawnFor(style),
+          ),
+          actions: _actions(style),
+          bodyBuilder: (context, focus, progress) => widget.writingOnly
+              ? _writing(style, focus: focus, progress: progress)
+              : PageView(
+                  controller: _pages,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    _KeepPageAlive(child: _choices(style, practice: false)),
+                    _KeepPageAlive(
+                      child: _writing(style, focus: focus, progress: progress),
                     ),
-                  );
-                },
-              ),
+                    _KeepPageAlive(child: _practice(style, progress: progress)),
+                  ],
+                ),
+          onTransition: (transition, progress) {
+            final changed =
+                _imePhase != transition.phase.index ||
+                _imeInset != transition.inset;
+            _imePhase = transition.phase.index;
+            _imeInset = transition.inset;
+            _focusProgress = progress;
+            if (changed) _traceGesture(7);
+          },
+          wrapScroll: (scroll) => RawGestureDetector(
+            key: const Key('reflection-page-swipe'),
+            behavior: HitTestBehavior.translucent,
+            gestures: {
+              _ReflectionHorizontalDragRecognizer:
+                  GestureRecognizerFactoryWithHandlers<
+                    _ReflectionHorizontalDragRecognizer
+                  >(
+                    () => _ReflectionHorizontalDragRecognizer(),
+                    (recognizer) => recognizer
+                      ..screenWidth = MediaQuery.sizeOf(context).width
+                      ..excludesStart = _startsInSeek
+                      ..onPointerDecision = (event, owner) {
+                        _traceGesture(
+                          0,
+                          pointer: event.pointer,
+                          owner: owner,
+                          hitbox: owner == 2,
+                        );
+                      }
+                      ..onPointerStart = (event) {
+                        _resetSwipe(immediate: true);
+                        _swipePointer = event.pointer;
+                      }
+                      ..onStart = (details) {
+                        if (_swipePointer == null) return;
+                        _traceGesture(1, owner: 1);
+                        _swipeDistance =
+                            details.globalPosition.dx - recognizer.startX;
+                        _swipeBlocked = _blocked;
+                      }
+                      ..onUpdate = (details) {
+                        if (_swipePointer == null) return;
+                        _swipeDistance += details.primaryDelta ?? 0;
+                        _swipeBlocked = _swipeBlocked || _blocked;
+                        _traceGesture(2, owner: 1);
+                        if (!_swipeBlocked && _pages.hasClients) {
+                          final width = _pages.position.viewportDimension;
+                          final offset = (c.step * width - _swipeDistance)
+                              .clamp(0.0, 2 * width);
+                          _pages.jumpTo(offset);
+                        }
+                      }
+                      ..onCancel = () {
+                        _traceGesture(4, owner: 3);
+                        _resetSwipe();
+                      }
+                      ..onEnd = (_) {
+                        if (_swipePointer == null) return;
+                        _traceGesture(3, owner: 1);
+                        final next = c.step + (_swipeDistance < 0 ? 1 : -1);
+                        if (_swipeBlocked ||
+                            _swipeDistance.abs() < 40 ||
+                            next < 0 ||
+                            next > 2) {
+                          _resetSwipe();
+                        } else {
+                          _resetSwipe(settle: false);
+                          unawaited(_selectStep(next));
+                        }
+                      },
+                  ),
+            },
+            child: Listener(
+              onPointerCancel: (event) {
+                if (event.pointer != _swipePointer) return;
+                _traceGesture(4, owner: 1);
+                _resetSwipe(immediate: true);
+              },
+              child: scroll,
             ),
           ),
         ),

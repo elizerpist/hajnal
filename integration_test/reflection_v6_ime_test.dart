@@ -14,6 +14,7 @@ import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 import '../test/reflection/reflection_widget_test.dart' show MemoryReflection;
+import 'survival_v2_ime_test.dart' show registerSurvivalV2NativeTests;
 
 // Read painted objects from a frame callback, outside WidgetTester async scopes.
 Element paintedElement(Finder finder) => finder.evaluate().single;
@@ -271,4 +272,5 @@ void main() {
       await store.enabled.close();
     }
   });
+  registerSurvivalV2NativeTests();
 }

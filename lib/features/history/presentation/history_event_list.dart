@@ -4,6 +4,9 @@ import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
 import '../application/history_timeline_rows.dart';
 import 'history_event_tile.dart';
+import 'history_event_menu.dart';
+import '../application/history_controller.dart';
+import '../../../core/voice/application/voice_coordinator.dart';
 export 'history_event_tile.dart' show historyDate;
 
 class HistoryEventList extends StatelessWidget {
@@ -12,8 +15,13 @@ class HistoryEventList extends StatelessWidget {
     required this.events,
     this.active = true,
     this.scrollable = true,
+    this.onPanicNote,
     this.onReflection,
     this.onMeeting,
+    this.onPractice,
+    this.onRename,
+    this.controller,
+    this.voice,
     this.filter,
     this.onTypeTap,
     this.onDelete,
@@ -24,8 +32,13 @@ class HistoryEventList extends StatelessWidget {
   final HistoryEventType? filter;
   final ValueChanged<HistoryEventType>? onTypeTap;
   final ValueChanged<int>? onReflection;
+  final ValueChanged<int>? onPanicNote;
   final ValueChanged<int>? onMeeting;
   final Future<void> Function(HistoryEvent)? onDelete;
+  final ValueChanged<int>? onPractice;
+  final HistoryEventRename? onRename;
+  final HistoryController? controller;
+  final VoiceCoordinator? voice;
   @override
   Widget build(BuildContext context) {
     if (events.isEmpty) {
@@ -70,6 +83,11 @@ class HistoryEventList extends StatelessWidget {
           onTypeTap: onTypeTap,
           onDelete: onDelete,
           onMeeting: onMeeting,
+          onPractice: onPractice,
+          onRename: onRename,
+          controller: controller,
+          voice: voice,
+          onPanicNote: onPanicNote,
           onReflection: onReflection,
         );
       },

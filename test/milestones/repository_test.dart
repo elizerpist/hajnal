@@ -60,6 +60,12 @@ void main() {
     old.execute('DROP TABLE water_game');
     old.execute('DROP TABLE water_milestones');
     old.execute('DROP TABLE water_rewards');
+    old.execute('DROP TABLE practice_entries');
+    old.execute(
+      'ALTER TABLE daily_reflections DROP COLUMN practice_selected_card_id',
+    );
+    old.execute('ALTER TABLE survival_notes DROP COLUMN title');
+    old.execute('ALTER TABLE survival_notes DROP COLUMN published');
     old.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
     old.execute('DROP TABLE reflection_practice_answers');
     old.execute('ALTER TABLE daily_reflections DROP COLUMN title');
@@ -94,6 +100,12 @@ void main() {
       // Reopen the persisted historical save through the actual v16→17 migration.
       await db.close();
       final legacy = sqlite.sqlite3.open(file.path);
+      legacy.execute('DROP TABLE practice_entries');
+      legacy.execute(
+        'ALTER TABLE daily_reflections DROP COLUMN practice_selected_card_id',
+      );
+      legacy.execute('ALTER TABLE survival_notes DROP COLUMN title');
+      legacy.execute('ALTER TABLE survival_notes DROP COLUMN published');
       legacy.execute('ALTER TABLE voice_memos DROP COLUMN display_title');
       legacy.execute('DROP TABLE reflection_practice_answers');
       legacy.execute('ALTER TABLE daily_reflections DROP COLUMN title');

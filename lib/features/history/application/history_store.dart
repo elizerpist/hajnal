@@ -1,3 +1,5 @@
+import '../../reflection/application/practice_entry_store.dart';
+
 class HistorySponsorTopic {
   const HistorySponsorTopic(
     this.id,
@@ -13,18 +15,34 @@ class HistorySponsorTopic {
 }
 
 class HistoryMeeting {
-  const HistoryMeeting(this.occurrenceId, this.date, this.name);
+  const HistoryMeeting(
+    this.occurrenceId,
+    this.date,
+    this.name, {
+    this.memoryId,
+    this.note = '',
+    this.document,
+  });
   final int occurrenceId;
+  final int? memoryId;
   final DateTime date;
-  final String name;
+  final String name, note;
+  final String? document;
 }
 
 class HistoryNote {
-  const HistoryNote(this.id, this.text, this.createdAt, {this.document});
+  const HistoryNote(
+    this.id,
+    this.text,
+    this.createdAt, {
+    this.document,
+    this.title,
+  });
   final int id;
   final String text;
   final DateTime createdAt;
   final String? document;
+  final String? title;
 }
 
 class HistoryReflection {
@@ -46,6 +64,25 @@ class HistoryReflection {
   final String? noteDocument;
 }
 
+class HistoryPractice {
+  const HistoryPractice(
+    this.id,
+    this.date,
+    this.note, {
+    this.title,
+    this.document,
+    this.cardId,
+    this.cardTitle,
+    required this.cardText,
+    this.answer,
+  });
+  final int id;
+  final DateTime date;
+  final String note, cardText;
+  final String? title, document, cardTitle, answer;
+  final int? cardId;
+}
+
 class HistoryPeriod {
   HistoryPeriod({
     required this.id,
@@ -54,11 +91,13 @@ class HistoryPeriod {
     required this.closedAt,
     required List<HistoryNote> notes,
     List<HistoryReflection> reflections = const [],
+    List<HistoryPractice> practices = const [],
     List<HistoryMeeting> meetings = const [],
     List<HistorySponsorTopic> sponsorTopics = const [],
     this.isScrollFixture = false,
   }) : notes = List.unmodifiable(notes),
        reflections = List.unmodifiable(reflections),
+       practices = List.unmodifiable(practices),
        meetings = List.unmodifiable(meetings),
        sponsorTopics = List.unmodifiable(sponsorTopics);
   final int id;
@@ -67,6 +106,7 @@ class HistoryPeriod {
   final DateTime? closedAt;
   final List<HistoryNote> notes;
   final List<HistoryReflection> reflections;
+  final List<HistoryPractice> practices;
   final List<HistoryMeeting> meetings;
   final List<HistorySponsorTopic> sponsorTopics;
   final bool isScrollFixture;
@@ -79,9 +119,10 @@ enum HistoryEventType {
   close,
   reflection,
   meeting,
-  sponsor;
+  sponsor,
+  practice;
 
-  static const filterable = [reflection, note, meeting, sponsor];
+  static const filterable = [reflection, note, meeting, sponsor, practice];
 }
 
 class HistoryEvent {
@@ -91,7 +132,13 @@ class HistoryEvent {
     this.detail, {
     this.noteId,
     this.reflectionId,
+    this.practiceEntryId,
+    this.cardId,
+    this.cardTitle,
+    this.cardText,
+    this.practiceAnswer,
     this.meetingOccurrenceId,
+    this.meetingMemoryId,
     this.sponsorTopicId,
     this.document,
     this.note = '',
@@ -104,7 +151,12 @@ class HistoryEvent {
   final String? title;
   final int? noteId;
   final int? reflectionId;
+  final int? practiceEntryId, cardId;
+  final String? cardTitle, cardText, practiceAnswer;
+  String get practiceAnswerLabel =>
+      practiceAnswerLabelForHistory(practiceAnswer);
   final int? meetingOccurrenceId;
+  final int? meetingMemoryId;
   final int? sponsorTopicId;
   final String? document;
   final String note;
@@ -114,3 +166,10 @@ class HistoryEvent {
 abstract interface class HistoryStore {
   Stream<List<HistoryPeriod>> watch();
 }
+
+abstract interface class HistoryRenaming {
+  Future<void> renameEvent(HistoryEvent event, String title);
+}
+
+String practiceAnswerLabelForHistory(String? answer) =>
+    practiceAnswerLabel(answer);

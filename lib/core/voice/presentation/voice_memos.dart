@@ -28,14 +28,31 @@ class VoiceMemosPanel extends StatefulWidget {
     this.compact = false,
     this.rename,
     this.seekTrackKey,
-  });
+  }) : _readOnly = false;
+
+  const VoiceMemosPanel.playback({
+    super.key,
+    required this.voice,
+    required this.owner,
+    required this.play,
+    this.seekTrackKey,
+  }) : _readOnly = true,
+       saving = false,
+       compact = true,
+       start = null,
+       stop = null,
+       remove = null,
+       recover = null,
+       rename = null;
+
+  final bool _readOnly;
   final VoiceCoordinator voice;
   final VoiceOwner owner;
   final bool saving;
   final bool compact;
-  final Future<void> Function() start, stop, recover;
+  final Future<void> Function()? start, stop, recover;
   final Future<void> Function(String) play;
-  final Future<bool> Function(String) remove;
+  final Future<bool> Function(String)? remove;
   final Future<bool> Function(String id, String title)? rename;
   final GlobalKey? seekTrackKey;
   @override
@@ -133,7 +150,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
     );
     if (confirmed == true && mounted) {
       FocusManager.instance.primaryFocus?.unfocus();
-      await widget.remove(id);
+      await widget.remove!(id);
     }
   }
 
@@ -236,7 +253,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                              if (widget.compact)
+                              if (widget.compact && !widget._readOnly)
                                 PopupMenuButton<_MemoAction>(
                                   tooltip: 'Hangmemó ${index + 1} menüje',
                                   enabled: !disabled,
@@ -318,7 +335,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                     ),
                                   ],
                                 )
-                              else
+                              else if (!widget._readOnly)
                                 IconButton(
                                   tooltip: 'Hangmemó ${index + 1} törlése',
                                   onPressed: disabled
@@ -344,7 +361,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                     ),
                   ),
                 ),
-              if (!widget.compact) ...[
+              if (!widget.compact && !widget._readOnly) ...[
                 if (voice.recording)
                   Container(
                     decoration: style
@@ -394,7 +411,7 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                             ),
                             onPressed: voice.busy
                                 ? null
-                                : () => unawaited(widget.stop()),
+                                : () => unawaited(widget.stop!()),
                             icon: const Icon(Icons.stop),
                             label: const Text('Leállítás'),
                           ),
@@ -413,13 +430,15 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                         ? null
                         : () {
                             FocusManager.instance.primaryFocus?.unfocus();
-                            unawaited(widget.start());
+                            unawaited(widget.start!());
                           },
                     icon: const Icon(Icons.mic_none),
                     label: const Text('Új felvétel'),
                   ),
               ],
-              if (voice.error != null) ...[
+              if (voice.error != null &&
+                  (!widget._readOnly ||
+                      voice.failure == VoiceFailure.playback)) ...[
                 Text(voice.error!, style: style.text(TextRole.helper)),
                 if (!voice.recording &&
                     voice.failure != VoiceFailure.interrupted)
@@ -427,12 +446,19 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                     onPressed: voice.busy
                         ? null
                         : () {
+                            if (widget._readOnly) {
+                              if (voice.failure == VoiceFailure.playback &&
+                                  voice.retryId != null) {
+                                unawaited(widget.play(voice.retryId!));
+                              }
+                              return;
+                            }
                             switch (voice.failure) {
                               case VoiceFailure.start:
                                 if (!widget.compact) {
                                   FocusManager.instance.primaryFocus?.unfocus();
                                 }
-                                unawaited(widget.start());
+                                unawaited(widget.start!());
                               case VoiceFailure.playback:
                                 if (voice.retryId != null) {
                                   unawaited(widget.play(voice.retryId!));
@@ -440,11 +466,11 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                               case VoiceFailure.deletion:
                                 if (voice.retryId != null) {
                                   FocusManager.instance.primaryFocus?.unfocus();
-                                  unawaited(widget.remove(voice.retryId!));
+                                  unawaited(widget.remove!(voice.retryId!));
                                 }
                               case VoiceFailure.saving:
                               case null:
-                                unawaited(widget.recover());
+                                unawaited(widget.recover!());
                               case VoiceFailure.interrupted:
                                 break;
                             }

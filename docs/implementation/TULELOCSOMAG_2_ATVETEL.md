@@ -1,0 +1,215 @@
+# 15 perces túlélőcsomag 2 – terv és átvétel
+
+Forrás: `eaaefe4508f3235c34187b190db5d6067a11f280`, a vele byte-azonosan átemelt
+`HAJNAL_TULELOCSOMAG_2_IMPLEMENTACIOS_PROMPT.md`, négy SVG és három PNG + paletta.
+Alap: aktuális integráció `a7736a6eb43fae3f744fc5526710fdeb5d0584c2` (HUMAN145),
+V6 lezáró naplóval `784b14995fe42973b1102e94468eeca53ee73ee5`. Nincs frissebb
+runtime az origin/feat/osveny-render-refactor ágon. Új ág a meglévő elkülönített
+munkafában: feat/hajnal-tulelocsomag-v2. A felhasználó által megadott konkrét
+implementációs prompt a jóváhagyott design/terv; nem kérünk új jóváhagyást rá.
+
+## Források és architektúrakártya
+
+AGENTS, structuring-apps és checklist, Ponytail, Flutter specifikáció teljesen
+(kiemelten §§2,6–7,9–14,16,20–21), részletes specifikáció teljesen (kiemelten
+§§12,15,17–18,25), V6 átadás. Mind a hét kötelező source-of-truth PNG megnyitva:
+logo, onboarding, designnkovetelmenyek, checkin_visszaeses_panik,
+haladas_naptar_stat, eszkozok_12lepes_naplo, sponzor_profil_beallitasok.
+Közvetlenül átnézett új referenciák: docs/prototypes/panik-v2/{Hajnal-panik-flow,
+Hajnal-panik-inline-editor,Paletta-proba}.png, OLVASS-EL.md, palettak.json.
+A screenshot nem pixelpontos előírás; a működő Napi reflexió a geometriai mérce.
+A hárommódú kapcsoló a prompt szerinti kötelező kiegészítés.
+
+| Állapot | Egyetlen tulajdonos / írási út | Élettartam és határ |
+|---|---|---|
+| folyamat, kezdés, állomás, piszkozat | SurvivalController → PanicStore → PanicRepository | legacy kulcs1, V2 kulcs2; ugyanaz a saver/lifecycle, 7/4 konfiguráció |
+| publikált pánikjegyzet | PanicRepository tranzakció | meglévő survival_notes/panic történet, ugyanaz az ID frissül, skip nem publikál |
+| dokumentum, fókusz, kijelölés | HajnalEditorController | stabil tree, nincs remount módváltáskor |
+| IME, header/scroll/layout | közös EditorHost/tracker + kis kiemelt full-page shell | ReflectionPage és V2 ugyanazt használja |
+| fókuszmód beállítása | közös editor preferenciamodell | nincs panic-specifikus preferencia; ugyanaz a ciklikus gomb |
+| hangfájl/metadat | VoiceCoordinator → VoiceStore → VoiceRepository/platform | panic owner; nincs második recorder |
+| artwork paletta | globális HajnalStyle → immutable SVG paletta | csak stílusváltáskor parse, nincs ticker/IME parse |
+| másodperces óra | meglévő SurvivalController külön listenable időjele | csak órafelirat újraépül, abszolút kezdés |
+| capture/Recents | meglévő native/app lock | változatlan védelem |
+
+A meglévő voice tárolás csak napi reflexió/meeting tulajdonost enged; pániknak
+nincs voice FK-ja. Az új prompt kifejezetten kéri az additív sémaigény ellenőrzését.
+A legkisebb megőrző bővítés szükséges a panic hanghoz és nem publikált audio-only
+piszkozathoz; legacy rekord és azonosító helyben marad, migrációs fixture-rel.
+Nem írunk napi reflexiót pánik tulajdon helyett. A schema pontos változását a
+repository/voice szerződés tesztje előtt rögzítjük, generált kód/schema együtt.
+
+A másolat és egy ReflectionPage-be rejtett második feature helyett a meglévő
+full-page geometriát/írás-kompozíciót közösítjük. A feature csak címet, fejlécadatot,
+artworköt, voice ownert és mentési intentet ad. Reflection wizard/swipe megmarad;
+V2 négy lépése ugyanazon survival motor verziózott konfigurációja.
+
+## Végrehajtási terv és tulajdonhatárok
+
+Három többnyire független feladat indokolja a párhuzamos munkát. A gyökér kezeli
+az egyetlen Flutter SDK tesztsávot, git/CI/build integrációt; agent nem épít APK-t.
+
+1. Tárolás/folyamat agent: panic domain/application/data, közös voice tárolási
+   szerződés, szükséges adatbázis additív migráció, history olvasás/törlés,
+   célzott unit/repository/boundary tesztek. Először RED izoláció/save/update/
+   skip/failure/voice ownership, majd minimális implementáció. Root végzi a
+   codegen/schema parancsot. UI és bootstrap nem agent tulajdon.
+2. Artwork agent: core/artwork új vektor render, központi palettaszerepek,
+   pubspec asset bejegyzés, legacy SurvivalPage csak háttérhatár javítása,
+   artwork boundary/render teszt. RED data-role és full-viewport szerződés,
+   majd cache-elt megosztott előfeldolgozás. Nincs új stílusprofil.
+3. Gyökér: közös full-page shell, íráskompozíció és fókuszgomb kiemelése a
+   ReflectionPage-ből, közös preferenciamodell; V2 oldal/menu/bootstrap,
+   editor paritás és flow/widget integrációs/visual tesztek. Először boundary
+   és paritás RED, aztán implementáció. Régi reflexió összes tesztje regresszió.
+4. Review, minden célzott/full kapu; vizuális kép és IME frame-sorozat,
+   Android natív kontroll (iOS, ha elérhető). Egy exact-SHA signed HUMAN,
+   Download/fluvi letöltés/hash/cert/pkg/verzió/source ellenőrzés, pusholt napló.
+
+## Elfogadási lista
+
+| ID | Forrás | Kódterület | Elfogadási feltétel | Igazolás | Állapot |
+|---|---|---|---|---|---|
+| P2-01 | prompt1 | PanicPage, PanicController | két egymást követő azonos komponensű belépés, 7/4, rapid tap guard | valós menü widget teszt | PARTIAL |
+| P2-02 | prompt2 | SurvivalController, V2 page | négy állomás, opcionális légzés/javaslatok, három külön ág, restart explicit | unit + widget | PARTIAL |
+| P2-03 | prompt1–2 | session/store/saver | külön kulcs, abszolút idő/draft/ID, expiry nem léptet, save/update/skip/failure/idempotencia | unit/repository + menüből váltott újranyitás | PARTIAL |
+| P2-04 | prompt3 | közös editor shell + voice + panic repo | azonos inline teljes oldal/title/prompt/rail/FAB/memo, panic owner, audio-only, nincs modal/daily write | boundary/widget/repository/migration | PARTIAL |
+| P2-05 | prompt3 | shared shell/IME/preference/button | ugyanott 1→2→3→1, köztes nyitás/zárás/reversal, stabil dokumentum/fókusz/kurzor/kompozíció/recording | régi V6 és új paritás/frame teszt | PARTIAL |
+| P2-06 | prompt4 | teljes viewport background/legacy5 | négy V2 + legacy5, nincs saját opaque footer/sáv, CTA safe area, theme system fallback | vágatlan képek 2 szélesség, gesture/3button/iOS inset, IME fel/le | PARTIAL |
+| P2-07 | prompt4 | SVG loader/theme/assets | négy valódi SVG, data-role remap, két paletta, cache nincs frame parse/hittest | unit/boundary és natív Flutter renderképek | PARTIAL |
+| P2-08 | prompt2,5 | help, lock/history/style/reflection | segítség1/4 és írás shell, modulok/személyes emlék, reduced motion/nagybetű, capture/Recents és teljes regresszió ép | widget/boundary/full CI, natív kontroll | PARTIAL |
+| P2-09 | prompt5/user | release/journal | egy aláírt normál HUMAN, exact source/hash/cert, tényleges letöltés + pusholt napló | Actions + APK bájt/metaadat | NOT DONE |
+
+A fizikai Nothing elfogadást Gergely végzi. Az agent nem távolítja el az appot,
+nem töröl személyes adatot; minden próba szintetikus tárolással fut.
+
+## Közös átadás bővítése – 2026-12-16
+
+A felhasználó folytatási utasítása szerint ugyanazon munkaágon és munkamenetben
+visszük végig a `265aa3f663d133365d02c471a0489c0271172df3` commit teljes
+`HAJNAL_GYAKORLAS_IDOVONAL_IMPLEMENTACIOS_PROMPT.md` tartalmát is. Az eredeti
+feladat minden P2 kapuja megmarad. Nincs köztes APK. HEAD változatlan:
+784b14995fe42973b1102e94468eeca53ee73ee5; a munkafa a P2 implementáció és
+bizonyítékok módosításait tartalmazza (23-as, generált sémával). Sem reset,
+sem dokumentációs ágra váltás nem történt. A régi 371 PASS/14 FAIL kör nem
+közös átadási kapu; a hiányos kapukat javítjuk és újrafuttatjuk.
+
+### Kiegészített architektúra és végrehajtási terv
+
+A felhasználói prompt az elfogadott terv. A Gyakorlat bejegyzés külön tartós
+entitás, saját ID/időszak/dátum/snapshot/válasz/jegyzet/cím tulajdonossal; nem
+kártyadefiníció és nem reflexió gyermek. Schema24 előrelépés őrzi a 22-es éles
+és a folyamatban lévő 23-as adatokat. Egyetlen repository tranzakció végzi a
+wizard két független kimenetének mentését, jutalomszabály-módosítás nélkül.
+Régi válaszok történeti értékei nem válnak igazolt sikerré. A közös editor
+címforrása a típus saját rekordja; reader/rename/editor csak ugyanarra az ID-ra
+hivatkozik. A PracticeManager kiválasztási módja egyetlen meglévő dialog,
+aktiválás és második lista nélkül. A calendar day megjelenés az onboarding
+közösíthető kör kijelölését használja.
+
+Többnyire független ownership szerinti munka:
+
+1. Storage agent: új practice-entry szerződés/repository/controller, schema24
+   migráció22/23-ról, ReflectionStore/Controller választás és két kimenet,
+   history típusos readmodel/repository/deletion/rename szerződés; unit/boundary
+   és megőrzési tesztek RED→GREEN. Nem módosít UI/app wiring fájlokat.
+2. History agent: history presentation reader/contextmenu/filter/stats/calendar,
+   közös calendar selected/today primitív; reader meglévő voicepanellel,
+   explicit típusos edit intenttel. Widget/boundary RED→GREEN; root kapcsolja a
+   main app callbackeket. Nem módosít storage/schema/reflection presentation.
+3. Root: ReflectionPage Gyakorlás UI és közös editor/pref/title integráció,
+   meglévő PracticeManager selection mód, történeti direkt editorok és app
+   wiring, eredeti P2 hiányok/paritás/visual/native kapuk. Egyetlen SDK lane,
+   codegen/schema, közös CI és végül egyetlen signed HUMAN.
+4. Független read-only P2 review a meglévő diffen; nincs párhuzamos újratervezés.
+
+| ID | Forrás | Kódhely | Elfogadás | Ellenőrzés | Állapot |
+|---|---|---|---|---|---|
+| G1 | újpromptG1 | ReflectionController/Page | Gyakorlás cím/kérdés, aktív csak kezdőérték, választék/üres/historikus saját választás | unit/widget | PARTIAL |
+| G2 | újpromptG2 | PracticeManager, controller | explicit egytapos selection, nincs aktiválás/editor; külön kártyadraft | widget/repository | PARTIAL |
+| G3 | újpromptG3 | practice artwork + ReflectionPage | világos kártya, ugyanaz az ID dekor .decoration | kép/widget | PARTIAL |
+| G4 | újpromptG4 | practice entry/model/UI | két explicit válasz, nincs default; pozitív opcionális szöveg, negatívnál nincs láthatatlan publikált szöveg, draft megmarad | unit/widget | PARTIAL |
+| G5 | újpromptG5 | shared shell/ReflectionPage | teljes oldalas háttéren editor, ugyanaz3IME/rail/CTA/wizardswipe, nincs statevesztés | paritás/frame/widget | PARTIAL |
+| D1 | újpromptD1 | practice entry repo/schema | független ID/snapshot/cím, kétirányú törlésizoláció, időszaktörlés és hordozás | repository/migráció/snapshot | PARTIAL |
+| D2 | újpromptD2 | ReflectionRepository | két független atomikus kimenet, nincs üres/dupla event vagy új jutalom | kombinációs tesztek | PARTIAL |
+| D3 | újpromptD3 | migration24 | éles22 és branch23 megőrzése, régi válaszok/címek igazolt szemantika nélkül, voice megmarad | mentett fixture/fresh/upgrade/portable snapshot | PARTIAL |
+| T1 | újpromptT1 | typed history mapper/UI | Gyakorlat típus/szűrő/statikon+név, két külön esemény ugyanazon napon | unit/widget | PARTIAL |
+| T2 | újpromptT2 | shared reader/app editor routes | egytap reader, scroll/playback/close/edit exactID+type, lista pozíció/szűrő megmarad | widget/integráció | PARTIAL |
+| T3 | újpromptT3 | rename repository+reader+editors | három típus saját egyetlen címe, menü rename/delete, whitespace fallback | repo/widget | PARTIAL |
+| N1 | újpromptN1 | history calendar | felsőváltó megmarad, calendar belsőSáv törölve, nap/hónap/filter/otherlist megmarad | widget | PARTIAL |
+| N2 | újpromptN2 | shared day style | körselected/today, normál nap keret nélkül, semantics/tapméret | widget/kép | PARTIAL |
+| B1 | újpromptB1 | összes tárolás | kombinációk/törlés/migráció/title/export/reward regresszió | célzott/full suite | PARTIAL |
+| B2 | újpromptB2 | összes UI | kiválasztó/3mód/reader→rename→editor/kalendár, kiskijelző+nagyfont, reprezentatív képek | widget/native + őszinte platformhatár | PARTIAL |
+| B3 | újpromptB3–4/user | közös release | P2+G/D/T/N együtt exactSHA signedHUMAN, elérhető letöltés/hash/signer/ver, Actions és napló | teljesCI+APK bájt/metaadat | NOT DONE |
+
+### Közös ellenőrzés közbeni döntések
+
+- A négy SVG, az összes design referencia és mindkét prompt byte-azonosságát
+  közvetlenül a megadott commitokhoz ellenőriztük; egyik forrás sem lett átírva.
+- Schema24 egyesíti a P2 hang-owner bővítését és a független Gyakorlatot.
+  A 22-es és 23-as szintetikus mentésből előrelépés külön fixture. A régi,
+  forrás-ID nélküli gyakorlatsnapshotot nem rendeljük mai kártyához: önálló,
+  null forrás-ID-jú történeti rekordba kerül, eredeti jelentéssel. Az eredeti
+  reflexió gyakorlatszövegének rejtett másolata megszűnik, hangulata, napi
+  írása, saját címe, hangja és dátuma helyben marad.
+- Az appban nincs külön kézi export/import felület vagy saját hordozható
+  mentésformátum. Új backup funkció nem készül. A meglévő ismert SQLite-formátum
+  szintetikus, bezárt adatbázisának másolata és újranyitása igazolja a hordozást;
+  ez nem Android titkosított backup vagy fizikai rátelepítési próba.
+- A review által talált hibákhoz célzott kontroll tartozik: publikált pánik
+  utáni újabb privát draft megőrzése; törölt Gyakorlat pontos privát cache-ének
+  eltávolítása; gyűlés occurrence-ID és memory-ID szétválasztása a hang-ownerben;
+  a közvetlen történeti editor teljes útvonalának életciklus-kivárása.
+- A 896 soros ReflectionPage továbbra is egyetlen wizard prezentációs egysége:
+  lapozás/gesztus-intent, stabil lap- és editorvezérlők, fejléc és kérdések.
+  Nincs benne repository vagy többlépéses I/O koordinátor. A megosztott IME,
+  méretezés és íráskompozíció külön, 321/282 soros semleges core komponens;
+  nem készül másolat a P2 vagy Gyakorlat számára. A 609 soros P2 oldal ugyanezen
+  shell feature adaptere, a mentés/óra/voice workflow a controller tulajdona.
+
+A közös geometriai kontroll mindhárom módban, a nyitási/zárási és visszafordítási
+mintákon átment. Független JSON-összevetés: 0,0 px legnagyobb eltérés, az eredeti
+1 px kapu változatlan. Az összes V2/legacy/artwork és reprezentatív G/reader/
+naptár kép közvetlenül átnézve; a részletes vizuális napló külön fájlban van.
+
+A végső review további két hibát igazolt és javíttatott: a harmadik lap
+Kihagyom gombja már a meglévő reflexió-only mentési utat használja, a gyakorlási
+draft publikálása nélkül; a survival close megvárja a hangmemó-feliratkozás
+leállását, és sikertelen végső flush után megőrzi az újrapróbálható draftot.
+A Kihagyom valódi SQLite-os, tényleges kártyaválasztón és Quill-bevitelen át
+futó gombtesztje mindkét válaszra átment. A close/cancellation/retry és valódi
+record/stop FAB-utasítás célzott köre 6/6 PASS. A FAB widgetteszt a meglévő
+memóriaportokat használja; a valódi adatbázisos hang-owner/publikálás kapu
+külön repository-teszt maradt. Személyes adatot egyik próba sem érintett.
+
+Bizonyítékok megfeleltetése: P2-01–03 a survival_v2_resume_menu/page/navigation/
+storage tesztek; P2-04–05 a közös editor, voice_button és visual/IME tesztek;
+P2-06–07 a survival_legacy_background, survival_artwork és system_surface
+tesztek és képeik; G1–5 a practice_selection, practice_writing_page és
+practice_entry_visual; D1–3 a practice_entry_storage/migration, legacy_move
+és lifecycle; T1–3/N1–2 a history_reader/state/meeting_voice_owner/calendar_v2
+és history_layouts tesztek. A határszerződések a normál test/architecture
+csomag részei, nem külön kihagyható CI-parancsok.
+
+Az ismételt, széles körű helyi ellenőrzés egy valódi adatmegőrzési regressziót
+is jelzett: egy elavult piszkozat felülírhatott egy befejezett reflexiót.
+A repository eredeti completed-állapotfeltétele visszakerült a piszkozat írási
+útjába; az explicit befejezés tranzakciója és ismételhetősége megmaradt.
+Az eredeti regressziós és az ismételt mentési teszt is átment. A közvetlen
+történeti Gyakorlat Mentés gombjának szélességét a közös CTA-ban javítottuk,
+valódi 24 px bal és jobb margót ellenőrző RED→GREEN teszttel.
+
+A vizuális tesztek aszinkron vezérlőnyitása és lezárása callbacken át, a
+Flutter runAsync határán belül hozza létre és várja ki a műveletet, valódi
+ötmásodperces hibahatárral. Az állomáskép/FAB fixture a route-hoz hasonlóan még
+az oldal lebontása előtt zárja le a vezérlőt. Így nem ad át egy FakeAsync
+körben már elindított lezárási Future-t a valós órás várakozásnak. A pánik
+paritáspróba nem nyit meg egy fel sem épített második reflexióvezérlőt.
+A három mód és mindkét valódi renderer szigorú geometriai/state ellenőrzése
+változatlan; mindhárom paritáspróba átment, a friss JSON-ok legnagyobb eltérése
+ismét 0,0 px. A friss statikus elemzés hibamentes.
+
+Az utolsó helyi P2 képernyő/paritás/record-stop kör 7/7 PASS, a Gyakorlás
+öt vizuális próbája is átment. A teljes közös online regresszió, Android
+natív kontroll és HUMAN APK még hátravan. A táblázatot csak a tényleges
+kapueredményekkel zárjuk.

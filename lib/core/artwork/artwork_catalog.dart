@@ -44,6 +44,13 @@ const survivalArtworks = [
   'assets/artwork/survival/survival_reassess_bg.png',
 ];
 
+const survivalV2Artworks = [
+  'assets/artwork/survival/v2/01-megallas.svg',
+  'assets/artwork/survival/v2/02-apro-lepes.svg',
+  'assets/artwork/survival/v2/03-iras.svg',
+  'assets/artwork/survival/v2/04-visszajelzes.svg',
+];
+
 const historyArtwork = 'assets/artwork/history/current_richer.png';
 const reflectionMoodDawnArtwork =
     'assets/artwork/reflection/reflection_mood_dawn.svg';

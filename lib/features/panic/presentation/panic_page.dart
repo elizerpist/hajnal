@@ -1,3 +1,5 @@
+import '../../../core/editor/application/writing_focus_preferences.dart';
+import 'survival_v2_page.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../core/artwork/artwork_catalog.dart';
@@ -10,8 +12,9 @@ import 'relapse_page.dart';
 import 'survival_page.dart';
 
 class PanicPage extends StatefulWidget {
-  const PanicPage({super.key, required this.controller});
+  const PanicPage({super.key, required this.controller, this.focusPreferences});
   final PanicController controller;
+  final WritingFocusPreferences? focusPreferences;
   @override
   State<PanicPage> createState() => _PanicPageState();
 }
@@ -24,20 +27,27 @@ class _PanicPageState extends State<PanicPage> {
     unawaited(widget.controller.load());
   }
 
-  Future<void> _openSurvival() async {
+  Future<void> _openSurvival({
+    SurvivalVariant variant = SurvivalVariant.legacy,
+  }) async {
     if (_survivalOpen) return;
     _survivalOpen = true;
-    final flow = widget.controller.createSurvival();
+    final flow = widget.controller.createSurvival(variant: variant);
     try {
       await Navigator.push<void>(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-              SurvivalPage(controller: flow, panic: widget.controller),
+          builder: (_) => variant == SurvivalVariant.v2
+              ? SurvivalV2Page(
+                  controller: flow,
+                  panic: widget.controller,
+                  focusPreferences: widget.focusPreferences,
+                )
+              : SurvivalPage(controller: flow, panic: widget.controller),
         ),
       );
     } finally {
-      await flow.idle;
+      await flow.close();
       _survivalOpen = false;
     }
   }
@@ -110,10 +120,23 @@ class _PanicPageState extends State<PanicPage> {
                               child: _PanicAction(
                                 label: '15 perces\ntúlélőcsomag',
                                 icon: Icons.route_outlined,
-                                onTap: _openSurvival,
+                                onTap: () => _openSurvival(),
                               ),
                             ),
                             const SizedBox(width: 9),
+                            Expanded(
+                              child: _PanicAction(
+                                label: '15 perces\ntúlélőcsomag 2',
+                                icon: Icons.route_outlined,
+                                onTap: () =>
+                                    _openSurvival(variant: SurvivalVariant.v2),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        Row(
+                          children: [
                             Expanded(
                               child: _PanicAction(
                                 label: 'Visszaestem',

@@ -11,6 +11,41 @@ import 'package:hajnal/features/reflection/application/reflection_controller.dar
 import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 
+Future<void> advanceReflectionWithSqlite(
+  WidgetTester tester,
+  ReflectionController controller, {
+  required String label,
+  required int target,
+}) async {
+  expect(controller.step, target - 1);
+  for (var i = 0; i < 200 && controller.navigationBlocked; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+  }
+  expect(controller.navigationBlocked, isFalse);
+  await tester.pump();
+  await tester.tap(find.text(label).hitTestable());
+  // SQLite completes in real time; Drift notification scheduling and the
+  // wizard animation need the widget-test clock to advance between waits.
+  for (
+    var i = 0;
+    i < 200 && (controller.navigationBlocked || controller.step != target);
+    i++
+  ) {
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+  }
+  expect(controller.navigationBlocked, isFalse);
+  expect(controller.step, target);
+  expect(controller.error, isNull);
+  expect(controller.practiceError, isNull);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'a mai piszkozat ID szerinti megnyitása betölti a később aktivált gyakorlatot',
@@ -53,25 +88,24 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tovább'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mentés és tovább'));
-      await tester.pump();
-      await tester.runAsync(() async {
-        for (var i = 0; i < 200 && reflection.navigating; i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-      });
-      await tester.pumpAndSettle();
+      await advanceReflectionWithSqlite(
+        tester,
+        reflection,
+        label: 'Tovább',
+        target: 1,
+      );
+      await advanceReflectionWithSqlite(
+        tester,
+        reflection,
+        label: 'Mentés és tovább',
+        target: 2,
+      );
       expect(find.text('Aktív cím').hitTestable(), findsOneWidget);
       expect(
         find.text('Valódi aktív gyakorlat szövege').hitTestable(),
         findsOneWidget,
       );
-      expect(
-        find.text('Megpróbáltam alkalmazni.').hitTestable(),
-        findsOneWidget,
-      );
+      expect(find.text('Sikerült alkalmaznom').hitTestable(), findsOneWidget);
       expect(find.text('Befejezés').hitTestable(), findsOneWidget);
       expect(reflection.entry?.text, 'Megőrzött piszkozat');
       expect(reflection.entry!.snapshot, isNull);
@@ -125,16 +159,18 @@ void main() {
           isTrue,
         );
       });
-      await tester.tap(find.text('Tovább'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mentés és tovább'));
-      await tester.pump();
-      await tester.runAsync(() async {
-        for (var i = 0; i < 200 && reflection.navigating; i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-      });
-      await tester.pumpAndSettle();
+      await advanceReflectionWithSqlite(
+        tester,
+        reflection,
+        label: 'Tovább',
+        target: 1,
+      );
+      await advanceReflectionWithSqlite(
+        tester,
+        reflection,
+        label: 'Mentés és tovább',
+        target: 2,
+      );
       expect(reflection.entry!.snapshot, isNull);
       expect(reflection.practiceView!.activeCard?.title, 'Friss aktív');
       expect(find.text('Friss aktív').hitTestable(), findsOneWidget);

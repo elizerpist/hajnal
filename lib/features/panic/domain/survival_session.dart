@@ -12,6 +12,8 @@ class SurvivalSession {
     this.environment,
     this.note = '',
     this.noteDocument,
+    this.title,
+    this.draftNoteId,
     this.savedNoteId,
     this.breathingPaused = false,
   }) : stepStartedAt = stepStartedAt ?? startedAt;
@@ -23,6 +25,8 @@ class SurvivalSession {
   final String? water, environment;
   final String note;
   final String? noteDocument;
+  final String? title;
+  final int? draftNoteId;
   final int? savedNoteId;
   final bool breathingPaused;
 
@@ -38,6 +42,8 @@ class SurvivalSession {
     String? environment,
     String? note,
     String? noteDocument,
+    String? title,
+    int? draftNoteId,
     int? savedNoteId,
     bool? breathingPaused,
     DateTime? stepStartedAt,
@@ -50,6 +56,8 @@ class SurvivalSession {
     environment: environment ?? this.environment,
     note: note ?? this.note,
     noteDocument: noteDocument ?? this.noteDocument,
+    title: title ?? this.title,
+    draftNoteId: draftNoteId ?? this.draftNoteId,
     savedNoteId: savedNoteId ?? this.savedNoteId,
     breathingPaused: breathingPaused ?? this.breathingPaused,
   );
@@ -63,6 +71,8 @@ class SurvivalSession {
     'water': water,
     'environment': environment,
     'note': note,
+    if (title != null) 'title': title,
+    if (draftNoteId != null) 'draftNoteId': draftNoteId,
     if (savedNoteId != null) 'savedNoteId': savedNoteId,
     if (noteDocument != null) 'noteDocument': jsonDecode(noteDocument!),
     'breathingPaused': breathingPaused,
@@ -85,6 +95,8 @@ class SurvivalSession {
       water: json['water'] as String?,
       environment: json['environment'] as String?,
       note: json['note'] as String? ?? '',
+      title: json['title'] as String?,
+      draftNoteId: json['draftNoteId'] as int?,
       savedNoteId: json['savedNoteId'] as int?,
       noteDocument: json['noteDocument'] == null
           ? null

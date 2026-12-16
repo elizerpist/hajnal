@@ -19,6 +19,12 @@ void main() {
     );
     await db.close();
     final old = sqlite.sqlite3.open(file.path);
+    old.execute('DROP TABLE practice_entries');
+    old.execute(
+      'ALTER TABLE daily_reflections DROP COLUMN practice_selected_card_id',
+    );
+    old.execute('ALTER TABLE survival_notes DROP COLUMN title');
+    old.execute('ALTER TABLE survival_notes DROP COLUMN published');
     old.execute('DROP TRIGGER voice_memo_cleanup');
     old.execute('DROP TABLE voice_memos');
     old.execute('DROP TABLE meeting_memories');

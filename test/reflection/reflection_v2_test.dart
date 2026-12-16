@@ -91,12 +91,12 @@ void main() {
       await tester.tap(find.text('Jó volt'));
       await goTo(2);
       expect(c.step, 2);
-      await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+      await tester.tap(find.text('Sikerült alkalmaznom'));
       await goTo(1);
       final editor = tester.widget<quill.QuillEditor>(
-        find.byType(quill.QuillEditor),
+        find.byType(quill.QuillEditor).hitTestable(),
       );
-      final state = tester.state(find.byType(quill.QuillEditor));
+      final state = tester.state(find.byType(quill.QuillEditor).hitTestable());
       editor.controller.replaceText(
         0,
         0,
@@ -111,17 +111,22 @@ void main() {
         await goTo(i);
         expect(c.step, i);
       }
-      expect(tester.state(find.byType(quill.QuillEditor)), same(state));
+      expect(
+        tester.state(find.byType(quill.QuillEditor).hitTestable()),
+        same(state),
+      );
       expect(
         tester
-            .widget<quill.QuillEditor>(find.byType(quill.QuillEditor))
+            .widget<quill.QuillEditor>(
+              find.byType(quill.QuillEditor).hitTestable(),
+            )
             .controller
             .document,
         same(document),
       );
       expect(editor.controller.selection, selection);
       expect(c.entry!.mood, 5);
-      expect(c.practiceAnswer!.observation, 'attempted');
+      expect(c.practiceAnswer!.observation, 'applied');
       expect(c.entry!.date, DateTime(2026, 11, 5));
       expect(c.entry!.textDocument, contains('bold'));
       await c.flush();

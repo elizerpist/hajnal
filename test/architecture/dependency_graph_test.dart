@@ -38,6 +38,8 @@ class MutationCalls extends RecursiveAstVisitor<void> {
           'survivalNotes',
           'practiceCards',
           'dailyReflections',
+          'practiceEntries',
+          'reflectionPracticeAnswers',
           'voiceMemos',
           'voiceCleanup',
           'meetings',
@@ -67,7 +69,12 @@ class MutationCalls extends RecursiveAstVisitor<void> {
         // file. Remove when the indexed-list package is no longer used.
         !(source == 'lib/features/history/presentation/history_timeline.dart' &&
             node.methodName.name == 'create' &&
-            node.target?.toSource() == 'ItemPositionsListener')) {
+            node.target?.toSource() == 'ItemPositionsListener') &&
+        // The history adapter delegates title writes to the canonical typed
+        // practice store, never File.rename. Remove if that port is renamed.
+        !(source == 'lib/features/history/data/history_repository.dart' &&
+            node.methodName.name == 'rename' &&
+            node.target?.toSource() == 'PracticeEntryRepository(_db)')) {
       calls.add(node.methodName.name);
     }
     if (node.methodName.name == 'update' &&
@@ -144,6 +151,11 @@ bool allowed(String source, String target) {
         'lib/features/milestones/presentation/forest_picture_catalog.dart',
         'lib/features/milestones/presentation/reward_page.dart',
       }.contains(source) &&
+      target == 'package:flutter/services.dart';
+  // This passive theme renderer provides AnnotatedRegion overlay values only.
+  // No SystemChrome or platform channel access; remove with this fallback.
+  final systemSurfaceAnnotation =
+      source == 'lib/core/theme/presentation/hajnal_system_surface.dart' &&
       target == 'package:flutter/services.dart';
   if (target.startsWith('package:record/') ||
       target.startsWith('package:just_audio/') ||
@@ -263,6 +275,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/panic/data/panic_repository.dart' &&
       source != 'lib/features/practice/data/practice_repository.dart' &&
       source != 'lib/features/reflection/data/reflection_repository.dart' &&
+      source != 'lib/features/reflection/data/practice_entry_repository.dart' &&
       source != 'lib/features/onboarding/data/onboarding_repository.dart' &&
       source != 'lib/features/sponsor/data/sponsor_repository.dart' &&
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
@@ -315,7 +328,8 @@ bool allowed(String source, String target) {
           (target == 'package:flutter/services.dart' &&
               source != 'lib/app/hajnal_app.dart' &&
               !forestCatalogBundle &&
-              !milestoneImageBundle) ||
+              !milestoneImageBundle &&
+              !systemSurfaceAnnotation) ||
           target.startsWith('lib/core/database/') ||
           target.startsWith('lib/core/platform/') ||
           target.contains('/data/') ||
@@ -353,6 +367,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/panic/data/panic_repository.dart' &&
       source != 'lib/features/practice/data/practice_repository.dart' &&
       source != 'lib/features/reflection/data/reflection_repository.dart' &&
+      source != 'lib/features/reflection/data/practice_entry_repository.dart' &&
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
@@ -544,6 +559,50 @@ void main() {
     expect(elsewhere.calls, ['create']);
   });
 
+  test('typed practice title delegation does not permit file renames', () {
+    final visitor = MutationCalls(
+      'lib/features/history/data/history_repository.dart',
+    );
+    parseString(
+      content:
+          'void f() { PracticeEntryRepository(_db).rename(1, "A"); '
+          'file.rename("B"); }',
+    ).unit.accept(visitor);
+    expect(visitor.calls.where((name) => name == 'rename'), ['rename']);
+    final elsewhere = MutationCalls(
+      'lib/features/history/application/history_controller.dart',
+    );
+    parseString(
+      content: 'void f() { PracticeEntryRepository(_db).rename(1, "A"); }',
+    ).unit.accept(elsewhere);
+    expect(elsewhere.calls.where((name) => name == 'rename'), ['rename']);
+  });
+
+  test('system surface services scope is passive and has one owner', () {
+    const owner = 'lib/core/theme/presentation/hajnal_system_surface.dart';
+    const services = 'package:flutter/services.dart';
+    expect(allowed(owner, services), isTrue);
+    expect(
+      allowed(
+        'lib/features/panic/presentation/survival_v2_page.dart',
+        services,
+      ),
+      isFalse,
+    );
+    final source = File(owner).readAsStringSync();
+    expect(source, contains('AnnotatedRegion<SystemUiOverlayStyle>'));
+    for (final forbidden in [
+      'SystemChrome',
+      'SystemUiMode',
+      'MethodChannel',
+      'SystemChannels',
+      'EventChannel',
+      'BinaryMessenger',
+    ]) {
+      expect(source, isNot(contains(forbidden)), reason: forbidden);
+    }
+  });
+
   test('only the history viewport imports the indexed presentation list', () {
     const indexed =
         'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -568,7 +627,7 @@ void main() {
     expect(allowed('lib/features/history/domain/model.dart', indexed), isFalse);
   });
 
-  test('the three fields and history reuse one editor and one inset owner', () {
+  test('writing fields and history reuse one editor and one inset owner', () {
     final reflection = File(
       'lib/features/reflection/presentation/reflection_page.dart',
     ).readAsStringSync();
@@ -576,18 +635,40 @@ void main() {
       'lib/features/panic/presentation/survival_page.dart',
     ).readAsStringSync();
     final history = File(
+      'lib/features/history/presentation/history_event_reader.dart',
+    ).readAsStringSync();
+    final historyTile = File(
       'lib/features/history/presentation/history_event_tile.dart',
     ).readAsStringSync();
     final editor = File(
       'lib/core/editor/presentation/hajnal_editor.dart',
     ).readAsStringSync();
-    expect('HajnalEditor('.allMatches(reflection), hasLength(2));
+    final pane = File(
+      'lib/core/editor/presentation/writing_editor_pane.dart',
+    ).readAsStringSync();
+    final shell = File(
+      'lib/core/editor/presentation/full_page_writing_shell.dart',
+    ).readAsStringSync();
+    final panicV2 = File(
+      'lib/features/panic/presentation/survival_v2_page.dart',
+    ).readAsStringSync();
+    for (final source in [reflection, panicV2]) {
+      expect(source, contains('FullPageWritingShell('));
+      expect(source, contains('WritingEditorPane('));
+      expect(source, isNot(contains('HajnalEditorHost(')));
+      expect(source, isNot(contains('TextField(')));
+      expect(source, isNot(contains('HajnalImeHeaderMotion(')));
+    }
+    expect('HajnalEditor('.allMatches(pane), hasLength(1));
+    expect('HajnalEditorHost('.allMatches(shell), hasLength(1));
     expect('HajnalEditor('.allMatches(panic), hasLength(1));
     expect(history, contains('HajnalEditorReader('));
-    expect('TextField('.allMatches(reflection), hasLength(1));
-    expect(reflection, contains("Key('reflection-title')"));
+    expect(historyTile, contains('showHistoryEventReader('));
+    expect(historyTile, isNot(contains('HajnalEditorReader(')));
+    expect('TextField('.allMatches(pane), hasLength(1));
+    expect(pane, contains("Key('reflection-title')"));
     expect(panic, isNot(contains('TextField(')));
-    for (final source in [reflection, panic]) {
+    for (final source in [reflection, panic, panicV2, pane, shell]) {
       expect(source, isNot(contains('MediaQuery.viewInsetsOf')));
     }
     expect('quill.QuillController('.allMatches(editor), hasLength(1));
@@ -617,6 +698,7 @@ void main() {
       'lib/features/panic/data/panic_repository.dart',
       'lib/features/practice/data/practice_repository.dart',
       'lib/features/reflection/data/reflection_repository.dart',
+      'lib/features/reflection/data/practice_entry_repository.dart',
       'lib/features/onboarding/data/onboarding_repository.dart',
       'lib/features/sponsor/data/sponsor_repository.dart',
       'lib/features/app_lock/data/lock_repository.dart',
@@ -675,6 +757,11 @@ void main() {
         'practiceCards': 'lib/features/practice/data/practice_repository.dart',
         'dailyReflections':
             'lib/features/reflection/data/reflection_repository.dart',
+        // Independent saved entries and private per-card wizard drafts share one adapter.
+        'practiceEntries':
+            'lib/features/reflection/data/practice_entry_repository.dart',
+        'reflectionPracticeAnswers':
+            'lib/features/reflection/data/practice_entry_repository.dart',
         'voiceMemos': 'lib/core/voice/data/voice_repository.dart',
         'voiceCleanup': 'lib/core/voice/data/voice_repository.dart',
         'meetings': 'lib/features/meetings/data/meeting_repository.dart',

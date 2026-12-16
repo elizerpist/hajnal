@@ -83,12 +83,11 @@ void main() {
               .hitTestable(),
           findsOneWidget,
         );
-        expect(
-          find.text('Megpróbáltam alkalmazni.').hitTestable(),
-          findsOneWidget,
-        );
+        expect(find.text('Sikerült alkalmaznom').hitTestable(), findsOneWidget);
         expect(find.text('Befejezés').hitTestable(), findsOneWidget);
-        await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+        expect(controller.practiceAnswer!.observation, isNull);
+        expect(find.text('Ma nem alkalmaztam').hitTestable(), findsOneWidget);
+        await tester.tap(find.text('Sikerült alkalmaznom'));
         await tester.pump();
         await tester.runAsync(() async {
           await controller.idle;
@@ -102,7 +101,7 @@ void main() {
             answer.cardText,
             'Ez az adatbázisból betöltött gyakorlat szövege.',
           );
-          expect(answer.observation, 'attempted');
+          expect(answer.observation, 'applied');
           expect(
             (await HistoryRepository(db).watch().first).single.reflections,
             isEmpty,
@@ -117,7 +116,7 @@ void main() {
         await settleNavigation(tester, controller);
         expect(controller.step, 2);
         expect(controller.entry!.observation, isNull);
-        expect(controller.practiceAnswer!.observation, 'attempted');
+        expect(controller.practiceAnswer!.observation, 'applied');
         expect(
           find.text('Az aktív gyakorlat címe').hitTestable(),
           findsOneWidget,

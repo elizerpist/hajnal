@@ -31,7 +31,7 @@ void main() {
   });
   test('V6 header opening consumes full shared progress without local timer', () {
     final page = File(
-      'lib/features/reflection/presentation/reflection_page.dart',
+      'lib/core/editor/presentation/full_page_writing_shell.dart',
     ).readAsStringSync();
     expect(page, contains('HajnalImeHeaderMotion('));
     expect(

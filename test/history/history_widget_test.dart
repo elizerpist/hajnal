@@ -461,14 +461,17 @@ void main() {
       expect(find.text('Pánikjegyzet'), findsOneWidget);
       await tester.drag(find.byType(HistoryCalendar), const Offset(0, 300));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Sáv'));
+      expect(find.text('Sáv'), findsNothing);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('history-day-2025-4-1')),
+      );
+      await tester.tap(find.byKey(const ValueKey('history-day-2025-4-1')));
       await tester.pumpAndSettle();
-      expect(find.text('Pánikjegyzet'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, '2025. 04. 01.'));
+      await tester.drag(find.byType(HistoryCalendar), const Offset(0, -150));
       await tester.pumpAndSettle();
       expect(find.text('Kezdet'), findsOneWidget);
       expect(controller.selectedId, 2);
-      await tester.tap(find.text('Naptár'));
+      await tester.drag(find.byType(HistoryCalendar), const Offset(0, 300));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Következő hónap'));
       await tester.pumpAndSettle();

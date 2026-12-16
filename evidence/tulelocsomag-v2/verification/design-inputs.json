@@ -1,0 +1,79 @@
+[
+  {
+    "path": "assets/artwork/survival/v2/01-megallas.svg",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "731d8eb43c686d38fe982798cb16626303bf61f9a82a8c3b564b8fcbb7e6540e",
+    "bytes": 4747,
+    "exact": true
+  },
+  {
+    "path": "assets/artwork/survival/v2/02-apro-lepes.svg",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "45d262ae3a9fa2a71c2b6d2a6d648474fc80d69ade1a7f649db92d816cde99b9",
+    "bytes": 5248,
+    "exact": true
+  },
+  {
+    "path": "assets/artwork/survival/v2/03-iras.svg",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "170070645c98d8563fa6a11a038a8675ca00267c2cc591bd76db682df7bc7016",
+    "bytes": 3878,
+    "exact": true
+  },
+  {
+    "path": "assets/artwork/survival/v2/04-visszajelzes.svg",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "f77167ed8decbd5bdc691bb9b4fbb54815f750c08f91f94a58626f31209fe176",
+    "bytes": 4392,
+    "exact": true
+  },
+  {
+    "path": "docs/implementation/HAJNAL_TULELOCSOMAG_2_IMPLEMENTACIOS_PROMPT.md",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "1253f511ea3872e99bd62a911d4a7b01a16cfdf4e632c97b7c1faefdd97d54a2",
+    "bytes": 11248,
+    "exact": true
+  },
+  {
+    "path": "docs/prototypes/panik-v2/Hajnal-panik-flow.png",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "2d7ba386aa4426b5dd06f952bde53be2d6c003dde16abfd201c02be447845e2f",
+    "bytes": 172000,
+    "exact": true
+  },
+  {
+    "path": "docs/prototypes/panik-v2/Hajnal-panik-inline-editor.png",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "bdf04debe076c2438e7c690e25786fda0dfd07a147c8fb0372c9ff56cf9665e8",
+    "bytes": 130411,
+    "exact": true
+  },
+  {
+    "path": "docs/prototypes/panik-v2/OLVASS-EL.md",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "d8f69ebc95ee6ebce144278fa91817482c7367f5f642758aaf1557b193c5b5fd",
+    "bytes": 1462,
+    "exact": true
+  },
+  {
+    "path": "docs/prototypes/panik-v2/Paletta-proba.png",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "6efa0300a7f92c40c70d042e1235b53fc3e949bda2b1e15fdee48b9af3525893",
+    "bytes": 99517,
+    "exact": true
+  },
+  {
+    "path": "docs/prototypes/panik-v2/palettak.json",
+    "sourceCommit": "eaaefe4508f3235c34187b190db5d6067a11f280",
+    "sha256": "cc87ea4f8c758e4ee52e4b7f5dc0934d0f3a4855d22129836e9df9ef94013f06",
+    "bytes": 425,
+    "exact": true
+  },
+  {
+    "path": "docs/implementation/HAJNAL_GYAKORLAS_IDOVONAL_IMPLEMENTACIOS_PROMPT.md",
+    "sourceCommit": "265aa3f663d133365d02c471a0489c0271172df3",
+    "sha256": "28083f77ab8fea5a13cfaa9d136c7eb4c19d507a002272721a807a22f72d0cc2",
+    "bytes": 12024,
+    "exact": true
+  }
+]

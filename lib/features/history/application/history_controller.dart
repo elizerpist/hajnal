@@ -5,21 +5,57 @@ import 'history_store.dart';
 import 'history_deletion.dart';
 
 class HistoryController extends ChangeNotifier {
-  HistoryController(HistoryStore store, this.now, {this.deletion}) {
+  HistoryController(
+    HistoryStore store,
+    this.now, {
+    this.deletion,
+    this.renaming,
+  }) {
     _subscription = store.watch().listen(_receive, onError: _fail);
   }
   final DateTime Function() now;
   final HistoryDeletion? deletion;
+  final HistoryRenaming? renaming;
+  Future<void> renameEvent(HistoryEvent event, String title) async {
+    final owner = renaming;
+    if (owner == null) {
+      throw StateError('Az átnevezés nem érhető el.');
+    }
+    await owner.renameEvent(event, title);
+  }
+
+  HistoryEvent? findEvent(HistoryEvent previous) {
+    for (final events in _events.values) {
+      for (final event in events) {
+        if (event.type == previous.type &&
+            event.noteId == previous.noteId &&
+            event.reflectionId == previous.reflectionId &&
+            event.practiceEntryId == previous.practiceEntryId &&
+            event.meetingOccurrenceId == previous.meetingOccurrenceId &&
+            event.sponsorTopicId == previous.sponsorTopicId &&
+            (event.type != HistoryEventType.start &&
+                    event.type != HistoryEventType.close ||
+                event.date == previous.date)) {
+          return event;
+        }
+      }
+    }
+    return null;
+  }
 
   Future<void> deleteEvent(HistoryEvent event) async {
     final owner = deletion;
-    if (owner == null) throw StateError('A törlés nem érhető el.');
+    if (owner == null) {
+      throw StateError('A törlés nem érhető el.');
+    }
     await owner.deleteEvent(event);
   }
 
   Future<void> deletePeriod(int id) async {
     final owner = deletion;
-    if (owner == null) throw StateError('A törlés nem érhető el.');
+    if (owner == null) {
+      throw StateError('A törlés nem érhető el.');
+    }
     await owner.deletePeriod(id);
   }
 
@@ -40,7 +76,9 @@ class HistoryController extends ChangeNotifier {
 
   HistoryPeriod? get selected {
     for (final period in periods) {
-      if (period.id == selectedId) return period;
+      if (period.id == selectedId) {
+        return period;
+      }
     }
     return null;
   }
@@ -74,7 +112,9 @@ class HistoryController extends ChangeNotifier {
 
   void select(int id) {
     final matches = periods.where((p) => p.id == id);
-    if (matches.isEmpty) return;
+    if (matches.isEmpty) {
+      return;
+    }
     _selectedId = id;
     _followActive = matches.single.active;
     notifyListeners();
@@ -90,7 +130,9 @@ class HistoryController extends ChangeNotifier {
       _filter == null ? events(period) : (_filtered[period.id] ?? const []);
 
   void toggleFilter(HistoryEventType type) {
-    if (!HistoryEventType.filterable.contains(type)) return;
+    if (!HistoryEventType.filterable.contains(type)) {
+      return;
+    }
     _filter = _filter == type ? null : type;
     _updateFiltered();
     notifyListeners();
@@ -122,6 +164,7 @@ class HistoryController extends ChangeNotifier {
           note.text,
           noteId: note.id,
           document: note.document,
+          title: note.title,
         ),
       for (final reflection in period.reflections)
         HistoryEvent(
@@ -134,12 +177,28 @@ class HistoryController extends ChangeNotifier {
           noteDocument: reflection.noteDocument,
           title: reflection.title,
         ),
+      for (final practice in period.practices)
+        HistoryEvent(
+          HistoryEventType.practice,
+          practice.date,
+          practice.note,
+          practiceEntryId: practice.id,
+          title: practice.title,
+          document: practice.document,
+          cardId: practice.cardId,
+          cardTitle: practice.cardTitle,
+          cardText: practice.cardText,
+          practiceAnswer: practice.answer,
+        ),
       for (final meeting in period.meetings)
         HistoryEvent(
           HistoryEventType.meeting,
           meeting.date,
           meeting.name,
           meetingOccurrenceId: meeting.occurrenceId,
+          meetingMemoryId: meeting.memoryId,
+          note: meeting.note,
+          noteDocument: meeting.document,
         ),
       for (final topic in period.sponsorTopics)
         HistoryEvent(
@@ -159,17 +218,23 @@ class HistoryController extends ChangeNotifier {
     ];
     result.sort((a, b) {
       final dateOrder = a.date.compareTo(b.date);
-      if (dateOrder != 0) return dateOrder;
+      if (dateOrder != 0) {
+        return dateOrder;
+      }
       final typeOrder = a.type.index.compareTo(b.type.index);
-      if (typeOrder != 0) return typeOrder;
+      if (typeOrder != 0) {
+        return typeOrder;
+      }
       return (a.noteId ??
               a.reflectionId ??
+              a.practiceEntryId ??
               a.meetingOccurrenceId ??
               a.sponsorTopicId ??
               0)
           .compareTo(
             b.noteId ??
                 b.reflectionId ??
+                b.practiceEntryId ??
                 b.meetingOccurrenceId ??
                 b.sponsorTopicId ??
                 0,

@@ -1,0 +1,7 @@
+{
+  "modes": 3,
+  "samplesPerMode": 15,
+  "maximumDeltaPx": 0.0,
+  "gatePx": 1,
+  "physicalPhone": false
+}

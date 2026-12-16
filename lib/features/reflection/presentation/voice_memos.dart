@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/voice/application/voice_ports.dart';
 import '../../../core/voice/presentation/voice_memos.dart';
-import '../../../core/voice/presentation/voice_recording_waveform.dart';
+import '../../../core/voice/presentation/voice_recording_control.dart';
 import '../application/reflection_controller.dart';
 
 class VoiceMemosSection extends StatelessWidget {
@@ -37,25 +37,10 @@ class ReflectionVoiceButton extends StatelessWidget {
   final ReflectionController controller;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final waveform = VoiceRecordingWaveform(voice: controller.voice!);
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (constraints.hasBoundedWidth)
-            Expanded(child: waveform)
-          else
-            waveform,
-          VoiceMemoRecordButton(
-            voice: controller.voice!,
-            floating: true,
-            saving: controller.saving || controller.navigating,
-            start: controller.startVoice,
-            stop: controller.stopVoice,
-          ),
-        ],
-      );
-    },
+  Widget build(BuildContext context) => VoiceMemoFloatingControl(
+    voice: controller.voice!,
+    saving: controller.saving || controller.navigating,
+    start: controller.startVoice,
+    stop: controller.stopVoice,
   );
 }

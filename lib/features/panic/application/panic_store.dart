@@ -12,3 +12,11 @@ abstract interface class PanicStore {
     SurvivalSession? session,
   });
 }
+
+/// A backing note may own audio before the user publishes it to history.
+abstract interface class PanicDraftStore implements PanicStore {
+  Future<int> ensureDraft(SurvivalSession session, DateTime now);
+  Future<void> restartSession(SurvivalSession session, {int? discardDraftId});
+  Future<SurvivalSession?> loadPublishedNote(int id);
+  Future<int> updatePublishedNote(SurvivalSession session, DateTime now);
+}

@@ -128,6 +128,7 @@ flutter:
     - assets/artwork/dashboard/placeholder.png
     - assets/artwork/panic/
     - assets/artwork/survival/
+    - assets/artwork/survival/v2/
     - assets/artwork/history/
     - assets/artwork/practice/
     - assets/artwork/practice/decor/

@@ -5,6 +5,7 @@ import '../../../core/editor/domain/editor_document.dart';
 import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
+import '../../../core/theme/presentation/hajnal_system_surface.dart';
 import '../application/panic_controller.dart';
 import '../application/survival_controller.dart';
 import 'panic_dialogs.dart';
@@ -360,9 +361,9 @@ class _SurvivalPageState extends State<SurvivalPage>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: ListenableBuilder(
+  Widget build(BuildContext context) => HajnalSystemSurface(
+    child: Scaffold(
+      body: ListenableBuilder(
         listenable: flow,
         builder: (context, _) {
           if (flow.loading) {
@@ -399,154 +400,188 @@ class _SurvivalPageState extends State<SurvivalPage>
               ? 'Nem kell ezt egyedül megoldanod.'
               : _copies[step];
           final left = flow.remaining.inSeconds;
-          return Column(
+          final background = HajnalStyle.of(context).color('background');
+          return Stack(
+            fit: StackFit.expand,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      tooltip: 'Vissza a Pánik módba',
-                      icon: const Icon(Icons.arrow_back),
-                    ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          const Text('15 perces túlélőcsomag'),
-                          Text('${step + 1} / 7'),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}',
-                    ),
-                  ],
+              ExcludeSemantics(
+                child: IgnorePointer(
+                  child: Image.asset(
+                    key: const Key('survival-legacy-background'),
+                    survivalArtworks[step],
+                    fit: BoxFit.cover,
+                    alignment: Alignment.bottomCenter,
+                  ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
-                child: Semantics(
-                  label: '${step + 1}. állomás a 7-ből',
-                  child: Row(
-                    children: List.generate(
-                      7,
-                      (index) => Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.only(right: index == 6 ? 0 : 4),
-                          child: LinearProgressIndicator(
-                            value: index <= step ? 1 : 0,
-                          ),
-                        ),
-                      ),
+              IgnorePointer(
+                child: DecoratedBox(
+                  key: const Key('survival-legacy-surface-fade'),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: const Alignment(0, .51),
+                      end: Alignment.bottomCenter,
+                      colors: [background.withValues(alpha: 0), background],
                     ),
                   ),
                 ),
               ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        survivalArtworks[step],
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                      ),
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: (constraints.maxHeight - 40).clamp(
-                              0,
-                              double.infinity,
-                            ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            tooltip: 'Vissza a Pánik módba',
+                            icon: const Icon(Icons.arrow_back),
                           ),
-                          child: IntrinsicHeight(
+                          Expanded(
                             child: Column(
                               children: [
-                                if (flow.resumed) ...[
-                                  const Text(
-                                    'A korábbi munkameneted itt van. A kezdési időpontja változatlan marad.',
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _action(
-                                          'Folytatom',
-                                          flow.dismissResume,
-                                          secondary: true,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: _action(
-                                          'Újrakezdem',
-                                          flow.restart,
-                                          secondary: true,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                                Text(
-                                  title,
-                                  textAlign: TextAlign.center,
-                                  style: HajnalStyle.of(
-                                    context,
-                                  ).text(TextRole.title1),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  copy,
-                                  textAlign: TextAlign.center,
-                                  style: HajnalStyle.of(
-                                    context,
-                                  ).text(TextRole.body),
-                                ),
-                                const SizedBox(height: 30),
-                                const Spacer(),
-                                _stage(step),
-                                const Spacer(),
-                                const SizedBox(height: 24),
-                                ...(step == 6 &&
-                                            !flow.complete &&
-                                            !flow.stronger
-                                        ? <Widget>[]
-                                        : _actions(step))
-                                    .map(
-                                      (action) => Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
-                                        child: action,
-                                      ),
-                                    ),
-                                if (step > 0 && !flow.complete)
-                                  TextButton(
-                                    onPressed: flow.previous,
-                                    child: const Text('Előző állomás'),
-                                  ),
-                                TextButton(
-                                  onPressed: () =>
-                                      showPanicHelp(context, widget.panic),
-                                  child: const Text('Segítséget kérek'),
-                                ),
-                                if (flow.error != null)
-                                  TextButton(
-                                    onPressed: flow.retrySave,
-                                    child: const Text(
-                                      'A mentés nem sikerült. Újrapróbálás',
-                                    ),
-                                  ),
+                                const Text('15 perces túlélőcsomag'),
+                                Text('${step + 1} / 7'),
                               ],
                             ),
                           ),
+                          Text(
+                            '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}',
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      child: Semantics(
+                        label: '${step + 1}. állomás a 7-ből',
+                        child: Row(
+                          children: List.generate(
+                            7,
+                            (index) => Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: index == 6 ? 0 : 4,
+                                ),
+                                child: LinearProgressIndicator(
+                                  value: index <= step ? 1 : 0,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(
+                                22,
+                                18,
+                                22,
+                                22,
+                              ),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: (constraints.maxHeight - 40).clamp(
+                                    0,
+                                    double.infinity,
+                                  ),
+                                ),
+                                child: IntrinsicHeight(
+                                  child: Column(
+                                    children: [
+                                      if (flow.resumed) ...[
+                                        const Text(
+                                          'A korábbi munkameneted itt van. A kezdési időpontja változatlan marad.',
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: _action(
+                                                'Folytatom',
+                                                flow.dismissResume,
+                                                secondary: true,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: _action(
+                                                'Újrakezdem',
+                                                flow.restart,
+                                                secondary: true,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                      Text(
+                                        title,
+                                        textAlign: TextAlign.center,
+                                        style: HajnalStyle.of(
+                                          context,
+                                        ).text(TextRole.title1),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        copy,
+                                        textAlign: TextAlign.center,
+                                        style: HajnalStyle.of(
+                                          context,
+                                        ).text(TextRole.body),
+                                      ),
+                                      const SizedBox(height: 30),
+                                      const Spacer(),
+                                      _stage(step),
+                                      const Spacer(),
+                                      const SizedBox(height: 24),
+                                      ...(step == 6 &&
+                                                  !flow.complete &&
+                                                  !flow.stronger
+                                              ? <Widget>[]
+                                              : _actions(step))
+                                          .map(
+                                            (action) => Padding(
+                                              padding: const EdgeInsets.only(
+                                                bottom: 8,
+                                              ),
+                                              child: action,
+                                            ),
+                                          ),
+                                      if (step > 0 && !flow.complete)
+                                        TextButton(
+                                          onPressed: flow.previous,
+                                          child: const Text('Előző állomás'),
+                                        ),
+                                      TextButton(
+                                        onPressed: () => showPanicHelp(
+                                          context,
+                                          widget.panic,
+                                        ),
+                                        child: const Text('Segítséget kérek'),
+                                      ),
+                                      if (flow.error != null)
+                                        TextButton(
+                                          onPressed: flow.retrySave,
+                                          child: const Text(
+                                            'A mentés nem sikerült. Újrapróbálás',
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

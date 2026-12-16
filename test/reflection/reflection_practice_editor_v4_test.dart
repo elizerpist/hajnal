@@ -86,17 +86,12 @@ void main() {
       }
 
       await practicePage();
-      await tester.ensureVisible(find.text('Hozzáfűzök valamit'));
-      await tester.pumpAndSettle();
-      expect(find.text('Hozzáfűzök valamit').hitTestable(), findsOneWidget);
-      await tester.tap(find.text('Hozzáfűzök valamit'));
+      expect(c.practiceAnswer!.observation, isNull);
+      await tester.tap(find.text('Sikerült alkalmaznom'));
       await tester.pumpAndSettle();
       quill.QuillController editor() => tester
           .widget<quill.QuillEditor>(
-            find.descendant(
-              of: find.byKey(ValueKey(c.practiceAnswer!.cardId)),
-              matching: find.byType(quill.QuillEditor),
-            ),
+            find.byType(quill.QuillEditor).hitTestable(),
           )
           .controller;
       editor().replaceText(
@@ -109,16 +104,23 @@ void main() {
       await tester.pump();
       final aDocument = c.practiceAnswer!.noteDocument;
       expect(aDocument, contains('"bold":true'));
-      await tester.runAsync(() => cards.activate(b));
+      await tester.runAsync(() async {
+        await cards.activate(b);
+        expect(c.practiceAnswer!.cardId, a);
+        expect(
+          await c.selectPractice(
+            (await cards.watch().first).singleWhere((card) => card.id == b),
+          ),
+          isTrue,
+        );
+      });
       await practicePage();
       expect(c.practiceAnswer!.cardId, b);
       expect(c.practiceAnswer!.note, isEmpty);
-      await tester.ensureVisible(find.text('Hozzáfűzök valamit'));
+      expect(c.practiceAnswer!.observation, isNull);
+      await tester.tap(find.text('Sikerült alkalmaznom'));
       await tester.pumpAndSettle();
-      expect(find.text('Hozzáfűzök valamit').hitTestable(), findsOneWidget);
-      await tester.tap(find.text('Hozzáfűzök valamit'));
-      await tester.pumpAndSettle();
-      // The historical A reader is separate from the one editable B editor.
+      // Only B's selected editor receives B's callback.
       final editableB = editor();
       editableB.replaceText(
         0,
@@ -127,7 +129,16 @@ void main() {
         const TextSelection.collapsed(offset: 8),
       );
       await tester.pump();
-      await tester.runAsync(() => cards.activate(a));
+      await tester.runAsync(() async {
+        await cards.activate(a);
+        expect(c.practiceAnswer!.cardId, b);
+        expect(
+          await c.selectPractice(
+            (await cards.watch().first).singleWhere((card) => card.id == a),
+          ),
+          isTrue,
+        );
+      });
       await practicePage();
       final editableA = editor();
       expect(editableA.document.toPlainText().trim(), 'Answer A');

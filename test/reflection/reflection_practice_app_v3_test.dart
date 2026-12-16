@@ -12,6 +12,8 @@ import 'package:hajnal/features/recovery/data/drift_recovery_store.dart';
 import 'package:hajnal/features/reflection/data/reflection_repository.dart';
 import 'package:hajnal/features/reflection/presentation/reflection_page.dart';
 import '../dashboard/dashboard_layout_test.dart' show Picker;
+import 'reflection_practice_entry_v3_test.dart'
+    show advanceReflectionWithSqlite;
 
 void main() {
   for (final state in ['first', 'draft', 'completed']) {
@@ -113,19 +115,30 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(ReflectionPage), findsOneWidget);
-      await tester.tap(find.text('Tovább'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mentés és tovább'));
-      await tester.pump();
       final session = tester
           .widget<ReflectionPage>(find.byType(ReflectionPage))
           .controller;
-      await tester.runAsync(() async {
-        for (var i = 0; i < 200 && session.navigating; i++) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-      });
-      await tester.pumpAndSettle();
+      expect(session.entry, isNotNull);
+      await advanceReflectionWithSqlite(
+        tester,
+        session,
+        label: 'Tovább',
+        target: 1,
+      );
+      await advanceReflectionWithSqlite(
+        tester,
+        session,
+        label: 'Mentés és tovább',
+        target: 2,
+      );
+      expect(
+        session.practiceView!.activeCard?.title,
+        'Egy választott gyakorlat',
+      );
+      expect(
+        session.practiceAnswer!.cardId,
+        session.practiceView!.activeCard!.id,
+      );
       expect(
         find.text('Egy választott gyakorlat').hitTestable(),
         findsOneWidget,
@@ -134,10 +147,7 @@ void main() {
         find.text('Tényleges gyakorlati szöveg').hitTestable(),
         findsOneWidget,
       );
-      expect(
-        find.text('Megpróbáltam alkalmazni.').hitTestable(),
-        findsOneWidget,
-      );
+      expect(find.text('Sikerült alkalmaznom').hitTestable(), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() async {
         await bootstrap.close().timeout(const Duration(seconds: 20));

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:drift/drift.dart';
 import '../../features/milestones/domain/forest_choice.dart';
@@ -146,6 +147,8 @@ class SurvivalNotes extends Table {
   Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
   IntColumn get periodId =>
       integer().nullable().references(RecoveryPeriods, #id)();
+  TextColumn get title => text().nullable()();
+  BoolColumn get published => boolean().withDefault(const Constant(true))();
 }
 
 @TableIndex.sql(
@@ -184,6 +187,26 @@ class DailyReflections extends Table {
   TextColumn get note => text().withDefault(const Constant(''))();
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
   TextColumn get title => text().nullable()();
+  IntColumn get practiceSelectedCardId => integer().nullable()();
+}
+
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX practice_entry_day_card ON practice_entries(period_id, local_date, card_id)',
+)
+@DataClassName('PracticeEntryData')
+class PracticeEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get periodId => integer().references(RecoveryPeriods, #id)();
+  TextColumn get localDate => text()();
+  // Nullable only when an older saved snapshot did not retain its source ID.
+  IntColumn get cardId => integer().nullable()();
+  TextColumn get cardTitle => text().nullable()();
+  TextColumn get cardText => text()();
+  TextColumn get answer => text().nullable()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get noteDocument => text().nullable()();
+  TextColumn get title => text().nullable()();
+  BoolColumn get completed => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('ReflectionPracticeAnswerData')
@@ -264,10 +287,13 @@ class MeetingMemories extends Table {
 }
 
 @TableIndex.sql(
-  'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)',
+  'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos (meeting_memory_id, created_at_utc, memo_id)',
 )
 @TableIndex.sql(
-  'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
+  'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos (reflection_id, created_at_utc, memo_id)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS voice_panic_order ON voice_memos(survival_note_id, created_at_utc, memo_id)',
 )
 class VoiceMemos extends Table {
   TextColumn get memoId => text()();
@@ -283,13 +309,18 @@ class VoiceMemos extends Table {
   )();
   @override
   List<String> get customConstraints => [
-    'CHECK ((reflection_id IS NOT NULL) != (meeting_memory_id IS NOT NULL))',
+    'CHECK ((reflection_id IS NOT NULL) + (meeting_memory_id IS NOT NULL) + (survival_note_id IS NOT NULL) = 1)',
   ];
   Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
   IntColumn get durationMs => integer().withDefault(const Constant(0))();
   IntColumn get byteLength => integer().withDefault(const Constant(0))();
   TextColumn get state => text().withDefault(const Constant('pending'))();
   TextColumn get displayTitle => text().nullable()();
+  IntColumn get survivalNoteId => integer().nullable().references(
+    SurvivalNotes,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
   @override
   Set<Column> get primaryKey => {memoId};
 }
@@ -399,6 +430,7 @@ class WaterRewards extends Table {
     PracticeCards,
     DailyReflections,
     ReflectionPracticeAnswers,
+    PracticeEntries,
     Meetings,
     MeetingOccurrences,
     MeetingAttendances,
@@ -416,7 +448,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 24;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -537,10 +569,10 @@ class HajnalDatabase extends _$HajnalDatabase {
           await customStatement('DROP TABLE old_voice_memos');
         }
         await customStatement(
-          'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos(reflection_id, created_at_utc, memo_id)',
+          'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos (reflection_id, created_at_utc, memo_id)',
         );
         await customStatement(
-          'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos(meeting_memory_id, created_at_utc, memo_id)',
+          'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos (meeting_memory_id, created_at_utc, memo_id)',
         );
         await _voiceTrigger();
       }
@@ -715,8 +747,100 @@ class HajnalDatabase extends _$HajnalDatabase {
       if (from < 22) {
         await m.createTable(reflectionPracticeAnswers);
       }
+      if (from < 23) {
+        // Earlier versions create the current note/voice tables during upgrade.
+        if (from >= 5) {
+          await m.addColumn(survivalNotes, survivalNotes.title);
+          await m.addColumn(survivalNotes, survivalNotes.published);
+        }
+        if (from >= 11) {
+          await customStatement('DROP TRIGGER IF EXISTS voice_memo_cleanup');
+          await customStatement('DROP INDEX IF EXISTS voice_reflection_order');
+          await customStatement('DROP INDEX IF EXISTS voice_meeting_order');
+          await customStatement(
+            'ALTER TABLE voice_memos RENAME TO old_voice_memos_v22',
+          );
+          await m.createTable(voiceMemos);
+          await customStatement(
+            'INSERT INTO voice_memos(rowid, memo_id, reflection_id, meeting_memory_id, created_at_utc, duration_ms, byte_length, state, display_title) '
+            'SELECT rowid, memo_id, reflection_id, meeting_memory_id, created_at_utc, duration_ms, byte_length, state, display_title FROM old_voice_memos_v22',
+          );
+          await customStatement('DROP TABLE old_voice_memos_v22');
+        }
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos (reflection_id, created_at_utc, memo_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS voice_meeting_order ON voice_memos (meeting_memory_id, created_at_utc, memo_id)',
+        );
+        await customStatement(
+          'CREATE INDEX IF NOT EXISTS voice_panic_order ON voice_memos(survival_note_id, created_at_utc, memo_id)',
+        );
+        await _voiceTrigger();
+      }
+      if (from < 24) {
+        if (from >= 8) {
+          await m.addColumn(
+            dailyReflections,
+            dailyReflections.practiceSelectedCardId,
+          );
+        }
+        await m.createTable(practiceEntries);
+        await customStatement(
+          'CREATE UNIQUE INDEX IF NOT EXISTS practice_entry_day_card ON practice_entries(period_id, local_date, card_id)',
+        );
+        // Legacy answer titles describe the card, never the user's entry title.
+        await customStatement('''
+          INSERT INTO practice_entries(period_id,local_date,card_id,card_title,card_text,answer,note,note_document,completed)
+          SELECT r.period_id,r.local_date,a.card_id,a.title,a.card_text,a.observation,a.note,a.note_document,
+                 CASE WHEN r.completed=1 AND (a.observation IS NOT NULL OR trim(a.note)<>'') THEN 1 ELSE 0 END
+          FROM reflection_practice_answers a JOIN daily_reflections r ON r.id=a.reflection_id
+        ''');
+        // Pre-v22 snapshots lack a card ID. Retain the snapshot honestly, without guessing.
+        final legacy = await customSelect('''
+          SELECT r.* FROM daily_reflections r WHERE r.practice_snapshot IS NOT NULL
+          AND (r.observation IS NOT NULL OR trim(r.note)<>'')
+        ''').get();
+        for (final row in legacy) {
+          final snapshot =
+              jsonDecode(row.read<String>('practice_snapshot')) as Map;
+          await customStatement(
+            '''
+            INSERT INTO practice_entries(period_id,local_date,card_title,card_text,answer,note,note_document,completed)
+            VALUES(?,?,?,?,?,?,?,?)
+          ''',
+            [
+              row.read<int>('period_id'),
+              row.read<String>('local_date'),
+              snapshot['title'],
+              snapshot['text'],
+              row.readNullable<String>('observation'),
+              row.read<String>('note'),
+              row.readNullable<String>('note_document'),
+              row.read<bool>('completed') ? 1 : 0,
+            ],
+          );
+          // Move the legacy practice fields, rather than retaining a private
+          // shadow in the daily entry. Mood, writing, title and voice stay there.
+          await customStatement(
+            "UPDATE daily_reflections SET practice_snapshot=NULL,observation=NULL,note='',note_document=NULL WHERE id=?",
+            [row.read<int>('id')],
+          );
+        }
+        // Practice-only history is now an independent event. Voice-only remains a reflection.
+        await customStatement('''
+          UPDATE daily_reflections SET completed=0
+          WHERE completed=1 AND mood IS NULL AND trim(body)=''
+          AND NOT EXISTS(SELECT 1 FROM voice_memos m WHERE m.reflection_id=daily_reflections.id AND m.state='ready')
+          AND EXISTS(SELECT 1 FROM practice_entries p WHERE p.period_id=daily_reflections.period_id AND p.local_date=daily_reflections.local_date AND p.completed=1)
+        ''');
+        await customStatement('''
+          UPDATE daily_reflections SET practice_selected_card_id=(
+            SELECT card_id FROM practice_entries p WHERE p.period_id=daily_reflections.period_id AND p.local_date=daily_reflections.local_date ORDER BY p.id DESC LIMIT 1)
+        ''');
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 22');
+      await customStatement('PRAGMA user_version = 24');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );

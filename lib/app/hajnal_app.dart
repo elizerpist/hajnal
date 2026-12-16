@@ -1,3 +1,6 @@
+import '../features/reflection/application/practice_entry_controller.dart';
+import '../features/reflection/presentation/practice_entry_page.dart';
+import '../features/panic/presentation/survival_v2_page.dart';
 import '../features/walkable_path/application/walk_controller.dart';
 import '../features/walkable_path/presentation/walk_page.dart';
 import '../features/milestones/application/water_board_store.dart';
@@ -418,7 +421,11 @@ class _BootstrapState extends State<_Bootstrap> {
     final route = Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
-            builder: (_) => ReflectionPage(controller: controller),
+            builder: (_) => ReflectionPage(
+              controller: controller,
+              practiceController: widget.practice,
+              writingOnly: id != null,
+            ),
           ),
         )
         .whenComplete(() async {
@@ -583,6 +590,80 @@ class _BootstrapState extends State<_Bootstrap> {
     widget.trackRoute?.call(route);
   }
 
+  bool _practiceEntryOpen = false;
+  void _openPracticeEntry(int id) {
+    final opening = _openPracticeEntryRoute(id);
+    widget.trackRoute?.call(opening);
+  }
+
+  Future<void> _openPracticeEntryRoute(int id) async {
+    final store = widget.reflection;
+    if (_practiceEntryOpen || store is! ReflectionPracticeEntryProvider) return;
+    _practiceEntryOpen = true;
+    final controller = PracticeEntryController(
+      (store as ReflectionPracticeEntryProvider).practiceEntries,
+    );
+    try {
+      await controller.openById(id);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => PracticeEntryPage(
+            controller: controller,
+            focusPreferences: _reflectionFocusPreferences,
+          ),
+        ),
+      );
+    } finally {
+      await controller.close();
+      controller.dispose();
+      _practiceEntryOpen = false;
+    }
+  }
+
+  bool _panicNoteOpen = false;
+  void _openPanicNote(int id) {
+    final opening = _openPanicNoteRoute(id);
+    widget.trackRoute?.call(opening);
+  }
+
+  Future<void> _openPanicNoteRoute(int id) async {
+    final panic = widget.panic;
+    if (_panicNoteOpen || panic == null) return;
+    _panicNoteOpen = true;
+    try {
+      final flow = await panic.openSavedNote(id);
+      if (flow == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('A pánikjegyzet nem tölthető be.')),
+          );
+        }
+        return;
+      }
+      if (!mounted) {
+        await flow.close();
+        flow.dispose();
+        return;
+      }
+      try {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => SurvivalV2Page(
+              controller: flow,
+              panic: panic,
+              focusPreferences: _reflectionFocusPreferences,
+            ),
+          ),
+        );
+      } finally {
+        await flow.close();
+      }
+    } finally {
+      _panicNoteOpen = false;
+    }
+  }
+
   bool _panicOpen = false;
   bool _historyOpen = false;
   void _openHistory() {
@@ -593,12 +674,16 @@ class _BootstrapState extends State<_Bootstrap> {
       history,
       DateTime.now,
       deletion: widget.historyDeletion,
+      renaming: history is HistoryRenaming ? history as HistoryRenaming : null,
     );
     Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
             builder: (_) => HistoryPage(
               controller: controller,
+              onPractice: _openPracticeEntry,
+              voice: widget.voice,
+              onPanicNote: _openPanicNote,
               onReflection: _openReflection,
               onMeeting: _openMeetingFromHistory,
             ),
@@ -616,7 +701,12 @@ class _BootstrapState extends State<_Bootstrap> {
     _panicOpen = true;
     Navigator.of(context)
         .push(
-          MaterialPageRoute<void>(builder: (_) => PanicPage(controller: panic)),
+          MaterialPageRoute<void>(
+            builder: (_) => PanicPage(
+              controller: panic,
+              focusPreferences: _reflectionFocusPreferences,
+            ),
+          ),
         )
         .whenComplete(() => _panicOpen = false);
   }

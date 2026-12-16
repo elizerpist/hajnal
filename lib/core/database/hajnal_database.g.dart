@@ -3683,6 +3683,30 @@ class $SurvivalNotesTable extends SurvivalNotes
       'REFERENCES recovery_periods (id)',
     ),
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _publishedMeta = const VerificationMeta(
+    'published',
+  );
+  @override
+  late final GeneratedColumn<bool> published = GeneratedColumn<bool>(
+    'published',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("published" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3690,6 +3714,8 @@ class $SurvivalNotesTable extends SurvivalNotes
     bodyDocument,
     createdAtUtc,
     periodId,
+    title,
+    published,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3729,6 +3755,18 @@ class $SurvivalNotesTable extends SurvivalNotes
         periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta),
       );
     }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('published')) {
+      context.handle(
+        _publishedMeta,
+        published.isAcceptableOrUnknown(data['published']!, _publishedMeta),
+      );
+    }
     return context;
   }
 
@@ -3760,6 +3798,14 @@ class $SurvivalNotesTable extends SurvivalNotes
         DriftSqlType.int,
         data['${effectivePrefix}period_id'],
       ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      published: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}published'],
+      )!,
     );
   }
 
@@ -3778,12 +3824,16 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
   final String? bodyDocument;
   final DateTime createdAtUtc;
   final int? periodId;
+  final String? title;
+  final bool published;
   const SurvivalNote({
     required this.id,
     required this.body,
     this.bodyDocument,
     required this.createdAtUtc,
     this.periodId,
+    this.title,
+    required this.published,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3801,6 +3851,10 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     if (!nullToAbsent || periodId != null) {
       map['period_id'] = Variable<int>(periodId);
     }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['published'] = Variable<bool>(published);
     return map;
   }
 
@@ -3815,6 +3869,10 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       periodId: periodId == null && nullToAbsent
           ? const Value.absent()
           : Value(periodId),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      published: Value(published),
     );
   }
 
@@ -3829,6 +3887,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       bodyDocument: serializer.fromJson<String?>(json['bodyDocument']),
       createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
       periodId: serializer.fromJson<int?>(json['periodId']),
+      title: serializer.fromJson<String?>(json['title']),
+      published: serializer.fromJson<bool>(json['published']),
     );
   }
   @override
@@ -3840,6 +3900,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       'bodyDocument': serializer.toJson<String?>(bodyDocument),
       'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
       'periodId': serializer.toJson<int?>(periodId),
+      'title': serializer.toJson<String?>(title),
+      'published': serializer.toJson<bool>(published),
     };
   }
 
@@ -3849,12 +3911,16 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     Value<String?> bodyDocument = const Value.absent(),
     DateTime? createdAtUtc,
     Value<int?> periodId = const Value.absent(),
+    Value<String?> title = const Value.absent(),
+    bool? published,
   }) => SurvivalNote(
     id: id ?? this.id,
     body: body ?? this.body,
     bodyDocument: bodyDocument.present ? bodyDocument.value : this.bodyDocument,
     createdAtUtc: createdAtUtc ?? this.createdAtUtc,
     periodId: periodId.present ? periodId.value : this.periodId,
+    title: title.present ? title.value : this.title,
+    published: published ?? this.published,
   );
   SurvivalNote copyWithCompanion(SurvivalNotesCompanion data) {
     return SurvivalNote(
@@ -3867,6 +3933,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
           ? data.createdAtUtc.value
           : this.createdAtUtc,
       periodId: data.periodId.present ? data.periodId.value : this.periodId,
+      title: data.title.present ? data.title.value : this.title,
+      published: data.published.present ? data.published.value : this.published,
     );
   }
 
@@ -3877,14 +3945,23 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
           ..write('body: $body, ')
           ..write('bodyDocument: $bodyDocument, ')
           ..write('createdAtUtc: $createdAtUtc, ')
-          ..write('periodId: $periodId')
+          ..write('periodId: $periodId, ')
+          ..write('title: $title, ')
+          ..write('published: $published')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, body, bodyDocument, createdAtUtc, periodId);
+  int get hashCode => Object.hash(
+    id,
+    body,
+    bodyDocument,
+    createdAtUtc,
+    periodId,
+    title,
+    published,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3893,7 +3970,9 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
           other.body == this.body &&
           other.bodyDocument == this.bodyDocument &&
           other.createdAtUtc == this.createdAtUtc &&
-          other.periodId == this.periodId);
+          other.periodId == this.periodId &&
+          other.title == this.title &&
+          other.published == this.published);
 }
 
 class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
@@ -3902,12 +3981,16 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
   final Value<String?> bodyDocument;
   final Value<DateTime> createdAtUtc;
   final Value<int?> periodId;
+  final Value<String?> title;
+  final Value<bool> published;
   const SurvivalNotesCompanion({
     this.id = const Value.absent(),
     this.body = const Value.absent(),
     this.bodyDocument = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
     this.periodId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.published = const Value.absent(),
   });
   SurvivalNotesCompanion.insert({
     this.id = const Value.absent(),
@@ -3915,6 +3998,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     this.bodyDocument = const Value.absent(),
     required DateTime createdAtUtc,
     this.periodId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.published = const Value.absent(),
   }) : body = Value(body),
        createdAtUtc = Value(createdAtUtc);
   static Insertable<SurvivalNote> custom({
@@ -3923,6 +4008,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     Expression<String>? bodyDocument,
     Expression<DateTime>? createdAtUtc,
     Expression<int>? periodId,
+    Expression<String>? title,
+    Expression<bool>? published,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3930,6 +4017,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
       if (bodyDocument != null) 'body_document': bodyDocument,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
       if (periodId != null) 'period_id': periodId,
+      if (title != null) 'title': title,
+      if (published != null) 'published': published,
     });
   }
 
@@ -3939,6 +4028,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     Value<String?>? bodyDocument,
     Value<DateTime>? createdAtUtc,
     Value<int?>? periodId,
+    Value<String?>? title,
+    Value<bool>? published,
   }) {
     return SurvivalNotesCompanion(
       id: id ?? this.id,
@@ -3946,6 +4037,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
       bodyDocument: bodyDocument ?? this.bodyDocument,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       periodId: periodId ?? this.periodId,
+      title: title ?? this.title,
+      published: published ?? this.published,
     );
   }
 
@@ -3969,6 +4062,12 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     if (periodId.present) {
       map['period_id'] = Variable<int>(periodId.value);
     }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (published.present) {
+      map['published'] = Variable<bool>(published.value);
+    }
     return map;
   }
 
@@ -3979,7 +4078,9 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
           ..write('body: $body, ')
           ..write('bodyDocument: $bodyDocument, ')
           ..write('createdAtUtc: $createdAtUtc, ')
-          ..write('periodId: $periodId')
+          ..write('periodId: $periodId, ')
+          ..write('title: $title, ')
+          ..write('published: $published')
           ..write(')'))
         .toString();
   }
@@ -4811,6 +4912,16 @@ class $DailyReflectionsTable extends DailyReflections
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _practiceSelectedCardIdMeta =
+      const VerificationMeta('practiceSelectedCardId');
+  @override
+  late final GeneratedColumn<int> practiceSelectedCardId = GeneratedColumn<int>(
+    'practice_selected_card_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4826,6 +4937,7 @@ class $DailyReflectionsTable extends DailyReflections
     note,
     completed,
     title,
+    practiceSelectedCardId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4930,6 +5042,15 @@ class $DailyReflectionsTable extends DailyReflections
         title.isAcceptableOrUnknown(data['title']!, _titleMeta),
       );
     }
+    if (data.containsKey('practice_selected_card_id')) {
+      context.handle(
+        _practiceSelectedCardIdMeta,
+        practiceSelectedCardId.isAcceptableOrUnknown(
+          data['practice_selected_card_id']!,
+          _practiceSelectedCardIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4991,6 +5112,10 @@ class $DailyReflectionsTable extends DailyReflections
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       ),
+      practiceSelectedCardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}practice_selected_card_id'],
+      ),
     );
   }
 
@@ -5014,6 +5139,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
   final String note;
   final bool completed;
   final String? title;
+  final int? practiceSelectedCardId;
   const DailyReflection({
     required this.id,
     required this.periodId,
@@ -5028,6 +5154,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     required this.note,
     required this.completed,
     this.title,
+    this.practiceSelectedCardId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5057,6 +5184,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     if (!nullToAbsent || title != null) {
       map['title'] = Variable<String>(title);
     }
+    if (!nullToAbsent || practiceSelectedCardId != null) {
+      map['practice_selected_card_id'] = Variable<int>(practiceSelectedCardId);
+    }
     return map;
   }
 
@@ -5085,6 +5215,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       title: title == null && nullToAbsent
           ? const Value.absent()
           : Value(title),
+      practiceSelectedCardId: practiceSelectedCardId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(practiceSelectedCardId),
     );
   }
 
@@ -5107,6 +5240,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       note: serializer.fromJson<String>(json['note']),
       completed: serializer.fromJson<bool>(json['completed']),
       title: serializer.fromJson<String?>(json['title']),
+      practiceSelectedCardId: serializer.fromJson<int?>(
+        json['practiceSelectedCardId'],
+      ),
     );
   }
   @override
@@ -5126,6 +5262,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       'note': serializer.toJson<String>(note),
       'completed': serializer.toJson<bool>(completed),
       'title': serializer.toJson<String?>(title),
+      'practiceSelectedCardId': serializer.toJson<int?>(practiceSelectedCardId),
     };
   }
 
@@ -5143,6 +5280,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     String? note,
     bool? completed,
     Value<String?> title = const Value.absent(),
+    Value<int?> practiceSelectedCardId = const Value.absent(),
   }) => DailyReflection(
     id: id ?? this.id,
     periodId: periodId ?? this.periodId,
@@ -5159,6 +5297,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     note: note ?? this.note,
     completed: completed ?? this.completed,
     title: title.present ? title.value : this.title,
+    practiceSelectedCardId: practiceSelectedCardId.present
+        ? practiceSelectedCardId.value
+        : this.practiceSelectedCardId,
   );
   DailyReflection copyWithCompanion(DailyReflectionsCompanion data) {
     return DailyReflection(
@@ -5183,6 +5324,9 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
       note: data.note.present ? data.note.value : this.note,
       completed: data.completed.present ? data.completed.value : this.completed,
       title: data.title.present ? data.title.value : this.title,
+      practiceSelectedCardId: data.practiceSelectedCardId.present
+          ? data.practiceSelectedCardId.value
+          : this.practiceSelectedCardId,
     );
   }
 
@@ -5201,7 +5345,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           ..write('observation: $observation, ')
           ..write('note: $note, ')
           ..write('completed: $completed, ')
-          ..write('title: $title')
+          ..write('title: $title, ')
+          ..write('practiceSelectedCardId: $practiceSelectedCardId')
           ..write(')'))
         .toString();
   }
@@ -5221,6 +5366,7 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
     note,
     completed,
     title,
+    practiceSelectedCardId,
   );
   @override
   bool operator ==(Object other) =>
@@ -5238,7 +5384,8 @@ class DailyReflection extends DataClass implements Insertable<DailyReflection> {
           other.observation == this.observation &&
           other.note == this.note &&
           other.completed == this.completed &&
-          other.title == this.title);
+          other.title == this.title &&
+          other.practiceSelectedCardId == this.practiceSelectedCardId);
 }
 
 class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
@@ -5255,6 +5402,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
   final Value<String> note;
   final Value<bool> completed;
   final Value<String?> title;
+  final Value<int?> practiceSelectedCardId;
   const DailyReflectionsCompanion({
     this.id = const Value.absent(),
     this.periodId = const Value.absent(),
@@ -5269,6 +5417,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     this.note = const Value.absent(),
     this.completed = const Value.absent(),
     this.title = const Value.absent(),
+    this.practiceSelectedCardId = const Value.absent(),
   });
   DailyReflectionsCompanion.insert({
     this.id = const Value.absent(),
@@ -5284,6 +5433,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     this.note = const Value.absent(),
     this.completed = const Value.absent(),
     this.title = const Value.absent(),
+    this.practiceSelectedCardId = const Value.absent(),
   }) : periodId = Value(periodId),
        localDate = Value(localDate);
   static Insertable<DailyReflection> custom({
@@ -5300,6 +5450,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     Expression<String>? note,
     Expression<bool>? completed,
     Expression<String>? title,
+    Expression<int>? practiceSelectedCardId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5315,6 +5466,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
       if (note != null) 'note': note,
       if (completed != null) 'completed': completed,
       if (title != null) 'title': title,
+      if (practiceSelectedCardId != null)
+        'practice_selected_card_id': practiceSelectedCardId,
     });
   }
 
@@ -5332,6 +5485,7 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     Value<String>? note,
     Value<bool>? completed,
     Value<String?>? title,
+    Value<int?>? practiceSelectedCardId,
   }) {
     return DailyReflectionsCompanion(
       id: id ?? this.id,
@@ -5347,6 +5501,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
       note: note ?? this.note,
       completed: completed ?? this.completed,
       title: title ?? this.title,
+      practiceSelectedCardId:
+          practiceSelectedCardId ?? this.practiceSelectedCardId,
     );
   }
 
@@ -5392,6 +5548,11 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (practiceSelectedCardId.present) {
+      map['practice_selected_card_id'] = Variable<int>(
+        practiceSelectedCardId.value,
+      );
+    }
     return map;
   }
 
@@ -5410,7 +5571,8 @@ class DailyReflectionsCompanion extends UpdateCompanion<DailyReflection> {
           ..write('observation: $observation, ')
           ..write('note: $note, ')
           ..write('completed: $completed, ')
-          ..write('title: $title')
+          ..write('title: $title, ')
+          ..write('practiceSelectedCardId: $practiceSelectedCardId')
           ..write(')'))
         .toString();
   }
@@ -5904,6 +6066,657 @@ class ReflectionPracticeAnswersCompanion
           ..write('note: $note, ')
           ..write('noteDocument: $noteDocument, ')
           ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PracticeEntriesTable extends PracticeEntries
+    with TableInfo<$PracticeEntriesTable, PracticeEntryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PracticeEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _periodIdMeta = const VerificationMeta(
+    'periodId',
+  );
+  @override
+  late final GeneratedColumn<int> periodId = GeneratedColumn<int>(
+    'period_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES recovery_periods (id)',
+    ),
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<int> cardId = GeneratedColumn<int>(
+    'card_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardTitleMeta = const VerificationMeta(
+    'cardTitle',
+  );
+  @override
+  late final GeneratedColumn<String> cardTitle = GeneratedColumn<String>(
+    'card_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cardTextMeta = const VerificationMeta(
+    'cardText',
+  );
+  @override
+  late final GeneratedColumn<String> cardText = GeneratedColumn<String>(
+    'card_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answerMeta = const VerificationMeta('answer');
+  @override
+  late final GeneratedColumn<String> answer = GeneratedColumn<String>(
+    'answer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _noteDocumentMeta = const VerificationMeta(
+    'noteDocument',
+  );
+  @override
+  late final GeneratedColumn<String> noteDocument = GeneratedColumn<String>(
+    'note_document',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedMeta = const VerificationMeta(
+    'completed',
+  );
+  @override
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+    'completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    periodId,
+    localDate,
+    cardId,
+    cardTitle,
+    cardText,
+    answer,
+    note,
+    noteDocument,
+    title,
+    completed,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'practice_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PracticeEntryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('period_id')) {
+      context.handle(
+        _periodIdMeta,
+        periodId.isAcceptableOrUnknown(data['period_id']!, _periodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_periodIdMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    }
+    if (data.containsKey('card_title')) {
+      context.handle(
+        _cardTitleMeta,
+        cardTitle.isAcceptableOrUnknown(data['card_title']!, _cardTitleMeta),
+      );
+    }
+    if (data.containsKey('card_text')) {
+      context.handle(
+        _cardTextMeta,
+        cardText.isAcceptableOrUnknown(data['card_text']!, _cardTextMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardTextMeta);
+    }
+    if (data.containsKey('answer')) {
+      context.handle(
+        _answerMeta,
+        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('note_document')) {
+      context.handle(
+        _noteDocumentMeta,
+        noteDocument.isAcceptableOrUnknown(
+          data['note_document']!,
+          _noteDocumentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('completed')) {
+      context.handle(
+        _completedMeta,
+        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PracticeEntryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PracticeEntryData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      periodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period_id'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}card_id'],
+      ),
+      cardTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_title'],
+      ),
+      cardText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_text'],
+      )!,
+      answer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answer'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      noteDocument: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_document'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      completed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}completed'],
+      )!,
+    );
+  }
+
+  @override
+  $PracticeEntriesTable createAlias(String alias) {
+    return $PracticeEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class PracticeEntryData extends DataClass
+    implements Insertable<PracticeEntryData> {
+  final int id;
+  final int periodId;
+  final String localDate;
+  final int? cardId;
+  final String? cardTitle;
+  final String cardText;
+  final String? answer;
+  final String note;
+  final String? noteDocument;
+  final String? title;
+  final bool completed;
+  const PracticeEntryData({
+    required this.id,
+    required this.periodId,
+    required this.localDate,
+    this.cardId,
+    this.cardTitle,
+    required this.cardText,
+    this.answer,
+    required this.note,
+    this.noteDocument,
+    this.title,
+    required this.completed,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['period_id'] = Variable<int>(periodId);
+    map['local_date'] = Variable<String>(localDate);
+    if (!nullToAbsent || cardId != null) {
+      map['card_id'] = Variable<int>(cardId);
+    }
+    if (!nullToAbsent || cardTitle != null) {
+      map['card_title'] = Variable<String>(cardTitle);
+    }
+    map['card_text'] = Variable<String>(cardText);
+    if (!nullToAbsent || answer != null) {
+      map['answer'] = Variable<String>(answer);
+    }
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || noteDocument != null) {
+      map['note_document'] = Variable<String>(noteDocument);
+    }
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['completed'] = Variable<bool>(completed);
+    return map;
+  }
+
+  PracticeEntriesCompanion toCompanion(bool nullToAbsent) {
+    return PracticeEntriesCompanion(
+      id: Value(id),
+      periodId: Value(periodId),
+      localDate: Value(localDate),
+      cardId: cardId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardId),
+      cardTitle: cardTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardTitle),
+      cardText: Value(cardText),
+      answer: answer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(answer),
+      note: Value(note),
+      noteDocument: noteDocument == null && nullToAbsent
+          ? const Value.absent()
+          : Value(noteDocument),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      completed: Value(completed),
+    );
+  }
+
+  factory PracticeEntryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PracticeEntryData(
+      id: serializer.fromJson<int>(json['id']),
+      periodId: serializer.fromJson<int>(json['periodId']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      cardId: serializer.fromJson<int?>(json['cardId']),
+      cardTitle: serializer.fromJson<String?>(json['cardTitle']),
+      cardText: serializer.fromJson<String>(json['cardText']),
+      answer: serializer.fromJson<String?>(json['answer']),
+      note: serializer.fromJson<String>(json['note']),
+      noteDocument: serializer.fromJson<String?>(json['noteDocument']),
+      title: serializer.fromJson<String?>(json['title']),
+      completed: serializer.fromJson<bool>(json['completed']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'periodId': serializer.toJson<int>(periodId),
+      'localDate': serializer.toJson<String>(localDate),
+      'cardId': serializer.toJson<int?>(cardId),
+      'cardTitle': serializer.toJson<String?>(cardTitle),
+      'cardText': serializer.toJson<String>(cardText),
+      'answer': serializer.toJson<String?>(answer),
+      'note': serializer.toJson<String>(note),
+      'noteDocument': serializer.toJson<String?>(noteDocument),
+      'title': serializer.toJson<String?>(title),
+      'completed': serializer.toJson<bool>(completed),
+    };
+  }
+
+  PracticeEntryData copyWith({
+    int? id,
+    int? periodId,
+    String? localDate,
+    Value<int?> cardId = const Value.absent(),
+    Value<String?> cardTitle = const Value.absent(),
+    String? cardText,
+    Value<String?> answer = const Value.absent(),
+    String? note,
+    Value<String?> noteDocument = const Value.absent(),
+    Value<String?> title = const Value.absent(),
+    bool? completed,
+  }) => PracticeEntryData(
+    id: id ?? this.id,
+    periodId: periodId ?? this.periodId,
+    localDate: localDate ?? this.localDate,
+    cardId: cardId.present ? cardId.value : this.cardId,
+    cardTitle: cardTitle.present ? cardTitle.value : this.cardTitle,
+    cardText: cardText ?? this.cardText,
+    answer: answer.present ? answer.value : this.answer,
+    note: note ?? this.note,
+    noteDocument: noteDocument.present ? noteDocument.value : this.noteDocument,
+    title: title.present ? title.value : this.title,
+    completed: completed ?? this.completed,
+  );
+  PracticeEntryData copyWithCompanion(PracticeEntriesCompanion data) {
+    return PracticeEntryData(
+      id: data.id.present ? data.id.value : this.id,
+      periodId: data.periodId.present ? data.periodId.value : this.periodId,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      cardTitle: data.cardTitle.present ? data.cardTitle.value : this.cardTitle,
+      cardText: data.cardText.present ? data.cardText.value : this.cardText,
+      answer: data.answer.present ? data.answer.value : this.answer,
+      note: data.note.present ? data.note.value : this.note,
+      noteDocument: data.noteDocument.present
+          ? data.noteDocument.value
+          : this.noteDocument,
+      title: data.title.present ? data.title.value : this.title,
+      completed: data.completed.present ? data.completed.value : this.completed,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PracticeEntryData(')
+          ..write('id: $id, ')
+          ..write('periodId: $periodId, ')
+          ..write('localDate: $localDate, ')
+          ..write('cardId: $cardId, ')
+          ..write('cardTitle: $cardTitle, ')
+          ..write('cardText: $cardText, ')
+          ..write('answer: $answer, ')
+          ..write('note: $note, ')
+          ..write('noteDocument: $noteDocument, ')
+          ..write('title: $title, ')
+          ..write('completed: $completed')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    periodId,
+    localDate,
+    cardId,
+    cardTitle,
+    cardText,
+    answer,
+    note,
+    noteDocument,
+    title,
+    completed,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PracticeEntryData &&
+          other.id == this.id &&
+          other.periodId == this.periodId &&
+          other.localDate == this.localDate &&
+          other.cardId == this.cardId &&
+          other.cardTitle == this.cardTitle &&
+          other.cardText == this.cardText &&
+          other.answer == this.answer &&
+          other.note == this.note &&
+          other.noteDocument == this.noteDocument &&
+          other.title == this.title &&
+          other.completed == this.completed);
+}
+
+class PracticeEntriesCompanion extends UpdateCompanion<PracticeEntryData> {
+  final Value<int> id;
+  final Value<int> periodId;
+  final Value<String> localDate;
+  final Value<int?> cardId;
+  final Value<String?> cardTitle;
+  final Value<String> cardText;
+  final Value<String?> answer;
+  final Value<String> note;
+  final Value<String?> noteDocument;
+  final Value<String?> title;
+  final Value<bool> completed;
+  const PracticeEntriesCompanion({
+    this.id = const Value.absent(),
+    this.periodId = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.cardTitle = const Value.absent(),
+    this.cardText = const Value.absent(),
+    this.answer = const Value.absent(),
+    this.note = const Value.absent(),
+    this.noteDocument = const Value.absent(),
+    this.title = const Value.absent(),
+    this.completed = const Value.absent(),
+  });
+  PracticeEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int periodId,
+    required String localDate,
+    this.cardId = const Value.absent(),
+    this.cardTitle = const Value.absent(),
+    required String cardText,
+    this.answer = const Value.absent(),
+    this.note = const Value.absent(),
+    this.noteDocument = const Value.absent(),
+    this.title = const Value.absent(),
+    this.completed = const Value.absent(),
+  }) : periodId = Value(periodId),
+       localDate = Value(localDate),
+       cardText = Value(cardText);
+  static Insertable<PracticeEntryData> custom({
+    Expression<int>? id,
+    Expression<int>? periodId,
+    Expression<String>? localDate,
+    Expression<int>? cardId,
+    Expression<String>? cardTitle,
+    Expression<String>? cardText,
+    Expression<String>? answer,
+    Expression<String>? note,
+    Expression<String>? noteDocument,
+    Expression<String>? title,
+    Expression<bool>? completed,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (periodId != null) 'period_id': periodId,
+      if (localDate != null) 'local_date': localDate,
+      if (cardId != null) 'card_id': cardId,
+      if (cardTitle != null) 'card_title': cardTitle,
+      if (cardText != null) 'card_text': cardText,
+      if (answer != null) 'answer': answer,
+      if (note != null) 'note': note,
+      if (noteDocument != null) 'note_document': noteDocument,
+      if (title != null) 'title': title,
+      if (completed != null) 'completed': completed,
+    });
+  }
+
+  PracticeEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? periodId,
+    Value<String>? localDate,
+    Value<int?>? cardId,
+    Value<String?>? cardTitle,
+    Value<String>? cardText,
+    Value<String?>? answer,
+    Value<String>? note,
+    Value<String?>? noteDocument,
+    Value<String?>? title,
+    Value<bool>? completed,
+  }) {
+    return PracticeEntriesCompanion(
+      id: id ?? this.id,
+      periodId: periodId ?? this.periodId,
+      localDate: localDate ?? this.localDate,
+      cardId: cardId ?? this.cardId,
+      cardTitle: cardTitle ?? this.cardTitle,
+      cardText: cardText ?? this.cardText,
+      answer: answer ?? this.answer,
+      note: note ?? this.note,
+      noteDocument: noteDocument ?? this.noteDocument,
+      title: title ?? this.title,
+      completed: completed ?? this.completed,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (periodId.present) {
+      map['period_id'] = Variable<int>(periodId.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<int>(cardId.value);
+    }
+    if (cardTitle.present) {
+      map['card_title'] = Variable<String>(cardTitle.value);
+    }
+    if (cardText.present) {
+      map['card_text'] = Variable<String>(cardText.value);
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(answer.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (noteDocument.present) {
+      map['note_document'] = Variable<String>(noteDocument.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PracticeEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('periodId: $periodId, ')
+          ..write('localDate: $localDate, ')
+          ..write('cardId: $cardId, ')
+          ..write('cardTitle: $cardTitle, ')
+          ..write('cardText: $cardText, ')
+          ..write('answer: $answer, ')
+          ..write('note: $note, ')
+          ..write('noteDocument: $noteDocument, ')
+          ..write('title: $title, ')
+          ..write('completed: $completed')
           ..write(')'))
         .toString();
   }
@@ -7655,6 +8468,20 @@ class $VoiceMemosTable extends VoiceMemos
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _survivalNoteIdMeta = const VerificationMeta(
+    'survivalNoteId',
+  );
+  @override
+  late final GeneratedColumn<int> survivalNoteId = GeneratedColumn<int>(
+    'survival_note_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES survival_notes (id) ON DELETE CASCADE',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     memoId,
@@ -7665,6 +8492,7 @@ class $VoiceMemosTable extends VoiceMemos
     byteLength,
     state,
     displayTitle,
+    survivalNoteId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7731,6 +8559,15 @@ class $VoiceMemosTable extends VoiceMemos
         ),
       );
     }
+    if (data.containsKey('survival_note_id')) {
+      context.handle(
+        _survivalNoteIdMeta,
+        survivalNoteId.isAcceptableOrUnknown(
+          data['survival_note_id']!,
+          _survivalNoteIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -7774,6 +8611,10 @@ class $VoiceMemosTable extends VoiceMemos
         DriftSqlType.string,
         data['${effectivePrefix}display_title'],
       ),
+      survivalNoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}survival_note_id'],
+      ),
     );
   }
 
@@ -7795,6 +8636,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
   final int byteLength;
   final String state;
   final String? displayTitle;
+  final int? survivalNoteId;
   const VoiceMemo({
     required this.memoId,
     this.reflectionId,
@@ -7804,6 +8646,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     required this.byteLength,
     required this.state,
     this.displayTitle,
+    this.survivalNoteId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7826,6 +8669,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     if (!nullToAbsent || displayTitle != null) {
       map['display_title'] = Variable<String>(displayTitle);
     }
+    if (!nullToAbsent || survivalNoteId != null) {
+      map['survival_note_id'] = Variable<int>(survivalNoteId);
+    }
     return map;
   }
 
@@ -7845,6 +8691,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       displayTitle: displayTitle == null && nullToAbsent
           ? const Value.absent()
           : Value(displayTitle),
+      survivalNoteId: survivalNoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(survivalNoteId),
     );
   }
 
@@ -7862,6 +8711,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       byteLength: serializer.fromJson<int>(json['byteLength']),
       state: serializer.fromJson<String>(json['state']),
       displayTitle: serializer.fromJson<String?>(json['displayTitle']),
+      survivalNoteId: serializer.fromJson<int?>(json['survivalNoteId']),
     );
   }
   @override
@@ -7876,6 +8726,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       'byteLength': serializer.toJson<int>(byteLength),
       'state': serializer.toJson<String>(state),
       'displayTitle': serializer.toJson<String?>(displayTitle),
+      'survivalNoteId': serializer.toJson<int?>(survivalNoteId),
     };
   }
 
@@ -7888,6 +8739,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     int? byteLength,
     String? state,
     Value<String?> displayTitle = const Value.absent(),
+    Value<int?> survivalNoteId = const Value.absent(),
   }) => VoiceMemo(
     memoId: memoId ?? this.memoId,
     reflectionId: reflectionId.present ? reflectionId.value : this.reflectionId,
@@ -7899,6 +8751,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     byteLength: byteLength ?? this.byteLength,
     state: state ?? this.state,
     displayTitle: displayTitle.present ? displayTitle.value : this.displayTitle,
+    survivalNoteId: survivalNoteId.present
+        ? survivalNoteId.value
+        : this.survivalNoteId,
   );
   VoiceMemo copyWithCompanion(VoiceMemosCompanion data) {
     return VoiceMemo(
@@ -7922,6 +8777,9 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
       displayTitle: data.displayTitle.present
           ? data.displayTitle.value
           : this.displayTitle,
+      survivalNoteId: data.survivalNoteId.present
+          ? data.survivalNoteId.value
+          : this.survivalNoteId,
     );
   }
 
@@ -7935,7 +8793,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
           ..write('durationMs: $durationMs, ')
           ..write('byteLength: $byteLength, ')
           ..write('state: $state, ')
-          ..write('displayTitle: $displayTitle')
+          ..write('displayTitle: $displayTitle, ')
+          ..write('survivalNoteId: $survivalNoteId')
           ..write(')'))
         .toString();
   }
@@ -7950,6 +8809,7 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
     byteLength,
     state,
     displayTitle,
+    survivalNoteId,
   );
   @override
   bool operator ==(Object other) =>
@@ -7962,7 +8822,8 @@ class VoiceMemo extends DataClass implements Insertable<VoiceMemo> {
           other.durationMs == this.durationMs &&
           other.byteLength == this.byteLength &&
           other.state == this.state &&
-          other.displayTitle == this.displayTitle);
+          other.displayTitle == this.displayTitle &&
+          other.survivalNoteId == this.survivalNoteId);
 }
 
 class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
@@ -7974,6 +8835,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
   final Value<int> byteLength;
   final Value<String> state;
   final Value<String?> displayTitle;
+  final Value<int?> survivalNoteId;
   final Value<int> rowid;
   const VoiceMemosCompanion({
     this.memoId = const Value.absent(),
@@ -7984,6 +8846,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     this.byteLength = const Value.absent(),
     this.state = const Value.absent(),
     this.displayTitle = const Value.absent(),
+    this.survivalNoteId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VoiceMemosCompanion.insert({
@@ -7995,6 +8858,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     this.byteLength = const Value.absent(),
     this.state = const Value.absent(),
     this.displayTitle = const Value.absent(),
+    this.survivalNoteId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : memoId = Value(memoId),
        createdAtUtc = Value(createdAtUtc);
@@ -8007,6 +8871,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     Expression<int>? byteLength,
     Expression<String>? state,
     Expression<String>? displayTitle,
+    Expression<int>? survivalNoteId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -8018,6 +8883,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
       if (byteLength != null) 'byte_length': byteLength,
       if (state != null) 'state': state,
       if (displayTitle != null) 'display_title': displayTitle,
+      if (survivalNoteId != null) 'survival_note_id': survivalNoteId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -8031,6 +8897,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     Value<int>? byteLength,
     Value<String>? state,
     Value<String?>? displayTitle,
+    Value<int?>? survivalNoteId,
     Value<int>? rowid,
   }) {
     return VoiceMemosCompanion(
@@ -8042,6 +8909,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
       byteLength: byteLength ?? this.byteLength,
       state: state ?? this.state,
       displayTitle: displayTitle ?? this.displayTitle,
+      survivalNoteId: survivalNoteId ?? this.survivalNoteId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -8075,6 +8943,9 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
     if (displayTitle.present) {
       map['display_title'] = Variable<String>(displayTitle.value);
     }
+    if (survivalNoteId.present) {
+      map['survival_note_id'] = Variable<int>(survivalNoteId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8092,6 +8963,7 @@ class VoiceMemosCompanion extends UpdateCompanion<VoiceMemo> {
           ..write('byteLength: $byteLength, ')
           ..write('state: $state, ')
           ..write('displayTitle: $displayTitle, ')
+          ..write('survivalNoteId: $survivalNoteId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10050,6 +10922,9 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
   );
   late final $ReflectionPracticeAnswersTable reflectionPracticeAnswers =
       $ReflectionPracticeAnswersTable(this);
+  late final $PracticeEntriesTable practiceEntries = $PracticeEntriesTable(
+    this,
+  );
   late final $MeetingsTable meetings = $MeetingsTable(this);
   late final $MeetingOccurrencesTable meetingOccurrences =
       $MeetingOccurrencesTable(this);
@@ -10087,6 +10962,10 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     'reflection_period_day',
     'CREATE UNIQUE INDEX reflection_period_day ON daily_reflections (period_id, local_date)',
   );
+  late final Index practiceEntryDayCard = Index(
+    'practice_entry_day_card',
+    'CREATE UNIQUE INDEX practice_entry_day_card ON practice_entries (period_id, local_date, card_id)',
+  );
   late final Index meetingStartDay = Index(
     'meeting_start_day',
     'CREATE INDEX meeting_start_day ON meetings (start_local_date)',
@@ -10111,6 +10990,10 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     'voice_reflection_order',
     'CREATE INDEX IF NOT EXISTS voice_reflection_order ON voice_memos (reflection_id, created_at_utc, memo_id)',
   );
+  late final Index voicePanicOrder = Index(
+    'voice_panic_order',
+    'CREATE INDEX IF NOT EXISTS voice_panic_order ON voice_memos (survival_note_id, created_at_utc, memo_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10132,6 +11015,7 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     practiceCards,
     dailyReflections,
     reflectionPracticeAnswers,
+    practiceEntries,
     meetings,
     meetingOccurrences,
     meetingAttendances,
@@ -10148,12 +11032,14 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     sponsorTopicPeriod,
     oneActivePractice,
     reflectionPeriodDay,
+    practiceEntryDayCard,
     meetingStartDay,
     meetingOccurrenceDay,
     meetingOccurrenceDate,
     meetingMemoryOccurrence,
     voiceMeetingOrder,
     voiceReflectionOrder,
+    voicePanicOrder,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -10190,6 +11076,13 @@ abstract class _$HajnalDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'meeting_memories',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('voice_memos', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'survival_notes',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('voice_memos', kind: UpdateKind.delete)],
@@ -10285,6 +11178,30 @@ final class $$RecoveryPeriodsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _dailyReflectionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PracticeEntriesTable, List<PracticeEntryData>>
+  _practiceEntriesRefsTable(_$HajnalDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.practiceEntries,
+        aliasName: $_aliasNameGenerator(
+          db.recoveryPeriods.id,
+          db.practiceEntries.periodId,
+        ),
+      );
+
+  $$PracticeEntriesTableProcessedTableManager get practiceEntriesRefs {
+    final manager = $$PracticeEntriesTableTableManager(
+      $_db,
+      $_db.practiceEntries,
+    ).filter((f) => f.periodId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _practiceEntriesRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -10437,6 +11354,31 @@ class $$RecoveryPeriodsTableFilterComposer
           }) => $$DailyReflectionsTableFilterComposer(
             $db: $db,
             $table: $db.dailyReflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> practiceEntriesRefs(
+    Expression<bool> Function($$PracticeEntriesTableFilterComposer f) f,
+  ) {
+    final $$PracticeEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.practiceEntries,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PracticeEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.practiceEntries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -10631,6 +11573,31 @@ class $$RecoveryPeriodsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> practiceEntriesRefs<T extends Object>(
+    Expression<T> Function($$PracticeEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$PracticeEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.practiceEntries,
+      getReferencedColumn: (t) => t.periodId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PracticeEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.practiceEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> meetingAttendancesRefs<T extends Object>(
     Expression<T> Function($$MeetingAttendancesTableAnnotationComposer a) f,
   ) {
@@ -10700,6 +11667,7 @@ class $$RecoveryPeriodsTableTableManager
             bool sponsorTopicsRefs,
             bool survivalNotesRefs,
             bool dailyReflectionsRefs,
+            bool practiceEntriesRefs,
             bool meetingAttendancesRefs,
             bool meetingMemoriesRefs,
           })
@@ -10754,6 +11722,7 @@ class $$RecoveryPeriodsTableTableManager
                 sponsorTopicsRefs = false,
                 survivalNotesRefs = false,
                 dailyReflectionsRefs = false,
+                practiceEntriesRefs = false,
                 meetingAttendancesRefs = false,
                 meetingMemoriesRefs = false,
               }) {
@@ -10763,6 +11732,7 @@ class $$RecoveryPeriodsTableTableManager
                     if (sponsorTopicsRefs) db.sponsorTopics,
                     if (survivalNotesRefs) db.survivalNotes,
                     if (dailyReflectionsRefs) db.dailyReflections,
+                    if (practiceEntriesRefs) db.practiceEntries,
                     if (meetingAttendancesRefs) db.meetingAttendances,
                     if (meetingMemoriesRefs) db.meetingMemories,
                   ],
@@ -10826,6 +11796,27 @@ class $$RecoveryPeriodsTableTableManager
                                 table,
                                 p0,
                               ).dailyReflectionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.periodId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (practiceEntriesRefs)
+                        await $_getPrefetchedData<
+                          RecoveryPeriod,
+                          $RecoveryPeriodsTable,
+                          PracticeEntryData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$RecoveryPeriodsTableReferences
+                              ._practiceEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$RecoveryPeriodsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).practiceEntriesRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.periodId == item.id,
@@ -10898,6 +11889,7 @@ typedef $$RecoveryPeriodsTableProcessedTableManager =
         bool sponsorTopicsRefs,
         bool survivalNotesRefs,
         bool dailyReflectionsRefs,
+        bool practiceEntriesRefs,
         bool meetingAttendancesRefs,
         bool meetingMemoriesRefs,
       })
@@ -13060,6 +14052,8 @@ typedef $$SurvivalNotesTableCreateCompanionBuilder =
       Value<String?> bodyDocument,
       required DateTime createdAtUtc,
       Value<int?> periodId,
+      Value<String?> title,
+      Value<bool> published,
     });
 typedef $$SurvivalNotesTableUpdateCompanionBuilder =
     SurvivalNotesCompanion Function({
@@ -13068,6 +14062,8 @@ typedef $$SurvivalNotesTableUpdateCompanionBuilder =
       Value<String?> bodyDocument,
       Value<DateTime> createdAtUtc,
       Value<int?> periodId,
+      Value<String?> title,
+      Value<bool> published,
     });
 
 final class $$SurvivalNotesTableReferences
@@ -13095,6 +14091,27 @@ final class $$SurvivalNotesTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$VoiceMemosTable, List<VoiceMemo>>
+  _voiceMemosRefsTable(_$HajnalDatabase db) => MultiTypedResultKey.fromTable(
+    db.voiceMemos,
+    aliasName: $_aliasNameGenerator(
+      db.survivalNotes.id,
+      db.voiceMemos.survivalNoteId,
+    ),
+  );
+
+  $$VoiceMemosTableProcessedTableManager get voiceMemosRefs {
+    final manager = $$VoiceMemosTableTableManager(
+      $_db,
+      $_db.voiceMemos,
+    ).filter((f) => f.survivalNoteId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_voiceMemosRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -13129,6 +14146,16 @@ class $$SurvivalNotesTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get published => $composableBuilder(
+    column: $table.published,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$RecoveryPeriodsTableFilterComposer get periodId {
     final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -13150,6 +14177,31 @@ class $$SurvivalNotesTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> voiceMemosRefs(
+    Expression<bool> Function($$VoiceMemosTableFilterComposer f) f,
+  ) {
+    final $$VoiceMemosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.voiceMemos,
+      getReferencedColumn: (t) => t.survivalNoteId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VoiceMemosTableFilterComposer(
+            $db: $db,
+            $table: $db.voiceMemos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -13179,6 +14231,16 @@ class $$SurvivalNotesTableOrderingComposer
 
   ColumnOrderings<DateTime> get createdAtUtc => $composableBuilder(
     column: $table.createdAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get published => $composableBuilder(
+    column: $table.published,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -13232,6 +14294,12 @@ class $$SurvivalNotesTableAnnotationComposer
         builder: (column) => column,
       );
 
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<bool> get published =>
+      $composableBuilder(column: $table.published, builder: (column) => column);
+
   $$RecoveryPeriodsTableAnnotationComposer get periodId {
     final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -13254,6 +14322,31 @@ class $$SurvivalNotesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> voiceMemosRefs<T extends Object>(
+    Expression<T> Function($$VoiceMemosTableAnnotationComposer a) f,
+  ) {
+    final $$VoiceMemosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.voiceMemos,
+      getReferencedColumn: (t) => t.survivalNoteId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VoiceMemosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.voiceMemos,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SurvivalNotesTableTableManager
@@ -13269,7 +14362,7 @@ class $$SurvivalNotesTableTableManager
           $$SurvivalNotesTableUpdateCompanionBuilder,
           (SurvivalNote, $$SurvivalNotesTableReferences),
           SurvivalNote,
-          PrefetchHooks Function({bool periodId})
+          PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
         > {
   $$SurvivalNotesTableTableManager(
     _$HajnalDatabase db,
@@ -13291,12 +14384,16 @@ class $$SurvivalNotesTableTableManager
                 Value<String?> bodyDocument = const Value.absent(),
                 Value<DateTime> createdAtUtc = const Value.absent(),
                 Value<int?> periodId = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<bool> published = const Value.absent(),
               }) => SurvivalNotesCompanion(
                 id: id,
                 body: body,
                 bodyDocument: bodyDocument,
                 createdAtUtc: createdAtUtc,
                 periodId: periodId,
+                title: title,
+                published: published,
               ),
           createCompanionCallback:
               ({
@@ -13305,12 +14402,16 @@ class $$SurvivalNotesTableTableManager
                 Value<String?> bodyDocument = const Value.absent(),
                 required DateTime createdAtUtc,
                 Value<int?> periodId = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<bool> published = const Value.absent(),
               }) => SurvivalNotesCompanion.insert(
                 id: id,
                 body: body,
                 bodyDocument: bodyDocument,
                 createdAtUtc: createdAtUtc,
                 periodId: periodId,
+                title: title,
+                published: published,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -13320,10 +14421,10 @@ class $$SurvivalNotesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({periodId = false}) {
+          prefetchHooksCallback: ({periodId = false, voiceMemosRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (voiceMemosRefs) db.voiceMemos],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -13357,7 +14458,29 @@ class $$SurvivalNotesTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (voiceMemosRefs)
+                    await $_getPrefetchedData<
+                      SurvivalNote,
+                      $SurvivalNotesTable,
+                      VoiceMemo
+                    >(
+                      currentTable: table,
+                      referencedTable: $$SurvivalNotesTableReferences
+                          ._voiceMemosRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$SurvivalNotesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).voiceMemosRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where(
+                            (e) => e.survivalNoteId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -13377,7 +14500,7 @@ typedef $$SurvivalNotesTableProcessedTableManager =
       $$SurvivalNotesTableUpdateCompanionBuilder,
       (SurvivalNote, $$SurvivalNotesTableReferences),
       SurvivalNote,
-      PrefetchHooks Function({bool periodId})
+      PrefetchHooks Function({bool periodId, bool voiceMemosRefs})
     >;
 typedef $$PracticeCardsTableCreateCompanionBuilder =
     PracticeCardsCompanion Function({
@@ -13728,6 +14851,7 @@ typedef $$DailyReflectionsTableCreateCompanionBuilder =
       Value<String> note,
       Value<bool> completed,
       Value<String?> title,
+      Value<int?> practiceSelectedCardId,
     });
 typedef $$DailyReflectionsTableUpdateCompanionBuilder =
     DailyReflectionsCompanion Function({
@@ -13744,6 +14868,7 @@ typedef $$DailyReflectionsTableUpdateCompanionBuilder =
       Value<String> note,
       Value<bool> completed,
       Value<String?> title,
+      Value<int?> practiceSelectedCardId,
     });
 
 final class $$DailyReflectionsTableReferences
@@ -13900,6 +15025,11 @@ class $$DailyReflectionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get practiceSelectedCardId => $composableBuilder(
+    column: $table.practiceSelectedCardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$RecoveryPeriodsTableFilterComposer get periodId {
     final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -14045,6 +15175,11 @@ class $$DailyReflectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get practiceSelectedCardId => $composableBuilder(
+    column: $table.practiceSelectedCardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RecoveryPeriodsTableOrderingComposer get periodId {
     final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14121,6 +15256,11 @@ class $$DailyReflectionsTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<int> get practiceSelectedCardId => $composableBuilder(
+    column: $table.practiceSelectedCardId,
+    builder: (column) => column,
+  );
 
   $$RecoveryPeriodsTableAnnotationComposer get periodId {
     final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
@@ -14245,6 +15385,7 @@ class $$DailyReflectionsTableTableManager
                 Value<String> note = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
                 Value<String?> title = const Value.absent(),
+                Value<int?> practiceSelectedCardId = const Value.absent(),
               }) => DailyReflectionsCompanion(
                 id: id,
                 periodId: periodId,
@@ -14259,6 +15400,7 @@ class $$DailyReflectionsTableTableManager
                 note: note,
                 completed: completed,
                 title: title,
+                practiceSelectedCardId: practiceSelectedCardId,
               ),
           createCompanionCallback:
               ({
@@ -14275,6 +15417,7 @@ class $$DailyReflectionsTableTableManager
                 Value<String> note = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
                 Value<String?> title = const Value.absent(),
+                Value<int?> practiceSelectedCardId = const Value.absent(),
               }) => DailyReflectionsCompanion.insert(
                 id: id,
                 periodId: periodId,
@@ -14289,6 +15432,7 @@ class $$DailyReflectionsTableTableManager
                 note: note,
                 completed: completed,
                 title: title,
+                practiceSelectedCardId: practiceSelectedCardId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -14806,6 +15950,451 @@ typedef $$ReflectionPracticeAnswersTableProcessedTableManager =
       ),
       ReflectionPracticeAnswerData,
       PrefetchHooks Function({bool reflectionId})
+    >;
+typedef $$PracticeEntriesTableCreateCompanionBuilder =
+    PracticeEntriesCompanion Function({
+      Value<int> id,
+      required int periodId,
+      required String localDate,
+      Value<int?> cardId,
+      Value<String?> cardTitle,
+      required String cardText,
+      Value<String?> answer,
+      Value<String> note,
+      Value<String?> noteDocument,
+      Value<String?> title,
+      Value<bool> completed,
+    });
+typedef $$PracticeEntriesTableUpdateCompanionBuilder =
+    PracticeEntriesCompanion Function({
+      Value<int> id,
+      Value<int> periodId,
+      Value<String> localDate,
+      Value<int?> cardId,
+      Value<String?> cardTitle,
+      Value<String> cardText,
+      Value<String?> answer,
+      Value<String> note,
+      Value<String?> noteDocument,
+      Value<String?> title,
+      Value<bool> completed,
+    });
+
+final class $$PracticeEntriesTableReferences
+    extends
+        BaseReferences<
+          _$HajnalDatabase,
+          $PracticeEntriesTable,
+          PracticeEntryData
+        > {
+  $$PracticeEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RecoveryPeriodsTable _periodIdTable(_$HajnalDatabase db) =>
+      db.recoveryPeriods.createAlias(
+        $_aliasNameGenerator(
+          db.practiceEntries.periodId,
+          db.recoveryPeriods.id,
+        ),
+      );
+
+  $$RecoveryPeriodsTableProcessedTableManager get periodId {
+    final $_column = $_itemColumn<int>('period_id')!;
+
+    final manager = $$RecoveryPeriodsTableTableManager(
+      $_db,
+      $_db.recoveryPeriods,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_periodIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PracticeEntriesTableFilterComposer
+    extends Composer<_$HajnalDatabase, $PracticeEntriesTable> {
+  $$PracticeEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardTitle => $composableBuilder(
+    column: $table.cardTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardText => $composableBuilder(
+    column: $table.cardText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$RecoveryPeriodsTableFilterComposer get periodId {
+    final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableFilterComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PracticeEntriesTableOrderingComposer
+    extends Composer<_$HajnalDatabase, $PracticeEntriesTable> {
+  $$PracticeEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cardId => $composableBuilder(
+    column: $table.cardId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardTitle => $composableBuilder(
+    column: $table.cardTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardText => $composableBuilder(
+    column: $table.cardText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get completed => $composableBuilder(
+    column: $table.completed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$RecoveryPeriodsTableOrderingComposer get periodId {
+    final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableOrderingComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PracticeEntriesTableAnnotationComposer
+    extends Composer<_$HajnalDatabase, $PracticeEntriesTable> {
+  $$PracticeEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => column);
+
+  GeneratedColumn<String> get cardTitle =>
+      $composableBuilder(column: $table.cardTitle, builder: (column) => column);
+
+  GeneratedColumn<String> get cardText =>
+      $composableBuilder(column: $table.cardText, builder: (column) => column);
+
+  GeneratedColumn<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get noteDocument => $composableBuilder(
+    column: $table.noteDocument,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<bool> get completed =>
+      $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  $$RecoveryPeriodsTableAnnotationComposer get periodId {
+    final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.periodId,
+      referencedTable: $db.recoveryPeriods,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RecoveryPeriodsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.recoveryPeriods,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PracticeEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$HajnalDatabase,
+          $PracticeEntriesTable,
+          PracticeEntryData,
+          $$PracticeEntriesTableFilterComposer,
+          $$PracticeEntriesTableOrderingComposer,
+          $$PracticeEntriesTableAnnotationComposer,
+          $$PracticeEntriesTableCreateCompanionBuilder,
+          $$PracticeEntriesTableUpdateCompanionBuilder,
+          (PracticeEntryData, $$PracticeEntriesTableReferences),
+          PracticeEntryData,
+          PrefetchHooks Function({bool periodId})
+        > {
+  $$PracticeEntriesTableTableManager(
+    _$HajnalDatabase db,
+    $PracticeEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PracticeEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PracticeEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PracticeEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> periodId = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<int?> cardId = const Value.absent(),
+                Value<String?> cardTitle = const Value.absent(),
+                Value<String> cardText = const Value.absent(),
+                Value<String?> answer = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> noteDocument = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+              }) => PracticeEntriesCompanion(
+                id: id,
+                periodId: periodId,
+                localDate: localDate,
+                cardId: cardId,
+                cardTitle: cardTitle,
+                cardText: cardText,
+                answer: answer,
+                note: note,
+                noteDocument: noteDocument,
+                title: title,
+                completed: completed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int periodId,
+                required String localDate,
+                Value<int?> cardId = const Value.absent(),
+                Value<String?> cardTitle = const Value.absent(),
+                required String cardText,
+                Value<String?> answer = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> noteDocument = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<bool> completed = const Value.absent(),
+              }) => PracticeEntriesCompanion.insert(
+                id: id,
+                periodId: periodId,
+                localDate: localDate,
+                cardId: cardId,
+                cardTitle: cardTitle,
+                cardText: cardText,
+                answer: answer,
+                note: note,
+                noteDocument: noteDocument,
+                title: title,
+                completed: completed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PracticeEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({periodId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (periodId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.periodId,
+                                referencedTable:
+                                    $$PracticeEntriesTableReferences
+                                        ._periodIdTable(db),
+                                referencedColumn:
+                                    $$PracticeEntriesTableReferences
+                                        ._periodIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PracticeEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$HajnalDatabase,
+      $PracticeEntriesTable,
+      PracticeEntryData,
+      $$PracticeEntriesTableFilterComposer,
+      $$PracticeEntriesTableOrderingComposer,
+      $$PracticeEntriesTableAnnotationComposer,
+      $$PracticeEntriesTableCreateCompanionBuilder,
+      $$PracticeEntriesTableUpdateCompanionBuilder,
+      (PracticeEntryData, $$PracticeEntriesTableReferences),
+      PracticeEntryData,
+      PrefetchHooks Function({bool periodId})
     >;
 typedef $$MeetingsTableCreateCompanionBuilder =
     MeetingsCompanion Function({
@@ -16694,6 +18283,7 @@ typedef $$VoiceMemosTableCreateCompanionBuilder =
       Value<int> byteLength,
       Value<String> state,
       Value<String?> displayTitle,
+      Value<int?> survivalNoteId,
       Value<int> rowid,
     });
 typedef $$VoiceMemosTableUpdateCompanionBuilder =
@@ -16706,6 +18296,7 @@ typedef $$VoiceMemosTableUpdateCompanionBuilder =
       Value<int> byteLength,
       Value<String> state,
       Value<String?> displayTitle,
+      Value<int?> survivalNoteId,
       Value<int> rowid,
     });
 
@@ -16751,6 +18342,25 @@ final class $$VoiceMemosTableReferences
       $_db.meetingMemories,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_meetingMemoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SurvivalNotesTable _survivalNoteIdTable(_$HajnalDatabase db) =>
+      db.survivalNotes.createAlias(
+        $_aliasNameGenerator(db.voiceMemos.survivalNoteId, db.survivalNotes.id),
+      );
+
+  $$SurvivalNotesTableProcessedTableManager? get survivalNoteId {
+    final $_column = $_itemColumn<int>('survival_note_id');
+    if ($_column == null) return null;
+    final manager = $$SurvivalNotesTableTableManager(
+      $_db,
+      $_db.survivalNotes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_survivalNoteIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -16835,6 +18445,29 @@ class $$VoiceMemosTableFilterComposer
           }) => $$MeetingMemoriesTableFilterComposer(
             $db: $db,
             $table: $db.meetingMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SurvivalNotesTableFilterComposer get survivalNoteId {
+    final $$SurvivalNotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.survivalNoteId,
+      referencedTable: $db.survivalNotes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurvivalNotesTableFilterComposer(
+            $db: $db,
+            $table: $db.survivalNotes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -16929,6 +18562,29 @@ class $$VoiceMemosTableOrderingComposer
     );
     return composer;
   }
+
+  $$SurvivalNotesTableOrderingComposer get survivalNoteId {
+    final $$SurvivalNotesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.survivalNoteId,
+      referencedTable: $db.survivalNotes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurvivalNotesTableOrderingComposer(
+            $db: $db,
+            $table: $db.survivalNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$VoiceMemosTableAnnotationComposer
@@ -17012,6 +18668,29 @@ class $$VoiceMemosTableAnnotationComposer
     );
     return composer;
   }
+
+  $$SurvivalNotesTableAnnotationComposer get survivalNoteId {
+    final $$SurvivalNotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.survivalNoteId,
+      referencedTable: $db.survivalNotes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SurvivalNotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.survivalNotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$VoiceMemosTableTableManager
@@ -17027,7 +18706,11 @@ class $$VoiceMemosTableTableManager
           $$VoiceMemosTableUpdateCompanionBuilder,
           (VoiceMemo, $$VoiceMemosTableReferences),
           VoiceMemo,
-          PrefetchHooks Function({bool reflectionId, bool meetingMemoryId})
+          PrefetchHooks Function({
+            bool reflectionId,
+            bool meetingMemoryId,
+            bool survivalNoteId,
+          })
         > {
   $$VoiceMemosTableTableManager(_$HajnalDatabase db, $VoiceMemosTable table)
     : super(
@@ -17050,6 +18733,7 @@ class $$VoiceMemosTableTableManager
                 Value<int> byteLength = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<String?> displayTitle = const Value.absent(),
+                Value<int?> survivalNoteId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VoiceMemosCompanion(
                 memoId: memoId,
@@ -17060,6 +18744,7 @@ class $$VoiceMemosTableTableManager
                 byteLength: byteLength,
                 state: state,
                 displayTitle: displayTitle,
+                survivalNoteId: survivalNoteId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -17072,6 +18757,7 @@ class $$VoiceMemosTableTableManager
                 Value<int> byteLength = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<String?> displayTitle = const Value.absent(),
+                Value<int?> survivalNoteId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VoiceMemosCompanion.insert(
                 memoId: memoId,
@@ -17082,6 +18768,7 @@ class $$VoiceMemosTableTableManager
                 byteLength: byteLength,
                 state: state,
                 displayTitle: displayTitle,
+                survivalNoteId: survivalNoteId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -17093,7 +18780,11 @@ class $$VoiceMemosTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({reflectionId = false, meetingMemoryId = false}) {
+              ({
+                reflectionId = false,
+                meetingMemoryId = false,
+                survivalNoteId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -17141,6 +18832,20 @@ class $$VoiceMemosTableTableManager
                                   )
                                   as T;
                         }
+                        if (survivalNoteId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.survivalNoteId,
+                                    referencedTable: $$VoiceMemosTableReferences
+                                        ._survivalNoteIdTable(db),
+                                    referencedColumn:
+                                        $$VoiceMemosTableReferences
+                                            ._survivalNoteIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -17165,7 +18870,11 @@ typedef $$VoiceMemosTableProcessedTableManager =
       $$VoiceMemosTableUpdateCompanionBuilder,
       (VoiceMemo, $$VoiceMemosTableReferences),
       VoiceMemo,
-      PrefetchHooks Function({bool reflectionId, bool meetingMemoryId})
+      PrefetchHooks Function({
+        bool reflectionId,
+        bool meetingMemoryId,
+        bool survivalNoteId,
+      })
     >;
 typedef $$VoiceCleanupTableCreateCompanionBuilder =
     VoiceCleanupCompanion Function({required String memoId, Value<int> rowid});
@@ -18323,6 +20032,8 @@ class $HajnalDatabaseManager {
         _db,
         _db.reflectionPracticeAnswers,
       );
+  $$PracticeEntriesTableTableManager get practiceEntries =>
+      $$PracticeEntriesTableTableManager(_db, _db.practiceEntries);
   $$MeetingsTableTableManager get meetings =>
       $$MeetingsTableTableManager(_db, _db.meetings);
   $$MeetingOccurrencesTableTableManager get meetingOccurrences =>

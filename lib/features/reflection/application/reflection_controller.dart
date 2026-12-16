@@ -1,3 +1,5 @@
+import '../../../core/editor/application/writing_focus_preferences.dart';
+export '../../../core/editor/application/writing_focus_preferences.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
@@ -5,22 +7,7 @@ import '../../../core/lifecycle/operation_tracker.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import '../../../core/voice/application/voice_ports.dart';
 import 'reflection_store.dart';
-
-enum ReflectionFocusMode {
-  morph('Átalakuló'),
-  fixedHeader('Fix fejléc'),
-  slideUp('Felcsúszó');
-
-  const ReflectionFocusMode(this.label);
-  final String label;
-}
-
-// UI choices survive closing/reopening a writing in this app session.
-class ReflectionFocusPreferences {
-  final _modes = <int, ReflectionFocusMode>{};
-  ReflectionFocusMode read(int id) => _modes[id] ?? ReflectionFocusMode.morph;
-  void write(int id, ReflectionFocusMode mode) => _modes[id] = mode;
-}
+import '../../practice/application/practice_store.dart';
 
 class ReflectionController extends ChangeNotifier {
   ReflectionController(
@@ -124,7 +111,9 @@ class ReflectionController extends ChangeNotifier {
   }
 
   Future<bool> flush() async {
-    if (!await _saver.flush()) return false;
+    if (!await _saver.flush()) {
+      return false;
+    }
     return _practiceSaver.flush();
   }
 
@@ -132,7 +121,9 @@ class ReflectionController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  bool _historicalEditor = false;
   Future<void> open(int periodId, DateTime date) async {
+    _historicalEditor = false;
     try {
       _entry = await _store.open(periodId, date);
       _focusMode = _focusPreferences.read(_entry!.id);
@@ -145,6 +136,7 @@ class ReflectionController extends ChangeNotifier {
   }
 
   Future<void> openById(int id) async {
+    _historicalEditor = true;
     try {
       _entry = await _store.openById(id);
       _focusMode = _focusPreferences.read(_entry!.id);
@@ -159,17 +151,44 @@ class ReflectionController extends ChangeNotifier {
   Future<void> _loadPractice() async {
     final id = entry!.id;
     try {
-      final view = await _store.loadPractice(id);
-      if (_operations.closed || entry?.id != id) return;
+      var view = await _store.loadPractice(id);
+      if (_operations.closed || entry?.id != id) {
+        return;
+      }
+      final selectionStore = _store;
+      if (!_historicalEditor &&
+          view.live &&
+          view.selectedCardId == null &&
+          view.activeCard != null &&
+          selectionStore is ReflectionPracticeSelectionStore) {
+        await (selectionStore as ReflectionPracticeSelectionStore)
+            .selectPractice(id, view.activeCard!);
+        view = await _store.loadPractice(id);
+      }
+      if (_operations.closed || entry?.id != id) {
+        return;
+      }
       _practiceView = view;
-      final card = view.activeCard;
+      final selected =
+          view.selectedCardId ??
+          (view.live
+              ? view.activeCard?.id
+              : view.answers.isEmpty
+              ? null
+              : view.answers.first.cardId);
+      final matches = view.cards.where((c) => c.id == selected);
+      final card = matches.isNotEmpty
+          ? matches.single
+          : view.activeCard?.id == selected
+          ? view.activeCard
+          : null;
       _practiceAnswer = null;
-      if (view.live && card != null) {
-        final saved = view.answers.where((a) => a.cardId == card.id);
+      final saved = view.answers.where((a) => a.cardId == selected);
+      if ((view.live && card != null) || saved.isNotEmpty) {
         _practiceAnswer = saved.isEmpty
             ? ReflectionPracticeAnswer(
                 reflectionId: id,
-                cardId: card.id,
+                cardId: card!.id,
                 title: card.title,
                 cardText: card.text,
               )
@@ -185,11 +204,47 @@ class ReflectionController extends ChangeNotifier {
   }
 
   Future<void> reloadPractice() async {
-    if (navigationBlocked || _operations.closed || entry == null) return;
+    if (navigationBlocked || _operations.closed || entry == null) {
+      return;
+    }
     _changingStep = true;
     _notify();
     try {
-      if (await flush() && !_operations.closed) await _loadPractice();
+      if (await flush() && !_operations.closed) {
+        await _loadPractice();
+      }
+    } finally {
+      _changingStep = false;
+      _notify();
+    }
+  }
+
+  Future<bool> selectPractice(PracticeCard card) async {
+    if (navigationBlocked ||
+        _operations.closed ||
+        entry == null ||
+        _practiceView?.live != true) {
+      return false;
+    }
+    final store = _store;
+    if (store is! ReflectionPracticeSelectionStore) {
+      return false;
+    }
+    _changingStep = true;
+    _notify();
+    try {
+      if (!await flush() || _operations.closed) {
+        return false;
+      }
+      await (store as ReflectionPracticeSelectionStore).selectPractice(
+        entry!.id,
+        card,
+      );
+      await _loadPractice();
+      return true;
+    } catch (e) {
+      _practiceError = e;
+      return false;
     } finally {
       _changingStep = false;
       _notify();
@@ -209,6 +264,8 @@ class ReflectionController extends ChangeNotifier {
     _practiceView = ReflectionPracticeView(
       live: view.live,
       activeCard: view.activeCard,
+      selectedCardId: view.selectedCardId,
+      cards: view.cards,
       answers: List.unmodifiable([
         ...view.answers.where((a) => a.cardId != value.cardId),
         value,
@@ -219,16 +276,22 @@ class ReflectionController extends ChangeNotifier {
   }
 
   void update(ReflectionEntry value) {
-    if (saving || _operations.closed) return;
+    if (saving || _operations.closed) {
+      return;
+    }
     _entry = value;
     _saver.schedule(value);
     _notify();
   }
 
   void move(int delta) {
-    if (navigationBlocked || _operations.closed || entry == null) return;
+    if (navigationBlocked || _operations.closed || entry == null) {
+      return;
+    }
     final next = (step + delta).clamp(0, 2);
-    if (next == step) return;
+    if (next == step) {
+      return;
+    }
     _setStep(next);
   }
 
@@ -239,7 +302,9 @@ class ReflectionController extends ChangeNotifier {
   }
 
   Future<bool> navigateTo(int index) async {
-    if (index == step) return true;
+    if (index == step) {
+      return true;
+    }
     if (navigationBlocked ||
         _operations.closed ||
         entry == null ||
@@ -257,8 +322,12 @@ class ReflectionController extends ChangeNotifier {
           voice?.busy == true) {
         return false;
       }
-      if (index == 2) await _loadPractice();
-      if (_operations.closed) return false;
+      if (index == 2) {
+        await _loadPractice();
+      }
+      if (_operations.closed) {
+        return false;
+      }
       _setStep(index);
       return true;
     } finally {
@@ -292,7 +361,9 @@ class ReflectionController extends ChangeNotifier {
       _error = null;
       _notify();
       try {
-        if (!await flush()) return false;
+        if (!await flush()) {
+          return false;
+        }
         return await voice!.renameFor(
           id,
           VoiceOwner.reflection(entry!.id),
@@ -321,7 +392,9 @@ class ReflectionController extends ChangeNotifier {
       _error = null;
       _notify();
       try {
-        if (!await flush()) return false;
+        if (!await flush()) {
+          return false;
+        }
         final completed = await voice!.removeFor(
           id,
           VoiceOwner.reflection(entry!.id),
@@ -338,7 +411,9 @@ class ReflectionController extends ChangeNotifier {
     });
   }
 
-  Future<bool> finish() async {
+  Future<bool> saveWriting() => _finish(writingOnly: true);
+  Future<bool> finish() => _finish(writingOnly: false);
+  Future<bool> _finish({required bool writingOnly}) async {
     if (saving ||
         _operations.closed ||
         entry == null ||
@@ -351,8 +426,15 @@ class ReflectionController extends ChangeNotifier {
       _error = null;
       _notify();
       try {
-        if (!await flush()) return false;
-        await _store.finish(entry!);
+        if (!await flush()) {
+          return false;
+        }
+        final store = _store;
+        if (writingOnly && store is ReflectionWritingStore) {
+          await (store as ReflectionWritingStore).saveWriting(entry!);
+        } else {
+          await store.finish(entry!);
+        }
         return true;
       } catch (e) {
         _error = e;

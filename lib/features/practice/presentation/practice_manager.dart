@@ -6,8 +6,13 @@ import '../application/practice_store.dart';
 import 'practice_editor.dart';
 
 class PracticeManager extends StatefulWidget {
-  const PracticeManager({super.key, required this.controller});
+  const PracticeManager({
+    super.key,
+    required this.controller,
+    this.selectionMode = false,
+  });
   final PracticeController controller;
+  final bool selectionMode;
   @override
   State<PracticeManager> createState() => _PracticeManagerState();
 }
@@ -15,10 +20,17 @@ class PracticeManager extends StatefulWidget {
 class _PracticeManagerState extends State<PracticeManager> {
   PracticeCard? editing;
   bool editor = false;
-  void edit([PracticeCard? card]) => setState(() {
-    editing = card;
-    editor = true;
-  });
+  void edit([PracticeCard? card]) {
+    if (widget.selectionMode && card != null) {
+      Navigator.pop(context, card);
+      return;
+    }
+    setState(() {
+      editing = card;
+      editor = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Dialog(
     backgroundColor: PracticeVisual.background(context),
@@ -68,7 +80,9 @@ class _PracticeManagerState extends State<PracticeManager> {
                                     ),
                               ),
                               Text(
-                                'Válassz a kártyáid közül, vagy hozz létre újat.',
+                                widget.selectionMode
+                                    ? 'Válassz egy kártyát ehhez a bejegyzéshez.'
+                                    : 'Válassz a kártyáid közül, vagy hozz létre újat.',
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
                                       color: PracticeVisual.muted(context),
@@ -224,22 +238,25 @@ class _PracticeManagerState extends State<PracticeManager> {
                                               ),
                                             ),
                                           ),
-                                          IconButton(
-                                            tooltip: '${card.label} aktiválása',
-                                            style: PracticeVisual.iconButton(
-                                              context,
-                                            ),
-                                            onPressed: widget.controller.saving
-                                                ? null
-                                                : () => widget.controller
-                                                      .activate(card.id),
-                                            icon: Icon(
-                                              Icons.chevron_right,
-                                              color: PracticeVisual.accent(
+                                          if (!widget.selectionMode)
+                                            IconButton(
+                                              tooltip:
+                                                  '${card.label} aktiválása',
+                                              style: PracticeVisual.iconButton(
                                                 context,
                                               ),
+                                              onPressed:
+                                                  widget.controller.saving
+                                                  ? null
+                                                  : () => widget.controller
+                                                        .activate(card.id),
+                                              icon: Icon(
+                                                Icons.chevron_right,
+                                                color: PracticeVisual.accent(
+                                                  context,
+                                                ),
+                                              ),
                                             ),
-                                          ),
                                         ],
                                       ),
                                     ),
@@ -250,23 +267,24 @@ class _PracticeManagerState extends State<PracticeManager> {
                     if (widget.controller.error != null)
                       const Text('A művelet nem sikerült. Próbáld újra.'),
                     const SizedBox(height: 7),
-                    FilledButton.tonal(
-                      style: PracticeVisual.addButton(context),
-                      onPressed: () => edit(),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.add),
-                          SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Új kártya hozzáadása',
-                              textAlign: TextAlign.center,
+                    if (!widget.selectionMode)
+                      FilledButton.tonal(
+                        style: PracticeVisual.addButton(context),
+                        onPressed: () => edit(),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add),
+                            SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Új kártya hozzáadása',
+                                textAlign: TextAlign.center,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 8),
                     Icon(
                       Icons.spa_outlined,

@@ -126,7 +126,7 @@ void main() {
     final c = await open(tester, note: 'Meglévő jegyzet');
     c.move(2);
     await tester.pumpAndSettle();
-    expect(find.text('Mai gyakorlat'), findsOneWidget);
+    expect(find.text('Gyakorlás'), findsOneWidget);
     expect(find.text('Nemet mondani'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('Nemet mondani')).style,
@@ -134,60 +134,53 @@ void main() {
         tester.element(find.byType(ReflectionPage)),
       ).text(TextRole.cardTitle),
     );
-    expect(find.byType(HajnalEditor), findsOneWidget);
-    expect(find.text('Meglévő jegyzet', findRichText: true), findsOneWidget);
-    await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+    expect(c.practiceAnswer!.observation, isNull);
+    expect(find.byType(HajnalEditor).hitTestable(), findsNothing);
+    expect(c.practiceAnswer!.note, 'Meglévő jegyzet');
+    await tester.tap(find.text('Sikerült alkalmaznom'));
     await tester.pump();
-    expect(c.practiceAnswer!.observation, 'attempted');
+    expect(find.byType(HajnalEditor).hitTestable(), findsOneWidget);
+    expect(find.text('Meglévő jegyzet', findRichText: true), findsOneWidget);
+    expect(c.practiceAnswer!.observation, 'applied');
     expect(c.practiceAnswer!.note, 'Meglévő jegyzet');
   });
 
-  testWidgets(
-    'empty practice note only opens on request; all skips stay empty',
-    (tester) async {
-      final c = await open(tester);
-      await tester.scrollUntilVisible(
-        find.text('Kihagyom'),
-        180,
-        scrollable: find
-            .descendant(
-              of: find.byType(CustomScrollView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Kihagyom'));
-      await tester.pumpAndSettle();
-      expect(c.step, 1);
-      expect(find.text('Napi jegyzet'), findsOneWidget);
-      await tester.tap(find.text('Mentés és tovább'));
-      await tester.pumpAndSettle();
-      expect(c.step, 2);
-      expect(find.byType(HajnalEditor), findsNothing);
-      await tester.ensureVisible(find.text('Hozzáfűzök valamit'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Hozzáfűzök valamit'));
-      await tester.pumpAndSettle();
-      expect(find.byType(HajnalEditor), findsOneWidget);
-      expect(c.entry!.hasContent, isFalse);
-      await tester.scrollUntilVisible(
-        find.text('Kihagyom'),
-        180,
-        scrollable: find
-            .descendant(
-              of: find.byType(CustomScrollView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Kihagyom'));
-      await tester.pumpAndSettle();
-      expect(c.entry!.hasContent, isFalse);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('empty practice note opens only for an explicit applied answer', (
+    tester,
+  ) async {
+    final c = await open(tester);
+    await tester.scrollUntilVisible(
+      find.text('Kihagyom'),
+      180,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kihagyom'));
+    await tester.pumpAndSettle();
+    expect(c.step, 1);
+    expect(find.text('Napi jegyzet'), findsOneWidget);
+    await tester.tap(find.text('Mentés és tovább'));
+    await tester.pumpAndSettle();
+    expect(c.step, 2);
+    expect(find.byType(HajnalEditor).hitTestable(), findsNothing);
+    expect(c.practiceAnswer!.observation, isNull);
+    await tester.ensureVisible(find.text('Sikerült alkalmaznom'));
+    await tester.tap(find.text('Sikerült alkalmaznom'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HajnalEditor).hitTestable(), findsOneWidget);
+    expect(find.text('Mikor sikerült, és mit tettél?'), findsOneWidget);
+    expect(c.entry!.hasContent, isFalse);
+    await tester.ensureVisible(find.text('Kihagyom'));
+    await tester.tap(find.text('Kihagyom'));
+    await tester.pumpAndSettle();
+    expect(c.entry!.hasContent, isFalse);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('long writing stays scrollable above IME and fixed rail at 150%', (
     tester,

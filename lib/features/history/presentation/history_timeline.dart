@@ -7,6 +7,9 @@ import '../application/history_store.dart';
 import '../application/history_timeline_rows.dart';
 import 'history_event_list.dart';
 import 'history_event_tile.dart';
+import 'history_event_menu.dart';
+import '../application/history_controller.dart';
+import '../../../core/voice/application/voice_coordinator.dart';
 import 'history_month_index.dart';
 
 enum HistoryListLayout {
@@ -28,8 +31,13 @@ class HistoryTimeline extends StatefulWidget {
     this.active = true,
     this.filter,
     this.onTypeTap,
+    this.onPanicNote,
     this.onReflection,
     this.onMeeting,
+    this.onPractice,
+    this.onRename,
+    this.controller,
+    this.voice,
     this.onDelete,
   });
   final List<HistoryEvent> events;
@@ -38,8 +46,12 @@ class HistoryTimeline extends StatefulWidget {
   final bool active;
   final HistoryEventType? filter;
   final ValueChanged<HistoryEventType>? onTypeTap;
-  final ValueChanged<int>? onReflection, onMeeting;
+  final ValueChanged<int>? onReflection, onMeeting, onPanicNote;
   final Future<void> Function(HistoryEvent)? onDelete;
+  final ValueChanged<int>? onPractice;
+  final HistoryEventRename? onRename;
+  final HistoryController? controller;
+  final VoiceCoordinator? voice;
   @override
   State<HistoryTimeline> createState() => _HistoryTimelineState();
 }
@@ -61,7 +73,8 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
   void didUpdateWidget(covariant HistoryTimeline oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(widget.rows, oldWidget.rows)) {
-      _month = _index.months.firstOrNull;
+      if (!_index.months.contains(_month)) _month = _index.months.firstOrNull;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _followMonth());
     }
   }
 
@@ -124,7 +137,7 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
                 child: LayoutBuilder(
                   builder: (context, constraints) =>
                       ScrollablePositionedList.builder(
-                        key: ObjectKey(widget.events),
+                        key: const Key('history-positioned-list'),
                         itemScrollController: _scroll,
                         itemPositionsListener: _positions,
                         itemCount: _index.rows.length,
@@ -179,8 +192,13 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
                                   showDate: false,
                                   filter: widget.filter,
                                   onTypeTap: widget.onTypeTap,
+                                  onPanicNote: widget.onPanicNote,
                                   onReflection: widget.onReflection,
                                   onMeeting: widget.onMeeting,
+                                  onPractice: widget.onPractice,
+                                  onRename: widget.onRename,
+                                  controller: widget.controller,
+                                  voice: widget.voice,
                                   onDelete: widget.onDelete,
                                 ),
                               );

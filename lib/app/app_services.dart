@@ -153,7 +153,11 @@ class AppServices {
       );
       await voicePlatform.initializeDiagnostics();
       final voice = VoiceCoordinator(
-        VoiceRepository(database, reflection.afterVoiceDeletion),
+        VoiceRepository(
+          database,
+          reflection.afterVoiceDeletion,
+          afterPanicDelete: PanicRepository(database).afterVoiceDeletion,
+        ),
         voicePlatform,
         diagnostics: diagnostics,
       );
@@ -188,6 +192,8 @@ class AppServices {
           sponsorModules: onboarding.watchModules(),
           sponsorContacts: sponsors.watchContact(),
           contactActions: contactActions,
+          v2Store: PanicRepository(database, variant: SurvivalVariant.v2),
+          voice: voice,
         ),
         HistoryRepository(
           database,

@@ -6,11 +6,25 @@ void main() {
     final page = File(
       'lib/features/reflection/presentation/reflection_page.dart',
     ).readAsStringSync();
-    expect(page, contains('HajnalImeVisibility.transitionOf(context)'));
+    final shell = File(
+      'lib/core/editor/presentation/full_page_writing_shell.dart',
+    ).readAsStringSync();
+    final pane = File(
+      'lib/core/editor/presentation/writing_editor_pane.dart',
+    ).readAsStringSync();
+    expect('FullPageWritingShell('.allMatches(page), hasLength(1));
+    expect(
+      RegExp(
+        r'HajnalImeVisibility\.transitionOf\(\s*context\s*,?\s*\)',
+      ).allMatches(shell),
+      hasLength(1),
+    );
+    expect(page, isNot(contains('HajnalImeHeaderMotion(')));
+    expect('HajnalImeHeaderMotion('.allMatches(shell), hasLength(1));
     expect(page, contains('_resetSwipe('));
-    expect(page, isNot(contains('final minimum = focus')));
-    expect(page, contains("Key('reflection-header-motion')"));
-    expect('_titleField(style,'.allMatches(page), hasLength(1));
+    expect(shell, isNot(contains('final minimum = focus')));
+    expect(shell, contains("Key('reflection-header-motion')"));
+    expect('_titleField(style,'.allMatches(pane), hasLength(1));
   });
   test('V4 keeps one editor and a read-only live practice projection', () {
     final controller = File(
@@ -26,7 +40,12 @@ void main() {
     ).readAsStringSync();
     expect(page, contains('seekTrackKey:'));
     expect('HajnalEditorController('.allMatches(page), hasLength(2));
-    expect('HajnalEditorHost('.allMatches(page), hasLength(1));
+    final shell = File(
+      'lib/core/editor/presentation/full_page_writing_shell.dart',
+    ).readAsStringSync();
+    expect(page, contains('WritingEditorPane('));
+    expect(page, isNot(contains('HajnalEditorHost(')));
+    expect('HajnalEditorHost('.allMatches(shell), hasLength(1));
     expect(page, isNot(contains('PracticeRepository(')));
   });
   test(
@@ -61,11 +80,15 @@ void main() {
       final page = File(
         'lib/features/reflection/presentation/reflection_page.dart',
       ).readAsStringSync();
-      expect(page, contains('keyboardOnlyRail: true'));
-      expect(page, isNot(contains('railLeading:')));
+      final shell = File(
+        'lib/core/editor/presentation/full_page_writing_shell.dart',
+      ).readAsStringSync();
+      expect(page, contains('FullPageWritingShell('));
+      expect(shell, contains('keyboardOnlyRail: true'));
+      expect(shell, isNot(contains('railLeading:')));
       expect(page, contains('PageView('));
       expect(page, contains('AutomaticKeepAliveClientMixin'));
-      expect(page, contains('HajnalImeVisibility.of(context)'));
+      expect(shell, contains('HajnalImeVisibility.of(context)'));
       expect(page, contains('c.navigateTo(index)'));
       expect(page, isNot(contains('c.move(')));
       expect(page, isNot(contains('ReflectionRepository(')));
@@ -91,14 +114,22 @@ void main() {
       final page = File(
         'lib/features/reflection/presentation/reflection_page.dart',
       ).readAsStringSync();
+      final shell = File(
+        'lib/core/editor/presentation/full_page_writing_shell.dart',
+      ).readAsStringSync();
+      final pane = File(
+        'lib/core/editor/presentation/writing_editor_pane.dart',
+      ).readAsStringSync();
       expect(page, isNot(contains('reflectionArtworks')));
       expect(page, isNot(contains('Image.asset(')));
       expect(page, isNot(contains('MediaQuery.viewInsetsOf')));
-      expect('TextField('.allMatches(page), hasLength(1));
-      expect(page, contains("Key('reflection-title')"));
+      expect(page, isNot(contains('TextField(')));
+      expect('TextField('.allMatches(pane), hasLength(1));
+      expect(pane, contains("Key('reflection-title')"));
       expect(page, isNot(contains('copyWith(prompt:')));
       expect('HajnalEditorController('.allMatches(page), hasLength(2));
-      expect('HajnalEditorHost('.allMatches(page), hasLength(1));
+      expect('HajnalEditorHost('.allMatches(shell), hasLength(1));
+      expect('HajnalEditor('.allMatches(pane), hasLength(1));
       expect(page, contains('ReflectionVoiceButton('));
       expect(page, contains('ReflectionDawn('));
       for (final file in Directory(
@@ -119,6 +150,23 @@ void main() {
             isNot(contains(forbidden)),
             reason: '${file.path}: $forbidden',
           );
+        }
+      }
+      for (final source in [shell, pane]) {
+        for (final forbidden in [
+          '/features/',
+          'dart:io',
+          '/data/',
+          'MethodChannel',
+          'QuillController(',
+          'VoiceCoordinator(',
+          'requestPermission(',
+          'watchOwner(',
+          'Timer(',
+          'AnimationController(',
+          'MediaQuery.viewInsetsOf',
+        ]) {
+          expect(source, isNot(contains(forbidden)), reason: forbidden);
         }
       }
     },

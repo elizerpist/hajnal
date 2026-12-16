@@ -628,9 +628,18 @@ void main() {
         '../application/practice_controller.dart',
         '../application/practice_store.dart',
       },
+      // Immutable card snapshots share the existing card artwork and theme.
+      // Remove with the snapshot renderer; no live storage state is imported.
+      'lib/features/practice/presentation/practice_snapshot_surface.dart': {
+        '../../../core/artwork/practice_artwork.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+      },
     };
     const panicImports = <String, Set<String>>{
       'lib/features/panic/presentation/panic_page.dart': {
+        '../../../core/editor/application/writing_focus_preferences.dart',
+        'survival_v2_page.dart',
         'dart:async',
         '../application/panic_controller.dart',
         'panic_dialogs.dart',
@@ -645,9 +654,29 @@ void main() {
         '../application/panic_controller.dart',
       },
       'lib/features/panic/presentation/survival_page.dart': {
+        '../../../core/theme/presentation/hajnal_system_surface.dart',
         '../../../core/editor/domain/editor_document.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',
         'dart:async',
+        '../application/panic_controller.dart',
+        '../application/survival_controller.dart',
+        'panic_dialogs.dart',
+      },
+      // V2 renders the existing controller and shared editor/voice contracts.
+      // Remove this exact owner when the four-stage renderer is retired.
+      'lib/features/panic/presentation/survival_v2_page.dart': {
+        'dart:async',
+        '../../../core/artwork/survival_artwork.dart',
+        '../../../core/editor/application/writing_focus_preferences.dart',
+        '../../../core/editor/domain/editor_document.dart',
+        '../../../core/editor/presentation/full_page_writing_shell.dart',
+        '../../../core/editor/presentation/hajnal_editor.dart',
+        '../../../core/editor/presentation/writing_editor_pane.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/reflection_visual.dart',
+        '../../../core/voice/presentation/voice_memos.dart',
+        '../../../core/voice/presentation/voice_recording_control.dart',
         '../application/panic_controller.dart',
         '../application/survival_controller.dart',
         'panic_dialogs.dart',
@@ -657,6 +686,7 @@ void main() {
     // treatment is shared by the history hero and event-node renderers.
     const historyImports = <String, Set<String>>{
       'lib/features/history/presentation/history_page.dart': {
+        '../../../core/voice/application/voice_coordinator.dart',
         '../application/history_timeline_rows.dart',
         'history_timeline.dart',
         '../application/history_controller.dart',
@@ -669,6 +699,9 @@ void main() {
         'history_deletion_dialog.dart',
       },
       'lib/features/history/presentation/history_calendar.dart': {
+        'history_event_menu.dart',
+        '../application/history_controller.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
         'history_event_list.dart',
@@ -676,12 +709,19 @@ void main() {
         'history_switch.dart',
       },
       'lib/features/history/presentation/history_event_list.dart': {
+        'history_event_menu.dart',
+        '../application/history_controller.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
         '../application/history_store.dart',
         '../application/history_timeline_rows.dart',
         '../../../core/theme/history_visual.dart',
         'history_event_tile.dart',
       },
       'lib/features/history/presentation/history_event_tile.dart': {
+        '../application/history_controller.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
+        'history_event_reader.dart',
+        'history_event_menu.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',
         '../application/history_store.dart',
         '../../../core/theme/history_visual.dart',
@@ -691,6 +731,9 @@ void main() {
       // Single variable-height index viewport; remove the package permission
       // when Flutter supports equivalent logical-row jumps publicly.
       'lib/features/history/presentation/history_timeline.dart': {
+        'history_event_menu.dart',
+        '../application/history_controller.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
         'package:scrollable_positioned_list/scrollable_positioned_list.dart',
         'package:intl/intl.dart',
         '../application/history_store.dart',
@@ -705,16 +748,49 @@ void main() {
         '../../../core/theme/history_visual.dart',
       },
       'lib/features/history/presentation/history_event_appearance.dart': {
+        '../../../core/editor/application/writing_title.dart',
         '../../../core/theme/history_visual.dart',
         '../application/history_store.dart',
       },
       'lib/features/history/presentation/history_switch.dart': {
         '../../../core/theme/history_visual.dart',
       },
+      // List, calendar and reader delegate actions to this one intent menu.
+      // Remove when the shared menu is removed; persistence stays in its port.
+      'lib/features/history/presentation/history_event_menu.dart': {
+        'dart:async',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../application/history_store.dart',
+        'history_deletion_dialog.dart',
+        'history_event_appearance.dart',
+      },
+      // Read-only immutable event data and the shared voice/editor renderers.
+      // Remove with the reader; no feature repository or domain engine access.
+      'lib/features/history/presentation/history_event_reader.dart': {
+        '../../../core/editor/presentation/hajnal_editor.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/history_visual.dart',
+        '../../../core/voice/application/voice_coordinator.dart',
+        '../../../core/voice/application/voice_ports.dart',
+        '../../../core/voice/presentation/voice_memos.dart',
+        '../application/history_controller.dart',
+        '../application/history_store.dart',
+        'history_event_appearance.dart',
+        'history_event_menu.dart',
+      },
     };
     // The reflection renderer consumes its controller; dashboard owns the module subscription.
     const reflectionImports = <String, Set<String>>{
       'lib/features/reflection/presentation/reflection_page.dart': {
+        '../application/practice_entry_store.dart',
+        '../../practice/presentation/practice_snapshot_surface.dart',
+        '../../practice/application/practice_controller.dart',
+        '../../practice/application/practice_store.dart',
+        '../../practice/presentation/practice_manager.dart',
+        '../../../core/editor/presentation/full_page_writing_shell.dart',
+        '../../../core/editor/presentation/writing_editor_pane.dart',
         // Reflection owns its edge-aware swipe recognizer; remove if a shared gesture owner replaces it.
         'package:flutter/gestures.dart',
         '../../../core/artwork/reflection_dawn.dart',
@@ -730,6 +806,23 @@ void main() {
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/voice/application/voice_coordinator.dart',
       },
+      // Historical practice editing owns only a controller and immutable
+      // source snapshot; title/text/focus reuse the canonical writing renderers.
+      // Remove with this direct editor, never permit a concrete data adapter.
+      'lib/features/reflection/presentation/practice_entry_page.dart': {
+        'dart:async',
+        '../../practice/presentation/practice_snapshot_surface.dart',
+        '../../../core/artwork/reflection_dawn.dart',
+        '../../../core/editor/application/writing_focus_preferences.dart',
+        '../../../core/editor/domain/editor_document.dart',
+        '../../../core/editor/presentation/full_page_writing_shell.dart',
+        '../../../core/editor/presentation/hajnal_editor.dart',
+        '../../../core/editor/presentation/writing_editor_pane.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/reflection_visual.dart',
+        '../application/practice_entry_controller.dart',
+      },
     };
     const voicePresentationImports = {
       'dart:async',
@@ -740,6 +833,7 @@ void main() {
       '../../../core/voice/application/voice_coordinator.dart',
       '../../../core/voice/presentation/voice_memos.dart',
       '../../../core/voice/presentation/voice_recording_waveform.dart',
+      '../../../core/voice/presentation/voice_recording_control.dart',
       '../application/reflection_controller.dart',
       'voice_diagnostics.dart',
     };
@@ -858,6 +952,13 @@ void main() {
         '../application/voice_coordinator.dart',
         '../application/voice_recording_levels.dart',
       },
+      // One recorder intent/wave renderer shared by reflection and panic;
+      // remove this exact composition owner if the shared control is retired.
+      'lib/core/voice/presentation/voice_recording_control.dart': {
+        '../application/voice_coordinator.dart',
+        'voice_memos.dart',
+        'voice_recording_waveform.dart',
+      },
       'lib/core/voice/presentation/voice_diagnostics.dart': {
         'package:flutter/material.dart',
         '../../theme/domain/style_roles.dart',
@@ -915,6 +1016,33 @@ void main() {
       '../domain/editor_document.dart',
       'ime_transition.dart', // Shared editor owns the measured IME snapshot.
     };
+    // Closed renderer contracts around the one editor/IME owner. The pane reads
+    // immutable EditorDocument values; Quill and IME events stay in that owner.
+    // Remove a registration when its shared renderer is removed.
+    const sharedWritingImports = {
+      'lib/core/editor/presentation/writing_editor_pane.dart': {
+        '../domain/editor_document.dart',
+        '../application/writing_focus_preferences.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        'hajnal_editor.dart',
+        'full_page_writing_shell.dart',
+      },
+      'lib/core/editor/presentation/full_page_writing_shell.dart': {
+        '../../theme/presentation/hajnal_system_surface.dart',
+        '../application/writing_focus_preferences.dart',
+        '../../../core/theme/hajnal_theme.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/reflection_visual.dart',
+        'hajnal_editor.dart',
+      },
+      // Passive AnnotatedRegion values only; dependency_graph_test rejects
+      // global system controls and channels in this exact theme owner.
+      'lib/core/theme/presentation/hajnal_system_surface.dart': {
+        'package:flutter/services.dart',
+        '../hajnal_theme.dart',
+      },
+    };
     final imports = RegExp(r"""^import\s+['"]([^'"]+)['"]""", multiLine: true);
     final files = Directory('lib')
         .listSync(recursive: true)
@@ -945,6 +1073,7 @@ void main() {
                 (file.path ==
                         'lib/core/editor/presentation/hajnal_editor.dart' &&
                     sharedEditorImports.contains(uri)) ||
+                (sharedWritingImports[file.path]?.contains(uri) ?? false) ||
                 (meetingAndSharedVoiceImports[file.path]?.contains(uri) ??
                     false) ||
                 (practiceImports[file.path]?.contains(uri) ?? false) ||
@@ -987,6 +1116,7 @@ void main() {
           'lib/features/panic/data/panic_repository.dart',
           'lib/features/practice/data/practice_repository.dart',
           'lib/features/reflection/data/reflection_repository.dart',
+          'lib/features/reflection/data/practice_entry_repository.dart',
           'lib/features/onboarding/data/onboarding_repository.dart',
           'lib/features/sponsor/data/sponsor_repository.dart',
           'lib/features/app_lock/data/lock_repository.dart',

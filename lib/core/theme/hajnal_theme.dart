@@ -13,6 +13,15 @@ class HajnalStyle extends ThemeExtension<HajnalStyle> {
         ? int.parse(ref.substring(1), radix: 16)
         : definitions.palette[ref]!,
   );
+  Color artworkColor(Color source) {
+    final accent = color('accent');
+    final shift = ((HSLColor.fromColor(accent).hue - 270).abs() / 120).clamp(
+      0.0,
+      .35,
+    );
+    return Color.lerp(source, accent, shift)!;
+  }
+
   TextStyle text(TextRole role) {
     final t = definitions.texts[role]!;
     return TextStyle(

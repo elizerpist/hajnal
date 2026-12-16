@@ -61,6 +61,9 @@ void main() {
     );
     await controller.navigateTo(1);
     await controller.navigateTo(2);
+    expect(controller.practiceAnswer!.cardId, a.id);
+    expect(controller.practiceAnswer!.note, 'Answer A');
+    expect(await controller.selectPractice(b), isTrue);
     expect(controller.practiceAnswer!.cardId, b.id);
     expect(controller.practiceAnswer!.observation, isNull);
     expect(controller.practiceView!.answers.single.note, 'Answer A');
@@ -90,14 +93,18 @@ void main() {
     await cards.activate(a.id);
     await reopened.navigateTo(1);
     await reopened.navigateTo(2);
+    expect(reopened.practiceAnswer!.note, 'Answer B');
+    expect(await reopened.selectPractice(a), isTrue);
     expect(reopened.practiceAnswer!.note, 'Answer A');
     await cards.remove(a.id);
     expect((await repo.loadPractice(id)).answers, hasLength(2));
-    expect(await repo.afterVoiceDeletion(id), isTrue);
-    expect(
-      (await HistoryRepository(db).watch().first).single.reflections,
-      hasLength(2),
-    );
+    expect(await repo.afterVoiceDeletion(id), isFalse);
+    final history = (await HistoryRepository(db).watch().first).single;
+    expect(history.reflections, hasLength(1));
+    expect(history.reflections.single.text, 'Yesterday');
+    expect(history.practices, hasLength(1));
+    expect(history.practices.single.answer, 'remembered');
+    expect(history.practices.single.note, 'Answer B');
     expect(
       (await db.customSelect('SELECT * FROM daily_reflections').get())
           .singleWhere((r) => r.data['id'] == yesterday.id)

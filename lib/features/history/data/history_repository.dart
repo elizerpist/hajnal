@@ -2,11 +2,29 @@ import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
 import '../../../core/database/history_scroll_fixture.dart';
 import '../application/history_store.dart';
+import '../../panic/data/panic_repository.dart';
+import '../../reflection/data/practice_entry_repository.dart';
+import '../../reflection/data/reflection_repository.dart';
 
-class HistoryRepository implements HistoryStore {
+class HistoryRepository implements HistoryStore, HistoryRenaming {
   HistoryRepository(this._db, {this.includeScrollFixture = false});
   final HajnalDatabase _db;
   final bool includeScrollFixture;
+
+  @override
+  Future<void> renameEvent(HistoryEvent event, String title) async {
+    if (event.type == HistoryEventType.note && event.noteId != null) {
+      await PanicRepository(_db).renameNote(event.noteId!, title);
+    } else if (event.type == HistoryEventType.practice &&
+        event.practiceEntryId != null) {
+      await PracticeEntryRepository(_db).rename(event.practiceEntryId!, title);
+    } else if (event.type == HistoryEventType.reflection &&
+        event.reflectionId != null) {
+      await ReflectionRepository.renameTitle(_db, event.reflectionId!, title);
+    } else {
+      throw StateError('Ez az esemény nem nevezhető át.');
+    }
+  }
 
   @override
   Stream<List<HistoryPeriod>> watch() {
@@ -14,35 +32,43 @@ class HistoryRepository implements HistoryStore {
     return _db
         .customSelect(
           '''
+      SELECT legacy.*,NULL AS card_id,NULL AS card_title,NULL AS card_text,NULL AS answer FROM (
       SELECT id AS period_id, 0 AS kind, id AS item_id, start_local_date AS day,
              created_at_utc AS instant, closed_at_utc AS closed,
-             NULL AS body, NULL AS document, NULL AS note, NULL AS note_document, NULL AS title
+             NULL AS body, NULL AS document, NULL AS note, NULL AS note_document, NULL AS title, NULL AS meeting_memory_id
         FROM recovery_periods
       UNION ALL
-      SELECT period_id, 1, id, NULL, created_at_utc, NULL, body, body_document, NULL, NULL, NULL
-        FROM survival_notes WHERE period_id IS NOT NULL
+      SELECT period_id, 1, id, NULL, created_at_utc, NULL, body, body_document, NULL, NULL, title, NULL
+        FROM survival_notes WHERE period_id IS NOT NULL AND published = 1
       UNION ALL
-      SELECT period_id, 2, id, local_date, NULL, NULL, body, body_document, note, note_document, title
+      SELECT period_id, 2, id, local_date, NULL, NULL, body, body_document, note, note_document, title, NULL
         FROM daily_reflections WHERE completed = 1
       UNION ALL
       SELECT a.period_id, 3, o.id, printf('%s %02d:%02d', o.local_date, o.start_minute / 60, o.start_minute % 60),
-             NULL, NULL, m.name, NULL, NULL, NULL, NULL
+             NULL, NULL, m.name, NULL, memory.body, memory.body_document, NULL, memory.id
         FROM meeting_attendances a
         JOIN meeting_occurrences o ON o.id = a.occurrence_id
         JOIN meetings m ON m.id = o.meeting_id
+        LEFT JOIN meeting_memories memory ON memory.occurrence_id=o.id AND memory.period_id=a.period_id
        WHERE a.period_id IS NOT NULL
       UNION ALL
-      SELECT discussed_period_id, 4, id, NULL, discussed_at_utc, NULL, title, NULL, takeaway, takeaway_document, NULL
+      SELECT discussed_period_id, 4, id, NULL, discussed_at_utc, NULL, title, NULL, takeaway, takeaway_document, NULL, NULL
         FROM sponsor_topics WHERE discussed_period_id IS NOT NULL
+      ) legacy
+      UNION ALL
+      SELECT period_id,5,id,local_date,NULL,NULL,note,note_document,NULL,NULL,title,NULL,card_id,card_title,card_text,answer
+      FROM practice_entries WHERE completed=1
       ORDER BY period_id, kind, item_id
       ''',
           readsFrom: {
             _db.recoveryPeriods,
             _db.survivalNotes,
             _db.dailyReflections,
+            _db.practiceEntries,
             _db.meetings,
             _db.meetingOccurrences,
             _db.meetingAttendances,
+            _db.meetingMemories,
             _db.sponsorTopics,
           },
         )
@@ -55,6 +81,7 @@ class HistoryRepository implements HistoryStore {
     QueryRow? chapter;
     var notes = <HistoryNote>[];
     var reflections = <HistoryReflection>[];
+    var practices = <HistoryPractice>[];
     var meetings = <HistoryMeeting>[];
     var sponsorTopics = <HistorySponsorTopic>[];
 
@@ -70,6 +97,7 @@ class HistoryRepository implements HistoryStore {
           closedAt: row.readNullable<DateTime>('closed')?.toUtc(),
           notes: notes,
           reflections: reflections,
+          practices: practices,
           meetings: meetings,
           sponsorTopics: sponsorTopics,
           isScrollFixture: id == HistoryScrollFixture.periodId,
@@ -90,6 +118,7 @@ class HistoryRepository implements HistoryStore {
           chapter = row;
           notes = [];
           reflections = [];
+          practices = [];
           meetings = [];
           sponsorTopics = [];
         case 1:
@@ -99,6 +128,7 @@ class HistoryRepository implements HistoryStore {
               row.read<String>('body'),
               row.read<DateTime>('instant').toUtc(),
               document: row.readNullable<String>('document'),
+              title: row.readNullable<String>('title'),
             ),
           );
         case 2:
@@ -119,6 +149,23 @@ class HistoryRepository implements HistoryStore {
               row.read<int>('item_id'),
               DateTime.parse(row.read<String>('day')),
               row.read<String>('body'),
+              memoryId: row.readNullable<int>('meeting_memory_id'),
+              note: row.readNullable<String>('note') ?? '',
+              document: row.readNullable<String>('note_document'),
+            ),
+          );
+        case 5:
+          practices.add(
+            HistoryPractice(
+              row.read<int>('item_id'),
+              DateTime.parse(row.read<String>('day')),
+              row.read<String>('body'),
+              title: row.readNullable<String>('title'),
+              document: row.readNullable<String>('document'),
+              cardId: row.readNullable<int>('card_id'),
+              cardTitle: row.readNullable<String>('card_title'),
+              cardText: row.read<String>('card_text'),
+              answer: row.readNullable<String>('answer'),
             ),
           );
         case 4:

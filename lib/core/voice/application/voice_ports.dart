@@ -18,11 +18,12 @@ class VoiceInterruption {
   final VoiceOutcome reason;
 }
 
-enum VoiceOwnerKind { reflection, meeting }
+enum VoiceOwnerKind { reflection, meeting, panic }
 
 class VoiceOwner {
   const VoiceOwner.reflection(this.id) : kind = VoiceOwnerKind.reflection;
   const VoiceOwner.meeting(this.id) : kind = VoiceOwnerKind.meeting;
+  const VoiceOwner.panic(this.id) : kind = VoiceOwnerKind.panic;
   final VoiceOwnerKind kind;
   final int id;
   @override

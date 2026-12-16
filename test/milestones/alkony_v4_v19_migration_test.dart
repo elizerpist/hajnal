@@ -37,7 +37,14 @@ Map<String, List<String>> _allRows(sqlite.Database db) {
           jsonEncode([
             for (final entry in row.entries)
               if (!(table['name'] == 'daily_reflections' &&
-                  entry.key == 'title'))
+                      [
+                        'title',
+                        'practice_selected_card_id',
+                      ].contains(entry.key)) &&
+                  !(table['name'] == 'survival_notes' &&
+                      ['title', 'published'].contains(entry.key)) &&
+                  !(table['name'] == 'voice_memos' &&
+                      entry.key == 'survival_note_id'))
                 entry.value,
           ]),
       ]..sort(),
@@ -67,6 +74,7 @@ void main() {
     expect(_allRows(upgraded), {
       ...before,
       'reflection_practice_answers': <String>[],
+      'practice_entries': <String>[],
     });
     upgraded.dispose();
   });
@@ -98,7 +106,7 @@ void main() {
       expect(state.shownRewards, contains('fenyszovo_aurora'));
       await db.close();
       final upgraded = sqlite.sqlite3.open(fixture.path);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 22);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 24);
       expect(
         upgraded.select('PRAGMA integrity_check').single.values.single,
         'ok',
@@ -107,6 +115,7 @@ void main() {
       expect(_allRows(upgraded), {
         ...before,
         'reflection_practice_answers': <String>[],
+        'practice_entries': <String>[],
       });
       upgraded.dispose();
     },

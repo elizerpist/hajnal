@@ -4,24 +4,33 @@ import '../../database/hajnal_database.dart' as database show VoiceMemo;
 import '../application/voice_ports.dart';
 
 class VoiceRepository implements VoiceStore {
-  VoiceRepository(this._db, this._afterDelete);
+  VoiceRepository(
+    this._db,
+    this._afterDelete, {
+    Future<bool> Function(int)? afterPanicDelete,
+  }) : _afterPanicDelete = afterPanicDelete;
   final HajnalDatabase _db;
   final Future<bool> Function(int reflectionId) _afterDelete;
+  final Future<bool> Function(int)? _afterPanicDelete;
 
   VoiceMemo _memo(database.VoiceMemo row) => VoiceMemo(
     id: row.memoId,
     owner: row.reflectionId != null
         ? VoiceOwner.reflection(row.reflectionId!)
-        : VoiceOwner.meeting(row.meetingMemoryId!),
+        : row.meetingMemoryId != null
+        ? VoiceOwner.meeting(row.meetingMemoryId!)
+        : VoiceOwner.panic(row.survivalNoteId!),
     createdAt: row.createdAtUtc,
     duration: Duration(milliseconds: row.durationMs),
     byteLength: row.byteLength,
     displayTitle: row.displayTitle,
   );
   Expression<bool> _owner($VoiceMemosTable m, VoiceOwner owner) =>
-      owner.kind == VoiceOwnerKind.reflection
-      ? m.reflectionId.equals(owner.id)
-      : m.meetingMemoryId.equals(owner.id);
+      switch (owner.kind) {
+        VoiceOwnerKind.reflection => m.reflectionId.equals(owner.id),
+        VoiceOwnerKind.meeting => m.meetingMemoryId.equals(owner.id),
+        VoiceOwnerKind.panic => m.survivalNoteId.equals(owner.id),
+      };
 
   @override
   Stream<List<VoiceMemo>> watchOwner(VoiceOwner owner) =>
@@ -53,6 +62,9 @@ class VoiceRepository implements VoiceStore {
             ),
             meetingMemoryId: Value(
               owner.kind == VoiceOwnerKind.meeting ? owner.id : null,
+            ),
+            survivalNoteId: Value(
+              owner.kind == VoiceOwnerKind.panic ? owner.id : null,
             ),
             createdAtUtc: now.toUtc(),
             state: const Value('starting'),
@@ -107,7 +119,16 @@ class VoiceRepository implements VoiceStore {
         final count = await (_db.delete(
           _db.voiceMemos,
         )..where((m) => m.memoId.equals(id) & _owner(m, owner))).go();
-        if (count != 1) throw StateError('Memo no longer exists');
+        if (count != 1) {
+          throw StateError('Memo no longer exists');
+        }
+        if (owner.kind == VoiceOwnerKind.panic) {
+          final callback = _afterPanicDelete;
+          if (callback == null) {
+            throw StateError('Panic voice deletion owner is not configured');
+          }
+          return callback(owner.id);
+        }
         return owner.kind == VoiceOwnerKind.reflection
             ? _afterDelete(owner.id)
             : true;
@@ -115,7 +136,9 @@ class VoiceRepository implements VoiceStore {
   @override
   Future<void> renameFor(String id, VoiceOwner owner, String title) async {
     final trimmed = title.trim();
-    if (trimmed.isEmpty) throw ArgumentError('Empty memo title');
+    if (trimmed.isEmpty) {
+      throw ArgumentError('Empty memo title');
+    }
     final count =
         await (_db.update(_db.voiceMemos)..where(
               (m) =>
@@ -124,7 +147,9 @@ class VoiceRepository implements VoiceStore {
                   m.state.equals('ready'),
             ))
             .write(VoiceMemosCompanion(displayTitle: Value(trimmed)));
-    if (count != 1) throw StateError('Memo no longer exists or is not ready');
+    if (count != 1) {
+      throw StateError('Memo no longer exists or is not ready');
+    }
   }
 
   @override

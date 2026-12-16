@@ -8,6 +8,9 @@ abstract final class HistoryVisual {
   static const heroHeight = 320.0;
   static const infoTop = 151.0;
   static const cardRadius = 25.0;
+  static const readerShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius)),
+  );
   static const nodeSize = 32.0;
   static const eventTarget = 48.0;
   static const metricIconSize = 22.0;

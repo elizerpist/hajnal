@@ -4,11 +4,20 @@ import '../../../core/database/hajnal_database.dart';
 import '../../practice/application/practice_store.dart';
 import '../../recovery/domain/calendar.dart';
 import '../application/reflection_store.dart';
+import 'practice_entry_repository.dart';
+import '../../../core/editor/application/writing_title.dart';
 
-class ReflectionRepository implements ReflectionStore {
+class ReflectionRepository
+    implements
+        ReflectionStore,
+        ReflectionPracticeSelectionStore,
+        ReflectionWritingStore,
+        ReflectionPracticeEntryProvider {
   ReflectionRepository(this._db, this._practice);
   final HajnalDatabase _db;
   final PracticeStore _practice;
+  @override
+  PracticeEntryStore get practiceEntries => PracticeEntryRepository(_db);
 
   ReflectionEntry _entry(DailyReflection row) => ReflectionEntry(
     id: row.id,
@@ -37,35 +46,36 @@ class ReflectionRepository implements ReflectionStore {
           .map((period) => period != null);
 
   @override
-  Future<ReflectionEntry> open(
-    int periodId,
-    DateTime date,
-  ) => _db.transaction(() async {
-    final now = DateTime.now();
-    final day = validatedStartDate(date, now);
-    final query = _db.select(_db.dailyReflections)
-      ..where((r) => r.periodId.equals(periodId) & r.localDate.equals(day));
-    var row = await query.getSingleOrNull();
-    if (row == null) {
-      final active =
-          await (_db.select(_db.recoveryPeriods)
-                ..where((p) => p.id.equals(periodId) & p.closedAtUtc.isNull()))
-              .getSingleOrNull();
-      if (active == null) throw StateError('Az aktív időszak megváltozott.');
-      final id = await _db
-          .into(_db.dailyReflections)
-          .insert(
-            DailyReflectionsCompanion.insert(
-              periodId: periodId,
-              localDate: day,
-            ),
-          );
-      row = await (_db.select(
-        _db.dailyReflections,
-      )..where((r) => r.id.equals(id))).getSingle();
-    }
-    return _entry(row);
-  });
+  Future<ReflectionEntry> open(int periodId, DateTime date) =>
+      _db.transaction(() async {
+        final now = DateTime.now();
+        final day = validatedStartDate(date, now);
+        final query = _db.select(_db.dailyReflections)
+          ..where((r) => r.periodId.equals(periodId) & r.localDate.equals(day));
+        var row = await query.getSingleOrNull();
+        if (row == null) {
+          final active =
+              await (_db.select(_db.recoveryPeriods)..where(
+                    (p) => p.id.equals(periodId) & p.closedAtUtc.isNull(),
+                  ))
+                  .getSingleOrNull();
+          if (active == null) {
+            throw StateError('Az aktív időszak megváltozott.');
+          }
+          final id = await _db
+              .into(_db.dailyReflections)
+              .insert(
+                DailyReflectionsCompanion.insert(
+                  periodId: periodId,
+                  localDate: day,
+                ),
+              );
+          row = await (_db.select(
+            _db.dailyReflections,
+          )..where((r) => r.id.equals(id))).getSingle();
+        }
+        return _entry(row);
+      });
 
   @override
   Future<ReflectionEntry> openById(int id) async => _entry(
@@ -76,7 +86,9 @@ class ReflectionRepository implements ReflectionStore {
 
   Future<bool> _isLive(DailyReflection row) async {
     final now = DateTime.now();
-    if (row.localDate != validatedStartDate(now, now)) return false;
+    if (row.localDate != validatedStartDate(now, now)) {
+      return false;
+    }
     return await (_db.select(
               _db.recoveryPeriods,
             )..where((p) => p.id.equals(row.periodId) & p.closedAtUtc.isNull()))
@@ -84,48 +96,88 @@ class ReflectionRepository implements ReflectionStore {
         null;
   }
 
-  ReflectionPracticeAnswer _answer(ReflectionPracticeAnswerData row) =>
+  ReflectionPracticeAnswer _answer(int reflectionId, PracticeEntryData row) =>
       ReflectionPracticeAnswer(
-        reflectionId: row.reflectionId,
-        cardId: row.cardId,
+        reflectionId: reflectionId,
+        entryId: row.id,
+        cardId: row.cardId!,
+        title: row.cardTitle,
         cardText: row.cardText,
-        title: row.title,
-        observation: row.observation,
+        ownTitle: row.title,
+        observation: row.answer,
         note: row.note,
         noteDocument: row.noteDocument,
       );
 
-  Future<List<ReflectionPracticeAnswer>> _answers(int id) async =>
-      List.unmodifiable(
-        (await (_db.select(_db.reflectionPracticeAnswers)
-                  ..where((a) => a.reflectionId.equals(id))
-                  ..orderBy([(a) => OrderingTerm.asc(a.cardId)]))
-                .get())
-            .map(_answer),
-      );
+  Future<List<PracticeEntryData>> _entries(DailyReflection row) =>
+      (_db.select(_db.practiceEntries)
+            ..where(
+              (p) =>
+                  p.periodId.equals(row.periodId) &
+                  p.localDate.equals(row.localDate),
+            )
+            ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+          .get();
 
   Future<ReflectionPracticeView> _practiceView(DailyReflection row) async {
-    final answers = await _answers(row.id);
-    if (!await _isLive(row)) {
-      return ReflectionPracticeView(live: false, answers: answers);
-    }
-    final active = (await _practice.watch().first).where(
-      (card) => card.status == 'active',
-    );
+    final drafts = await (_db.select(
+      _db.reflectionPracticeAnswers,
+    )..where((a) => a.reflectionId.equals(row.id))).get();
+    final answers = (await _entries(row)).where((p) => p.cardId != null).map((
+      p,
+    ) {
+      var answer = _answer(row.id, p);
+      if (p.answer == 'not_applied') {
+        final positiveDraft = drafts.where((a) => a.cardId == p.cardId);
+        if (positiveDraft.isNotEmpty) {
+          answer = answer.copyWith(
+            note: positiveDraft.single.note,
+            noteDocument: positiveDraft.single.noteDocument,
+          );
+        }
+      }
+      return answer;
+    }).toList();
+    final live = await _isLive(row);
+    final cards = live ? await _practice.watch().first : <PracticeCard>[];
+    final active = cards.where((c) => c.status == 'active');
+    final selected = row.practiceSelectedCardId;
     return ReflectionPracticeView(
-      live: true,
-      answers: answers,
+      live: live,
+      answers: List.unmodifiable(answers),
       activeCard: active.isEmpty ? null : active.single,
+      selectedCardId: selected,
+      cards: List.unmodifiable(cards),
     );
   }
 
   @override
-  Future<ReflectionPracticeView> loadPractice(int reflectionId) async {
-    final row = await (_db.select(
-      _db.dailyReflections,
-    )..where((r) => r.id.equals(reflectionId))).getSingle();
-    return _practiceView(row);
-  }
+  Future<ReflectionPracticeView> loadPractice(int reflectionId) async =>
+      _practiceView(
+        await (_db.select(
+          _db.dailyReflections,
+        )..where((r) => r.id.equals(reflectionId))).getSingle(),
+      );
+
+  @override
+  Future<void> selectPractice(int reflectionId, PracticeCard card) =>
+      _db.transaction(() async {
+        final row = await (_db.select(
+          _db.dailyReflections,
+        )..where((r) => r.id.equals(reflectionId))).getSingle();
+        if (!await _isLive(row)) {
+          throw StateError('Ez a reflexió már történeti bejegyzés.');
+        }
+        final available = await _practice.watch().first;
+        if (!available.any((c) => c.id == card.id)) {
+          throw StateError('A gyakorlat már nem érhető el.');
+        }
+        await (_db.update(
+          _db.dailyReflections,
+        )..where((r) => r.id.equals(reflectionId))).write(
+          DailyReflectionsCompanion(practiceSelectedCardId: Value(card.id)),
+        );
+      });
 
   @override
   Future<void> savePracticeAnswer(
@@ -143,47 +195,45 @@ class ReflectionRepository implements ReflectionStore {
     if (!await _isLive(row)) {
       throw StateError('Ez a reflexió már történeti bejegyzés.');
     }
-    // Use the immutable card seen at input time; activation/deletion cannot rebind it.
-    await _db
-        .into(_db.reflectionPracticeAnswers)
-        .insertOnConflictUpdate(
-          ReflectionPracticeAnswersCompanion.insert(
-            reflectionId: reflectionId,
-            cardId: answer.cardId,
-            title: Value(answer.title),
-            cardText: answer.cardText,
-            observation: Value(answer.observation),
-            note: Value(answer.note),
-            noteDocument: Value(answer.noteDocument),
-          ),
-        );
+    await PracticeEntryRepository(
+      _db,
+    ).saveWizardDraft(row.periodId, row.localDate, answer);
   });
 
   Future<void> _write(
     ReflectionEntry entry,
     bool complete, {
     bool hasVoice = false,
-    bool hasPractice = false,
   }) async {
+    final existing = await (_db.select(
+      _db.dailyReflections,
+    )..where((r) => r.id.equals(entry.id))).getSingle();
     final count =
         await (_db.update(_db.dailyReflections)..where(
               (r) =>
-                  r.id.equals(entry.id) & r.completed.equals(entry.completed),
+                  r.id.equals(entry.id) &
+                  r.periodId.equals(entry.periodId) &
+                  r.completed.equals(
+                    complete ? existing.completed : entry.completed,
+                  ) &
+                  r.localDate.equals(
+                    validatedStartDate(entry.date, DateTime.now()),
+                  ),
             ))
             .write(
               DailyReflectionsCompanion(
                 mood: Value(entry.mood),
                 prompt: Value(entry.prompt),
-                title: Value(entry.title),
+                title: Value(normalizedWritingTitle(entry.title)),
                 body: Value(entry.text),
                 bodyDocument: Value(entry.textDocument),
                 noteDocument: Value(entry.noteDocument),
                 observation: Value(entry.observation),
                 note: Value(entry.note),
                 completed: Value(
-                  entry.completed ||
-                      (complete &&
-                          (entry.hasContent || hasVoice || hasPractice)),
+                  complete
+                      ? (entry.hasContent || hasVoice)
+                      : existing.completed,
                 ),
               ),
             );
@@ -203,21 +253,52 @@ class ReflectionRepository implements ReflectionStore {
               (m) => m.reflectionId.equals(entry.id) & m.state.equals('ready'),
             ))
             .get();
-    await _write(
-      entry,
-      true,
-      hasVoice: ready.isNotEmpty,
-      hasPractice: (await _answers(entry.id)).any((a) => a.hasContent),
+    await _write(entry, true, hasVoice: ready.isNotEmpty);
+    // Both independent outputs become visible in the same SQLite transaction.
+    // Drafts without an explicit answer are not published by completing the wizard.
+    final persisted = await (_db.select(
+      _db.dailyReflections,
+    )..where((r) => r.id.equals(entry.id))).getSingle();
+    await PracticeEntryRepository(_db).publishSelected(
+      entry.periodId,
+      persisted.localDate,
+      persisted.practiceSelectedCardId,
     );
+  });
+
+  static Future<void> renameTitle(
+    HajnalDatabase db,
+    int id,
+    String title,
+  ) async {
+    final count =
+        await (db.update(
+          db.dailyReflections,
+        )..where((r) => r.id.equals(id))).write(
+          DailyReflectionsCompanion(
+            title: Value(normalizedWritingTitle(title)),
+          ),
+        );
+    if (count != 1) {
+      throw StateError('A reflexió már nem található.');
+    }
+  }
+
+  @override
+  Future<void> saveWriting(ReflectionEntry entry) => _db.transaction(() async {
+    final ready =
+        await (_db.select(_db.voiceMemos)..where(
+              (m) => m.reflectionId.equals(entry.id) & m.state.equals('ready'),
+            ))
+            .get();
+    await _write(entry, true, hasVoice: ready.isNotEmpty);
   });
 
   Future<bool> afterVoiceDeletion(int reflectionId) async {
     final row = await (_db.select(
       _db.dailyReflections,
     )..where((r) => r.id.equals(reflectionId))).getSingle();
-    if (!row.completed ||
-        _entry(row).hasContent ||
-        (await _answers(reflectionId)).any((a) => a.hasContent)) {
+    if (!row.completed || _entry(row).hasContent) {
       return row.completed;
     }
     final remaining =
@@ -226,7 +307,9 @@ class ReflectionRepository implements ReflectionStore {
                   m.reflectionId.equals(reflectionId) & m.state.equals('ready'),
             ))
             .get();
-    if (remaining.isNotEmpty) return true;
+    if (remaining.isNotEmpty) {
+      return true;
+    }
     await (_db.update(_db.dailyReflections)
           ..where((r) => r.id.equals(reflectionId)))
         .write(const DailyReflectionsCompanion(completed: Value(false)));

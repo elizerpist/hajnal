@@ -16,6 +16,8 @@ void main() {
     await db.customStatement(
       "INSERT INTO onboarding_profiles (id,motivation,modules,completed) VALUES (1,'Megmarad',3,1)",
     );
+    await db.customStatement('PRAGMA foreign_keys=OFF');
+    await db.customStatement('DROP TABLE practice_entries');
     await db.customStatement('DROP TABLE survival_sessions');
     await db.customStatement('DROP TABLE survival_notes');
     await db.customStatement('DROP TABLE practice_cards');

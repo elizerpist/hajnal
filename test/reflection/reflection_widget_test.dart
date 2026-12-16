@@ -21,7 +21,11 @@ import 'package:hajnal/features/recovery/application/recovery_store.dart';
 import 'package:hajnal/features/practice/application/practice_store.dart';
 import '../dashboard/dashboard_layout_test.dart' show Picker, Store;
 
-class MemoryReflection implements ReflectionStore {
+class MemoryReflection
+    implements
+        ReflectionStore,
+        ReflectionPracticeSelectionStore,
+        ReflectionWritingStore {
   final enabled = StreamController<bool>.broadcast();
   ReflectionEntry entry = ReflectionEntry(
     id: 1,
@@ -36,6 +40,8 @@ class MemoryReflection implements ReflectionStore {
   Future<ReflectionEntry> openById(int id) async => entry;
   bool live = false;
   PracticeCard? activeCard;
+  int? selectedCardId;
+  final cards = <int, PracticeCard>{};
   final answers = <int, ReflectionPracticeAnswer>{};
   void useActive(PracticeSnapshot? fixture) {
     live = true;
@@ -50,6 +56,8 @@ class MemoryReflection implements ReflectionStore {
             createdAt: now,
             updatedAt: now,
           );
+    final active = activeCard;
+    if (active != null) cards[active.id] = active;
   }
 
   @override
@@ -57,8 +65,19 @@ class MemoryReflection implements ReflectionStore {
       ReflectionPracticeView(
         live: live,
         activeCard: activeCard,
+        selectedCardId: selectedCardId,
+        cards: List.unmodifiable([
+          ...cards.values.where((card) => card.id != activeCard?.id),
+          ?activeCard,
+        ]),
         answers: List.unmodifiable(answers.values),
       );
+  @override
+  Future<void> selectPractice(int reflectionId, PracticeCard card) async {
+    selectedCardId = card.id;
+    cards[card.id] = card;
+  }
+
   @override
   Future<void> savePracticeAnswer(
     int id,
@@ -73,13 +92,11 @@ class MemoryReflection implements ReflectionStore {
   }
 
   @override
-  Future<void> finish(ReflectionEntry value) async {
-    entry = value.copyWith(
-      completed:
-          value.completed ||
-          value.hasContent ||
-          answers.values.any((a) => a.hasContent),
-    );
+  Future<void> finish(ReflectionEntry value) => saveWriting(value);
+
+  @override
+  Future<void> saveWriting(ReflectionEntry value) async {
+    entry = value.copyWith(completed: value.completed || value.hasContent);
   }
 }
 
@@ -214,7 +231,10 @@ void main() {
       expect(find.text('Mentés és tovább'), findsOneWidget);
       await tester.tap(find.text('Mentés és tovább'));
       await tester.pumpAndSettle();
-      expect(find.text('Nincs aktív gyakorlatod.'), findsOneWidget);
+      expect(
+        find.text('Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Befejezés'));
       await tester.pumpAndSettle();
       expect(store.entry.completed, isTrue);
@@ -331,13 +351,14 @@ void main() {
     await tester.tap(find.text('Mentés és tovább'));
     await tester.pumpAndSettle();
     expect(find.text('Megállok egy pillanatra.'), findsOneWidget);
-    await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+    expect(controller.practiceAnswer!.observation, isNull);
+    await tester.tap(find.text('Sikerült alkalmaznom'));
     await tester.pump();
     await take('practice');
-    await tester.tap(find.text('Eszembe jutott.'));
+    await tester.tap(find.text('Ma nem alkalmaztam'));
     await tester.pumpAndSettle();
     await controller.idle;
-    expect(store.answers[1]!.observation, 'remembered');
+    expect(store.answers[1]!.observation, 'not_applied');
     await tester.ensureVisible(find.text('Befejezés'));
     await tester.tap(find.text('Befejezés'));
     await tester.pumpAndSettle();

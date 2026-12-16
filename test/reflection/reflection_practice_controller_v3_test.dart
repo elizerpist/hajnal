@@ -105,14 +105,21 @@ void main() {
         find.text('A gyakorlat nem tölthető be. Próbáld újra.'),
         findsOneWidget,
       );
-      expect(find.text('Nincs aktív gyakorlatod.').hitTestable(), findsNothing);
+      expect(
+        find
+            .text('Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.')
+            .hitTestable(),
+        findsNothing,
+      );
       store.failing = false;
       await tester.tap(find.text('Újrapróbálás'));
       await tester.pumpAndSettle();
       expect(controller.practiceError, isNull);
       expect(controller.step, 2);
       expect(
-        find.text('Nincs aktív gyakorlatod.').hitTestable(),
+        find
+            .text('Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.')
+            .hitTestable(),
         findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox());

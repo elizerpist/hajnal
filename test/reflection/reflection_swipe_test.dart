@@ -83,7 +83,8 @@ void main() {
   Future<void> expectPractice(WidgetTester tester) async {
     expect(find.text('Nemet mondani').hitTestable(), findsOneWidget);
     expect(find.text('Határt húzok.').hitTestable(), findsOneWidget);
-    expect(find.text('Megpróbáltam alkalmazni.').hitTestable(), findsOneWidget);
+    expect(find.text('Sikerült alkalmaznom').hitTestable(), findsOneWidget);
+    expect(find.text('Ma nem alkalmaztam').hitTestable(), findsOneWidget);
     expect(find.text('Befejezés').hitTestable(), findsOneWidget);
   }
 
@@ -103,14 +104,15 @@ void main() {
       await swipe(tester, -250);
       expect(c.step, 2);
       await expectPractice(tester);
-      await tester.tap(find.text('Megpróbáltam alkalmazni.'));
+      expect(c.practiceAnswer!.observation, isNull);
+      await tester.tap(find.text('Sikerült alkalmaznom'));
       await tester.pumpAndSettle();
       await swipe(tester, 250);
       expect(c.step, 1);
       await swipe(tester, -250);
       expect(c.step, 2);
       await expectPractice(tester);
-      expect(c.practiceAnswer!.observation, 'attempted');
+      expect(c.practiceAnswer!.observation, 'applied');
       expect(c.entry!.date, DateTime(2026, 11, 5));
       expect(c.entry!.mood, 5);
       expect(store.finishes, 0);
@@ -134,16 +136,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('no active practice still opens a clear page with finish', (
+  testWidgets('no practice cards opens a clear skippable page with finish', (
     tester,
   ) async {
     final (c, store) = await open(tester, active: false);
     await swipe(tester, -250);
     await swipe(tester, -250);
     expect(c.step, 2);
-    expect(find.text('Nincs aktív gyakorlatod.').hitTestable(), findsOneWidget);
+    expect(
+      find
+          .text('Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.')
+          .hitTestable(),
+      findsOneWidget,
+    );
     expect(find.text('Befejezés').hitTestable(), findsOneWidget);
-    expect(find.text('Mai gyakorlat'), findsNothing);
+    expect(find.text('Gyakorlás').hitTestable(), findsOneWidget);
     expect(store.finishes, 0);
     expect(tester.takeException(), isNull);
   });

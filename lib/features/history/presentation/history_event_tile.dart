@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/domain/style_roles.dart';
-import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../application/history_store.dart';
 import 'history_event_appearance.dart';
-import 'history_deletion_dialog.dart';
+import '../application/history_controller.dart';
+import '../../../core/voice/application/voice_coordinator.dart';
+import 'history_event_reader.dart';
+import 'history_event_menu.dart';
 
 String historyDate(BuildContext context, DateTime date) =>
     MaterialLocalizations.of(context).formatCompactDate(date);
@@ -22,16 +24,25 @@ class HistoryEventTile extends StatelessWidget {
     this.last = false,
     this.filter,
     this.onTypeTap,
+    this.onPanicNote,
     this.onReflection,
     this.onMeeting,
+    this.onPractice,
+    this.onRename,
+    this.controller,
+    this.voice,
     this.onDelete,
   });
   final HistoryEvent event;
   final bool active, showDate, line, first, last;
   final HistoryEventType? filter;
   final ValueChanged<HistoryEventType>? onTypeTap;
-  final ValueChanged<int>? onReflection, onMeeting;
+  final ValueChanged<int>? onReflection, onMeeting, onPanicNote;
   final Future<void> Function(HistoryEvent)? onDelete;
+  final ValueChanged<int>? onPractice;
+  final HistoryEventRename? onRename;
+  final HistoryController? controller;
+  final VoiceCoordinator? voice;
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +52,7 @@ class HistoryEventTile extends StatelessWidget {
       style,
       active: active,
     );
-    final title = event.title?.trim();
-    final eventTitle = title == null || title.isEmpty
-        ? appearance.label
-        : title;
+    final eventTitle = historyEventTitle(event, style);
     final toggle = onTypeTap;
     final content = Stack(
       children: [
@@ -76,100 +84,17 @@ class HistoryEventTile extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: HistoryVisual.eventCorner,
-                  onTap: () => showDialog<void>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: Text(eventTitle),
-                      content: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              MaterialLocalizations.of(
-                                context,
-                              ).formatFullDate(event.date),
-                            ),
-                            const SizedBox(height: 12),
-                            if (event.type == HistoryEventType.note ||
-                                event.type == HistoryEventType.reflection)
-                              HajnalEditorReader(
-                                document: event.document,
-                                text: event.detail,
-                              )
-                            else
-                              Text(event.detail),
-                            if (event.note.isNotEmpty ||
-                                event.noteDocument != null) ...[
-                              const SizedBox(height: 12),
-                              Text(
-                                event.type == HistoryEventType.sponsor
-                                    ? 'Útravaló'
-                                    : 'Gyakorlathoz fűzött jegyzet',
-                              ),
-                              HajnalEditorReader(
-                                document: event.noteDocument,
-                                text: event.note,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      actions: [
-                        if (event.meetingOccurrenceId != null &&
-                            onMeeting != null)
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              onMeeting!(event.meetingOccurrenceId!);
-                            },
-                            child: const Text('Gyűlés megnyitása'),
-                          ),
-                        if (event.reflectionId != null && onReflection != null)
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              onReflection!(event.reflectionId!);
-                            },
-                            child: const Text('Szerkesztés'),
-                          ),
-                        if (onDelete != null &&
-                            (event.noteId != null ||
-                                event.reflectionId != null ||
-                                event.meetingOccurrenceId != null ||
-                                event.sponsorTopicId != null))
-                          TextButton(
-                            onPressed: () async {
-                              final deleted = await confirmHistoryDeletion(
-                                context,
-                                title: '${appearance.label} törlése?',
-                                message: event.meetingOccurrenceId != null
-                                    ? 'A részvétel visszavonódik, de a gyűlés és a szöveges és hangos emlékek megmaradnak.'
-                                    : event.reflectionId != null
-                                    ? 'A napi reflexió és a hozzá tartozó hangmemók végleg törlődnek.'
-                                    : event.sponsorTopicId != null
-                                    ? 'A téma és az útravaló végleg törlődik.'
-                                    : 'Ez a pánikjegyzet végleg törlődik.',
-                                action: 'Törlés',
-                                onConfirm: () => onDelete!(event),
-                              );
-                              if (deleted && context.mounted) {
-                                Navigator.pop(context);
-                              }
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(
-                                context,
-                              ).colorScheme.error,
-                            ),
-                            child: const Text('Törlés'),
-                          ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Bezárás'),
-                        ),
-                      ],
-                    ),
+                  onTap: () => showHistoryEventReader(
+                    context,
+                    event: event,
+                    controller: controller,
+                    voice: voice,
+                    onPanicNote: onPanicNote,
+                    onReflection: onReflection,
+                    onPractice: onPractice,
+                    onMeeting: onMeeting,
+                    onRename: onRename,
+                    onDelete: onDelete,
                   ),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 64),
@@ -199,6 +124,11 @@ class HistoryEventTile extends StatelessWidget {
                                 historyDate(context, event.date),
                                 style: HistoryVisual.caption(style),
                               ),
+                            HistoryEventMenu(
+                              event: event,
+                              onRename: onRename,
+                              onDelete: onDelete,
+                            ),
                           ],
                         ),
                         Text(

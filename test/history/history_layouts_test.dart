@@ -439,6 +439,8 @@ void main() {
         expect(meetings.last, 7);
         await tester.tap(find.text('Közös gyűlés'));
         await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Bejegyzés menüje').last);
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Törlés'));
         await tester.pumpAndSettle();
         expect(

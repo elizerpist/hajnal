@@ -66,11 +66,19 @@ void main() {
       find.text('A gyakorlat nem tölthető be. Próbáld újra.').hitTestable(),
       findsOneWidget,
     );
-    expect(find.text('Nincs aktív gyakorlatod.'), findsNothing);
+    expect(
+      find.text('Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.'),
+      findsNothing,
+    );
     store.fail = false;
     await tester.tap(find.text('Újrapróbálás'));
     await tester.pumpAndSettle();
-    expect(find.text('Nincs aktív gyakorlatod.').hitTestable(), findsOneWidget);
+    expect(
+      find
+          .text('Még nincs gyakorlatkártyád. Ezt a lépést kihagyhatod.')
+          .hitTestable(),
+      findsOneWidget,
+    );
     expect(find.text('Befejezés').hitTestable(), findsOneWidget);
     expect(c.entry!.completed, isFalse);
   });
@@ -92,8 +100,13 @@ void main() {
         });
       }
       final store = MemoryReflection();
-      store.entry = store.entry.copyWith(
-        snapshot: const PracticeSnapshot(title: 'Old A', text: 'Old question'),
+      // Migration retains a known source and the authentic legacy answer;
+      // it does not turn an attempted answer into an applied answer.
+      store.answers[2] = const ReflectionPracticeAnswer(
+        reflectionId: 1,
+        cardId: 2,
+        title: 'Old A',
+        cardText: 'Old question',
         observation: 'attempted',
         note: 'Old answer',
       );
@@ -120,31 +133,34 @@ void main() {
       await c.navigateTo(2);
       await tester.pumpAndSettle();
       expect(find.text('Current B'), findsOneWidget);
-      expect(find.text('Old A'), findsOneWidget);
-      expect(find.text('Old answer', findRichText: true), findsOneWidget);
+      expect(find.text('Old A'), findsNothing);
+      expect(store.answers[2]!.note, 'Old answer');
       expect(c.practiceAnswer!.observation, isNull);
       expect(
-        find.byKey(const Key('reflection-observation-attempted')),
+        find.byKey(const Key('reflection-observation-applied')),
         findsOneWidget,
       );
       await capture(tester, 'practice-live-legacy');
       store.live = false;
+      store.selectedCardId = 2;
       await c.navigateTo(1);
       await c.navigateTo(2);
       await tester.pumpAndSettle();
-      expect(find.text('Ezt gyakoroltam'), findsOneWidget);
+      expect(find.text('Gyakorlás'), findsOneWidget);
       expect(find.text('Old A'), findsOneWidget);
-      expect(find.text('Old answer', findRichText: true), findsOneWidget);
+      expect(find.text('Megpróbáltam'), findsOneWidget);
+      expect(c.practiceAnswer!.note, 'Old answer');
+      expect(c.practiceAnswer!.observation, 'attempted');
       expect(find.text('Current B'), findsNothing);
       await capture(tester, 'practice-history');
       expect(
-        find.byKey(const Key('reflection-observation-attempted')),
+        find.byKey(const Key('reflection-observation-applied')),
         findsNothing,
       );
     },
   );
   testWidgets(
-    'saved A and B render separately and returning A restores its own answer',
+    'saved A and B retain their own legacy answers through explicit selection',
     (tester) async {
       final store = MemoryReflection()
         ..useActive(
@@ -177,6 +193,7 @@ void main() {
         note: 'Answer B',
       );
       store.activeCard = b;
+      store.selectedCardId = b.id;
       final c = ReflectionController(store);
       addTearDown(() async {
         await tester.pumpWidget(const SizedBox());
@@ -195,18 +212,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(c.practiceAnswer!.cardId, 2);
       expect(c.practiceAnswer!.observation, 'remembered');
-      for (final text in ['Card A', 'Card B', 'Answer A', 'Answer B']) {
-        expect(find.text(text, findRichText: true), findsOneWidget);
-      }
-      store.activeCard = a;
-      await c.navigateTo(1);
-      await c.navigateTo(2);
+      expect(find.text('Card B'), findsOneWidget);
+      expect(find.text('Eszembe jutott'), findsOneWidget);
+      expect(find.text('Card A'), findsNothing);
+      expect(c.practiceAnswer!.note, 'Answer B');
+      expect(await c.selectPractice(a), isTrue);
       await tester.pumpAndSettle();
       expect(c.practiceAnswer!.cardId, 1);
       expect(c.practiceAnswer!.observation, 'attempted');
-      for (final text in ['Card A', 'Card B', 'Answer A', 'Answer B']) {
-        expect(find.text(text, findRichText: true), findsOneWidget);
-      }
+      expect(find.text('Card A'), findsOneWidget);
+      expect(find.text('Megpróbáltam'), findsOneWidget);
+      expect(find.text('Card B'), findsNothing);
+      expect(c.practiceAnswer!.note, 'Answer A');
+      expect(store.answers[1]!.note, 'Answer A');
+      expect(store.answers[2]!.note, 'Answer B');
+      expect(store.activeCard!.id, b.id);
       expect(store.entry.completed, isFalse);
     },
   );

@@ -1,3 +1,5 @@
+import 'practice_entry_store.dart';
+export 'practice_entry_store.dart';
 import '../../practice/application/practice_store.dart';
 
 class ReflectionEntry {
@@ -24,11 +26,7 @@ class ReflectionEntry {
   final PracticeSnapshot? snapshot;
   final String? observation;
   final bool completed;
-  bool get hasContent =>
-      mood != null ||
-      text.trim().isNotEmpty ||
-      observation != null ||
-      note.trim().isNotEmpty;
+  bool get hasContent => mood != null || text.trim().isNotEmpty;
   ReflectionEntry copyWith({
     int? mood,
     bool clearMood = false,
@@ -69,8 +67,13 @@ class ReflectionPracticeAnswer {
     this.observation,
     this.note = '',
     this.noteDocument,
+    this.entryId,
+    this.ownTitle,
   });
   final int reflectionId, cardId;
+  final int? entryId;
+  final String? ownTitle;
+  String? get snapshotTitle => title;
   final String cardText, note;
   final String? title, observation, noteDocument;
   bool get hasContent => observation != null || note.trim().isNotEmpty;
@@ -79,9 +82,14 @@ class ReflectionPracticeAnswer {
     bool clearObservation = false,
     String? note,
     String? noteDocument,
+    String? ownTitle,
+    bool clearOwnTitle = false,
+    int? entryId,
   }) => ReflectionPracticeAnswer(
     reflectionId: reflectionId,
     cardId: cardId,
+    entryId: entryId ?? this.entryId,
+    ownTitle: clearOwnTitle ? null : ownTitle ?? this.ownTitle,
     cardText: cardText,
     title: title,
     observation: clearObservation ? null : observation ?? this.observation,
@@ -95,10 +103,14 @@ class ReflectionPracticeView {
     required this.live,
     this.activeCard,
     this.answers = const [],
+    this.selectedCardId,
+    this.cards = const [],
   });
   final bool live;
   final PracticeCard? activeCard;
   final List<ReflectionPracticeAnswer> answers;
+  final int? selectedCardId;
+  final List<PracticeCard> cards;
 }
 
 abstract interface class ReflectionStore {
@@ -112,4 +124,17 @@ abstract interface class ReflectionStore {
   );
   Future<void> saveDraft(ReflectionEntry entry);
   Future<void> finish(ReflectionEntry entry);
+}
+
+/// Optional wizard capability; older test/feature stores retain their API.
+abstract interface class ReflectionPracticeSelectionStore {
+  Future<void> selectPractice(int reflectionId, PracticeCard card);
+}
+
+abstract interface class ReflectionWritingStore {
+  Future<void> saveWriting(ReflectionEntry entry);
+}
+
+abstract interface class ReflectionPracticeEntryProvider {
+  PracticeEntryStore get practiceEntries;
 }

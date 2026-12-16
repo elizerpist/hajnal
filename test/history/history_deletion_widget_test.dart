@@ -212,6 +212,8 @@ void main() {
       await shot('closed-chapter-expanded');
       await tester.tap(find.text('Egyedi pánikjegyzet'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Bejegyzés menüje').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Törlés'));
       await tester.pumpAndSettle();
       await shot('event-deletion-confirmation');
@@ -256,12 +258,16 @@ void main() {
       expect(find.byTooltip('Időszak törlése'), findsNothing);
       await tester.tap(find.text('Egyedi jegyzet'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Bejegyzés menüje').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Törlés'));
       await tester.pumpAndSettle();
       expect(find.text('Pánikjegyzet törlése?'), findsOneWidget);
       await tester.tap(find.text('Mégse'));
       await tester.pumpAndSettle();
       expect(deletion.events, isEmpty);
+      await tester.tap(find.byTooltip('Bejegyzés menüje').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Törlés'));
       await tester.pumpAndSettle();
       deletion.fail = true;
@@ -280,6 +286,13 @@ void main() {
       );
       await tester.tap(find.byTooltip('Időszak törlése'));
       await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('Gyakorlat'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Mégse'));
       await tester.pumpAndSettle();
       expect(deletion.periods, isEmpty);
@@ -418,11 +431,15 @@ void main() {
     await tester.tap(find.text('Türelem'));
     await tester.pumpAndSettle();
     expect(find.text('Egy nap egyszerre', findRichText: true), findsOneWidget);
+    await tester.tap(find.byTooltip('Bejegyzés menüje').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Törlés'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mégse'));
     await tester.pumpAndSettle();
     expect(deletion.events, isEmpty);
+    await tester.tap(find.byTooltip('Bejegyzés menüje').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Törlés'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Törlés').last);
