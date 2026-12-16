@@ -1,0 +1,19 @@
+{
+  "sourceSha": "ed3257b5903daf82df652371f0e76d6fce551121",
+  "run": 49781725945,
+  "url": "https://github.com/elizerpist/hajnal/actions/runs/49781725945",
+  "gate": "mode1 first_open painted intermediates > 1",
+  "nativeIntermediates": [
+    12,
+    287,
+    290
+  ],
+  "paintedIntermediates": [
+    12.0
+  ],
+  "nextCallbackGapUs": 228631,
+  "nextCallbackNativeStage": "end",
+  "privacyStatus": 0,
+  "p2PracticeMeasured": false,
+  "accepted": false
+}

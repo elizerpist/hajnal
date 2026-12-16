@@ -25,7 +25,9 @@ Rect paintedRect(Finder finder) {
 }
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // Paint native-requested IME frames between explicit pumps, as the app does.
+  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   testWidgets('synthetic native IME opening geometry in modes 1 and 3', (
     tester,
   ) async {

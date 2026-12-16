@@ -249,3 +249,22 @@ A javított natív teszt célzott elemzése hibamentes. Két SDK/emulátor nélk
 shell-regresszió igazolja az élő ACK-folyamatot, a régi bizonyíték törlését
 és a gyűjtőhiba miatti korai hibaleállást; 2/2 PASS. Ez a kis kontroll a
 normál ci_verify.sh része. Nem helyettesíti a valódi Android-mérést.
+
+A `ed3257b5903daf82df652371f0e76d6fce551121` közös forrás teljes CI-je
+(`49780014933`) **zöld**: 1679 Flutter-teszt, statikus elemzés, codegen és
+schema24 egyezés. A natív `49780021722` futás Kotlin 2.0.21 plugin-portálos
+letöltési hibánál megállt, teszt nem indult. A hivatalos URL újra HTTP200
+válasza után egyetlen tudatos újraindítás következett (`49781725945`).
+Ebben a régi V6 kontroll első nyitásánál csak egy festett köztes minta volt;
+P2/G a fail-fast miatt nem indult. Privacy-kontroll: PASS. Nem elfogadott mérés.
+
+A nyers native gen1 események három köztes insetet adtak (12,287,290), a
+festett napló csak 12-t; a következő callback 228631 µs múlva már end volt.
+A Flutter 3.41.4 Live binding alapértelmezett `fadePointers` szabálya a
+natív-only frame-eket kihagyja; a pump(16ms) külön valós Timer után vár
+vsyncet. A mérés medián mintatávolsága ezért 33,3 ms. A teszt közös bindingja
+most explicit `fullyLive`, az apphoz hasonló natív frame-engedéllyel. Nem
+változik Android animációidő, appkód, pumpciklus vagy geometriai küszöb;
+nincs bemelegítő nyitás vagy automatikus ismétlés. A konfiguráció egyetlen
+tulajdonosát a normál Python harness-kör külön ellenőrzi. Az új forráson
+új teljes CI és natív kontroll szükséges a HUMAN előtt.

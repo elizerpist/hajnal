@@ -70,6 +70,16 @@ elif args[:2] == ['shell', 'run-as'] and args[-2] == 'touch':
 
 
 class NativeImeHarnessTest(unittest.TestCase):
+    def test_native_requested_frames_are_enabled_before_registering_tests(self):
+        source = (ROOT / 'integration_test/reflection_v6_ime_test.dart').read_text()
+        initialization = 'final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();'
+        policy = 'binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;'
+        self.assertIn(initialization, source)
+        self.assertIn(policy, source)
+        self.assertEqual(source.count('framePolicy ='), 1)
+        self.assertLess(source.index(initialization), source.index(policy))
+        self.assertLess(source.index(policy), source.index('testWidgets('))
+
     def run_harness(self, *, foreground):
         with tempfile.TemporaryDirectory(prefix='hajnal-native-harness-') as name:
             root = Path(name)
