@@ -1,0 +1,18 @@
+{
+  "exitCode": 0,
+  "scope": "BackupFiles.kt only; no APK or Gradle build",
+  "kotlin": "2.2.20 (same as android/settings.gradle.kts)",
+  "androidSdk": 36,
+  "flutterEmbedding": "Flutter 3.41.4 Android ARM64 flutter.jar",
+  "sourceSha256": "5d757564b780a40989ede40df7a6d7a69d8719b169c7268a1e035eb91ddb0f6c",
+  "classJarSha256": "6ce0764ce993e9c1fca896c17b9b67a431e7c037e2affd7bff78520c036a122b",
+  "publicApiVerified": [
+    "O_RDONLY",
+    "O_NOFOLLOW",
+    "O_NONBLOCK",
+    "S_ISDIR",
+    "S_ISREG",
+    "fstat",
+    "fsync"
+  ]
+}

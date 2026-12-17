@@ -19,6 +19,12 @@ void main() {
     expect(android, contains('ACTION_CREATE_DOCUMENT'));
     expect(android, contains('Executors.newSingleThreadExecutor'));
     expect(android, contains('OsConstants.O_NOFOLLOW'));
+    expect(android, isNot(contains('OsConstants.O_DIRECTORY')));
+    expect(android, contains('OsConstants.O_NONBLOCK'));
+    expect(
+      android,
+      contains('require(OsConstants.S_ISDIR(Os.fstat(parentFd).st_mode))'),
+    );
     expect(android, contains('Os.fsync'));
     expect(android, contains('DocumentsContract.deleteDocument'));
     expect(android, contains('target?.delete()'));

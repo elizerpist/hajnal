@@ -587,3 +587,32 @@ explicit sémadump + v25 referenciával diff **exit0/eltérés nélkül**;
 Nincs új teljes helyi regresszió, tesztgyengítés vagy mérőharness. A változatlan
 alkalmazáskód teljes teszteredményének eredeti SHA-ja fent szerepel; az új
 pontos kiadási SHA a változatlan teljes workflow-kaput kapja.
+
+### Harmadik futás: teljes kapu zöld, Android public API fordítási hiba
+
+[50114457898](https://github.com/elizerpist/hajnal/actions/runs/50114457898),
+forrás `d33fc58de161b17a53cc0dcd1fafebb37c6ee6e2`, job154519839943.
+A teljes kapu PASS: statikus elemzés0jelzés/29.7s, **1887/1887 Flutter PASS,
+09:47**, build_runner/generált DB-kód és teljes v25 sémadiff eltérés nélkül.
+A sémadump javítása ténylegesen átment; aláírt fordítás17:45:54 UTC-től.
+A Kotlin-fordító két `Unresolved reference O_DIRECTORY` hibát jelzett
+BackupFiles.kt199/206 sorokon, `:app:compileProfileKotlin`, exit1, 17:48:03UTC.
+Ez alkalmazáskód API-kompatibilitási hiba volt; kész APK még nincs.
+
+Kompakt gazda: `BackupFiles.sync`, az egyetlen natív syncPath-adapter.
+Az SDK36 tényleges android.jar OsConstants API-ja javap-pal ellenőrizve:
+O_DIRECTORY nem publikus, O_NOFOLLOW/O_NONBLOCK/S_ISDIR/S_ISREG elérhető.
+A megnyitás publikus O_RDONLY|O_NOFOLLOW|O_NONBLOCK flaget kap; a megnyitott
+fájl vagy könyvtár típusellenőrzése és fsync-je megmarad. A parent descriptor
+külön S_ISDIR ellenőrzést kap fsync előtt. Nincs symlink-, tartóssági vagy
+capture-védelem gyengítés, nincs új numerikus platformkonstans.
+
+Célzott helyi bizonyítás: a **teljes BackupFiles.kt külön Kotlin2.2.20 fordítása
+az Android36 SDK és Flutter3.41.4 embedding ellenében exit0** (azonos Kotlin,
+mint a repóban), kizárólag JVM osztály/JAR, nem helyi APK/Gradle-build.
+Az érintett `platform_backup_boundary_test` kibővített feltételekkel **1/1PASS**,
+a formátum0változás és git diff --check zöld. A feltételek szigorodtak: a
+nem publikus konstans tiltott, a parent típusellenőrzés és symlinktiltás kötelező.
+Bizonyítás: android-backupfiles-compile.json, android-directory-fix-test.log.
+Nincs új teljes helyi regresszió, natív/vizuális audit vagy mérőharness.
+A javított pontos SHA új attempt1 kiadási futást kap a teljes, változatlan kapukkal.

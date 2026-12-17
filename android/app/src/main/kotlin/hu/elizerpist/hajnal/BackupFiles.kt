@@ -195,16 +195,18 @@ class BackupFiles(private val activity: Activity) {
     }
 
     private fun sync(file: File, directory: Boolean) {
-        val fd = Os.open(file.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or
-            (if (directory) OsConstants.O_DIRECTORY else 0), 0)
+        val fd = Os.open(file.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or OsConstants.O_NONBLOCK, 0)
         try {
             val mode = Os.fstat(fd).st_mode
             require(if (directory) OsConstants.S_ISDIR(mode) else OsConstants.S_ISREG(mode))
             Os.fsync(fd)
         } finally { Os.close(fd) }
         val parent = file.parentFile ?: return
-        val parentFd = Os.open(parent.path, OsConstants.O_RDONLY or OsConstants.O_DIRECTORY or OsConstants.O_NOFOLLOW, 0)
-        try { Os.fsync(parentFd) } finally { Os.close(parentFd) }
+        val parentFd = Os.open(parent.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW or OsConstants.O_NONBLOCK, 0)
+        try {
+            require(OsConstants.S_ISDIR(Os.fstat(parentFd).st_mode))
+            Os.fsync(parentFd)
+        } finally { Os.close(parentFd) }
     }
 
     private fun run(result: MethodChannel.Result, action: () -> Any?) {
