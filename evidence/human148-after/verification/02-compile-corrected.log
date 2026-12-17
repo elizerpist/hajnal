@@ -1,0 +1,764 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Waiting for another flutter command to release the startup lock...
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:05 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: one view contract extent feeds domain and every world boundary
+00:05 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: station schema upgrade remains owned by the core database
+00:05 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: board persistence and presentation artwork each have one owner
+00:07 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:08 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:08 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:10 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:11 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:12 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:15 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:15 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:15 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:15 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:15 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:15 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:16 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed [E]
+  Expected: true
+    Actual: <false>
+  lib/features/practice/presentation/practice_manager.dart: ../../../core/theme/hajnal_theme.dart
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/boundary_test.dart 1140:11        main.<fn>
+
+00:21 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/csillag_stations_boundary_test.dart: station metadata has one domain owner and no runtime handoff index
+00:30 +18 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:33 +19 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:33 +20 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:33 +21 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:33 +22 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:33 +23 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:33 +24 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:37 +25 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:37 +26 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meeting UI and application do not depend on storage adapters
+00:37 +27 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:37 +28 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:37 +29 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:37 +30 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meetings and sponsor planning use the same calendar and view switch owner
+00:37 +31 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:37 +32 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: the viewport listener factory is distinct from file creation
+00:37 +33 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: typed practice title delegation does not permit file renames
+00:37 +34 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: system surface services scope is passive and has one owner
+00:37 +35 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: only the history viewport imports the indexed presentation list
+00:37 +36 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: writing fields and history reuse one editor and one inset owner
+00:37 +37 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:37 +38 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:41 +39 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:41 +40 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:41 +41 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+00:41 +42 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+00:41 +43 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+00:41 +44 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+00:42 +45 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:42 +46 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:42 +47 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:42 +48 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:42 +49 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:45 +50 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:47 +51 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:51 +52 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:51 +53 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic daily slot and private draft have one transactional owner
+00:52 +54 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:55 +55 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:55 +56 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:56 +57 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+01:01 +58 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+01:01 +59 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+01:04 +60 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+01:06 +61 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:09 +62 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:09 +63 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: stats and practice actions use one shared compact gap
+01:09 +64 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:15 +65 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:22 +66 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+01:22 +67 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+01:23 +68 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+01:26 +69 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo decoration is resolved by the shared theme
+01:26 +70 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo title writes follow the existing owner checked voice path
+01:26 +71 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:26 +72 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:29 +73 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:30 +74 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:31 +75 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: walk prototype has no persistence or old board dependencies
+01:31 +76 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: hybrid resources are prepared outside painters and share one cache
+01:31 +77 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: one state write path, framework camera and isolated actor repaint
+01:31 +78 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: quality observes rendered frames without creating an idle frame loop
+01:31 +79 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: render preparation exposes only bounded UI geometry symbols
+01:39 +80 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V5 consumes one IME transition and clears every gesture lifecycle
+01:40 +81 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V4 keeps one editor and a read-only live practice projection
+01:40 +82 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: practice answers have one bound-ID write path and no live snapshot mutation
+01:40 +83 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: v2 reflection opts into the shared keyboard rail and keeps storage out of UI
+01:40 +84 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: reflection keeps editor, inset, voice and storage at their existing boundaries
+01:42 +85 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_playback_boundary_test.dart: voice playback is session tagged and seek remains in the audio port
+01:46 +86 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart: V5 keeps one seek owner and the active recorder supplies amplitude
+01:50 +87 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: one sample-driven IME owner feeds a stable clipped editor host
+01:50 +88 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: V6 header opening consumes full shared progress without local timer
+01:51 +89 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: iOS reports completion metadata through the existing IME channel
+01:54 +90 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v6_boundary_test.dart: V6 waveform expands supplied bounds and clips one shared painter
+01:59 +91 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: reflection and panic use one full page writing geometry and mode control
+01:59 +92 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 navigation has semantic stations and one live breathing owner
+01:59 +93 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 background paging preserves the shared editor gesture boundary
+02:03 +94 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_storage_boundary_test.dart: one versioned survival owner uses ports and the shared voice engine
+02:06 +95 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: survival SVG roles use the shared loader and global visual policy
+02:06 +96 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: legacy artwork is outside the SafeArea and covers the page
+02:11 +97 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice entry is independent and historical editing uses neutral store
+02:14 +98 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice card intents keep one transactional writer and shared menu
+02:14 +99 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: one reader and event menu serve timeline and calendar without owning storage
+02:14 +100 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: history day markers reuse the onboarding visual token without the calendar rail
+02:24 +101 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/daily_slots_boundary_test.dart: daily slots share one read policy without merging historical owners
+02:27 +102 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: the shared event owner guard can only read an exact original pair
+02:27 +103 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: history resolves the exact original event once for menu and reader
+02:31 +104 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/calendar_boundary_test.dart: both calendar adapters reuse one navigation and picker owner
+02:36 +105 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_timeline_boundary_test.dart: month navigation keeps one lazy viewport and the shared menu surface
+02:40 +106 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: discussed sponsor topic is a filterable event with its original id and text
+02:40 +107 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: follows restart only while following the current period
+02:40 +108 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: events and note count share the same underlying period
+02:41 +109 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: filter persists across periods and equal dates have stable ids
+02:41 +110 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: deleting selected closed chapter selects its neighbour and resumes active following
+02:45 +111 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: individual deletion cascades only its audio and creates cleanup task
+02:45 +112 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: closed period deletes its content atomically but preserves schedule and active period
+02:45 +113 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: attendance revocation uses shared meeting owner after stopping audio
+02:45 +114 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: real meeting revocation preserves notes and voice
+02:46 +115 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: failed private audio cleanup remains queued and removes the file on retry
+02:47 +116 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: period delete resolves only due memories of that period inside the transaction
+02:49 +117 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture sponsor history event and its detail when requested
+02:49 +118 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture closed chapter trash and event deletion confirmation when requested
+02:49 +119 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+02:54 +120 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+03:00 +121 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: reflection title is loaded with completed history records
+03:01 +122 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: closed chapter controls fit a narrow screen at enlarged text
+03:01 +123 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database.
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:11029:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart:81:26)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+03:02 +124 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+03:02 +125 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+03:06 +126 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+03:07 +127 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: v5 migration retains unlinked notes and links new notes to the active period
+03:08 +128 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: one live snapshot observes notes and the atomic restart
+03:09 +129 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: no period means note save fails without inserting an orphan
+03:14 +130 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_sponsor_integration_test.dart: discussion reacts once, and both deletion paths preserve other topics
+03:18 +131 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+03:25 +132 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+03:34 +133 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: large chapter builds a viewport of rows and both icons use the same filter
+03:36 +134 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: statistics keep full labels in a horizontal row and clear a collapsed filter
+03:36 +135 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: history remains usable on a small screen with enlarged text
+03:38 +136 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: custom reflection titles appear in every layout and detail
+03:39 +137 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: dashboard history button opens and returns to the dashboard
+03:40 +138 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: the page keeps month index active across calendar filters and periods
+03:43 +139 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: committed note updates both views and statistics without reopening
+03:45 +140 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: A pins and replaces month while B prints the date spine once per day
+03:46 +141 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: timeline, calendar, full note popup, stats and chapter swipe share live data
+04:02 +141 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 Hónapsáv: 13/1033 event tiles mounted including cache
+T3 Dátumgerinc: 15/1033 event tiles mounted including cache
+T3 Hónapmutató: 12/1033 event tiles mounted including cache
+04:03 +142 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 December jump: 14/1033 event tiles mounted including cache
+04:11 +143 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: all layouts retain the shared detail edit meeting and delete actions
+04:11 +144 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: all layouts retain the shared detail edit meeting and delete actions
+04:17 +145 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.reflection width320.0 single tap reads without keyboard then edits exact saved ID
+04:18 +146 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.reflection width320.0 single tap reads without keyboard then edits exact saved ID
+04:20 +147 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:21 +148 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:22 +149 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:22 +150 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:23 +151 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:23 +152 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:23 +153 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:23 +154 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:24 +155 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:25 +156 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:26 +157 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+04:26 +158 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════
+The following TestFailure was thrown running a test:
+Expected: '2026. január'
+  Actual: '2025. december'
+   Which: is different.
+          Expected: 2026. január
+            Actual: 2025. decembe ...
+                       ^
+           Differ at offset 3
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart:831:15)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart line 831
+The test description was:
+  C December and narrow expanded many-month evidence preserves
+  the active layout
+═════════════════════════════════════════════════════════════════
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: '2026. január'
+  Actual: '2025. december'
+   Which: is different.
+          Expected: 2026. január
+            Actual: 2025. decembe ...
+                       ^
+           Differ at offset 3
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart:831:15)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart line 831
+The test description was:
+  C December and narrow expanded many-month evidence preserves the active layout
+════════════════════════════════════════════════════════════════════════════════════════════════════
+04:29 +158 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C December and narrow expanded many-month evidence preserves the active layout [E]
+  Test failed. See exception logs above.
+  The test description was: C December and narrow expanded many-month evidence preserves the active layout
+
+04:30 +158 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=false scale=1.0
+04:32 +159 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=false scale=1.8
+04:32 +160 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=true scale=1.0
+04:33 +161 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=true scale=1.8
+04:33 +162 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: calendar removes only its inner rail and keeps round selected/today plus same-day events
+04:35 +163 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: fixture can rename and period menu does not toggle stats
+04:42 +164 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: fixture can rename and period menu does not toggle stats
+04:42 +165 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: period menu renames exact active ID and clears to its original label
+04:45 +166 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: period menu renames exact closed ID and clears to its original label
+04:48 +167 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: period menu renames exact closed ID and clears to its original label
+04:48 +168 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: period menu renames exact closed ID and clears to its original label
+04:48 +169 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: rename retries in place then updates the open reader and underlying filtered list
+04:52 +170 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: practice has its own metric label, count and filter on the same day
+04:54 +171 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/period_name_test.dart: closed period exact ID name survives closing and reopening SQLite
+04:55 +172 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: reader close preserves an already scrolled timeline list
+04:56 +173 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: reader close preserves an already scrolled timeline list
+04:56 +174 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: reader close preserves an already scrolled timeline list
+05:06 +175 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/daily_slots_v25_migration_test.dart: v24 upgrades additively, freezing UTC panic day and preserving duplicate IDs/voice/name roundtrip
+05:10 +176 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_timeline_test.dart: short lists have no synthetic travel and retain a requested month
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown running a test:
+A SemanticsHandle was active at the end of the test.
+All SemanticsHandle instances must be disposed by calling dispose() on the SemanticsHandle.
+
+When the exception was thrown, this was the stack:
+#0      WidgetTester._verifySemanticsHandlesWereDisposed (package:flutter_test/src/widget_tester.dart:1074:7)
+#1      WidgetTester._endOfTestVerifications (package:flutter_test/src/widget_tester.dart:1063:5)
+#2      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1698:22)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  short lists have no synthetic travel and retain a requested month
+════════════════════════════════════════════════════════════════════════════════════════════════════
+05:15 +176 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_timeline_test.dart: short lists have no synthetic travel and retain a requested month [E]
+  Test failed. See exception logs above.
+  The test description was: short lists have no synthetic travel and retain a requested month
+
+05:15 +176 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_timeline_test.dart: a short final month clamps to its real bottom and survives bounce
+05:18 +177 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:37 +178 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:49 +179 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:05 +180 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:07 +180 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true)
+══╡ EXCEPTION CAUGHT BY ANIMATION LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown while notifying listeners for AnimationController:
+A RenderAnimatedSize was mutated in its own performLayout implementation.
+A RenderObject must not re-dirty itself while still being laid out.
+The RenderObject being mutated was:
+  RenderAnimatedSize#a1ae3 relayoutBoundary=up4 NEEDS-LAYOUT NEEDS-PAINT
+Consider using the LayoutBuilder widget to dynamically change a subtree during layout.
+
+When the exception was thrown, this was the stack:
+#0      RenderObject._debugCanPerformMutations.<anonymous closure> (package:flutter/src/rendering/object.dart:2244:9)
+#1      RenderObject._debugCanPerformMutations (package:flutter/src/rendering/object.dart:2289:6)
+#2      RenderObject.markNeedsLayout (package:flutter/src/rendering/object.dart:2522:12)
+#3      RenderBox.markNeedsLayout (package:flutter/src/rendering/box.dart:2860:11)
+#4      new RenderAnimatedSize.<anonymous closure> (package:flutter/src/rendering/animated_size.dart:92:15)
+#5      AnimationLocalListenersMixin.notifyListeners (package:flutter/src/animation/listener_helpers.dart:160:19)
+#6      AnimationController._animateToInternal (package:flutter/src/animation/animation_controller.dart:677:9)
+#7      AnimationController.forward (package:flutter/src/animation/animation_controller.dart:484:12)
+#8      RenderAnimatedSize._restartAnimation (package:flutter/src/rendering/animated_size.dart:311:17)
+#9      RenderAnimatedSize._layoutStable (package:flutter/src/rendering/animated_size.dart:332:7)
+#10     RenderAnimatedSize.performLayout (package:flutter/src/rendering/animated_size.dart:264:9)
+#11     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#12     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#13     RenderFlex._computeSizes (package:flutter/src/rendering/flex.dart:1237:28)
+#14     RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:1329:32)
+#15     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#16     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:449:14)
+#17     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#18     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#19     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#20     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#21     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:645:43)
+#22     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:680:12)
+#23     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2616:7)
+#24     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#25     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#26     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2133:27)
+#27     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:495:5)
+#28     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#29     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#30     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:1960:9)
+#33     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#34     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:1949:27)
+#35     WidgetTester.pump.<anonymous closure> (package:flutter_test/src/widget_tester.dart:652:53)
+#38     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#39     WidgetTester.pump (package:flutter_test/src/widget_tester.dart:652:27)
+#40     main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:59:22)
+<asynchronous suspension>
+#41     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#42     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+The AnimationController notifying listeners was:
+  AnimationController#c2206(⏮ 1.000; paused)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY ANIMATION LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown while notifying listeners for AnimationController:
+A RenderAnimatedSize was mutated in its own performLayout implementation.
+A RenderObject must not re-dirty itself while still being laid out.
+The RenderObject being mutated was:
+  RenderAnimatedSize#a1ae3 relayoutBoundary=up4 NEEDS-LAYOUT NEEDS-PAINT
+Consider using the LayoutBuilder widget to dynamically change a subtree during layout.
+
+When the exception was thrown, this was the stack:
+#0      RenderObject._debugCanPerformMutations.<anonymous closure> (package:flutter/src/rendering/object.dart:2244:9)
+#1      RenderObject._debugCanPerformMutations (package:flutter/src/rendering/object.dart:2289:6)
+#2      RenderObject.markNeedsLayout (package:flutter/src/rendering/object.dart:2522:12)
+#3      RenderBox.markNeedsLayout (package:flutter/src/rendering/box.dart:2860:11)
+#4      new RenderAnimatedSize.<anonymous closure> (package:flutter/src/rendering/animated_size.dart:92:15)
+#5      AnimationLocalListenersMixin.notifyListeners (package:flutter/src/animation/listener_helpers.dart:160:19)
+#6      AnimationController._animateToInternal (package:flutter/src/animation/animation_controller.dart:677:9)
+#7      AnimationController.forward (package:flutter/src/animation/animation_controller.dart:484:12)
+#8      RenderAnimatedSize._restartAnimation (package:flutter/src/rendering/animated_size.dart:311:17)
+#9      RenderAnimatedSize._layoutChanged (package:flutter/src/rendering/animated_size.dart:352:7)
+#10     RenderAnimatedSize.performLayout (package:flutter/src/rendering/animated_size.dart:266:9)
+#11     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#12     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#13     RenderFlex._computeSizes (package:flutter/src/rendering/flex.dart:1237:28)
+#14     RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:1329:32)
+#15     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#16     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:449:14)
+#17     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#18     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#19     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#20     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#21     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:645:43)
+#22     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:680:12)
+#23     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2616:7)
+#24     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#25     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#26     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2133:27)
+#27     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:495:5)
+#28     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#29     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#30     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:1960:9)
+#33     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#34     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:1949:27)
+#35     WidgetTester.pump.<anonymous closure> (package:flutter_test/src/widget_tester.dart:652:53)
+#38     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#39     WidgetTester.pump (package:flutter_test/src/widget_tester.dart:652:27)
+#40     main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:72:22)
+<asynchronous suspension>
+#41     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#42     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+The AnimationController notifying listeners was:
+  AnimationController#c2206(⏮ 1.000; paused)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY ANIMATION LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown while notifying listeners for AnimationController:
+A RenderAnimatedSize was mutated in its own performLayout implementation.
+A RenderObject must not re-dirty itself while still being laid out.
+The RenderObject being mutated was:
+  RenderAnimatedSize#a1ae3 relayoutBoundary=up4 NEEDS-LAYOUT NEEDS-PAINT
+Consider using the LayoutBuilder widget to dynamically change a subtree during layout.
+
+When the exception was thrown, this was the stack:
+#0      RenderObject._debugCanPerformMutations.<anonymous closure> (package:flutter/src/rendering/object.dart:2244:9)
+#1      RenderObject._debugCanPerformMutations (package:flutter/src/rendering/object.dart:2289:6)
+#2      RenderObject.markNeedsLayout (package:flutter/src/rendering/object.dart:2522:12)
+#3      RenderBox.markNeedsLayout (package:flutter/src/rendering/box.dart:2860:11)
+#4      new RenderAnimatedSize.<anonymous closure> (package:flutter/src/rendering/animated_size.dart:92:15)
+#5      AnimationLocalListenersMixin.notifyListeners (package:flutter/src/animation/listener_helpers.dart:160:19)
+#6      AnimationController._animateToInternal (package:flutter/src/animation/animation_controller.dart:677:9)
+#7      AnimationController.forward (package:flutter/src/animation/animation_controller.dart:484:12)
+#8      RenderAnimatedSize._restartAnimation (package:flutter/src/rendering/animated_size.dart:311:17)
+#9      RenderAnimatedSize._layoutUnstable (package:flutter/src/rendering/animated_size.dart:371:7)
+#10     RenderAnimatedSize.performLayout (package:flutter/src/rendering/animated_size.dart:268:9)
+#11     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#12     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#13     RenderFlex._computeSizes (package:flutter/src/rendering/flex.dart:1237:28)
+#14     RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:1329:32)
+#15     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#16     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:449:14)
+#17     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#18     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#19     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#20     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#21     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:645:43)
+#22     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:680:12)
+#23     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2616:7)
+#24     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#25     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#26     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2133:27)
+#27     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:495:5)
+#28     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#29     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#30     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:1960:9)
+#33     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#34     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:1949:27)
+#35     WidgetTester.pump.<anonymous closure> (package:flutter_test/src/widget_tester.dart:652:53)
+#38     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#39     WidgetTester.pump (package:flutter_test/src/widget_tester.dart:652:27)
+#40     main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:83:22)
+<asynchronous suspension>
+#41     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#42     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+The AnimationController notifying listeners was:
+  AnimationController#c2206(⏮ 1.000; paused)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY ANIMATION LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown while notifying listeners for AnimationController:
+A RenderAnimatedSize was mutated in its own performLayout implementation.
+A RenderObject must not re-dirty itself while still being laid out.
+The RenderObject being mutated was:
+  RenderAnimatedSize#a1ae3 relayoutBoundary=up4 NEEDS-LAYOUT NEEDS-PAINT
+Consider using the LayoutBuilder widget to dynamically change a subtree during layout.
+
+When the exception was thrown, this was the stack:
+#0      RenderObject._debugCanPerformMutations.<anonymous closure> (package:flutter/src/rendering/object.dart:2244:9)
+#1      RenderObject._debugCanPerformMutations (package:flutter/src/rendering/object.dart:2289:6)
+#2      RenderObject.markNeedsLayout (package:flutter/src/rendering/object.dart:2522:12)
+#3      RenderBox.markNeedsLayout (package:flutter/src/rendering/box.dart:2860:11)
+#4      new RenderAnimatedSize.<anonymous closure> (package:flutter/src/rendering/animated_size.dart:92:15)
+#5      AnimationLocalListenersMixin.notifyListeners (package:flutter/src/animation/listener_helpers.dart:160:19)
+#6      AnimationController._animateToInternal (package:flutter/src/animation/animation_controller.dart:677:9)
+#7      AnimationController.forward (package:flutter/src/animation/animation_controller.dart:484:12)
+#8      RenderAnimatedSize._restartAnimation (package:flutter/src/rendering/animated_size.dart:311:17)
+#9      RenderAnimatedSize._layoutUnstable (package:flutter/src/rendering/animated_size.dart:371:7)
+#10     RenderAnimatedSize.performLayout (package:flutter/src/rendering/animated_size.dart:268:9)
+#11     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#12     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#13     RenderFlex._computeSizes (package:flutter/src/rendering/flex.dart:1237:28)
+#14     RenderFlex.performLayout (package:flutter/src/rendering/flex.dart:1329:32)
+#15     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#16     _RenderLayoutBuilder.performLayout (package:flutter/src/widgets/layout_builder.dart:449:14)
+#17     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#18     RenderPadding.performLayout (package:flutter/src/rendering/shifted_box.dart:262:12)
+#19     RenderObject.layout (package:flutter/src/rendering/object.dart:2768:7)
+#20     ChildLayoutHelper.layoutChild (package:flutter/src/rendering/layout_helper.dart:62:11)
+#21     RenderStack._computeSize (package:flutter/src/rendering/stack.dart:645:43)
+#22     RenderStack.performLayout (package:flutter/src/rendering/stack.dart:680:12)
+#23     RenderObject._layoutWithoutResize (package:flutter/src/rendering/object.dart:2616:7)
+#24     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1174:18)
+#25     PipelineOwner.flushLayout (package:flutter/src/rendering/object.dart:1187:15)
+#26     AutomatedTestWidgetsFlutterBinding.drawFrame (package:flutter_test/src/binding.dart:2133:27)
+#27     RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:495:5)
+#28     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#29     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#30     AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:1960:9)
+#33     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#34     AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:1949:27)
+#35     WidgetTester.pumpAndSettle.<anonymous closure> (package:flutter_test/src/widget_tester.dart:719:23)
+#38     TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#39     WidgetTester.pumpAndSettle (package:flutter_test/src/widget_tester.dart:712:27)
+#40     main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:85:22)
+<asynchronous suspension>
+#41     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#42     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
+
+The AnimationController notifying listeners was:
+  AnimationController#c2206(⏮ 1.000; paused)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: 'Multiple exceptions (4) were detected during the running of the current test, and at
+least one was unexpected.'
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:87:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart line 87
+The test description was:
+  stats animate both directions and move the list (reduced=true)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+06:10 +180 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:10 +180 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true) [E]
+  Test failed. See exception logs above.
+  The test description was: stats animate both directions and move the list (reduced=true)
+
+06:16 +180 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: short start reader uses content height; long reader stops at the actual card anchor
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: a numeric value within <0.0001> of <151.0>
+  Actual: <390.0>
+   Which:  differs by <239.0>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:136:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart line 136
+The test description was:
+  short start reader uses content height; long reader stops at the actual card anchor
+════════════════════════════════════════════════════════════════════════════════════════════════════
+06:16 +180 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:16 +180 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: short start reader uses content height; long reader stops at the actual card anchor [E]
+  Test failed. See exception logs above.
+  The test description was: short start reader uses content height; long reader stops at the actual card anchor
+
+06:16 +180 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: small anchored reader reserves text and buttons before audio
+
+Warning: A call to tap() with finder "Found 1 widget with text "Pánikjegyzet": [
+  Text("Pánikjegyzet", inherit: true, color: Color(alpha: 1.0000, red: 0.1373, green: 0.1176, blue: 0.3804, colorSpace: ColorSpace.sRGB), backgroundColor: Color(alpha: 0.0000, red: 0.0000, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB), family: Roboto, size: 14.0, weight: 700, style: normal, letterSpacing: 0.0, height: 1.3x, decoration: TextDecoration.none, overflow: ellipsis, maxLines: 1, dependencies: [DefaultSelectionStyle, DefaultTextStyle, MediaQuery, _ScrollableScope]),
+]" derived an Offset (Offset(140.8, 480.9)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+Indeed, Offset(140.8, 480.9) is outside the bounds of the root of the render tree, Size(320.0, 480.0).
+The finder corresponds to this RenderBox: RenderParagraph#b9f38 relayoutBoundary=up1
+The hit test result at that offset is: HitTestResult(HitTestEntry<HitTestTarget>#bf704(_ReusableRenderView#bfa75), HitTestEntry<HitTestTarget>#6cc92(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1075:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:199:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: No element
+
+When the exception was thrown, this was the stack:
+#0      Iterable.single (dart:core/iterable.dart:694:25)
+#1      WidgetController.getSize (package:flutter_test/src/controller.dart:2171:47)
+#2      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart:202:10)
+<asynchronous suspension>
+#3      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#4      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  small anchored reader reserves text and buttons before audio
+════════════════════════════════════════════════════════════════════════════════════════════════════
+06:17 +180 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:17 +180 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: small anchored reader reserves text and buttons before audio [E]
+  Test failed. See exception logs above.
+  The test description was: small anchored reader reserves text and buttons before audio
+
+06:18 +181 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:20 +182 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:21 +183 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:23 +184 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:35 +185 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:35 +186 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:52 +187 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:56 +188 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:07 +189 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:08 +190 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:20 +191 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:20 +192 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:29 +192 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding clamps both ends and does not select future days
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following _TypeError was thrown running a test:
+type 'RawTooltip' is not a subtype of type 'IconButton' in type cast
+
+When the exception was thrown, this was the stack:
+#0      WidgetController.widget (package:flutter_test/src/controller.dart:823:44)
+#1      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart:88:14)
+<asynchronous suspension>
+#2      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#3      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  onboarding clamps both ends and does not select future days
+════════════════════════════════════════════════════════════════════════════════════════════════════
+07:29 +192 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:29 +192 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding clamps both ends and does not select future days [E]
+  Test failed. See exception logs above.
+  The test description was: onboarding clamps both ends and does not select future days
+
+07:31 +193 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:36 +193 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding calendar owns all four drags and leaves selected day intact
+
+Warning: A call to drag() with finder "Found 1 widget with key [<'outside-calendar'>]: [
+  SizedBox-[<'outside-calendar'>](width: Infinity, height: 70.0, renderObject: RenderConstrainedBox#dbf74 relayoutBoundary=up1),
+]" derived an Offset (Offset(400.0, 35.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderConstrainedBox#dbf74 relayoutBoundary=up1
+The hit test result at that offset is: HitTestResult(RenderPointerListener#b716f@Offset(400.0, 35.0), RenderSemanticsGestureHandler#d298b@Offset(400.0, 35.0), RenderPointerListener#d74b1@Offset(400.0, 35.0), _RenderScrollSemantics#c79b5@Offset(400.0, 35.0), RenderClipRect#4bc3b@Offset(400.0, 35.0), RenderCustomMultiChildLayoutBox#408b3@Offset(400.0, 35.0), _RenderInkFeatures#25c37@Offset(400.0, 35.0), RenderPhysicalModel#a0914@Offset(400.0, 35.0), RenderSemanticsAnnotations#86050@Offset(400.0, 35.0), RenderRepaintBoundary#a93ce@Offset(400.0, 35.0), RenderIgnorePointer#9beab@Offset(400.0, 35.0), RenderAnimatedOpacity#11242@Offset(400.0, 35.0), RenderAnimatedOpacity#cc975@Offset(400.0, 35.0), _RenderColoredBox#e69d0@Offset(400.0, 35.0), RenderAnimatedOpacity#c7cbe@Offset(400.0, 35.0), RenderIgnorePointer#ae149@Offset(400.0, 35.0), RenderAnimatedOpacity#7b7f7@Offset(400.0, 35.0), RenderRepaintBoundary#ce6d0@Offset(400.0, 35.0), RenderSemanticsAnnotations#b6e36@Offset(400.0, 35.0), RenderOffstage#59cbe@Offset(400.0, 35.0), RenderSemanticsAnnotations#79349@Offset(400.0, 35.0), _RenderTheater#78e9a@Offset(400.0, 35.0), RenderAbsorbPointer#9ad35@Offset(400.0, 35.0), RenderPointerListener#c4589@Offset(400.0, 35.0), RenderSemanticsAnnotations#d8ce3@Offset(400.0, 35.0), RenderSemanticsAnnotations#4df2b@Offset(400.0, 35.0), RenderSemanticsAnnotations#5ae16@Offset(400.0, 35.0), RenderSemanticsAnnotations#48766@Offset(400.0, 35.0), RenderTapRegionSurface#3d1e3@Offset(400.0, 35.0), RenderSemanticsAnnotations#f36f6@Offset(400.0, 35.0), RenderSemanticsAnnotations#f1ae6@Offset(400.0, 35.0), RenderRepaintBoundary#a390a@Offset(400.0, 35.0), HitTestEntry<HitTestTarget>#71843(_ReusableRenderView#dc7b2), HitTestEntry<HitTestTarget>#069ba(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart:219:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "drag()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+07:37 +194 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:43 +195 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:47 +195 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history calendar owns all four drags and leaves selected day intact
+
+Warning: A call to drag() with finder "Found 1 widget with key [<'outside-calendar'>]: [
+  SizedBox-[<'outside-calendar'>](width: Infinity, height: 70.0, renderObject: RenderConstrainedBox#61261 relayoutBoundary=up1),
+]" derived an Offset (Offset(400.0, 35.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderConstrainedBox#61261 relayoutBoundary=up1
+The hit test result at that offset is: HitTestResult(RenderPointerListener#5d174@Offset(400.0, 35.0), RenderSemanticsGestureHandler#31f19@Offset(400.0, 35.0), RenderPointerListener#6cee6@Offset(400.0, 35.0), _RenderScrollSemantics#da983@Offset(400.0, 35.0), RenderClipRect#e9b8a@Offset(400.0, 35.0), RenderCustomMultiChildLayoutBox#148de@Offset(400.0, 35.0), _RenderInkFeatures#5816c@Offset(400.0, 35.0), RenderPhysicalModel#25195@Offset(400.0, 35.0), RenderSemanticsAnnotations#5eec2@Offset(400.0, 35.0), RenderRepaintBoundary#0dab4@Offset(400.0, 35.0), RenderIgnorePointer#208db@Offset(400.0, 35.0), RenderAnimatedOpacity#883f3@Offset(400.0, 35.0), RenderAnimatedOpacity#aa0ae@Offset(400.0, 35.0), _RenderColoredBox#5b382@Offset(400.0, 35.0), RenderAnimatedOpacity#65ec2@Offset(400.0, 35.0), RenderIgnorePointer#5ad80@Offset(400.0, 35.0), RenderAnimatedOpacity#9bfaf@Offset(400.0, 35.0), RenderRepaintBoundary#b58e5@Offset(400.0, 35.0), RenderSemanticsAnnotations#04c7c@Offset(400.0, 35.0), RenderOffstage#dd344@Offset(400.0, 35.0), RenderSemanticsAnnotations#129cd@Offset(400.0, 35.0), _RenderTheater#a21d0@Offset(400.0, 35.0), RenderAbsorbPointer#308fb@Offset(400.0, 35.0), RenderPointerListener#b3c28@Offset(400.0, 35.0), RenderSemanticsAnnotations#6cf17@Offset(400.0, 35.0), RenderSemanticsAnnotations#22564@Offset(400.0, 35.0), RenderSemanticsAnnotations#a0304@Offset(400.0, 35.0), RenderSemanticsAnnotations#a9885@Offset(400.0, 35.0), RenderTapRegionSurface#9fdf7@Offset(400.0, 35.0), RenderSemanticsAnnotations#1273b@Offset(400.0, 35.0), RenderSemanticsAnnotations#71060@Offset(400.0, 35.0), RenderRepaintBoundary#fff6f@Offset(400.0, 35.0), HitTestEntry<HitTestTarget>#c49cf(_ReusableRenderView#dc7b2), HitTestEntry<HitTestTarget>#32242(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart:219:22)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "drag()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+07:47 +196 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+07:49 +197 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:00 +198 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:00 +199 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:00 +200 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:12 +201 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:14 +202 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:15 +203 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:36 +204 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:55 +205 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+08:58 +206 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+09:01 +207 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+09:10 +208 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+09:27 +209 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+09:28 +210 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+09:47 +211 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+10:17 +212 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+10:20 +213 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+10:25 +214 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+10:26 +215 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+10:26 +216 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+10:53 +217 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+11:04 +218 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+11:29 +219 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+unhandled error during finalization of test:
+/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart
+TestDeviceException(Shell subprocess crashed with SIGTERM (-15).)
+#0      FlutterTesterTestDevice.finished (package:flutter_tools/src/test/flutter_tester_device.dart:252:5)
+<asynchronous suspension>
+#1      FlutterTesterTestDevice.kill (package:flutter_tools/src/test/flutter_tester_device.dart:234:5)
+<asynchronous suspension>
+#2      FlutterPlatform._startTest.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:690:9)
+<asynchronous suspension>
+#3      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:11)
+<asynchronous suspension>
+#4      FlutterPlatform._startTest (package:flutter_tools/src/test/flutter_platform.dart:763:7)
+<asynchronous suspension>
+
+11:43 +220 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+11:51 +221 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+11:57 +222 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:00 +223 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:07 +224 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:16 +225 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:20 +226 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:25 +227 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:28 +228 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:33 +229 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:36 +230 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:38 +231 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+12:38 +231 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus - did not complete [E]
+12:38 +231 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact seeded negative owners from month index page menus - did not complete [E]
+12:38 +231 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from calendar page menus - did not complete [E]
+12:38 +231 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact seeded negative owners from calendar page menus - did not complete [E]
+12:38 +231 -7: Some tests failed.

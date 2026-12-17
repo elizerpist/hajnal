@@ -98,6 +98,32 @@ void main() {
     expect(writers, ['lib/core/theme/data/style_repository.dart']);
   });
 
+  test('stats and practice actions use one shared compact gap', () {
+    final definitions = File(
+      'lib/core/theme/domain/style_definitions.dart',
+    ).readAsStringSync();
+    expect(
+      RegExp(r"'compactActionGap'\s*:").allMatches(definitions),
+      hasLength(1),
+    );
+    for (final path in [
+      'lib/features/history/presentation/history_page.dart',
+      'lib/core/theme/practice_visual.dart',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        contains("spacing('compactActionGap')"),
+        reason: path,
+      );
+    }
+    expect(
+      File(
+        'lib/features/practice/presentation/practice_manager.dart',
+      ).readAsStringSync(),
+      contains('PracticeVisual.compactActionGap(context)'),
+    );
+  });
+
   test('feature renderers do not redeclare shared visual styles', () {
     final ownerLocations = <String>[];
     for (final file in Directory(

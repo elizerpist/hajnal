@@ -82,4 +82,19 @@ void main() {
     expect(stations, contains('writing(2,'));
     expect(stations, contains('breathe(4,'));
   });
+  test('V2 background paging preserves the shared editor gesture boundary', () {
+    final page = File(
+      'lib/features/panic/presentation/survival_v2_page.dart',
+    ).readAsStringSync();
+    final pane = File(
+      'lib/core/editor/presentation/writing_editor_pane.dart',
+    ).readAsStringSync();
+    expect(page, contains('wrapScroll: _swipeSurface'));
+    expect(page, contains('protectHorizontalInput: true'));
+    expect(page, contains('_swiping'));
+    expect(pane, contains('protectHorizontalInput'));
+    expect(pane, isNot(contains('SurvivalController')));
+    expect(pane, isNot(contains('PanicStore')));
+    expect(RegExp(r'\b_store\s*\.').hasMatch(page), isFalse);
+  });
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/calendar/application/calendar_navigation.dart';
+import '../../../core/calendar/presentation/calendar_month_navigator.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../application/history_store.dart';
@@ -46,7 +48,11 @@ class HistoryCalendar extends StatefulWidget {
 
 class _HistoryCalendarState extends State<HistoryCalendar> {
   late DateTime selected = DateUtils.dateOnly(widget.initialDate);
-  late DateTime month = DateTime(selected.year, selected.month);
+  final _navigation = CalendarNavigation(
+    firstDate: DateTime(1),
+    lastDate: DateTime(9999, 12, 31),
+  );
+  late DateTime month = _navigation.clampMonth(selected);
   late Map<DateTime, List<HistoryEvent>> _eventsByDay;
 
   @override
@@ -89,150 +95,137 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: style.card(CardRole.content),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Előző hónap',
-                    onPressed: () => setState(
-                      () => month = DateUtils.addMonthsToMonthDate(month, -1),
-                    ),
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  Expanded(
-                    child: Text(
-                      local.formatMonthYear(month),
-                      textAlign: TextAlign.center,
-                      style: style.text(TextRole.cardTitle),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Következő hónap',
-                    onPressed: () => setState(
-                      () => month = DateUtils.addMonthsToMonthDate(month, 1),
-                    ),
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
-              ),
-              Row(
-                children: List.generate(
-                  7,
-                  (i) => Expanded(
-                    child: Center(
-                      child: Text(
-                        weekday[(local.firstDayOfWeekIndex + i) % 7],
-                        style: style.text(TextRole.helper),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 5),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: 3,
-                  crossAxisSpacing: 3,
-                  mainAxisExtent: 48 * (scale < 1 ? 1 : scale),
-                ),
-                itemCount: cells,
-                itemBuilder: (context, index) {
-                  final date = DateTime(
-                    month.year,
-                    month.month,
-                    index - firstOffset + 1,
-                  );
-                  final inMonth = date.month == month.month;
-                  final isSelected = DateUtils.isSameDay(date, selected);
-                  final hasEvent = _eventsByDay.containsKey(date);
-                  final isToday = DateUtils.isSameDay(
-                    date,
-                    widget.today ?? DateTime.now(),
-                  );
-                  return Semantics(
-                    selected: isSelected,
-                    button: true,
-                    label:
-                        '${local.formatFullDate(date)}${isToday ? ', ma' : ''}',
-                    child: InkWell(
-                      onTap: () => setState(() {
-                        selected = date;
-                        month = DateTime(date.year, date.month);
-                      }),
-                      key: ValueKey(
-                        'history-day-${date.year}-${date.month}-${date.day}',
-                      ),
-                      customBorder: const CircleBorder(),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) => Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              key: ValueKey(
-                                'history-marker-${date.year}-${date.month}-${date.day}',
-                              ),
-                              width: (style.spacing('dayDiameter') * scale)
-                                  .clamp(0, constraints.maxWidth),
-                              height: (style.spacing('dayDiameter') * scale)
-                                  .clamp(0, constraints.maxWidth),
-                              alignment: Alignment.center,
-                              decoration: style.calendarMarker(
-                                selected: isSelected,
-                                today: isToday,
-                              ),
-                              child: Text(
-                                '${date.day}',
-                                style: style
-                                    .text(TextRole.helper)
-                                    .copyWith(
-                                      color: isSelected
-                                          ? style.color('onAccent')
-                                          : style.color(
-                                              inMonth ? 'primary' : 'secondary',
-                                            ),
-                                    ),
-                              ),
-                            ),
-                            if (hasEvent)
-                              Row(
-                                key: ValueKey(
-                                  'history-dot-${date.year}-${date.month}-${date.day}',
-                                ),
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  for (final type
-                                      in _eventsByDay[date]!
-                                          .map((e) => e.type)
-                                          .toSet())
-                                    Container(
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 1,
-                                      ),
-                                      width: 5,
-                                      height: 5,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: HistoryEventAppearance.of(
-                                          type,
-                                          style,
-                                          active: widget.active,
-                                        ).ink,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                          ],
+          child: CalendarMonthNavigator(
+            keyPrefix: 'history-calendar',
+            month: month,
+            firstDate: _navigation.firstMonth,
+            lastDate: _navigation.lastMonth,
+            onMonthChanged: (next) => setState(() => month = next),
+            child: Column(
+              children: [
+                Row(
+                  children: List.generate(
+                    7,
+                    (i) => Expanded(
+                      child: Center(
+                        child: Text(
+                          weekday[(local.firstDayOfWeekIndex + i) % 7],
+                          style: style.text(TextRole.helper),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-            ],
+                  ),
+                ),
+                const SizedBox(height: 5),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 7,
+                    mainAxisSpacing: 3,
+                    crossAxisSpacing: 3,
+                    mainAxisExtent: 48 * (scale < 1 ? 1 : scale),
+                  ),
+                  itemCount: cells,
+                  itemBuilder: (context, index) {
+                    final date = DateTime(
+                      month.year,
+                      month.month,
+                      index - firstOffset + 1,
+                    );
+                    final inMonth = date.month == month.month;
+                    final isSelected = DateUtils.isSameDay(date, selected);
+                    final hasEvent = _eventsByDay.containsKey(date);
+                    final isToday = DateUtils.isSameDay(
+                      date,
+                      widget.today ?? DateTime.now(),
+                    );
+                    return Semantics(
+                      enabled: date.year >= 1 && date.year <= 9999,
+                      selected: isSelected,
+                      button: true,
+                      label:
+                          '${local.formatFullDate(date)}${isToday ? ', ma' : ''}',
+                      child: InkWell(
+                        onTap: date.year < 1 || date.year > 9999
+                            ? null
+                            : () => setState(() {
+                                selected = date;
+                                month = _navigation.clampMonth(date);
+                              }),
+                        key: ValueKey(
+                          'history-day-${date.year}-${date.month}-${date.day}',
+                        ),
+                        customBorder: const CircleBorder(),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                key: ValueKey(
+                                  'history-marker-${date.year}-${date.month}-${date.day}',
+                                ),
+                                width: (style.spacing('dayDiameter') * scale)
+                                    .clamp(0, constraints.maxWidth),
+                                height: (style.spacing('dayDiameter') * scale)
+                                    .clamp(0, constraints.maxWidth),
+                                alignment: Alignment.center,
+                                decoration: style.calendarMarker(
+                                  selected: isSelected,
+                                  today: isToday,
+                                ),
+                                child: Text(
+                                  '${date.day}',
+                                  style: style
+                                      .text(TextRole.helper)
+                                      .copyWith(
+                                        color: isSelected
+                                            ? style.color('onAccent')
+                                            : style.color(
+                                                inMonth
+                                                    ? 'primary'
+                                                    : 'secondary',
+                                              ),
+                                      ),
+                                ),
+                              ),
+                              if (hasEvent)
+                                Row(
+                                  key: ValueKey(
+                                    'history-dot-${date.year}-${date.month}-${date.day}',
+                                  ),
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    for (final type
+                                        in _eventsByDay[date]!
+                                            .map((e) => e.type)
+                                            .toSet())
+                                      Container(
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 1,
+                                        ),
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: HistoryEventAppearance.of(
+                                            type,
+                                            style,
+                                            active: widget.active,
+                                          ).ink,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 18),

@@ -7,12 +7,10 @@ class HistoryMonthIndex extends StatefulWidget {
   const HistoryMonthIndex({
     super.key,
     required this.monthsByYear,
-    required this.years,
     required this.selected,
     required this.onSelect,
   });
   final Map<int, List<DateTime>> monthsByYear;
-  final List<int> years;
   final DateTime selected;
   final ValueChanged<DateTime> onSelect;
   @override
@@ -53,24 +51,6 @@ class _HistoryMonthIndexState extends State<HistoryMonthIndex> {
     final targets = (widget.monthsByYear[year] ?? const <DateTime>[]).toSet();
     return Column(
       children: [
-        if (widget.years.length > 1)
-          PopupMenuButton<int>(
-            key: const ValueKey('history-index-year'),
-            tooltip: 'Hónapmutató éve: $year',
-            icon: const Icon(Icons.more_vert),
-            constraints: const BoxConstraints(minWidth: 160),
-            initialValue: year,
-            onSelected: (year) =>
-                widget.onSelect(widget.monthsByYear[year]!.first),
-            itemBuilder: (_) => [
-              for (final value in widget.years)
-                CheckedPopupMenuItem(
-                  value: value,
-                  checked: value == year,
-                  child: Text('$value'),
-                ),
-            ],
-          ),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) => GestureDetector(

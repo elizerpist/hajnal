@@ -9,7 +9,7 @@ import 'history_event_appearance.dart';
 typedef HistoryEventRename =
     Future<void> Function(HistoryEvent event, String title);
 
-enum _EventAction { rename, delete }
+enum _EventAction { rename, delete, edit }
 
 class HistoryEventMenu extends StatelessWidget {
   const HistoryEventMenu({
@@ -18,35 +18,28 @@ class HistoryEventMenu extends StatelessWidget {
     this.onRename,
     this.onDelete,
     this.onDeleted,
+    this.onEdit,
   });
   final HistoryEvent event;
   final HistoryEventRename? onRename;
   final Future<void> Function(HistoryEvent)? onDelete;
-  final VoidCallback? onDeleted;
+  final VoidCallback? onDeleted, onEdit;
 
-  bool get canRename =>
-      onRename != null &&
-      (event.noteId != null ||
-          event.reflectionId != null ||
-          event.practiceEntryId != null);
-  bool get canDelete =>
-      onDelete != null &&
-      (event.noteId != null ||
-          event.reflectionId != null ||
-          event.practiceEntryId != null ||
-          event.meetingOccurrenceId != null ||
-          event.sponsorTopicId != null);
-  bool get hasActions => canRename || canDelete;
+  bool get canRename => onRename != null;
+  bool get canDelete => onDelete != null;
+  bool get hasActions => canRename || canDelete || onEdit != null;
 
   @override
   Widget build(BuildContext context) {
-    if (!canRename && !canDelete) return const SizedBox.shrink();
+    if (!hasActions) return const SizedBox.shrink();
     final style = HajnalStyle.of(context);
     final appearance = HistoryEventAppearance.of(event.type, style);
     return HajnalContextMenu<_EventAction>(
       tooltip: 'Bejegyzés menüje',
       onSelected: (action) async {
         switch (action) {
+          case _EventAction.edit:
+            onEdit?.call();
           case _EventAction.rename:
             await showDialog<void>(
               context: context,
@@ -92,6 +85,15 @@ class HistoryEventMenu extends StatelessWidget {
             label: 'Törlés',
             icon: Icons.delete_outline,
             destructive: true,
+          ),
+        if ((canRename || canDelete) && onEdit != null)
+          const PopupMenuDivider(height: 1),
+        if (onEdit != null)
+          hajnalContextMenuItem(
+            context,
+            value: _EventAction.edit,
+            label: 'Szerkesztés',
+            icon: Icons.edit_note_outlined,
           ),
       ],
     );

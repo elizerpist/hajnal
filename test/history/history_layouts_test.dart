@@ -9,8 +9,8 @@ import 'package:hajnal/core/artwork/artwork_catalog.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
 import 'package:hajnal/features/history/application/history_controller.dart';
 import 'package:hajnal/features/history/application/history_store.dart';
+import 'package:hajnal/features/history/application/history_timeline_rows.dart';
 import 'package:hajnal/features/history/presentation/history_calendar.dart';
-import 'package:hajnal/features/history/presentation/history_event_list.dart';
 import 'package:hajnal/features/history/presentation/history_page.dart';
 import 'package:hajnal/features/history/presentation/history_timeline.dart';
 import 'package:hajnal/features/history/presentation/history_month_index.dart';
@@ -73,6 +73,7 @@ mount(
   ValueChanged<int>? onPanicNote,
   ValueChanged<int>? onPractice,
   double bottom = 0,
+  HistoryListLayout? standaloneLayout,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -102,13 +103,43 @@ mount(
           ),
           child: child!,
         ),
-        home: HistoryPage(
-          controller: controller,
-          onReflection: onReflection,
-          onMeeting: onMeeting,
-          onPanicNote: onPanicNote,
-          onPractice: onPractice,
-        ),
+        home: standaloneLayout == null
+            ? HistoryPage(
+                controller: controller,
+                onReflection: onReflection,
+                onMeeting: onMeeting,
+                onPanicNote: onPanicNote,
+                onPractice: onPractice,
+              )
+            : Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 376,
+                    height: 360,
+                    child: _TimelineFixture(
+                      controller: controller,
+                      initialLayout: standaloneLayout,
+                      builder: (layout, events, rows) => HistoryTimeline(
+                        key: ValueKey(layout),
+                        events: events,
+                        rows: rows,
+                        layout: layout,
+                        active: controller.selected!.active,
+                        filter: controller.filter,
+                        onTypeTap: controller.toggleFilter,
+                        controller: controller,
+                        onDelete: deletion == null
+                            ? null
+                            : controller.deleteEvent,
+                        onReflection: onReflection,
+                        onMeeting: onMeeting,
+                        onPanicNote: onPanicNote,
+                        onPractice: onPractice,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
       ),
     ),
   );
@@ -122,15 +153,59 @@ mount(
   return (store: store, controller: controller, capture: capture);
 }
 
-Future<void> choose(WidgetTester tester, String layout) async {
-  await tester.tap(find.byTooltip('Lista elrendezése'));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.ancestor(
-      of: find.text(layout).last,
-      matching: find.byType(CheckedPopupMenuItem<HistoryListLayout>),
-    ),
+class _TimelineFixture extends StatefulWidget {
+  const _TimelineFixture({
+    required this.controller,
+    required this.initialLayout,
+    required this.builder,
+  });
+  final HistoryController controller;
+  final HistoryListLayout initialLayout;
+  final Widget Function(
+    HistoryListLayout,
+    List<HistoryEvent>,
+    HistoryTimelineRows,
+  )
+  builder;
+  @override
+  State<_TimelineFixture> createState() => _TimelineFixtureState();
+}
+
+class _TimelineFixtureState extends State<_TimelineFixture> {
+  late HistoryListLayout layout = widget.initialLayout;
+  List<HistoryEvent>? _events;
+  HistoryTimelineRows? _rows;
+
+  void select(HistoryListLayout value) => setState(() => layout = value);
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: widget.controller,
+    builder: (context, _) {
+      final period = widget.controller.selected;
+      if (period == null) return const SizedBox.shrink();
+      final events = widget.controller.visibleEvents(period);
+      if (!identical(events, _events)) {
+        _events = events;
+        _rows = HistoryTimelineRows(events);
+      }
+      return widget.builder(layout, events, _rows!);
+    },
   );
+}
+
+Future<void> choose(WidgetTester tester, String layout) async {
+  final fixture = find.byType(_TimelineFixture);
+  if (fixture.evaluate().isEmpty) {
+    expect(layout, 'Hónapmutató');
+    expect(find.byTooltip('Lista elrendezése'), findsNothing);
+    return;
+  }
+  tester
+      .state<_TimelineFixtureState>(fixture)
+      .select(
+        HistoryListLayout.values.singleWhere((value) => value.label == layout),
+      );
   await tester.pumpAndSettle();
 }
 
@@ -171,7 +246,7 @@ Future<void> selectYear(WidgetTester tester, int year) async {
   await tester.tap(
     find.ancestor(
       of: find.text('$year').last,
-      matching: find.byType(CheckedPopupMenuItem<int>),
+      matching: find.byType(PopupMenuItem<int>),
     ),
   );
   await tester.pumpAndSettle();
@@ -397,7 +472,11 @@ void main() {
         ),
       ],
     );
-    await mount(tester, periods: [period]);
+    await mount(
+      tester,
+      periods: [period],
+      standaloneLayout: HistoryListLayout.original,
+    );
     for (final layout in [null, 'Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
       if (layout != null) await choose(tester, layout);
       expect(find.text('Egyéni cím'), findsOneWidget, reason: '$layout');
@@ -409,6 +488,7 @@ void main() {
     expect(find.text('Megőrzött törzs'), findsWidgets);
     await tester.tap(find.text('Bezárás'));
     await tester.pumpAndSettle();
+    await mount(tester, periods: [period]);
     await tester.tap(find.byTooltip('Naptár'));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(HistoryCalendar), const Offset(0, -350));
@@ -417,32 +497,15 @@ void main() {
   });
 
   testWidgets(
-    'layout selection belongs to the page and preserves calendar filter and period',
+    'the page keeps month index active across calendar filters and periods',
     (tester) async {
       final f = await mount(
         tester,
         periods: [sample(), sample(id: 2, active: true)],
       );
-      expect(find.byType(HistoryEventList), findsOneWidget);
-      await tester.tap(find.byTooltip('Lista elrendezése'));
-      await tester.pumpAndSettle();
-      for (final name in [
-        'Eredeti',
-        'Hónapsáv',
-        'Dátumgerinc',
-        'Hónapmutató',
-      ]) {
-        expect(find.text(name), findsOneWidget);
-      }
-      await tester.tap(
-        find.ancestor(
-          of: find.text('Hónapsáv'),
-          matching: find.byType(CheckedPopupMenuItem<HistoryListLayout>),
-        ),
-      );
-      await tester.pumpAndSettle();
+      expect(find.byTooltip('Lista elrendezése'), findsNothing);
       expect(
-        find.byKey(const ValueKey('history-timeline-monthBand')),
+        find.byKey(const ValueKey('history-timeline-monthIndex')),
         findsOneWidget,
       );
       await tester.tap(find.bySemanticsLabel('Pánikjegyzet szűrése').first);
@@ -456,11 +519,10 @@ void main() {
       await tester.tap(find.byTooltip('Naptár'));
       await tester.pumpAndSettle();
       expect(find.byType(HistoryCalendar), findsOneWidget);
-      expect(find.byTooltip('Lista elrendezése'), findsNothing);
       await tester.tap(find.byTooltip('Idővonal'));
       await tester.pumpAndSettle();
       expect(
-        find.byKey(const ValueKey('history-timeline-monthBand')),
+        find.byKey(const ValueKey('history-timeline-monthIndex')),
         findsOneWidget,
       );
       await tester.drag(
@@ -471,23 +533,22 @@ void main() {
       expect(f.controller.selectedId, 1);
       expect(f.controller.filter, HistoryEventType.note);
       expect(
-        find.byKey(const ValueKey('history-timeline-monthBand')),
+        find.byKey(const ValueKey('history-timeline-monthIndex')),
         findsOneWidget,
       );
-      await choose(tester, 'Dátumgerinc');
-      expect(f.controller.selectedId, 1);
-      expect(f.controller.filter, HistoryEventType.note);
       await tester.tap(find.byTooltip('Szűrés törlése'));
       await tester.pumpAndSettle();
-      await choose(tester, 'Eredeti');
-      expect(find.byType(HistoryEventList), findsOneWidget);
       expect(find.text('Kezdet'), findsOneWidget);
     },
   );
   testWidgets(
     'A pins and replaces month while B prints the date spine once per day',
     (tester) async {
-      await mount(tester, periods: [sample(longTail: true)]);
+      await mount(
+        tester,
+        periods: [sample(longTail: true)],
+        standaloneLayout: HistoryListLayout.monthBand,
+      );
       await choose(tester, 'Hónapsáv');
       final current = find.byKey(const ValueKey('history-current-month'));
       final y = tester.getTopLeft(current).dy;
@@ -516,7 +577,11 @@ void main() {
     'C jumps by real row index across years with lazy same-day cards and refreshed filters',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      final f = await mount(tester, periods: [longPeriod()]);
+      final f = await mount(
+        tester,
+        periods: [longPeriod()],
+        standaloneLayout: HistoryListLayout.monthIndex,
+      );
       Object? index;
       expect(f.controller.visibleEvents(f.controller.selected!).length, 1033);
       for (final name in ['Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
@@ -582,7 +647,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(currentMonth(tester), '2024. január');
       expect(find.byKey(const ValueKey('history-index-2025-12')), findsNothing);
-      expect(find.byKey(const ValueKey('history-index-year')), findsNothing);
+      expect(find.byKey(const ValueKey('history-index-year')), findsOneWidget);
       expect(tiles().evaluate().length, lessThan(35));
       // A data revision invalidates every old month target.
       f.store.stream.add([sample()]);
@@ -618,8 +683,9 @@ void main() {
       final deletion = DeletionFixture();
       final reflections = <int>[];
       final meetings = <int>[];
-      await mount(
+      final f = await mount(
         tester,
+        standaloneLayout: HistoryListLayout.original,
         deletion: deletion,
         onReflection: reflections.add,
         onMeeting: (occurrence, memory) => meetings.add(occurrence),
@@ -637,9 +703,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(reflections.last, 1);
         // Restricting the same controller filter exposes a meeting in every layout.
-        final c = tester
-            .widget<HistoryPage>(find.byType(HistoryPage))
-            .controller;
+        final c = f.controller;
         c.toggleFilter(HistoryEventType.meeting);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Közös gyűlés'));
@@ -669,19 +733,19 @@ void main() {
     },
   );
 
-  testWidgets('a short final year can reach the top after an index jump', (
+  testWidgets('a short final year remains selected at the physical endpoint', (
     tester,
   ) async {
     await mount(tester);
     await choose(tester, 'Hónapmutató');
     await selectYear(tester, 2026);
     expect(currentMonth(tester), '2026. január');
-    expect(find.text('2025. február'), findsNothing);
+    expect(find.byKey(const ValueKey('history-index-2026-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    'C December and narrow expanded many-month evidence preserves all layouts',
+    'C December and narrow expanded many-month evidence preserves the active layout',
     (tester) async {
       final onError = FlutterError.onError!;
       FlutterError.onError = (details) {
@@ -729,22 +793,14 @@ void main() {
           await tester.tap(find.text('Számokban'));
           await tester.pumpAndSettle();
         }
-        for (final name in ['Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
+        for (final name in ['Hónapmutató']) {
           await choose(tester, name);
           expect(
             tester.takeException(),
             isNull,
             reason: '$name narrow=$narrow',
           );
-          final menu = find.byTooltip('Lista elrendezése');
-          expect(
-            tester
-                .getRect(menu)
-                .overlaps(
-                  tester.getRect(find.byKey(const Key('history-period-card'))),
-                ),
-            isFalse,
-          );
+          expect(find.byTooltip('Lista elrendezése'), findsNothing);
           if (narrow) {
             await tester.ensureVisible(tiles().first);
             await tester.pumpAndSettle();
@@ -767,15 +823,28 @@ void main() {
               expect(tester.getSize(year).height, greaterThanOrEqualTo(48));
               await tester.tap(year);
               await tester.pumpAndSettle();
-              final item = find.widgetWithText(
-                CheckedPopupMenuItem<int>,
-                '2026',
-              );
+              final item = find.widgetWithText(PopupMenuItem<int>, '2026');
               expect(item.hitTestable(), findsOneWidget);
-              expect(tester.getSize(item).width, greaterThanOrEqualTo(160));
+              expect(tester.getSize(item).width, greaterThanOrEqualTo(48));
               await tester.tap(item);
               await tester.pumpAndSettle();
               expect(currentMonth(tester), '2026. január');
+              final viewport = find.byKey(const Key('history-positioned-list'));
+              final position = tester
+                  .state<ScrollableState>(
+                    find
+                        .descendant(
+                          of: viewport,
+                          matching: find.byType(Scrollable),
+                        )
+                        .first,
+                  )
+                  .position;
+              expect(position.pixels, closeTo(position.maxScrollExtent, .1));
+              expect(
+                tester.getRect(tiles().last).bottom,
+                lessThanOrEqualTo(tester.getRect(viewport).bottom),
+              );
               await selectYear(tester, 2025);
               expect(currentMonth(tester), '2025. január');
               expect(tester.takeException(), isNull);

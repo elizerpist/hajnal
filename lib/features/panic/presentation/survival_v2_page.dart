@@ -43,7 +43,8 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   HajnalEditorController? _editor;
   TextEditingController? _title;
   bool _allowPop = false, _closing = false;
-  double _drag = 0;
+  final _drag = ValueNotifier<double>(0);
+  bool _dragging = false, _swiping = false;
   int _slideDirection = 1;
   SurvivalController get flow => widget.controller;
   Object get _preferenceKey => ('panic', flow.session!.startedAt);
@@ -100,7 +101,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   }
 
   Future<void> _navigate(int step) async {
-    if (flow.navigationBlocked) return;
+    if (flow.navigationBlocked || _swiping) return;
     _slideDirection =
         SurvivalV2Station.fromStorage(step).position >= flow.station.position
         ? 1
@@ -110,6 +111,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   }
 
   Future<void> _back() async {
+    if (_swiping) return;
     if (flow.editingNote || flow.station.previous == null) {
       await _close();
     } else {
@@ -118,56 +120,118 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   }
 
   Future<void> _swipe(int direction) async {
-    if (flow.editingNote || flow.navigationBlocked) return;
-    _slideDirection = direction;
-    _unfocus();
-    if (direction > 0 &&
-        flow.station == SurvivalV2Station.writing &&
-        flow.requiresWritingChoice) {
-      final choice = await showDialog<String>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Hogyan lépsz tovább?'),
-          content: const Text('A Kihagyom a piszkozatodat is megőrzi.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Még írok'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, 'skip'),
-              child: const Text('Kihagyom'),
-            ),
-            FilledButton(
-              onPressed: !flow.hasNoteContent
-                  ? null
-                  : () => Navigator.pop(context, 'save'),
-              child: const Text('Mentés és tovább'),
-            ),
-          ],
-        ),
-      );
-      if (!mounted) return;
-      if (choice == 'save') await _save();
-      if (choice == 'skip') await _skip();
+    if (flow.editingNote || flow.navigationBlocked || _swiping) {
+      _drag.value = 0;
       return;
     }
-    await flow.moveV2(direction);
+    setState(() => _swiping = true);
+    try {
+      _slideDirection = direction;
+      _unfocus();
+      if (direction > 0 &&
+          flow.station == SurvivalV2Station.writing &&
+          flow.requiresWritingChoice) {
+        final choice = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Hogyan lépsz tovább?'),
+            content: const Text('A Kihagyom a piszkozatodat is megőrzi.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Még írok'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'skip'),
+                child: const Text('Kihagyom'),
+              ),
+              FilledButton(
+                onPressed: !flow.hasNoteContent
+                    ? null
+                    : () => Navigator.pop(context, 'save'),
+                child: const Text('Mentés és tovább'),
+              ),
+            ],
+          ),
+        );
+        if (!mounted) return;
+        if (choice == 'save') await _save();
+        if (choice == 'skip') await _skip();
+        return;
+      }
+      await flow.moveV2(direction);
+    } finally {
+      if (mounted) {
+        setState(() => _swiping = false);
+        _drag.value = 0;
+      }
+    }
   }
 
-  // Only header and non-editor content participate; text/rail/audio keep gestures.
-  Widget _swipeSurface(Widget child) => GestureDetector(
-    behavior: HitTestBehavior.translucent,
-    onHorizontalDragStart: (_) => _drag = 0,
-    onHorizontalDragUpdate: (details) => _drag += details.primaryDelta ?? 0,
-    onHorizontalDragEnd: (details) {
-      final speed = details.primaryVelocity ?? 0;
-      if (_drag.abs() >= 48 || speed.abs() >= 350) {
-        unawaited(_swipe((_drag == 0 ? speed : _drag) < 0 ? 1 : -1));
-      }
-    },
-    child: child,
-  );
+  Widget _swipeSurface(Widget child) => flow.editingNote
+      ? child
+      : GestureDetector(
+          key: const Key('survival-v2-swipe-surface'),
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: (_) {
+            _dragging = !flow.navigationBlocked && !_swiping;
+            if (_dragging) _drag.value = 0;
+          },
+          onHorizontalDragUpdate: (details) {
+            if (_dragging) _drag.value += details.primaryDelta ?? 0;
+          },
+          onHorizontalDragCancel: () {
+            _dragging = false;
+            if (!_swiping) _drag.value = 0;
+          },
+          onHorizontalDragEnd: (details) {
+            if (!_dragging) return;
+            _dragging = false;
+            final speed = details.primaryVelocity ?? 0;
+            if (_drag.value.abs() >= 48 || speed.abs() >= 350) {
+              unawaited(
+                _swipe((_drag.value == 0 ? speed : _drag.value) < 0 ? 1 : -1),
+              );
+            } else {
+              _drag.value = 0;
+            }
+          },
+          child: Stack(
+            children: [
+              ValueListenableBuilder<double>(
+                valueListenable: _drag,
+                child: child,
+                builder: (context, drag, child) => AnimatedSlide(
+                  key: const Key('survival-v2-swipe-feedback'),
+                  duration: _dragging || MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 160),
+                  offset: Offset(
+                    MediaQuery.disableAnimationsOf(context)
+                        ? 0
+                        : (drag * .3 / MediaQuery.sizeOf(context).width).clamp(
+                            -.2,
+                            .2,
+                          ),
+                    0,
+                  ),
+                  child: child,
+                ),
+              ),
+              if (_swiping)
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: LinearProgressIndicator(
+                    value: 1,
+                    semanticsLabel: 'Lapozás folyamatban',
+                    key: Key('survival-v2-swipe-pending'),
+                  ),
+                ),
+            ],
+          ),
+        );
 
   Widget _slide(Widget child, SurvivalV2Station station) => AnimatedSwitcher(
     duration: MediaQuery.disableAnimationsOf(context)
@@ -246,6 +310,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
     _title?.dispose();
     _titleFocus.dispose();
     _scroll.dispose();
+    _drag.dispose();
     flow.dispose();
     super.dispose();
   }
@@ -335,33 +400,31 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
           ],
         ),
         if (!flow.editingNote)
-          _swipeSurface(
-            Row(
-              key: const Key('survival-v2-station-swipe'),
-              children: List.generate(
-                SurvivalV2Station.ordered.length,
-                (i) => Expanded(
-                  child: Semantics(
-                    label: '${i + 1} / ${SurvivalV2Station.ordered.length}',
-                    selected: flow.station.position == i,
-                    child: SizedBox(
-                      height: 48,
-                      child: Center(
-                        child: Container(
-                          height: 4,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            color: style
-                                .color('accent')
-                                .withValues(
-                                  alpha: flow.station.position == i
-                                      ? 1
-                                      : i < flow.station.position
-                                      ? .5
-                                      : .16,
-                                ),
-                            borderRadius: ReflectionVisual.progressRadius,
-                          ),
+          Row(
+            key: const Key('survival-v2-station-swipe'),
+            children: List.generate(
+              SurvivalV2Station.ordered.length,
+              (i) => Expanded(
+                child: Semantics(
+                  label: '${i + 1} / ${SurvivalV2Station.ordered.length}',
+                  selected: flow.station.position == i,
+                  child: SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: style
+                              .color('accent')
+                              .withValues(
+                                alpha: flow.station.position == i
+                                    ? 1
+                                    : i < flow.station.position
+                                    ? .5
+                                    : .16,
+                              ),
+                          borderRadius: ReflectionVisual.progressRadius,
                         ),
                       ),
                     ),
@@ -529,7 +592,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   Widget _actions() {
     final station = flow.station;
     final writing = station == SurvivalV2Station.writing;
-    final blocked = flow.navigationBlocked;
+    final blocked = flow.navigationBlocked || _swiping;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
       child: Column(
@@ -661,14 +724,16 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
           headerKey: _headerKey,
           header: _header(style),
           scrollController: _scroll,
+          wrapScroll: _swipeSurface,
           error: flow.error is PanicDraftConflict ? null : flow.error,
           actions: _actions(),
           backdrop: writing ? null : SurvivalArtwork(stage: station.artworkId),
           artwork: writing ? const SurvivalWritingArtwork() : null,
           bodyBuilder: (context, focus, progress) => _slide(
             !writing
-                ? _swipeSurface(_stage(style))
+                ? _stage(style)
                 : WritingEditorPane(
+                    protectHorizontalInput: true,
                     editor: _editor!,
                     title: _title!,
                     titleFocus: _titleFocus,

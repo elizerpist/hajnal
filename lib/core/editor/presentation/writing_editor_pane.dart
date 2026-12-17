@@ -28,6 +28,7 @@ class WritingEditorPane extends StatefulWidget {
     this.memos,
     this.voiceButton,
     this.voiceActive = false,
+    this.protectHorizontalInput = false,
   });
   final HajnalEditorController editor;
   final TextEditingController title;
@@ -35,6 +36,7 @@ class WritingEditorPane extends StatefulWidget {
   final WritingFocusMode focusMode;
   final double progress;
   final bool saving, voiceActive, editorVisible;
+  final bool protectHorizontalInput;
   final ValueChanged<String> onTitleChanged;
   final ValueChanged<EditorDocument> onChanged;
   final VoidCallback onClose;
@@ -49,32 +51,41 @@ class WritingEditorPane extends StatefulWidget {
 class _WritingEditorPaneState extends State<WritingEditorPane> {
   int? _promptIndex;
   final _titleKey = GlobalKey();
+  // A background pager must never claim a drag that began in an input region.
+  Widget _input(Widget child) => !widget.protectHorizontalInput
+      ? child
+      : GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onHorizontalDragStart: (_) {},
+          child: child,
+        );
   Widget _focusReveal({required double progress, required Widget child}) =>
       WritingFocusReveal(progress: progress, child: child);
-  Widget _titleField(HajnalStyle style, {required double progress}) =>
-      KeyedSubtree(
-        key: _titleKey,
-        child: TextField(
-          key: const Key('reflection-title'),
-          controller: widget.title,
-          focusNode: widget.titleFocus,
-          enabled: !widget.saving,
-          maxLines: 1,
-          style: TextStyle.lerp(
-            style.text(TextRole.title1),
-            style.text(TextRole.cardTitle),
-            progress,
-          ),
-          decoration: InputDecoration(
-            hintText: widget.titleHint,
-            border: InputBorder.none,
-            isDense: true,
-          ),
-          textInputAction: TextInputAction.next,
-          onSubmitted: (_) => widget.editor.focusNode.requestFocus(),
-          onChanged: widget.onTitleChanged,
+  Widget _titleField(HajnalStyle style, {required double progress}) => _input(
+    KeyedSubtree(
+      key: _titleKey,
+      child: TextField(
+        key: const Key('reflection-title'),
+        controller: widget.title,
+        focusNode: widget.titleFocus,
+        enabled: !widget.saving,
+        maxLines: 1,
+        style: TextStyle.lerp(
+          style.text(TextRole.title1),
+          style.text(TextRole.cardTitle),
+          progress,
         ),
-      );
+        decoration: InputDecoration(
+          hintText: widget.titleHint,
+          border: InputBorder.none,
+          isDense: true,
+        ),
+        textInputAction: TextInputAction.next,
+        onSubmitted: (_) => widget.editor.focusNode.requestFocus(),
+        onChanged: widget.onTitleChanged,
+      ),
+    ),
+  );
   void _setPrompt(int? index) {
     setState(() => _promptIndex = index);
     widget.editor.revealCaret?.call();
@@ -210,17 +221,19 @@ class _WritingEditorPaneState extends State<WritingEditorPane> {
     );
     Widget editor() => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: AbsorbPointer(
-        absorbing: widget.saving,
-        child: HajnalEditor(
-          controller: widget.editor,
-          expands: true,
-          placeholder: 'Kezdj el írni…',
-          onChanged: widget.onChanged,
+      child: _input(
+        AbsorbPointer(
+          absorbing: widget.saving,
+          child: HajnalEditor(
+            controller: widget.editor,
+            expands: true,
+            placeholder: 'Kezdj el írni…',
+            onChanged: widget.onChanged,
+          ),
         ),
       ),
     );
-    final memos = widget.memos ?? const SizedBox.shrink();
+    final memos = _input(widget.memos ?? const SizedBox.shrink());
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxHeight < 250;
@@ -263,7 +276,7 @@ class _WritingEditorPaneState extends State<WritingEditorPane> {
         final fab = Padding(
           key: const Key('reflection-voice-fab-area'),
           padding: const EdgeInsets.fromLTRB(24, 8, 16, 12),
-          child: widget.voiceButton!,
+          child: _input(widget.voiceButton!),
         );
         // The same element tree preserves editor state across IME layout changes.
         return Column(

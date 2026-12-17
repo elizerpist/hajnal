@@ -9,11 +9,13 @@ class HajnalContextMenu<T> extends StatelessWidget {
     required this.onSelected,
     required this.itemBuilder,
     this.enabled = true,
+    this.icon,
   });
   final String tooltip;
   final ValueChanged<T> onSelected;
   final PopupMenuItemBuilder<T> itemBuilder;
   final bool enabled;
+  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class HajnalContextMenu<T> extends StatelessWidget {
         ),
       ),
       offset: const Offset(0, 8),
-      icon: Icon(Icons.more_vert, color: style.color('accent')),
+      icon: icon ?? Icon(Icons.more_vert, color: style.color('accent')),
       onSelected: onSelected,
       itemBuilder: itemBuilder,
     );

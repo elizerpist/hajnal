@@ -125,93 +125,114 @@ class _PracticeManagerState extends State<PracticeManager> {
         borderRadius: PracticeVisual.rowRadius,
         border: Border.all(color: PracticeVisual.border(context)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: widget.selectionMode
-                  ? () => Navigator.pop(context, card)
-                  : null,
-              borderRadius: PracticeVisual.rowRadius,
-              child: Padding(
-                padding: const EdgeInsets.all(7),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 72),
-                  child: Row(
-                    children: [
-                      _Artwork(id: card.id),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              card.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PracticeVisual.cardTitle(context),
+      child: LayoutBuilder(
+        builder: (context, constraints) => IntrinsicHeight(
+          child: Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: widget.selectionMode
+                      ? () => Navigator.pop(context, card)
+                      : null,
+                  borderRadius: PracticeVisual.rowRadius,
+                  child: Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Row(
+                        children: [
+                          if (constraints.maxWidth >= 240) ...[
+                            _Artwork(id: card.id),
+                            const SizedBox(width: 8),
+                          ],
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  card.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: PracticeVisual.cardTitle(context),
+                                ),
+                                Text(
+                                  card.sourceName ?? 'Saját kártya',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: PracticeVisual.caption(context),
+                                ),
+                              ],
                             ),
-                            Text(
-                              card.sourceName ?? 'Saját kártya',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: PracticeVisual.caption(context),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (!widget.selectionMode)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: IconButton(
+                          tooltip:
+                              '${card.label} ${active ? 'szüneteltetése' : 'aktiválása'}',
+                          style: PracticeVisual.iconButton(context),
+                          onPressed: widget.controller.saving
+                              ? null
+                              : () => active
+                                    ? widget.controller.pause(card.id)
+                                    : widget.controller.activate(card.id),
+                          icon: Icon(active ? Icons.pause : Icons.play_arrow),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: PracticeVisual.compactActionGap(context)),
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: HajnalContextMenu<_CardAction>(
+                          tooltip: '${card.label} műveletei',
+                          enabled: !widget.controller.saving,
+                          onSelected: (action) => _cardAction(card, action),
+                          itemBuilder: (context) => [
+                            hajnalContextMenuItem(
+                              context,
+                              value: _CardAction.edit,
+                              label: 'Szerkesztés',
+                              icon: Icons.edit_outlined,
+                            ),
+                            hajnalContextMenuItem(
+                              context,
+                              value: _CardAction.rename,
+                              label: 'Átnevezés',
+                              icon: Icons.drive_file_rename_outline,
+                            ),
+                            const PopupMenuDivider(),
+                            hajnalContextMenuItem(
+                              context,
+                              value: _CardAction.delete,
+                              label: 'Törlés',
+                              icon: Icons.delete_outline,
+                              destructive: true,
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (!widget.selectionMode)
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                HajnalContextMenu<_CardAction>(
-                  tooltip: '${card.label} műveletei',
-                  enabled: !widget.controller.saving,
-                  onSelected: (action) => _cardAction(card, action),
-                  itemBuilder: (context) => [
-                    hajnalContextMenuItem(
-                      context,
-                      value: _CardAction.edit,
-                      label: 'Szerkesztés',
-                      icon: Icons.edit_outlined,
-                    ),
-                    hajnalContextMenuItem(
-                      context,
-                      value: _CardAction.rename,
-                      label: 'Átnevezés',
-                      icon: Icons.drive_file_rename_outline,
-                    ),
-                    const PopupMenuDivider(),
-                    hajnalContextMenuItem(
-                      context,
-                      value: _CardAction.delete,
-                      label: 'Törlés',
-                      icon: Icons.delete_outline,
-                      destructive: true,
                     ),
                   ],
                 ),
-                IconButton(
-                  tooltip:
-                      '${card.label} ${active ? 'szüneteltetése' : 'aktiválása'}',
-                  style: PracticeVisual.iconButton(context),
-                  onPressed: widget.controller.saving
-                      ? null
-                      : () => active
-                            ? widget.controller.pause(card.id)
-                            : widget.controller.activate(card.id),
-                  icon: Icon(active ? Icons.pause : Icons.play_arrow),
-                ),
-              ],
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

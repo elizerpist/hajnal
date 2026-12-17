@@ -270,6 +270,9 @@ bool allowed(String source, String target) {
       source != 'lib/features/recovery/data/recovery_repository.dart' &&
       source != 'lib/features/history/data/history_repository.dart' &&
       source != 'lib/features/history/data/history_deletion_repository.dart' &&
+      // Exact read-only event/period guard shared by the two history adapters.
+      // Remove with the guard; its focused boundary forbids mutation APIs.
+      source != 'lib/features/history/data/history_event_owner.dart' &&
       source != 'lib/features/milestones/data/water_board_repository.dart' &&
       source != 'lib/features/meetings/data/meeting_repository.dart' &&
       source != 'lib/features/panic/data/panic_repository.dart' &&
@@ -369,6 +372,9 @@ bool allowed(String source, String target) {
       source != 'lib/features/recovery/data/recovery_repository.dart' &&
       source != 'lib/features/history/data/history_repository.dart' &&
       source != 'lib/features/history/data/history_deletion_repository.dart' &&
+      // Exact read-only event/period guard shared by the two history adapters.
+      // Remove with the guard; its focused boundary forbids mutation APIs.
+      source != 'lib/features/history/data/history_event_owner.dart' &&
       source != 'lib/features/milestones/data/water_board_repository.dart' &&
       source != 'lib/features/meetings/data/meeting_repository.dart' &&
       source != 'lib/features/panic/data/panic_repository.dart' &&

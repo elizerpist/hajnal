@@ -1,15 +1,16 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
-import '../../../core/voice/application/voice_ports.dart';
 import '../../../core/voice/presentation/voice_memos.dart';
 import '../application/history_controller.dart';
 import '../application/history_store.dart';
 import 'history_event_appearance.dart';
 import 'history_event_menu.dart';
+import 'history_event_actions.dart';
 
 Future<void> showHistoryEventReader(
   BuildContext context, {
@@ -22,26 +23,60 @@ Future<void> showHistoryEventReader(
   void Function(int occurrenceId, int memoryId)? onMeeting,
   HistoryEventRename? onRename,
   Future<void> Function(HistoryEvent)? onDelete,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  backgroundColor: HajnalStyle.of(context).color('surface'),
-  barrierColor: HajnalStyle.of(context).color('shadow').withValues(alpha: .28),
-  shape: HistoryVisual.readerShape,
-  builder: (_) => HistoryEventReader(
-    event: event,
-    controller: controller,
-    voice: voice,
-    onReflection: onReflection,
-    onPanicNote: onPanicNote,
-    onPractice: onPractice,
-    onMeeting: onMeeting,
-    onRename: onRename,
-    onDelete: onDelete,
-  ),
-);
+}) {
+  final media = MediaQuery.of(context);
+  final anchor = HistoryReaderAnchor.topOf(context) ?? media.padding.top;
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    constraints: BoxConstraints(
+      maxHeight: math.max(
+        0,
+        media.size.height - math.max(anchor, media.padding.top),
+      ),
+    ),
+    backgroundColor: HajnalStyle.of(context).color('surface'),
+    barrierColor: HajnalStyle.of(
+      context,
+    ).color('shadow').withValues(alpha: .28),
+    shape: HistoryVisual.readerShape,
+    builder: (_) => HistoryEventReader(
+      event: event,
+      controller: controller,
+      voice: voice,
+      onReflection: onReflection,
+      onPanicNote: onPanicNote,
+      onPractice: onPractice,
+      onMeeting: onMeeting,
+      onRename: onRename,
+      onDelete: onDelete,
+    ),
+  );
+}
+
+/// The chapter supplies its real rendered card position without threading APIs
+/// through each calendar and timeline renderer.
+class HistoryReaderAnchor extends InheritedWidget {
+  const HistoryReaderAnchor({
+    super.key,
+    required this.cardKey,
+    required super.child,
+  });
+  final GlobalKey cardKey;
+  static double? topOf(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<HistoryReaderAnchor>();
+    final box = scope?.cardKey.currentContext?.findRenderObject();
+    return box is RenderBox && box.hasSize
+        ? box.localToGlobal(Offset.zero).dy
+        : null;
+  }
+
+  @override
+  bool updateShouldNotify(HistoryReaderAnchor oldWidget) =>
+      cardKey != oldWidget.cardKey;
+}
 
 class HistoryEventReader extends StatelessWidget {
   const HistoryEventReader({
@@ -76,167 +111,186 @@ class HistoryEventReader extends StatelessWidget {
 
   Widget _content(BuildContext context, HistoryEvent? current) {
     final style = HajnalStyle.of(context);
-    VoidCallback? edit;
-    VoiceOwner? owner;
-    if (current != null) {
-      if (current.reflectionId case final id?) {
-        if (onReflection != null) edit = () => onReflection!(id);
-        owner = VoiceOwner.reflection(id);
-      } else if (current.noteId case final id?) {
-        if (onPanicNote != null) edit = () => onPanicNote!(id);
-        owner = VoiceOwner.panic(id);
-      } else if (current.practiceEntryId case final id?) {
-        if (onPractice != null) edit = () => onPractice!(id);
-      } else if (current.meetingOccurrenceId case final id?) {
-        if (current.meetingMemoryId case final memoryId?) {
-          if (onMeeting != null) edit = () => onMeeting!(id, memoryId);
-          owner = VoiceOwner.meeting(memoryId);
-        }
-      }
-    }
+    final actions = current == null
+        ? const HistoryEventActions()
+        : HistoryEventActions.resolve(
+            current,
+            onReflection: onReflection,
+            onPanicNote: onPanicNote,
+            onPractice: onPractice,
+            onMeeting: onMeeting,
+            onRename: onRename,
+            onDelete: onDelete,
+          );
     final appearance = HistoryEventAppearance.of(
       (current ?? event).type,
       style,
     );
-    final onEdit = edit;
+    final onEdit = actions.edit;
+    void editCurrent() {
+      Navigator.pop(context);
+      onEdit?.call();
+    }
+
     return SafeArea(
       top: false,
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * .84,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(appearance.icon, color: appearance.ink),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          appearance.label,
-                          style: style.text(TextRole.helper),
-                        ),
-                        Text(
-                          MaterialLocalizations.of(
-                            context,
-                          ).formatFullDate((current ?? event).date),
-                          style: style.text(TextRole.helper),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (current != null)
-                    HistoryEventMenu(
-                      event: current,
-                      onRename: onRename,
-                      onDelete: onDelete,
-                      onDeleted: () {
-                        if (context.mounted) Navigator.pop(context);
-                      },
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: SingleChildScrollView(
-                  key: const Key('history-reader-scroll'),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        current == null
-                            ? 'A bejegyzés már nem érhető el.'
-                            : historyEventTitle(current, style),
-                        style: style.text(TextRole.title1),
-                      ),
-                      const SizedBox(height: 16),
-                      if (current != null) ...[
-                        if (current.type == HistoryEventType.practice) ...[
-                          if (current.cardTitle?.trim().isNotEmpty == true)
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Flexible(
+                      child: SingleChildScrollView(
+                        key: const Key('history-reader-scroll'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(appearance.icon, color: appearance.ink),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        appearance.label,
+                                        style: style.text(TextRole.helper),
+                                      ),
+                                      Text(
+                                        MaterialLocalizations.of(
+                                          context,
+                                        ).formatFullDate(
+                                          (current ?? event).date,
+                                        ),
+                                        style: style.text(TextRole.helper),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (current != null)
+                                  HistoryEventMenu(
+                                    event: current,
+                                    onRename: actions.rename,
+                                    onDelete: actions.delete,
+                                    onEdit: onEdit == null ? null : editCurrent,
+                                    onDeleted: () {
+                                      if (context.mounted) {
+                                        Navigator.pop(context);
+                                      }
+                                    },
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                             Text(
-                              current.cardTitle!,
-                              style: style.text(TextRole.cardTitle),
+                              current == null
+                                  ? 'A bejegyzés már nem érhető el.'
+                                  : historyEventTitle(current, style),
+                              style: style.text(TextRole.title1),
                             ),
-                          if (current.cardText?.trim().isNotEmpty == true)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(
-                                current.cardText!,
-                                style: style.text(TextRole.body),
-                              ),
-                            ),
-                          Text(
-                            current.practiceAnswerLabel,
-                            style: style.text(TextRole.body),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        if (current.type == HistoryEventType.note ||
-                            current.type == HistoryEventType.reflection ||
-                            current.type == HistoryEventType.practice)
-                          HajnalEditorReader(
-                            document: current.document,
-                            text: current.detail,
-                          )
-                        else
-                          Text(
-                            current.detail,
-                            style: style.text(TextRole.body),
-                          ),
-                        if (current.note.isNotEmpty ||
-                            current.noteDocument != null) ...[
-                          const SizedBox(height: 12),
-                          Text(switch (current.type) {
-                            HistoryEventType.sponsor => 'Útravaló',
-                            HistoryEventType.meeting => 'Emlék',
-                            HistoryEventType.practice ||
-                            HistoryEventType.reflection =>
-                              'Gyakorlathoz fűzött jegyzet',
-                            _ => 'Jegyzet',
-                          }, style: style.text(TextRole.cardTitle)),
-                          HajnalEditorReader(
-                            document: current.noteDocument,
-                            text: current.note,
-                          ),
-                        ],
-                        if (voice != null && owner != null) ...[
-                          const SizedBox(height: 12),
-                          VoiceMemosPanel.playback(
-                            voice: voice!,
-                            owner: owner,
-                            play: voice!.play,
-                          ),
-                        ],
-                      ],
-                    ],
-                  ),
+                            const SizedBox(height: 16),
+                            if (current != null) ...[
+                              if (current.type ==
+                                  HistoryEventType.practice) ...[
+                                if (current.cardTitle?.trim().isNotEmpty ==
+                                    true)
+                                  Text(
+                                    current.cardTitle!,
+                                    style: style.text(TextRole.cardTitle),
+                                  ),
+                                if (current.cardText?.trim().isNotEmpty == true)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    child: Text(
+                                      current.cardText!,
+                                      style: style.text(TextRole.body),
+                                    ),
+                                  ),
+                                Text(
+                                  current.practiceAnswerLabel,
+                                  style: style.text(TextRole.body),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              if (current.type == HistoryEventType.note ||
+                                  current.type == HistoryEventType.reflection ||
+                                  current.type == HistoryEventType.practice)
+                                HajnalEditorReader(
+                                  fitContent: true,
+                                  document: current.document,
+                                  text: current.detail,
+                                )
+                              else
+                                Text(
+                                  current.detail,
+                                  style: style.text(TextRole.body),
+                                ),
+                              if (current.note.isNotEmpty ||
+                                  current.noteDocument != null) ...[
+                                const SizedBox(height: 12),
+                                Text(switch (current.type) {
+                                  HistoryEventType.sponsor => 'Útravaló',
+                                  HistoryEventType.meeting => 'Emlék',
+                                  HistoryEventType.practice ||
+                                  HistoryEventType.reflection =>
+                                    'Gyakorlathoz fűzött jegyzet',
+                                  _ => 'Jegyzet',
+                                }, style: style.text(TextRole.cardTitle)),
+                                HajnalEditorReader(
+                                  fitContent: true,
+                                  document: current.noteDocument,
+                                  text: current.note,
+                                ),
+                              ],
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (voice != null && actions.voiceOwner != null)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight * .4,
+                        ),
+                        child: VoiceMemosPanel.playback(
+                          voice: voice!,
+                          owner: actions.voiceOwner!,
+                          play: voice!.play,
+                          maxVisibleMemos: 3,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 12,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Bezárás'),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 12,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Bezárás'),
+                ),
+                if (onEdit != null)
+                  FilledButton(
+                    onPressed: editCurrent,
+                    child: const Text('Szerkesztés'),
                   ),
-                  if (onEdit != null)
-                    FilledButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        onEdit();
-                      },
-                      child: const Text('Szerkesztés'),
-                    ),
-                ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
     );

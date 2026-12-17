@@ -1,0 +1,183 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:05 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: one view contract extent feeds domain and every world boundary
+00:06 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: station schema upgrade remains owned by the core database
+00:06 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: board persistence and presentation artwork each have one owner
+00:08 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:09 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:09 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:11 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:11 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:12 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:16 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: platform channels and each vertical gesture have declared owners
+00:16 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+00:16 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+00:16 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: day count is derived and has no public write path
+00:16 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+00:16 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:21 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/csillag_stations_boundary_test.dart: station metadata has one domain owner and no runtime handoff index
+00:35 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:36 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:36 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:36 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:36 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:36 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:37 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:40 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: history meeting edit targets the exact memory instead of a meeting definition
+00:40 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:41 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:41 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: voice has one shared panel, typed owners and platform adapter
+00:41 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:41 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meeting route teardown drains operations before service closure
+00:41 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: the viewport listener factory is distinct from file creation
+00:41 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: the viewport listener factory is distinct from file creation
+00:41 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: typed practice title delegation does not permit file renames
+00:41 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: system surface services scope is passive and has one owner
+00:41 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: only the history viewport imports the indexed presentation list
+00:41 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: writing fields and history reuse one editor and one inset owner
+00:41 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:41 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:44 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:44 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:45 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+00:45 +43: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+00:45 +44: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+00:45 +45: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+00:46 +46: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:46 +47: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:46 +48: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:47 +49: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:47 +50: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:48 +51: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:52 +52: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+00:54 +53: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+00:54 +54: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic daily slot and private draft have one transactional owner
+00:56 +55: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+00:58 +56: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+00:58 +57: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+00:58 +58: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+01:02 +59: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+01:02 +60: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+01:06 +61: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+01:10 +62: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:14 +63: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:14 +64: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: stats and practice actions use one shared compact gap
+01:15 +65: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:21 +66: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:29 +67: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+01:29 +68: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+01:30 +69: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+01:31 +70: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo decoration is resolved by the shared theme
+01:31 +71: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo title writes follow the existing owner checked voice path
+01:31 +72: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:32 +73: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:34 +74: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:37 +75: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:38 +76: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: walk prototype has no persistence or old board dependencies
+01:38 +77: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: hybrid resources are prepared outside painters and share one cache
+01:38 +78: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: one state write path, framework camera and isolated actor repaint
+01:39 +79: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: quality observes rendered frames without creating an idle frame loop
+01:39 +80: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: render preparation exposes only bounded UI geometry symbols
+01:46 +81: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V5 consumes one IME transition and clears every gesture lifecycle
+01:46 +82: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V4 keeps one editor and a read-only live practice projection
+01:47 +83: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: practice answers have one bound-ID write path and no live snapshot mutation
+01:47 +84: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: v2 reflection opts into the shared keyboard rail and keeps storage out of UI
+01:47 +85: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: reflection keeps editor, inset, voice and storage at their existing boundaries
+01:49 +86: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_playback_boundary_test.dart: voice playback is session tagged and seek remains in the audio port
+01:55 +87: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart: V5 keeps one seek owner and the active recorder supplies amplitude
+01:59 +88: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: one sample-driven IME owner feeds a stable clipped editor host
+01:59 +89: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: V6 header opening consumes full shared progress without local timer
+01:59 +90: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: iOS reports completion metadata through the existing IME channel
+02:01 +91: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v6_boundary_test.dart: V6 waveform expands supplied bounds and clips one shared painter
+02:05 +92: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: reflection and panic use one full page writing geometry and mode control
+02:05 +93: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 navigation has semantic stations and one live breathing owner
+02:05 +94: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 background paging preserves the shared editor gesture boundary
+02:09 +95: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_storage_boundary_test.dart: one versioned survival owner uses ports and the shared voice engine
+02:12 +96: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: survival SVG roles use the shared loader and global visual policy
+02:13 +97: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: legacy artwork is outside the SafeArea and covers the page
+02:16 +98: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice entry is independent and historical editing uses neutral store
+02:19 +99: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice card intents keep one transactional writer and shared menu
+02:19 +100: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: one reader and event menu serve timeline and calendar without owning storage
+02:20 +101: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: history day markers reuse the onboarding visual token without the calendar rail
+02:26 +102: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/daily_slots_boundary_test.dart: daily slots share one read policy without merging historical owners
+02:30 +103: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: the shared event owner guard can only read an exact original pair
+02:30 +104: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: history resolves the exact original event once for menu and reader
+02:32 +105: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/calendar_boundary_test.dart: both calendar adapters reuse one navigation and picker owner
+02:36 +106: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_timeline_boundary_test.dart: month navigation keeps one lazy viewport and the shared menu surface
+02:41 +107: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:49 +108: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:50 +109: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:53 +110: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:55 +111: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:55 +112: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:56 +113: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:57 +114: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+02:58 +115: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+03:13 +116: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+03:18 +117: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+03:49 +118: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+04:10 +119: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+04:26 +120: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+04:45 +121: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+04:49 +122: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+04:51 +123: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+04:57 +124: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:00 +125: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+unhandled error during finalization of test:
+/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart
+TestDeviceException(Shell subprocess crashed with SIGTERM (-15).)
+#0      FlutterTesterTestDevice.finished (package:flutter_tools/src/test/flutter_tester_device.dart:252:5)
+<asynchronous suspension>
+#1      FlutterTesterTestDevice.kill (package:flutter_tools/src/test/flutter_tester_device.dart:234:5)
+<asynchronous suspension>
+#2      FlutterPlatform._startTest.<anonymous closure> (package:flutter_tools/src/test/flutter_platform.dart:690:9)
+<asynchronous suspension>
+#3      FlutterPlatform._startTest.finalize (package:flutter_tools/src/test/flutter_platform.dart:592:11)
+<asynchronous suspension>
+#4      FlutterPlatform._startTest (package:flutter_tools/src/test/flutter_platform.dart:763:7)
+<asynchronous suspension>
+
+05:06 +126: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:07 +127: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:09 +127: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: C jumps by real row index across years with lazy same-day cards and refreshed filters
+T3 Hónapsáv: 13/1033 event tiles mounted including cache
+T3 Dátumgerinc: 15/1033 event tiles mounted including cache
+T3 Hónapmutató: 12/1033 event tiles mounted including cache
+T3 December jump: 14/1033 event tiles mounted including cache
+05:11 +128: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:12 +129: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:15 +130: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:16 +131: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:18 +132: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:21 +133: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:23 +134: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:24 +135: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:24 +136: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:28 +137: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:38 +138: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:40 +139: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:47 +140: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:50 +141: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:51 +142: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:55 +143: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:56 +144: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:57 +145: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:58 +146: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+05:59 +147: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:00 +148: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:02 +149: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:03 +150: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:04 +151: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:05 +152: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:05 +153: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus
+06:05 +153: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from month index page menus - did not complete [E]
+06:05 +153: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact seeded negative owners from month index page menus - did not complete [E]
+06:05 +153: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact real closed owners from calendar page menus - did not complete [E]
+06:05 +153: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: exact seeded negative owners from calendar page menus - did not complete [E]
+06:05 +153: Some tests failed.

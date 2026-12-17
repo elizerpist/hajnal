@@ -27,7 +27,8 @@ Widget historyVisualFrame(Widget child, {double textScale = 1}) =>
     );
 
 Future<void> loadHistoryVisualFonts(WidgetTester tester) async {
-  if (Platform.environment['HAJNAL_HISTORY_READER_CAPTURE'] != '1') return;
+  final mode = Platform.environment['HAJNAL_HISTORY_READER_CAPTURE'];
+  if (mode != '1' && mode != 'post148') return;
   await tester.runAsync(() async {
     await (FontLoader(
       'Roboto',
@@ -39,16 +40,22 @@ Future<void> loadHistoryVisualFonts(WidgetTester tester) async {
 }
 
 Future<void> captureHistoryFrame(WidgetTester tester, String name) async {
-  if (Platform.environment['HAJNAL_HISTORY_READER_CAPTURE'] != '1') return;
+  final mode = Platform.environment['HAJNAL_HISTORY_READER_CAPTURE'];
+  if (mode != '1' && (mode != 'post148' || !name.startsWith('post148-'))) {
+    return;
+  }
+  final destination = mode == 'post148'
+      ? 'evidence/human148-after/history'
+      : 'evidence/practice-history-v2';
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(const Key('history-reader-capture')),
   );
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    await Directory('evidence/practice-history-v2').create(recursive: true);
+    await Directory(destination).create(recursive: true);
     await File(
-      'evidence/practice-history-v2/$name.png',
+      '$destination/$name.png',
     ).writeAsBytes(bytes!.buffer.asUint8List());
     image.dispose();
   });

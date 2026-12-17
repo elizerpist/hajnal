@@ -8,6 +8,7 @@ import '../application/history_controller.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import 'history_event_reader.dart';
 import 'history_event_menu.dart';
+import 'history_event_actions.dart';
 
 String historyDate(BuildContext context, DateTime date) =>
     MaterialLocalizations.of(context).formatCompactDate(date);
@@ -55,10 +56,20 @@ class HistoryEventTile extends StatelessWidget {
     );
     final eventTitle = historyEventTitle(event, style);
     final toggle = onTypeTap;
-    final menu = HistoryEventMenu(
-      event: event,
+    final actions = HistoryEventActions.resolve(
+      event,
+      onReflection: onReflection,
+      onPanicNote: onPanicNote,
+      onPractice: onPractice,
+      onMeeting: onMeeting,
       onRename: onRename,
       onDelete: onDelete,
+    );
+    final menu = HistoryEventMenu(
+      event: event,
+      onRename: actions.rename,
+      onDelete: actions.delete,
+      onEdit: actions.edit,
     );
     final compact = historyEventPreview(event);
     return Stack(

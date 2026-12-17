@@ -211,8 +211,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
     expect(tester.takeException(), isNull);
     await tester.pumpAndSettle();
-    await tester.drag(
-      find.byKey(const Key('survival-v2-station-swipe')),
+    await tester.dragFrom(
+      tester.getCenter(find.byKey(const Key('survival-v2-station-swipe'))),
       const Offset(-240, 0),
     );
     await tester.pumpAndSettle();

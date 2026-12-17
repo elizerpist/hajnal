@@ -7,10 +7,13 @@ import 'history_deletion_dialog.dart';
 import 'history_event_tile.dart' show historyDate;
 import 'history_rename_dialog.dart';
 
-String historyPeriodLabel(HistoryPeriod period) => period.isScrollFixture
-    ? 'LEZÁRT TESZTIDŐSZAK'
-    : normalizedWritingTitle(period.name) ??
-          (period.active ? 'Jelenlegi időszak' : 'Lezárt időszak');
+String historyPeriodLabel(HistoryPeriod period) =>
+    normalizedWritingTitle(period.name) ??
+    (period.isScrollFixture
+        ? 'LEZÁRT TESZTIDŐSZAK'
+        : period.active
+        ? 'Jelenlegi időszak'
+        : 'Lezárt időszak');
 
 enum _PeriodAction { rename, delete }
 
@@ -25,8 +28,7 @@ class HistoryPeriodMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canRename =
-        controller.periodRenaming != null && !period.isScrollFixture;
+    final canRename = controller.periodRenaming != null;
     final canDelete = !period.active && controller.deletion != null;
     return HajnalContextMenu<_PeriodAction>(
       tooltip: 'Időszak menüje',

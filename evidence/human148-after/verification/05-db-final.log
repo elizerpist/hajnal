@@ -1,0 +1,103 @@
+Formatted 1 file (0 changed) in 0.24 seconds.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart
+00:00 +0: exact real closed owners from month index page menus
+POST148 setup 101 calendar=false
+POST148 setup complete
+POST148 widget mounted
+POST148 original snapshot complete
+POST148 period renamed
+POST148 event HistoryEventType.reflection begin
+POST148 event HistoryEventType.reflection before snapshot complete
+POST148 event HistoryEventType.reflection renamed
+POST148 event HistoryEventType.reflection reader edit complete
+POST148 event HistoryEventType.reflection menu edit complete
+POST148 event HistoryEventType.reflection after snapshot complete
+POST148 event HistoryEventType.reflection delete complete
+POST148 event HistoryEventType.note begin
+POST148 event HistoryEventType.note before snapshot complete
+POST148 event HistoryEventType.note renamed
+POST148 event HistoryEventType.note reader edit complete
+POST148 event HistoryEventType.note menu edit complete
+POST148 event HistoryEventType.note after snapshot complete
+POST148 event HistoryEventType.note delete complete
+POST148 invariants complete
+POST148 closing DB
+POST148 reopening DB
+POST148 case complete
+00:31 +1: exact seeded negative owners from month index page menus
+POST148 setup -20250101 calendar=false
+POST148 setup complete
+POST148 widget mounted
+POST148 original snapshot complete
+POST148 period renamed
+POST148 event HistoryEventType.reflection begin
+POST148 event HistoryEventType.reflection before snapshot complete
+POST148 event HistoryEventType.reflection renamed
+POST148 event HistoryEventType.reflection reader edit complete
+POST148 event HistoryEventType.reflection menu edit complete
+POST148 event HistoryEventType.reflection after snapshot complete
+POST148 event HistoryEventType.reflection delete complete
+POST148 event HistoryEventType.note begin
+POST148 event HistoryEventType.note before snapshot complete
+POST148 event HistoryEventType.note renamed
+POST148 event HistoryEventType.note reader edit complete
+POST148 event HistoryEventType.note menu edit complete
+POST148 event HistoryEventType.note after snapshot complete
+POST148 event HistoryEventType.note delete complete
+POST148 invariants complete
+POST148 closing DB
+POST148 reopening DB
+POST148 case complete
+01:10 +2: exact real closed owners from calendar page menus
+POST148 setup 101 calendar=true
+POST148 setup complete
+POST148 widget mounted
+POST148 original snapshot complete
+POST148 period renamed
+POST148 event HistoryEventType.reflection begin
+POST148 event HistoryEventType.reflection before snapshot complete
+POST148 event HistoryEventType.reflection renamed
+POST148 event HistoryEventType.reflection reader edit complete
+POST148 event HistoryEventType.reflection menu edit complete
+POST148 event HistoryEventType.reflection after snapshot complete
+POST148 event HistoryEventType.reflection delete complete
+POST148 event HistoryEventType.note begin
+POST148 event HistoryEventType.note before snapshot complete
+POST148 event HistoryEventType.note renamed
+POST148 event HistoryEventType.note reader edit complete
+POST148 event HistoryEventType.note menu edit complete
+POST148 event HistoryEventType.note after snapshot complete
+POST148 event HistoryEventType.note delete complete
+POST148 invariants complete
+POST148 closing DB
+POST148 reopening DB
+POST148 case complete
+01:33 +3: exact seeded negative owners from calendar page menus
+POST148 setup -20250101 calendar=true
+POST148 setup complete
+POST148 widget mounted
+POST148 original snapshot complete
+POST148 period renamed
+POST148 event HistoryEventType.reflection begin
+POST148 event HistoryEventType.reflection before snapshot complete
+POST148 event HistoryEventType.reflection renamed
+POST148 event HistoryEventType.reflection reader edit complete
+POST148 event HistoryEventType.reflection menu edit complete
+POST148 event HistoryEventType.reflection after snapshot complete
+POST148 event HistoryEventType.reflection delete complete
+POST148 event HistoryEventType.note begin
+POST148 event HistoryEventType.note before snapshot complete
+POST148 event HistoryEventType.note renamed
+POST148 event HistoryEventType.note reader edit complete
+POST148 event HistoryEventType.note menu edit complete
+POST148 event HistoryEventType.note after snapshot complete
+POST148 event HistoryEventType.note delete complete
+POST148 invariants complete
+POST148 closing DB
+POST148 reopening DB
+POST148 case complete
+02:02 +4: All tests passed!

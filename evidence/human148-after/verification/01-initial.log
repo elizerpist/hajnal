@@ -1,0 +1,1318 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Waiting for another flutter command to release the startup lock...
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+00:06 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: one view contract extent feeds domain and every world boundary
+00:07 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: station schema upgrade remains owned by the core database
+00:07 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: board persistence and presentation artwork each have one owner
+00:09 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:09 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:09 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:11 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:13 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:14 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:18 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:18 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:18 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:18 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:18 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:18 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+00:19 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed [E]
+  Expected: true
+    Actual: <false>
+  lib/features/history/presentation/history_timeline.dart: ../../../core/theme/presentation/hajnal_context_menu.dart
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/boundary_test.dart 1139:11        main.<fn>
+
+00:25 +17 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/csillag_stations_boundary_test.dart: station metadata has one domain owner and no runtime handoff index
+00:36 +18 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:38 +19 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:38 +20 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:38 +21 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:38 +22 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:38 +23 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:39 +24 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+00:43 +24 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: history meeting edit targets the exact memory instead of a meeting definition
+00:43 +25 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meeting UI and application do not depend on storage adapters
+00:43 +26 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: voice has one shared panel, typed owners and platform adapter
+00:43 +27 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meeting route teardown drains operations before service closure
+00:43 +28 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meetings and sponsor planning use the same calendar and view switch owner
+00:43 +29 -2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart
+00:43 +29 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries [E]
+  Expected: empty
+    Actual: [
+              'lib/features/history/data/history_event_owner.dart -> package:drift/drift.dart',
+              'lib/features/history/data/history_event_owner.dart -> lib/core/database/hajnal_database.dart'
+            ]
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/dependency_graph_test.dart 432:7  main.<fn>
+
+00:43 +29 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+00:43 +30 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+00:43 +31 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: the viewport listener factory is distinct from file creation
+00:43 +32 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: typed practice title delegation does not permit file renames
+00:43 +33 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: system surface services scope is passive and has one owner
+00:43 +34 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: only the history viewport imports the indexed presentation list
+00:43 +35 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: writing fields and history reuse one editor and one inset owner
+00:43 +36 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+00:43 +37 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+00:47 +38 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+00:47 +39 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+00:47 +40 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+00:47 +41 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+00:47 +42 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+00:47 +43 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+00:47 +44 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+00:48 +45 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+00:48 +46 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+00:48 +47 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+00:48 +48 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+00:51 +49 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+00:54 +50 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+01:03 +51 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+01:03 +52 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic daily slot and private draft have one transactional owner
+01:04 +53 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+01:08 +54 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+01:08 +55 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+01:08 +56 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+01:11 +57 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+01:11 +58 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+01:13 +59 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+01:16 +60 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+01:18 +61 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/surface_hotpath_boundary_test.dart: surface preparation stays derived and cache ownership stays local
+01:18 +62 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/surface_hotpath_boundary_test.dart: surface preparation stays derived and cache ownership stays local
+01:18 +63 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:22 +64 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+01:30 +65 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+01:31 +66 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+01:31 +67 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+01:35 +68 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo decoration is resolved by the shared theme
+01:36 +69 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo title writes follow the existing owner checked voice path
+01:36 +70 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+01:36 +71 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+01:40 +72 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:41 +73 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:41 +74 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:41 +75 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:41 +76 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:41 +77 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+01:42 +78 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+01:51 +79 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V5 consumes one IME transition and clears every gesture lifecycle
+01:52 +80 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V4 keeps one editor and a read-only live practice projection
+01:52 +81 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: practice answers have one bound-ID write path and no live snapshot mutation
+01:52 +82 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: v2 reflection opts into the shared keyboard rail and keeps storage out of UI
+01:52 +83 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: reflection keeps editor, inset, voice and storage at their existing boundaries
+01:54 +84 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_playback_boundary_test.dart: voice playback is session tagged and seek remains in the audio port
+02:00 +85 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart: V5 keeps one seek owner and the active recorder supplies amplitude
+02:04 +86 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: one sample-driven IME owner feeds a stable clipped editor host
+02:04 +87 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: V6 header opening consumes full shared progress without local timer
+02:05 +88 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: iOS reports completion metadata through the existing IME channel
+02:09 +89 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v6_boundary_test.dart: V6 waveform expands supplied bounds and clips one shared painter
+02:12 +90 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: reflection and panic use one full page writing geometry and mode control
+02:12 +91 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 navigation has semantic stations and one live breathing owner
+02:12 +92 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 background paging preserves the shared editor gesture boundary
+02:13 +92 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 background paging preserves the shared editor gesture boundary [E]
+  Expected: not contains '_store.'
+    Actual: 'import \'dart:async\';\n'
+              'import \'package:flutter/material.dart\';\n'
+              'import \'../../../core/artwork/survival_artwork.dart\';\n'
+              'import \'../../../core/editor/application/writing_focus_preferences.dart\';\n'
+              'import \'../../../core/editor/domain/editor_document.dart\';\n'
+              'import \'../../../core/editor/presentation/full_page_writing_shell.dart\';\n'
+              'import \'../../../core/editor/presentation/hajnal_editor.dart\';\n'
+              'import \'../../../core/editor/presentation/writing_editor_pane.dart\';\n'
+              'import \'../../../core/theme/domain/style_roles.dart\';\n'
+              'import \'../../../core/theme/hajnal_theme.dart\';\n'
+              'import \'../../../core/theme/reflection_visual.dart\';\n'
+              'import \'../../../core/voice/presentation/voice_memos.dart\';\n'
+              'import \'../../../core/voice/presentation/voice_recording_control.dart\';\n'
+              'import \'../application/panic_controller.dart\';\n'
+              'import \'../application/panic_store.dart\';\n'
+              'import \'../application/survival_controller.dart\';\n'
+              'import \'../../sponsor/application/contact_actions.dart\';\n'
+              'import \'panic_dialogs.dart\';\n'
+              'import \'survival_breathing_circle.dart\';\n'
+              '\n'
+              'class SurvivalV2Page extends StatefulWidget {\n'
+              '  const SurvivalV2Page({\n'
+              '    super.key,\n'
+              '    required this.controller,\n'
+              '    required this.panic,\n'
+              '    this.focusPreferences,\n'
+              '  });\n'
+              '  final SurvivalController controller;\n'
+              '  final PanicController panic;\n'
+              '  final WritingFocusPreferences? focusPreferences;\n'
+              '  @override\n'
+              '  State<SurvivalV2Page> createState() => _SurvivalV2PageState();\n'
+              '}\n'
+              '\n'
+              'class _SurvivalV2PageState extends State<SurvivalV2Page>\n'
+              '    with WidgetsBindingObserver {\n'
+              '  final _headerKey = GlobalKey();\n'
+              '  final _scroll = ScrollController();\n'
+              '  final _titleFocus = FocusNode();\n'
+              '  final _seekKey = GlobalKey();\n'
+              '  late final _preferences =\n'
+              '      widget.focusPreferences ?? WritingFocusPreferences();\n'
+              '  HajnalEditorController? _editor;\n'
+              '  TextEditingController? _title;\n'
+              '  bool _allowPop = false, _closing = false;\n'
+              '  final _drag = ValueNotifier<double>(0);\n'
+              '  bool _dragging = false, _swiping = false;\n'
+              '  int _slideDirection = 1;\n'
+              '  SurvivalController get flow => widget.controller;\n'
+              '  Object get _preferenceKey => (\'panic\', flow.session!.startedAt);\n'
+              '  WritingFocusMode get _mode => _preferences.read(_preferenceKey);\n'
+              '\n'
+              '  @override\n'
+              '  void initState() {\n'
+              '    super.initState();\n'
+              '    WidgetsBinding.instance.addObserver(this);\n'
+              '    _titleFocus.addListener(_titleBlur);\n'
+              '    unawaited(flow.open());\n'
+              '  }\n'
+              '\n'
+              '  void _titleBlur() {\n'
+              '    if (!_titleFocus.hasFocus) unawaited(flow.flush());\n'
+              '  }\n'
+              '\n'
+              '  @override\n'
+              '  void didChangeAppLifecycleState(AppLifecycleState state) {\n'
+              '    if (state != AppLifecycleState.resumed) unawaited(flow.flush());\n'
+              '    if (state == AppLifecycleState.paused ||\n'
+              '        state == AppLifecycleState.hidden ||\n'
+              '        state == AppLifecycleState.detached) {\n'
+              '      unawaited(flow.interruptVoice());\n'
+              '    }\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _close() async {\n'
+              '    if (_closing) return;\n'
+              '    _closing = true;\n'
+              '    final wasRecording =\n'
+              '        flow.voice?.recording == true || flow.voice?.busy == true;\n'
+              '    await flow.interruptVoice();\n'
+              '    if ((wasRecording && flow.voice?.error != null) ||\n'
+              '        !await flow.flush() ||\n'
+              '        !mounted) {\n'
+              '      _closing = false;\n'
+              '      return;\n'
+              '    }\n'
+              '    setState(() => _allowPop = true);\n'
+              '    await WidgetsBinding.instance.endOfFrame;\n'
+              '    if (mounted) Navigator.pop(context);\n'
+              '  }\n'
+              '\n'
+              '  void _cycle() => setState(() {\n'
+              '    _preferences.write(\n'
+              '      _preferenceKey,\n'
+              '      WritingFocusMode.values[(_mode.index + 1) % 3],\n'
+              '    );\n'
+              '  });\n'
+              '  void _unfocus() {\n'
+              '    _editor?.focusNode.unfocus();\n'
+              '    _titleFocus.unfocus();\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _navigate(int step) async {\n'
+              '    if (flow.navigationBlocked || _swiping) return;\n'
+              '    _slideDirection =\n'
+              '        SurvivalV2Station.fromStorage(step).position >= flow.station.position\n'
+              '        ? 1\n'
+              '        : -1;\n'
+              '    _unfocus();\n'
+              '    await flow.navigateTo(step);\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _back() async {\n'
+              '    if (_swiping) return;\n'
+              '    if (flow.editingNote || flow.station.previous == null) {\n'
+              '      await _close();\n'
+              '    } else {\n'
+              '      await _navigate(flow.station.previous!.storageId);\n'
+              '    }\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _swipe(int direction) async {\n'
+              '    if (flow.editingNote || flow.navigationBlocked || _swiping) return;\n'
+              '    setState(() => _swiping = true);\n'
+              '    try {\n'
+              '      _slideDirection = direction;\n'
+              '      _unfocus();\n'
+              '      if (direction > 0 &&\n'
+              '          flow.station == SurvivalV2Station.writing &&\n'
+              '          flow.requiresWritingChoice) {\n'
+              '        final choice = await showDialog<String>(\n'
+              '          context: context,\n'
+              '          builder: (context) => AlertDialog(\n'
+              '            title: const Text(\'Hogyan lépsz tovább?\'),\n'
+              '            content: const Text(\'A Kihagyom a piszkozatodat is megőrzi.\'),\n'
+              '            actions: [\n'
+              '              TextButton(\n'
+              '                onPressed: () => Navigator.pop(context),\n'
+              '                child: const Text(\'Még írok\'),\n'
+              '              ),\n'
+              '              TextButton(\n'
+              '                onPressed: () => Navigator.pop(context, \'skip\'),\n'
+              '                child: const Text(\'Kihagyom\'),\n'
+              '              ),\n'
+              '              FilledButton(\n'
+              '                onPressed: !flow.hasNoteContent\n'
+              '                    ? null\n'
+              '                    : () => Navigator.pop(context, \'save\'),\n'
+              '                child: const Text(\'Mentés és tovább\'),\n'
+              '              ),\n'
+              '            ],\n'
+              '          ),\n'
+              '        );\n'
+              '        if (!mounted) return;\n'
+              '        if (choice == \'save\') await _save();\n'
+              '        if (choice == \'skip\') await _skip();\n'
+              '        return;\n'
+              '      }\n'
+              '      await flow.moveV2(direction);\n'
+              '    } finally {\n'
+              '      if (mounted) {\n'
+              '        setState(() => _swiping = false);\n'
+              '        _drag.value = 0;\n'
+              '      }\n'
+              '    }\n'
+              '  }\n'
+              '\n'
+              '  Widget _swipeSurface(Widget child) => flow.editingNote\n'
+              '      ? child\n'
+              '      : GestureDetector(\n'
+              '          key: const Key(\'survival-v2-swipe-surface\'),\n'
+              '          behavior: HitTestBehavior.translucent,\n'
+              '          onHorizontalDragStart: (_) {\n'
+              '            _dragging = !flow.navigationBlocked && !_swiping;\n'
+              '            if (_dragging) _drag.value = 0;\n'
+              '          },\n'
+              '          onHorizontalDragUpdate: (details) {\n'
+              '            if (_dragging) _drag.value += details.primaryDelta ?? 0;\n'
+              '          },\n'
+              '          onHorizontalDragCancel: () {\n'
+              '            _dragging = false;\n'
+              '            if (!_swiping) _drag.value = 0;\n'
+              '          },\n'
+              '          onHorizontalDragEnd: (details) {\n'
+              '            if (!_dragging) return;\n'
+              '            _dragging = false;\n'
+              '            final speed = details.primaryVelocity ?? 0;\n'
+              '            if (_drag.value.abs() >= 48 || speed.abs() >= 350) {\n'
+              '              unawaited(\n'
+              '                _swipe((_drag.value == 0 ? speed : _drag.value) < 0 ? 1 : -1),\n'
+              '              );\n'
+              '            } else {\n'
+              '              _drag.value = 0;\n'
+              '            }\n'
+              '          },\n'
+              '          child: Stack(\n'
+              '            children: [\n'
+              '              ValueListenableBuilder<double>(\n'
+              '                valueListenable: _drag,\n'
+              '                child: child,\n'
+              '                builder: (context, drag, child) => AnimatedSlide(\n'
+              '                  key: const Key(\'survival-v2-swipe-feedback\'),\n'
+              '                  duration: _dragging || MediaQuery.disableAnimationsOf(context)\n'
+              '                      ? Duration.zero\n'
+              '                      : const Duration(milliseconds: 160),\n'
+              '                  offset: Offset(\n'
+              '                    MediaQuery.disableAnimationsOf(context)\n'
+              '                        ? 0\n'
+              '                        : (drag * .3 / MediaQuery.sizeOf(context).width).clamp(\n'
+              '                            -.2,\n'
+              '                            .2,\n'
+              '                          ),\n'
+              '                    0,\n'
+              '                  ),\n'
+              '                  child: child,\n'
+              '                ),\n'
+              '              ),\n'
+              '              if (_swiping)\n'
+              '                const Positioned(\n'
+              '                  top: 0,\n'
+              '                  left: 0,\n'
+              '                  right: 0,\n'
+              '                  child: LinearProgressIndicator(\n'
+              '                    value: 1,\n'
+              '                    semanticsLabel: \'Lapozás folyamatban\',\n'
+              '                    key: Key(\'survival-v2-swipe-pending\'),\n'
+              '                  ),\n'
+              '                ),\n'
+              '            ],\n'
+              '          ),\n'
+              '        );\n'
+              '\n'
+              '  Widget _slide(Widget child, SurvivalV2Station station) => AnimatedSwitcher(\n'
+              '    duration: MediaQuery.disableAnimationsOf(context)\n'
+              '        ? Duration.zero\n'
+              '        : const Duration(milliseconds: 220),\n'
+              '    // One editor controller owns a GlobalKey: rapid return must never retain\n'
+              '    // its outgoing pane alongside the current pane.\n'
+              '    layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),\n'
+              '    transitionBuilder: (child, animation) => SlideTransition(\n'
+              '      position: Tween<Offset>(\n'
+              '        begin: Offset(_slideDirection.toDouble(), 0),\n'
+              '        end: Offset.zero,\n'
+              '      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),\n'
+              '      child: child,\n'
+              '    ),\n'
+              '    child: KeyedSubtree(key: ValueKey(station), child: child),\n'
+              '  );\n'
+              '\n'
+              '  Future<void> _skip() async {\n'
+              '    _slideDirection = 1;\n'
+              '    _unfocus();\n'
+              '    await flow.skipWrite();\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _save() async {\n'
+              '    _slideDirection = 1;\n'
+              '    _editor?.setReadOnly(true);\n'
+              '    final saved = flow.editingNote\n'
+              '        ? await flow.saveNote()\n'
+              '        : await flow.saveAndNext();\n'
+              '    if (!mounted) return;\n'
+              '    _editor?.setReadOnly(false);\n'
+              '    if (saved) {\n'
+              '      _unfocus();\n'
+              '      if (flow.editingNote) await _close();\n'
+              '    }\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _restart() async {\n'
+              '    _unfocus();\n'
+              '    await flow.restart();\n'
+              '    if (!mounted || flow.error != null) return;\n'
+              '    final previous = _editor;\n'
+              '    _editor = null;\n'
+              '    _title?.clear();\n'
+              '    setState(() {});\n'
+              '    WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _assess(Reassessment answer) async {\n'
+              '    _slideDirection = 1;\n'
+              '    if (!await flow.answerV2(answer) || !mounted) return;\n'
+              '    if (answer == Reassessment.relieved) {\n'
+              '      ScaffoldMessenger.of(context).showSnackBar(\n'
+              '        const SnackBar(content: Text(\'Adtál magadnak egy kis időt.\')),\n'
+              '      );\n'
+              '      await _close();\n'
+              '    }\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _callSponsor() async {\n'
+              '    final result = await widget.panic.contactSponsor(sms: false);\n'
+              '    if (!mounted || result == ContactActionResult.opened) return;\n'
+              '    ScaffoldMessenger.of(context).showSnackBar(\n'
+              '      const SnackBar(content: Text(\'A tárcsázó nem nyitható meg.\')),\n'
+              '    );\n'
+              '  }\n'
+              '\n'
+              '  @override\n'
+              '  void dispose() {\n'
+              '    WidgetsBinding.instance.removeObserver(this);\n'
+              '    _titleFocus.removeListener(_titleBlur);\n'
+              '    unawaited(flow.flush());\n'
+              '    unawaited(flow.interruptVoice());\n'
+              '    _editor?.dispose();\n'
+              '    _title?.dispose();\n'
+              '    _titleFocus.dispose();\n'
+              '    _scroll.dispose();\n'
+              '    _drag.dispose();\n'
+              '    flow.dispose();\n'
+              '    super.dispose();\n'
+              '  }\n'
+              '\n'
+              '  Widget _header(HajnalStyle style) => Padding(\n'
+              '    key: _headerKey,\n'
+              '    padding: const EdgeInsets.fromLTRB(12, 4, 18, 0),\n'
+              '    child: Column(\n'
+              '      children: [\n'
+              '        Row(\n'
+              '          children: [\n'
+              '            BackButton(\n'
+              '              color: style.color(\'accent\'),\n'
+              '              onPressed: () => unawaited(_back()),\n'
+              '            ),\n'
+              '            Expanded(\n'
+              '              flex: 3,\n'
+              '              child: flow.editingNote\n'
+              '                  ? Text(\n'
+              '                      \'Pánikjegyzet\',\n'
+              '                      maxLines: 1,\n'
+              '                      overflow: TextOverflow.ellipsis,\n'
+              '                      style: style.text(TextRole.cardTitle),\n'
+              '                    )\n'
+              '                  : Semantics(\n'
+              '                      label: \'Túlélőcsomag 2\',\n'
+              '                      excludeSemantics: true,\n'
+              '                      child: Row(\n'
+              '                        children: [\n'
+              '                          Expanded(\n'
+              '                            child: Text(\n'
+              '                              \'Túlélőcsomag\',\n'
+              '                              maxLines: 1,\n'
+              '                              overflow: TextOverflow.ellipsis,\n'
+              '                              style: style.text(TextRole.cardTitle),\n'
+              '                            ),\n'
+              '                          ),\n'
+              '                          Text(\' 2\', style: style.text(TextRole.cardTitle)),\n'
+              '                        ],\n'
+              '                      ),\n'
+              '                    ),\n'
+              '            ),\n'
+              '            const SizedBox(width: 8),\n'
+              '            Expanded(\n'
+              '              flex: 2,\n'
+              '              child: ValueListenableBuilder<Duration>(\n'
+              '                valueListenable: flow.remainingListenable,\n'
+              '                builder: (_, left, _) => Text(\n'
+              '                  \'${(left.inSeconds ~/ 60).toString().padLeft(2, \'0\')}:${(left.inSeconds % 60).toString().padLeft(2, \'0\')}\',\n'
+              '                  key: const Key(\'survival-v2-clock\'),\n'
+              '                  style: style.text(TextRole.helper),\n'
+              '                ),\n'
+              '              ),\n'
+              '            ),\n'
+              '            PopupMenuButton<String>(\n'
+              '              tooltip: \'Segítséget kérek\',\n'
+              '              icon: const Icon(Icons.support_outlined),\n'
+              '              onSelected: (value) {\n'
+              '                if (value == \'help\') {\n'
+              '                  unawaited(showPanicHelp(context, widget.panic));\n'
+              '                }\n'
+              '                if (value == \'restart\') {\n'
+              '                  unawaited(_restart());\n'
+              '                }\n'
+              '                if (value == \'exit\') {\n'
+              '                  unawaited(_close());\n'
+              '                }\n'
+              '              },\n'
+              '              itemBuilder: (_) => [\n'
+              '                const PopupMenuItem(\n'
+              '                  value: \'help\',\n'
+              '                  child: Text(\'Segítséget kérek\'),\n'
+              '                ),\n'
+              '                if (!flow.editingNote)\n'
+              '                  PopupMenuItem(\n'
+              '                    value: \'restart\',\n'
+              '                    enabled: !flow.navigationBlocked,\n'
+              '                    child: const Text(\'Újrakezdem\'),\n'
+              '                  ),\n'
+              '                const PopupMenuItem(\n'
+              '                  value: \'exit\',\n'
+              '                  child: Text(\'Vissza a Pánik módba\'),\n'
+              '                ),\n'
+              '              ],\n'
+              '            ),\n'
+              '            WritingFocusModeButton(mode: _mode, onPressed: _cycle),\n'
+              '          ],\n'
+              '        ),\n'
+              '        if (!flow.editingNote)\n'
+              '          Row(\n'
+              '            key: const Key(\'survival-v2-station-swipe\'),\n'
+              '            children: List.generate(\n'
+              '              SurvivalV2Station.ordered.length,\n'
+              '              (i) => Expanded(\n'
+              '                child: Semantics(\n'
+              '                  label: \'${i + 1} / ${SurvivalV2Station.ordered.length}\',\n'
+              '                  selected: flow.station.position == i,\n'
+              '                  child: SizedBox(\n'
+              '                    height: 48,\n'
+              '                    child: Center(\n'
+              '                      child: Container(\n'
+              '                        height: 4,\n'
+              '                        margin: const EdgeInsets.symmetric(horizontal: 3),\n'
+              '                        decoration: BoxDecoration(\n'
+              '                          color: style\n'
+              '                              .color(\'accent\')\n'
+              '                              .withValues(\n'
+              '                                alpha: flow.station.position == i\n'
+              '                                    ? 1\n'
+              '                                    : i < flow.station.position\n'
+              '                                    ? .5\n'
+              '                                    : .16,\n'
+              '                              ),\n'
+              '                          borderRadius: ReflectionVisual.progressRadius,\n'
+              '                        ),\n'
+              '                      ),\n'
+              '                    ),\n'
+              '                  ),\n'
+              '                ),\n'
+              '              ),\n'
+              '            ),\n'
+              '          ),\n'
+              '      ],\n'
+              '    ),\n'
+              '  );\n'
+              '  Widget _stage(HajnalStyle style) {\n'
+              '    final station = flow.station;\n'
+              '    return SingleChildScrollView(\n'
+              '      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),\n'
+              '      child: Column(\n'
+              '        crossAxisAlignment: CrossAxisAlignment.stretch,\n'
+              '        children: [\n'
+              '          Text(\n'
+              '            \'${(station.position + 1).toString().padLeft(2, \'0\')} / ${station.label}\',\n'
+              '            style: style\n'
+              '                .text(TextRole.helper)\n'
+              '                .copyWith(color: style.color(\'accent\')),\n'
+              '          ),\n'
+              '          const SizedBox(height: 12),\n'
+              '          Text(station.title, style: style.text(TextRole.title1)),\n'
+              '          const SizedBox(height: 12),\n'
+              '          if (station == SurvivalV2Station.stop)\n'
+              '            Text(\n'
+              '              \'Most nem kell döntened. Ha jólesik, figyeld pár lélegzetig, ahogy be- és kiáramlik a levegő.\',\n'
+              '              style: style.text(TextRole.body),\n'
+              '            ),\n'
+              '          if (station == SurvivalV2Station.smallStep) ...[\n'
+              '            Text(\n'
+              '              \'Egy is elég. Tedd azt, ami most segít.\',\n'
+              '              style: style.text(TextRole.body),\n'
+              '            ),\n'
+              '            const SizedBox(height: 20),\n'
+              '            _suggestion(\n'
+              '              style,\n'
+              '              Icons.water_drop_outlined,\n'
+              '              \'Igyál pár korty vizet\',\n'
+              '              \'Nem kell sietned.\',\n'
+              '            ),\n'
+              '            const SizedBox(height: 8),\n'
+              '            _suggestion(\n'
+              '              style,\n'
+              '              Icons.door_front_door_outlined,\n'
+              '              \'Menj át egy nyugodtabb helyre\',\n'
+              '              \'Ha megteheted, távolodj el a helyzettől.\',\n'
+              '            ),\n'
+              '            ListenableBuilder(\n'
+              '              listenable: widget.panic,\n'
+              '              builder: (context, _) => widget.panic.motivation.trim().isEmpty\n'
+              '                  ? const SizedBox.shrink()\n'
+              '                  : Align(\n'
+              '                      alignment: Alignment.centerLeft,\n'
+              '                      child: TextButton(\n'
+              '                        onPressed: () => showMotivation(context, widget.panic),\n'
+              '                        child: const Text(\'Miért kezdtem el?\'),\n'
+              '                      ),\n'
+              '                    ),\n'
+              '            ),\n'
+              '          ],\n'
+              '          if (station == SurvivalV2Station.breathe) ...[\n'
+              '            Text(\n'
+              '              \'Próbálj néhány lassú, kényelmes lélegzetet venni.\',\n'
+              '              style: style.text(TextRole.body),\n'
+              '            ),\n'
+              '            const SizedBox(height: 32),\n'
+              '            SurvivalBreathingCircle(\n'
+              '              paused: flow.session!.breathingPaused,\n'
+              '              onToggle: flow.toggleBreathing,\n'
+              '            ),\n'
+              '          ],\n'
+              '          if (station == SurvivalV2Station.feeling)\n'
+              '            Text(\n'
+              '              \'Mi igaz rád ebben a pillanatban?\',\n'
+              '              style: style.text(TextRole.body),\n'
+              '            ),\n'
+              '          if (station == SurvivalV2Station.connect) ...[\n'
+              '            Text(\n'
+              '              \'Ha szeretnéd, keress meg valakit, akiben megbízol.\',\n'
+              '              style: style.text(TextRole.body),\n'
+              '            ),\n'
+              '            const SizedBox(height: 24),\n'
+              '            ListenableBuilder(\n'
+              '              listenable: widget.panic,\n'
+              '              builder: (context, _) {\n'
+              '                final contact = widget.panic.sponsor;\n'
+              '                if (!widget.panic.sponsorEnabled ||\n'
+              '                    contact == null ||\n'
+              '                    contact.name.trim().isEmpty ||\n'
+              '                    contact.phone.trim().isEmpty) {\n'
+              '                  return const SizedBox.shrink();\n'
+              '                }\n'
+              '                return Column(\n'
+              '                  crossAxisAlignment: CrossAxisAlignment.stretch,\n'
+              '                  children: [\n'
+              '                    Text(\n'
+              '                      contact.name.trim(),\n'
+              '                      style: style.text(TextRole.cardTitle),\n'
+              '                    ),\n'
+              '                    Text(contact.phone, style: style.text(TextRole.helper)),\n'
+              '                    const SizedBox(height: 8),\n'
+              '                    FilledButton.icon(\n'
+              '                      key: const Key(\'survival-v2-contact-call\'),\n'
+              '                      onPressed: () => unawaited(_callSponsor()),\n'
+              '                      icon: const Icon(Icons.phone_outlined),\n'
+              '                      label: Text(\'${contact.name.trim()} hívása\'),\n'
+              '                    ),\n'
+              '                  ],\n'
+              '                );\n'
+              '              },\n'
+              '            ),\n'
+              '          ],\n'
+              '        ],\n'
+              '      ),\n'
+              '    );\n'
+              '  }\n'
+              '\n'
+              '  Widget _suggestion(\n'
+              '    HajnalStyle style,\n'
+              '    IconData icon,\n'
+              '    String title,\n'
+              '    String subtitle,\n'
+              '  ) => DecoratedBox(\n'
+              '    decoration: style.card(CardRole.small),\n'
+              '    child: Padding(\n'
+              '      padding: const EdgeInsets.all(12),\n'
+              '      child: Row(\n'
+              '        children: [\n'
+              '          Icon(icon, color: style.color(\'accent\')),\n'
+              '          const SizedBox(width: 12),\n'
+              '          Expanded(\n'
+              '            child: Column(\n'
+              '              crossAxisAlignment: CrossAxisAlignment.start,\n'
+              '              children: [\n'
+              '                Text(title, style: style.text(TextRole.cardTitle)),\n'
+              '                Text(subtitle, style: style.text(TextRole.helper)),\n'
+              '              ],\n'
+              '            ),\n'
+              '          ),\n'
+              '        ],\n'
+              '      ),\n'
+              '    ),\n'
+              '  );\n'
+              '  Widget _button(\n'
+              '    String label,\n'
+              '    VoidCallback action, {\n'
+              '    bool secondary = false,\n'
+              '    bool disabled = false,\n'
+              '  }) => Padding(\n'
+              '    padding: const EdgeInsets.only(bottom: 8),\n'
+              '    child: secondary\n'
+              '        ? OutlinedButton(\n'
+              '            onPressed: disabled ? null : action,\n'
+              '            child: Text(label, textAlign: TextAlign.center),\n'
+              '          )\n'
+              '        : FilledButton(\n'
+              '            onPressed: disabled ? null : action,\n'
+              '            child: Text(label, textAlign: TextAlign.center),\n'
+              '          ),\n'
+              '  );\n'
+              '  Widget _actions() {\n'
+              '    final station = flow.station;\n'
+              '    final writing = station == SurvivalV2Station.writing;\n'
+              '    final blocked = flow.navigationBlocked || _swiping;\n'
+              '    return Padding(\n'
+              '      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),\n'
+              '      child: Column(\n'
+              '        mainAxisSize: MainAxisSize.min,\n'
+              '        crossAxisAlignment: CrossAxisAlignment.stretch,\n'
+              '        children: [\n'
+              '          if (flow.complete)\n'
+              '            _button(\n'
+              '              \'Vissza a Pánik módba\',\n'
+              '              () => unawaited(_close()),\n'
+              '              secondary: true,\n'
+              '            )\n'
+              '          else if (writing) ...[\n'
+              '            WritingPrimaryAction(\n'
+              '              label: flow.editingRecovery\n'
+              '                  ? \'Piszkozat bezárása\'\n'
+              '                  : flow.editingNote\n'
+              '                  ? \'Mentés\'\n'
+              '                  : \'Mentés és tovább\',\n'
+              '              onPressed: blocked || !flow.hasNoteContent\n'
+              '                  ? null\n'
+              '                  : () => unawaited(_save()),\n'
+              '            ),\n'
+              '            if (!flow.editingNote)\n'
+              '              TextButton(\n'
+              '                onPressed: blocked ? null : () => unawaited(_skip()),\n'
+              '                child: const Text(\'Kihagyom\'),\n'
+              '              ),\n'
+              '          ] else if (station == SurvivalV2Station.feeling) ...[\n'
+              '            _button(\n'
+              '              \'Könnyebb lett\',\n'
+              '              () => unawaited(_assess(Reassessment.relieved)),\n'
+              '              secondary: true,\n'
+              '              disabled: blocked,\n'
+              '            ),\n'
+              '            _button(\n'
+              '              \'Még nehéz\',\n'
+              '              () => unawaited(_assess(Reassessment.stillHard)),\n'
+              '              secondary: true,\n'
+              '              disabled: blocked,\n'
+              '            ),\n'
+              '          ] else if (station == SurvivalV2Station.connect) ...[\n'
+              '            _button(\n'
+              '              \'Most még nem szeretnék beszélni\',\n'
+              '              () => unawaited(_close()),\n'
+              '              secondary: true,\n'
+              '              disabled: blocked,\n'
+              '            ),\n'
+              '            TextButton(\n'
+              '              onPressed: blocked ? null : () => unawaited(_back()),\n'
+              '              child: const Text(\'Vissza az értékeléshez\'),\n'
+              '            ),\n'
+              '          ] else\n'
+              '            _button(\n'
+              '              \'Tovább\',\n'
+              '              () => unawaited(_navigate(station.next!.storageId)),\n'
+              '              disabled: blocked,\n'
+              '            ),\n'
+              '          if (!writing)\n'
+              '            TextButton(\n'
+              '              onPressed: () => showPanicHelp(context, widget.panic),\n'
+              '              child: const Text(\'Segítséget kérek\'),\n'
+              '            ),\n'
+              '          if (flow.error case PanicDraftConflict conflict) ...[\n'
+              '            Text(conflict.message, textAlign: TextAlign.center),\n'
+              '            TextButton(\n'
+              '              onPressed: () => unawaited(_close()),\n'
+              '              child: const Text(\'Vissza a piszkozatokhoz\'),\n'
+              '            ),\n'
+              '          ] else if (flow.error != null)\n'
+              '            TextButton(\n'
+              '              onPressed: writing ? () => unawaited(_save()) : flow.retrySave,\n'
+              '              child: Text(\n'
+              '                writing\n'
+              '                    ? \'Mentés újrapróbálása\'\n'
+              '                    : \'Piszkozat mentésének újrapróbálása\',\n'
+              '              ),\n'
+              '            ),\n'
+              '        ],\n'
+              '      ),\n'
+              '    );\n'
+              '  }\n'
+              '\n'
+              '  @override\n'
+              '  Widget build(BuildContext context) => ListenableBuilder(\n'
+              '    listenable: Listenable.merge([\n'
+              '      flow,\n'
+              '      _titleFocus,\n'
+              '      if (flow.voice != null) flow.voice!,\n'
+              '    ]),\n'
+              '    builder: (context, _) {\n'
+              '      if (flow.loading || flow.session == null) {\n'
+              '        return Scaffold(\n'
+              '          appBar: AppBar(),\n'
+              '          body: Center(\n'
+              '            child: flow.error == null\n'
+              '                ? const CircularProgressIndicator()\n'
+              '                : Column(\n'
+              '                    mainAxisSize: MainAxisSize.min,\n'
+              '                    children: [\n'
+              '                      const Text(\'A munkamenet nem tölthető be.\'),\n'
+              '                      TextButton(\n'
+              '                        onPressed: flow.open,\n'
+              '                        child: const Text(\'Újrapróbálás\'),\n'
+              '                      ),\n'
+              '                    ],\n'
+              '                  ),\n'
+              '          ),\n'
+              '        );\n'
+              '      }\n'
+              '      _title ??= TextEditingController(text: flow.session!.title);\n'
+              '      _editor ??= HajnalEditorController(\n'
+              '        EditorDocument.open(flow.session!.noteDocument, flow.session!.note),\n'
+              '      );\n'
+              '      _editor!.onBlur = () => unawaited(flow.flush());\n'
+              '      final style = HajnalStyle.of(context);\n'
+              '      final station = flow.station;\n'
+              '      final writing = station == SurvivalV2Station.writing;\n'
+              '      return PopScope(\n'
+              '        canPop: _allowPop,\n'
+              '        onPopInvokedWithResult: (didPop, _) {\n'
+              '          if (!didPop) unawaited(_back());\n'
+              '        },\n'
+              '        child: FullPageWritingShell(\n'
+              '          editor: _editor!,\n'
+              '          railEnabled: !_titleFocus.hasFocus,\n'
+              '          writingActive: writing,\n'
+              '          focusMode: _mode,\n'
+              '          headerKey: _headerKey,\n'
+              '          header: _header(style),\n'
+              '          scrollController: _scroll,\n'
+              '          wrapScroll: _swipeSurface,\n'
+              '          error: flow.error is PanicDraftConflict ? null : flow.error,\n'
+              '          actions: _actions(),\n'
+              '          backdrop: writing ? null : SurvivalArtwork(stage: station.artworkId),\n'
+              '          artwork: writing ? const SurvivalWritingArtwork() : null,\n'
+              '          bodyBuilder: (context, focus, progress) => _slide(\n'
+              '            !writing\n'
+              '                ? _stage(style)\n'
+              '                : WritingEditorPane(\n'
+              '                    protectHorizontalInput: true,\n'
+              '                    editor: _editor!,\n'
+              '                    title: _title!,\n'
+              '                    titleFocus: _titleFocus,\n'
+              '                    focusMode: _mode,\n'
+              '                    progress: progress,\n'
+              '                    saving: flow.saving,\n'
+              '                    titleHint: \'Írd ki, ami benned van\',\n'
+              '                    onTitleChanged: flow.setTitle,\n'
+              '                    onChanged: (v) =>\n'
+              '                        flow.setNote(v.plainText, document: v.json),\n'
+              '                    focusAction: PopupMenuButton<String>(\n'
+              '                      tooltip: \'Írás műveletei\',\n'
+              '                      icon: const Icon(Icons.more_horiz),\n'
+              '                      onSelected: (value) {\n'
+              '                        if (value == \'help\') {\n'
+              '                          unawaited(showPanicHelp(context, widget.panic));\n'
+              '                        } else {\n'
+              '                          _unfocus();\n'
+              '                        }\n'
+              '                      },\n'
+              '                      itemBuilder: (_) => const [\n'
+              '                        PopupMenuItem(\n'
+              '                          value: \'done\',\n'
+              '                          child: Text(\'Gépelés bezárása\'),\n'
+              '                        ),\n'
+              '                        PopupMenuItem(\n'
+              '                          value: \'help\',\n'
+              '                          child: Text(\'Segítséget kérek\'),\n'
+              '                        ),\n'
+              '                      ],\n'
+              '                    ),\n'
+              '                    onClose: () => unawaited(_close()),\n'
+              '                    prompts: const [\n'
+              '                      \'Mi az, amit most érzel?\',\n'
+              '                      \'Mire lenne most szükséged?\',\n'
+              '                      \'Mi segítene a következő néhány percben?\',\n'
+              '                    ],\n'
+              '                    voiceActive:\n'
+              '                        flow.voice?.recording == true ||\n'
+              '                        flow.voice?.busy == true,\n'
+              '                    voiceButton: flow.voice == null\n'
+              '                        ? null\n'
+              '                        : VoiceMemoFloatingControl(\n'
+              '                            voice: flow.voice!,\n'
+              '                            saving: flow.saving,\n'
+              '                            start: flow.startVoice,\n'
+              '                            stop: flow.stopVoice,\n'
+              '                          ),\n'
+              '                    memos: flow.voice == null || flow.voiceOwner == null\n'
+              '                        ? null\n'
+              '                        : Padding(\n'
+              '                            padding: const EdgeInsets.symmetric(horizontal: 24),\n'
+              '                            child: VoiceMemosPanel(\n'
+              '                              voice: flow.voice!,\n'
+              '                              owner: flow.voiceOwner!,\n'
+              '                              saving: flow.saving,\n'
+              '                              compact: true,\n'
+              '                              seekTrackKey: _seekKey,\n'
+              '                              start: flow.startVoice,\n'
+              '                              stop: flow.stopVoice,\n'
+              '                              play: flow.playVoice,\n'
+              '                              remove: flow.deleteVoice,\n'
+              '                              rename: flow.renameVoice,\n'
+              '                              recover: flow.recoverVoice,\n'
+              '                            ),\n'
+              '                          ),\n'
+              '                  ),\n'
+              '            station,\n'
+              '          ),\n'
+              '        ),\n'
+              '      );\n'
+              '    },\n'
+              '  );\n'
+              '}\n'
+              ''
+
+  package:matcher                                        expect
+  package:flutter_test/src/widget_tester.dart 473:18     expect
+  test/architecture/survival_v2_boundary_test.dart 98:5  main.<fn>
+
+02:17 +92 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_storage_boundary_test.dart: one versioned survival owner uses ports and the shared voice engine
+02:20 +93 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: survival SVG roles use the shared loader and global visual policy
+02:20 +94 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: legacy artwork is outside the SafeArea and covers the page
+02:23 +95 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice entry is independent and historical editing uses neutral store
+02:27 +96 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice card intents keep one transactional writer and shared menu
+02:27 +97 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: one reader and event menu serve timeline and calendar without owning storage
+02:27 +98 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: history day markers reuse the onboarding visual token without the calendar rail
+02:35 +99 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/daily_slots_boundary_test.dart: daily slots share one read policy without merging historical owners
+02:39 +100 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: history resolves the exact original event once for menu and reader
+02:44 +101 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/calendar_boundary_test.dart: both calendar adapters reuse one navigation and picker owner
+02:49 +102 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_timeline_boundary_test.dart: month navigation keeps one lazy viewport and the shared menu surface
+02:53 +103 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: discussed sponsor topic is a filterable event with its original id and text
+02:53 +104 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: follows restart only while following the current period
+02:53 +105 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: events and note count share the same underlying period
+02:53 +106 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: filter persists across periods and equal dates have stable ids
+02:53 +107 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_controller_test.dart: deleting selected closed chapter selects its neighbour and resumes active following
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+02:58 +108 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+02:58 +108 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: individual deletion cascades only its audio and creates cleanup task
+02:59 +109 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: closed period deletes its content atomically but preserves schedule and active period
+02:59 +110 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: attendance revocation uses shared meeting owner after stopping audio
+02:59 +111 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: real meeting revocation preserves notes and voice
+02:59 +112 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: failed private audio cleanup remains queued and removes the file on retry
+03:00 +113 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_test.dart: period delete resolves only due memories of that period inside the transaction
+03:18 +114 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_meeting_integration_test.dart: attendance changes update the right history chapter on relapse day
+03:23 +115 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: reflection title is loaded with completed history records
+03:23 +116 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: seeded chapter has two hundred events without affecting real periods or reset
+WARNING (drift): It looks like you've created the database class HajnalDatabase multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database.
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$HajnalDatabase (package:hajnal/core/database/hajnal_database.g.dart:11029:39)
+#4      new HajnalDatabase (package:hajnal/core/database/hajnal_database.dart)
+#5      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart:81:26)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+03:25 +117 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+03:26 +118 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: fixture survives a reopen but not a real full reset
+03:30 +119 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: v5 migration retains unlinked notes and links new notes to the active period
+03:31 +120 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: one live snapshot observes notes and the atomic restart
+03:31 +121 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_repository_test.dart: no period means note save fails without inserting an orphan
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+03:40 +122 -5: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_widget_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+03:55 +122 -6: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_layouts_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+04:08 +122 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_timeline_rows_test.dart: local calendar groups keep the exact order identities markers and year boundaries
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+04:18 +123 -7: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+04:19 +123 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.reflection width320.0 single tap reads without keyboard then edits exact saved ID
+04:25 +124 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.practice width320.0 single tap reads without keyboard then edits exact saved ID
+04:26 +125 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.note width320.0 single tap reads without keyboard then edits exact saved ID
+04:27 +126 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.reflection width412.0 single tap reads without keyboard then edits exact saved ID
+04:27 +127 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.practice width412.0 single tap reads without keyboard then edits exact saved ID
+04:28 +128 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.note width412.0 single tap reads without keyboard then edits exact saved ID
+04:29 +129 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: empty text previews have a meaningful display fallback without changing the reader data
+04:29 +130 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: event cards have only one title and one compact preview row
+04:30 +131 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: rename uses a small input and whitespace restores the type title without editing
+04:31 +132 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: reader reuses playback panel with no recording, deletion or auto playback
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+04:32 +132 -8: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_state_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+04:33 +133 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: meeting occurrence7 reads only memory2 voice ownership
+04:34 +134 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: meeting occurrence7 reads only memorynull voice ownership
+04:46 +135 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_meeting_voice_owner_test.dart: history occurrence7 carries actual memory2 voice ownership
+04:49 +136 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_closed_editing_test.dart: closed-period edits keep all four exact owners and historical fields
+04:49 +137 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_closed_editing_test.dart: history memory edit fails closed rather than recreating a deleted owner
+04:55 +138 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/period_name_test.dart: closed period exact ID name survives closing and reopening SQLite
+04:57 +139 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/daily_slots_v25_migration_test.dart: v24 upgrades additively, freezing UTC panic day and preserving duplicate IDs/voice/name roundtrip
+04:57 +140 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/daily_slots_v25_migration_test.dart: v24 upgrades additively, freezing UTC panic day and preserving duplicate IDs/voice/name roundtrip
+04:57 +141 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/daily_slots_v25_migration_test.dart: v24 upgrades additively, freezing UTC panic day and preserving duplicate IDs/voice/name roundtrip
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+05:02 +142 -9: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_timeline_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_timeline_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_timeline_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+05:18 +142 -10: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_actions_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+05:33 +142 -11: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+05:52 +142 -12: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+05:53 +142 -12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_owner_test.dart: a wrong event-period pair cannot rename or delete another owner
+05:56 +143 -12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_owner_test.dart: generated events stay read-only and existing owners share exact actions
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+06:06 +144 -13: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+06:21 +144 -14: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_controller_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_controller_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_controller_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+06:41 +144 -14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_repository_test.dart: period restart and disabling extras preserve cards without history notes
+06:42 +145 -14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_repository_test.dart: v6 migration, one active, atomic switch, edit and restart persistence
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+06:43 +146 -14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_repository_test.dart: activation and pause preserve stable order; rename changes only title
+06:43 +147 -15: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_visual_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_visual_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_visual_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+07:00 +147 -16: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+07:17 +147 -17: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_selection_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_selection_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_selection_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+07:34 +147 -18: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/post148_compact_actions_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/post148_compact_actions_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/post148_compact_actions_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+07:53 +147 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +148 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +149 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +150 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +151 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +152 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +153 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+07:55 +154 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+08:05 +155 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_voice_button_test.dart: panic live FAB can stop its own active recording
+08:06 +156 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_voice_button_test.dart: panic live FAB can stop its own active recording
+08:07 +157 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: writing swipe asks explicitly and feeling swipe never answers
+
+Warning: A call to drag() with finder "Found 1 widget with key [<'survival-v2-station-swipe'>]: [
+  Row-[<'survival-v2-station-swipe'>](direction: horizontal, mainAxisAlignment: start, crossAxisAlignment: center, dependencies: [Directionality], renderObject: RenderFlex#fb044 relayoutBoundary=up6),
+]" derived an Offset (Offset(397.0, 76.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderFlex#fb044 relayoutBoundary=up6
+The hit test result at that offset is: HitTestResult(RenderPointerListener#b4c6c@Offset(397.0, 76.0), RenderSemanticsGestureHandler#f8300@Offset(397.0, 76.0), RenderPointerListener#9cee9@Offset(397.0, 76.0), _RenderScrollSemantics#27f93@Offset(397.0, 76.0), RenderClipRect#03833@Offset(397.0, 76.0), RenderStack#76673@Offset(397.0, 76.0), RenderPointerListener#8f2e6@Offset(397.0, 76.0), RenderSemanticsGestureHandler#d3fb7@Offset(397.0, 76.0), RenderPadding#8cf9c@Offset(397.0, 76.0), RenderFlex#29c3e@Offset(397.0, 76.0), RenderClipRect#4b8a4@Offset(397.0, 76.0), RenderPadding#41ee4@Offset(397.0, 76.0), RenderStack#cfeb4@Offset(397.0, 76.0), RenderCustomMultiChildLayoutBox#e7a09@Offset(397.0, 76.0), _RenderInkFeatures#2f308@Offset(397.0, 76.0), RenderPhysicalModel#95e55@Offset(397.0, 76.0), _RenderColoredBox#f068f@Offset(397.0, 76.0), RenderAnnotatedRegion<SystemUiOverlayStyle>#182ab@Offset(397.0, 76.0), RenderSemanticsAnnotations#3039b@Offset(397.0, 76.0), RenderRepaintBoundary#c1388@Offset(397.0, 76.0), RenderIgnorePointer#e9b6c@Offset(397.0, 76.0), RenderAnimatedOpacity#dc944@Offset(397.0, 76.0), RenderAnimatedOpacity#d140d@Offset(397.0, 76.0), _RenderColoredBox#2e303@Offset(397.0, 76.0), RenderAnimatedOpacity#08533@Offset(397.0, 76.0), RenderIgnorePointer#42114@Offset(397.0, 76.0), RenderAnimatedOpacity#12bcb@Offset(397.0, 76.0), RenderRepaintBoundary#a7010@Offset(397.0, 76.0), RenderSemanticsAnnotations#63717@Offset(397.0, 76.0), RenderOffstage#7ca4c@Offset(397.0, 76.0), RenderSemanticsAnnotations#27c86@Offset(397.0, 76.0), _RenderTheater#cf5f5@Offset(397.0, 76.0), RenderAbsorbPointer#93941@Offset(397.0, 76.0), RenderPointerListener#bdfe1@Offset(397.0, 76.0), RenderSemanticsAnnotations#d8c56@Offset(397.0, 76.0), RenderCustomPaint#06320@Offset(397.0, 76.0), RenderSemanticsAnnotations#93ba5@Offset(397.0, 76.0), RenderSemanticsAnnotations#28671@Offset(397.0, 76.0), RenderSemanticsAnnotations#94fb5@Offset(397.0, 76.0), RenderTapRegionSurface#4d025@Offset(397.0, 76.0), RenderSemanticsAnnotations#68ae4@Offset(397.0, 76.0), RenderSemanticsAnnotations#1927e@Offset(397.0, 76.0), HitTestEntry<HitTestTarget>#054b5(_ReusableRenderView#bfe26), HitTestEntry<HitTestTarget>#ec610(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart:214:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "drag()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+08:09 +158 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: contact shows the configured name and calls only after a tap
+08:09 +159 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: shared breathing pauses, respects reduced motion and disposes with station
+08:14 +160 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: two variants share daily writing but reopen fresh separate routes
+08:15 +161 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: V2 clock emits alone and expires without advancing editor
+08:16 +162 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: publish failure stays put; retry updates one note and one history event
+08:16 +163 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: panic audio draft stays private on skip; explicit save publishes same owner
+08:16 +164 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: history note editing preserves active session and original period
+08:16 +165 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: history editor autosave survives back without replacing active V2 session
+08:16 +166 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: history audio-only replacement autosaves on stop while fresh drafts stay private
+08:17 +167 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_storage_test.dart: completed V2 reopens fresh clock and retains the daily draft
+08:17 +168 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart: writing margin swipe responds before I/O, runs once and preserves rich draft and audio
+08:17 +169 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart: writing margin swipe responds before I/O, runs once and preserves rich draft and audio
+08:17 +170 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart: writing margin swipe responds before I/O, runs once and preserves rich draft and audio
+08:17 +171 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart: writing margin swipe responds before I/O, runs once and preserves rich draft and audio
+08:17 +172 -18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart: writing margin swipe responds before I/O, runs once and preserves rich draft and audio
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+08:22 +172 -19: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/reflection_v4_focus_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/reflection_v4_focus_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/reflection_v4_focus_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+08:24 +172 -19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart: writing margin swipe responds before I/O, runs once and preserves rich draft and audio
+
+Warning: A call to drag() with finder "Found 1 widget with key [<'survival-v2-station-swipe'>]: [
+  Row-[<'survival-v2-station-swipe'>](direction: horizontal, mainAxisAlignment: start, crossAxisAlignment: center, dependencies: [Directionality], renderObject: RenderFlex#502cb relayoutBoundary=up6),
+]" derived an Offset (Offset(248.0, 76.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderFlex#502cb relayoutBoundary=up6
+The hit test result at that offset is: HitTestResult(RenderPointerListener#8baa1@Offset(203.0, 76.0), RenderSemanticsGestureHandler#32232@Offset(203.0, 76.0), RenderPointerListener#52e97@Offset(203.0, 76.0), _RenderScrollSemantics#bd435@Offset(203.0, 76.0), RenderClipRect#f4135@Offset(203.0, 76.0), RenderStack#ee177@Offset(248.0, 76.0), RenderPointerListener#affdf@Offset(248.0, 76.0), RenderSemanticsGestureHandler#eaa4d@Offset(248.0, 76.0), RenderPadding#21866@Offset(248.0, 76.0), RenderFlex#abc24@Offset(248.0, 76.0), RenderClipRect#5fec9@Offset(248.0, 76.0), RenderPadding#e5b30@Offset(248.0, 76.0), RenderStack#50bf1@Offset(248.0, 76.0), RenderCustomMultiChildLayoutBox#d5d3a@Offset(248.0, 76.0), _RenderInkFeatures#7f388@Offset(248.0, 76.0), RenderPhysicalModel#a4ea3@Offset(248.0, 76.0), _RenderColoredBox#386cc@Offset(248.0, 76.0), RenderAnnotatedRegion<SystemUiOverlayStyle>#e0986@Offset(248.0, 76.0), RenderSemanticsAnnotations#b36eb@Offset(248.0, 76.0), RenderRepaintBoundary#6ec6b@Offset(248.0, 76.0), RenderIgnorePointer#2debc@Offset(248.0, 76.0), RenderAnimatedOpacity#d8192@Offset(248.0, 76.0), RenderAnimatedOpacity#ce0f4@Offset(248.0, 76.0), _RenderColoredBox#d51d5@Offset(248.0, 76.0), RenderAnimatedOpacity#4caa8@Offset(248.0, 76.0), RenderIgnorePointer#93730@Offset(248.0, 76.0), RenderAnimatedOpacity#d95d3@Offset(248.0, 76.0), RenderRepaintBoundary#9fb2d@Offset(248.0, 76.0), RenderSemanticsAnnotations#89bf3@Offset(248.0, 76.0), RenderOffstage#6f47d@Offset(248.0, 76.0), RenderSemanticsAnnotations#09dd3@Offset(248.0, 76.0), _RenderTheater#54d88@Offset(248.0, 76.0), RenderAbsorbPointer#0b105@Offset(248.0, 76.0), RenderPointerListener#1881a@Offset(248.0, 76.0), RenderSemanticsAnnotations#16247@Offset(248.0, 76.0), RenderCustomPaint#0db87@Offset(248.0, 76.0), RenderSemanticsAnnotations#117ad@Offset(248.0, 76.0), RenderSemanticsAnnotations#7917f@Offset(248.0, 76.0), RenderSemanticsAnnotations#656d1@Offset(248.0, 76.0), RenderTapRegionSurface#b6684@Offset(248.0, 76.0), RenderSemanticsAnnotations#08faa@Offset(248.0, 76.0), RenderSemanticsAnnotations#e8e3f@Offset(248.0, 76.0), HitTestEntry<HitTestTarget>#2cbbe(_ReusableRenderView#bac0e), HitTestEntry<HitTestTarget>#5f6da(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart:113:20)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "drag()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+ - 'Offset' is from 'dart:ui'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                      ..onUpdate = (details) => _drag += details.delta
+                        ^^^^^^^^
+08:40 +173 -20: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/reflection_v6_opening_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/reflection_v6_opening_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/reflection_v6_opening_test.dart: lib/core/calendar/presentation/calendar_gesture_surface.dart:41:25: Error: The setter 'onUpdate' isn't defined for the type 'Offset'.
+   - 'Offset' is from 'dart:ui'.
+  Try correcting the name to the name of an existing setter, or defining a setter or field named 'onUpdate'.
+                        ..onUpdate = (details) => _drag += details.delta
+                          ^^^^^^^^
+  .
+08:59 +173 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips applied without publishing its draft
+09:05 +174 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips applied without publishing its draft
+09:06 +175 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips applied without publishing its draft
+09:06 +176 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips applied without publishing its draft
+09:07 +177 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips applied without publishing its draft
+09:13 +178 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +179 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +180 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +181 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +182 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +183 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +184 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:15 +185 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reflection/practice_writing_page_test.dart: Gyakorlás selects without activation and skips not_applied without publishing its draft
+09:20 +186 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/theme/style_model_test.dart: defaults and validated round trip preserve global definitions
+09:20 +187 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/theme/style_model_test.dart: invalid or unsupported style data is rejected
+09:32 +188 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/theme/style_repository_test.dart: style write is durable and rejects a stale revision
+09:33 +189 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/theme/style_repository_test.dart: changed style survives a database reopen
+09:37 +190 -20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/theme/style_repository_test.dart: v3 migration preserves existing data and corrupt style falls back
+09:38 +191 -20: Some tests failed.

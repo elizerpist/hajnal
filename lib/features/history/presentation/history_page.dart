@@ -10,6 +10,7 @@ import '../application/history_timeline_rows.dart';
 import 'history_calendar.dart';
 import 'history_event_list.dart';
 import 'history_period_menu.dart';
+import 'history_event_reader.dart';
 import 'history_event_appearance.dart';
 import 'history_switch.dart';
 import 'history_timeline.dart';
@@ -38,7 +39,7 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   PageController? _pages;
   bool _calendar = false;
-  HistoryListLayout _layout = HistoryListLayout.original;
+  static const _layout = HistoryListLayout.monthIndex;
 
   @override
   void dispose() {
@@ -110,25 +111,6 @@ class _HistoryPageState extends State<HistoryPage> {
                 );
               },
             ),
-            if (!_calendar)
-              Positioned(
-                top: HistoryVisual.infoTopFor(context) - 48,
-                right: 20,
-                child: PopupMenuButton<HistoryListLayout>(
-                  tooltip: 'Lista elrendezése',
-                  initialValue: _layout,
-                  onSelected: (layout) => setState(() => _layout = layout),
-                  icon: const Icon(Icons.view_list_outlined),
-                  itemBuilder: (_) => [
-                    for (final layout in HistoryListLayout.values)
-                      CheckedPopupMenuItem(
-                        value: layout,
-                        checked: layout == _layout,
-                        child: Text(layout.label),
-                      ),
-                  ],
-                ),
-              ),
             Positioned(
               top: MediaQuery.paddingOf(context).top + 8,
               left: 8,
@@ -204,6 +186,7 @@ class _HistoryChapter extends StatefulWidget {
 
 class _HistoryChapterState extends State<_HistoryChapter> {
   bool _expanded = false;
+  final _cardAnchor = GlobalKey();
   List<HistoryEvent>? _indexedEvents;
   HistoryTimelineRows? _timelineRows;
 
@@ -223,310 +206,277 @@ class _HistoryChapterState extends State<_HistoryChapter> {
     final events = c.visibleEvents(p);
     final filter = c.filter;
     final infoTop = HistoryVisual.infoTopFor(context);
-    final introduction = <Widget>[
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: HistoryVisual.cardMaxHeight(
-            context,
-            infoTop,
-            events.length,
-          ),
-        ),
-        child: SingleChildScrollView(
-          child: AnimatedSize(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 280),
-            alignment: Alignment.topCenter,
-            child: Container(
-              key: const Key('history-period-card'),
-              constraints: const BoxConstraints(minHeight: 102),
-              decoration: style
-                  .card(CardRole.content)
-                  .copyWith(borderRadius: HistoryVisual.infoCorner),
-              child: Stack(
+    final card = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: HistoryVisual.cardMaxHeight(context, infoTop, events.length),
+      ),
+      child: SingleChildScrollView(
+        child: Container(
+          key: const Key('history-period-card'),
+          constraints: const BoxConstraints(minHeight: 102),
+          decoration: style
+              .card(CardRole.content)
+              .copyWith(borderRadius: HistoryVisual.infoCorner),
+          child: Stack(
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      InkWell(
-                        onTap: () => setState(() => _expanded = !_expanded),
-                        borderRadius: HistoryVisual.infoCorner,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 14, 60, 12),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      historyPeriodLabel(p),
-                                      style: HistoryVisual.heading(style),
-                                    ),
-                                    Text(
-                                      '${widget.controller.days(p)} nap tiszta',
-                                      style: HistoryVisual.periodDays(style),
-                                    ),
-                                    Text(
-                                      '${historyDate(context, p.start)} – ${p.active ? 'jelenleg' : historyDate(context, p.closedAt!.toLocal())}',
-                                      style: style.text(TextRole.helper),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  CircleAvatar(
-                                    radius: 27,
-                                    backgroundColor: style.color('selected'),
-                                    child: Icon(
-                                      Icons.eco_outlined,
-                                      size: 29,
-                                      color: style.color('accent'),
-                                    ),
-                                  ),
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      SizedBox(
-                                        width: 64,
-                                        child: Text(
-                                          'Számokban',
-                                          textAlign: TextAlign.center,
-                                          style: HistoryVisual.caption(style),
-                                        ),
-                                      ),
-                                      Icon(
-                                        _expanded
-                                            ? Icons.keyboard_arrow_up
-                                            : Icons.keyboard_arrow_down,
-                                        size: 12,
-                                        color: style.color('secondary'),
-                                      ),
-                                    ],
-                                  ),
-                                  if (filter != null)
-                                    IconButton(
-                                      tooltip: 'Szűrés törlése',
-                                      icon: const Icon(
-                                        Icons.filter_alt_off_outlined,
-                                      ),
-                                      onPressed: () => c.toggleFilter(filter),
-                                    ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                  InkWell(
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    borderRadius: HistoryVisual.infoCorner,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        18,
+                        14,
+                        HistoryVisual.eventTarget +
+                            style.spacing('compactActionGap'),
+                        12,
                       ),
-                      if (_expanded)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Divider(),
-                              Text(
-                                'Idővonalam számokban: ${events.length} esemény',
-                                style: style.text(TextRole.helper),
-                              ),
-                              if (filter != null)
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Text(
-                                  HistoryEventAppearance.of(
-                                    filter,
-                                    style,
-                                  ).label,
+                                  historyPeriodLabel(p),
+                                  style: HistoryVisual.heading(style),
+                                ),
+                                Text(
+                                  '${widget.controller.days(p)} nap tiszta',
+                                  style: HistoryVisual.periodDays(style),
+                                ),
+                                Text(
+                                  '${historyDate(context, p.start)} – ${p.active ? 'jelenleg' : historyDate(context, p.closedAt!.toLocal())}',
                                   style: style.text(TextRole.helper),
                                 ),
-                              const SizedBox(height: 8),
-                              SingleChildScrollView(
-                                key: const Key('history-metrics-scroll'),
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    for (final type
-                                        in HistoryEventType.filterable)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: 7,
-                                        ),
-                                        child: _HistoryMetric(
-                                          type: type,
-                                          count: switch (type) {
-                                            HistoryEventType.note =>
-                                              p.notes.length,
-                                            HistoryEventType.practice =>
-                                              p.practices.length,
-                                            HistoryEventType.reflection =>
-                                              p.reflections.length,
-                                            HistoryEventType.meeting =>
-                                              p.meetings.length,
-                                            HistoryEventType.sponsor =>
-                                              p.sponsorTopics.length,
-                                            _ => 0,
-                                          },
-                                          selected: type == filter,
-                                          onTap: () => c.toggleFilter(type),
-                                        ),
-                                      ),
-                                  ],
+                              ],
+                            ),
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CircleAvatar(
+                                radius: 27,
+                                backgroundColor: style.color('selected'),
+                                child: Icon(
+                                  Icons.eco_outlined,
+                                  size: 29,
+                                  color: style.color('accent'),
                                 ),
                               ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 64,
+                                    child: Text(
+                                      'Számokban',
+                                      textAlign: TextAlign.center,
+                                      style: HistoryVisual.caption(style),
+                                    ),
+                                  ),
+                                  Icon(
+                                    _expanded
+                                        ? Icons.keyboard_arrow_up
+                                        : Icons.keyboard_arrow_down,
+                                    size: 12,
+                                    color: style.color('secondary'),
+                                  ),
+                                ],
+                              ),
+                              if (filter != null)
+                                IconButton(
+                                  tooltip: 'Szűrés törlése',
+                                  icon: const Icon(
+                                    Icons.filter_alt_off_outlined,
+                                  ),
+                                  onPressed: () => c.toggleFilter(filter),
+                                ),
                             ],
                           ),
-                        ),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    width: HistoryVisual.eventTarget,
-                    height: HistoryVisual.eventTarget,
-                    child: HistoryPeriodMenu(period: p, controller: c),
+                  if (_expanded)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Divider(),
+                          Text(
+                            'Idővonalam számokban: ${events.length} esemény',
+                            style: style.text(TextRole.helper),
+                          ),
+                          if (filter != null)
+                            Text(
+                              HistoryEventAppearance.of(filter, style).label,
+                              style: style.text(TextRole.helper),
+                            ),
+                          const SizedBox(height: 8),
+                          SingleChildScrollView(
+                            key: const Key('history-metrics-scroll'),
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                for (final type in HistoryEventType.filterable)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 7),
+                                    child: _HistoryMetric(
+                                      type: type,
+                                      count: switch (type) {
+                                        HistoryEventType.note => p.notes.length,
+                                        HistoryEventType.practice =>
+                                          p.practices.length,
+                                        HistoryEventType.reflection =>
+                                          p.reflections.length,
+                                        HistoryEventType.meeting =>
+                                          p.meetings.length,
+                                        HistoryEventType.sponsor =>
+                                          p.sponsorTopics.length,
+                                        _ => 0,
+                                      },
+                                      selected: type == filter,
+                                      onTap: () => c.toggleFilter(type),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              Positioned(
+                top: 0,
+                right: 0,
+                width: HistoryVisual.eventTarget,
+                height: HistoryVisual.eventTarget,
+                child: HistoryPeriodMenu(period: p, controller: c),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final introduction = <Widget>[
+      SizedBox(
+        key: _cardAnchor,
+        child: MediaQuery.disableAnimationsOf(context)
+            ? card
+            : AnimatedSize(
+                duration: const Duration(milliseconds: 280),
+                alignment: Alignment.topCenter,
+                child: card,
+              ),
+      ),
+      const SizedBox(height: 12),
+    ];
+    return HistoryReaderAnchor(
+      cardKey: _cardAnchor,
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: HistoryVisual.heroHeight,
+            child: ShaderMask(
+              shaderCallback: (bounds) =>
+                  HistoryVisual.heroFade.createShader(bounds),
+              blendMode: BlendMode.dstIn,
+              child: Opacity(
+                opacity: p.active ? 1 : .68,
+                child: ColorFiltered(
+                  colorFilter: p.active
+                      ? const ColorFilter.mode(
+                          Colors.transparent,
+                          BlendMode.dst,
+                        )
+                      : HistoryVisual.grayscale,
+                  child: Image.asset(
+                    historyArtwork,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(18, infoTop, 18, 0),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...introduction,
+                  Expanded(
+                    child: widget.calendar
+                        ? HistoryCalendar(
+                            key: ValueKey('calendar-${p.id}'),
+                            events: events,
+                            active: p.active,
+                            filter: filter,
+                            onTypeTap: c.toggleFilter,
+                            onDelete: c.deletion == null ? null : c.deleteEvent,
+                            onMeeting: widget.onMeeting,
+                            onPractice: widget.onPractice,
+                            voice: widget.voice,
+                            controller: c,
+                            onRename: c.renaming == null ? null : c.renameEvent,
+                            onPanicNote: widget.onPanicNote,
+                            onReflection: widget.onReflection,
+                            today: widget.controller.now(),
+                            initialDate: p.active
+                                ? widget.controller.now()
+                                : p.start,
+                          )
+                        : widget.layout != HistoryListLayout.original
+                        ? HistoryTimeline(
+                            key: ValueKey((p.id, filter, widget.layout)),
+                            events: events,
+                            layout: widget.layout,
+                            rows: _rows(events),
+                            active: p.active,
+                            filter: filter,
+                            onTypeTap: widget.controller.toggleFilter,
+                            onDelete: c.deletion == null ? null : c.deleteEvent,
+                            onMeeting: widget.onMeeting,
+                            onPractice: widget.onPractice,
+                            voice: widget.voice,
+                            controller: c,
+                            onRename: c.renaming == null ? null : c.renameEvent,
+                            onPanicNote: widget.onPanicNote,
+                            onReflection: widget.onReflection,
+                          )
+                        : HistoryEventList(
+                            events: events,
+                            active: p.active,
+                            key: ValueKey((p.id, filter)),
+                            filter: filter,
+                            onTypeTap: widget.controller.toggleFilter,
+                            onDelete: c.deletion == null ? null : c.deleteEvent,
+                            onMeeting: widget.onMeeting,
+                            onPractice: widget.onPractice,
+                            voice: widget.voice,
+                            controller: c,
+                            onRename: c.renaming == null ? null : c.renameEvent,
+                            onPanicNote: widget.onPanicNote,
+                            onReflection: widget.onReflection,
+                          ),
                   ),
                 ],
               ),
             ),
           ),
-        ),
+        ],
       ),
-      const SizedBox(height: 12),
-    ];
-    return Stack(
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: HistoryVisual.heroHeight,
-          child: ShaderMask(
-            shaderCallback: (bounds) =>
-                HistoryVisual.heroFade.createShader(bounds),
-            blendMode: BlendMode.dstIn,
-            child: Opacity(
-              opacity: p.active ? 1 : .68,
-              child: ColorFiltered(
-                colorFilter: p.active
-                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
-                    : HistoryVisual.grayscale,
-                child: Image.asset(
-                  historyArtwork,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
-                ),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(18, infoTop, 18, 0),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!widget.calendar &&
-                    widget.layout != HistoryListLayout.original)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: constraints.maxHeight * .4,
-                    ),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: introduction,
-                      ),
-                    ),
-                  )
-                else
-                  ...introduction,
-                Expanded(
-                  child: widget.calendar
-                      ? HistoryCalendar(
-                          key: ValueKey('calendar-${p.id}'),
-                          events: events,
-                          active: p.active,
-                          filter: filter,
-                          onTypeTap: c.toggleFilter,
-                          onDelete: c.deletion == null ? null : c.deleteEvent,
-                          onMeeting: widget.onMeeting,
-                          onPractice: p.isScrollFixture
-                              ? null
-                              : widget.onPractice,
-                          voice: widget.voice,
-                          controller: c,
-                          onRename: c.renaming == null || p.isScrollFixture
-                              ? null
-                              : c.renameEvent,
-                          onPanicNote: p.isScrollFixture
-                              ? null
-                              : widget.onPanicNote,
-                          onReflection: p.isScrollFixture
-                              ? null
-                              : widget.onReflection,
-                          today: widget.controller.now(),
-                          initialDate: p.active
-                              ? widget.controller.now()
-                              : p.start,
-                        )
-                      : widget.layout != HistoryListLayout.original
-                      ? HistoryTimeline(
-                          key: ValueKey((p.id, filter, widget.layout)),
-                          events: events,
-                          layout: widget.layout,
-                          rows: _rows(events),
-                          active: p.active,
-                          filter: filter,
-                          onTypeTap: widget.controller.toggleFilter,
-                          onDelete: c.deletion == null ? null : c.deleteEvent,
-                          onMeeting: widget.onMeeting,
-                          onPractice: p.isScrollFixture
-                              ? null
-                              : widget.onPractice,
-                          voice: widget.voice,
-                          controller: c,
-                          onRename: c.renaming == null || p.isScrollFixture
-                              ? null
-                              : c.renameEvent,
-                          onPanicNote: p.isScrollFixture
-                              ? null
-                              : widget.onPanicNote,
-                          onReflection: p.isScrollFixture
-                              ? null
-                              : widget.onReflection,
-                        )
-                      : HistoryEventList(
-                          events: events,
-                          active: p.active,
-                          key: ValueKey((p.id, filter)),
-                          filter: filter,
-                          onTypeTap: widget.controller.toggleFilter,
-                          onDelete: c.deletion == null ? null : c.deleteEvent,
-                          onMeeting: widget.onMeeting,
-                          onPractice: p.isScrollFixture
-                              ? null
-                              : widget.onPractice,
-                          voice: widget.voice,
-                          controller: c,
-                          onRename: c.renaming == null || p.isScrollFixture
-                              ? null
-                              : c.renameEvent,
-                          onPanicNote: p.isScrollFixture
-                              ? null
-                              : widget.onPanicNote,
-                          onReflection: p.isScrollFixture
-                              ? null
-                              : widget.onReflection,
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

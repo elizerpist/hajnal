@@ -4,6 +4,8 @@ import 'domain/style_roles.dart';
 
 /// Practice surfaces resolve shared color roles through the active Hajnal theme.
 abstract final class PracticeVisual {
+  static double compactActionGap(BuildContext context) =>
+      HajnalStyle.of(context).spacing('compactActionGap');
   static final popupShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(32),
   );

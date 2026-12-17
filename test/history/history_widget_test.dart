@@ -16,7 +16,7 @@ import 'package:hajnal/features/history/application/history_controller.dart';
 import 'package:hajnal/features/history/application/history_store.dart';
 import 'package:hajnal/features/history/presentation/history_page.dart';
 import 'package:hajnal/features/history/presentation/history_event_appearance.dart';
-import 'package:hajnal/features/history/presentation/history_event_list.dart';
+import 'package:hajnal/features/history/presentation/history_timeline.dart';
 import 'package:hajnal/features/history/presentation/history_calendar.dart';
 import 'package:hajnal/features/history/data/history_repository.dart';
 import 'package:hajnal/features/panic/data/panic_repository.dart';
@@ -109,7 +109,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Idővonalam számokban: 202 esemény'), findsNothing);
       expect(controller.events(controller.selected!).length, 202);
-      final list = find.byType(HistoryEventList);
+      final list = find.byType(HistoryTimeline);
       final rows = find.descendant(
         of: list,
         matching: find.byType(HistoryEventIcon),

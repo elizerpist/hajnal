@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
 import '../application/history_deletion_coordinator.dart';
 import '../application/history_store.dart';
+import 'history_event_owner.dart';
 import '../../panic/data/panic_repository.dart';
 import '../../reflection/data/practice_entry_repository.dart';
 
@@ -17,6 +18,7 @@ class HistoryDeletionRepository implements HistoryDeletionStore {
 
   @override
   Future<void> deleteEvent(HistoryEvent event) => _db.transaction(() async {
+    await verifyHistoryEventOwner(_db, event);
     final count = switch (event.type) {
       HistoryEventType.note when event.noteId != null => await (_db.delete(
         _db.survivalNotes,

@@ -140,7 +140,7 @@ void main() {
       'lib/features/history/presentation/history_page.dart',
     ).readAsStringSync();
     expect(page, contains('PageView.builder('));
-    expect(page, contains('HistoryListLayout.original'));
+    expect(page, contains('HistoryListLayout.monthIndex'));
     expect(page, isNot(contains('SharedPreferences')));
   });
   test('history and voice share only the neutral memo popup renderer', () {
@@ -185,7 +185,7 @@ void main() {
     expect(tile, contains('HistoryVisual.eventMinimumHeight'));
     expect(appearance, contains('HistoryVisual.eventGlyphSize'));
     expect(appearance, contains('HistoryVisual.metricGlyphSize'));
-    expect(periodMenu, contains('!period.isScrollFixture'));
+    expect(periodMenu, isNot(contains('!period.isScrollFixture')));
     expect(periodMenu, contains('controller.renamePeriod(period.id, title)'));
     expect(periodMenu, isNot(contains('Repository')));
   });

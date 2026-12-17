@@ -1,0 +1,10 @@
+Formatted 1 file (0 changed) in 0.24 seconds.
+Formatted 728 files (0 changed) in 18.63 seconds.
+Analyzing post148_history_actions_test.dart...
+No issues found!
+Analyzing post148_calendar_test.dart...
+
+   info - post148_calendar_test.dart:282:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+   info - post148_calendar_test.dart:293:11 - Statements in an if should be enclosed in a block. Try wrapping the statement in a block. - curly_braces_in_flow_control_structures
+
+2 issues found.

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
 import '../../../core/database/history_scroll_fixture.dart';
 import '../application/history_store.dart';
+import 'history_event_owner.dart';
 import '../../panic/data/panic_repository.dart';
 import '../../reflection/data/practice_entry_repository.dart';
 import '../../reflection/data/reflection_repository.dart';
@@ -18,7 +19,11 @@ class HistoryRepository
       RecoveryRepository.renamePeriod(_db, id, title);
 
   @override
-  Future<void> renameEvent(HistoryEvent event, String title) async {
+  Future<void> renameEvent(
+    HistoryEvent event,
+    String title,
+  ) => _db.transaction(() async {
+    await verifyHistoryEventOwner(_db, event);
     if (event.type == HistoryEventType.note && event.noteId != null) {
       await PanicRepository(_db).renameNote(event.noteId!, title);
     } else if (event.type == HistoryEventType.practice &&
@@ -30,7 +35,7 @@ class HistoryRepository
     } else {
       throw StateError('Ez az esemény nem nevezhető át.');
     }
-  }
+  });
 
   @override
   Stream<List<HistoryPeriod>> watch() {

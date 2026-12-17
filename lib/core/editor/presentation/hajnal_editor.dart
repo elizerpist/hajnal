@@ -123,11 +123,13 @@ class HajnalEditor extends StatefulWidget {
     required this.onChanged,
     this.placeholder,
     this.expands = false,
+    this.fitContent = false,
   });
   final HajnalEditorController controller;
   final ValueChanged<EditorDocument> onChanged;
   final String? placeholder;
   final bool expands;
+  final bool fitContent;
 
   @override
   State<HajnalEditor> createState() => _HajnalEditorState();
@@ -192,8 +194,9 @@ class _HajnalEditorState extends State<HajnalEditor> {
       scrollController: _scroll,
       config: quill.QuillEditorConfig(
         expands: widget.expands,
-        minHeight: widget.expands ? null : 120,
-        maxHeight: widget.expands ? null : 280,
+        scrollable: !widget.fitContent,
+        minHeight: widget.expands || widget.fitContent ? null : 120,
+        maxHeight: widget.expands || widget.fitContent ? null : 280,
         editorKey: _editorKey,
         padding: widget.expands
             ? const EdgeInsets.symmetric(vertical: 8)
@@ -887,9 +890,11 @@ class HajnalEditorReader extends StatefulWidget {
     super.key,
     required this.document,
     required this.text,
+    this.fitContent = false,
   });
   final String? document;
   final String text;
+  final bool fitContent;
   @override
   State<HajnalEditorReader> createState() => _HajnalEditorReaderState();
 }
@@ -906,6 +911,9 @@ class _HajnalEditorReaderState extends State<HajnalEditorReader> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      HajnalEditor(controller: controller, onChanged: (_) {});
+  Widget build(BuildContext context) => HajnalEditor(
+    controller: controller,
+    fitContent: widget.fitContent,
+    onChanged: (_) {},
+  );
 }

@@ -700,7 +700,16 @@ void main() {
     // History reads only the view contract and its own renderers; the visual
     // treatment is shared by the history hero and event-node renderers.
     const historyImports = <String, Set<String>>{
+      // Shared presentation intent/voice resolution for menu and reader only.
+      // Remove with the resolver; it cannot reach storage or feature engines.
+      'lib/features/history/presentation/history_event_actions.dart': {
+        'package:flutter/foundation.dart',
+        '../../../core/voice/application/voice_ports.dart',
+        '../application/history_store.dart',
+        'history_event_menu.dart',
+      },
       'lib/features/history/presentation/history_page.dart': {
+        'history_event_reader.dart',
         'history_period_menu.dart',
         '../../../core/voice/application/voice_coordinator.dart',
         '../application/history_timeline_rows.dart',
@@ -715,6 +724,8 @@ void main() {
         'history_deletion_dialog.dart',
       },
       'lib/features/history/presentation/history_calendar.dart': {
+        '../../../core/calendar/application/calendar_navigation.dart',
+        '../../../core/calendar/presentation/calendar_month_navigator.dart',
         'history_event_menu.dart',
         '../application/history_controller.dart',
         '../../../core/voice/application/voice_coordinator.dart',
@@ -734,6 +745,7 @@ void main() {
         'history_event_tile.dart',
       },
       'lib/features/history/presentation/history_event_tile.dart': {
+        'history_event_actions.dart',
         '../application/history_controller.dart',
         '../../../core/voice/application/voice_coordinator.dart',
         'history_event_reader.dart',
@@ -747,6 +759,7 @@ void main() {
       // Single variable-height index viewport; remove the package permission
       // when Flutter supports equivalent logical-row jumps publicly.
       'lib/features/history/presentation/history_timeline.dart': {
+        '../../../core/theme/presentation/hajnal_context_menu.dart',
         'history_event_menu.dart',
         '../application/history_controller.dart',
         '../../../core/voice/application/voice_coordinator.dart',
@@ -800,6 +813,7 @@ void main() {
       // Read-only immutable event data and the shared voice/editor renderers.
       // Remove with the reader; no feature repository or domain engine access.
       'lib/features/history/presentation/history_event_reader.dart': {
+        'history_event_actions.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',
         '../../../core/theme/domain/style_roles.dart',
         '../../../core/theme/hajnal_theme.dart',
@@ -1083,6 +1097,25 @@ void main() {
         '../hajnal_theme.dart',
       },
     };
+    // Shared local browsing and chooser owners; no feature data or persistence.
+    const calendarImports = <String, Set<String>>{
+      'lib/features/onboarding/presentation/onboarding_calendar.dart': {
+        '../../../core/calendar/application/calendar_navigation.dart',
+        '../../../core/calendar/presentation/calendar_month_navigator.dart',
+        '../../../core/calendar/presentation/calendar_gesture_surface.dart',
+      },
+      'lib/core/calendar/presentation/calendar_month_navigator.dart': {
+        '../../theme/domain/style_roles.dart',
+        '../../theme/hajnal_components.dart',
+        '../../theme/hajnal_theme.dart',
+        '../application/calendar_navigation.dart',
+        'calendar_gesture_surface.dart',
+      },
+      'lib/core/calendar/presentation/calendar_gesture_surface.dart': {
+        'package:flutter/gestures.dart',
+        '../application/calendar_navigation.dart',
+      },
+    };
     final imports = RegExp(r"""^import\s+['"]([^'"]+)['"]""", multiLine: true);
     final files = Directory('lib')
         .listSync(recursive: true)
@@ -1114,6 +1147,7 @@ void main() {
                         'lib/core/editor/presentation/hajnal_editor.dart' &&
                     sharedEditorImports.contains(uri)) ||
                 (sharedWritingImports[file.path]?.contains(uri) ?? false) ||
+                (calendarImports[file.path]?.contains(uri) ?? false) ||
                 (meetingAndSharedVoiceImports[file.path]?.contains(uri) ??
                     false) ||
                 (practiceImports[file.path]?.contains(uri) ?? false) ||

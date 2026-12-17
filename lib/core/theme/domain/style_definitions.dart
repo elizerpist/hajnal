@@ -305,6 +305,7 @@ class StyleDefinitions {
         'margin': 20,
         'cardGap': 12,
         'titleGap': 8,
+        'compactActionGap': 4,
         'sectionGap': 24,
         'touch': 48,
         'dayDiameter': 36,

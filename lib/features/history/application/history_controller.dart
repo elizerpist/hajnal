@@ -37,7 +37,9 @@ class HistoryController extends ChangeNotifier {
   HistoryEvent? findEvent(HistoryEvent previous) {
     for (final events in _events.values) {
       for (final event in events) {
-        if (event.type == previous.type &&
+        if ((previous.periodId == null ||
+                event.periodId == previous.periodId) &&
+            event.type == previous.type &&
             event.noteId == previous.noteId &&
             event.reflectionId == previous.reflectionId &&
             event.practiceEntryId == previous.practiceEntryId &&
@@ -166,12 +168,14 @@ class HistoryController extends ChangeNotifier {
         HistoryEventType.start,
         period.start,
         'A tiszta időszak kezdete.',
+        periodId: period.id,
       ),
       for (final note in period.notes)
         HistoryEvent(
           HistoryEventType.note,
           note.localDate ?? note.createdAt.toLocal(),
           note.text,
+          periodId: period.id,
           noteId: note.id,
           document: note.document,
           title: note.title,
@@ -181,6 +185,7 @@ class HistoryController extends ChangeNotifier {
           HistoryEventType.reflection,
           reflection.date,
           reflection.text,
+          periodId: period.id,
           reflectionId: reflection.id,
           document: reflection.document,
           note: reflection.note,
@@ -192,6 +197,7 @@ class HistoryController extends ChangeNotifier {
           HistoryEventType.practice,
           practice.date,
           practice.note,
+          periodId: period.id,
           practiceEntryId: practice.id,
           title: practice.title,
           document: practice.document,
@@ -205,6 +211,7 @@ class HistoryController extends ChangeNotifier {
           HistoryEventType.meeting,
           meeting.date,
           meeting.name,
+          periodId: period.id,
           meetingOccurrenceId: meeting.occurrenceId,
           meetingMemoryId: meeting.memoryId,
           note: meeting.note,
@@ -215,6 +222,7 @@ class HistoryController extends ChangeNotifier {
           HistoryEventType.sponsor,
           topic.date.toLocal(),
           topic.title,
+          periodId: period.id,
           sponsorTopicId: topic.id,
           note: topic.takeaway,
           noteDocument: topic.document,
@@ -224,6 +232,7 @@ class HistoryController extends ChangeNotifier {
           HistoryEventType.close,
           period.closedAt!.toLocal(),
           'Az időszak lezárult.',
+          periodId: period.id,
         ),
     ];
     result.sort((a, b) {

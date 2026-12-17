@@ -23,7 +23,10 @@ void main() {
         isNot(contains('owner = VoiceOwner.meeting(id);')),
         reason: 'Meeting occurrence and memory have separate ID sequences.',
       );
-      expect(reader, contains('current.meetingMemoryId'));
+      expect(
+        File('${directory.path}/history_event_actions.dart').readAsStringSync(),
+        contains('event.meetingMemoryId'),
+      );
       for (final file in directory.listSync().whereType<File>().where(
         (f) => f.path.endsWith('.dart'),
       )) {

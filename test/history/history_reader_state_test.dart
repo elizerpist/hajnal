@@ -70,7 +70,7 @@ class _History implements HistoryStore, HistoryRenaming, HistoryPeriodRenaming {
 }
 
 void main() {
-  testWidgets('fixture cannot rename and period menu does not toggle stats', (
+  testWidgets('fixture can rename and period menu does not toggle stats', (
     tester,
   ) async {
     final history = _History()
@@ -95,7 +95,7 @@ void main() {
       of: find.text('Átnevezés'),
       matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
     );
-    expect(tester.widget<PopupMenuItem<dynamic>>(rename).enabled, isFalse);
+    expect(tester.widget<PopupMenuItem<dynamic>>(rename).enabled, isTrue);
     expect(stats, findsNothing);
     expect(history.periodRenames, isEmpty);
     await tester.tapAt(const Offset(20, 20));

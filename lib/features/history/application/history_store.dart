@@ -134,6 +134,7 @@ class HistoryEvent {
     this.type,
     this.date,
     this.detail, {
+    this.periodId,
     this.noteId,
     this.reflectionId,
     this.practiceEntryId,
@@ -150,6 +151,7 @@ class HistoryEvent {
     this.title,
   });
   final HistoryEventType type;
+  final int? periodId;
   final DateTime date;
   final String detail;
   final String? title;

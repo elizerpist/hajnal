@@ -15,6 +15,8 @@ String _memoTitle(VoiceMemo memo, int number) =>
 
 enum _MemoAction { rename, delete }
 
+const _memoRowGap = 8.0;
+
 class VoiceMemosPanel extends StatefulWidget {
   const VoiceMemosPanel({
     super.key,
@@ -29,7 +31,8 @@ class VoiceMemosPanel extends StatefulWidget {
     this.compact = false,
     this.rename,
     this.seekTrackKey,
-  }) : _readOnly = false;
+  }) : _readOnly = false,
+       maxVisibleMemos = null;
 
   const VoiceMemosPanel.playback({
     super.key,
@@ -37,7 +40,9 @@ class VoiceMemosPanel extends StatefulWidget {
     required this.owner,
     required this.play,
     this.seekTrackKey,
-  }) : _readOnly = true,
+    this.maxVisibleMemos,
+  }) : assert(maxVisibleMemos == null || maxVisibleMemos > 0),
+       _readOnly = true,
        saving = false,
        compact = true,
        start = null,
@@ -47,6 +52,7 @@ class VoiceMemosPanel extends StatefulWidget {
        rename = null;
 
   final bool _readOnly;
+  final int? maxVisibleMemos;
   final VoiceCoordinator voice;
   final VoiceOwner owner;
   final bool saving;
@@ -62,6 +68,8 @@ class VoiceMemosPanel extends StatefulWidget {
 
 class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
   late Stream<List<VoiceMemo>> _memos;
+  final _rowKeys = <String, GlobalKey>{};
+  double? _visibleMemoHeight;
   @override
   void initState() {
     super.initState();
@@ -73,7 +81,42 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.owner != widget.owner || oldWidget.voice != widget.voice) {
       _memos = widget.voice.watchOwner(widget.owner);
+      _rowKeys.clear();
+      _visibleMemoHeight = null;
     }
+  }
+
+  Widget _memoViewport(List<VoiceMemo> memos, Widget content) {
+    final limit = widget.maxVisibleMemos;
+    if (limit == null) return content;
+    if (memos.length <= limit) {
+      return SingleChildScrollView(
+        key: const Key('voice-memos-scroll'),
+        child: content,
+      );
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      var height = 0.0;
+      for (final memo in memos.take(limit)) {
+        final row = _rowKeys[memo.id]?.currentContext?.findRenderObject();
+        if (row is! RenderBox || !row.hasSize) return;
+        height += row.size.height + _memoRowGap;
+      }
+      if (_visibleMemoHeight != height) {
+        setState(() => _visibleMemoHeight = height);
+      }
+    });
+    return ConstrainedBox(
+      key: const Key('voice-memos-bounded-viewport'),
+      constraints: BoxConstraints(
+        maxHeight: _visibleMemoHeight ?? double.infinity,
+      ),
+      child: SingleChildScrollView(
+        key: const Key('voice-memos-scroll'),
+        child: content,
+      ),
+    );
   }
 
   String _memoTime(Duration value) =>
@@ -166,275 +209,293 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
         builder: (context, snapshot) {
           final memos = snapshot.data ?? const <VoiceMemo>[];
           final disabled = voice.recording || voice.busy || widget.saving;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: widget.compact ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              if (!widget.compact) ...[
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Hangmemók',
-                        style: style.text(TextRole.cardTitle),
-                      ),
-                    ),
-                    if (voice.diagnostics.enabled)
-                      IconButton(
-                        tooltip: 'Diagnosztika',
-                        onPressed: () => showVoiceDiagnostics(context, voice),
-                        icon: Icon(
-                          Icons.monitor_heart_outlined,
-                          color: style.color('accent'),
+          return _memoViewport(
+            memos,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: widget.compact
+                  ? MainAxisSize.min
+                  : MainAxisSize.max,
+              children: [
+                if (!widget.compact) ...[
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Hangmemók',
+                          style: style.text(TextRole.cardTitle),
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
-              for (var index = 0; index < memos.length; index++)
-                Padding(
-                  key: ValueKey('voice-memo-${memos[index].id}'),
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Opacity(
-                    opacity: !widget.compact && disabled ? .45 : 1,
-                    child: Container(
-                      key: const Key('voice-memo-card'),
-                      decoration: widget.compact
-                          ? style.card(CardRole.small)
-                          : style.voiceMemoCard(),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              IconButton(
-                                tooltip:
-                                    voice.playingId == memos[index].id &&
-                                        voice.isPlaying
-                                    ? 'Hangmemó szüneteltetése'
-                                    : 'Hangmemó lejátszása',
-                                onPressed:
-                                    !voice.canPlay(memos[index].id) ||
-                                        widget.saving
-                                    ? null
-                                    : () => unawaited(
-                                        widget.play(memos[index].id),
-                                      ),
-                                icon: Icon(
-                                  voice.playingId == memos[index].id &&
-                                          voice.isPlaying
-                                      ? Icons.pause_circle_filled
-                                      : Icons.play_circle_fill,
-                                  color: style.color('accent'),
-                                ),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _memoTitle(memos[index], index + 1),
-                                      style: style.text(TextRole.body),
-                                    ),
-                                    if (widget.compact)
-                                      const ReflectionVoiceWave(),
-                                  ],
-                                ),
-                              ),
-                              if (voice.playingId != memos[index].id)
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 72,
-                                  ),
-                                  child: Text(
-                                    _memoTime(memos[index].duration),
-                                    style: style.text(TextRole.helper),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              if (widget.compact && !widget._readOnly)
-                                HajnalContextMenu<_MemoAction>(
-                                  tooltip: 'Hangmemó ${index + 1} menüje',
-                                  enabled: !disabled,
-                                  onSelected: (action) {
-                                    switch (action) {
-                                      case _MemoAction.rename:
-                                        unawaited(
-                                          _rename(
-                                            memos[index].id,
-                                            _memoTitle(memos[index], index + 1),
-                                          ),
-                                        );
-                                      case _MemoAction.delete:
-                                        unawaited(
-                                          _delete(memos[index].id, index + 1),
-                                        );
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    hajnalContextMenuItem(
-                                      context,
-                                      value: _MemoAction.rename,
-                                      label: 'Átnevezés',
-                                      icon: Icons.edit_outlined,
-                                      enabled: widget.rename != null,
-                                    ),
-                                    const PopupMenuDivider(height: 1),
-                                    hajnalContextMenuItem(
-                                      context,
-                                      value: _MemoAction.delete,
-                                      label: 'Törlés',
-                                      icon: Icons.delete_outline,
-                                      destructive: true,
-                                    ),
-                                  ],
-                                )
-                              else if (!widget._readOnly)
+                      if (voice.diagnostics.enabled)
+                        IconButton(
+                          tooltip: 'Diagnosztika',
+                          onPressed: () => showVoiceDiagnostics(context, voice),
+                          icon: Icon(
+                            Icons.monitor_heart_outlined,
+                            color: style.color('accent'),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                for (var index = 0; index < memos.length; index++)
+                  Padding(
+                    key: ValueKey('voice-memo-${memos[index].id}'),
+                    padding: const EdgeInsets.only(bottom: _memoRowGap),
+                    child: Opacity(
+                      key:
+                          widget.maxVisibleMemos != null &&
+                              index < widget.maxVisibleMemos!
+                          ? _rowKeys.putIfAbsent(memos[index].id, GlobalKey.new)
+                          : null,
+                      opacity: !widget.compact && disabled ? .45 : 1,
+                      child: Container(
+                        key: const Key('voice-memo-card'),
+                        decoration: widget.compact
+                            ? style.card(CardRole.small)
+                            : style.voiceMemoCard(),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
                                 IconButton(
-                                  tooltip: 'Hangmemó ${index + 1} törlése',
-                                  onPressed: disabled
+                                  tooltip:
+                                      voice.playingId == memos[index].id &&
+                                          voice.isPlaying
+                                      ? 'Hangmemó szüneteltetése'
+                                      : 'Hangmemó lejátszása',
+                                  onPressed:
+                                      !voice.canPlay(memos[index].id) ||
+                                          widget.saving
                                       ? null
-                                      : () =>
-                                            _delete(memos[index].id, index + 1),
+                                      : () => unawaited(
+                                          widget.play(memos[index].id),
+                                        ),
                                   icon: Icon(
-                                    Icons.delete_outline,
+                                    voice.playingId == memos[index].id &&
+                                            voice.isPlaying
+                                        ? Icons.pause_circle_filled
+                                        : Icons.play_circle_fill,
                                     color: style.color('accent'),
                                   ),
                                 ),
-                            ],
-                          ),
-                          if (voice.playingId == memos[index].id)
-                            VoiceSeekTrack(
-                              key: ValueKey('voice-seek-${memos[index].id}'),
-                              voice: voice,
-                              hitboxKey: widget.seekTrackKey,
-                              disabled: widget.saving,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              if (!widget.compact && !widget._readOnly) ...[
-                if (voice.recording)
-                  Container(
-                    decoration: style
-                        .card(CardRole.small)
-                        .copyWith(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.errorContainer.withValues(alpha: .35),
-                        ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
-                    ),
-                    child: ValueListenableBuilder<Duration>(
-                      valueListenable: voice.elapsed,
-                      builder: (context, elapsed, _) => Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: 4,
-                        children: [
-                          IntrinsicWidth(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.circle,
-                                  size: 10,
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    'Felvétel folyamatban',
-                                    style: style.text(TextRole.body),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _memoTitle(memos[index], index + 1),
+                                        style: style.text(TextRole.body),
+                                      ),
+                                      if (widget.compact)
+                                        const ReflectionVoiceWave(),
+                                    ],
                                   ),
                                 ),
+                                if (voice.playingId != memos[index].id)
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 72,
+                                    ),
+                                    child: Text(
+                                      _memoTime(memos[index].duration),
+                                      style: style.text(TextRole.helper),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                if (widget.compact && !widget._readOnly)
+                                  HajnalContextMenu<_MemoAction>(
+                                    tooltip: 'Hangmemó ${index + 1} menüje',
+                                    enabled: !disabled,
+                                    onSelected: (action) {
+                                      switch (action) {
+                                        case _MemoAction.rename:
+                                          unawaited(
+                                            _rename(
+                                              memos[index].id,
+                                              _memoTitle(
+                                                memos[index],
+                                                index + 1,
+                                              ),
+                                            ),
+                                          );
+                                        case _MemoAction.delete:
+                                          unawaited(
+                                            _delete(memos[index].id, index + 1),
+                                          );
+                                      }
+                                    },
+                                    itemBuilder: (context) => [
+                                      hajnalContextMenuItem(
+                                        context,
+                                        value: _MemoAction.rename,
+                                        label: 'Átnevezés',
+                                        icon: Icons.edit_outlined,
+                                        enabled: widget.rename != null,
+                                      ),
+                                      const PopupMenuDivider(height: 1),
+                                      hajnalContextMenuItem(
+                                        context,
+                                        value: _MemoAction.delete,
+                                        label: 'Törlés',
+                                        icon: Icons.delete_outline,
+                                        destructive: true,
+                                      ),
+                                    ],
+                                  )
+                                else if (!widget._readOnly)
+                                  IconButton(
+                                    tooltip: 'Hangmemó ${index + 1} törlése',
+                                    onPressed: disabled
+                                        ? null
+                                        : () => _delete(
+                                            memos[index].id,
+                                            index + 1,
+                                          ),
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      color: style.color('accent'),
+                                    ),
+                                  ),
                               ],
                             ),
-                          ),
-                          Text(voiceTime(elapsed)),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                            if (voice.playingId == memos[index].id)
+                              VoiceSeekTrack(
+                                key: ValueKey('voice-seek-${memos[index].id}'),
+                                voice: voice,
+                                hitboxKey: widget.seekTrackKey,
+                                disabled: widget.saving,
                               ),
-                              minimumSize: const Size(0, 48),
-                            ),
-                            onPressed: voice.busy
-                                ? null
-                                : () => unawaited(widget.stop!()),
-                            icon: const Icon(Icons.stop),
-                            label: const Text('Leállítás'),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  )
-                else if (voice.saving)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text('Mentés…'),
-                  )
-                else
-                  OutlinedButton.icon(
-                    onPressed: disabled
-                        ? null
-                        : () {
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            unawaited(widget.start!());
-                          },
-                    icon: const Icon(Icons.mic_none),
-                    label: const Text('Új felvétel'),
                   ),
-              ],
-              if (voice.error != null &&
-                  (!widget._readOnly ||
-                      voice.failure == VoiceFailure.playback)) ...[
-                Text(voice.error!, style: style.text(TextRole.helper)),
-                if (!voice.recording &&
-                    voice.failure != VoiceFailure.interrupted)
-                  TextButton(
-                    onPressed: voice.busy
-                        ? null
-                        : () {
-                            if (widget._readOnly) {
-                              if (voice.failure == VoiceFailure.playback &&
-                                  voice.retryId != null) {
-                                unawaited(widget.play(voice.retryId!));
-                              }
-                              return;
-                            }
-                            switch (voice.failure) {
-                              case VoiceFailure.start:
-                                if (!widget.compact) {
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                }
-                                unawaited(widget.start!());
-                              case VoiceFailure.playback:
-                                if (voice.retryId != null) {
+                if (!widget.compact && !widget._readOnly) ...[
+                  if (voice.recording)
+                    Container(
+                      decoration: style
+                          .card(CardRole.small)
+                          .copyWith(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.errorContainer.withValues(alpha: .35),
+                          ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: ValueListenableBuilder<Duration>(
+                        valueListenable: voice.elapsed,
+                        builder: (context, elapsed, _) => Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 4,
+                          children: [
+                            IntrinsicWidth(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.circle,
+                                    size: 10,
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      'Felvétel folyamatban',
+                                      style: style.text(TextRole.body),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(voiceTime(elapsed)),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                minimumSize: const Size(0, 48),
+                              ),
+                              onPressed: voice.busy
+                                  ? null
+                                  : () => unawaited(widget.stop!()),
+                              icon: const Icon(Icons.stop),
+                              label: const Text('Leállítás'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (voice.saving)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text('Mentés…'),
+                    )
+                  else
+                    OutlinedButton.icon(
+                      onPressed: disabled
+                          ? null
+                          : () {
+                              FocusManager.instance.primaryFocus?.unfocus();
+                              unawaited(widget.start!());
+                            },
+                      icon: const Icon(Icons.mic_none),
+                      label: const Text('Új felvétel'),
+                    ),
+                ],
+                if (voice.error != null &&
+                    (!widget._readOnly ||
+                        voice.failure == VoiceFailure.playback)) ...[
+                  Text(voice.error!, style: style.text(TextRole.helper)),
+                  if (!voice.recording &&
+                      voice.failure != VoiceFailure.interrupted)
+                    TextButton(
+                      onPressed: voice.busy
+                          ? null
+                          : () {
+                              if (widget._readOnly) {
+                                if (voice.failure == VoiceFailure.playback &&
+                                    voice.retryId != null) {
                                   unawaited(widget.play(voice.retryId!));
                                 }
-                              case VoiceFailure.deletion:
-                                if (voice.retryId != null) {
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                  unawaited(widget.remove!(voice.retryId!));
-                                }
-                              case VoiceFailure.saving:
-                              case null:
-                                unawaited(widget.recover!());
-                              case VoiceFailure.interrupted:
-                                break;
-                            }
-                          },
-                    child: const Text('Újrapróbálás'),
-                  ),
+                                return;
+                              }
+                              switch (voice.failure) {
+                                case VoiceFailure.start:
+                                  if (!widget.compact) {
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                  }
+                                  unawaited(widget.start!());
+                                case VoiceFailure.playback:
+                                  if (voice.retryId != null) {
+                                    unawaited(widget.play(voice.retryId!));
+                                  }
+                                case VoiceFailure.deletion:
+                                  if (voice.retryId != null) {
+                                    FocusManager.instance.primaryFocus
+                                        ?.unfocus();
+                                    unawaited(widget.remove!(voice.retryId!));
+                                  }
+                                case VoiceFailure.saving:
+                                case null:
+                                  unawaited(widget.recover!());
+                                case VoiceFailure.interrupted:
+                                  break;
+                              }
+                            },
+                      child: const Text('Újrapróbálás'),
+                    ),
+                ],
               ],
-            ],
+            ),
           );
         },
       ),
