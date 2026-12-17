@@ -11,9 +11,12 @@ abstract final class HistoryVisual {
   static const readerShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(cardRadius)),
   );
-  static const nodeSize = 32.0;
+  static const nodeSize = 40.0;
   static const eventTarget = 48.0;
-  static const metricIconSize = 22.0;
+  static const eventMinimumHeight = 64.0;
+  static const eventGlyphSize = 23.0;
+  static const metricIconSize = 32.0;
+  static const metricGlyphSize = 21.0;
   static const eventLineLeft = (eventTarget - 2) / 2;
   static final metricIconShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(8),

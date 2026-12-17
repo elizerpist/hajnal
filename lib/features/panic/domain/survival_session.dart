@@ -1,6 +1,8 @@
 import 'dart:convert';
 
-enum Reassessment { none, relieved, stillHard, stronger, complete }
+import 'survival_reassessment.dart';
+
+export 'survival_reassessment.dart';
 
 class SurvivalSession {
   const SurvivalSession({

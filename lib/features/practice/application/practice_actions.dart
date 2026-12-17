@@ -7,6 +7,7 @@ class PracticeActions {
   const PracticeActions(this._store);
   final PracticeStore _store;
   void _validate(PracticeContent content) {
+    requirePracticeTitle(content.title);
     if (!hasPersonalPracticeText(content.text)) {
       throw ArgumentError('Írj saját szöveget a kártyára.');
     }
@@ -23,5 +24,8 @@ class PracticeActions {
   }
 
   Future<void> activate(int id) => _store.activate(id);
+  Future<void> pause(int id) => _store.pause(id);
+  Future<void> renameTitle(int id, String title) =>
+      _store.renameTitle(id, requirePracticeTitle(title));
   Future<void> remove(int id) => _store.remove(id);
 }

@@ -64,8 +64,7 @@ void main() {
       expect(await legacy.saveNote(), isTrue);
       now = now.add(const Duration(minutes: 2));
       await v2.open();
-      v2.next();
-      v2.next();
+      await v2.navigateTo(SurvivalV2Station.writing.storageId);
       v2.setTitle('My panic');
       v2.setNote('new draft');
       expect(await v2.saveNote(), isTrue);
@@ -80,7 +79,7 @@ void main() {
       await legacy.open();
       await v2.open();
       expect(legacy.stepCount, 7);
-      expect(v2.stepCount, 4);
+      expect(v2.stepCount, 6);
       expect(legacy.session!.note, 'new draft');
       expect(v2.session!.note, 'new draft');
       expect(v2.session!.title, 'My panic');
@@ -111,8 +110,7 @@ void main() {
       variant: SurvivalVariant.v2,
     );
     await flow.open();
-    flow.next();
-    flow.next();
+    await flow.navigateTo(SurvivalV2Station.writing.storageId);
     flow.setNote('keep');
     await flow.flush();
     var pageNotifications = 0;
@@ -144,8 +142,7 @@ void main() {
         variant: SurvivalVariant.v2,
       );
       await flow.open();
-      flow.next();
-      flow.next();
+      await flow.navigateTo(SurvivalV2Station.writing.storageId);
       flow.setTitle('Panic title');
       flow.setNote('keep on error');
       expect(await flow.saveAndNext(), isFalse);
@@ -155,7 +152,7 @@ void main() {
       store.fail = false;
       expect(await flow.saveAndNext(), isTrue);
       expect(flow.session!.step, 3);
-      flow.previous();
+      await flow.moveV2(-1);
       flow.setNote('updated');
       expect(await flow.saveAndNext(), isTrue);
       final notes = await db.select(db.survivalNotes).get();
@@ -164,13 +161,13 @@ void main() {
       final history = await HistoryRepository(db).watch().first;
       expect(history.single.notes, hasLength(1));
       expect(history.single.notes.single.title, 'Panic title');
-      flow.markStillHard();
-      flow.waitAgain();
-      expect(flow.session!.step, 3);
+      expect(await flow.answerV2(Reassessment.stillHard), isTrue);
+      expect(flow.station, SurvivalV2Station.connect);
       expect(flow.complete, isFalse);
-      flow.markStronger();
-      expect(flow.stronger, isTrue);
-      flow.markRelieved();
+      expect(await flow.moveV2(-1), isTrue);
+      expect(flow.station, SurvivalV2Station.feeling);
+      expect(await flow.answerV2(Reassessment.stronger), isFalse);
+      expect(await flow.answerV2(Reassessment.relieved), isTrue);
       expect(flow.complete, isTrue);
       await flow.close();
       flow.dispose();
@@ -198,8 +195,7 @@ void main() {
         voice: audio,
       );
       await flow.open();
-      flow.next();
-      flow.next();
+      await flow.navigateTo(SurvivalV2Station.writing.storageId);
       await flow.startVoice();
       await flow.stopVoice();
       final owner = flow.voiceOwner!;
@@ -217,7 +213,7 @@ void main() {
         voice: audio,
       );
       await flow.open();
-      flow.previous();
+      await flow.moveV2(-1);
       expect(flow.voiceOwner, owner);
       expect(await flow.saveAndNext(), isTrue);
       expect(flow.session!.savedNoteId, owner.id);
@@ -416,8 +412,7 @@ void main() {
         variant: SurvivalVariant.v2,
       );
       await flow.open();
-      flow.next();
-      flow.next();
+      await flow.navigateTo(SurvivalV2Station.writing.storageId);
       flow.setNote('not published');
       await flow.skipWrite();
       flow.markRelieved();

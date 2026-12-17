@@ -297,7 +297,7 @@ void main() {
     controller.dispose();
   });
 
-  testWidgets('inactive privacy cover hides content without a spinner', (
+  testWidgets('focus loss keeps foreground visible; background hides at once', (
     tester,
   ) async {
     final controller = LockController(
@@ -316,9 +316,19 @@ void main() {
     );
     controller.inactive();
     await tester.pump();
+    expect(controller.obscured, isTrue);
+    expect(controller.locked, isFalse);
+    expect(find.text('Személyes adat'), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsNothing);
+    controller.background();
+    await tester.pump();
     expect(find.text('Személyes adat'), findsNothing);
     expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
+    controller.inactive();
+    await tester.pump();
+    expect(find.text('Személyes adat'), findsNothing);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
     controller.resumed();
     await tester.pump();
     expect(find.text('Személyes adat'), findsOneWidget);

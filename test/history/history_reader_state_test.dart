@@ -15,6 +15,7 @@ class _History implements HistoryStore, HistoryRenaming, HistoryPeriodRenaming {
   String? title = 'Eredeti cím';
   String? periodName;
   bool active = true;
+  bool fixture = false;
   final periodRenames = <(int, String)>[];
   bool fail = false;
   int renames = 0;
@@ -27,6 +28,7 @@ class _History implements HistoryStore, HistoryRenaming, HistoryPeriodRenaming {
       createdAt: DateTime.utc(2025, 3, 1),
       closedAt: active ? null : DateTime.utc(2025, 4),
       name: periodName,
+      isScrollFixture: fixture,
       notes: [
         HistoryNote(
           31,
@@ -68,6 +70,48 @@ class _History implements HistoryStore, HistoryRenaming, HistoryPeriodRenaming {
 }
 
 void main() {
+  testWidgets('fixture cannot rename and period menu does not toggle stats', (
+    tester,
+  ) async {
+    final history = _History()
+      ..active = false
+      ..fixture = true;
+    final controller = HistoryController(
+      history,
+      () => DateTime(2025, 3, 5),
+      periodRenaming: history,
+    );
+    await tester.pumpWidget(
+      historyVisualFrame(HistoryPage(controller: controller)),
+    );
+    history.publish();
+    await tester.pumpAndSettle();
+    expect(find.text('LEZÁRT TESZTIDŐSZAK'), findsOneWidget);
+    final stats = find.byKey(const Key('history-metrics-scroll'));
+    expect(stats, findsNothing);
+    await tester.tap(find.byTooltip('Időszak menüje'));
+    await tester.pumpAndSettle();
+    final rename = find.ancestor(
+      of: find.text('Átnevezés'),
+      matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
+    );
+    expect(tester.widget<PopupMenuItem<dynamic>>(rename).enabled, isFalse);
+    expect(stats, findsNothing);
+    expect(history.periodRenames, isEmpty);
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Számokban'));
+    await tester.pumpAndSettle();
+    expect(stats, findsOneWidget);
+    await tester.tap(find.byTooltip('Időszak menüje'));
+    await tester.pumpAndSettle();
+    expect(stats, findsOneWidget);
+    expect(history.periodRenames, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    await history.changes.close();
+  });
+
   for (final active in [true, false]) {
     testWidgets(
       'period menu renames exact ${active ? 'active' : 'closed'} ID and clears to its original label',

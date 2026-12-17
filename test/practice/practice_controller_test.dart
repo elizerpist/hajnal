@@ -29,7 +29,15 @@ void main() {
         false,
       );
       expect(store.writes, 0);
-      const content = PracticeContent(text: 'Saját gondolat');
+      expect(
+        await controller.add(
+          const PracticeContent(title: '   ', text: 'Valódi személyes mondat'),
+          true,
+        ),
+        false,
+      );
+      expect(store.writes, 0);
+      const content = PracticeContent(title: 'Cím', text: 'Saját gondolat');
       final first = controller.add(content, true);
       final second = controller.add(content, true);
       expect(await second, false);
@@ -40,7 +48,7 @@ void main() {
       expect(
         await controller.saveChanges(
           -1,
-          const PracticeContent(text: 'Megőrzött piszkozat'),
+          const PracticeContent(title: 'Cím', text: 'Megőrzött piszkozat'),
         ),
         false,
       );
@@ -60,4 +68,36 @@ void main() {
       throwsFormatException,
     );
   });
+  test(
+    'rename rejects whitespace and only updates title; pause allows zero active',
+    () async {
+      final store = MemoryPracticeStore();
+      final controller = PracticeController(store);
+      await store.add(
+        const PracticeContent(text: 'Régi névtelen'),
+        activate: true,
+      );
+      expect(controller.active?.label, 'Régi névtelen');
+      expect(await controller.renameTitle(1, '   '), isFalse);
+      expect(controller.active?.title, isNull);
+      expect(
+        await controller.saveChanges(
+          1,
+          const PracticeContent(text: 'Átírt', title: ' '),
+        ),
+        isFalse,
+      );
+      expect(controller.active?.text, 'Régi névtelen');
+      expect(await controller.renameTitle(1, '  Új cím  '), isTrue);
+      expect(controller.active?.title, 'Új cím');
+      expect(controller.active?.text, 'Régi névtelen');
+      expect(await controller.pause(1), isTrue);
+      expect(controller.active, isNull);
+      expect(await controller.activate(1), isTrue);
+      expect(controller.active?.id, 1);
+      await controller.close();
+      controller.dispose();
+      await store.events.close();
+    },
+  );
 }

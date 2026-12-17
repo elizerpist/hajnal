@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
 import '../application/practice_store.dart';
+import '../application/practice_rules.dart';
 
 class PracticeRepository implements PracticeStore {
   PracticeRepository(this._db, {DateTime Function()? clock})
@@ -24,7 +25,7 @@ class PracticeRepository implements PracticeStore {
   @override
   Stream<List<PracticeCard>> watch() =>
       (_db.select(_db.practiceCards)..orderBy([
-            (t) => OrderingTerm.desc(t.updatedAtUtc),
+            (t) => OrderingTerm.desc(t.createdAtUtc),
             (t) => OrderingTerm.asc(t.id),
           ]))
           .watch()
@@ -52,7 +53,7 @@ class PracticeRepository implements PracticeStore {
             .insert(
               PracticeCardsCompanion.insert(
                 cardText: content.text.trim(),
-                title: Value(content.title),
+                title: Value(content.title?.trim()),
                 promptKind: Value(content.promptKind),
                 sourceReference: Value(content.sourceReference),
                 sourceName: Value(content.sourceName),
@@ -73,7 +74,7 @@ class PracticeRepository implements PracticeStore {
         )..where((t) => t.id.equals(id))).write(
           PracticeCardsCompanion(
             cardText: Value(content.text.trim()),
-            title: Value(content.title),
+            title: Value(content.title?.trim()),
             promptKind: Value(content.promptKind),
             updatedAtUtc: Value(_now),
           ),
@@ -98,6 +99,35 @@ class PracticeRepository implements PracticeStore {
       ),
     );
   });
+  @override
+  Future<void> pause(int id) async {
+    final changed =
+        await (_db.update(
+          _db.practiceCards,
+        )..where((t) => t.id.equals(id))).write(
+          PracticeCardsCompanion(
+            status: const Value('paused'),
+            updatedAtUtc: Value(_now),
+          ),
+        );
+    if (changed != 1) throw StateError('A kártya már nem található.');
+  }
+
+  @override
+  Future<void> renameTitle(int id, String title) async {
+    final normalized = requirePracticeTitle(title);
+    final changed =
+        await (_db.update(
+          _db.practiceCards,
+        )..where((t) => t.id.equals(id))).write(
+          PracticeCardsCompanion(
+            title: Value(normalized),
+            updatedAtUtc: Value(_now),
+          ),
+        );
+    if (changed != 1) throw StateError('A kártya már nem található.');
+  }
+
   @override
   Future<void> remove(int id) async {
     final changed = await (_db.delete(

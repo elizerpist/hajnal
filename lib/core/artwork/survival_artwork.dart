@@ -10,25 +10,39 @@ export 'artwork_catalog.dart' show survivalV2Artworks;
 
 class SurvivalArtwork extends StatelessWidget {
   const SurvivalArtwork({super.key, required this.stage, this.palette})
-    : assert(stage >= 0 && stage < 4);
+    : assert(stage >= 0 && stage < survivalV2Artworks.length);
+
+  const SurvivalArtwork.writing({super.key, this.palette}) : stage = -1;
 
   final int stage;
   final SurvivalArtworkPalette? palette;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: IgnorePointer(
-      child: SvgPicture(
-        SvgRoleAssetLoader(
-          survivalV2Artworks[stage],
-          colorMapper: SurvivalArtworkColorMapper(
-            palette ?? SurvivalVisual.paletteFor(HajnalStyle.of(context)),
-          ),
+  Widget build(BuildContext context) {
+    Widget picture = SvgPicture(
+      SvgRoleAssetLoader(
+        stage == -1 ? survivalV2WritingArtwork : survivalV2Artworks[stage],
+        colorMapper: SurvivalArtworkColorMapper(
+          palette ?? SurvivalVisual.paletteFor(HajnalStyle.of(context)),
         ),
-        fit: BoxFit.fill,
       ),
-    ),
-  );
+      fit: BoxFit.fill,
+    );
+    if (stage >= 4) {
+      // Transparent new motifs meet the same system-bar surface continuously.
+      picture = ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white, Colors.white, Colors.transparent],
+          stops: [0, .9, 1],
+        ).createShader(bounds),
+        child: picture,
+      );
+    }
+    return ExcludeSemantics(child: IgnorePointer(child: picture));
+  }
 }
 
 /// Retains the full-width lake motif when the shared editor crops its bottom.
@@ -53,7 +67,7 @@ class SurvivalWritingArtwork extends StatelessWidget {
           maxWidth: constraints.maxWidth,
           minHeight: constraints.maxWidth * 884 / 412,
           maxHeight: constraints.maxWidth * 884 / 412,
-          child: SurvivalArtwork(stage: 2, palette: palette),
+          child: SurvivalArtwork.writing(palette: palette),
         ),
       ),
     ),

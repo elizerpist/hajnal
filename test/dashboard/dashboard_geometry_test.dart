@@ -33,6 +33,12 @@ void main() {
         );
         expect(layout.cardWidth, lessThanOrEqualTo(size.$1));
         expect(layout.travel, greaterThan(0));
+        expect(
+          layout.sheetTop(1) + layout.sheetContentInset,
+          layout.cardTop(1) + layout.cardHeight + 4,
+          reason:
+              'Visible practice scrolling must start below the opaque card.',
+        );
         expect(layout.closedTop - layout.travel, greaterThanOrEqualTo(24));
         expect(
           layout.closedTop + layout.cardHeight,

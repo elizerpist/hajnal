@@ -2,12 +2,82 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/theme/domain/style_roles.dart';
 import 'package:hajnal/core/theme/hajnal_theme.dart';
+import 'package:hajnal/core/theme/history_visual.dart';
 import 'package:hajnal/features/history/application/history_store.dart';
 import 'package:hajnal/features/history/presentation/history_calendar.dart';
 import 'package:hajnal/features/history/presentation/history_event_appearance.dart';
+import 'package:hajnal/features/history/presentation/history_event_tile.dart';
 import 'history_visual_fixture.dart';
 
 void main() {
+  for (final editable in [false, true]) {
+    for (final scale in [1.0, 1.8]) {
+      testWidgets(
+        'compact calendar date stays bottom right, editable=$editable scale=$scale',
+        (tester) async {
+          final event = HistoryEvent(
+            editable ? HistoryEventType.note : HistoryEventType.start,
+            DateTime(2025, 4, 5),
+            'Az előnézet egyetlen sora hosszú tartalom esetén is megmarad.',
+            title: 'Egy hosszabb bejegyzéscím a kompakt kártyán',
+            noteId: editable ? 8 : null,
+          );
+          await tester.pumpWidget(
+            historyVisualFrame(
+              Center(
+                child: SizedBox(
+                  width: 300,
+                  child: HistoryEventTile(
+                    key: const Key('compact-card'),
+                    event: event,
+                    onRename: editable ? (_, _) async {} : null,
+                  ),
+                ),
+              ),
+              textScale: scale,
+            ),
+          );
+          await tester.pumpAndSettle();
+          final card = tester.getRect(find.byKey(const Key('compact-card')));
+          final date = find.text(
+            historyDate(
+              tester.element(find.byKey(const Key('compact-card'))),
+              event.date,
+            ),
+          );
+          final dateRect = tester.getRect(date);
+          expect(dateRect.bottom, closeTo(card.bottom - 1, .1));
+          expect(dateRect.right, closeTo(card.right - 9, .1));
+          expect(
+            tester.getRect(find.text(event.title!)).right,
+            lessThanOrEqualTo(
+              tester
+                  .getRect(find.byKey(const Key('history-event-actions')))
+                  .left,
+            ),
+          );
+          expect(tester.widget<Text>(find.text(event.title!)).maxLines, 1);
+          if (scale == 1) {
+            expect(card.height, HistoryVisual.eventMinimumHeight);
+          }
+          if (editable) {
+            final menu = tester.getRect(find.byTooltip('Bejegyzés menüje'));
+            expect(dateRect.top, greaterThanOrEqualTo(menu.bottom));
+            expect(menu.width, greaterThanOrEqualTo(48));
+            expect(menu.height, greaterThanOrEqualTo(48));
+          } else {
+            expect(find.byTooltip('Bejegyzés menüje'), findsNothing);
+          }
+          expect(
+            find.byKey(const Key('history-event-divider')),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
   testWidgets(
     'calendar removes only its inner rail and keeps round selected/today plus same-day events',
     (tester) async {

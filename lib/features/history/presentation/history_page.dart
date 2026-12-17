@@ -244,42 +244,70 @@ class _HistoryChapterState extends State<_HistoryChapter> {
               decoration: style
                   .card(CardRole.content)
                   .copyWith(borderRadius: HistoryVisual.infoCorner),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              child: Stack(
                 children: [
-                  InkWell(
-                    onTap: () => setState(() => _expanded = !_expanded),
-                    borderRadius: HistoryVisual.infoCorner,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 16, 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  historyPeriodLabel(p),
-                                  style: HistoryVisual.heading(style),
-                                ),
-                                Text(
-                                  '${widget.controller.days(p)} nap tiszta',
-                                  style: HistoryVisual.periodDays(style),
-                                ),
-                                Text(
-                                  '${historyDate(context, p.start)} – ${p.active ? 'jelenleg' : historyDate(context, p.closedAt!.toLocal())}',
-                                  style: style.text(TextRole.helper),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        onTap: () => setState(() => _expanded = !_expanded),
+                        borderRadius: HistoryVisual.infoCorner,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 14, 60, 12),
+                          child: Row(
                             children: [
-                              Row(
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      historyPeriodLabel(p),
+                                      style: HistoryVisual.heading(style),
+                                    ),
+                                    Text(
+                                      '${widget.controller.days(p)} nap tiszta',
+                                      style: HistoryVisual.periodDays(style),
+                                    ),
+                                    Text(
+                                      '${historyDate(context, p.start)} – ${p.active ? 'jelenleg' : historyDate(context, p.closedAt!.toLocal())}',
+                                      style: style.text(TextRole.helper),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  CircleAvatar(
+                                    radius: 27,
+                                    backgroundColor: style.color('selected'),
+                                    child: Icon(
+                                      Icons.eco_outlined,
+                                      size: 29,
+                                      color: style.color('accent'),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 64,
+                                        child: Text(
+                                          'Számokban',
+                                          textAlign: TextAlign.center,
+                                          style: HistoryVisual.caption(style),
+                                        ),
+                                      ),
+                                      Icon(
+                                        _expanded
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        size: 12,
+                                        color: style.color('secondary'),
+                                      ),
+                                    ],
+                                  ),
                                   if (filter != null)
                                     IconButton(
                                       tooltip: 'Szűrés törlése',
@@ -288,100 +316,78 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                                       ),
                                       onPressed: () => c.toggleFilter(filter),
                                     ),
-                                  CircleAvatar(
-                                    radius: 27,
-                                    backgroundColor: style.color('selected'),
-                                    child: HistoryPeriodMenu(
-                                      period: p,
-                                      controller: c,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SizedBox(
-                                    width: 64,
-                                    child: Text(
-                                      'Számokban',
-                                      textAlign: TextAlign.center,
-                                      style: HistoryVisual.caption(style),
-                                    ),
-                                  ),
-                                  Icon(
-                                    _expanded
-                                        ? Icons.keyboard_arrow_up
-                                        : Icons.keyboard_arrow_down,
-                                    size: 12,
-                                    color: style.color('secondary'),
-                                  ),
                                 ],
                               ),
                             ],
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                  if (_expanded)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Divider(),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                      if (_expanded)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              const Divider(),
                               Text(
-                                'Idővonalam számokban',
+                                'Idővonalam számokban: ${events.length} esemény',
                                 style: style.text(TextRole.helper),
                               ),
-                              Text(
-                                filter == null
-                                    ? '${events.length} esemény'
-                                    : '${events.length} esemény · ${HistoryEventAppearance.of(filter, style).label}',
-                                style: style.text(TextRole.helper),
+                              if (filter != null)
+                                Text(
+                                  HistoryEventAppearance.of(
+                                    filter,
+                                    style,
+                                  ).label,
+                                  style: style.text(TextRole.helper),
+                                ),
+                              const SizedBox(height: 8),
+                              SingleChildScrollView(
+                                key: const Key('history-metrics-scroll'),
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    for (final type
+                                        in HistoryEventType.filterable)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 7,
+                                        ),
+                                        child: _HistoryMetric(
+                                          type: type,
+                                          count: switch (type) {
+                                            HistoryEventType.note =>
+                                              p.notes.length,
+                                            HistoryEventType.practice =>
+                                              p.practices.length,
+                                            HistoryEventType.reflection =>
+                                              p.reflections.length,
+                                            HistoryEventType.meeting =>
+                                              p.meetings.length,
+                                            HistoryEventType.sponsor =>
+                                              p.sponsorTopics.length,
+                                            _ => 0,
+                                          },
+                                          selected: type == filter,
+                                          onTap: () => c.toggleFilter(type),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          SingleChildScrollView(
-                            key: const Key('history-metrics-scroll'),
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                for (final type in HistoryEventType.filterable)
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 7),
-                                    child: _HistoryMetric(
-                                      type: type,
-                                      count: switch (type) {
-                                        HistoryEventType.note => p.notes.length,
-                                        HistoryEventType.practice =>
-                                          p.practices.length,
-                                        HistoryEventType.reflection =>
-                                          p.reflections.length,
-                                        HistoryEventType.meeting =>
-                                          p.meetings.length,
-                                        HistoryEventType.sponsor =>
-                                          p.sponsorTopics.length,
-                                        _ => 0,
-                                      },
-                                      selected: type == filter,
-                                      onTap: () => c.toggleFilter(type),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ],
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    width: HistoryVisual.eventTarget,
+                    height: HistoryVisual.eventTarget,
+                    child: HistoryPeriodMenu(period: p, controller: c),
+                  ),
                 ],
               ),
             ),

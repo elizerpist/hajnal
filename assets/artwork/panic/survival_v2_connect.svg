@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="920" viewBox="0 0 420 920" preserveAspectRatio="xMidYMax slice">
+  <title>Hajnal · Túlélőcsomag 2 · Nem kell egyedül maradnod</title>
+  <defs>
+    <!-- Independent palette stops: plum, lilac, rose, peach, sage. -->
+    <linearGradient id="lilac" x1="0" y1="0" x2="1" y2="1">
+      <stop data-role="mist" stop-color="#DCD0EC"/><stop offset="1" data-role="depth" stop-color="#9B83BE"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop data-role="light" stop-color="#FBE7DA"/><stop offset="1" data-role="ridge" stop-color="#D39AB6"/>
+    </linearGradient>
+    <linearGradient id="plum" x1="0" y1="1" x2="1" y2="0">
+      <stop data-role="depth" stop-color="#A58ABB"/><stop offset="1" data-role="mist" stop-color="#E9D8F1"/>
+    </linearGradient>
+    <linearGradient id="sage" x1="0" y1="1" x2="1" y2="0">
+      <stop data-role="leaf" stop-color="#A0AA8F"/><stop offset="1" data-role="water" stop-color="#DCE2C6"/>
+    </linearGradient>
+    <linearGradient id="glint"><stop data-role="light" stop-color="#FFF8FC"/><stop offset="1" data-role="light" stop-color="#FFF8FC"/></linearGradient>
+    <linearGradient id="stem"><stop data-role="leaf" stop-color="#A3A685"/><stop offset="1" data-role="leaf" stop-color="#A3A685"/></linearGradient>
+  </defs>
+  <g id="low-horizons">
+    <path d="M0 746C67 727 114 766 165 782C249 808 326 737 420 764V920H0Z" fill="url(#rose)" opacity=".38"/>
+    <path d="M0 780C67 783 111 830 176 838C258 848 337 772 420 787V920H0Z" fill="url(#lilac)" opacity=".42"/>
+    <path d="M0 860C95 787 155 874 232 866C303 859 362 828 420 828V920H0Z" fill="url(#rose)" opacity=".38"/>
+    <path d="M0 895C76 878 138 920 213 901C297 881 353 873 420 886V920H0Z" fill="url(#plum)" opacity=".27"/>
+    <path d="M0 768C62 761 112 791 156 809M280 866C337 845 377 816 424 817" fill="none" stroke="url(#glint)" stroke-width="1.5" opacity=".72"/>
+  </g>
+  <g id="reaching-hands">
+    <path d="M436 303C402 325 374 346 348 373C332 390 315 394 294 405C272 418 250 442 229 461C223 466 216 469 213 464C211 460 219 453 224 447L247 420C258 407 270 396 283 388C270 390 256 400 240 408C230 413 225 409 228 405C239 393 257 381 272 371C285 362 305 357 321 348C339 338 356 319 386 300L436 269Z" fill="url(#lilac)" opacity=".52"/>
+    <path d="M436 278C405 295 379 312 359 332C337 353 315 360 295 368C281 373 260 386 245 397C239 401 231 407 228 405C228 401 235 394 243 388C263 371 276 361 300 352C320 344 341 323 362 305C388 283 411 269 436 253Z" fill="url(#rose)" opacity=".56"/>
+    <path d="M276 403C262 419 251 442 241 459C238 465 231 468 229 463C228 456 237 436 244 422C254 413 265 407 276 403Z" fill="url(#plum)" opacity=".42"/>
+    <path d="M-15 630C16 607 49 586 74 562C91 546 111 541 132 530C150 521 168 502 184 490C190 486 198 482 201 487C204 492 197 499 192 504L167 529C158 539 149 547 140 552C153 552 165 545 178 539C192 532 208 515 220 508C227 504 232 506 231 511C230 517 220 528 211 536C198 549 179 560 164 568C148 576 132 579 110 585C83 593 61 617 39 640L-15 686Z" fill="url(#lilac)" opacity=".55"/>
+    <path d="M-15 650C11 631 36 614 61 592C85 570 109 561 137 553C151 550 171 542 185 532C194 525 210 511 220 508C227 505 232 506 231 511C215 522 202 540 183 552C164 564 145 569 128 576C101 588 81 613 54 641C30 665 7 681-15 695Z" fill="url(#rose)" opacity=".53"/>
+    <path d="M129 548C146 537 157 521 172 509C180 501 186 499 189 502C190 505 189 512 184 518C176 528 169 538 160 545C148 550 136 551 129 548Z" fill="url(#plum)" opacity=".33"/>
+  </g>
+  <g id="small-branches" opacity=".62">
+    <path d="M-9 740C18 730 36 704 50 687M401 855C412 846 422 834 429 811" fill="none" stroke="url(#stem)" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M18 720C7 704 14 689 31 680C33 698 30 709 18 720ZM31 710C39 690 51 683 65 680C60 696 48 706 31 710ZM14 728C30 715 44 717 53 723C40 732 25 735 14 728ZM408 849C393 840 390 828 392 819C404 825 410 837 408 849Z" fill="url(#sage)"/>
+  </g>
+</svg>

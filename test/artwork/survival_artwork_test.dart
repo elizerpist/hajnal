@@ -102,7 +102,7 @@ void main() {
   );
 
   for (final paletteName in ['hajnal', 'zsalyaproba']) {
-    for (var stage = 0; stage < 4; stage++) {
+    for (var stage = 0; stage < survivalV2Artworks.length; stage++) {
       testWidgets(
         'stage${stage + 1} $paletteName renders real Flutter SVG and fades to the surface',
         (tester) async {
@@ -158,7 +158,7 @@ void main() {
               );
             }
             final top = pixel(206, 100);
-            final motif = pixel(206, 600);
+            final motif = pixel(206, stage >= 4 ? 810 : 600);
             expect(
               rgba.sublist(motif, motif + 3),
               isNot(rgba.sublist(top, top + 3)),

@@ -1,0 +1,22 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing idovonal-nezetek...
+
+  error • Missing concrete implementations of 'PracticeStore.pause' and 'PracticeStore.renameTitle' • integration_test/practice_visual_test.dart:13:7 • non_abstract_class_inherits_abstract_member
+   info • Statements in an if should be enclosed in a block • lib/features/panic/application/survival_controller.dart:224:7 • curly_braces_in_flow_control_structures
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:99:29 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:105:29 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:206:27 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:208:27 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:218:26 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:228:26 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:233:26 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:237:26 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_page_test.dart:245:26 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_visual_test.dart:138:5 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_visual_test.dart:139:5 • undefined_identifier
+  error • Undefined name 'SurvivalV2Station' • test/panic/survival_v2_visual_test.dart:167:20 • undefined_identifier
+
+14 issues found. (ran in 227.3s)

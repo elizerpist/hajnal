@@ -49,4 +49,37 @@ void main() {
       }
     },
   );
+  test('V2 navigation has semantic stations and one live breathing owner', () {
+    final controller = File(
+      'lib/features/panic/application/survival_controller.dart',
+    ).readAsStringSync();
+    final page = File(
+      'lib/features/panic/presentation/survival_v2_page.dart',
+    ).readAsStringSync();
+    final legacy = File(
+      'lib/features/panic/presentation/survival_page.dart',
+    ).readAsStringSync();
+    final breathing = File(
+      'lib/features/panic/presentation/survival_breathing_circle.dart',
+    ).readAsStringSync();
+    final stations = File(
+      'lib/features/panic/domain/survival_v2_station.dart',
+    ).readAsStringSync();
+    expect(controller, contains('SurvivalV2Station.writing'));
+    expect(controller, contains('answerV2('));
+    expect(page, contains('SurvivalV2Station.ordered'));
+    expect(page, contains('SlideTransition('));
+    expect(page, contains('onHorizontalDragEnd:'));
+    expect(page, isNot(contains("'Erősebb lett'")));
+    expect(page, contains('SurvivalBreathingCircle('));
+    expect(legacy, contains('SurvivalBreathingCircle('));
+    expect(page, isNot(contains('AnimationController(')));
+    expect(legacy, isNot(contains('AnimationController(')));
+    expect(breathing, contains('AnimationController('));
+    expect(breathing, contains('MediaQuery.disableAnimationsOf(context)'));
+    expect(breathing, contains('AppLifecycleState.resumed'));
+    expect(stations, isNot(contains('package:flutter/')));
+    expect(stations, contains('writing(2,'));
+    expect(stations, contains('breathe(4,'));
+  });
 }

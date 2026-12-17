@@ -296,8 +296,10 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                                         );
                                 },
                               ),
-                            Align(
-                              alignment: Alignment.bottomCenter,
+                            Positioned.fill(
+                              top: widget.practice == null
+                                  ? 0
+                                  : layout.sheetContentInset,
                               child: LayoutBuilder(
                                 builder: (context, sheetSize) => SingleChildScrollView(
                                   reverse: true,
@@ -309,7 +311,7 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                                       child: Padding(
                                         padding: EdgeInsets.fromLTRB(
                                           24,
-                                          widget.practice == null ? 0 : 54,
+                                          0,
                                           24,
                                           media.padding.bottom + 12,
                                         ),
@@ -359,17 +361,36 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                                                           child: Row(
                                                             children: [
                                                               Expanded(
-                                                                child: Text(
-                                                                  active?.text ??
-                                                                      'Még nem választottál gyakorlatot.',
-                                                                  maxLines: 2,
-                                                                  style:
-                                                                      PracticeVisual.homeText(
+                                                                child: Column(
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
+                                                                  children: [
+                                                                    if (active !=
+                                                                        null)
+                                                                      Text(
+                                                                        active
+                                                                            .label,
+                                                                        key: const Key(
+                                                                          'dashboard-practice-title',
+                                                                        ),
+                                                                        style: PracticeVisual.cardTitle(
+                                                                          context,
+                                                                        ),
+                                                                      ),
+                                                                    Text(
+                                                                      active ==
+                                                                              null
+                                                                          ? 'Még nem választottál gyakorlatot.'
+                                                                          : '„${active.text}”',
+                                                                      key: const Key(
+                                                                        'dashboard-practice-text',
+                                                                      ),
+                                                                      style: PracticeVisual.homeText(
                                                                         context,
                                                                       ),
-                                                                  overflow:
-                                                                      TextOverflow
-                                                                          .ellipsis,
+                                                                    ),
+                                                                  ],
                                                                 ),
                                                               ),
                                                               const Icon(

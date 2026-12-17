@@ -95,7 +95,10 @@ void main() {
         expect(reflection.practiceAnswer!.note, isEmpty);
         await tester.tap(find.byKey(const Key('practice-selected-card')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('First card'));
+        final firstId = cards.cards
+            .singleWhere((c) => c.title == 'First card')
+            .id;
+        await tester.tap(find.byKey(ValueKey('practice-card-$firstId')));
         await tester.pumpAndSettle();
         await _waitForSelection(tester, reflection);
         expect(reflection.practiceAnswer!.note, 'First private draft');

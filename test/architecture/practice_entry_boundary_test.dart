@@ -60,4 +60,44 @@ void main() {
       expect(repository, isNot(contains('hasPractice:')));
     },
   );
+  test(
+    'practice card intents keep one transactional writer and shared menu',
+    () {
+      final manager = File(
+        'lib/features/practice/presentation/practice_manager.dart',
+      ).readAsStringSync();
+      expect(manager, contains('HajnalContextMenu<'));
+      expect(manager, isNot(contains('PopupMenuButton<')));
+      expect(manager, isNot(contains('.where((c) => c.id != active?.id)')));
+      final editor = File(
+        'lib/features/practice/presentation/practice_editor.dart',
+      ).readAsStringSync();
+      expect(editor, isNot(contains('Cím (opcionális)')));
+      expect(editor, isNot(contains('Cím hozzáadása')));
+      expect(editor, isNot(contains('controller.remove(')));
+      for (final file in Directory(
+        'lib/features/practice/application',
+      ).listSync().whereType<File>()) {
+        final source = file.readAsStringSync();
+        for (final forbidden in [
+          'BuildContext',
+          '/data/',
+          'core/database/',
+          'package:drift/',
+        ]) {
+          expect(source, isNot(contains(forbidden)), reason: file.path);
+        }
+      }
+      final repository = File(
+        'lib/features/practice/data/practice_repository.dart',
+      ).readAsStringSync();
+      expect(repository, contains('Future<void> pause(int id)'));
+      expect(
+        repository,
+        contains('Future<void> renameTitle(int id, String title)'),
+      );
+      expect(repository, contains('OrderingTerm.desc(t.createdAtUtc)'));
+      expect(repository, isNot(contains('OrderingTerm.desc(t.updatedAtUtc)')));
+    },
+  );
 }

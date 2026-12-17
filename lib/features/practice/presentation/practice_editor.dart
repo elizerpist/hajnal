@@ -60,12 +60,13 @@ class _PracticeEditorState extends State<PracticeEditor> {
     text: widget.card?.title ?? '',
   );
   int? selected;
-  bool expanded = false, showTitle = false;
+  bool expanded = false;
   String? insertedPrefix;
   @override
   void initState() {
     super.initState();
     text.addListener(_refresh);
+    title.addListener(_refresh);
     selected = _prompts.indexWhere((p) => p.name == widget.card?.promptKind);
     if (selected == -1) selected = null;
   }
@@ -77,12 +78,13 @@ class _PracticeEditorState extends State<PracticeEditor> {
   @override
   void dispose() {
     text.removeListener(_refresh);
+    title.removeListener(_refresh);
     text.dispose();
     title.dispose();
     super.dispose();
   }
 
-  bool get valid => widget.controller.canSave(text.text);
+  bool get valid => widget.controller.canSave(text.text, title.text);
   void choose(int index) {
     final replacement =
         text.text.trim().isEmpty || text.text.trim() == insertedPrefix;
@@ -99,40 +101,16 @@ class _PracticeEditorState extends State<PracticeEditor> {
   }
 
   Future<void> save(bool activate) async {
+    if (!valid) return;
     final content = PracticeContent(
       text: text.text,
-      title: title.text.trim().isEmpty ? null : title.text.trim(),
+      title: title.text.trim(),
       promptKind: selected == null ? null : _prompts[selected!].name,
     );
     final success = widget.card == null
         ? await widget.controller.add(content, activate)
         : await widget.controller.saveChanges(widget.card!.id, content);
     if (success && mounted) widget.onBack();
-  }
-
-  Future<void> remove() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Kártya törlése'),
-        content: Text('Törlöd ezt a kártyát: „${widget.card!.label}”?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Mégse'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Törlés'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true &&
-        await widget.controller.remove(widget.card!.id) &&
-        mounted) {
-      widget.onBack();
-    }
   }
 
   Widget _promptArtwork(int index, double size) =>
@@ -229,6 +207,13 @@ class _PracticeEditorState extends State<PracticeEditor> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
+          TextField(
+            key: const Key('practice-title'),
+            controller: title,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(labelText: 'Cím'),
+          ),
+          const SizedBox(height: 8),
           DecoratedBox(
             decoration: BoxDecoration(
               color: PracticeVisual.field(context),
@@ -251,6 +236,7 @@ class _PracticeEditorState extends State<PracticeEditor> {
                   ),
                 ),
                 TextField(
+                  key: const Key('practice-text'),
                   controller: text,
                   minLines: 3,
                   maxLines: 5,
@@ -288,18 +274,6 @@ class _PracticeEditorState extends State<PracticeEditor> {
                 ),
               ),
             ],
-            if (valid && !showTitle)
-              TextButton(
-                onPressed: () => setState(() => showTitle = true),
-                child: const Text('Cím hozzáadása'),
-              ),
-            if (showTitle || title.text.isNotEmpty)
-              TextField(
-                controller: title,
-                decoration: const InputDecoration(
-                  labelText: 'Cím (opcionális)',
-                ),
-              ),
           ],
           const SizedBox(height: 12),
           FilledButton(
@@ -315,18 +289,8 @@ class _PracticeEditorState extends State<PracticeEditor> {
                   : () => save(false),
               child: const Text('Mentés későbbre'),
             ),
-          if (widget.card != null) ...[
-            TextButton(
-              onPressed: widget.controller.saving ? null : remove,
-              child: Text(
-                'Kártya törlése',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: PracticeVisual.alert(context),
-                ),
-              ),
-            ),
+          if (widget.card != null)
             TextButton(onPressed: widget.onBack, child: const Text('Mégsem')),
-          ],
           if (widget.controller.error != null)
             const Text('A mentés nem sikerült. Próbáld újra.'),
         ],

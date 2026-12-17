@@ -111,6 +111,8 @@ void main() {
         const PracticeContent(text: 'Új szöveg'),
       );
       expect(snapshot.text, 'Első');
+      await repository.renameTitle(active.id, '  Átnevezett  ');
+      expect(snapshot.title, isNull);
       await db.close();
       db = HajnalDatabase(NativeDatabase(file));
       repository = PracticeRepository(db);
@@ -120,6 +122,8 @@ void main() {
         'Átírt inaktív',
       );
       final original = cards.singleWhere((p) => p.id == active.id);
+      expect(original.title, 'Átnevezett');
+      expect(original.text, 'Új szöveg');
       expect(original.sourceReference, 'step-4');
       expect(original.sourceText, 'Forrás');
       await repository.remove(paused.id);
@@ -131,6 +135,64 @@ void main() {
       expect((await repository.watch().first).single.status, 'active');
       await db.close();
       await dir.delete(recursive: true);
+    },
+  );
+  test(
+    'activation and pause preserve stable order; rename changes only title',
+    () async {
+      final db = HajnalDatabase(NativeDatabase.memory());
+      var now = DateTime.utc(2026, 12, 17, 8);
+      final repository = PracticeRepository(db, clock: () => now);
+      await repository.add(
+        const PracticeContent(
+          text: 'Régi névtelen szöveg',
+          promptKind: 'Iránytű',
+          sourceReference: 'source-id',
+          sourceName: 'Forrás',
+          sourceText: 'Eredeti',
+        ),
+        activate: true,
+      );
+      final legacy = (await repository.watch().first).single;
+      final snapshot = legacy.snapshot();
+      now = now.add(const Duration(minutes: 1));
+      await repository.add(
+        const PracticeContent(title: 'Másik cím', text: 'Másik szöveg'),
+        activate: false,
+      );
+      final originalOrder = (await repository.watch().first)
+          .map((c) => c.id)
+          .toList();
+      now = now.add(const Duration(minutes: 1));
+      await repository.activate(legacy.id);
+      expect((await repository.watch().first).map((c) => c.id), originalOrder);
+      await repository.pause(legacy.id);
+      expect(
+        (await repository.watch().first).where((c) => c.status == 'active'),
+        isEmpty,
+      );
+      await expectLater(repository.pause(-1), throwsStateError);
+      await expectLater(
+        repository.renameTitle(legacy.id, '   '),
+        throwsArgumentError,
+      );
+      await expectLater(repository.renameTitle(-1, 'Cím'), throwsStateError);
+      await repository.renameTitle(legacy.id, '  Saját cím  ');
+      final renamed = (await repository.watch().first).singleWhere(
+        (c) => c.id == legacy.id,
+      );
+      expect(renamed.title, 'Saját cím');
+      expect(renamed.text, legacy.text);
+      expect(renamed.promptKind, legacy.promptKind);
+      expect(renamed.status, 'paused');
+      expect(renamed.createdAt, legacy.createdAt);
+      expect(renamed.activatedAt, legacy.activatedAt);
+      expect(renamed.sourceReference, legacy.sourceReference);
+      expect(renamed.sourceName, legacy.sourceName);
+      expect(renamed.sourceText, legacy.sourceText);
+      expect(snapshot.toJson(), {'title': null, 'text': legacy.text});
+      expect((await repository.watch().first).map((c) => c.id), originalOrder);
+      await db.close();
     },
   );
 }

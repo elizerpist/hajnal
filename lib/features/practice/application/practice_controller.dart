@@ -28,7 +28,8 @@ class PracticeController extends ChangeNotifier {
   List<PracticeCard> get cards => _cards;
   PracticeCard? get active =>
       _cards.where((c) => c.status == 'active').firstOrNull;
-  bool canSave(String text) => hasPersonalPracticeText(text);
+  bool canSave(String text, String title) =>
+      hasPracticeTitle(title) && hasPersonalPracticeText(text);
   String promptPrefix(String name) => practicePrompts[name]!;
   bool saving = false;
   Object? error;
@@ -56,6 +57,9 @@ class PracticeController extends ChangeNotifier {
   Future<bool> saveChanges(int id, PracticeContent content) =>
       _run(() => _actions.saveChanges(id, content));
   Future<bool> activate(int id) => _run(() => _actions.activate(id));
+  Future<bool> pause(int id) => _run(() => _actions.pause(id));
+  Future<bool> renameTitle(int id, String title) =>
+      _run(() => _actions.renameTitle(id, title));
   Future<bool> remove(int id) => _run(() => _actions.remove(id));
   Future<void> close() async {
     final pending = _operations.close();

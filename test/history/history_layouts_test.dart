@@ -450,7 +450,7 @@ void main() {
       expect(f.controller.filter, HistoryEventType.note);
       await tester.tap(find.text('Számokban'));
       await tester.pumpAndSettle();
-      expect(find.text('3 esemény · Pánikjegyzet'), findsOneWidget);
+      expect(find.text('Idővonalam számokban: 3 esemény'), findsOneWidget);
       await tester.tap(find.text('Számokban'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Naptár'));
@@ -816,20 +816,37 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            final boundary =
-                f.capture.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
-            await tester.runAsync(() async {
-              final image = await boundary.toImage(pixelRatio: 1);
-              final bytes = (await image.toByteData(
-                format: ui.ImageByteFormat.png,
-              ))!;
-              await Directory(destination).create(recursive: true);
-              await File(
-                '$destination/${narrow ? 'C-many-months-narrow-expanded' : 'C-december'}.png',
-              ).writeAsBytes(bytes.buffer.asUint8List());
-              image.dispose();
-            });
+            Future<void> capture(String name) async {
+              final boundary =
+                  f.capture.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary;
+              await tester.runAsync(() async {
+                final image = await boundary.toImage(pixelRatio: 1);
+                final bytes = (await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                ))!;
+                await Directory(destination).create(recursive: true);
+                await File(
+                  '$destination/$name.png',
+                ).writeAsBytes(bytes.buffer.asUint8List());
+                image.dispose();
+              });
+            }
+
+            await capture(
+              narrow ? 'C-many-months-narrow-expanded' : 'C-december',
+            );
+            if (!narrow) {
+              await tester.tap(find.byTooltip('Naptár'));
+              await tester.pumpAndSettle();
+              await tester.tap(
+                find.byKey(const ValueKey('history-day-2025-12-4')),
+              );
+              await tester.pumpAndSettle();
+              expect(find.text('Decemberi saját cím'), findsOneWidget);
+              expect(tester.takeException(), isNull);
+              await capture('calendar-december');
+            }
           }
         }
       }

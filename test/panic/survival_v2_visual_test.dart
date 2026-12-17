@@ -9,6 +9,7 @@ import 'package:hajnal/core/editor/presentation/full_page_writing_shell.dart';
 import 'package:hajnal/core/voice/application/voice_coordinator.dart';
 import 'package:hajnal/features/panic/application/panic_controller.dart';
 import 'package:hajnal/features/panic/domain/survival_session.dart';
+import 'package:hajnal/features/panic/domain/survival_v2_station.dart';
 import 'package:hajnal/features/panic/presentation/survival_v2_page.dart';
 import 'package:hajnal/features/recovery/application/restart_recovery.dart';
 import 'package:hajnal/features/reflection/application/reflection_controller.dart';
@@ -114,7 +115,7 @@ void main() {
                 ? 'Tovább'
                 : stage == 2
                 ? 'Mentés és tovább'
-                : 'Erősebb lett',
+                : 'Még nehéz',
           );
           expect(action.hitTestable(), findsOneWidget);
           expect(
@@ -132,6 +133,54 @@ void main() {
         }
       },
     );
+  }
+
+  for (final station in [
+    SurvivalV2Station.breathe,
+    SurvivalV2Station.connect,
+  ]) {
+    testWidgets('HUMAN148 ${station.name} artwork and safe actions', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(412, 884);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await loadWritingVisualFonts(tester);
+      final voice = VoiceCoordinator(FakeStore(), FakePlatform());
+      final panic = _panic(station.storageId, voice);
+      final flow = panic.createSurvival(variant: SurvivalVariant.v2);
+      await tester.pumpWidget(
+        writingVisualFrame(
+          SurvivalV2Page(controller: flow, panic: panic),
+          bottom: 48,
+          reduced: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text(station.title), findsOneWidget);
+      expect(
+        tester.widget<SurvivalArtwork>(find.byType(SurvivalArtwork)).stage,
+        station.artworkId,
+      );
+      final action = find.text(
+        station == SurvivalV2Station.breathe
+            ? 'Tovább'
+            : 'Most még nem szeretnék beszélni',
+      );
+      expect(action.hitTestable(), findsOneWidget);
+      expect(tester.getRect(action).bottom, lessThanOrEqualTo(836));
+      await captureWritingFrame(
+        tester,
+        station.name,
+        directory: 'human148/survival',
+      );
+      await drainWritingOperation(tester, panic.close, 'PanicController');
+      await tester.pumpWidget(const SizedBox());
+      panic.dispose();
+      await drainWritingOperation(tester, voice.close, 'VoiceCoordinator');
+    });
   }
 
   for (final mode in WritingFocusMode.values) {

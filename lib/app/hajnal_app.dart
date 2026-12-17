@@ -120,10 +120,10 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
     widget.controller.tracker.resume();
     final state = WidgetsBinding.instance.lifecycleState;
     if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
       widget.lock?.background();
-    } else if (state == AppLifecycleState.inactive ||
-        state == AppLifecycleState.hidden) {
+    } else if (state == AppLifecycleState.inactive) {
       widget.lock?.inactive();
     } else {
       _revealAfterFrame();
@@ -139,6 +139,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
     } else {
       widget.controller.tracker.pause();
       if (state == AppLifecycleState.paused ||
+          state == AppLifecycleState.hidden ||
           state == AppLifecycleState.detached) {
         widget.lock?.background();
       } else {

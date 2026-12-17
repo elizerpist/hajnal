@@ -8,6 +8,7 @@ import '../../recovery/domain/calendar.dart';
 import '../application/panic_store.dart';
 import '../application/survival_variant.dart';
 import '../domain/survival_session.dart';
+import '../domain/survival_v2_station.dart';
 
 /// One persistence owner for route snapshots, private drafts and published notes.
 class PanicRepository implements PanicDailyStore {
@@ -160,7 +161,7 @@ class PanicRepository implements PanicDailyStore {
       );
   SurvivalSession _fromNote(SurvivalNote note) => SurvivalSession(
     startedAt: note.createdAtUtc,
-    step: 2,
+    step: SurvivalV2Station.writing.storageId,
     routeToken: _token(),
     localDate: note.localDate,
     note: note.body,
@@ -370,7 +371,10 @@ class PanicRepository implements PanicDailyStore {
       payload['recoveryVariant'] as String,
     );
     _leases[token] = (revision: revision, noteRevision: old.noteRevision);
-    return old.copyWith(step: 2, routeToken: token);
+    return old.copyWith(
+      step: SurvivalV2Station.writing.storageId,
+      routeToken: token,
+    );
   });
 
   @override

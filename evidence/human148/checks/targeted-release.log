@@ -1,0 +1,71 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+00:01 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+00:01 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+00:03 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart: only confirmed application reset triggers the intent
+00:08 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:10 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:10 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:10 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:10 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:10 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+00:11 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(412.0, 892.0) with large text and supports drag and back
+00:11 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(390.0, 844.0) with large text and supports drag and back
+00:12 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(360.0, 800.0) with large text and supports drag and back
+00:12 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard fits Size(220.0, 320.0) with large text and supports drag and back
+00:13 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: cancelled drag settles and subsequent tap works
+00:13 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: semantic action opens the panel with reduced motion
+00:13 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: onboarding starts without overflow on a small screen
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+00:16 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: panel fades in 180ms while card still moves for 300ms
+00:16 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: card and panel share position progress during drag
+00:16 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: sheet animation keeps the static dashboard and artwork intact
+00:16 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart: dashboard practice remains reachable with extreme text scale
+00:17 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart: dashboard practice remains reachable with extreme text scale
+00:17 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart: dashboard practice remains reachable with extreme text scale
+00:20 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart: small viewport and large text keep practice controls usable
+00:22 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+00:23 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+00:28 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: real panic menu opens separate7/6 routes and rejects rapid doubletap
+00:31 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: V2 uses shared focus cycle without replacing editor or title composition
+00:32 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart: writing swipe asks explicitly and feeling swipe never answers
+
+Warning: A call to drag() with finder "Found 1 widget with key [<'survival-v2-station-swipe'>]: [
+  Row-[<'survival-v2-station-swipe'>](direction: horizontal, mainAxisAlignment: start, crossAxisAlignment: center, dependencies: [Directionality], renderObject: RenderFlex#8528c relayoutBoundary=up8),
+]" derived an Offset (Offset(397.0, 76.0)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: RenderFlex#8528c relayoutBoundary=up8
+The hit test result at that offset is: HitTestResult(RenderPointerListener#71875@Offset(385.0, 24.0), RenderSemanticsGestureHandler#72e77@Offset(385.0, 24.0), RenderPointerListener#9eabc@Offset(397.0, 76.0), RenderSemanticsGestureHandler#11562@Offset(397.0, 76.0), RenderPointerListener#66fe8@Offset(397.0, 76.0), _RenderScrollSemantics#aefb3@Offset(397.0, 76.0), RenderClipRect#4e9b3@Offset(397.0, 76.0), RenderPadding#26a34@Offset(397.0, 76.0), RenderFlex#b4bb9@Offset(397.0, 76.0), RenderClipRect#c8847@Offset(397.0, 76.0), RenderPadding#0548c@Offset(397.0, 76.0), RenderStack#cc5c0@Offset(397.0, 76.0), RenderCustomMultiChildLayoutBox#fbddf@Offset(397.0, 76.0), _RenderInkFeatures#80c54@Offset(397.0, 76.0), RenderPhysicalModel#7ebec@Offset(397.0, 76.0), _RenderColoredBox#346d3@Offset(397.0, 76.0), RenderAnnotatedRegion<SystemUiOverlayStyle>#25b1a@Offset(397.0, 76.0), RenderSemanticsAnnotations#d1e2c@Offset(397.0, 76.0), RenderRepaintBoundary#1e05f@Offset(397.0, 76.0), RenderIgnorePointer#a27f9@Offset(397.0, 76.0), RenderAnimatedOpacity#ac283@Offset(397.0, 76.0), RenderAnimatedOpacity#d345a@Offset(397.0, 76.0), _RenderColoredBox#c0e97@Offset(397.0, 76.0), RenderAnimatedOpacity#c6f92@Offset(397.0, 76.0), RenderIgnorePointer#13a6a@Offset(397.0, 76.0), RenderAnimatedOpacity#c76a0@Offset(397.0, 76.0), RenderRepaintBoundary#756f1@Offset(397.0, 76.0), RenderSemanticsAnnotations#1536f@Offset(397.0, 76.0), RenderOffstage#55c70@Offset(397.0, 76.0), RenderSemanticsAnnotations#09952@Offset(397.0, 76.0), _RenderTheater#d34ff@Offset(397.0, 76.0), RenderAbsorbPointer#3b2f1@Offset(397.0, 76.0), RenderPointerListener#436e8@Offset(397.0, 76.0), RenderSemanticsAnnotations#60343@Offset(397.0, 76.0), RenderCustomPaint#2fa94@Offset(397.0, 76.0), RenderSemanticsAnnotations#f8148@Offset(397.0, 76.0), RenderSemanticsAnnotations#540da@Offset(397.0, 76.0), RenderSemanticsAnnotations#caa64@Offset(397.0, 76.0), RenderTapRegionSurface#6ea93@Offset(397.0, 76.0), RenderSemanticsAnnotations#999f9@Offset(397.0, 76.0), RenderSemanticsAnnotations#f4067@Offset(397.0, 76.0), HitTestEntry<HitTestTarget>#1ac50(_ReusableRenderView#7b5e6), HitTestEntry<HitTestTarget>#d9efa(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2158:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1942:12)
+#2      WidgetController.drag (package:flutter_test/src/controller.dart:1599:7)
+#3      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/survival_v2_page_test.dart:214:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "drag()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:35 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:35 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:35 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+00:36 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection session state is exposed read only
+00:36 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: practice persistence has one repository owner
+00:37 +34: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: domain and presentation do not depend on platform or storage
+00:38 +35: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: production layers keep storage, platform and state ownership boundaries
+00:39 +36: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: platform channels and each vertical gesture have declared owners
+00:44 +37: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:44 +38: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:44 +39: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:44 +40: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:44 +41: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:46 +42: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+00:48 +43: All tests passed!

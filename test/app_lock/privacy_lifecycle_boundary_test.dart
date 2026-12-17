@@ -16,6 +16,34 @@ String _body(String source, String start, String end) {
 }
 
 void main() {
+  test('foreground focus loss does not own the visual background cover', () {
+    final controller = _read(
+      'lib/features/app_lock/application/lock_controller.dart',
+    );
+    final gate = _read('lib/features/app_lock/presentation/lock_gate.dart');
+    final app = _read('lib/app/hajnal_app.dart');
+    final inactive = _body(controller, 'void inactive()', 'void background()');
+    expect(inactive, isNot(contains('_backgrounded =')));
+    expect(controller, contains('bool get backgrounded => _backgrounded'));
+    expect(gate, contains('controller.locked || controller.backgrounded'));
+    expect(gate, isNot(contains('controller.obscured')));
+    expect(
+      _body(
+        app,
+        'void didChangeAppLifecycleState(',
+        'void _voiceLockChanged()',
+      ),
+      contains('state == AppLifecycleState.hidden'),
+    );
+    for (final forbidden in [
+      'Timer(',
+      'Future.delayed',
+      'screenshotCallback',
+    ]) {
+      expect(inactive, isNot(contains(forbidden)));
+    }
+  });
+
   test('native snapshot protection remains bound to active lifecycle', () {
     final android = _read(
       'android/app/src/main/kotlin/hu/elizerpist/hajnal/MainActivity.kt',

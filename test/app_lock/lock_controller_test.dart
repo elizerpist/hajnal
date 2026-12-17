@@ -121,12 +121,18 @@ void main() {
       expect(await c.submitPin('001234'), isFalse);
       expect(c.pinVerified, isTrue);
       c.inactive();
+      expect(c.obscured, isTrue);
+      expect(c.backgrounded, isFalse);
       c.resumed();
       expect(c.pinVerified, isTrue);
       expect(await c.submitBiometric(), isTrue);
       expect(c.locked, isFalse);
       c.background();
+      expect(c.backgrounded, isTrue);
+      c.inactive();
+      expect(c.backgrounded, isTrue);
       c.resumed();
+      expect(c.backgrounded, isFalse);
       expect(c.locked, isTrue);
       c.dispose();
     },

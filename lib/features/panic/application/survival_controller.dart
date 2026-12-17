@@ -5,10 +5,13 @@ import '../../../core/lifecycle/operation_tracker.dart';
 import '../../../core/voice/application/voice_coordinator.dart';
 import '../../../core/voice/application/voice_ports.dart';
 import '../domain/survival_session.dart';
+import '../domain/survival_v2_station.dart';
 import 'panic_store.dart';
 import 'survival_variant.dart';
 
 export 'survival_variant.dart';
+export '../domain/survival_v2_station.dart';
+export '../domain/survival_reassessment.dart';
 
 class SurvivalController extends ChangeNotifier {
   SurvivalController(
@@ -69,6 +72,9 @@ class SurvivalController extends ChangeNotifier {
       voice?.recording == true ||
       voice?.busy == true;
   int get stepCount => variant.stepCount;
+  SurvivalV2Station get station =>
+      SurvivalV2Station.fromStorage(_session!.step);
+
   Object? get error => _error;
   Timer? _timer;
   late final DraftSaver<SurvivalSession> _saver;
@@ -87,6 +93,12 @@ class SurvivalController extends ChangeNotifier {
 
   bool get hasNoteContent =>
       (_session?.note.trim().isNotEmpty ?? false) || _memos.isNotEmpty;
+
+  // An existing audio owner may still be loading; never infer an empty draft.
+  bool get requiresWritingChoice =>
+      hasNoteContent ||
+      (_session?.title?.trim().isNotEmpty ?? false) ||
+      voiceOwner != null;
 
   Duration get remaining => _session?.remaining(_now()) ?? Duration.zero;
   int get stopRemaining =>
@@ -169,25 +181,64 @@ class SurvivalController extends ChangeNotifier {
     _notify();
   }
 
-  void next() => update(
-    _session!.copyWith(
-      step: (_session!.step + 1).clamp(0, stepCount - 1),
-      reassessment: Reassessment.none,
-      breathingPaused: false,
-      stepStartedAt: _now(),
-    ),
-  );
-  void previous() => update(
-    _session!.copyWith(
-      step: (_session!.step - 1).clamp(0, stepCount - 1),
-      reassessment: Reassessment.none,
-      stepStartedAt: _now(),
-    ),
-  );
+  void next() => variant == SurvivalVariant.v2
+      ? unawaited(moveV2(1))
+      : update(
+          _session!.copyWith(
+            step: (_session!.step + 1).clamp(0, stepCount - 1),
+            reassessment: Reassessment.none,
+            breathingPaused: false,
+            stepStartedAt: _now(),
+          ),
+        );
+  void previous() => variant == SurvivalVariant.v2
+      ? unawaited(moveV2(-1))
+      : update(
+          _session!.copyWith(
+            step: (_session!.step - 1).clamp(0, stepCount - 1),
+            reassessment: Reassessment.none,
+            stepStartedAt: _now(),
+          ),
+        );
 
   Future<bool> navigateTo(int step) => _navigateTo(step);
 
-  Future<bool> _navigateTo(int step, {bool writingResolved = false}) async {
+  Future<bool> moveV2(int direction) async {
+    if (variant != SurvivalVariant.v2 || _session == null) return false;
+    final target = direction < 0 ? station.previous : station.next;
+    if (target == null) return false;
+    if (direction > 0 &&
+        station == SurvivalV2Station.writing &&
+        !requiresWritingChoice) {
+      return skipWrite();
+    }
+    return navigateTo(target.storageId);
+  }
+
+  Future<bool> answerV2(Reassessment answer) async {
+    if (variant != SurvivalVariant.v2 ||
+        _session == null ||
+        station != SurvivalV2Station.feeling ||
+        navigationBlocked ||
+        _operations.closed) {
+      return false;
+    }
+    if (answer == Reassessment.relieved) {
+      update(_session!.copyWith(reassessment: Reassessment.complete));
+      return flush();
+    }
+    if (answer != Reassessment.stillHard) return false;
+    return _navigateTo(
+      SurvivalV2Station.connect.storageId,
+      assessmentResolved: true,
+    );
+  }
+
+  Future<bool> _navigateTo(
+    int step, {
+    bool writingResolved = false,
+    bool assessmentResolved = false,
+  }) async {
     final current = _session;
     if (current == null ||
         navigationBlocked ||
@@ -196,9 +247,13 @@ class SurvivalController extends ChangeNotifier {
         step >= stepCount ||
         editingNote ||
         (variant == SurvivalVariant.v2 &&
-            current.step == 2 &&
-            step > 2 &&
-            !writingResolved)) {
+            ((station == SurvivalV2Station.writing &&
+                    SurvivalV2Station.fromStorage(step).position >
+                        station.position &&
+                    !writingResolved) ||
+                (SurvivalV2Station.fromStorage(step) ==
+                        SurvivalV2Station.connect &&
+                    !assessmentResolved)))) {
       return false;
     }
     if (step == current.step) {
@@ -241,24 +296,33 @@ class SurvivalController extends ChangeNotifier {
     next();
   }
 
-  void assess(Reassessment value) => update(
-    _session!.copyWith(
-      reassessment: value == Reassessment.relieved
-          ? Reassessment.complete
-          : value,
-    ),
-  );
+  void assess(Reassessment value) {
+    if (variant == SurvivalVariant.v2) {
+      unawaited(answerV2(value));
+      return;
+    }
+    update(
+      _session!.copyWith(
+        reassessment: value == Reassessment.relieved
+            ? Reassessment.complete
+            : value,
+      ),
+    );
+  }
+
   void markRelieved() => assess(Reassessment.relieved);
   void markStillHard() => assess(Reassessment.stillHard);
   void markStronger() => assess(Reassessment.stronger);
   void toggleBreathing() =>
       update(_session!.copyWith(breathingPaused: !_session!.breathingPaused));
-  void waitAgain() => update(
-    _session!.copyWith(
-      step: variant == SurvivalVariant.v2 ? 3 : 5,
-      reassessment: Reassessment.none,
-    ),
-  );
+  void waitAgain() {
+    if (variant == SurvivalVariant.v2) {
+      unawaited(_navigateTo(SurvivalV2Station.feeling.storageId));
+      return;
+    }
+    update(_session!.copyWith(step: 5, reassessment: Reassessment.none));
+  }
+
   void dismissResume() {
     _resumed = false;
     _notify();
@@ -393,7 +457,9 @@ class SurvivalController extends ChangeNotifier {
       return false;
     }
     return _navigateTo(
-      (_session!.step + 1).clamp(0, stepCount - 1),
+      variant == SurvivalVariant.v2
+          ? SurvivalV2Station.feeling.storageId
+          : (_session!.step + 1).clamp(0, stepCount - 1),
       writingResolved: true,
     );
   }
@@ -406,7 +472,9 @@ class SurvivalController extends ChangeNotifier {
       return false;
     }
     return _navigateTo(
-      (_session!.step + 1).clamp(0, stepCount - 1),
+      variant == SurvivalVariant.v2
+          ? SurvivalV2Station.feeling.storageId
+          : (_session!.step + 1).clamp(0, stepCount - 1),
       writingResolved: true,
     );
   }

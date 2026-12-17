@@ -54,5 +54,7 @@ abstract interface class PracticeStore {
   Future<void> add(PracticeContent content, {required bool activate});
   Future<void> saveChanges(int id, PracticeContent content);
   Future<void> activate(int id);
+  Future<void> pause(int id);
+  Future<void> renameTitle(int id, String title);
   Future<void> remove(int id);
 }

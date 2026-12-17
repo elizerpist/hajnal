@@ -11,6 +11,7 @@ import '../application/panic_controller.dart';
 import '../application/panic_store.dart';
 import '../application/survival_controller.dart';
 import 'panic_dialogs.dart';
+import 'survival_breathing_circle.dart';
 
 const _titles = [
   'Állj meg egy pillanatra.',
@@ -44,11 +45,7 @@ class SurvivalPage extends StatefulWidget {
 }
 
 class _SurvivalPageState extends State<SurvivalPage>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 5),
-  );
+    with WidgetsBindingObserver {
   SurvivalController get flow => widget.controller;
   bool _allowPop = false, _closing = false;
   Future<void> _close({bool home = false}) async {
@@ -91,19 +88,8 @@ class _SurvivalPageState extends State<SurvivalPage>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _breath.stop();
-    } else if (!_breath.isAnimating) {
-      _breath.repeat(reverse: true);
-    }
-  }
-
-  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _breath.dispose();
     flow.dispose();
     super.dispose();
   }
@@ -180,42 +166,9 @@ class _SurvivalPageState extends State<SurvivalPage>
       );
     }
     if (step == 1) {
-      return Column(
-        children: [
-          AnimatedBuilder(
-            animation: _breath,
-            builder: (context, child) => Transform.scale(
-              scale:
-                  MediaQuery.disableAnimationsOf(context) ||
-                      session.breathingPaused
-                  ? 1
-                  : .82 + .26 * Curves.easeInOut.transform(_breath.value),
-              child: _circle(
-                session.breathingPaused
-                    ? 'Szünet'
-                    : MediaQuery.disableAnimationsOf(context)
-                    ? 'Lélegezz'
-                    : _breath.status == AnimationStatus.reverse
-                    ? 'Kilégzés'
-                    : 'Belégzés',
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          TextButton(
-            onPressed: () {
-              flow.toggleBreathing();
-              if (flow.session!.breathingPaused) {
-                _breath.stop();
-              } else if (!MediaQuery.disableAnimationsOf(context)) {
-                _breath.repeat(reverse: true);
-              }
-            },
-            child: Text(
-              session.breathingPaused ? 'Folytatás' : 'Szüneteltetés',
-            ),
-          ),
-        ],
+      return SurvivalBreathingCircle(
+        paused: session.breathingPaused,
+        onToggle: flow.toggleBreathing,
       );
     }
     if (step == 2) {

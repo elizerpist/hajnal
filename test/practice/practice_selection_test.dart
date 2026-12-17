@@ -45,7 +45,14 @@ void main() {
       );
       await tester.tap(find.text('Pick'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(selected));
+      expect(find.byIcon(Icons.play_arrow), findsNothing);
+      expect(find.byIcon(Icons.pause), findsNothing);
+      expect(find.byIcon(Icons.more_vert), findsNothing);
+      await tester.tap(
+        find.byKey(
+          ValueKey('practice-card-${selected == 'First card' ? 1 : 2}'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(result?.text, selected);
       expect(find.byType(PracticeManager), findsNothing);

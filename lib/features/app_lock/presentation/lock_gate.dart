@@ -40,7 +40,7 @@ class _LockGateState extends State<LockGate> {
     listenable: widget.controller,
     builder: (context, _) {
       final controller = widget.controller;
-      final hidden = controller.locked || controller.obscured;
+      final hidden = controller.locked || controller.backgrounded;
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -51,7 +51,7 @@ class _LockGateState extends State<LockGate> {
           if (hidden)
             ColoredBox(
               color: HajnalStyle.of(context).color('background'),
-              child: controller.obscured
+              child: controller.backgrounded
                   ? Center(
                       child: Icon(
                         Icons.visibility_off_outlined,

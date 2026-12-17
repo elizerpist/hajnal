@@ -17,15 +17,19 @@ class MemoryPracticeStore implements PracticeStore {
   void emit() => events.add(List.unmodifiable(cards));
   @override
   Stream<List<PracticeCard>> watch() => events.stream;
-  PracticeCard copy(PracticeCard c, {String? status, String? text}) =>
-      PracticeCard(
-        id: c.id,
-        text: text ?? c.text,
-        status: status ?? c.status,
-        title: c.title,
-        createdAt: c.createdAt,
-        updatedAt: c.updatedAt,
-      );
+  PracticeCard copy(
+    PracticeCard c, {
+    String? status,
+    String? text,
+    String? title,
+  }) => PracticeCard(
+    id: c.id,
+    text: text ?? c.text,
+    status: status ?? c.status,
+    title: title ?? c.title,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+  );
   @override
   Future<void> add(PracticeContent content, {required bool activate}) async {
     if (activate) {
@@ -51,7 +55,8 @@ class MemoryPracticeStore implements PracticeStore {
   @override
   Future<void> saveChanges(int id, PracticeContent content) async {
     final i = cards.indexWhere((c) => c.id == id);
-    cards[i] = copy(cards[i], text: content.text);
+    if (i < 0) throw StateError('Missing card');
+    cards[i] = copy(cards[i], text: content.text, title: content.title);
     emit();
   }
 
@@ -63,6 +68,22 @@ class MemoryPracticeStore implements PracticeStore {
         status: cards[i].id == id ? 'active' : 'paused',
       );
     }
+    emit();
+  }
+
+  @override
+  Future<void> pause(int id) async {
+    final i = cards.indexWhere((c) => c.id == id);
+    if (i < 0) throw StateError('Missing card');
+    cards[i] = copy(cards[i], status: 'paused');
+    emit();
+  }
+
+  @override
+  Future<void> renameTitle(int id, String title) async {
+    final i = cards.indexWhere((c) => c.id == id);
+    if (i < 0) throw StateError('Missing card');
+    cards[i] = copy(cards[i], title: title);
     emit();
   }
 
@@ -103,10 +124,20 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.byKey(const Key('dashboard-practice')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('dashboard-practice')),
-      warnIfMissed: false,
-    );
+    final practiceCard = find.byKey(const Key('dashboard-practice'));
+    final viewport = find
+        .ancestor(
+          of: practiceCard,
+          matching: find.byType(SingleChildScrollView),
+        )
+        .first;
+    final visible = tester
+        .getRect(practiceCard)
+        .intersect(tester.getRect(viewport))
+        .intersect(Rect.fromLTWH(0, 0, 220, 320 - 48));
+    expect(visible.width, greaterThan(0));
+    expect(visible.height, greaterThan(0));
+    await tester.tapAt(visible.center);
     await tester.pumpAndSettle();
     expect(find.text('Ezt szeretném gyakorolni'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -202,14 +233,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('summary-card')));
     await tester.pumpAndSettle();
-    expect(find.text('Első szöveg'), findsOneWidget);
+    expect(find.text('Első cím'), findsOneWidget);
+    final quote = tester.widget<Text>(
+      find.byKey(const Key('dashboard-practice-text')),
+    );
+    expect(quote.data, '„Első szöveg”');
+    expect(quote.maxLines, isNull);
+    expect(quote.style?.fontWeight, FontWeight.normal);
+    expect(quote.style?.fontStyle, FontStyle.italic);
     await tester.tap(find.byKey(const Key('dashboard-practice')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Második szöveg aktiválása'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Bezárás'));
     await tester.pumpAndSettle();
-    expect(find.text('Második szöveg'), findsOneWidget);
+    expect(find.text('„Második szöveg”'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     bootstrap.dispose();
     practice.dispose();
@@ -217,10 +255,18 @@ void main() {
     await store.events.close();
   });
   testWidgets(
-    'create, prompt switching, separate body and activation, confirm delete',
+    'manager keeps stable rows, explicit activation, shared menu and required titles',
     (tester) async {
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       final store = MemoryPracticeStore();
       final controller = PracticeController(store);
+      await store.add(
+        const PracticeContent(text: 'Régi névtelen'),
+        activate: true,
+      );
       await tester.pumpWidget(
         MaterialApp(
           theme: hajnalTheme(),
@@ -239,14 +285,24 @@ void main() {
       );
       await tester.tap(find.text('Amit gyakorlok'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('practice-card-1')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('practice-active-preview')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('practice-card-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Kártya szerkesztése'), findsNothing);
+      expect(controller.active?.id, 1);
       await tester.tap(find.text('Új kártya hozzáadása'));
       await tester.pumpAndSettle();
-      expect(find.text('Mit írnál magadnak?'), findsOneWidget);
-      await tester.tap(find.text('Segíts elindulni'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Felismerés'));
-      await tester.pumpAndSettle();
-      expect(find.text('Észrevettem, hogy'), findsOneWidget);
+      expect(find.byKey(const Key('practice-title')), findsOneWidget);
+      expect(find.text('Cím (opcionális)'), findsNothing);
+      expect(find.text('Kártya törlése'), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('practice-text')),
+        'Saját mondatom',
+      );
+      await tester.enterText(find.byKey(const Key('practice-title')), '   ');
+      await tester.pump();
       expect(
         tester
             .widget<FilledButton>(
@@ -255,49 +311,102 @@ void main() {
             .onPressed,
         isNull,
       );
-      await tester.enterText(find.byType(TextField).first, 'Saját mondatom');
-      await tester.pump();
+      await tester.enterText(
+        find.byKey(const Key('practice-title')),
+        '  Első cím  ',
+      );
+      await tester.tap(find.text('Segíts elindulni'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Kérdés'));
       await tester.pump();
       expect(find.text('Saját mondatom'), findsOneWidget);
-      await tester.ensureVisible(find.text('Most ezt választom'));
-      await tester.tap(find.text('Most ezt választom'));
-      await tester.pumpAndSettle();
-      expect(controller.active?.text, 'Saját mondatom');
-      await tester.tap(find.text('Új kártya hozzáadása'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'Második mondat');
-      await tester.pump();
       await tester.ensureVisible(find.text('Mentés későbbre'));
       await tester.tap(find.text('Mentés későbbre'));
       await tester.pumpAndSettle();
-      expect(controller.active?.text, 'Saját mondatom');
-      await tester.tap(find.text('Második mondat'));
+      expect(controller.active?.id, 1);
+      expect(store.cards.last.title, 'Első cím');
+      final before = tester.getTopLeft(
+        find.byKey(const ValueKey('practice-card-2')),
+      );
+      await tester.tap(find.byKey(const ValueKey('practice-card-2')));
       await tester.pumpAndSettle();
-      expect(find.text('Kártya szerkesztése'), findsOneWidget);
+      expect(controller.active?.id, 1);
+      expect(find.text('Kártya szerkesztése'), findsNothing);
+      await tester.tap(find.byTooltip('Első cím aktiválása'));
+      await tester.pumpAndSettle();
+      expect(controller.active?.id, 2);
+      expect(find.byKey(const ValueKey('practice-card-1')), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('practice-card-2'))),
+        before,
+      );
+      await tester.tap(find.byTooltip('Első cím szüneteltetése'));
+      await tester.pumpAndSettle();
+      expect(controller.active, isNull);
+      await tester.tap(find.byTooltip('Első cím műveletei'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PopupMenuDivider), findsOneWidget);
+      await tester.tap(find.text('Átnevezés'));
+      await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(TextField).first,
-        'Szerkesztett második',
+        find.byKey(const Key('practice-rename-input')),
+        '   ',
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Mentés'))
+            .onPressed,
+        isNull,
+      );
+      await tester.enterText(
+        find.byKey(const Key('practice-rename-input')),
+        '  Új cím  ',
       );
       await tester.pump();
       await tester.tap(find.text('Mentés'));
       await tester.pumpAndSettle();
-      expect(controller.active?.text, 'Saját mondatom');
-      await tester.tap(find.byTooltip('Szerkesztett második aktiválása'));
+      expect(store.cards.last.title, 'Új cím');
+      expect(store.cards.last.text, 'Saját mondatom');
+      expect(controller.active, isNull);
+      await tester.tap(find.byTooltip('Új cím műveletei'));
       await tester.pumpAndSettle();
-      expect(controller.active?.text, 'Szerkesztett második');
-      await tester.tap(find.text('Szerkesztett második'));
+      await tester.tap(find.text('Szerkesztés'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Kártya törlése'));
+      expect(find.text('Kártya szerkesztése'), findsOneWidget);
+      expect(find.text('Kártya törlése'), findsNothing);
+      await tester.enterText(find.byKey(const Key('practice-title')), '   ');
+      await tester.pump();
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Mentés'))
+            .onPressed,
+        isNull,
+      );
+      await tester.enterText(find.byKey(const Key('practice-title')), 'Új cím');
+      await tester.enterText(
+        find.byKey(const Key('practice-text')),
+        'Átírt szöveg',
+      );
+      await tester.tap(find.text('Mentés'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Mégse'));
-      await tester.pumpAndSettle();
-      expect(find.text('Szerkesztett második'), findsOneWidget);
-      await tester.tap(find.text('Kártya törlése'));
+      expect(store.cards.last.text, 'Átírt szöveg');
+      expect(store.cards.last.status, 'paused');
+      await tester.tap(find.byTooltip('Új cím műveletei'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Törlés'));
       await tester.pumpAndSettle();
-      expect(controller.active, isNull);
+      await tester.tap(find.text('Mégse'));
+      await tester.pumpAndSettle();
+      expect(store.cards, hasLength(2));
+      await tester.tap(find.byTooltip('Új cím műveletei'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Törlés'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Törlés'));
+      await tester.pumpAndSettle();
+      expect(store.cards.single.title, isNull);
+      expect(store.cards.single.label, 'Régi névtelen');
       await tester.pumpWidget(const SizedBox());
       controller.dispose();
       await store.events.close();

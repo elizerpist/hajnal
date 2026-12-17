@@ -71,7 +71,8 @@ Future<void> captureWritingFrame(
   String name, {
   String directory = 'tulelocsomag-v2/flow',
 }) async {
-  if (Platform.environment['HAJNAL_P2_VISUAL_CAPTURE'] != '1') return;
+  final capture = Platform.environment['HAJNAL_P2_VISUAL_CAPTURE'];
+  if (capture != '1' && capture != directory) return;
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(const Key('writing-visual-capture')),
   );

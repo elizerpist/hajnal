@@ -159,7 +159,7 @@ void main() {
   test('practice waits for its write and refuses a late write', () async {
     final store = practice.DelayedStore();
     final c = PracticeController(store);
-    const content = PracticeContent(text: 'Saját gondolat');
+    const content = PracticeContent(title: 'Saját cím', text: 'Saját gondolat');
     final write = c.add(content, true);
     var done = false;
     final close = c.close().then((_) => done = true);

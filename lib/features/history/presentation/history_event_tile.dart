@@ -61,7 +61,7 @@ class HistoryEventTile extends StatelessWidget {
       onDelete: onDelete,
     );
     final compact = historyEventPreview(event);
-    final content = Stack(
+    return Stack(
       children: [
         if (line)
           Positioned(
@@ -73,79 +73,65 @@ class HistoryEventTile extends StatelessWidget {
               color: style.color('accent').withValues(alpha: .5),
             ),
           ),
-        Row(
-          children: [
-            HistoryEventIcon(
-              appearance: appearance,
-              circular: true,
-              selected: filter == event.type,
-              onTap:
-                  toggle != null &&
-                      HistoryEventType.filterable.contains(event.type)
-                  ? () => toggle(event.type)
-                  : null,
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: HistoryVisual.eventCorner,
+            onTap: () => showHistoryEventReader(
+              context,
+              event: event,
+              controller: controller,
+              voice: voice,
+              onPanicNote: onPanicNote,
+              onReflection: onReflection,
+              onPractice: onPractice,
+              onMeeting: onMeeting,
+              onRename: onRename,
+              onDelete: onDelete,
             ),
-            SizedBox(width: showDate ? 10 : 0),
-            Expanded(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: HistoryVisual.eventCorner,
-                  onTap: () => showHistoryEventReader(
-                    context,
-                    event: event,
-                    controller: controller,
-                    voice: voice,
-                    onPanicNote: onPanicNote,
-                    onReflection: onReflection,
-                    onPractice: onPractice,
-                    onMeeting: onMeeting,
-                    onRename: onRename,
-                    onDelete: onDelete,
-                  ),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 64),
-                    decoration: showDate
-                        ? style
-                              .card(CardRole.content)
-                              .copyWith(borderRadius: HistoryVisual.eventCorner)
-                        : null,
-                    child: Stack(
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            12,
-                            14,
-                            menu.hasActions ? 48 : 12,
-                            14,
-                          ),
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: HistoryVisual.eventMinimumHeight,
+              ),
+              decoration: style
+                  .card(CardRole.content)
+                  .copyWith(borderRadius: HistoryVisual.eventCorner),
+              child: LayoutBuilder(
+                builder: (context, constraints) => IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      HistoryEventIcon(
+                        appearance: appearance,
+                        circular: true,
+                        selected: filter == event.type,
+                        onTap:
+                            toggle != null &&
+                                HistoryEventType.filterable.contains(event.type)
+                            ? () => toggle(event.type)
+                            : null,
+                      ),
+                      Center(
+                        child: SizedBox(
+                          key: const Key('history-event-divider'),
+                          height: 32,
+                          width: 1,
+                          child: ColoredBox(color: style.color('border')),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      eventTitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: HistoryVisual.eventTitle(style),
-                                    ),
-                                  ),
-                                  if (showDate) ...[
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Text(
-                                        historyDate(context, event.date),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.end,
-                                        style: HistoryVisual.caption(style),
-                                      ),
-                                    ),
-                                  ],
-                                ],
+                              Text(
+                                eventTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: HistoryVisual.eventTitle(style),
                               ),
                               Text(
                                 compact,
@@ -156,30 +142,46 @@ class HistoryEventTile extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (menu.hasActions)
-                          Positioned(
-                            top: 0,
-                            right: 0,
-                            width: 48,
-                            height: 48,
-                            child: menu,
+                      ),
+                      if (menu.hasActions || showDate)
+                        ConstrainedBox(
+                          key: const Key('history-event-actions'),
+                          constraints: BoxConstraints(
+                            minWidth: HistoryVisual.eventTarget,
+                            maxWidth: constraints.maxWidth / 2,
                           ),
-                      ],
-                    ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              SizedBox.square(
+                                dimension: HistoryVisual.eventTarget,
+                                child: menu.hasActions ? menu : null,
+                              ),
+                              if (showDate)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: Text(
+                                    historyDate(context, event.date),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: HistoryVisual.caption(style),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        )
+                      else
+                        const SizedBox(width: 12),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ],
-    );
-    if (showDate) return content;
-    return Container(
-      decoration: style
-          .card(CardRole.content)
-          .copyWith(borderRadius: HistoryVisual.eventCorner),
-      child: content,
     );
   }
 }

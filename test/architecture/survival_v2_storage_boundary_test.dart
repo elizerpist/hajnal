@@ -30,7 +30,8 @@ void main() {
         'lib/features/panic/application/survival_variant.dart',
       ).readAsStringSync();
       expect(variant, contains('enum SurvivalVariant'));
-      expect(variant, isNot(contains('import ')));
+      expect(variant, contains("import '../domain/survival_v2_station.dart'"));
+      expect(variant, isNot(contains('package:flutter/')));
       final controller = File(
         'lib/features/panic/application/panic_controller.dart',
       ).readAsStringSync();

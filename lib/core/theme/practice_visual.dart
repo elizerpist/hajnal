@@ -11,8 +11,13 @@ abstract final class PracticeVisual {
   static final rowRadius = BorderRadius.circular(20);
   static final promptRadius = BorderRadius.circular(12);
   static final fieldRadius = BorderRadius.circular(16);
-  static TextStyle homeText(BuildContext context) =>
-      HajnalStyle.of(context).text(TextRole.cardTitle).copyWith(fontSize: 15);
+  static TextStyle homeText(BuildContext context) => HajnalStyle.of(context)
+      .text(TextRole.cardTitle)
+      .copyWith(
+        fontSize: 15,
+        fontStyle: FontStyle.italic,
+        fontWeight: FontWeight.normal,
+      );
   static TextStyle cardTitle(BuildContext context) =>
       HajnalStyle.of(context).text(TextRole.cardTitle).copyWith(fontSize: 14);
   static TextStyle caption(BuildContext context) =>

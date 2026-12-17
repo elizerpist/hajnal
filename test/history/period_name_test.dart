@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
@@ -7,6 +8,35 @@ import 'package:hajnal/features/history/application/history_store.dart';
 import 'package:hajnal/features/history/data/history_repository.dart';
 
 void main() {
+  test(
+    'closed period exact ID name survives closing and reopening SQLite',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'hajnal-period-name-',
+      );
+      final file = File('${directory.path}/history.sqlite');
+      var db = HajnalDatabase(NativeDatabase(file));
+      try {
+        await db.customStatement(
+          "INSERT INTO recovery_periods(id,start_local_date,created_at_utc,closed_at_utc) VALUES(8,'2026-01-01',1,2),(9,'2026-01-02',3,NULL)",
+        );
+        await HistoryRepository(db).renamePeriod(8, '  A korábbi fejezetem  ');
+        await db.close();
+        db = HajnalDatabase(NativeDatabase(file));
+        final periods = await HistoryRepository(db).watch().first;
+        expect(
+          periods.firstWhere((period) => period.id == 8).name,
+          'A korábbi fejezetem',
+        );
+        expect(periods.firstWhere((period) => period.id == 8).active, isFalse);
+        expect(periods.firstWhere((period) => period.id == 9).name, isNull);
+      } finally {
+        await db.close();
+        await directory.delete(recursive: true);
+      }
+    },
+  );
+
   test(
     'period name watches exact active/closed IDs and clears without changing selection',
     () async {

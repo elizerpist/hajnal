@@ -107,7 +107,7 @@ void main() {
         ),
       ]);
       await tester.pumpAndSettle();
-      expect(find.text('202 esemény'), findsNothing);
+      expect(find.text('Idővonalam számokban: 202 esemény'), findsNothing);
       expect(controller.events(controller.selected!).length, 202);
       final list = find.byType(HistoryEventList);
       final rows = find.descendant(
@@ -142,7 +142,7 @@ void main() {
             .isSelected,
         ui.Tristate.isTrue,
       );
-      expect(find.text('100 esemény · Pánikjegyzet'), findsNothing);
+      expect(find.text('Idővonalam számokban: 100 esemény'), findsNothing);
       expect(controller.visibleEvents(controller.selected!).length, 100);
       expect(find.text('Napi reflexió'), findsNothing);
       await tester.tap(find.byTooltip('Naptár'));
@@ -174,10 +174,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(controller.filter, HistoryEventType.reflection);
-      expect(find.text('100 esemény · Napi reflexió'), findsOneWidget);
+      expect(find.text('Idővonalam számokban: 100 esemény'), findsOneWidget);
       await tester.tap(find.byTooltip('Szűrés törlése'));
       await tester.pumpAndSettle();
-      expect(find.text('202 esemény'), findsOneWidget);
+      expect(find.text('Idővonalam számokban: 202 esemény'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       semantics.dispose();
       controller.dispose();
@@ -221,7 +221,7 @@ void main() {
     await tester.ensureVisible(find.text('Számokban'));
     await tester.tap(find.text('Számokban'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Idővonalam számokban'));
+    await tester.ensureVisible(find.textContaining('Idővonalam számokban:'));
     await tester.tap(find.byTooltip('Naptár'));
     await tester.pumpAndSettle();
     final calendarError = tester.takeException();

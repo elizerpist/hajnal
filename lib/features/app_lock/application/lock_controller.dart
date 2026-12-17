@@ -17,6 +17,7 @@ class LockController extends ChangeNotifier {
   bool _loading = true;
   bool _error = false;
   bool _obscured = false;
+  bool _backgrounded = false;
   bool _busy = false;
   bool _grant = false;
   bool _setupBiometricVerified = false;
@@ -46,6 +47,7 @@ class LockController extends ChangeNotifier {
   bool get loading => _loading;
   bool get error => _error;
   bool get obscured => _obscured;
+  bool get backgrounded => _backgrounded;
   bool get locked => _loading || _error || !(_session?.unlocked ?? false);
   bool get busy => _busy;
   bool get reauthenticated => _grant;
@@ -72,6 +74,7 @@ class LockController extends ChangeNotifier {
 
   void inactive() {
     if (_operations.closed) return;
+    // Focus loss gates navigation; only background owns the visual cover.
     _obscured = true;
     notifyListeners();
   }
@@ -80,6 +83,7 @@ class LockController extends ChangeNotifier {
     if (_operations.closed) return;
     _generation++;
     _obscured = true;
+    _backgrounded = true;
     _session?.reset();
     _reauth = null;
     _grant = false;
@@ -92,6 +96,7 @@ class LockController extends ChangeNotifier {
   void resumed() {
     if (_operations.closed) return;
     _obscured = false;
+    _backgrounded = false;
     notifyListeners();
   }
 

@@ -617,6 +617,8 @@ void main() {
       'lib/features/practice/presentation/practice_manager.dart': {
         '../../../core/artwork/practice_artwork.dart',
         '../../../core/theme/practice_visual.dart',
+        '../../../core/theme/presentation/hajnal_context_menu.dart',
+        '../../../core/theme/presentation/hajnal_rename_dialog.dart',
         '../application/practice_controller.dart',
         '../application/practice_store.dart',
         'practice_editor.dart',
@@ -655,6 +657,7 @@ void main() {
         '../application/panic_controller.dart',
       },
       'lib/features/panic/presentation/survival_page.dart': {
+        'survival_breathing_circle.dart',
         '../application/panic_store.dart', // Typed conflict, no persistence.
         '../../../core/voice/presentation/voice_memos.dart',
         '../../../core/theme/presentation/hajnal_system_surface.dart',
@@ -668,6 +671,9 @@ void main() {
       // V2 renders the existing controller and shared editor/voice contracts.
       // Remove this exact owner when the four-stage renderer is retired.
       'lib/features/panic/presentation/survival_v2_page.dart': {
+        'survival_breathing_circle.dart',
+        // Existing contact result port only; remove with the contact action UI.
+        '../../sponsor/application/contact_actions.dart',
         '../application/panic_store.dart', // Typed conflict, no persistence.
         'dart:async',
         '../../../core/artwork/survival_artwork.dart',
@@ -684,6 +690,11 @@ void main() {
         '../application/panic_controller.dart',
         '../application/survival_controller.dart',
         'panic_dialogs.dart',
+      },
+      // One shared live breathing renderer; no session/storage workflow.
+      'lib/features/panic/presentation/survival_breathing_circle.dart': {
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
       },
     };
     // History reads only the view contract and its own renderers; the visual
@@ -775,7 +786,7 @@ void main() {
       // Period intents use controller contracts and the same neutral popup.
       // Remove these exact registrations when this renderer is retired.
       'lib/features/history/presentation/history_rename_dialog.dart': {
-        'dart:async', // Submit completion only; remove with the shared dialog.
+        '../../../core/theme/presentation/hajnal_rename_dialog.dart',
       },
       'lib/features/history/presentation/history_period_menu.dart': {
         '../../../core/editor/application/writing_title.dart',
@@ -861,6 +872,8 @@ void main() {
     };
     // Each new presentation owner has only the dependencies it actually renders.
     const meetingAndSharedVoiceImports = <String, Set<String>>{
+      // Neutral, guarded title input; no feature state/storage. Remove with dialog.
+      'lib/core/theme/presentation/hajnal_rename_dialog.dart': {'dart:async'},
       // Passive memo popup renderer only; no feature state or I/O.
       'lib/core/theme/presentation/hajnal_context_menu.dart': {
         '../hajnal_theme.dart',

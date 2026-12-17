@@ -169,4 +169,24 @@ void main() {
       expect(consumer, isNot(contains('PopupMenuButton<')), reason: path);
     }
   });
+  test('compact history cards own one icon divider and action-date column', () {
+    final tile = File(
+      'lib/features/history/presentation/history_event_tile.dart',
+    ).readAsStringSync();
+    final appearance = File(
+      'lib/features/history/presentation/history_event_appearance.dart',
+    ).readAsStringSync();
+    final periodMenu = File(
+      'lib/features/history/presentation/history_period_menu.dart',
+    ).readAsStringSync();
+    expect(RegExp(r'HistoryEventIcon\(').allMatches(tile).length, 1);
+    expect(tile, contains("Key('history-event-divider')"));
+    expect(tile, contains("Key('history-event-actions')"));
+    expect(tile, contains('HistoryVisual.eventMinimumHeight'));
+    expect(appearance, contains('HistoryVisual.eventGlyphSize'));
+    expect(appearance, contains('HistoryVisual.metricGlyphSize'));
+    expect(periodMenu, contains('!period.isScrollFixture'));
+    expect(periodMenu, contains('controller.renamePeriod(period.id, title)'));
+    expect(periodMenu, isNot(contains('Repository')));
+  });
 }

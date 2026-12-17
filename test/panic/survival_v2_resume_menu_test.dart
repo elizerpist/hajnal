@@ -97,8 +97,9 @@ void main() {
             .widget<SurvivalV2Page>(find.byType(SurvivalV2Page))
             .controller;
         final v2Start = modern.session!.startedAt;
-        expect(modern.stepCount, 4);
+        expect(modern.stepCount, 6);
         expect(v2Start, isNot(legacyStart));
+        await _tap(tester, 'Tovább');
         await _tap(tester, 'Tovább');
         await _tap(tester, 'Tovább');
         _write(tester, 'Új csomag külön piszkozata');
@@ -125,7 +126,7 @@ void main() {
         modern = tester
             .widget<SurvivalV2Page>(find.byType(SurvivalV2Page))
             .controller;
-        expect(modern.stepCount, 4);
+        expect(modern.stepCount, 6);
         expect(modern.session!.step, 2);
         expect(modern.session!.startedAt, v2Start);
         expect(modern.session!.note, 'Új csomag külön piszkozata');
@@ -170,6 +171,7 @@ void main() {
             .controller
             .session!
             .startedAt;
+        await _tap(tester, 'Tovább');
         await _tap(tester, 'Tovább');
         await _tap(tester, 'Tovább');
         await _tap(tester, 'Kihagyom');

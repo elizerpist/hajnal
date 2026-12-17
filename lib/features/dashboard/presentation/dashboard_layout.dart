@@ -15,9 +15,13 @@ class DashboardLayout {
   final double cardLeft;
   final double closedTop;
   final double travel;
+  static const _sheetOverlap = 68.0;
 
   double cardTop(double progress) => closedTop - travel * progress;
-  double sheetTop(double progress) => cardTop(progress) + 68;
+  double sheetTop(double progress) => cardTop(progress) + _sheetOverlap;
+
+  // The scroll viewport starts below the card that paints over the sheet.
+  double get sheetContentInset => math.max(0, cardHeight - _sheetOverlap + 4);
 
   static DashboardLayout resolve({
     required double width,

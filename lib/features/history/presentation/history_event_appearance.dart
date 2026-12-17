@@ -99,7 +99,13 @@ class HistoryEventIcon extends StatelessWidget {
           dimension: circular
               ? HistoryVisual.nodeSize
               : HistoryVisual.metricIconSize,
-          child: Icon(appearance.icon, color: ink, size: 15),
+          child: Icon(
+            appearance.icon,
+            color: ink,
+            size: circular
+                ? HistoryVisual.eventGlyphSize
+                : HistoryVisual.metricGlyphSize,
+          ),
         ),
       ),
     );

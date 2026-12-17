@@ -44,11 +44,15 @@ const survivalArtworks = [
   'assets/artwork/survival/survival_reassess_bg.png',
 ];
 
+const survivalV2WritingArtwork = 'assets/artwork/survival/v2/03-iras.svg';
+
 const survivalV2Artworks = [
   'assets/artwork/survival/v2/01-megallas.svg',
   'assets/artwork/survival/v2/02-apro-lepes.svg',
-  'assets/artwork/survival/v2/03-iras.svg',
+  survivalV2WritingArtwork,
   'assets/artwork/survival/v2/04-visszajelzes.svg',
+  'assets/artwork/panic/survival_v2_breathe.svg',
+  'assets/artwork/panic/survival_v2_connect.svg',
 ];
 
 const historyArtwork = 'assets/artwork/history/current_richer.png';

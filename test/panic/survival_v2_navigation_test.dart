@@ -183,4 +183,88 @@ void main() {
     await flow.close();
     flow.dispose();
   });
+  test(
+    'semantic order preserves every old storage ID and writing owner',
+    () async {
+      expect(SurvivalV2Station.ordered.map((s) => s.storageId), [
+        0,
+        4,
+        1,
+        2,
+        3,
+        5,
+      ]);
+      final old = SurvivalSession(
+        startedAt: DateTime.utc(2026),
+        step: 2,
+        note: 'kept draft',
+        title: 'Kept title',
+        draftNoteId: 31,
+        noteRevision: 7,
+        routeToken: 'original-lease',
+        localDate: '2026-01-01',
+      );
+      final store = MemoryPanicStore()
+        ..saved = SurvivalSession.fromJson(old.toJson());
+      final flow = SurvivalController(
+        store,
+        () => DateTime.utc(2026),
+        variant: SurvivalVariant.v2,
+      );
+      await flow.open();
+      expect(flow.station, SurvivalV2Station.writing);
+      expect(flow.station.position, 3);
+      expect(await flow.moveV2(1), isFalse);
+      expect(flow.session!.savedNoteId, isNull);
+      expect(store.notes, isEmpty);
+      expect(await flow.moveV2(-1), isTrue);
+      expect(flow.station, SurvivalV2Station.smallStep);
+      expect(await flow.moveV2(-1), isTrue);
+      expect(flow.station, SurvivalV2Station.breathe);
+      expect(await flow.moveV2(1), isTrue);
+      expect(await flow.moveV2(1), isTrue);
+      expect(await flow.skipWrite(), isTrue);
+      expect(flow.station, SurvivalV2Station.feeling);
+      expect(flow.session!.note, old.note);
+      expect(flow.session!.title, old.title);
+      expect(flow.session!.draftNoteId, old.draftNoteId);
+      expect(flow.session!.noteRevision, old.noteRevision);
+      expect(flow.session!.routeToken, old.routeToken);
+      expect(await flow.moveV2(1), isFalse);
+      expect(
+        await flow.navigateTo(SurvivalV2Station.connect.storageId),
+        isFalse,
+      );
+      expect(flow.session!.reassessment, Reassessment.none);
+      expect(await flow.answerV2(Reassessment.stronger), isFalse);
+      expect(await flow.answerV2(Reassessment.stillHard), isTrue);
+      expect(flow.station, SurvivalV2Station.connect);
+      expect(await flow.moveV2(-1), isTrue);
+      expect(flow.station, SurvivalV2Station.feeling);
+      expect(store.notes, isEmpty);
+      expect(await flow.answerV2(Reassessment.relieved), isTrue);
+      expect(flow.complete, isTrue);
+      await flow.close();
+      flow.dispose();
+    },
+  );
+
+  test(
+    'empty writing swipe uses safe skip while content requires explicit choice',
+    () async {
+      final store = MemoryPanicStore()
+        ..saved = SurvivalSession(startedAt: DateTime.utc(2026), step: 2);
+      final flow = SurvivalController(
+        store,
+        () => DateTime.utc(2026),
+        variant: SurvivalVariant.v2,
+      );
+      await flow.open();
+      expect(await flow.moveV2(1), isTrue);
+      expect(flow.station, SurvivalV2Station.feeling);
+      expect(store.notes, isEmpty);
+      await flow.close();
+      flow.dispose();
+    },
+  );
 }

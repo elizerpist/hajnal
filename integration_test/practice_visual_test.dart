@@ -33,6 +33,11 @@ class _VisualStore implements PracticeStore {
   @override
   Future<void> activate(int id) async => throw UnsupportedError('visual only');
   @override
+  Future<void> pause(int id) async => throw UnsupportedError('visual only');
+  @override
+  Future<void> renameTitle(int id, String title) async =>
+      throw UnsupportedError('visual only');
+  @override
   Future<void> add(PracticeContent content, {required bool activate}) async =>
       throw UnsupportedError('visual only');
   @override
