@@ -65,7 +65,7 @@ A teljes regressziót egyszer az engedélyezett kiadási workflow futtatja.
 | P4 | prompt P4 | közös V2 navigáció | gomb/swipe/back egy út, slide; értékelés explicit, kitöltött írás nem publikál/töröl swipe-ra, editor/rail/scrub megmarad | widget/controller | DONE |
 | P5 | prompt P5 | két SVG/artwork mapper | eredeti assetek, palettaszerepek, safe-area folytonos, input nélkül, írás saját kép | parse/render + másik paletta + reprezentatív kép | DONE |
 | ARC | AGENTS | meglévő boundary suite | irány, állapottulajdon, közös mechanizmus és token ellenőrzött | teljes architecture suite + review | DONE |
-| R1 | kiadás / user | meglévő HUMAN workflow | egy normál aláírt exact-SHA APK, verzió >147, teljes CI, nyilvános link és telefonos hash | CI + apksigner/aapt + teljes letöltés | NOT DONE |
+| R1 | kiadás / user | meglévő HUMAN workflow | egy normál aláírt exact-SHA APK, verzió >147, teljes CI, nyilvános link és telefonos hash | CI + apksigner/aapt + teljes letöltés | DONE |
 
 Az előző kör T6 kézi titkosított export/import hiánya változatlanul ismert,
 e javítási csomagon kívüli korlát. Nothing OS fizikai screenshot/Recents
@@ -201,3 +201,48 @@ importjavítást igénylő V2 vizuális esetek és a választótesztek a visszae
 workflow-k, függőségek nem változtak. Fizikai Nothing screenshot/Recents,
 rátelepítés és külön iOS-build nincs igazolva; a prompt szerinti telefonos
 végső elfogadást nem helyettesítjük widgeteredménnyel.
+
+
+## Lezárt kiadás és telefonos átadás
+
+Lezárás: 2026-12-17 09:33:51 UTC; a kezdéstől eddig 93.2 perc.
+A teljes kért HUMAN148-csomag és az R1 kiadás DONE. A meglévő feature ág munkája
+megmaradt; a dokumentációs referenciaágra nem váltottunk.
+
+- **Build forrás-SHA:** `c12e8eeb3e778f53965aaabb2b8465d69524f799`.
+- **HUMAN:** 1.0.0 (**versionCode 148**), normál
+  `lib/main.dart`, csomag `hu.elizerpist.hajnal`. A repó engedélyezett HUMAN
+  profilbuildje; nincs teszt-/natív harness entrypoint az APK-ban.
+- **[Közvetlen APK-letöltés](https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-c12e8eeb3e77/hajnal_S0_HUMAN_c12e8eeb3e77.apk)**, 430,554,418 bájt.
+- **APK SHA-256:** `961ffd52a2baaaeb15218964561da73524248d8fcf747e0ec2d830c62295ddcb`.
+- **[Actions, egyetlen futás, attempt 1](https://github.com/elizerpist/hajnal/actions/runs/50017414758)**, job `154181980209`:
+  SUCCESS. Kötelező teljes CI 09:11:46–09:22:57 UTC, **1744 sikeres Flutter-teszt**,
+  statikus elemzés 0 jelzés, formátum és release-/export-/harness-kontrollok zöldek;
+  generált adatbáziskód és v25 sémadump eltérés nélkül. Nem volt újrafuttatás.
+- Aláírt APK-fordítás: 09:22:57–09:24:55 UTC; identitás/aláírás/hash kapu
+  09:24:56-ig, feltöltés 09:25:19-ig; teljes job vége 09:25:23 UTC.
+- **Telefonon:** `/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_c12e8eeb3e77.apk`. A teljes letöltés után a helyben számolt
+  SHA-256 a CI-metaadattal és a GitHub asset digestjével egyezik. A letöltés
+  214925312 bájtnál hálózati hibával megszakadt; HTTP206 `Range` folytatással
+  ugyanaz a fájl fejeződött be, új build és új asset nélkül.
+- A telefonra letöltött fájlon a helyi `apksigner` v2 aláírás-ellenőrzése PASS;
+  aláíró SHA-256 `1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`, a korábbi HUMAN aláíróval azonos.
+  `aapt`: package/verzió, teljes beágyazott forrás-SHA, ARM64 támogatás,
+  `allowBackup=false`; privacy probe nincs. A nagyobb verziókód és azonos
+  aláíró alapján rátelepíthető csomag, fizikai telepítést nem állítunk.
+- Nyilvános link bejelentkezés nélkül ellenőrizve: HTTP206,
+  `Content-Range: bytes 0-1023/430554418`; az első 1024 bájt azonos a telefonon
+  lévő fájléval, ZIP/APK fejléc helyes; a nyilvános `.sha256` sidecar is egyezik.
+  A telefonra letöltött teljes fájl hashét külön ellenőriztük; a publikus URL-en
+  tartományos linkellenőrzés történt, nem egy második teljes letöltés.
+
+Géppel olvasható [átadási bizonyíték](../../evidence/human148/checks/phone-artifact-verification.json).
+Az aláírás és build-metaadat a kiadás assetjei között is elérhető.
+A naplólezárás csak dokumentáció/bizonyíték; nem változtatja az APK forrását,
+és nem indít új HUMAN buildet.
+
+**Korlátok:** Nothing OS fizikai screenshot és mindkét Recents-útvonal,
+fizikai rátelepítés és külön iOS-build nem volt ellenőrizve. A prompt ezt
+telefonos tulajdonosi elfogadásként hagyja meg; a widgetkontroll nem hardveres
+mérés. A korábbi T6 kézi titkosított export/import hiánya továbbra is a csomagon
+kívüli ismert korlát, nem új regresszió és nem javítottnak jelentett funkció.
