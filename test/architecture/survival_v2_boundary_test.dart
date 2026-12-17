@@ -68,8 +68,8 @@ void main() {
     expect(controller, contains('SurvivalV2Station.writing'));
     expect(controller, contains('answerV2('));
     expect(page, contains('SurvivalV2Station.ordered'));
-    expect(page, contains('SlideTransition('));
-    expect(page, contains('onHorizontalDragEnd:'));
+    expect(page, contains('_pager.view(['));
+    expect(page, contains('WritingPagerController('));
     expect(page, isNot(contains("'Erősebb lett'")));
     expect(page, contains('SurvivalBreathingCircle('));
     expect(legacy, contains('SurvivalBreathingCircle('));
@@ -90,9 +90,10 @@ void main() {
       'lib/core/editor/presentation/writing_editor_pane.dart',
     ).readAsStringSync();
     expect(page, contains('wrapScroll: _swipeSurface'));
-    expect(page, contains('protectHorizontalInput: true'));
+    expect(page, isNot(contains('protectHorizontalInput: true')));
     expect(page, contains('_swiping'));
-    expect(pane, contains('protectHorizontalInput'));
+    expect(pane, contains('widget.editor.hasSelection'));
+    expect(pane, isNot(contains('protectHorizontalInput')));
     expect(pane, isNot(contains('SurvivalController')));
     expect(pane, isNot(contains('PanicStore')));
     expect(RegExp(r'\b_store\s*\.').hasMatch(page), isFalse);

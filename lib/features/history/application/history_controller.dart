@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../recovery/domain/calendar.dart';
 import 'history_store.dart';
+import '../../onboarding/application/onboarding_draft.dart';
 import 'history_deletion.dart';
 
 class HistoryController extends ChangeNotifier {
@@ -11,9 +12,46 @@ class HistoryController extends ChangeNotifier {
     this.deletion,
     this.renaming,
     this.periodRenaming,
+    Stream<Set<OnboardingModule>>? modules,
   }) {
+    _summaryReader = store is HistoryPeriodSummaryReader
+        ? store as HistoryPeriodSummaryReader
+        : null;
     _subscription = store.watch().listen(_receive, onError: _fail);
+    _modulesSubscription = modules?.listen((value) {
+      _modules = Set.unmodifiable(value);
+      notifyListeners();
+    }, onError: _fail);
   }
+  HistoryPeriodSummaryReader? _summaryReader;
+  StreamSubscription<Set<OnboardingModule>>? _modulesSubscription;
+  Set<OnboardingModule> _modules = OnboardingModule.values.toSet();
+  List<HistoryEventType> get metricTypes => [
+    for (final type in HistoryEventType.filterable)
+      if ((type != HistoryEventType.meeting ||
+              _modules.contains(OnboardingModule.meetings)) &&
+          (type != HistoryEventType.sponsor ||
+              _modules.contains(OnboardingModule.sponsor)))
+        type,
+  ];
+
+  Future<String> hiddenPeriodDeletionWarning(int periodId) async {
+    final hiddenMeetings = !_modules.contains(OnboardingModule.meetings);
+    final hiddenSponsor = !_modules.contains(OnboardingModule.sponsor);
+    if (!hiddenMeetings && !hiddenSponsor) return '';
+    final reader = _summaryReader;
+    if (reader == null) {
+      throw StateError('Az időszak tételei nem ellenőrizhetők.');
+    }
+    final summary = await reader.readPeriodSummary(periodId);
+    return [
+      if (hiddenMeetings && summary.meetings > 0)
+        'Ez az időszak ${summary.meetings}, a kikapcsolt Gyűlés modulhoz tartozó bejegyzést is tartalmaz. Ezek is törlődnek.',
+      if (hiddenSponsor && summary.sponsorTopics > 0)
+        'Ez az időszak ${summary.sponsorTopics}, a kikapcsolt Szponzor modulhoz tartozó bejegyzést is tartalmaz. Ezek is törlődnek.',
+    ].join('\n\n');
+  }
+
   final DateTime Function() now;
   final HistoryDeletion? deletion;
   final HistoryRenaming? renaming;
@@ -265,6 +303,7 @@ class HistoryController extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_subscription.cancel());
+    unawaited(_modulesSubscription?.cancel());
     super.dispose();
   }
 }

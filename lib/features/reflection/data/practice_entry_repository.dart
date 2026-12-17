@@ -1,3 +1,4 @@
+import '../domain/practice_answer_rules.dart';
 import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
 import '../../../core/database/daily_entry_slots.dart';
@@ -85,6 +86,14 @@ class PracticeEntryRepository implements PracticeEntryStore {
       ),
       title: Value(normalizedWritingTitle(answer.ownTitle)),
     );
+    if (old != null &&
+        old.completed &&
+        !practiceAnswerCompletionAllowed(answer.observation, answer.note)) {
+      // The private wizard cache retains this candidate; history keeps its valid body.
+      await (_db.update(_db.practiceEntries)..where((p) => p.id.equals(old.id)))
+          .write(PracticeEntriesCompanion(title: values.title));
+      return;
+    }
     if (old == null) {
       await _db
           .into(_db.practiceEntries)
@@ -108,40 +117,61 @@ class PracticeEntryRepository implements PracticeEntryStore {
     }
   });
 
-  Future<void> publishSelected(int periodId, String localDate, int? cardId) =>
-      _db.transaction(() async {
-        if (cardId == null) {
-          return;
-        }
-        final published = await publishedForDay(localDate);
-        if (published != null) {
-          if (published.cardId != cardId) {
-            throw DailyEntryConflict(dailyCardConflict);
-          }
-          return;
-        }
-        final selected =
-            await (_db.select(_db.practiceEntries)..where(
-                  (entry) =>
-                      entry.periodId.equals(periodId) &
-                      entry.localDate.equals(localDate) &
-                      entry.cardId.equals(cardId) &
-                      entry.answer.isNotNull(),
-                ))
-                .getSingleOrNull();
-        if (selected == null) return;
-        await (_db.update(
-          _db.practiceEntries,
-        )..where((entry) => entry.id.equals(selected.id))).write(
-          PracticeEntriesCompanion(
-            completed: const Value(true),
-            note: Value(selected.answer == 'not_applied' ? '' : selected.note),
-            noteDocument: Value(
-              selected.answer == 'not_applied' ? null : selected.noteDocument,
-            ),
-          ),
-        );
-      });
+  Future<void> publishSelected(
+    int periodId,
+    String localDate,
+    int? cardId, {
+    required int reflectionId,
+  }) => _db.transaction(() async {
+    if (cardId == null) {
+      return;
+    }
+    final published = await publishedForDay(localDate);
+    if (published != null && published.cardId != cardId) {
+      throw DailyEntryConflict(dailyCardConflict);
+    }
+    final draft =
+        await (_db.select(_db.reflectionPracticeAnswers)..where(
+              (answer) =>
+                  answer.reflectionId.equals(reflectionId) &
+                  answer.cardId.equals(cardId),
+            ))
+            .getSingleOrNull();
+    if (draft != null &&
+        !practiceAnswerCompletionAllowed(draft.observation, draft.note)) {
+      throw const PracticeAnswerRequired();
+    }
+    if (published != null) {
+      if (!practiceAnswerCompletionAllowed(published.answer, published.note)) {
+        throw const PracticeAnswerRequired();
+      }
+      return;
+    }
+    final selected =
+        await (_db.select(_db.practiceEntries)..where(
+              (entry) =>
+                  entry.periodId.equals(periodId) &
+                  entry.localDate.equals(localDate) &
+                  entry.cardId.equals(cardId) &
+                  entry.answer.isNotNull(),
+            ))
+            .getSingleOrNull();
+    if (selected == null) return;
+    if (!practiceAnswerCompletionAllowed(selected.answer, selected.note)) {
+      throw const PracticeAnswerRequired();
+    }
+    await (_db.update(
+      _db.practiceEntries,
+    )..where((entry) => entry.id.equals(selected.id))).write(
+      PracticeEntriesCompanion(
+        completed: const Value(true),
+        note: Value(selected.answer == 'not_applied' ? '' : selected.note),
+        noteDocument: Value(
+          selected.answer == 'not_applied' ? null : selected.noteDocument,
+        ),
+      ),
+    );
+  });
 
   @override
   Future<PracticeEntry> openById(int id) async => entry(
@@ -156,6 +186,14 @@ class PracticeEntryRepository implements PracticeEntryStore {
     final original = await (_db.select(
       _db.practiceEntries,
     )..where((p) => p.id.equals(value.id))).getSingle();
+    final completionAllowed = practiceAnswerCompletionAllowed(
+      original.answer,
+      value.note,
+    );
+    if (publish && !completionAllowed) {
+      throw const PracticeAnswerRequired();
+    }
+    final preservePublishedBody = original.completed && !completionAllowed;
     final hasContent = original.answer != null || value.note.trim().isNotEmpty;
     if (publish && !original.completed && hasContent) {
       final owner = await publishedForDay(original.localDate);
@@ -170,10 +208,16 @@ class PracticeEntryRepository implements PracticeEntryStore {
           PracticeEntriesCompanion(
             // Identity, period/day and source snapshot are immutable after creation.
             title: Value(normalizedWritingTitle(value.title)),
-            note: Value(original.answer == 'not_applied' ? '' : value.note),
-            noteDocument: Value(
-              original.answer == 'not_applied' ? null : value.noteDocument,
-            ),
+            note: preservePublishedBody
+                ? const Value.absent()
+                : Value(original.answer == 'not_applied' ? '' : value.note),
+            noteDocument: preservePublishedBody
+                ? const Value.absent()
+                : Value(
+                    original.answer == 'not_applied'
+                        ? null
+                        : value.noteDocument,
+                  ),
             completed: Value((original.completed || publish) && hasContent),
           ),
         );

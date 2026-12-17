@@ -10,11 +10,13 @@ class PracticeSnapshotSurface extends StatelessWidget {
     required this.text,
     this.title,
     this.onTap,
+    this.scrollText = false,
   });
   final int? cardId;
   final String text;
   final String? title;
   final VoidCallback? onTap;
+  final bool scrollText;
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
@@ -41,11 +43,25 @@ class PracticeSnapshotSurface extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (title?.trim().isNotEmpty == true)
-                    Text(title!, style: style.text(TextRole.cardTitle)),
-                  Text(text, style: style.text(TextRole.body)),
+                    Text(
+                      title!,
+                      style: style.text(TextRole.cardTitle),
+                      maxLines: scrollText ? 2 : null,
+                      overflow: scrollText ? TextOverflow.ellipsis : null,
+                    ),
+                  if (scrollText)
+                    Flexible(
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Text(text, style: style.text(TextRole.body)),
+                      ),
+                    )
+                  else
+                    Text(text, style: style.text(TextRole.body)),
                   if (onTap != null)
                     Align(
                       alignment: Alignment.centerRight,

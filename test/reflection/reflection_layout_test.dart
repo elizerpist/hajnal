@@ -173,7 +173,7 @@ void main() {
     await tester.tap(find.text('Sikerült alkalmaznom'));
     await tester.pumpAndSettle();
     expect(find.byType(HajnalEditor).hitTestable(), findsOneWidget);
-    expect(find.text('Mikor sikerült, és mit tettél?'), findsOneWidget);
+    expect(find.text('Hogyan sikerült alkalmaznod?'), findsOneWidget);
     expect(c.entry!.hasContent, isFalse);
     await tester.ensureVisible(find.text('Kihagyom'));
     await tester.tap(find.text('Kihagyom'));

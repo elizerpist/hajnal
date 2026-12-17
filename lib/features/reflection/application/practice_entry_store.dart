@@ -1,3 +1,12 @@
+class PracticeAnswerRequired implements Exception {
+  const PracticeAnswerRequired();
+
+  String get message => 'Írd le, hogyan sikerült alkalmaznod a gyakorlatot.';
+
+  @override
+  String toString() => message;
+}
+
 String practiceAnswerLabel(String? answer) => switch (answer) {
   'applied' => 'Sikerült alkalmaznom',
   'not_applied' => 'Ma nem alkalmaztam',

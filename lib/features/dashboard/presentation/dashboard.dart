@@ -378,6 +378,16 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                                                                           context,
                                                                         ),
                                                                       ),
+                                                                    if (active !=
+                                                                        null)
+                                                                      SizedBox(
+                                                                        height:
+                                                                            HajnalStyle.of(
+                                                                              context,
+                                                                            ).spacing(
+                                                                              'titleGap',
+                                                                            ),
+                                                                      ),
                                                                     Text(
                                                                       active ==
                                                                               null

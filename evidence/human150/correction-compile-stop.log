@@ -1,0 +1,149 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart
+lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+            c.practiceError is! PracticeAnswerRequired) ...[
+                                ^^^^^^^^^^^^^^^^^^^^^^
+lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+            const PracticeAnswerRequired().message,
+                  ^^^^^^^^^^^^^^^^^^^^^^
+00:00 +0 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart: lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+              c.practiceError is! PracticeAnswerRequired) ...[
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+  lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+              const PracticeAnswerRequired().message,
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  .
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+
+lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+            c.practiceError is! PracticeAnswerRequired) ...[
+                                ^^^^^^^^^^^^^^^^^^^^^^
+lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+            const PracticeAnswerRequired().message,
+                  ^^^^^^^^^^^^^^^^^^^^^^
+00:00 +0 -2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_widget_test.dart: lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+              c.practiceError is! PracticeAnswerRequired) ...[
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+  lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+              const PracticeAnswerRequired().message,
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  .
+00:00 +0 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture sponsor history event and its detail when requested
+00:00 +0 -2: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+
+00:00 +1 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: capture closed chapter trash and event deletion confirmation when requested
+00:00 +2 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: event and closed-period deletion require confirmation and permit retry
+00:09 +3 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: closed chapter controls fit a narrow screen at enlarged text
+lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+            c.practiceError is! PracticeAnswerRequired) ...[
+                                ^^^^^^^^^^^^^^^^^^^^^^
+lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+            const PracticeAnswerRequired().message,
+                  ^^^^^^^^^^^^^^^^^^^^^^
+00:10 +4 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: meeting event opens the stable occurrence
+00:11 +4 -3: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/human150_practice_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/human150_practice_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/human150_practice_test.dart: lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+              c.practiceError is! PracticeAnswerRequired) ...[
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+  lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+              const PracticeAnswerRequired().message,
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  .
+00:11 +4 -3: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage
+
+00:11 +5 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_deletion_widget_test.dart: sponsor topic exposes its takeaway and confirms deletion
+lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+            c.practiceError is! PracticeAnswerRequired) ...[
+                                ^^^^^^^^^^^^^^^^^^^^^^
+lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+            const PracticeAnswerRequired().message,
+                  ^^^^^^^^^^^^^^^^^^^^^^
+00:20 +6 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_visual_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_visual_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/practice/practice_visual_test.dart: lib/features/reflection/presentation/reflection_page.dart:455:33: Error: 'PracticeAnswerRequired' isn't a type.
+              c.practiceError is! PracticeAnswerRequired) ...[
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+  lib/features/reflection/presentation/reflection_page.dart:640:19: Error: Not a constant expression.
+              const PracticeAnswerRequired().message,
+                    ^^^^^^^^^^^^^^^^^^^^^^
+  .
+00:20 +6 -4: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/human150_history_widget_test.dart [E]
+  Error: The Dart compiler exited unexpectedly.
+  package:flutter_tools/src/base/common.dart 34:3  throwToolExit
+  package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>
+  dart:async/zone_root.dart 48:47                  _rootRunUnary
+  dart:async/zone.dart 733:19                      _CustomZone.runUnary
+  dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback
+  dart:async/future_impl.dart 977:13               Future._propagateToListeners
+  dart:async/future_impl.dart 862:9                Future._propagateToListeners
+  dart:async/future_impl.dart 720:5                Future._completeWithValue
+  dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>
+  dart:async/zone_root.dart 35:13                  _rootRun
+  dart:async/zone.dart 726:19                      _CustomZone.run
+  dart:async/zone.dart 625:7                       _CustomZone.runGuarded
+  dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>
+  dart:async/schedule_microtask.dart 40:35         _microtaskLoop
+  dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop
+  dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback
+  dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage

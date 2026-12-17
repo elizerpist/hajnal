@@ -69,6 +69,8 @@ class HajnalEditorController extends ChangeNotifier {
   VoidCallback? onBlur;
   VoidCallback? revealCaret;
 
+  bool get hasSelection => !_quill.selection.isCollapsed;
+
   void setReadOnly(bool value) {
     _quill.readOnly = value || !_initial.canEdit;
     if (value) focusNode.unfocus();

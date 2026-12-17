@@ -1,0 +1,15 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing idovonal-nezetek...
+
+  error • This expression has a type of 'void' so its value can't be used • lib/core/editor/presentation/writing_pager.dart:122:25 • use_of_void_result
+  error • This expression has a type of 'void' so its value can't be used • lib/core/editor/presentation/writing_pager.dart:126:25 • use_of_void_result
+  error • This expression has a type of 'void' so its value can't be used • lib/core/editor/presentation/writing_pager.dart:133:25 • use_of_void_result
+  error • This expression has a type of 'void' so its value can't be used • lib/core/editor/presentation/writing_pager.dart:155:25 • use_of_void_result
+  error • This expression has a type of 'void' so its value can't be used • lib/core/editor/presentation/writing_pager.dart:159:25 • use_of_void_result
+  error • A value of type 'HistoryStore?' can't be assigned to a variable of type 'HistoryPeriodSummaryReader?' • lib/features/history/application/history_controller.dart:17:22 • invalid_assignment
+   info • Statements in an if should be enclosed in a block • lib/features/history/application/history_controller.dart:42:7 • curly_braces_in_flow_control_structures
+
+7 issues found. (ran in 215.5s)

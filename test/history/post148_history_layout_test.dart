@@ -41,19 +41,7 @@ void main() {
         );
         fixture.stream.add([chapter(1)]);
         await tester.pumpAndSettle();
-        final card = find.byKey(const Key('history-period-card'));
-        final size = reduced
-            ? find
-                  .ancestor(
-                    of: card,
-                    matching: find.byWidgetPredicate(
-                      (w) => w is SizedBox && w.key is GlobalKey,
-                    ),
-                  )
-                  .first
-            : find
-                  .ancestor(of: card, matching: find.byType(AnimatedSize))
-                  .first;
+        final size = find.byKey(const Key('history-period-surface'));
         final collapsed = tester.getSize(size).height;
         final listTop = tester.getTopLeft(find.byType(HistoryTimeline)).dy;
         final menuRect = tester.getRect(find.byTooltip('Időszak menüje'));

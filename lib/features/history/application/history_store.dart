@@ -183,3 +183,16 @@ abstract interface class HistoryPeriodRenaming {
 
 String practiceAnswerLabelForHistory(String? answer) =>
     practiceAnswerLabel(answer);
+
+/// Exact persisted module records owned by a period, independent of filters.
+class HistoryPeriodSummary {
+  const HistoryPeriodSummary({
+    required this.meetings,
+    required this.sponsorTopics,
+  });
+  final int meetings, sponsorTopics;
+}
+
+abstract interface class HistoryPeriodSummaryReader {
+  Future<HistoryPeriodSummary> readPeriodSummary(int periodId);
+}

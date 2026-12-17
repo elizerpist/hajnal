@@ -626,9 +626,11 @@ void main() {
       'lib/features/practice/presentation/practice_editor.dart': {
         'package:flutter_svg/flutter_svg.dart',
         '../../../core/artwork/practice_artwork.dart',
-        '../../../core/theme/practice_visual.dart',
         '../application/practice_controller.dart',
         '../application/practice_store.dart',
+        '../../../core/editor/presentation/starter_question_row.dart',
+        '../../../core/theme/domain/style_roles.dart',
+        '../../../core/theme/hajnal_theme.dart',
       },
       // Immutable card snapshots share the existing card artwork and theme.
       // Remove with the snapshot renderer; no live storage state is imported.
@@ -690,6 +692,7 @@ void main() {
         '../application/panic_controller.dart',
         '../application/survival_controller.dart',
         'panic_dialogs.dart',
+        '../../../core/editor/presentation/writing_pager.dart',
       },
       // One shared live breathing renderer; no session/storage workflow.
       'lib/features/panic/presentation/survival_breathing_circle.dart': {
@@ -838,8 +841,6 @@ void main() {
         '../../practice/presentation/practice_manager.dart',
         '../../../core/editor/presentation/full_page_writing_shell.dart',
         '../../../core/editor/presentation/writing_editor_pane.dart',
-        // Reflection owns its edge-aware swipe recognizer; remove if a shared gesture owner replaces it.
-        'package:flutter/gestures.dart',
         '../../../core/artwork/reflection_dawn.dart',
         'dart:async',
         '../../../core/editor/domain/editor_document.dart',
@@ -847,6 +848,7 @@ void main() {
         '../application/reflection_controller.dart',
         'voice_memos.dart',
         '../../../core/theme/reflection_visual.dart',
+        '../../../core/editor/presentation/writing_pager.dart',
       },
       'lib/features/reflection/presentation/voice_diagnostics.dart': {
         '../../../core/theme/domain/style_roles.dart',
@@ -1074,6 +1076,14 @@ void main() {
     // immutable EditorDocument values; Quill and IME events stay in that owner.
     // Remove a registration when its shared renderer is removed.
     const sharedWritingImports = {
+      // Neutral presentation-only owners; remove registrations with these renderers.
+      'lib/core/editor/presentation/starter_question_row.dart': {
+        '../../theme/hajnal_theme.dart',
+      },
+      'lib/core/editor/presentation/writing_pager.dart': {
+        'dart:async',
+        'package:flutter/gestures.dart',
+      },
       'lib/core/editor/presentation/writing_editor_pane.dart': {
         '../domain/editor_document.dart',
         '../application/writing_focus_preferences.dart',
@@ -1081,6 +1091,7 @@ void main() {
         '../../../core/theme/domain/style_roles.dart',
         'hajnal_editor.dart',
         'full_page_writing_shell.dart',
+        'starter_question_row.dart',
       },
       'lib/core/editor/presentation/full_page_writing_shell.dart': {
         '../../theme/presentation/hajnal_system_surface.dart',

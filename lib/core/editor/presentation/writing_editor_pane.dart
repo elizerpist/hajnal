@@ -5,6 +5,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import 'hajnal_editor.dart';
 import 'full_page_writing_shell.dart';
+import 'starter_question_row.dart';
 
 class WritingEditorPane extends StatefulWidget {
   const WritingEditorPane({
@@ -28,7 +29,6 @@ class WritingEditorPane extends StatefulWidget {
     this.memos,
     this.voiceButton,
     this.voiceActive = false,
-    this.protectHorizontalInput = false,
   });
   final HajnalEditorController editor;
   final TextEditingController title;
@@ -36,7 +36,6 @@ class WritingEditorPane extends StatefulWidget {
   final WritingFocusMode focusMode;
   final double progress;
   final bool saving, voiceActive, editorVisible;
-  final bool protectHorizontalInput;
   final ValueChanged<String> onTitleChanged;
   final ValueChanged<EditorDocument> onChanged;
   final VoidCallback onClose;
@@ -51,14 +50,20 @@ class WritingEditorPane extends StatefulWidget {
 class _WritingEditorPaneState extends State<WritingEditorPane> {
   int? _promptIndex;
   final _titleKey = GlobalKey();
-  // A background pager must never claim a drag that began in an input region.
-  Widget _input(Widget child) => !widget.protectHorizontalInput
-      ? child
-      : GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onHorizontalDragStart: (_) {},
-          child: child,
-        );
+  // Only an actual selection owns horizontal drags inside its input region.
+  Widget _input(Widget child, {bool title = false}) => ListenableBuilder(
+    listenable: title ? widget.title : widget.editor,
+    builder: (context, _) => GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart:
+          (title
+              ? !widget.title.selection.isCollapsed
+              : widget.editor.hasSelection)
+          ? (_) {}
+          : null,
+      child: child,
+    ),
+  );
   Widget _focusReveal({required double progress, required Widget child}) =>
       WritingFocusReveal(progress: progress, child: child);
   Widget _titleField(HajnalStyle style, {required double progress}) => _input(
@@ -85,6 +90,7 @@ class _WritingEditorPaneState extends State<WritingEditorPane> {
         onChanged: widget.onTitleChanged,
       ),
     ),
+    title: true,
   );
   void _setPrompt(int? index) {
     setState(() => _promptIndex = index);
@@ -174,28 +180,12 @@ class _WritingEditorPaneState extends State<WritingEditorPane> {
                         child: const Text('Adj egy kérdést'),
                       ),
                     )
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            widget.prompts[_promptIndex!],
-                            style: style.text(TextRole.helper),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Másik kérdés',
-                          onPressed: () => _setPrompt(
-                            (_promptIndex! + 1) % widget.prompts.length,
-                          ),
-                          icon: const Icon(Icons.refresh),
-                        ),
-                        IconButton(
-                          tooltip: 'Kérdés elrejtése',
-                          onPressed: () => _setPrompt(null),
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
+                  : StarterQuestionRow(
+                      text: widget.prompts[_promptIndex!],
+                      onNext: () => _setPrompt(
+                        (_promptIndex! + 1) % widget.prompts.length,
+                      ),
+                      onHide: () => _setPrompt(null),
                     ),
             ),
           if (widget.promptLabel != null)

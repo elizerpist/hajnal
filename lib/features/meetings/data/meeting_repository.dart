@@ -293,8 +293,25 @@ class MeetingRepository implements MeetingStore {
     return eligible.isEmpty ? null : eligible.first.id;
   }
 
-  /// Called within the closed-period deletion transaction before its deletes.
-  Future<void> resolveDueMemoriesForPeriod(int periodId) async {
+  /// Read-only preview shares the exact due-memory ownership rules with deletion.
+  Future<Set<int>> periodDeletionOccurrenceIds(int periodId) async {
+    final stored = await _db
+        .customSelect(
+          '''
+      SELECT occurrence_id FROM meeting_attendances WHERE period_id = ?
+      UNION SELECT occurrence_id FROM meeting_memories WHERE period_id = ?
+      ''',
+          variables: [Variable.withInt(periodId), Variable.withInt(periodId)],
+        )
+        .get();
+    return {
+      for (final row in stored) row.read<int>('occurrence_id'),
+      for (final row in await _dueMemoryRowsForPeriod(periodId))
+        row.readTable(_db.meetingOccurrences).id,
+    };
+  }
+
+  Future<List<TypedResult>> _dueMemoryRowsForPeriod(int periodId) async {
     final now = _now();
     final periods = await (_db.select(
       _db.recoveryPeriods,
@@ -314,15 +331,19 @@ class MeetingRepository implements MeetingStore {
                   ),
             ))
             .get();
-    for (final row in rows) {
-      final memory = row.readTable(_db.meetingMemories);
+    return rows.where((row) {
       final occurrence = row.readTable(_db.meetingOccurrences);
       final start = _date(
         occurrence.localDate,
       ).add(Duration(minutes: occurrence.startMinute));
-      if (start.isAfter(now) || _periodFromRows(periods, start) != periodId) {
-        continue;
-      }
+      return !start.isAfter(now) && _periodFromRows(periods, start) == periodId;
+    }).toList();
+  }
+
+  /// Called within the closed-period deletion transaction before its deletes.
+  Future<void> resolveDueMemoriesForPeriod(int periodId) async {
+    for (final row in await _dueMemoryRowsForPeriod(periodId)) {
+      final memory = row.readTable(_db.meetingMemories);
       await (_db.update(
         _db.meetingMemories,
       )..where((m) => m.id.equals(memory.id))).write(

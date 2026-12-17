@@ -1,0 +1,43 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart
+00:00 +0: editor drag reveals neighbor before delayed checkpoint; decisions preserve rich draft and audio
+P1_DIAG station=SurvivalV2Station.smallStep page=2.0 blocked=false point=Offset(206.0, 189.0) seekSize=Size(252.0, 48.0) seekLocal=Offset(0.0, 0.0) determinant=0.0
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: SurvivalV2Station:<SurvivalV2Station.writing>
+  Actual: SurvivalV2Station:<SurvivalV2Station.smallStep>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart:211:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/panic/post148_swipe_test.dart line 211
+The test description was:
+  editor drag reveals neighbor before delayed checkpoint; decisions preserve rich draft and audio
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:11 +0 -1: editor drag reveals neighbor before delayed checkpoint; decisions preserve rich draft and audio [E]
+  Test failed. See exception logs above.
+  The test description was: editor drag reveals neighbor before delayed checkpoint; decisions preserve rich draft and audio
+
+  Expected: null
+    Actual: TimeoutException:<TimeoutException after 0:00:05.000000: Future not completed>
+  PanicController must complete its operation and drain its subscriptions
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/editor/writing_visual_fixture.dart 19:3        drainWritingOperation
+  ===== asynchronous gap ===========================
+  dart:async                                          _CustomZone.registerBinaryCallback
+  test/panic/post148_swipe_test.dart 107:9            main.<fn>.<fn>
+
+00:17 +0 -1: Some tests failed.

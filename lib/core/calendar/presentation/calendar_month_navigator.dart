@@ -18,6 +18,7 @@ class CalendarMonthNavigator extends StatefulWidget {
     required this.onMonthChanged,
     required this.child,
     this.keyPrefix = 'calendar',
+    this.omitUnavailableMonths = false,
     this.onToday,
   });
 
@@ -25,6 +26,7 @@ class CalendarMonthNavigator extends StatefulWidget {
   final ValueChanged<DateTime> onMonthChanged;
   final Widget child;
   final String keyPrefix;
+  final bool omitUnavailableMonths;
   final VoidCallback? onToday;
 
   @override
@@ -199,6 +201,16 @@ class _CalendarMonthNavigatorState extends State<CalendarMonthNavigator> {
   Widget _selectionPanel(MaterialLocalizations local) {
     final years = _panel == _Panel.years;
     final navigation = _navigation;
+    final firstMonth =
+        widget.omitUnavailableMonths &&
+            widget.month.year == navigation.firstMonth.year
+        ? navigation.firstMonth.month
+        : 1;
+    final lastMonth =
+        widget.omitUnavailableMonths &&
+            widget.month.year == navigation.lastMonth.year
+        ? navigation.lastMonth.month
+        : 12;
     return SizedBox(
       key: Key('${widget.keyPrefix}-selection-panel'),
       height: 208,
@@ -215,9 +227,11 @@ class _CalendarMonthNavigatorState extends State<CalendarMonthNavigator> {
             primary: false,
             itemCount: years
                 ? widget.lastDate.year - widget.firstDate.year + 1
-                : 12,
+                : lastMonth - firstMonth + 1,
             itemBuilder: (context, index) {
-              final value = years ? widget.firstDate.year + index : index + 1;
+              final value = years
+                  ? widget.firstDate.year + index
+                  : index + firstMonth;
               final candidate = DateTime(
                 years ? value : widget.month.year,
                 years ? widget.month.month : value,

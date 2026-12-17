@@ -32,23 +32,23 @@ adatfolyama összefüggő, rootnál marad; nem osztjuk szét ugyanazt a helyreá
 
 | ID | Forrás / fájl és közös mechanizmus | Elfogadási feltétel | Ellenőrzés | Állapot |
 |---|---|---|---|---|
-| T1 | prompt / history_timeline, calendar scroll policy | egységes rugózás stretch és végső üres viewport nélkül, index fix | rövid/hosszú lista, két vég, jump/fling, állandó kártyaköz | NOT DONE |
-| T2 | prompt / history_page/calendar + közös month_navigation | valódi időszakhatár minden navigáción és napválasztáson, filterfüggetlen | decemberi aktív + többéves lezárt, időszakváltás | NOT DONE |
-| T3 | prompt / history_page stat surface/clip | a festett lekerekített alsó él is animálva csukódik | köztes/final frame + gyors vissza/reduce motion | NOT DONE |
-| T4 | prompt / history controller/module stream/deletion owner | inaktív stat tile rejtett; pontos DB rejtett darabszám törlés előtt, más adat megmarad | két valódi eldobható időszak, modul toggle, cancel/confirm | NOT DONE |
-| F1 | prompt / shared starter row + reflection page | egysoros középre, kétsoros és balra igazítás megmarad | fókuszált widget/geometria | NOT DONE |
-| F2 | prompt / practice_snapshot_surface + reflection page | hosszú szöveg saját függőleges scroll, utolsó sor elérhető, vízszintes pager szabad | rövid/hosszú widget + gesztus | NOT DONE |
-| F3 | prompt / reflection controller/rules/repository + page | nem alkalmaztam: nincs editor/publikált inaktív piszkozat; alkalmaztam: nem üres válasz kötelező minden save úton | controller/repo/widget, történeti ID és napi slot invariáns | NOT DONE |
-| F4 | prompt / dashboard practice preview | közös kis spacing cím és teljes idézet között | widget + reprezentatív kép | NOT DONE |
-| F5 | prompt / practice_manager top preview | tényleges tartalmi ellipszises kivonat, fix kártyamagasság | rövid/hosszú cím és tartalom widget | NOT DONE |
-| F6 | prompt / practice_editor + meglévő card/asset/shared starter | dokumentumcím, egy inline kérdés, következő/bezár, négy régi kérdés; input és identitás változatlan | két referenciaállapot, keskeny/IME, save és legacy regresszió | NOT DONE |
-| P1 | prompt / shared pager/editor gesture + reflection/survival controllers | ujj alatti szomszéd, közös drag/settle, nincs I/O-ra váró régi oldal/pending csík; editor swipe kivételekkel, döntés/piszkozat megőrzés | késleltetett írás, cancel/error, pozitív/negatív gesztus, rövid vizuális próba | NOT DONE |
-| B1 | prompt / backup controller/page + settings/onboarding/app lock | teljes export/import UX és üres készülék restore, tartalom zárbeállításig nem látszik | widget + szintetikus áttekintő kép | NOT DONE |
-| B2 | prompt / BackupService + DB/media/settings/platform adapters | konzisztens hordozható snapshot, cache/fixture/secrets/staging kizárva, relatív fájlok | tényleges DB és médiainventár, szintetikus round-trip | NOT DONE |
-| B3 | prompt/spec13.1 / library crypto container | hitelesített titkosítás, korlátos KDF/erőforrás, teljes integritás, private staging/takarítás | könyvtári vektor, manipuláció/rossz PIN/csonkolás, KDF mérés | NOT DONE |
-| B4 | prompt/spec13.2 / RestoreCoordinator + startup recovery | ellenőrzött staging, device-key encrypted rollback, tartós idempotens váltás, ép régi vagy új állapot | helyhiány/write/open/kill pontok és újraindítás szintetikus gyökéren | NOT DONE |
-| B5 | prompt / backup native-independent fixture + platform adapter smoke | Android/iOS gyökerek, teljes csere kétszer, owner/byte/settings/lock invariánsok; hibasor | célzott unit/integration és rendelkezésre álló platform smoke | NOT DONE |
-| ARC | AGENTS / meglévő + backup boundary suite | egy állapotgazda/írási út, nincs UI workflow vagy duplikált swipe engine | boundary tesztek implementáció előtt, teljes suite a közös kapuban | NOT DONE |
+| T1 | prompt / history_timeline, calendar scroll policy | egységes rugózás stretch és végső üres viewport nélkül, index fix | rövid/hosszú lista, két vég, jump/fling, állandó kártyaköz | DONE |
+| T2 | prompt / history_page/calendar + közös month_navigation | valódi időszakhatár minden navigáción és napválasztáson, filterfüggetlen | decemberi aktív + többéves lezárt, időszakváltás | DONE |
+| T3 | prompt / history_page stat surface/clip | a festett lekerekített alsó él is animálva csukódik | köztes/final frame + gyors vissza/reduce motion | DONE |
+| T4 | prompt / history controller/module stream/deletion owner | inaktív stat tile rejtett; pontos DB rejtett darabszám törlés előtt, más adat megmarad | két valódi eldobható időszak, modul toggle, cancel/confirm | DONE |
+| F1 | prompt / shared starter row + reflection page | egysoros középre, kétsoros és balra igazítás megmarad | fókuszált widget/geometria | DONE |
+| F2 | prompt / practice_snapshot_surface + reflection page | hosszú szöveg saját függőleges scroll, utolsó sor elérhető, vízszintes pager szabad | rövid/hosszú widget + gesztus | DONE |
+| F3 | prompt / reflection controller/rules/repository + page | nem alkalmaztam: nincs editor/publikált inaktív piszkozat; alkalmaztam: nem üres válasz kötelező minden save úton | controller/repo/widget, történeti ID és napi slot invariáns | DONE |
+| F4 | prompt / dashboard practice preview | közös kis spacing cím és teljes idézet között | widget + reprezentatív kép | DONE |
+| F5 | prompt / practice_manager top preview | tényleges tartalmi ellipszises kivonat, fix kártyamagasság | rövid/hosszú cím és tartalom widget | DONE |
+| F6 | prompt / practice_editor + meglévő card/asset/shared starter | dokumentumcím, egy inline kérdés, következő/bezár, négy régi kérdés; input és identitás változatlan | két referenciaállapot, keskeny/IME, save és legacy regresszió | DONE |
+| P1 | prompt / shared pager/editor gesture + reflection/survival controllers | ujj alatti szomszéd, közös drag/settle, nincs I/O-ra váró régi oldal/pending csík; editor swipe kivételekkel, döntés/piszkozat megőrzés | késleltetett írás, cancel/error, pozitív/negatív gesztus, rövid vizuális próba | DONE |
+| B1 | prompt / backup controller/page + settings/onboarding/app lock | teljes export/import UX és üres készülék restore; cél zármódja és onboarding-választása megmarad, mentési PIN kötelező | widget + szintetikus áttekintő kép | BLOCKED |
+| B2 | prompt / BackupService + DB/media/settings/platform adapters | konzisztens hordozható snapshot, cache/fixture/secrets/staging kizárva, relatív fájlok | tényleges DB és médiainventár, szintetikus round-trip | BLOCKED |
+| B3 | prompt/spec13.1 / library crypto container | hitelesített titkosítás, korlátos KDF/erőforrás, teljes integritás, private staging/takarítás | könyvtári vektor, manipuláció/rossz PIN/csonkolás, KDF mérés | BLOCKED |
+| B4 | prompt/spec13.2 / RestoreCoordinator + startup recovery | ellenőrzött staging, device-key encrypted rollback, tartós idempotens váltás, ép régi vagy új állapot | helyhiány/write/open/kill pontok és újraindítás szintetikus gyökéren | BLOCKED |
+| B5 | prompt / backup native-independent fixture + platform adapter smoke | Android/iOS gyökerek, teljes csere kétszer, owner/byte/settings/lock invariánsok; hibasor | célzott unit/integration és rendelkezésre álló platform smoke | BLOCKED |
+| ARC | AGENTS / meglévő + backup boundary suite | egy állapotgazda/írási út, nincs UI workflow vagy duplikált swipe engine | boundary tesztek implementáció előtt, teljes suite a közös kapuban | PARTIAL |
 | R1 | user / jóváhagyott HUMAN workflow | végleges közös SHA, teljes CI, normál aláírt rátelepíthető egy APK, ellenőrzött letöltés | Actions, metadata, signer, teljes helyi hash/link/napló | NOT DONE |
 
 ## Tulajdonosi és architektúrakártya – javítások
@@ -102,8 +102,11 @@ még kulcsszármaztatás előtt elutasítunk. Kulcs32 bájt, libsodium Argon2id
 párhuzamosság1 a könyvtári API szerint (nem az RFC másik, p4 profiljának állítása).
 Legalább6 számjegyes, vezető nullát is őrző mentési PIN; hosszabb PIN ajánlott.
 
-Konkrét új könyvtár: `sodium 4.1.5+1` (karbantartott libsodium Dart-kötés,
-Android/iOS/Linux native build hook), annak **könyvtári** XChaCha20-Poly1305
+Konkrét SDK-kompatibilis jelölt: `sodium 4.0.2+1` (libsodium Dart-kötés,
+Android/iOS/Linux native build hook, minimum Dart3.11). A 4.1.5+1 minimum
+Dart3.14 követelménye miatt kizárt. A Flutter3.41.4/Dart3.11.1 alatti teljes
+alkalmazás-függőségfeloldás sikeres; a natív végrehajtási elővizsgálat még fut.
+A jelölt **könyvtári** XChaCha20-Poly1305
 secretstream chunked API-ja kötelező final taggel. Nincs saját kriptográfia,
 nonce-számítás vagy titkosítási chunk-protokoll. A nehéz műveletek worker
 isolate-ban, secure key lifecycle-lel futnak; mobil ARM64 környezetben a
@@ -121,8 +124,11 @@ dupla út, symlink, traversal, extra/hiányzó fájl mindig hiba.
 
 Elsődleges könyvtári források:
 [Secretstream](https://libsodium.gitbook.io/doc/secret-key_cryptography/secretstream),
-[Dart API](https://pub.dev/documentation/sodium/latest/sodium/SecretStream-class.html),
-[natív csomag és izolátumok](https://pub.dev/packages/sodium).
+[rögzített csomag és natív API](https://pub.dev/packages/sodium/versions/4.0.2%2B1),
+[SDK-követelmények](https://pub.dev/packages/sodium/versions),
+[Flutter kiadási jegyzék](https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json).
+A 4.0.2+1 letöltött forrásának API-ja közvetlenül átolvasva; nem a latest
+dokumentációból feltételezett metódushívásokra épül a próba.
 
 ### Adat- és fájlinventár, egyetlen írási út
 
@@ -187,10 +193,14 @@ naplót megőrizzük a recovery befejezéséig. Siker/hiba/cancel/start után cs
 saját munkagyökér ismert átmeneti fájljai takaríthatók. Készülékes reset ezt az
 új tulajdonosi állapotot is törli, így nem hozhat vissza szándékosan törölt adatot.
 
-Meglévő készüléken a cél helyes lock-sora és SecureStore slotja marad, nem a
-forrásé. Üres célon a restore commit előtt a meglévő PIN-setup út hoz létre új
-alkalmazászárat; az importált tartalom a meglévő LockGate mögött marad. A mentési
-PIN nem lesz alkalmazás-PIN, régi biometria/kulcs nem utazik a csomaggal.
+A felhasználó 2026-12-17-i pontosítása felülírja a korábbi kártya kötelező új
+alkalmazás-PIN feltételezését. Meglévő készüléken a cél teljes beállított zármódja
+és SecureStore slotja marad, az off mód is. Új telefonon a jelenlegi onboarding
+zárválasztója ugyanazokat az opciókat kínálja, és a választott off/PIN/biometrikus
+mód érvényesül; az import nem teszi kötelezővé az alkalmazászárat.
+A mentési PIN mindig kötelező, de nem lesz alkalmazás-PIN; a forrás zár/PIN-verifier,
+biometria vagy platformkulcs nem utazik a csomaggal. A hordozható modul- és
+tartalmi beállítások importja nem írhatja felül a cél készülékbiztonsági döntését.
 
 ### Kötelező bizonyítás és commit-határok
 
@@ -204,3 +214,125 @@ rossz PIN, manipuláció/csonkolás/verzió, hiányzó ready, kapacitás, cancel
 kill a csere minden naplófázisában és reopen hiba. Nem személyes adat és nem a
 felhasználó valós DB-je a tesztanyag. Fizikai iOS picker, natív telefonköltözés
 és Nothing érzet külön, őszintén jelzett platformkorlát marad, ha nincs futtató.
+
+
+## Integrációs ellenőrzés – folyamatban
+
+A felületi és swipe-csomag implementálva, még nem kiadott és nem kész átadás.
+A fókuszált boundary/viselkedési tesztek az implementáció előtt készültek,
+a futtatásuk szándékosan a közös ellenőrzési körben történik; külön megfigyelt
+red/green TDD-futást nem állítunk.
+
+Az első helyi `flutter analyze --no-pub` 215,5 másodperc után hét jelzést adott:
+öt `use_of_void_result` a pager arrow-callback/cascade precedenciája miatt,
+egy HistoryStore → HistoryPeriodSummaryReader típusillesztés, egy if-blokk lint.
+Egy kötegben javítva: block callback, pontos capability cast, if-blokk.
+A practice/reflection integráció csak olvasó review-ja emellett hosszú címnél
+elfogyó kártyatörzs-területet talált; scrollText módban két sor + ellipszis és
+hosszú címmel futó utolsó-sor/gesztus eset került be. A P1 külön forrásreview-ja
+nem talált további fontos hibát; ez nem helyettesít futtatott tesztet.
+
+Az összevont helyi tesztparancs Ubuntu/proot alatt: history, practice, panic,
+reflection, dashboard, editor, teljes architecture és post148 onboarding calendar,
+concurrency2. A meglévő opt-in capture hookok csak új `evidence/human150/`
+célra írnak; nincs új harness és korábbi evidence felülírás. Az első kör és az összegyűjtött korrekció eredménye lent szerepel; a végállapotok képei közvetlenül ellenőrizve.
+
+B1–B5 jelenlegi blokkja: a fenti konkrét crypto/container, rollback kulcs és
+megőrzés/recovery architektúrakártyára feltett jóváhagyási kérdés még válaszra vár.
+A prompt záró bekezdése a még nyitott biztonsági döntésre kéri a repó kapuját;
+`.agents/skills/structuring-apps/SKILL.md`: “For a non-trivial feature, present
+the card and obtain approval before implementation.” A teljes csere már
+jóváhagyott termékdöntését nem kérdezzük újra. A mentéshez még nem írtunk
+alkalmazáskódot. Nincs elindított CI/APK, részleges csomag nem kiadás.
+
+
+### Az első összevont UI-kör eredménye
+
+`ui-targeted.log`: 19:17 tesztidő, **527 pass / 12 fail**, exit1.
+A teljes history/practice/panic/reflection/dashboard/editor + architecture és
+célzott onboarding naptár együtt futott. A hibás esetek nem kerülnek megkerülésre:
+
+- öt korábbi felületi elvárás még a prompt által lecserélt applied kérdésszöveget keresi;
+- a naptárgomb finder RawTooltipot adott vissza az IconButton helyett;
+- a belső scroll végén 0 helyett 2,27e-13 lebegőpontos maradék volt;
+- a pager unit a szomszéd közepére igazított feliratát kereste a látható
+  oldalszegély helyett (419,5 koordináta egy részben már látszó oldalon);
+- a fix preview címkéje 220×320/3× szövegnél túl sok sorba törik: valódi regresszió;
+- a bővebb törlési figyelmeztetés nem görgethető dialogtörzse túlcsordult;
+  a korrekció app-fonttal és nagyított szöveggel is ellenőrzi;
+- a késleltetett checkpoint melletti pánik visszalapozás oka még nyitott,
+  egyetlen célzott diagnosztika méri a megtartott seek hitbox geometriáját;
+- a dependency-graph elkapta a controllerből továbbexportált domain szabályt.
+  A hibatípus az alkalmazási szerződésbe kerül, a domain implementáció nem jut
+  a UI-ba; nincs allowlist-gyengítés.
+
+A V1-adatcore-hoz nem készült kód, az architektúrakártya jóváhagyása még függőben.
+
+
+### Egy kötegelt korrekció, mért P1 gyökérok
+
+A külön `pager-diagnostic.log` ugyanazt a hibát reprodukálta, alkalmazáskód
+változtatása nélkül. `P1_DIAG`: station=smallStep, page=2.0, blocked=false,
+érintés(206,189), a megtartott seek mérete252×48, lokális pont(0,0), a globális
+transzformáció determinánsa **0**. Így a képernyőn kívüli, megtartott RenderBox
+minden érintést seeknek vett. Ez nem SVG-betöltési feltételezés.
+
+A két feature korábbi azonos hitbox-algoritmusa most a közös WritingPager
+geometriai ellenőrzésében él; nem invertálható transzformáció nem hitbox.
+A feature-adapterek csak az aktuális íróoldal seekjét adják neki. Normál seek,
+kijelölés és rendszerperem negatív kontrolljai megmaradnak, új rövid közös teszt
+igazolja a belső/külső pontot és a nulla transzformációt. A diagnosztikai print
+eltávolítva. A teszt teardown a feloldott blokkoló Future-öket pumpolja a zárás előtt.
+
+Ugyanebben a korrekcióban: scrollable törlésdialog, app-fontos1×/1,8× teljes
+figyelmeztetés/cancel; pontos IconButton finder; egysoros preview-felirat; a
+lecserélt wizard kérdésszöveg elvárásai; a teljes festett szomszéd-oldal határa a
+középre helyezett felirat helyett; lebegőpontos pontosságú scroll-vég ellenőrzés.
+A PracticeAnswerRequired az alkalmazási store-szerződés része, nincs domain
+reexport a controllerből. Egyetlen architektúra-engedélylista sem lett bővítve
+a tiltás megkerülésére.
+
+A meglévő practice capture két végállapota most valódi meglévő kártya szerkesztése
+(Mentés/Mégsem), és a fixture előre betölti a tényleges saját motívum képét is;
+a kérdés forgatása így nem keverhető össze képfájl-betöltési versennyel.
+A célzott korrekciós kör csak a hibás/érintett teszteket, F3 adatbiztonsági
+eseteket, reflexiós swipe-ot és a teljes boundary suite-ot ismétli; nem teljes
+új UI-mátrix vagy új CI. Utána friss statikus elemzés következik.
+
+
+### Lezárt UI-ellenőrzés és diff-review
+
+Az egy kötegelt korrekció utáni friss teljes statikus elemzés: **No issues found**,
+104,4 másodperc, exit0 (`evidence/human150/final-analyze.log`).
+A célzott korrekciós tesztcsomag: **173/173 pass**, 5:18, exit0
+(`evidence/human150/final-targeted.log`); benne a teljes architecture suite.
+Az első összevont kör többi, nem módosult sikeres tesztjét nem futtattuk újra.
+A korrekció első indítása egy hiányzó narrowed-import miatt fordításnál megállt;
+a pontos hibát megőriztük `correction-compile-stop.log` alatt, javítva, nincs skip.
+
+Közvetlenül megnyitott végállapotok: a festett statisztika-csukódás köztes képe,
+idővonal/naptár/nyitott statisztika, dashboard idézet és manager-kivonat,
+a meglévő gyakorlat szerkesztése kérdéssel és anélkül, valamint a P1 ujj alatti
+szomszéd és késleltetett írás melletti végállapota. A fájlok csak a jelen csomag
+`evidence/human150/{history,practice,pager}/` könyvtáraiban vannak.
+Fizikai Nothing-gesztusérzetet és készülékes IME-futtatást nem állítunk.
+
+A diffben ellenőrizve az összes production hívó és a módosított boundary-elvárás:
+egy közös pager/hitbox, egy starter-sor, egy applied-completion szabály; nincs DB
+sémaváltozás, FullPageWritingShell-, capture- vagy appváltó-védelem módosítás.
+A history preview ugyanazt a meeting-időszak tulajdonosi feloldást olvassa, mint
+a tényleges törlés. A completed gyakorlat érvényes szövegét üres autosave nem
+írhatja felül. A régi legacy pánik-lépéskezelés változatlan.
+A terminálnaplók bizonyítékmásolatában csak a sorvégi whitespace normalizált;
+az eredeti nyers napló a munkamenet cache-ében marad.
+`git diff --check` zöld. T1–T4/F1–F6/P1 a felsorolt bizonyítékokkal DONE;
+a teljes kiadás továbbra sem kész: B1–B5 és a közös kiadási kapu hátravan.
+
+### Felhasználói SDK- és zárpontosítás
+
+A `3c1fe1c4` tervcommitban megadott `sodium 4.1.5+1` téves választás volt:
+a csomag minimuma Dart3.14, a workflow rögzített Flutter3.41.4 SDK-ja Dart3.11.1.
+A natív elővizsgálat külön cache-projektben, az alkalmazás teljes eredeti
+pubspec/lock készletével történik, SDK-frissítés és production dependency-módosítás
+nélkül. Nem készül emiatt külön aláírt build. Az app-zár fent javított döntése
+közvetlen felhasználói előírás, nem további jóváhagyásra váró kérdés.

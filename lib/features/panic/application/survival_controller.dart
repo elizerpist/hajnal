@@ -259,6 +259,18 @@ class SurvivalController extends ChangeNotifier {
     if (step == current.step) {
       return true;
     }
+    if (variant == SurvivalVariant.v2) {
+      // Checkpoint writes share DraftSaver's ordered path; they never own the viewport.
+      _session = current.copyWith(
+        step: step,
+        reassessment: Reassessment.none,
+        breathingPaused: false,
+        stepStartedAt: _now(),
+      );
+      _queue();
+      _notify();
+      return flush();
+    }
     return _operations.run(() async {
       _changingStep = true;
       _notify();

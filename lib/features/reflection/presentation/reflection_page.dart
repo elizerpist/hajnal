@@ -5,9 +5,9 @@ import '../../practice/application/practice_store.dart';
 import '../../practice/presentation/practice_manager.dart';
 import '../../../core/editor/presentation/full_page_writing_shell.dart';
 import '../../../core/editor/presentation/writing_editor_pane.dart';
+import '../../../core/editor/presentation/writing_pager.dart';
 import 'dart:math' as math;
 import 'dart:async';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../../core/artwork/reflection_dawn.dart';
 import '../../../core/editor/domain/editor_document.dart';
@@ -16,7 +16,8 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/reflection_visual.dart';
 import '../application/reflection_controller.dart';
-import '../application/practice_entry_store.dart' show practiceAnswerLabel;
+import '../application/practice_entry_store.dart'
+    show practiceAnswerLabel, PracticeAnswerRequired;
 import 'voice_memos.dart';
 
 class ReflectionPage extends StatefulWidget {
@@ -40,7 +41,11 @@ class _ReflectionPageState extends State<ReflectionPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _shownStep = widget.controller.step;
-    _pages = PageController(initialPage: _shownStep);
+    _pager = WritingPagerController(
+      initialPage: _shownStep,
+      pageCount: 3,
+      onSettling: (value) => _traceGesture(5, settling: value),
+    );
     widget.controller.addListener(_syncStep);
     _titleFocus.addListener(_titleFocusChanged);
     _practiceTitleFocus.addListener(_titleFocusChanged);
@@ -65,44 +70,23 @@ class _ReflectionPageState extends State<ReflectionPage>
   final _seekTrackKey = GlobalKey();
   final _titleFocus = FocusNode();
   TextEditingController? _title;
-  late final PageController _pages;
+  late final WritingPagerController _pager;
   late int _shownStep;
 
   void _syncStep() {
     final step = widget.controller.step;
     if (step == _shownStep) return;
     _shownStep = step;
-    _resetSwipe(settle: false);
-    _settlePage(step);
+    _pager.sync(step);
   }
 
-  void _settlePage(int step) {
-    if (!_pages.hasClients) return;
-    _traceGesture(5, settling: true);
-    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
-      _pages.jumpToPage(step);
-    } else {
-      unawaited(
-        _pages
-            .animateToPage(
-              step,
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-            )
-            .whenComplete(() {
-              if (mounted) _traceGesture(5, settling: false);
-            }),
-      );
-    }
-  }
+  void _settlePage(int step) => _pager.settle(step);
 
   final _practiceEditors = <int, HajnalEditorController>{};
   final _practiceTitles = <int, TextEditingController>{};
   final _practiceTitleFocus = FocusNode();
   bool _allowPop = false;
   bool _closing = false;
-  double _swipeDistance = 0;
-  bool _swipeBlocked = false;
   int? _swipePointer;
   int _imePhase = 0;
   double _imeInset = 0;
@@ -132,14 +116,7 @@ class _ReflectionPageState extends State<ReflectionPage>
 
   void _resetSwipe({bool settle = true, bool immediate = false}) {
     _swipePointer = null;
-    _swipeDistance = 0;
-    _swipeBlocked = false;
-    if (!settle || !_pages.hasClients) return;
-    if (immediate) {
-      _pages.jumpToPage(widget.controller.step);
-    } else {
-      _settlePage(widget.controller.step);
-    }
+    _pager.reset(settle: settle, immediate: immediate);
   }
 
   HajnalEditorController? text;
@@ -193,7 +170,7 @@ class _ReflectionPageState extends State<ReflectionPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.controller.removeListener(_syncStep);
-    _pages.dispose();
+    _pager.dispose();
     _outerScroll.dispose();
     unawaited(widget.controller.flush());
     unawaited(widget.controller.interruptVoice());
@@ -233,13 +210,9 @@ class _ReflectionPageState extends State<ReflectionPage>
   ];
   bool get _blocked => widget.controller.navigationBlocked;
 
-  bool _startsInSeek(PointerEvent event) {
-    final box = _seekTrackKey.currentContext?.findRenderObject();
-    return box is RenderBox &&
-        box.attached &&
-        box.hasSize &&
-        (Offset.zero & box.size).contains(box.globalToLocal(event.position));
-  }
+  bool _startsInSeek(PointerEvent event) =>
+      (widget.writingOnly || widget.controller.step == 1) &&
+      WritingPagerController.hitBox(_seekTrackKey, event);
 
   void _titleFocusChanged() {
     if (_titleFocus.hasFocus || _practiceTitleFocus.hasFocus) return;
@@ -248,10 +221,10 @@ class _ReflectionPageState extends State<ReflectionPage>
     unawaited(widget.controller.flush());
   }
 
-  Future<void> _selectStep(int index) async {
+  Future<bool> _selectStep(int index) async {
     final c = widget.controller;
     _resetSwipe(settle: false);
-    if (index == c.step) return;
+    if (index == c.step) return true;
     if (widget.writingOnly || _blocked) {
       _settlePage(c.step);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -263,19 +236,20 @@ class _ReflectionPageState extends State<ReflectionPage>
           ),
         ),
       );
-      return;
+      return false;
     }
     final navigation = c.navigateTo(index);
     text?.focusNode.unfocus();
     note?.focusNode.unfocus();
     _titleFocus.unfocus();
     final changed = await navigation;
-    if (!mounted) return;
+    if (!mounted) return false;
     if (!changed) _settlePage(c.step);
     final header = _headerKey.currentContext;
     if (changed && header != null && header.mounted) {
       await Scrollable.ensureVisible(header);
     }
+    return changed;
   }
 
   Future<void> _advance() async {
@@ -456,7 +430,10 @@ class _ReflectionPageState extends State<ReflectionPage>
     await widget.controller.selectPractice(selected);
   }
 
-  Widget _practiceIntroduction(HajnalStyle style) {
+  Widget _practiceIntroduction(
+    HajnalStyle style, {
+    required double maxCardHeight,
+  }) {
     final c = widget.controller;
     final view = c.practiceView;
     final answer = c.practiceAnswer;
@@ -475,7 +452,8 @@ class _ReflectionPageState extends State<ReflectionPage>
         const SizedBox(height: 12),
         Text('Melyik gyakorlatról írsz ma?', style: style.text(TextRole.body)),
         const SizedBox(height: 12),
-        if (c.practiceError != null) ...[
+        if (c.practiceError != null &&
+            c.practiceError is! PracticeAnswerRequired) ...[
           Text(switch (c.practiceError) {
             DailyEntryConflict(:final message) => message,
             _ => 'A gyakorlat nem tölthető be. Próbáld újra.',
@@ -499,12 +477,16 @@ class _ReflectionPageState extends State<ReflectionPage>
             ),
           )
         else ...[
-          PracticeSnapshotSurface(
-            key: const Key('practice-selected-card'),
-            cardId: answer.cardId,
-            title: answer.title,
-            text: answer.cardText,
-            onTap: selectable ? _selectPractice : null,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: maxCardHeight),
+            child: PracticeSnapshotSurface(
+              key: const Key('practice-selected-card'),
+              cardId: answer.cardId,
+              title: answer.title,
+              text: answer.cardText,
+              scrollText: true,
+              onTap: selectable ? _selectPractice : null,
+            ),
           ),
           const SizedBox(height: 12),
           if (view.live == true)
@@ -548,38 +530,48 @@ class _ReflectionPageState extends State<ReflectionPage>
     );
   }
 
-  Widget _practice(HajnalStyle style, {required double progress}) {
-    final c = widget.controller;
-    final answer = c.practiceAnswer;
-    final title = answer == null ? null : _practiceTitles[answer.cardId];
-    if (answer != null && title != null) {
-      final applied = answer.observation == 'applied';
-      return WritingEditorPane(
-        editor: note!,
-        title: title,
-        titleFocus: _practiceTitleFocus,
-        introduction: _practiceIntroduction(style),
-        editorVisible: applied,
-        promptLabel: applied ? 'Mikor sikerült, és mit tettél?' : null,
-        promptHelper: applied ? 'Akár egyetlen helyzet is elég.' : null,
-        focusMode: c.focusMode,
-        progress: progress,
-        saving: c.saving || c.practiceView?.live != true,
-        titleHint: 'Gyakorlat',
-        onTitleChanged: (value) =>
-            c.updatePractice(c.practiceAnswer!.copyWith(ownTitle: value)),
-        onChanged: (v) => c.updatePractice(
-          c.practiceAnswer!.copyWith(note: v.plainText, noteDocument: v.json),
-        ),
-        onClose: () => unawaited(_close(c)),
-        prompts: const [],
+  Widget _practice(
+    HajnalStyle style, {
+    required double progress,
+  }) => LayoutBuilder(
+    builder: (context, constraints) {
+      final maxCardHeight = constraints.maxHeight * .4;
+      final c = widget.controller;
+      final answer = c.practiceAnswer;
+      final title = answer == null ? null : _practiceTitles[answer.cardId];
+      if (answer != null && title != null && answer.observation == 'applied') {
+        final applied = answer.observation == 'applied';
+        return WritingEditorPane(
+          key: const Key('reflection-practice-editor'),
+          editor: note!,
+          title: title,
+          titleFocus: _practiceTitleFocus,
+          introduction: _practiceIntroduction(
+            style,
+            maxCardHeight: maxCardHeight,
+          ),
+          editorVisible: applied,
+          promptLabel: applied ? 'Hogyan sikerült alkalmaznod?' : null,
+          promptHelper: applied ? 'Akár egyetlen helyzet is elég.' : null,
+          focusMode: c.focusMode,
+          progress: progress,
+          saving: c.saving || c.practiceView?.live != true,
+          titleHint: 'Gyakorlat',
+          onTitleChanged: (value) =>
+              c.updatePractice(c.practiceAnswer!.copyWith(ownTitle: value)),
+          onChanged: (v) => c.updatePractice(
+            c.practiceAnswer!.copyWith(note: v.plainText, noteDocument: v.json),
+          ),
+          onClose: () => unawaited(_close(c)),
+          prompts: const [],
+        );
+      }
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: _practiceIntroduction(style, maxCardHeight: maxCardHeight),
       );
-    }
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-      child: _practiceIntroduction(style),
-    );
-  }
+    },
+  );
 
   Widget _choices(HajnalStyle style, {required bool practice}) =>
       CustomScrollView(
@@ -627,7 +619,13 @@ class _ReflectionPageState extends State<ReflectionPage>
       children: [
         WritingPrimaryAction(
           key: const Key('reflection-primary-action'),
-          onPressed: _blocked ? null : () => unawaited(_advance()),
+          onPressed:
+              _blocked ||
+                  (!widget.writingOnly &&
+                      widget.controller.step == 2 &&
+                      !widget.controller.practiceCompletionAllowed)
+              ? null
+              : () => unawaited(_advance()),
           label: widget.writingOnly
               ? 'Mentés'
               : widget.controller.step == 0
@@ -636,6 +634,13 @@ class _ReflectionPageState extends State<ReflectionPage>
               ? 'Mentés és tovább'
               : 'Befejezés',
         ),
+        if (!widget.writingOnly &&
+            widget.controller.step == 2 &&
+            !widget.controller.practiceCompletionAllowed)
+          Text(
+            const PracticeAnswerRequired().message,
+            style: style.text(TextRole.helper),
+          ),
         if (!widget.writingOnly)
           TextButton(
             onPressed: _blocked
@@ -754,17 +759,13 @@ class _ReflectionPageState extends State<ReflectionPage>
           actions: _actions(style),
           bodyBuilder: (context, focus, progress) => widget.writingOnly
               ? _writing(style, focus: focus, progress: progress)
-              : PageView(
-                  controller: _pages,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    _KeepPageAlive(child: _choices(style, practice: false)),
-                    _KeepPageAlive(
-                      child: _writing(style, focus: focus, progress: progress),
-                    ),
-                    _KeepPageAlive(child: _practice(style, progress: progress)),
-                  ],
-                ),
+              : _pager.view([
+                  WritingPagerPage(child: _choices(style, practice: false)),
+                  WritingPagerPage(
+                    child: _writing(style, focus: focus, progress: progress),
+                  ),
+                  WritingPagerPage(child: _practice(style, progress: progress)),
+                ]),
           onTransition: (transition, progress) {
             final changed =
                 _imePhase != transition.phase.index ||
@@ -774,129 +775,25 @@ class _ReflectionPageState extends State<ReflectionPage>
             _focusProgress = progress;
             if (changed) _traceGesture(7);
           },
-          wrapScroll: (scroll) => RawGestureDetector(
+          wrapScroll: (scroll) => _pager.wrap(
+            context,
+            scroll,
             key: const Key('reflection-page-swipe'),
-            behavior: HitTestBehavior.translucent,
-            gestures: {
-              _ReflectionHorizontalDragRecognizer:
-                  GestureRecognizerFactoryWithHandlers<
-                    _ReflectionHorizontalDragRecognizer
-                  >(
-                    () => _ReflectionHorizontalDragRecognizer(),
-                    (recognizer) => recognizer
-                      ..screenWidth = MediaQuery.sizeOf(context).width
-                      ..excludesStart = _startsInSeek
-                      ..onPointerDecision = (event, owner) {
-                        _traceGesture(
-                          0,
-                          pointer: event.pointer,
-                          owner: owner,
-                          hitbox: owner == 2,
-                        );
-                      }
-                      ..onPointerStart = (event) {
-                        _resetSwipe(immediate: true);
-                        _swipePointer = event.pointer;
-                      }
-                      ..onStart = (details) {
-                        if (_swipePointer == null) return;
-                        _traceGesture(1, owner: 1);
-                        _swipeDistance =
-                            details.globalPosition.dx - recognizer.startX;
-                        _swipeBlocked = _blocked;
-                      }
-                      ..onUpdate = (details) {
-                        if (_swipePointer == null) return;
-                        _swipeDistance += details.primaryDelta ?? 0;
-                        _swipeBlocked = _swipeBlocked || _blocked;
-                        _traceGesture(2, owner: 1);
-                        if (!_swipeBlocked && _pages.hasClients) {
-                          final width = _pages.position.viewportDimension;
-                          final offset = (c.step * width - _swipeDistance)
-                              .clamp(0.0, 2 * width);
-                          _pages.jumpTo(offset);
-                        }
-                      }
-                      ..onCancel = () {
-                        _traceGesture(4, owner: 3);
-                        _resetSwipe();
-                      }
-                      ..onEnd = (_) {
-                        if (_swipePointer == null) return;
-                        _traceGesture(3, owner: 1);
-                        final next = c.step + (_swipeDistance < 0 ? 1 : -1);
-                        if (_swipeBlocked ||
-                            _swipeDistance.abs() < 40 ||
-                            next < 0 ||
-                            next > 2) {
-                          _resetSwipe();
-                        } else {
-                          _resetSwipe(settle: false);
-                          unawaited(_selectStep(next));
-                        }
-                      },
-                  ),
+            blocked: () => widget.writingOnly || _blocked,
+            onSelected: _selectStep,
+            excludesStart: _startsInSeek,
+            trace: (code, pointer, owner, hitbox) {
+              _swipePointer = pointer;
+              _traceGesture(
+                code,
+                pointer: pointer,
+                owner: owner,
+                hitbox: hitbox,
+              );
             },
-            child: Listener(
-              onPointerCancel: (event) {
-                if (event.pointer != _swipePointer) return;
-                _traceGesture(4, owner: 1);
-                _resetSwipe(immediate: true);
-              },
-              child: scroll,
-            ),
           ),
         ),
       );
     },
   );
-}
-
-class _KeepPageAlive extends StatefulWidget {
-  const _KeepPageAlive({required this.child});
-  final Widget child;
-  @override
-  State<_KeepPageAlive> createState() => _KeepPageAliveState();
-}
-
-class _KeepPageAliveState extends State<_KeepPageAlive>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return widget.child;
-  }
-}
-
-class _ReflectionHorizontalDragRecognizer
-    extends HorizontalDragGestureRecognizer {
-  double screenWidth = 0;
-  bool Function(PointerEvent)? excludesStart;
-  ValueChanged<PointerDownEvent>? onPointerStart;
-  void Function(PointerEvent, int)? onPointerDecision;
-  double startX = 0;
-
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    startX = event.position.dx;
-    onPointerStart?.call(event);
-    super.addAllowedPointer(event);
-  }
-
-  @override
-  bool isPointerAllowed(PointerEvent event) {
-    final seek = excludesStart?.call(event) ?? false;
-    final edge = event.position.dx < 24 || event.position.dx > screenWidth - 24;
-    onPointerDecision?.call(
-      event,
-      seek
-          ? 2
-          : edge
-          ? 4
-          : 1,
-    );
-    return !seek && !edge && super.isPointerAllowed(event);
-  }
 }

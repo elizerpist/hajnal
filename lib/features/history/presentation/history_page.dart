@@ -214,9 +214,6 @@ class _HistoryChapterState extends State<_HistoryChapter> {
         child: Container(
           key: const Key('history-period-card'),
           constraints: const BoxConstraints(minHeight: 102),
-          decoration: style
-              .card(CardRole.content)
-              .copyWith(borderRadius: HistoryVisual.infoCorner),
           child: Stack(
             children: [
               Column(
@@ -301,8 +298,31 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                       ),
                     ),
                   ),
-                  if (_expanded)
-                    Padding(
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: _expanded ? 1 : 0),
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 280),
+                    builder: (context, factor, child) => Offstage(
+                      offstage: factor == 0,
+                      child: ClipRect(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          heightFactor: factor,
+                          child: ExcludeSemantics(
+                            excluding: !_expanded,
+                            child: ExcludeFocus(
+                              excluding: !_expanded,
+                              child: IgnorePointer(
+                                ignoring: !_expanded,
+                                child: child,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    child: Padding(
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,7 +344,7 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                for (final type in HistoryEventType.filterable)
+                                for (final type in c.metricTypes)
                                   Padding(
                                     padding: const EdgeInsets.only(right: 7),
                                     child: _HistoryMetric(
@@ -351,6 +371,7 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                         ],
                       ),
                     ),
+                  ),
                 ],
               ),
               Positioned(
@@ -368,13 +389,13 @@ class _HistoryChapterState extends State<_HistoryChapter> {
     final introduction = <Widget>[
       SizedBox(
         key: _cardAnchor,
-        child: MediaQuery.disableAnimationsOf(context)
-            ? card
-            : AnimatedSize(
-                duration: const Duration(milliseconds: 280),
-                alignment: Alignment.topCenter,
-                child: card,
-              ),
+        child: DecoratedBox(
+          key: const Key('history-period-surface'),
+          decoration: style
+              .card(CardRole.content)
+              .copyWith(borderRadius: HistoryVisual.infoCorner),
+          child: ClipRRect(borderRadius: HistoryVisual.infoCorner, child: card),
+        ),
       ),
       const SizedBox(height: 12),
     ];
@@ -432,6 +453,9 @@ class _HistoryChapterState extends State<_HistoryChapter> {
                             onRename: c.renaming == null ? null : c.renameEvent,
                             onPanicNote: widget.onPanicNote,
                             onReflection: widget.onReflection,
+                            firstDate: p.start,
+                            // History includes its closing event on the local closing day.
+                            lastDate: p.closedAt?.toLocal() ?? c.now(),
                             today: widget.controller.now(),
                             initialDate: p.active
                                 ? widget.controller.now()

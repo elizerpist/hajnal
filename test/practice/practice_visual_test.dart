@@ -87,6 +87,7 @@ void main() {
             ),
             context,
           );
+          await precacheImage(AssetImage(artwork.image), context);
           await precacheImage(AssetImage(artwork.decoration), context);
         }
       });
@@ -111,14 +112,26 @@ void main() {
     await tester.tap(find.byKey(const Key('dashboard-practice')));
     await tester.pumpAndSettle();
     await shot('practice-manager');
-    await tester.tap(find.text('Új kártya hozzáadása'));
+    await tester.tap(find.byTooltip('${practice.active!.label} műveletei'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Szerkesztés'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('practice-title')),
+      'Időt adok magamnak',
+    );
+    await tester.enterText(
+      find.byKey(const Key('practice-text')),
+      'Megállok egy pillanatra, mielőtt válaszolok.',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await shot('practice-editor-starter-hidden');
     await tester.tap(find.text('Segíts elindulni'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apró lépés'));
-    await tester.pumpAndSettle();
-    await shot('practice-editor');
-    expect(find.text('Felismerés'), findsOneWidget);
+    await shot('practice-editor-starter-question');
+    expect(find.text('Mit vettél észre magadon?'), findsOneWidget);
+    expect(find.text('Felismerés'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     bootstrap.dispose();
     practice.dispose();

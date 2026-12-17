@@ -86,8 +86,13 @@ void main() {
       expect(page, contains('FullPageWritingShell('));
       expect(shell, contains('keyboardOnlyRail: true'));
       expect(shell, isNot(contains('railLeading:')));
-      expect(page, contains('PageView('));
-      expect(page, contains('AutomaticKeepAliveClientMixin'));
+      expect(page, contains('_pager.view(['));
+      expect(page, contains('WritingPagerPage('));
+      final pager = File(
+        'lib/core/editor/presentation/writing_pager.dart',
+      ).readAsStringSync();
+      expect(pager, contains('AutomaticKeepAliveClientMixin'));
+      expect(pager, contains('PageView('));
       expect(shell, contains('HajnalImeVisibility.of(context)'));
       expect(page, contains('c.navigateTo(index)'));
       expect(page, isNot(contains('c.move(')));

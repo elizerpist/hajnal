@@ -72,7 +72,7 @@ void main() {
         await tester.tap(find.text('Sikerült alkalmaznom'));
         await tester.pumpAndSettle();
         expect(find.byType(WritingEditorPane), findsOneWidget);
-        expect(find.text('Mikor sikerült, és mit tettél?'), findsOneWidget);
+        expect(find.text('Hogyan sikerült alkalmaznod?'), findsOneWidget);
         tester
             .widget<quill.QuillEditor>(find.byType(quill.QuillEditor))
             .controller

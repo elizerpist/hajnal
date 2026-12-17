@@ -142,11 +142,11 @@ void main() {
         expect(find.text('Sikerült alkalmaznom').hitTestable(), findsOneWidget);
         await tester.tap(find.text('Sikerült alkalmaznom').hitTestable());
         await tester.pumpAndSettle();
-        expect(find.text('Mikor sikerült, és mit tettél?'), findsOneWidget);
+        expect(find.text('Hogyan sikerült alkalmaznod?'), findsOneWidget);
         expect(find.text('Akár egyetlen helyzet is elég.'), findsOneWidget);
         if (scenario.width == 412) {
           expect(
-            find.text('Mikor sikerült, és mit tettél?').hitTestable(),
+            find.text('Hogyan sikerült alkalmaznod?').hitTestable(),
             findsOneWidget,
           );
           expect(
@@ -257,7 +257,7 @@ void main() {
         await tester.tap(find.text('Ma nem alkalmaztam'));
         await tester.pumpAndSettle();
         expect(reflection.practiceAnswer!.observation, 'not_applied');
-        expect(find.text('Mikor sikerült, és mit tettél?'), findsNothing);
+        expect(find.text('Hogyan sikerült alkalmaznod?'), findsNothing);
         expect(find.byType(quill.QuillEditor).hitTestable(), findsNothing);
         expect(tester.takeException(), isNull);
         await captureWritingFrame(

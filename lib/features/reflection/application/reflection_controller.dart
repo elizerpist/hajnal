@@ -1,3 +1,4 @@
+import '../domain/practice_answer_rules.dart';
 import '../../../core/editor/application/writing_focus_preferences.dart';
 export '../../../core/editor/application/writing_focus_preferences.dart';
 import 'dart:async';
@@ -65,6 +66,10 @@ class ReflectionController extends ChangeNotifier {
   ReflectionPracticeAnswer? _practiceAnswer;
   ReflectionPracticeView? get practiceView => _practiceView;
   ReflectionPracticeAnswer? get practiceAnswer => _practiceAnswer;
+  bool get practiceCompletionAllowed => practiceAnswerCompletionAllowed(
+    _practiceAnswer?.observation,
+    _practiceAnswer?.note ?? '',
+  );
   bool _writingPractice = false;
   ReflectionEntry? _entry;
   Object? _error;
@@ -260,6 +265,10 @@ class ReflectionController extends ChangeNotifier {
       return;
     }
     _practiceAnswer = value;
+    if (practiceCompletionAllowed) {
+      if (_practiceError is PracticeAnswerRequired) _practiceError = null;
+      if (_error is PracticeAnswerRequired) _error = null;
+    }
     final view = _practiceView!;
     _practiceView = ReflectionPracticeView(
       live: view.live,
@@ -429,6 +438,9 @@ class ReflectionController extends ChangeNotifier {
         if (!await flush()) {
           return false;
         }
+        if (!writingOnly && !practiceCompletionAllowed) {
+          throw const PracticeAnswerRequired();
+        }
         final store = _store;
         if (writingOnly && store is ReflectionWritingStore) {
           await (store as ReflectionWritingStore).saveWriting(entry!);
@@ -437,6 +449,7 @@ class ReflectionController extends ChangeNotifier {
         }
         return true;
       } catch (e) {
+        if (e is PracticeAnswerRequired) _practiceError = e;
         _error = e;
         return false;
       } finally {

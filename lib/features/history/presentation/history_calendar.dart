@@ -27,6 +27,8 @@ class HistoryCalendar extends StatefulWidget {
     required this.initialDate,
     this.active = true,
     this.today,
+    this.firstDate,
+    this.lastDate,
   });
   final List<HistoryEvent> events;
   final ValueChanged<int>? onReflection;
@@ -41,17 +43,27 @@ class HistoryCalendar extends StatefulWidget {
   final ValueChanged<HistoryEventType>? onTypeTap;
   final DateTime initialDate;
   final DateTime? today;
+  final DateTime? firstDate, lastDate;
   final bool active;
   @override
   State<HistoryCalendar> createState() => _HistoryCalendarState();
 }
 
 class _HistoryCalendarState extends State<HistoryCalendar> {
-  late DateTime selected = DateUtils.dateOnly(widget.initialDate);
-  final _navigation = CalendarNavigation(
-    firstDate: DateTime(1),
-    lastDate: DateTime(9999, 12, 31),
-  );
+  DateTime get _firstDate =>
+      DateUtils.dateOnly(widget.firstDate ?? DateTime(1));
+  DateTime get _lastDate =>
+      DateUtils.dateOnly(widget.lastDate ?? DateTime(9999, 12, 31));
+  DateTime _clampDay(DateTime value) {
+    final day = DateUtils.dateOnly(value);
+    if (day.isBefore(_firstDate)) return _firstDate;
+    if (day.isAfter(_lastDate)) return _lastDate;
+    return day;
+  }
+
+  late DateTime selected = _clampDay(widget.initialDate);
+  CalendarNavigation get _navigation =>
+      CalendarNavigation(firstDate: _firstDate, lastDate: _lastDate);
   late DateTime month = _navigation.clampMonth(selected);
   late Map<DateTime, List<HistoryEvent>> _eventsByDay;
 
@@ -65,6 +77,8 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
   void didUpdateWidget(covariant HistoryCalendar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.events != widget.events) _indexEvents();
+    selected = _clampDay(selected);
+    month = _navigation.clampMonth(month);
   }
 
   void _indexEvents() {
@@ -97,6 +111,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
           decoration: style.card(CardRole.content),
           child: CalendarMonthNavigator(
             keyPrefix: 'history-calendar',
+            omitUnavailableMonths: true,
             month: month,
             firstDate: _navigation.firstMonth,
             lastDate: _navigation.lastMonth,
@@ -134,6 +149,8 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                       index - firstOffset + 1,
                     );
                     final inMonth = date.month == month.month;
+                    final enabled =
+                        !date.isBefore(_firstDate) && !date.isAfter(_lastDate);
                     final isSelected = DateUtils.isSameDay(date, selected);
                     final hasEvent = _eventsByDay.containsKey(date);
                     final isToday = DateUtils.isSameDay(
@@ -141,13 +158,13 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                       widget.today ?? DateTime.now(),
                     );
                     return Semantics(
-                      enabled: date.year >= 1 && date.year <= 9999,
+                      enabled: enabled,
                       selected: isSelected,
                       button: true,
                       label:
                           '${local.formatFullDate(date)}${isToday ? ', ma' : ''}',
                       child: InkWell(
-                        onTap: date.year < 1 || date.year > 9999
+                        onTap: !enabled
                             ? null
                             : () => setState(() {
                                 selected = date;
@@ -182,7 +199,7 @@ class _HistoryCalendarState extends State<HistoryCalendar> {
                                         color: isSelected
                                             ? style.color('onAccent')
                                             : style.color(
-                                                inMonth
+                                                inMonth && enabled
                                                     ? 'primary'
                                                     : 'secondary',
                                               ),

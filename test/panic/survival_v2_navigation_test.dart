@@ -131,7 +131,7 @@ void main() {
     },
   );
   test(
-    'guarded transition flushes latest draft and rejects rapid second tap',
+    'checkpoint advances presentation immediately and serializes the latest draft',
     () async {
       final store = _DelayedStore();
       final flow = SurvivalController(
@@ -144,13 +144,16 @@ void main() {
       flow.setNote('not published');
       store.blocked = Completer<void>();
       final transition = flow.navigateTo(1);
-      expect(flow.navigationBlocked, isTrue);
-      expect(await flow.navigateTo(2), isFalse);
-      expect(flow.session!.step, 0);
+      expect(flow.navigationBlocked, isFalse);
+      expect(flow.session!.step, 1);
+      final next = flow.navigateTo(2);
+      flow.setNote('latest not published');
+      expect(flow.session!.step, 2);
       store.blocked!.complete();
       expect(await transition, isTrue);
-      expect(store.saved!.note, 'not published');
-      expect(store.saved!.step, 1);
+      expect(await next, isTrue);
+      expect(store.saved!.note, 'latest not published');
+      expect(store.saved!.step, 2);
       expect(store.notes, isEmpty);
       expect(await flow.navigateTo(2), isTrue);
       expect(await flow.navigateTo(3), isFalse);
@@ -161,28 +164,32 @@ void main() {
     },
   );
 
-  test('failed transition keeps writing draft and current station', () async {
-    final store = MemoryPanicStore();
-    final flow = SurvivalController(
-      store,
-      () => DateTime.utc(2026),
-      variant: SurvivalVariant.v2,
-    );
-    await flow.open();
-    await flow.navigateTo(1);
-    await flow.navigateTo(2);
-    flow.setNote('keep');
-    store.failSession = true;
-    expect(await flow.navigateTo(1), isFalse);
-    expect(flow.session!.step, 2);
-    expect(flow.session!.note, 'keep');
-    expect(flow.error, isNotNull);
-    store.failSession = false;
-    expect(await flow.navigateTo(1), isTrue);
-    expect(store.saved!.note, 'keep');
-    await flow.close();
-    flow.dispose();
-  });
+  test(
+    'failed checkpoint keeps live draft and displayed station for retry',
+    () async {
+      final store = MemoryPanicStore();
+      final flow = SurvivalController(
+        store,
+        () => DateTime.utc(2026),
+        variant: SurvivalVariant.v2,
+      );
+      await flow.open();
+      await flow.navigateTo(1);
+      await flow.navigateTo(2);
+      flow.setNote('keep');
+      store.failSession = true;
+      expect(await flow.navigateTo(1), isFalse);
+      expect(flow.session!.step, 1);
+      expect(flow.session!.note, 'keep');
+      expect(flow.error, isNotNull);
+      store.failSession = false;
+      expect(await flow.flush(), isTrue);
+      expect(store.saved!.step, 1);
+      expect(store.saved!.note, 'keep');
+      await flow.close();
+      flow.dispose();
+    },
+  );
   test(
     'semantic order preserves every old storage ID and writing owner',
     () async {

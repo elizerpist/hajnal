@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import '../domain/practice_answer_rules.dart';
 import '../../../core/database/hajnal_database.dart';
 import '../../../core/database/daily_entry_slots.dart';
 import '../../practice/application/practice_store.dart';
@@ -157,6 +158,20 @@ class ReflectionRepository
           );
         }
       }
+      if (live && !hasOtherLocalOwner) {
+        final candidate = drafts.where((a) => a.cardId == p.cardId);
+        if (candidate.isNotEmpty &&
+            !practiceAnswerCompletionAllowed(
+              candidate.single.observation,
+              candidate.single.note,
+            )) {
+          answer = answer.copyWith(
+            observation: candidate.single.observation,
+            note: candidate.single.note,
+            noteDocument: candidate.single.noteDocument,
+          );
+        }
+      }
       return answer;
     }).toList();
     final cards = live ? await _practice.watch().first : <PracticeCard>[];
@@ -298,6 +313,7 @@ class ReflectionRepository
       entry.periodId,
       persisted.localDate,
       persisted.practiceSelectedCardId,
+      reflectionId: entry.id,
     );
   });
 

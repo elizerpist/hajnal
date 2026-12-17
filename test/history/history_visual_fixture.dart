@@ -40,12 +40,16 @@ Future<void> loadHistoryVisualFonts(WidgetTester tester) async {
 
 Future<void> captureHistoryFrame(WidgetTester tester, String name) async {
   final mode = Platform.environment['HAJNAL_HISTORY_READER_CAPTURE'];
-  if (mode != '1' && (mode != 'post148' || !name.startsWith('post148-'))) {
+  if (mode != '1' &&
+      (mode != 'post148' || !name.startsWith('post148-')) &&
+      (mode != 'human150' || !name.startsWith('human150-'))) {
     return;
   }
-  final destination = mode == 'post148'
-      ? 'evidence/human148-after/history'
-      : 'evidence/practice-history-v2';
+  final destination = switch (mode) {
+    'post148' => 'evidence/human148-after/history',
+    'human150' => 'evidence/human150/history',
+    _ => 'evidence/practice-history-v2',
+  };
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(const Key('history-reader-capture')),
   );

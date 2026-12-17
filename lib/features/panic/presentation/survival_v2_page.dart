@@ -6,6 +6,7 @@ import '../../../core/editor/domain/editor_document.dart';
 import '../../../core/editor/presentation/full_page_writing_shell.dart';
 import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/editor/presentation/writing_editor_pane.dart';
+import '../../../core/editor/presentation/writing_pager.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/reflection_visual.dart';
@@ -43,9 +44,8 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   HajnalEditorController? _editor;
   TextEditingController? _title;
   bool _allowPop = false, _closing = false;
-  final _drag = ValueNotifier<double>(0);
-  bool _dragging = false, _swiping = false;
-  int _slideDirection = 1;
+  late final WritingPagerController _pager;
+  bool _swiping = false;
   SurvivalController get flow => widget.controller;
   Object get _preferenceKey => ('panic', flow.session!.startedAt);
   WritingFocusMode get _mode => _preferences.read(_preferenceKey);
@@ -54,8 +54,17 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _pager = WritingPagerController(
+      initialPage: flow.session == null ? 0 : flow.station.position,
+      pageCount: SurvivalV2Station.ordered.length,
+    );
+    flow.addListener(_syncPage);
     _titleFocus.addListener(_titleBlur);
     unawaited(flow.open());
+  }
+
+  void _syncPage() {
+    if (flow.session != null) _pager.sync(flow.station.position);
   }
 
   void _titleBlur() {
@@ -64,7 +73,10 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) unawaited(flow.flush());
+    if (state != AppLifecycleState.resumed) {
+      _pager.reset(immediate: true);
+      unawaited(flow.flush());
+    }
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
@@ -102,10 +114,6 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
 
   Future<void> _navigate(int step) async {
     if (flow.navigationBlocked || _swiping) return;
-    _slideDirection =
-        SurvivalV2Station.fromStorage(step).position >= flow.station.position
-        ? 1
-        : -1;
     _unfocus();
     await flow.navigateTo(step);
   }
@@ -119,18 +127,24 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
     }
   }
 
-  Future<void> _swipe(int direction) async {
-    if (flow.editingNote || flow.navigationBlocked || _swiping) {
-      _drag.value = 0;
-      return;
-    }
-    setState(() => _swiping = true);
-    try {
-      _slideDirection = direction;
-      _unfocus();
-      if (direction > 0 &&
-          flow.station == SurvivalV2Station.writing &&
-          flow.requiresWritingChoice) {
+  bool _startsInSeek(PointerEvent event) =>
+      flow.station == SurvivalV2Station.writing &&
+      WritingPagerController.hitBox(_seekKey, event);
+
+  bool _canPreview(int position) =>
+      !flow.editingNote &&
+      !(SurvivalV2Station.ordered[position] == SurvivalV2Station.connect &&
+          flow.station != SurvivalV2Station.connect);
+
+  Future<bool> _swipe(int position) async {
+    if (flow.editingNote || flow.navigationBlocked || _swiping) return false;
+    final direction = position > flow.station.position ? 1 : -1;
+    _unfocus();
+    if (direction > 0 &&
+        flow.station == SurvivalV2Station.writing &&
+        flow.requiresWritingChoice) {
+      setState(() => _swiping = true);
+      try {
         final choice = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
@@ -154,120 +168,61 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
             ],
           ),
         );
-        if (!mounted) return;
-        if (choice == 'save') await _save();
-        if (choice == 'skip') await _skip();
-        return;
-      }
-      await flow.moveV2(direction);
-    } finally {
-      if (mounted) {
-        setState(() => _swiping = false);
-        _drag.value = 0;
+        if (!mounted) return false;
+        if (choice == 'save') return await _save();
+        if (choice == 'skip') {
+          _unfocus();
+          return await flow.skipWrite();
+        }
+        return false;
+      } finally {
+        if (mounted) setState(() => _swiping = false);
       }
     }
+    return flow.moveV2(direction);
   }
 
   Widget _swipeSurface(Widget child) => flow.editingNote
       ? child
-      : GestureDetector(
+      : _pager.wrap(
+          context,
+          child,
           key: const Key('survival-v2-swipe-surface'),
-          behavior: HitTestBehavior.translucent,
-          onHorizontalDragStart: (_) {
-            _dragging = !flow.navigationBlocked && !_swiping;
-            if (_dragging) _drag.value = 0;
-          },
-          onHorizontalDragUpdate: (details) {
-            if (_dragging) _drag.value += details.primaryDelta ?? 0;
-          },
-          onHorizontalDragCancel: () {
-            _dragging = false;
-            if (!_swiping) _drag.value = 0;
-          },
-          onHorizontalDragEnd: (details) {
-            if (!_dragging) return;
-            _dragging = false;
-            final speed = details.primaryVelocity ?? 0;
-            if (_drag.value.abs() >= 48 || speed.abs() >= 350) {
-              unawaited(
-                _swipe((_drag.value == 0 ? speed : _drag.value) < 0 ? 1 : -1),
-              );
-            } else {
-              _drag.value = 0;
-            }
-          },
-          child: Stack(
-            children: [
-              ValueListenableBuilder<double>(
-                valueListenable: _drag,
-                child: child,
-                builder: (context, drag, child) => AnimatedSlide(
-                  key: const Key('survival-v2-swipe-feedback'),
-                  duration: _dragging || MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 160),
-                  offset: Offset(
-                    MediaQuery.disableAnimationsOf(context)
-                        ? 0
-                        : (drag * .3 / MediaQuery.sizeOf(context).width).clamp(
-                            -.2,
-                            .2,
-                          ),
-                    0,
-                  ),
-                  child: child,
-                ),
-              ),
-              if (_swiping)
-                const Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: LinearProgressIndicator(
-                    value: 1,
-                    semanticsLabel: 'Lapozás folyamatban',
-                    key: Key('survival-v2-swipe-pending'),
-                  ),
-                ),
-            ],
-          ),
+          blocked: () => flow.navigationBlocked || _swiping,
+          onSelected: _swipe,
+          excludesStart: _startsInSeek,
+          canPreview: _canPreview,
         );
 
-  Widget _slide(Widget child, SurvivalV2Station station) => AnimatedSwitcher(
-    duration: MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 220),
-    // One editor controller owns a GlobalKey: rapid return must never retain
-    // its outgoing pane alongside the current pane.
-    layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),
-    transitionBuilder: (child, animation) => SlideTransition(
-      position: Tween<Offset>(
-        begin: Offset(_slideDirection.toDouble(), 0),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-      child: child,
-    ),
-    child: KeyedSubtree(key: ValueKey(station), child: child),
+  Widget _backdrop() => Stack(
+    fit: StackFit.expand,
+    children: [
+      for (final station in SurvivalV2Station.ordered)
+        if (station != SurvivalV2Station.writing)
+          _pager.translate(
+            station.position,
+            SurvivalArtwork(stage: station.artworkId),
+          ),
+    ],
   );
 
   Future<void> _skip() async {
-    _slideDirection = 1;
     _unfocus();
     await flow.skipWrite();
   }
 
-  Future<void> _save() async {
-    _slideDirection = 1;
+  Future<bool> _save() async {
     _editor?.setReadOnly(true);
     final saved = flow.editingNote
         ? await flow.saveNote()
         : await flow.saveAndNext();
-    if (!mounted) return;
+    if (!mounted) return false;
     _editor?.setReadOnly(false);
     if (saved) {
       _unfocus();
       if (flow.editingNote) await _close();
     }
+    return saved;
   }
 
   Future<void> _restart() async {
@@ -282,7 +237,6 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
   }
 
   Future<void> _assess(Reassessment answer) async {
-    _slideDirection = 1;
     if (!await flow.answerV2(answer) || !mounted) return;
     if (answer == Reassessment.relieved) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -310,7 +264,8 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
     _title?.dispose();
     _titleFocus.dispose();
     _scroll.dispose();
-    _drag.dispose();
+    flow.removeListener(_syncPage);
+    _pager.dispose();
     flow.dispose();
     super.dispose();
   }
@@ -436,8 +391,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
       ],
     ),
   );
-  Widget _stage(HajnalStyle style) {
-    final station = flow.station;
+  Widget _stage(HajnalStyle style, SurvivalV2Station station) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
       child: Column(
@@ -496,7 +450,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
             ),
             const SizedBox(height: 32),
             SurvivalBreathingCircle(
-              paused: flow.session!.breathingPaused,
+              paused: flow.station != station || flow.session!.breathingPaused,
               onToggle: flow.toggleBreathing,
             ),
           ],
@@ -676,6 +630,68 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
     );
   }
 
+  Widget _writing(double progress) {
+    return WritingEditorPane(
+      editor: _editor!,
+      title: _title!,
+      titleFocus: _titleFocus,
+      focusMode: _mode,
+      progress: progress,
+      saving: flow.saving,
+      titleHint: 'Írd ki, ami benned van',
+      onTitleChanged: flow.setTitle,
+      onChanged: (v) => flow.setNote(v.plainText, document: v.json),
+      focusAction: PopupMenuButton<String>(
+        tooltip: 'Írás műveletei',
+        icon: const Icon(Icons.more_horiz),
+        onSelected: (value) {
+          if (value == 'help') {
+            unawaited(showPanicHelp(context, widget.panic));
+          } else {
+            _unfocus();
+          }
+        },
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 'done', child: Text('Gépelés bezárása')),
+          PopupMenuItem(value: 'help', child: Text('Segítséget kérek')),
+        ],
+      ),
+      onClose: () => unawaited(_close()),
+      prompts: const [
+        'Mi az, amit most érzel?',
+        'Mire lenne most szükséged?',
+        'Mi segítene a következő néhány percben?',
+      ],
+      voiceActive: flow.voice?.recording == true || flow.voice?.busy == true,
+      voiceButton: flow.voice == null
+          ? null
+          : VoiceMemoFloatingControl(
+              voice: flow.voice!,
+              saving: flow.saving,
+              start: flow.startVoice,
+              stop: flow.stopVoice,
+            ),
+      memos: flow.voice == null || flow.voiceOwner == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: VoiceMemosPanel(
+                voice: flow.voice!,
+                owner: flow.voiceOwner!,
+                saving: flow.saving,
+                compact: true,
+                seekTrackKey: _seekKey,
+                start: flow.startVoice,
+                stop: flow.stopVoice,
+                play: flow.playVoice,
+                remove: flow.deleteVoice,
+                rename: flow.renameVoice,
+                recover: flow.recoverVoice,
+              ),
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([
@@ -727,82 +743,23 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
           wrapScroll: _swipeSurface,
           error: flow.error is PanicDraftConflict ? null : flow.error,
           actions: _actions(),
-          backdrop: writing ? null : SurvivalArtwork(stage: station.artworkId),
-          artwork: writing ? const SurvivalWritingArtwork() : null,
-          bodyBuilder: (context, focus, progress) => _slide(
-            !writing
-                ? _stage(style)
-                : WritingEditorPane(
-                    protectHorizontalInput: true,
-                    editor: _editor!,
-                    title: _title!,
-                    titleFocus: _titleFocus,
-                    focusMode: _mode,
-                    progress: progress,
-                    saving: flow.saving,
-                    titleHint: 'Írd ki, ami benned van',
-                    onTitleChanged: flow.setTitle,
-                    onChanged: (v) =>
-                        flow.setNote(v.plainText, document: v.json),
-                    focusAction: PopupMenuButton<String>(
-                      tooltip: 'Írás műveletei',
-                      icon: const Icon(Icons.more_horiz),
-                      onSelected: (value) {
-                        if (value == 'help') {
-                          unawaited(showPanicHelp(context, widget.panic));
-                        } else {
-                          _unfocus();
-                        }
-                      },
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(
-                          value: 'done',
-                          child: Text('Gépelés bezárása'),
-                        ),
-                        PopupMenuItem(
-                          value: 'help',
-                          child: Text('Segítséget kérek'),
-                        ),
-                      ],
-                    ),
-                    onClose: () => unawaited(_close()),
-                    prompts: const [
-                      'Mi az, amit most érzel?',
-                      'Mire lenne most szükséged?',
-                      'Mi segítene a következő néhány percben?',
-                    ],
-                    voiceActive:
-                        flow.voice?.recording == true ||
-                        flow.voice?.busy == true,
-                    voiceButton: flow.voice == null
-                        ? null
-                        : VoiceMemoFloatingControl(
-                            voice: flow.voice!,
-                            saving: flow.saving,
-                            start: flow.startVoice,
-                            stop: flow.stopVoice,
-                          ),
-                    memos: flow.voice == null || flow.voiceOwner == null
-                        ? null
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: VoiceMemosPanel(
-                              voice: flow.voice!,
-                              owner: flow.voiceOwner!,
-                              saving: flow.saving,
-                              compact: true,
-                              seekTrackKey: _seekKey,
-                              start: flow.startVoice,
-                              stop: flow.stopVoice,
-                              play: flow.playVoice,
-                              remove: flow.deleteVoice,
-                              rename: flow.renameVoice,
-                              recover: flow.recoverVoice,
-                            ),
-                          ),
-                  ),
-            station,
+          backdrop: _backdrop(),
+          artwork: _pager.translate(
+            SurvivalV2Station.writing.position,
+            const SurvivalWritingArtwork(),
           ),
+          bodyBuilder: (context, focus, progress) => flow.editingNote
+              ? _writing(progress)
+              : _pager.view([
+                  for (final station in SurvivalV2Station.ordered)
+                    if (station == SurvivalV2Station.writing)
+                      WritingPagerPage(child: _writing(progress))
+                    else
+                      IgnorePointer(
+                        ignoring: station != flow.station,
+                        child: _stage(style, station),
+                      ),
+                ]),
         ),
       );
     },

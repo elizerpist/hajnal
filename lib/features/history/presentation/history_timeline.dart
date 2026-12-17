@@ -225,140 +225,153 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
                         }
                         return false;
                       },
-                      child: ScrollablePositionedList.builder(
-                        key: const Key('history-positioned-list'),
-                        itemScrollController: _scroll,
-                        itemPositionsListener: _positions,
-                        itemCount: _index.rows.length,
-                        addAutomaticKeepAlives: false,
-                        physics: indexed
-                            ? const BouncingScrollPhysics(
-                                parent: AlwaysScrollableScrollPhysics(),
-                              )
-                            : null,
-                        padding: indexed
-                            ? EdgeInsets.zero
-                            : const EdgeInsets.only(bottom: 16),
-                        itemBuilder: (context, index) {
-                          final row = _index.rows[index];
-                          final spine =
-                              widget.layout == HistoryListLayout.dateSpine;
-                          Widget child;
-                          switch (row.kind) {
-                            case HistoryTimelineRowKind.month:
-                              child = (band || indexed)
-                                  ? const SizedBox(height: 4)
-                                  : Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                      ),
-                                      child: Text(
-                                        MaterialLocalizations.of(
-                                          context,
-                                        ).formatMonthYear(row.date),
-                                        style: HistoryVisual.monthTitle(style),
-                                      ),
-                                    );
-                            case HistoryTimelineRowKind.day:
-                              child = spine
-                                  ? const SizedBox.shrink()
-                                  : Padding(
-                                      padding: const EdgeInsets.only(
-                                        top: 14,
-                                        bottom: 8,
-                                      ),
-                                      child: Text(
-                                        DateFormat(
-                                          'MMMM d. · EEEE',
-                                          local,
-                                        ).format(row.date),
-                                        style: HistoryVisual.dayTitle(style),
-                                      ),
-                                    );
-                            case HistoryTimelineRowKind.event:
-                              child = Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: HistoryEventTile(
-                                  key: ValueKey(historyEventKey(row.event!)),
-                                  event: row.event!,
-                                  active: widget.active,
-                                  showDate: false,
-                                  filter: widget.filter,
-                                  onTypeTap: widget.onTypeTap,
-                                  onPanicNote: widget.onPanicNote,
-                                  onReflection: widget.onReflection,
-                                  onMeeting: widget.onMeeting,
-                                  onPractice: widget.onPractice,
-                                  onRename: widget.onRename,
-                                  controller: widget.controller,
-                                  voice: widget.voice,
-                                  onDelete: widget.onDelete,
-                                ),
-                              );
-                              if (spine) {
-                                child = Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    SizedBox(
-                                      width: HistoryVisual.spineWidth(context),
-                                      child: row.firstInDay
-                                          ? Semantics(
-                                              header: true,
-                                              label: MaterialLocalizations.of(
-                                                context,
-                                              ).formatFullDate(row.date),
-                                              child: ExcludeSemantics(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      '${row.date.day}',
-                                                      style:
-                                                          HistoryVisual.dayNumber(
-                                                            style,
-                                                          ),
-                                                    ),
-                                                    Text(
-                                                      DateFormat(
-                                                        'E',
-                                                        local,
-                                                      ).format(row.date),
-                                                      style:
-                                                          HistoryVisual.caption(
-                                                            style,
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            )
-                                          : null,
-                                    ),
-                                    Expanded(
-                                      child: Container(
-                                        padding: const EdgeInsets.only(left: 8),
-                                        decoration: BoxDecoration(
-                                          border: Border(
-                                            left: BorderSide(
-                                              color: style
-                                                  .color('accent')
-                                                  .withValues(alpha: .4),
-                                            ),
+                      child: ScrollConfiguration(
+                        behavior: ScrollConfiguration.of(
+                          context,
+                        ).copyWith(overscroll: false),
+                        child: ScrollablePositionedList.builder(
+                          key: const Key('history-positioned-list'),
+                          itemScrollController: _scroll,
+                          itemPositionsListener: _positions,
+                          itemCount: _index.rows.length,
+                          addAutomaticKeepAlives: false,
+                          physics: indexed
+                              ? const BouncingScrollPhysics(
+                                  parent: AlwaysScrollableScrollPhysics(),
+                                )
+                              : null,
+                          padding: indexed
+                              ? EdgeInsets.zero
+                              : const EdgeInsets.only(bottom: 16),
+                          itemBuilder: (context, index) {
+                            final row = _index.rows[index];
+                            final spine =
+                                widget.layout == HistoryListLayout.dateSpine;
+                            Widget child;
+                            switch (row.kind) {
+                              case HistoryTimelineRowKind.month:
+                                child = (band || indexed)
+                                    ? const SizedBox(height: 4)
+                                    : Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
+                                        child: Text(
+                                          MaterialLocalizations.of(
+                                            context,
+                                          ).formatMonthYear(row.date),
+                                          style: HistoryVisual.monthTitle(
+                                            style,
                                           ),
                                         ),
-                                        child: child,
-                                      ),
-                                    ),
-                                  ],
+                                      );
+                              case HistoryTimelineRowKind.day:
+                                child = spine
+                                    ? const SizedBox.shrink()
+                                    : Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 14,
+                                          bottom: 8,
+                                        ),
+                                        child: Text(
+                                          DateFormat(
+                                            'MMMM d. · EEEE',
+                                            local,
+                                          ).format(row.date),
+                                          style: HistoryVisual.dayTitle(style),
+                                        ),
+                                      );
+                              case HistoryTimelineRowKind.event:
+                                child = Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: HistoryEventTile(
+                                    key: ValueKey(historyEventKey(row.event!)),
+                                    event: row.event!,
+                                    active: widget.active,
+                                    showDate: false,
+                                    filter: widget.filter,
+                                    onTypeTap: widget.onTypeTap,
+                                    onPanicNote: widget.onPanicNote,
+                                    onReflection: widget.onReflection,
+                                    onMeeting: widget.onMeeting,
+                                    onPractice: widget.onPractice,
+                                    onRename: widget.onRename,
+                                    controller: widget.controller,
+                                    voice: widget.voice,
+                                    onDelete: widget.onDelete,
+                                  ),
                                 );
-                              }
-                          }
-                          return KeyedSubtree(
-                            key: ValueKey(('timeline-row', row.key)),
-                            child: child,
-                          );
-                        },
+                                if (spine) {
+                                  child = Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        width: HistoryVisual.spineWidth(
+                                          context,
+                                        ),
+                                        child: row.firstInDay
+                                            ? Semantics(
+                                                header: true,
+                                                label: MaterialLocalizations.of(
+                                                  context,
+                                                ).formatFullDate(row.date),
+                                                child: ExcludeSemantics(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        '${row.date.day}',
+                                                        style:
+                                                            HistoryVisual.dayNumber(
+                                                              style,
+                                                            ),
+                                                      ),
+                                                      Text(
+                                                        DateFormat(
+                                                          'E',
+                                                          local,
+                                                        ).format(row.date),
+                                                        style:
+                                                            HistoryVisual.caption(
+                                                              style,
+                                                            ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              )
+                                            : null,
+                                      ),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.only(
+                                            left: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            border: Border(
+                                              left: BorderSide(
+                                                color: style
+                                                    .color('accent')
+                                                    .withValues(alpha: .4),
+                                              ),
+                                            ),
+                                          ),
+                                          child: child,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
+                            }
+                            return KeyedSubtree(
+                              key: ValueKey(('timeline-row', row.key)),
+                              child: child,
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),

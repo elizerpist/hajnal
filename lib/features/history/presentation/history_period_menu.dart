@@ -47,11 +47,27 @@ class HistoryPeriodMenu extends StatelessWidget {
             );
           case _PeriodAction.delete:
             if (!canDelete) return;
+            String warning;
+            try {
+              warning = await controller.hiddenPeriodDeletionWarning(period.id);
+            } catch (_) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Az időszak tételei nem ellenőrizhetők. Próbáld újra.',
+                    ),
+                  ),
+                );
+              }
+              return;
+            }
+            if (!context.mounted) return;
             await confirmHistoryDeletion(
               context,
               title: 'Időszak törlése?',
               message:
-                  '${historyDate(context, period.start)} – ${historyDate(context, period.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma, Gyakorlat és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.',
+                  '${historyDate(context, period.start)} – ${historyDate(context, period.closedAt!.toLocal())}\n\nAz időszak és valamennyi hozzá tartozó jegyzet, reflexió, gyűlésrészvétel, szponzorral megbeszélt téma, Gyakorlat és hangmemó végleg törlődik. A gyűlések ütemezése megmarad.${warning.isEmpty ? '' : '\n\n$warning'}',
               action: 'Időszak törlése',
               onConfirm: () => controller.deletePeriod(period.id),
             );

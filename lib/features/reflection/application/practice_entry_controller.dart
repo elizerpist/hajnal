@@ -1,3 +1,4 @@
+import '../domain/practice_answer_rules.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../../core/editor/application/draft_saver.dart';
@@ -72,6 +73,9 @@ class PracticeEntryController extends ChangeNotifier {
       try {
         if (!await flush()) {
           return false;
+        }
+        if (!practiceAnswerCompletionAllowed(_entry!.answer, _entry!.note)) {
+          throw const PracticeAnswerRequired();
         }
         await _store.save(_entry!);
         _error = null;

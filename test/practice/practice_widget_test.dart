@@ -199,8 +199,8 @@ void main() {
     await tester.ensureVisible(find.text('Segíts elindulni'));
     await tester.tap(find.text('Segíts elindulni'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Apró lépés'));
-    await tester.tap(find.text('Apró lépés'));
+    await tester.ensureVisible(find.byTooltip('Másik kérdés'));
+    await tester.tap(find.byTooltip('Másik kérdés'));
     await tester.pump();
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -317,7 +317,7 @@ void main() {
       );
       await tester.tap(find.text('Segíts elindulni'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Kérdés'));
+      await tester.tap(find.byTooltip('Másik kérdés'));
       await tester.pump();
       expect(find.text('Saját mondatom'), findsOneWidget);
       await tester.ensureVisible(find.text('Mentés későbbre'));

@@ -7,12 +7,40 @@ import '../../panic/data/panic_repository.dart';
 import '../../reflection/data/practice_entry_repository.dart';
 import '../../reflection/data/reflection_repository.dart';
 import '../../recovery/data/recovery_repository.dart';
+import '../../meetings/data/meeting_repository.dart';
 
 class HistoryRepository
-    implements HistoryStore, HistoryRenaming, HistoryPeriodRenaming {
+    implements
+        HistoryStore,
+        HistoryRenaming,
+        HistoryPeriodRenaming,
+        HistoryPeriodSummaryReader {
   HistoryRepository(this._db, {this.includeScrollFixture = false});
   final HajnalDatabase _db;
   final bool includeScrollFixture;
+
+  @override
+  Future<HistoryPeriodSummary> readPeriodSummary(
+    int periodId,
+  ) => _db.transaction(() async {
+    final row = await _db
+        .customSelect(
+          '''
+      SELECT
+        (SELECT COUNT(*) FROM sponsor_topics WHERE discussed_period_id = ?) AS sponsor_topics
+      FROM recovery_periods WHERE id = ? AND closed_at_utc IS NOT NULL
+      ''',
+          variables: [Variable.withInt(periodId), Variable.withInt(periodId)],
+        )
+        .getSingleOrNull();
+    if (row == null) throw StateError('A lezárt időszak már nem található.');
+    return HistoryPeriodSummary(
+      meetings: (await MeetingRepository(
+        _db,
+      ).periodDeletionOccurrenceIds(periodId)).length,
+      sponsorTopics: row.read<int>('sponsor_topics'),
+    );
+  });
 
   @override
   Future<void> renamePeriod(int id, String title) =>

@@ -645,6 +645,7 @@ class _BootstrapState extends State<_Bootstrap> {
     final controller = HistoryController(
       history,
       DateTime.now,
+      modules: widget.onboardingStore?.watchModules(),
       deletion: widget.historyDeletion,
       renaming: history is HistoryRenaming ? history as HistoryRenaming : null,
       periodRenaming: history is HistoryPeriodRenaming

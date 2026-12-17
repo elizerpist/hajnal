@@ -1,38 +1,31 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/material.dart';
 import '../../../core/artwork/practice_artwork.dart';
-import '../../../core/theme/practice_visual.dart';
+import '../../../core/editor/presentation/starter_question_row.dart';
+import '../../../core/theme/domain/style_roles.dart';
+import '../../../core/theme/hajnal_theme.dart';
 import '../application/practice_controller.dart';
 import '../application/practice_store.dart';
 
 class _Prompt {
-  const _Prompt(this.name, this.subtitle, this.question, this.icon);
-  final String name, subtitle, question;
-  final String icon;
+  const _Prompt(this.question, this.icon);
+  final String question, icon;
 }
 
 const _prompts = [
   _Prompt(
-    'Felismerés',
-    'Amit észrevettem',
     'Mit vettél észre magadon?',
     'assets/artwork/practice/practice_sprout.png',
   ),
   _Prompt(
-    'Iránytű',
-    'Ami fontos nekem',
     'Mi fontos neked ebben a helyzetben?',
     'assets/artwork/practice/prompts/compass.svg',
   ),
   _Prompt(
-    'Kérdés',
-    'Amin gondolkodom',
     'Milyen kérdést vinnél ma magaddal?',
     'assets/artwork/practice/prompts/question.svg',
   ),
   _Prompt(
-    'Apró lépés',
-    'Amit kipróbálok',
     'Mit próbálnál ki legközelebb?',
     'assets/artwork/practice/prompts/footsteps.svg',
   ),
@@ -59,53 +52,36 @@ class _PracticeEditorState extends State<PracticeEditor> {
   late final TextEditingController title = TextEditingController(
     text: widget.card?.title ?? '',
   );
-  int? selected;
-  bool expanded = false;
-  String? insertedPrefix;
+  final _textFocus = FocusNode();
+  int? _promptIndex;
+
   @override
   void initState() {
     super.initState();
     text.addListener(_refresh);
     title.addListener(_refresh);
-    selected = _prompts.indexWhere((p) => p.name == widget.card?.promptKind);
-    if (selected == -1) selected = null;
   }
 
-  void _refresh() {
-    setState(() {});
-  }
+  void _refresh() => setState(() {});
 
   @override
   void dispose() {
     text.removeListener(_refresh);
     title.removeListener(_refresh);
+    _textFocus.dispose();
     text.dispose();
     title.dispose();
     super.dispose();
   }
 
   bool get valid => widget.controller.canSave(text.text, title.text);
-  void choose(int index) {
-    final replacement =
-        text.text.trim().isEmpty || text.text.trim() == insertedPrefix;
-    setState(() {
-      selected = index;
-      if (replacement) {
-        insertedPrefix = widget.controller.promptPrefix(_prompts[index].name);
-        text.value = TextEditingValue(
-          text: insertedPrefix!,
-          selection: TextSelection.collapsed(offset: insertedPrefix!.length),
-        );
-      }
-    });
-  }
 
   Future<void> save(bool activate) async {
     if (!valid) return;
     final content = PracticeContent(
       text: text.text,
       title: title.text.trim(),
-      promptKind: selected == null ? null : _prompts[selected!].name,
+      promptKind: widget.card?.promptKind,
     );
     final success = widget.card == null
         ? await widget.controller.add(content, activate)
@@ -113,62 +89,9 @@ class _PracticeEditorState extends State<PracticeEditor> {
     if (success && mounted) widget.onBack();
   }
 
-  Widget _promptArtwork(int index, double size) =>
-      _prompts[index].icon.endsWith('.svg')
-      ? SvgPicture.asset(_prompts[index].icon, width: size, height: size)
-      : Image.asset(_prompts[index].icon, width: size, height: size);
-
-  Widget _promptTile(BuildContext context, int i) => Semantics(
-    button: true,
-    selected: selected == i,
-    label: '${_prompts[i].name}: ${_prompts[i].subtitle}',
-    child: InkWell(
-      onTap: () => choose(i),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: PracticeVisual.lavender(context),
-          borderRadius: PracticeVisual.promptRadius,
-          border: Border.all(
-            color: selected == i
-                ? PracticeVisual.accent(context)
-                : PracticeVisual.border(context),
-          ),
-        ),
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _promptArtwork(i, 30),
-                    Text(_prompts[i].name, textAlign: TextAlign.center),
-                    Text(
-                      _prompts[i].subtitle,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (selected == i)
-              Positioned(
-                top: 2,
-                right: 2,
-                child: Icon(
-                  Icons.check,
-                  size: 16,
-                  color: PracticeVisual.accent(context),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
+  Widget _promptArtwork(int index) => _prompts[index].icon.endsWith('.svg')
+      ? SvgPicture.asset(_prompts[index].icon, width: 20, height: 20)
+      : Image.asset(_prompts[index].icon, width: 20, height: 20);
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -200,81 +123,72 @@ class _PracticeEditorState extends State<PracticeEditor> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           const SizedBox(height: 12),
-          Text(
-            selected == null
-                ? 'Mit írnál magadnak?'
-                : _prompts[selected!].question,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
           TextField(
             key: const Key('practice-title'),
             controller: title,
+            enabled: !widget.controller.saving,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Cím'),
+            style: HajnalStyle.of(context).text(TextRole.title1),
+            decoration: const InputDecoration(
+              hintText: 'Adj címet a kártyának',
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => _textFocus.requestFocus(),
           ),
           const SizedBox(height: 8),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: PracticeVisual.field(context),
-              borderRadius: PracticeVisual.fieldRadius,
+          if (_promptIndex == null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => _promptIndex = 0),
+                child: const Text('Segíts elindulni'),
+              ),
+            )
+          else
+            StarterQuestionRow(
+              text: _prompts[_promptIndex!].question,
+              icon: _promptArtwork(_promptIndex!),
+              onNext: () => setState(
+                () => _promptIndex = (_promptIndex! + 1) % _prompts.length,
+              ),
+              onHide: () => setState(() => _promptIndex = null),
             ),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: 4,
-                  bottom: 0,
+          const SizedBox(height: 8),
+          Stack(
+            children: [
+              Positioned(
+                right: 4,
+                bottom: 0,
+                child: IgnorePointer(
                   child: Opacity(
                     opacity: .35,
-                    child: selected == null
-                        ? Image.asset(
-                            PracticeArtwork.forId(widget.card?.id ?? 2).image,
-                            width: 65,
-                            height: 65,
-                          )
-                        : _promptArtwork(selected!, 65),
+                    child: Image.asset(
+                      PracticeArtwork.forId(widget.card?.id ?? 2).image,
+                      key: const Key('practice-editor-motif'),
+                      width: 65,
+                      height: 65,
+                    ),
                   ),
-                ),
-                TextField(
-                  key: const Key('practice-text'),
-                  controller: text,
-                  minLines: 3,
-                  maxLines: 5,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.all(14),
-                  ),
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ],
-            ),
-          ),
-          TextButton.icon(
-            onPressed: () => setState(() => expanded = !expanded),
-            icon: const Icon(Icons.lightbulb_outline),
-            label: Row(
-              children: [
-                const Expanded(child: Text('Segíts elindulni')),
-                Icon(expanded ? Icons.expand_less : Icons.expand_more),
-              ],
-            ),
-          ),
-          if (expanded) ...[
-            for (var row = 0; row < 2; row++) ...[
-              if (row > 0) const SizedBox(height: 6),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var col = 0; col < 2; col++) ...[
-                      if (col > 0) const SizedBox(width: 6),
-                      Expanded(child: _promptTile(context, row * 2 + col)),
-                    ],
-                  ],
                 ),
               ),
+              TextField(
+                key: const Key('practice-text'),
+                controller: text,
+                focusNode: _textFocus,
+                enabled: !widget.controller.saving,
+                minLines: 3,
+                maxLines: 5,
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
             ],
-          ],
+          ),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: !valid || widget.controller.saving

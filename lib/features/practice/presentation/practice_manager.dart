@@ -83,28 +83,34 @@ class _PracticeManagerState extends State<PracticeManager> {
     borderRadius: PracticeVisual.activeRadius,
     child: Padding(
       padding: const EdgeInsets.all(9),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
+      child: SizedBox(
+        height: 72 * MediaQuery.textScalerOf(context).scale(14) / 14,
         child: Row(
           children: [
             _Artwork(id: active?.id ?? 0),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('MOST GYAKORLOM', style: PracticeVisual.label(context)),
+                  Text(
+                    'MOST GYAKORLOM',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PracticeVisual.label(context),
+                  ),
                   Text(
                     active?.label ?? 'Most nincs aktív gyakorlatod.',
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: PracticeVisual.cardTitle(context),
                   ),
                   Text(
-                    active?.sourceName ??
-                        (active == null
-                            ? 'Válassz egyet a kártyáid közül.'
-                            : 'Saját kártya'),
+                    active?.text ?? 'Válassz egyet a kártyáid közül.',
+                    key: const Key('practice-active-excerpt'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: PracticeVisual.caption(context),
                   ),
                 ],
