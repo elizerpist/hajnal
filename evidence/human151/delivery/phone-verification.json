@@ -1,0 +1,20 @@
+{
+  "verifiedAtUtc": "2026-12-17T20:34:16.210575+00:00",
+  "phonePath": "/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_792a8c368ba1.apk",
+  "sizeBytes": 433029477,
+  "sha256": "daddc86097833450e2a93d3145ad954dc227a3093a1bdd83c42d7e7eb9632674",
+  "signingCertificateSha256": "1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383",
+  "apkSignatureV2Verified": true,
+  "package": "hu.elizerpist.hajnal",
+  "versionCode": 151,
+  "versionName": "1.0.0",
+  "sourceSha": "792a8c368ba1824f93acbd2a80a2a0b35c0d5b5f",
+  "embeddedSourceShaVerified": true,
+  "arm64Supported": true,
+  "publicHeadHttpStatus": 200,
+  "directDownloadUrl": "https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-792a8c368ba1/hajnal_S0_HUMAN_792a8c368ba1.apk",
+  "actionsUrl": "https://github.com/elizerpist/hajnal/actions/runs/50145231191",
+  "fullCiTestsPassed": 1888,
+  "targetedTestsPassed": 29,
+  "physicalAppReinstallExportImportTested": false
+}

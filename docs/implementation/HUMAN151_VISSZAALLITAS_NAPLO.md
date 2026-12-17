@@ -1,5 +1,8 @@
 # HUMAN151 – újratelepítés utáni visszaállítás
 
+**Átadás kész: a HUMAN151 APK a telefon Download/fluvi mappájában, a teljes
+fájl SHA-256-, aláíró-, verzió- és forrásazonossága ellenőrizve.**
+
 ## Forrás és diagnózis
 
 - Felhasználói hibajelentés: export után újratelepített app nem tud importálni.
@@ -39,7 +42,7 @@ Az összefüggő kis javítást inline végzem; a delegálás itt többlet lenne
 | R151-1 | felhasználó / screenshot, repository + Android sync | mérhető gyökérok; korábbi kódon piros reprodukció | sandbox jogosultság + meglévő restart teszt | DONE |
 | R151-2 | felhasználó + spec13 / snapshot repository | korábbi titkosított export friss DB-vel és új kulcstárral visszaállítható | valódi archive+SQLite, forrásadatok/hangbájtok, zár kikapcsolva marad | DONE |
 | R151-3 | adatbiztonság / közös replace és recovery | korábban megszakadt csere rollbackje is működik, fsync és validálás megmarad | restart/recovery tesztek és célzott boundary | DONE |
-| R151-4 | felhasználó / kiadás | aláírt rátelepíthető HUMAN151, pontos SHA, teljes kapu, telefonos fájl hash/aláírás | approved HUMAN workflow, tényleges letöltés Download/fluvi | NOT DONE |
+| R151-4 | felhasználó / kiadás | aláírt rátelepíthető HUMAN151, pontos SHA, teljes kapu, telefonos fájl hash/aláírás | approved HUMAN workflow, tényleges letöltés Download/fluvi | DONE |
 
 A fizikai Hajnal export/import próbája külön bizonyítás; az automatizált,
 eldobható adatbázisos tesztet nem nevezzük telefonos alkalmazáspróbának.
@@ -73,3 +76,52 @@ Bizonyítékok: [piros](../../evidence/human151/restore/reinstall-red.log),
 [zöld](../../evidence/human151/restore/targeted-green.log),
 [elemzés](../../evidence/human151/restore/analyze.log),
 [telefon jogosultsági mérés](../../evidence/human151/restore/android-sandbox-permissions.json).
+
+## Kiadás – sikeres
+
+- Pusholt pontos buildforrás: `792a8c368ba1824f93acbd2a80a2a0b35c0d5b5f`.
+- HUMAN151, normál `lib/main.dart`, rögzített SDK és változatlan teljes kapuk.
+- [Egyetlen indított Actions-futás](https://github.com/elizerpist/hajnal/actions/runs/50145231191),
+  indítás: 2026-12-17 20:02:36 UTC.
+- A kötelező workflow-ref fast-forwarddal ugyanarra a SHA-ra került; az aktív
+  munkaág megmaradt. Nincs reset, force-push vagy külön natív/vizuális audit.
+- A workflow és a tényleges telefonos letöltés, hash/aláírás-ellenőrzés sikeres.
+
+
+## Végleges APK és bizonyítás
+
+- **VersionCode: 151**, versionName 1.0.0, csomag `hu.elizerpist.hajnal`.
+- Buildforrás: `792a8c368ba1824f93acbd2a80a2a0b35c0d5b5f`.
+- [Közvetlen APK](https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-792a8c368ba1/hajnal_S0_HUMAN_792a8c368ba1.apk).
+- Telefon: `/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_792a8c368ba1.apk`.
+- Méret: **433029477 bájt**. Nyilvános link HEAD: **HTTP200**;
+  két sikeres HTTP206 átvitelből a teljes APK összeállítva, telefonon újraolvasva.
+- APK SHA-256: `daddc86097833450e2a93d3145ad954dc227a3093a1bdd83c42d7e7eb9632674`.
+  A telefonon olvasott teljes hash egyezik a CI-, candidate- és GitHub asset digesttel.
+- `apksigner verify`: **Verifies, v2=true, 1 signer**, signer SHA-256:
+  `1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`.
+  Egyezik a HUMAN150 aláírójával, 151 > 150; ARM64 támogatott.
+  A manifestben szereplő teljes forrás-SHA is ellenőrizve.
+- Telefonos fájlellenőrzés: **2026-12-17 20:34:16 UTC**.
+- [Actions 50145231191](https://github.com/elizerpist/hajnal/actions/runs/50145231191):
+  **success**, egyetlen futás, attempt1, minden lépés zöld.
+- Teljes CI: **1888/1888 PASS**, 13:28 tesztidő; analyze **No issues found (39.0s)**;
+  generált DB és v25 schema-diff kapu zöld. Teljes forráskapu 19:30,
+  aláírt build 20:23:29–20:27:16 UTC. Nincs újrafuttatás vagy kapulazítás.
+
+[Telefonos ellenőrzés](../../evidence/human151/delivery/phone-verification.json),
+[CI-eredmény](../../evidence/human151/delivery/ci-success.json),
+[CI-kivonat](../../evidence/human151/delivery/ci-verification-summary.txt),
+[aláírás](../../evidence/human151/delivery/signature.txt),
+[APK-azonosság](../../evidence/human151/delivery/badging.txt).
+
+A piros/zöld automatizált reprodukció valódi libsodium-konténert, SQLite DB-t,
+friss telepítési adatbázist, üres secure-store-t és a natív adapter sandbox-
+szülőkorlátját használta. A fizikai Hajnal alkalmazásban az újratelepítés és
+saját adatokat tartalmazó export/import próba **nem futott le**; ezt nem
+állítjuk igazoltnak. A telefonos fájlátadás nem jelent automatikus telepítést.
+A korábban megszakadt csere helyreállítási útja ugyanazon javított repositoryt
+használja, külön restart esetekben zöld. Nincs új séma, fájlformátum vagy PIN-szabály.
+
+Ez az átadási napló és az APK-ellenőrzési evidence külön dokumentációs commit;
+**nem új buildforrás, nem indítunk rá új APK-t**.

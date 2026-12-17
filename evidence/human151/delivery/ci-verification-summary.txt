@@ -1,0 +1,4 @@
+human-candidate	Verify final source and schema once before the build	2026-12-17T20:06:06.0454968Z No issues found! (ran in 39.0s)
+human-candidate	Verify final source and schema once before the build	2026-12-17T20:20:43.9784700Z 13:28 +1888: All tests passed!
+human-candidate	Verify final source and schema once before the build	2026-12-17T20:23:29.5256389Z Wrote to /home/runner/work/_temp/***-schema/drift_schema_v25.json
+human-candidate	Build signed HUMAN APK	2026-12-17T20:27:15.7990266Z ✓ Built build/app/outputs/flutter-apk/app-profile.apk (433.0MB)
