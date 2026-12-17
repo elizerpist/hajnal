@@ -562,3 +562,28 @@ formázva, második format-check **0 changed, exit0**. A diff csak sortörés é
 ugyanazon expect hívás trailing commája; nincs tesztgyengítés vagy alkalmazás-,
 natív-, függőség- vagy sémaváltozás. A 84/84 bizonyítás nem lett újrafuttatva.
 A javított commit új exact-SHA futást kap, ugyanazzal a teljes kiadási kapuval.
+
+### Második futás: zöld tesztek, schema CLI fájlnév-inferencia
+
+[50109257431](https://github.com/elizerpist/hajnal/actions/runs/50109257431),
+forrás `e6595424182f51827a6e0038602921c63ff78ef1`, job154501518030.
+Formázás775 fájl/0 változás, statikus elemzés0jelzés/28.3s, **1887/1887 Flutter
+PASS, 10:44**; build_runner lefutott, a generált DB-kódban nem volt eltérés.
+A sémadump a könyvtárból automatikus fájlnév-képzésnél állt meg:
+`Target is a directory and the schema version could not be read from the database class`.
+A drift_dev2.30.0 DumpSchemaCommand a getter közös konstansra delegálását nem
+oldja fel a verzió-inferenciánál. A kiadási script most a CLI által támogatott
+explicit `drift_schema_v25.json` célfájlt adja. Az eredeti teljes schema writer
+és v25 referencia-diff változatlan. A konstans25 és getter-delegálás szerződését
+a meglévő backup/alkony/daily boundary tesztek is ellenőrzik; nincs séma- vagy
+verzióellenőrzés kihagyása.
+
+Kompakt tulajdonosi kapu: egyetlen gazda `scripts/ci_verify.sh`, a meglévő
+Drift schema writer újrahasználata; nincs alkalmazás-, natív-, függőség-,
+séma- vagy tesztfeltétel-változás. Célzott helyi bizonyítás a rögzített SDK-val:
+explicit sémadump + v25 referenciával diff **exit0/eltérés nélkül**;
+`WorkflowBoundaryTest.test_normal_gate_keeps_shared_build_and_draft_owners`
+**1/1 PASS**, git diff --check zöld. Log: schema-filename-check.log.
+Nincs új teljes helyi regresszió, tesztgyengítés vagy mérőharness. A változatlan
+alkalmazáskód teljes teszteredményének eredeti SHA-ja fent szerepel; az új
+pontos kiadási SHA a változatlan teljes workflow-kaput kapja.
