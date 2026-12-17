@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="920" viewBox="0 0 420 920" preserveAspectRatio="xMidYMax slice">
+  <title>Hajnal · Túlélőcsomag 2 · Lélegezz</title>
+  <defs>
+    <!-- Independent palette stops: plum, lilac, rose, peach, sage. -->
+    <linearGradient id="lilac" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#DCD0EC"/><stop offset="1" stop-color="#9B83BE"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FBE7DA"/><stop offset="1" stop-color="#D39AB6"/>
+    </linearGradient>
+    <linearGradient id="plum" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#A58ABB"/><stop offset="1" stop-color="#E9D8F1"/>
+    </linearGradient>
+    <linearGradient id="sage" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#A0AA8F"/><stop offset="1" stop-color="#DCE2C6"/>
+    </linearGradient>
+  </defs>
+  <!-- The live breathing circle is UI, not embedded in this artwork. -->
+  <g id="air" fill="none" stroke-linecap="round">
+    <path d="M-19 303C16 301 53 273 78 259C100 247 121 242 144 242" stroke="url(#lilac)" stroke-width="2" opacity=".34"/>
+    <path d="M-17 329C31 324 58 292 91 283" stroke="url(#rose)" stroke-width="1.5" opacity=".5"/>
+    <path d="M333 207C370 212 391 193 436 177" stroke="url(#rose)" stroke-width="2" opacity=".43"/>
+    <path d="M359 227C386 228 412 208 439 201" stroke="url(#lilac)" stroke-width="1.5" opacity=".31"/>
+    <path d="M405 672C372 667 358 655 337 646" stroke="url(#lilac)" stroke-width="1.5" opacity=".36"/>
+  </g>
+  <g id="low-horizons">
+    <path d="M0 764C67 734 114 746 181 779C260 818 338 764 420 741V920H0Z" fill="url(#rose)" opacity=".37"/>
+    <path d="M0 801C91 751 145 797 214 817C273 834 330 786 420 776V920H0Z" fill="url(#lilac)" opacity=".4"/>
+    <path d="M0 850C92 823 131 850 207 863C289 878 339 823 420 822V920H0Z" fill="url(#plum)" opacity=".29"/>
+    <path d="M-12 841C61 814 112 824 153 838M280 861C349 850 374 831 423 833" fill="none" stroke="#FFF8FC" stroke-width="1.6" opacity=".68"/>
+  </g>
+</svg>
