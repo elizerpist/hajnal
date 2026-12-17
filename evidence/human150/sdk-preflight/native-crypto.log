@@ -1,0 +1,17 @@
+Running build hooks...[sodium] WARNING: configure: WARNING: On this platform, SIGABRT cannot be caught using signal handlers.
+
+Running build hooks...{
+  "libsodium": "1.0.21",
+  "runtime": "3.11.1 (stable) (Tue Feb 24 00:03:07 2026 -0800) on \"linux_arm64\"",
+  "nativeArgon2idReference": "PASS",
+  "kdfMemoryBytes": 67108864,
+  "kdfOperations": 3,
+  "kdfMilliseconds": 432,
+  "roundTripBytes": 200003,
+  "leadingZeroPinAndWrongPin": "SodiumException",
+  "modifiedCiphertext": "SodiumException",
+  "truncatedByte": "SodiumException",
+  "missingFinalTag": "StreamClosedEarlyException",
+  "rssBytesAtCompletion": 260665344,
+  "status": "PASS"
+}

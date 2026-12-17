@@ -79,7 +79,7 @@ adatfolyama összefüggő, rootnál marad; nem osztjuk szét ugyanazt a helyreá
    egyetlen szerkesztő; F1–F3 a pager integráció után. Közös diff-review, egy
    összevont célzott ellenőrzés/vizuális kör, szükség esetén kötegelt korrekció.
 
-- [ ] Javítások integrációja és külön fix commit; nincs köztes APK.
+- [x] Javítások integrációja és külön fix commit; nincs köztes APK.
 - [ ] Mentés adatcore/container/recovery külön reviewzható commitokban.
 - [ ] Mentés UI/platform/boot integráció és célzott teljes adatbiztonsági bizonyítás.
 - [ ] Elfogadás újraolvasás, egy végleges HUMAN kiadási futás és letöltés.
@@ -102,11 +102,11 @@ még kulcsszármaztatás előtt elutasítunk. Kulcs32 bájt, libsodium Argon2id
 párhuzamosság1 a könyvtári API szerint (nem az RFC másik, p4 profiljának állítása).
 Legalább6 számjegyes, vezető nullát is őrző mentési PIN; hosszabb PIN ajánlott.
 
-Konkrét SDK-kompatibilis jelölt: `sodium 4.0.2+1` (libsodium Dart-kötés,
+Konkrét, a rögzített SDK-val ellenőrzött könyvtár: `sodium 4.0.2+1` (libsodium Dart-kötés,
 Android/iOS/Linux native build hook, minimum Dart3.11). A 4.1.5+1 minimum
 Dart3.14 követelménye miatt kizárt. A Flutter3.41.4/Dart3.11.1 alatti teljes
-alkalmazás-függőségfeloldás sikeres; a natív végrehajtási elővizsgálat még fut.
-A jelölt **könyvtári** XChaCha20-Poly1305
+alkalmazás-függőségfeloldás és a natív végrehajtási elővizsgálat is sikeres
+(részletek és korlátok lent). A csomag **könyvtári** XChaCha20-Poly1305
 secretstream chunked API-ja kötelező final taggel. Nincs saját kriptográfia,
 nonce-számítás vagy titkosítási chunk-protokoll. A nehéz műveletek worker
 isolate-ban, secure key lifecycle-lel futnak; mobil ARM64 környezetben a
@@ -336,3 +336,41 @@ A natív elővizsgálat külön cache-projektben, az alkalmazás teljes eredeti
 pubspec/lock készletével történik, SDK-frissítés és production dependency-módosítás
 nélkül. Nem készül emiatt külön aláírt build. Az app-zár fent javított döntése
 közvetlen felhasználói előírás, nem további jóváhagyásra váró kérdés.
+
+
+A felületi csomag commitja és pusholt forrása:
+`7a1be5e1178ea4c7714f340dc0e700d1da46d6ca`
+(`fix: refine history practice and shared writing navigation`).
+A távoli napló visszaolvasva ugyanerről a teljes SHA-ról. A forráság maradt
+`feat/hajnal-tulelocsomag-v2`; a buildet indító vezérlőágra nem történt push,
+workflow dispatch sem történt. A prompt egyetlen végső közös APK-t kér,
+ezért az önálló fix commit után nincs részleges APK.
+
+
+### SDK/native elővizsgálat eredménye és a javított kártya
+
+A sodium4.1.5+1 ténylegesen nem oldható fel a rögzített Dart3.11.1 SDK-val,
+a csomag saját pubspecje minimum3.14-et ír. A **sodium4.0.2+1** az eredeti
+alkalmazás összes dependency-jével feloldódott, `flutter pub get` exit0.
+A saját csomag-build hookja által fordított **libsodium1.0.21** natív műveletei
+is sikeresek (`dart run`,exit0), nem a telepített rendszerkönyvtárral helyettesítve.
+
+Argon2id13:64MiB,3ops,p1,32B kulcs,16B só; független natív referencia egyezik;
+**egy deriválás432ms** Ubuntu/proot ARM64 alatt. A200003 bájtos könyvtári
+secretstream round-trip pontos. A vezető nullát elvesztő rossz PIN, manipuláció,
+bájtcsonkolás és teljes final-tag blokk elhagyása mind elutasítva. Worker isolate
+és secure-key disposal a próba része. Ez nem Android/iOS APK-futtatás és nem a
+még meg nem írt teljes mentés konténerének vagy helyreállításának bizonyítása.
+
+Bizonyíték és reprodukció: `evidence/human150/sdk-preflight/README.md`,
+metaadatok, teljes lock-delta, feloldási/natív naplók és a szintetikus próba forrása.
+Nincs SDK-frissítés, production dependency-módosítás vagy külön aláírt build.
+A hooks/code_assets/objective_c szükséges korábbi verziói is látszanak a deltában;
+az összes közös függőség kötelező végső CI-je továbbra is hátravan.
+
+A korábbi jóváhagyási kérdés a 4.1.5+1 és kötelező friss app-PIN miatt már nem
+érvényes kártyára mutatott. A javított kártya fent az SDK-val ténylegesen próbált
+4.0.2+1 verziót és a felhasználó zárválasztást megőrző előírását tartalmazza.
+A zárszabályt és SDK-rögzítést nem kérjük újra. Jóváhagyásra a még nyitott
+crypto/container + készülékkulcsos egygenerációs rollback/recovery döntéscsomag
+marad, a rögzített prompt és a repo kifejezett architektúrakapuja szerint.

@@ -1,0 +1,139 @@
+{
+  "4.1.5+1": {
+    "version": "4.1.5+1",
+    "pubspec": {
+      "name": "sodium",
+      "cider": {
+        "link_template": {
+          "tag": "https://github.com/Skycoder42/libsodium_dart_bindings/releases/tag/sodium-v%tag%",
+          "diff": "https://github.com/Skycoder42/libsodium_dart_bindings/compare/sodium-v%from%...sodium-v%to%"
+        }
+      },
+      "hooks": {
+        "user_defines": {
+          "sodium": {
+            "skip_missing_binaries": true
+          }
+        }
+      },
+      "version": "4.1.5+1",
+      "homepage": "https://github.com/Skycoder42/libsodium_dart_bindings",
+      "resolution": "workspace",
+      "description": "Dart bindings for libsodium, for the Dart-VM and for the Web",
+      "environment": {
+        "sdk": "^3.14.0"
+      },
+      "executables": {
+        "sodium-update-web": "update_web"
+      },
+      "dependencies": {
+        "ffi": "^2.2.0",
+        "args": "^2.7.0",
+        "html": "^0.15.7",
+        "meta": "^1.19.0",
+        "path": "^1.9.1",
+        "hooks": "^2.2.0",
+        "posix": "^6.5.4",
+        "crypto": "^3.0.8",
+        "archive": "^4.7.1",
+        "convert": "^3.1.2",
+        "code_assets": "^2.2.0",
+        "freezed_annotation": "^3.1.0"
+      },
+      "dev_dependencies": {
+        "web": "^1.1.2",
+        "glob": "^2.2.0",
+        "test": "^1.32.0",
+        "cider": "^0.2.10",
+        "ffigen": "^23.0.0",
+        "freezed": "^4.0.3",
+        "analyzer": ">=13.3.0 <15.0.0",
+        "coverage": "^1.16.1",
+        "mocktail": "^1.0.5",
+        "collection": "^1.19.1",
+        "dart_style": "^3.1.14",
+        "source_gen": "^4.3.1",
+        "build_runner": "^2.17.1",
+        "code_builder": "^4.13.0",
+        "dart_test_tools": "^8.2.4"
+      }
+    },
+    "archive_url": "https://pub.dev/api/archives/sodium-4.1.5%2B1.tar.gz",
+    "archive_sha256": "44dc5c6be610690302fe51896f1ed34e909a93fd8520f3eda3394402220cabb7"
+  },
+  "4.0.2+1": {
+    "version": "4.0.2+1",
+    "pubspec": {
+      "name": "sodium",
+      "cider": {
+        "link_template": {
+          "tag": "https://github.com/Skycoder42/libsodium_dart_bindings/releases/tag/sodium-v%tag%",
+          "diff": "https://github.com/Skycoder42/libsodium_dart_bindings/compare/sodium-v%from%...sodium-v%to%"
+        }
+      },
+      "version": "4.0.2+1",
+      "homepage": "https://github.com/Skycoder42/libsodium_dart_bindings",
+      "resolution": "workspace",
+      "description": "Dart bindings for libsodium, for the Dart-VM and for the Web",
+      "environment": {
+        "sdk": "^3.11.0"
+      },
+      "executables": {
+        "sodium-update-web": "update_web"
+      },
+      "dependencies": {
+        "ffi": "^2.2.0",
+        "args": "^2.7.0",
+        "html": "^0.15.6",
+        "meta": "^1.17.0",
+        "path": "^1.9.1",
+        "hooks": "^1.0.2",
+        "posix": "^6.5.0",
+        "crypto": "^3.0.7",
+        "archive": "^4.0.9",
+        "code_assets": "^1.0.0",
+        "freezed_annotation": "^3.1.0"
+      },
+      "dart_pre_commit": {
+        "pull-up-dependencies": {
+          "allowed": [
+            "meta"
+          ]
+        }
+      },
+      "dev_dependencies": {
+        "web": "^1.1.1",
+        "glob": "^2.1.3",
+        "test": "^1.30.0",
+        "cider": "^0.2.10",
+        "ffigen": "^20.1.1",
+        "freezed": "^3.2.5",
+        "analyzer": "^10.0.1",
+        "coverage": "^1.15.0",
+        "mocktail": "^1.0.5",
+        "collection": "^1.19.1",
+        "dart_style": "^3.1.7",
+        "build_runner": "^2.13.1",
+        "code_builder": "^4.11.1",
+        "dart_pre_commit": "^6.1.1+1",
+        "dart_test_tools": "^7.0.3"
+      }
+    },
+    "archive_url": "https://pub.dev/api/archives/sodium-4.0.2%2B1.tar.gz",
+    "archive_sha256": "19e3153ef4d1d10087d78d551d78e56909d159047a578ec692814c65ca450dfc"
+  },
+  "flutter_3.41.4": [
+    {
+      "hash": "ff37bef603469fb030f2b72995ab929ccfc227f0",
+      "channel": "stable",
+      "version": "3.41.4",
+      "dart_sdk_version": "3.11.1",
+      "dart_sdk_arch": "x64",
+      "release_date": "2026-03-04T18:57:51.836088Z",
+      "archive": "stable/linux/flutter_linux_3.41.4-stable.tar.xz",
+      "sha256": "c9c4e741ebcf83ee88303404176f7e22c3b6abfc8e9d60781098b6d4104327a9"
+    }
+  ],
+  "production_pubspec_sha256": "1d0cb459f8035707aa0df43ecac30562ff77596c87a987f5e6722b3b238ec042",
+  "production_lock_sha256": "cbc174f9d167e8bb4c094a04221dfd800815822986e6752d5a7ad8ae8a097c9a"
+}

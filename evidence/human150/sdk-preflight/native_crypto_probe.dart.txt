@@ -1,0 +1,108 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:sodium/sodium_sumo.dart';
+
+void check(bool value, String message) {
+  if (!value) throw StateError(message);
+}
+
+Future<Uint8List> collect(Stream<List<int>> stream) async {
+  final bytes = BytesBuilder(copy: false);
+  await for (final part in stream) {
+    bytes.add(part);
+  }
+  return bytes.takeBytes();
+}
+
+Stream<List<int>> fragments(List<int> bytes, int size) async* {
+  for (var start = 0; start < bytes.length; start += size) {
+    final end = start + size < bytes.length ? start + size : bytes.length;
+    yield bytes.sublist(start, end);
+  }
+}
+
+Future<Map<String, Object>> probe() async {
+  final sodium = SodiumSumoInit.init();
+  final salt = Uint8List.fromList(List.generate(16, (i) => i));
+  final timer = Stopwatch()..start();
+  SecureKey derive(String pin) {
+    final password = Int8List.fromList(utf8.encode(pin));
+    try {
+      return sodium.crypto.pwhash(
+        outLen: 32,
+        password: password,
+        salt: salt,
+        opsLimit: 3,
+        memLimit: 64 * 1024 * 1024,
+        alg: CryptoPwhashAlgorithm.argon2id13,
+      );
+    } finally {
+      password.fillRange(0, password.length, 0);
+    }
+  }
+
+  final key = derive('00123456');
+  final kdfMilliseconds = timer.elapsedMilliseconds;
+  final wrongKey = derive('123456');
+  try {
+    final matchesReference = key.runUnlockedSync((bytes) =>
+        bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join() ==
+        '90e58d8a5fc79c7e58075a6f444fa7f107c51bcc28dba549d3ab2c640139607b');
+    check(matchesReference, 'Argon2id differs from independent native reference');
+    final plain = Uint8List.fromList(List.generate(200003, (i) => i % 251));
+    final encryptedParts = await sodium.crypto.secretStream
+        .pushChunked(messageStream: fragments(plain, 7919), key: key, chunkSize: 65536)
+        .toList();
+    final cipher = Uint8List.fromList(encryptedParts.expand((p) => p).toList());
+
+    Future<Uint8List> decrypt(List<int> bytes, SecureKey selectedKey) => collect(
+        fragments(bytes, 257).transform(sodium.crypto.secretStream.createPullChunked(
+          key: selectedKey,
+          chunkSize: 65536,
+          requireFinalized: true,
+        )));
+    final restored = await decrypt(cipher, key);
+    check(restored.length == plain.length, 'Round-trip size differs');
+    for (var i = 0; i < plain.length; i++) {
+      check(restored[i] == plain[i], 'Round-trip bytes differ');
+    }
+
+    Future<String> rejects(List<int> bytes, SecureKey selectedKey) async {
+      try {
+        await decrypt(bytes, selectedKey);
+      } catch (error) {
+        return error.runtimeType.toString();
+      }
+      throw StateError('Unauthenticated or incomplete stream was accepted');
+    }
+
+    final modified = Uint8List.fromList(cipher)..[512] ^= 1;
+    final missingFinal = encryptedParts.take(encryptedParts.length - 1).expand((p) => p).toList();
+    return {
+      'libsodium': sodium.version.toString(),
+      'runtime': Platform.version,
+      'nativeArgon2idReference': 'PASS',
+      'kdfMemoryBytes': 64 * 1024 * 1024,
+      'kdfOperations': 3,
+      'kdfMilliseconds': kdfMilliseconds,
+      'roundTripBytes': restored.length,
+      'leadingZeroPinAndWrongPin': await rejects(cipher, wrongKey),
+      'modifiedCiphertext': await rejects(modified, key),
+      'truncatedByte': await rejects(cipher.sublist(0, cipher.length - 1), key),
+      'missingFinalTag': await rejects(missingFinal, key),
+      'rssBytesAtCompletion': ProcessInfo.currentRss,
+      'status': 'PASS',
+    };
+  } finally {
+    key.dispose();
+    wrongKey.dispose();
+  }
+}
+
+Future<void> main() async {
+  final sodium = SodiumSumoInit.init();
+  final result = await sodium.runIsolated((_, _) => probe());
+  print(const JsonEncoder.withIndent('  ').convert(result));
+}
