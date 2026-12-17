@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/artwork/artwork_catalog.dart';
@@ -14,7 +13,9 @@ import 'package:hajnal/features/history/presentation/history_calendar.dart';
 import 'package:hajnal/features/history/presentation/history_event_list.dart';
 import 'package:hajnal/features/history/presentation/history_page.dart';
 import 'package:hajnal/features/history/presentation/history_timeline.dart';
+import 'package:hajnal/features/history/presentation/history_month_index.dart';
 import 'history_deletion_widget_test.dart' show DeletionFixture;
+import '../editor/writing_visual_fixture.dart' show loadWritingVisualFonts;
 
 class LayoutStore implements HistoryStore {
   final stream = StreamController<List<HistoryPeriod>>.broadcast(sync: true);
@@ -55,7 +56,9 @@ HistoryPeriod sample({
     HistoryReflection(1, DateTime(2025, 1, 14), 'Ma jólesett egy rövid séta.'),
     HistoryReflection(2, DateTime(2025, 1, 21), 'Este megálltam egy percre.'),
   ],
-  meetings: [HistoryMeeting(7, DateTime(2025, 1, 15), 'Közös gyűlés')],
+  meetings: [
+    HistoryMeeting(7, DateTime(2025, 1, 15), 'Közös gyűlés', memoryId: 2),
+  ],
 );
 
 Future<({LayoutStore store, HistoryController controller, GlobalKey capture})>
@@ -66,7 +69,10 @@ mount(
   double scale = 1,
   DeletionFixture? deletion,
   ValueChanged<int>? onReflection,
-  ValueChanged<int>? onMeeting,
+  void Function(int occurrenceId, int memoryId)? onMeeting,
+  ValueChanged<int>? onPanicNote,
+  ValueChanged<int>? onPractice,
+  double bottom = 0,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -89,15 +95,19 @@ mount(
         theme: hajnalTheme(),
         debugShowCheckedModeBanner: false,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(scale),
+            padding: EdgeInsets.only(bottom: bottom),
+            viewPadding: EdgeInsets.only(bottom: bottom),
+          ),
           child: child!,
         ),
         home: HistoryPage(
           controller: controller,
           onReflection: onReflection,
           onMeeting: onMeeting,
+          onPanicNote: onPanicNote,
+          onPractice: onPractice,
         ),
       ),
     ),
@@ -177,6 +187,192 @@ String currentMonth(WidgetTester tester) => tester
     .data!;
 
 void main() {
+  testWidgets(
+    'C index keeps twelve equal month slots and ignores absent targets above the safe area',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await mount(
+          tester,
+          bottom: 48,
+          periods: [
+            HistoryPeriod(
+              id: 8,
+              start: DateTime(2025, 12, 1),
+              createdAt: DateTime.utc(2025, 12, 1),
+              closedAt: DateTime.utc(2025, 12, 20),
+              notes: [
+                HistoryNote(81, 'Decemberi jegyzet', DateTime.utc(2025, 12, 4)),
+              ],
+            ),
+          ],
+        );
+        await choose(tester, 'Hónapmutató');
+        final cells = <Rect>[];
+        for (var month = 1; month <= 12; month++) {
+          final finder = find.byKey(ValueKey('history-index-2025-$month'));
+          expect(finder, findsOneWidget);
+          final node = tester.getSemantics(finder);
+          expect(node.label, contains('2025.'));
+          expect(
+            node.getSemanticsData().hasAction(ui.SemanticsAction.tap),
+            month == 12,
+          );
+          cells.add(tester.getRect(finder));
+        }
+        expect(cells.last.bottom, lessThanOrEqualTo(892 - 48));
+        expect(
+          cells.map((r) => r.height).reduce((a, b) => a > b ? a : b) -
+              cells.map((r) => r.height).reduce((a, b) => a < b ? a : b),
+          lessThan(1),
+        );
+        expect(
+          tester.getSize(find.byType(HistoryMonthIndex)).width,
+          lessThan(48),
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('history-index-2025-1')),
+          warnIfMissed: false,
+        );
+        await tester.pumpAndSettle();
+        expect(currentMonth(tester), '2025. december');
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.byKey(const ValueKey('history-index-2025-12'))),
+        );
+        await gesture.moveTo(
+          tester.getCenter(find.byKey(const ValueKey('history-index-2025-1'))),
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(currentMonth(tester), '2025. december');
+        expect(find.text('J'), findsNWidgets(3));
+        expect(find.text('Á'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'closed chapter forwards four exact owners but never edits generated start',
+    (tester) async {
+      final opened = <String>[];
+      final f = await mount(
+        tester,
+        periods: [
+          HistoryPeriod(
+            id: 9,
+            start: DateTime(2025),
+            createdAt: DateTime.utc(2025),
+            closedAt: DateTime.utc(2025, 2),
+            notes: [
+              HistoryNote(51, 'Pánik tartalom', DateTime.utc(2025, 1, 2)),
+            ],
+            reflections: [
+              HistoryReflection(52, DateTime(2025, 1, 3), 'Reflexió tartalom'),
+            ],
+            practices: [
+              HistoryPractice(
+                53,
+                DateTime(2025, 1, 4),
+                'Gyakorlat tartalom',
+                cardText: 'Mentett gyakorlat',
+                answer: 'applied',
+              ),
+            ],
+            meetings: [
+              HistoryMeeting(
+                54,
+                DateTime(2025, 1, 5),
+                'Emlék tartalom',
+                memoryId: 7,
+              ),
+            ],
+          ),
+        ],
+        onPanicNote: (id) => opened.add('panic:$id'),
+        onReflection: (id) => opened.add('reflection:$id'),
+        onPractice: (id) => opened.add('practice:$id'),
+        onMeeting: (occurrence, memory) =>
+            opened.add('meeting:$occurrence:$memory'),
+      );
+      for (final item in [
+        (HistoryEventType.note, 'Pánikjegyzet'),
+        (HistoryEventType.reflection, 'Napi reflexió'),
+        (HistoryEventType.practice, 'Gyakorlat'),
+        (HistoryEventType.meeting, 'Gyűlés'),
+      ]) {
+        f.controller.toggleFilter(item.$1);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(item.$2).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Szerkesztés'));
+        await tester.pumpAndSettle();
+        expect(f.controller.selectedId, 9);
+        expect(f.controller.filter, item.$1);
+        f.controller.toggleFilter(item.$1);
+        await tester.pumpAndSettle();
+      }
+      expect(opened, [
+        'panic:51',
+        'reflection:52',
+        'practice:53',
+        'meeting:54:7',
+      ]);
+      await tester.tap(find.text('Kezdet'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(FilledButton, 'Szerkesztés'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'statistics keep full labels in a horizontal row and clear a collapsed filter',
+    (tester) async {
+      await loadWritingVisualFonts(tester);
+      final f = await mount(tester, size: const Size(320, 640), scale: 1.5);
+      expect(find.text('Az utam pillanatai'), findsNothing);
+      await tester.ensureVisible(find.text('Számokban'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Számokban'));
+      await tester.pumpAndSettle();
+      final metrics = find.byKey(const Key('history-metrics-scroll'));
+      expect(
+        tester.widget<SingleChildScrollView>(metrics).scrollDirection,
+        Axis.horizontal,
+      );
+      for (final label in ['Napi reflexió', 'Pánikjegyzet']) {
+        final text = tester.widget<Text>(
+          find.descendant(of: metrics, matching: find.text(label)),
+        );
+        expect(text.maxLines, 1);
+        expect(text.softWrap, isFalse);
+        expect(text.overflow, isNull);
+      }
+      await tester.ensureVisible(metrics);
+      await tester.pumpAndSettle();
+      await tester.drag(metrics, const Offset(-1000, 0));
+      await tester.pumpAndSettle();
+      expect(
+        find
+            .descendant(of: metrics, matching: find.text('Gyakorlat'))
+            .hitTestable(),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('Számokban'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Számokban'));
+      await tester.pumpAndSettle();
+      f.controller.toggleFilter(HistoryEventType.note);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Szűrés törlése'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Szűrés törlése'));
+      await tester.pumpAndSettle();
+      expect(f.controller.filter, isNull);
+    },
+  );
+
   testWidgets('custom reflection titles appear in every layout and detail', (
     tester,
   ) async {
@@ -252,7 +448,11 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Pánikjegyzet szűrése').first);
       await tester.pumpAndSettle();
       expect(f.controller.filter, HistoryEventType.note);
+      await tester.tap(find.text('Számokban'));
+      await tester.pumpAndSettle();
       expect(find.text('3 esemény · Pánikjegyzet'), findsOneWidget);
+      await tester.tap(find.text('Számokban'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Naptár'));
       await tester.pumpAndSettle();
       expect(find.byType(HistoryCalendar), findsOneWidget);
@@ -389,7 +589,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(currentMonth(tester), '2025. január');
       expect(find.byKey(const ValueKey('history-index-2024-1')), findsNothing);
-      expect(find.byKey(const ValueKey('history-index-2025-2')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('history-index-2025-2')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getSemantics(find.byKey(const ValueKey('history-index-2025-2')))
+            .getSemanticsData()
+            .hasAction(ui.SemanticsAction.tap),
+        isFalse,
+      );
       f.controller.toggleFilter(HistoryEventType.sponsor);
       await tester.pumpAndSettle();
       expect(
@@ -412,7 +622,7 @@ void main() {
         tester,
         deletion: deletion,
         onReflection: reflections.add,
-        onMeeting: meetings.add,
+        onMeeting: (occurrence, memory) => meetings.add(occurrence),
       );
       for (final name in [
         'Eredeti',
@@ -434,7 +644,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Közös gyűlés'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Gyűlés megnyitása'));
+        await tester.tap(find.text('Szerkesztés'));
         await tester.pumpAndSettle();
         expect(meetings.last, 7);
         await tester.tap(find.text('Közös gyűlés'));
@@ -470,101 +680,159 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('A B C visual evidence and narrow enlarged text control', (
-    tester,
-  ) async {
-    final onError = FlutterError.onError!;
-    FlutterError.onError = (details) {
-      debugPrint(details.toString());
-      onError(details);
-    };
-    addTearDown(() => FlutterError.onError = onError);
-    final destination = Platform.environment['HAJNAL_LAYOUT_CAPTURE_DIR'];
-    if (destination != null) {
-      await tester.runAsync(() async {
-        await (FontLoader(
-          'Roboto',
-        )..addFont(rootBundle.load('assets/fonts/roboto/Roboto.ttf'))).load();
-        await (FontLoader(
-          'MaterialIcons',
-        )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
-      });
-    }
-    for (final narrow in [false, true]) {
-      final f = await mount(
-        tester,
-        size: narrow ? const Size(320, 640) : const Size(412, 892),
-        scale: narrow ? 1.5 : 1,
-      );
-      for (final name in ['Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
-        await choose(tester, name);
-        expect(tester.takeException(), isNull, reason: '$name narrow=$narrow');
-        final menu = find.byTooltip('Lista elrendezése');
-        expect(
-          tester
-              .getRect(menu)
-              .overlaps(
-                tester.getRect(find.byKey(const Key('history-period-card'))),
-              ),
-          isFalse,
+  testWidgets(
+    'C December and narrow expanded many-month evidence preserves all layouts',
+    (tester) async {
+      final onError = FlutterError.onError!;
+      FlutterError.onError = (details) {
+        debugPrint(details.toString());
+        onError(details);
+      };
+      addTearDown(() => FlutterError.onError = onError);
+      final destination = Platform.environment['HAJNAL_LAYOUT_CAPTURE_DIR'];
+      // Geometry always uses the app fonts; artifact writing remains optional.
+      await loadWritingVisualFonts(tester);
+      for (final narrow in [false, true]) {
+        final f = await mount(
+          tester,
+          size: narrow ? const Size(320, 640) : const Size(412, 892),
+          scale: narrow ? 1.5 : 1,
+          bottom: narrow ? 48 : 24,
+          deletion: DeletionFixture(),
+          periods: narrow
+              ? [longPeriod()]
+              : [
+                  HistoryPeriod(
+                    id: 8,
+                    start: DateTime(2025, 12, 1),
+                    createdAt: DateTime.utc(2025, 12, 1),
+                    closedAt: DateTime.utc(2025, 12, 20),
+                    notes: [
+                      HistoryNote(
+                        81,
+                        'Egy decemberi gondolat.\nMásodik forrássor.',
+                        DateTime.utc(2025, 12, 4),
+                        title: 'Decemberi saját cím',
+                      ),
+                    ],
+                    reflections: [
+                      HistoryReflection(
+                        82,
+                        DateTime(2025, 12, 8),
+                        'Ma jólesett egy rövid séta.',
+                      ),
+                    ],
+                  ),
+                ],
         );
         if (narrow) {
-          await tester.ensureVisible(tiles().first);
+          await tester.tap(find.text('Számokban'));
           await tester.pumpAndSettle();
+        }
+        for (final name in ['Hónapsáv', 'Dátumgerinc', 'Hónapmutató']) {
+          await choose(tester, name);
           expect(
-            find
-                .descendant(of: tiles(), matching: find.byType(Icon))
-                .hitTestable(),
-            findsWidgets,
+            tester.takeException(),
+            isNull,
+            reason: '$name narrow=$narrow',
           );
+          final menu = find.byTooltip('Lista elrendezése');
           expect(
-            find
-                .descendant(of: tiles(), matching: find.byType(Text))
-                .hitTestable(),
-            findsWidgets,
+            tester
+                .getRect(menu)
+                .overlaps(
+                  tester.getRect(find.byKey(const Key('history-period-card'))),
+                ),
+            isFalse,
           );
-          expect(tester.takeException(), isNull);
-          if (name == 'Hónapmutató') {
-            final year = find.byKey(const ValueKey('history-index-year'));
-            expect(year.hitTestable(), findsOneWidget);
-            expect(tester.getSize(year).height, greaterThanOrEqualTo(48));
-            await tester.tap(year);
+          if (narrow) {
+            await tester.ensureVisible(tiles().first);
             await tester.pumpAndSettle();
-            final item = find.widgetWithText(CheckedPopupMenuItem<int>, '2026');
-            expect(item.hitTestable(), findsOneWidget);
-            expect(tester.getSize(item).width, greaterThanOrEqualTo(160));
-            await tester.tap(item);
-            await tester.pumpAndSettle();
-            expect(currentMonth(tester), '2026. január');
-            await selectYear(tester, 2025);
-            expect(currentMonth(tester), '2025. január');
+            expect(
+              find
+                  .descendant(of: tiles(), matching: find.byType(Icon))
+                  .hitTestable(),
+              findsWidgets,
+            );
+            expect(
+              find
+                  .descendant(of: tiles(), matching: find.byType(Text))
+                  .hitTestable(),
+              findsWidgets,
+            );
             expect(tester.takeException(), isNull);
+            if (name == 'Hónapmutató') {
+              final year = find.byKey(const ValueKey('history-index-year'));
+              expect(year.hitTestable(), findsOneWidget);
+              expect(tester.getSize(year).height, greaterThanOrEqualTo(48));
+              await tester.tap(year);
+              await tester.pumpAndSettle();
+              final item = find.widgetWithText(
+                CheckedPopupMenuItem<int>,
+                '2026',
+              );
+              expect(item.hitTestable(), findsOneWidget);
+              expect(tester.getSize(item).width, greaterThanOrEqualTo(160));
+              await tester.tap(item);
+              await tester.pumpAndSettle();
+              expect(currentMonth(tester), '2026. január');
+              await selectYear(tester, 2025);
+              expect(currentMonth(tester), '2025. január');
+              expect(tester.takeException(), isNull);
+            }
+          }
+          if (name == 'Hónapmutató') {
+            expect(
+              find.byKey(const ValueKey('history-index-2025-12')),
+              findsOneWidget,
+            );
+            expect(
+              tester
+                  .getRect(find.byKey(const ValueKey('history-index-2025-12')))
+                  .bottom,
+              lessThanOrEqualTo((narrow ? 640 : 892) - (narrow ? 48 : 24)),
+            );
+            if (narrow) {
+              final metrics = find.byKey(const Key('history-metrics-scroll'));
+              await tester.ensureVisible(metrics);
+              await tester.pumpAndSettle();
+              await tester.drag(metrics, const Offset(-1000, 0));
+              await tester.pumpAndSettle();
+              expect(
+                find
+                    .descendant(of: metrics, matching: find.text('Gyakorlat'))
+                    .hitTestable(),
+                findsOneWidget,
+              );
+              await tester.drag(metrics, const Offset(1000, 0));
+              await tester.pumpAndSettle();
+            }
+          }
+          if (destination != null && name == 'Hónapmutató') {
+            await tester.runAsync(
+              () => precacheImage(
+                const AssetImage(historyArtwork),
+                tester.element(find.byType(HistoryPage)),
+              ),
+            );
+            await tester.pumpAndSettle();
+            final boundary =
+                f.capture.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            await tester.runAsync(() async {
+              final image = await boundary.toImage(pixelRatio: 1);
+              final bytes = (await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              ))!;
+              await Directory(destination).create(recursive: true);
+              await File(
+                '$destination/${narrow ? 'C-many-months-narrow-expanded' : 'C-december'}.png',
+              ).writeAsBytes(bytes.buffer.asUint8List());
+              image.dispose();
+            });
           }
         }
-        if (destination != null && (!narrow || name == 'Hónapmutató')) {
-          await tester.runAsync(
-            () => precacheImage(
-              const AssetImage(historyArtwork),
-              tester.element(find.byType(HistoryPage)),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final boundary =
-              f.capture.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
-          await tester.runAsync(() async {
-            final image = await boundary.toImage(pixelRatio: 1);
-            final bytes = (await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            ))!;
-            await Directory(destination).create(recursive: true);
-            await File(
-              '$destination/${narrow ? 'narrow-large-text' : name}.png',
-            ).writeAsBytes(bytes.buffer.asUint8List());
-            image.dispose();
-          });
-        }
       }
-    }
-  });
+    },
+  );
 }

@@ -43,60 +43,63 @@ Future<void> _period(HajnalDatabase db) => db.customStatement(
 );
 
 void main() {
-  test('two variants reopen distinct drafts, starts, steps and IDs', () async {
-    final db = HajnalDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    await _period(db);
-    var now = DateTime.utc(2026);
-    final legacyStore = PanicRepository(db);
-    final v2Store = PanicRepository(db, variant: SurvivalVariant.v2);
-    var legacy = SurvivalController(legacyStore, () => now);
-    var v2 = SurvivalController(
-      v2Store,
-      () => now,
-      variant: SurvivalVariant.v2,
-    );
-    await legacy.open();
-    legacy.next();
-    legacy.setNote('legacy draft');
-    expect(await legacy.saveNote(), isTrue);
-    now = now.add(const Duration(minutes: 2));
-    await v2.open();
-    v2.next();
-    v2.next();
-    v2.setTitle('My panic');
-    v2.setNote('new draft');
-    expect(await v2.saveNote(), isTrue);
-    expect(v2.session!.savedNoteId, isNot(legacy.session!.savedNoteId));
-    await legacy.close();
-    await v2.close();
-    legacy.dispose();
-    v2.dispose();
-    now = now.add(const Duration(minutes: 14));
-    legacy = SurvivalController(legacyStore, () => now);
-    v2 = SurvivalController(v2Store, () => now, variant: SurvivalVariant.v2);
-    await legacy.open();
-    await v2.open();
-    expect(legacy.stepCount, 7);
-    expect(v2.stepCount, 4);
-    expect(legacy.session!.note, 'legacy draft');
-    expect(v2.session!.note, 'new draft');
-    expect(v2.session!.title, 'My panic');
-    expect(legacy.session!.step, 1);
-    expect(v2.session!.step, 2);
-    expect(legacy.remaining, Duration.zero);
-    expect(v2.remaining, const Duration(minutes: 1));
-    final oldStarted = legacy.session!.startedAt;
-    await v2.restart();
-    await v2.flush();
-    expect(legacy.session!.startedAt, oldStarted);
-    expect((await legacyStore.loadSession())!.note, 'legacy draft');
-    expect(await db.select(db.survivalNotes).get(), hasLength(2));
-    await legacy.close();
-    await v2.close();
-    legacy.dispose();
-    v2.dispose();
-  });
+  test(
+    'two variants share daily writing but reopen fresh separate routes',
+    () async {
+      final db = HajnalDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await _period(db);
+      var now = DateTime.utc(2026);
+      final legacyStore = PanicRepository(db);
+      final v2Store = PanicRepository(db, variant: SurvivalVariant.v2);
+      var legacy = SurvivalController(legacyStore, () => now);
+      var v2 = SurvivalController(
+        v2Store,
+        () => now,
+        variant: SurvivalVariant.v2,
+      );
+      await legacy.open();
+      legacy.next();
+      legacy.setNote('legacy draft');
+      expect(await legacy.saveNote(), isTrue);
+      now = now.add(const Duration(minutes: 2));
+      await v2.open();
+      v2.next();
+      v2.next();
+      v2.setTitle('My panic');
+      v2.setNote('new draft');
+      expect(await v2.saveNote(), isTrue);
+      expect(v2.session!.savedNoteId, legacy.session!.savedNoteId);
+      await legacy.close();
+      await v2.close();
+      legacy.dispose();
+      v2.dispose();
+      now = now.add(const Duration(minutes: 14));
+      legacy = SurvivalController(legacyStore, () => now);
+      v2 = SurvivalController(v2Store, () => now, variant: SurvivalVariant.v2);
+      await legacy.open();
+      await v2.open();
+      expect(legacy.stepCount, 7);
+      expect(v2.stepCount, 4);
+      expect(legacy.session!.note, 'new draft');
+      expect(v2.session!.note, 'new draft');
+      expect(v2.session!.title, 'My panic');
+      expect(legacy.session!.step, 0);
+      expect(v2.session!.step, 0);
+      expect(legacy.remaining, const Duration(minutes: 15));
+      expect(v2.remaining, const Duration(minutes: 15));
+      final oldStarted = legacy.session!.startedAt;
+      await v2.restart();
+      await v2.flush();
+      expect(legacy.session!.startedAt, oldStarted);
+      expect((await legacyStore.loadSession())!.note, 'new draft');
+      expect(await db.select(db.survivalNotes).get(), hasLength(1));
+      await legacy.close();
+      await v2.close();
+      legacy.dispose();
+      v2.dispose();
+    },
+  );
 
   test('V2 clock emits alone and expires without advancing editor', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
@@ -272,7 +275,7 @@ void main() {
         'UPDATE recovery_periods SET closed_at_utc=2 WHERE id=9',
       );
       await db.customStatement(
-        "INSERT INTO recovery_periods VALUES (10,'2026-01-03',3,NULL)",
+        "INSERT INTO recovery_periods (id,start_local_date,created_at_utc,closed_at_utc) VALUES (10,'2026-01-03',3,NULL)",
       );
       final saved = (await store.loadPublishedNote(id))!;
       final editing = SurvivalController(
@@ -401,7 +404,7 @@ void main() {
   );
 
   test(
-    'completed V2 reopens same clock and draft until explicit restart',
+    'completed V2 reopens fresh clock and retains the daily draft',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -424,13 +427,15 @@ void main() {
       now = now.add(const Duration(minutes: 10));
       flow = SurvivalController(store, () => now, variant: SurvivalVariant.v2);
       await flow.open();
-      expect(flow.session!.startedAt, started);
+      expect(flow.session!.startedAt, now);
+      expect(flow.session!.startedAt, isNot(started));
       expect(flow.session!.note, 'not published');
-      expect(flow.complete, isTrue);
-      expect(flow.remaining, const Duration(minutes: 5));
+      expect(flow.complete, isFalse);
+      expect(flow.session!.step, 0);
+      expect(flow.remaining, const Duration(minutes: 15));
       await flow.restart();
       expect(flow.session!.startedAt, now);
-      expect(flow.session!.note, isEmpty);
+      expect(flow.session!.note, 'not published');
       await flow.close();
       flow.dispose();
     },
@@ -484,15 +489,17 @@ void main() {
         note: 'keep',
       );
       await store.ensureDraft(draft, DateTime.utc(2026));
+      var now = DateTime.utc(2026, 1, 1, 0, 1);
       final flow = SurvivalController(
         store,
-        () => DateTime.utc(2026, 1, 2),
+        () => now,
         variant: SurvivalVariant.v2,
       );
       await flow.open();
       await db.customStatement(
-        "CREATE TRIGGER reject_new_session BEFORE UPDATE ON survival_sessions WHEN json_extract(NEW.payload,'\$.note') = '' BEGIN SELECT RAISE(ABORT,'synthetic restart failure'); END",
+        "CREATE TRIGGER reject_new_session BEFORE UPDATE ON survival_sessions WHEN json_extract(NEW.payload,'\$.startedAt') != json_extract(OLD.payload,'\$.startedAt') BEGIN SELECT RAISE(ABORT,'synthetic restart failure'); END",
       );
+      now = now.add(const Duration(minutes: 1));
       await flow.restart();
       expect(flow.session!.note, 'keep');
       expect(flow.error, isNotNull);

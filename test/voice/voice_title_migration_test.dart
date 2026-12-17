@@ -86,7 +86,7 @@ Map<String, List<String>> _rows(
 List<String> _otherSchema(sqlite.Database db) => [
   for (final row in db.select(
     '''SELECT type,name,tbl_name,sql FROM sqlite_master
-    WHERE NOT(type='table' AND name IN ('voice_memos', 'daily_reflections', 'survival_notes'))
+    WHERE NOT(type='table' AND name IN ('voice_memos', 'daily_reflections', 'survival_notes', 'recovery_periods'))
       AND name NOT IN ('voice_panic_order','voice_memo_cleanup')
       AND tbl_name NOT IN ('reflection_practice_answers','practice_entries') ORDER BY type,name''',
   ))
@@ -111,7 +111,7 @@ void main() {
       await db.close();
       final upgraded = sqlite.sqlite3.open(file.path);
       addTearDown(upgraded.dispose);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 24);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 25);
       expect(
         projectEmptyPracticeEntryCounter(upgraded, _rows(upgraded, columns)),
         before,
@@ -127,12 +127,19 @@ void main() {
       expect(_otherSchema(upgraded), schema);
       expect(_columns(upgraded), {
         ...columns,
+        'recovery_periods': [...columns['recovery_periods']!, 'name'],
         'voice_memos': [
           ...columns['voice_memos']!,
           'display_title',
           'survival_note_id',
         ],
-        'survival_notes': [...columns['survival_notes']!, 'title', 'published'],
+        'survival_notes': [
+          ...columns['survival_notes']!,
+          'title',
+          'published',
+          'local_date',
+          'revision',
+        ],
         'daily_reflections': [
           ...columns['daily_reflections']!,
           'title',

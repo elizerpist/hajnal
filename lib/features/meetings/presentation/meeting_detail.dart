@@ -302,10 +302,12 @@ class MeetingMemoryPage extends StatefulWidget {
     required this.store,
     required this.occurrenceId,
     required this.voice,
+    this.expectedMemoryId,
     this.trackRoute,
   });
   final MeetingStore store;
   final int occurrenceId;
+  final int? expectedMemoryId;
   final VoiceCoordinator? voice;
   final void Function(Future<void>)? trackRoute;
   @override
@@ -318,6 +320,7 @@ class _MeetingMemoryPageState extends State<MeetingMemoryPage>
     widget.store,
     widget.occurrenceId,
     widget.voice,
+    expectedMemoryId: widget.expectedMemoryId,
   )..open();
   HajnalEditorController? editor;
   bool allowPop = false, closing = false;

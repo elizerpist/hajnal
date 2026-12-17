@@ -1,0 +1,30 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing idovonal-nezetek...
+
+   info • Constructors for public widgets should have a named 'key' parameter • lib/features/history/presentation/history_rename_dialog.dart:5:9 • use_key_in_widget_constructors
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:98:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:246:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:263:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:292:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:321:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:353:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:426:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:430:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:491:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:500:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:566:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:570:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/data/panic_repository.dart:646:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/presentation/panic_page.dart:32:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/presentation/panic_page.dart:101:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/panic/presentation/survival_page.dart:89:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/reflection/data/practice_entry_repository.dart:27:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/reflection/data/practice_entry_repository.dart:118:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/reflection/data/practice_entry_repository.dart:161:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/reflection/data/reflection_repository.dart:140:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/history/daily_slots_v25_migration_test.dart:47:13 • curly_braces_in_flow_control_structures
+
+22 issues found. (ran in 257.3s)

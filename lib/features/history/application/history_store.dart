@@ -37,10 +37,12 @@ class HistoryNote {
     this.createdAt, {
     this.document,
     this.title,
+    this.localDate,
   });
   final int id;
   final String text;
   final DateTime createdAt;
+  final DateTime? localDate;
   final String? document;
   final String? title;
 }
@@ -95,12 +97,14 @@ class HistoryPeriod {
     List<HistoryMeeting> meetings = const [],
     List<HistorySponsorTopic> sponsorTopics = const [],
     this.isScrollFixture = false,
+    this.name,
   }) : notes = List.unmodifiable(notes),
        reflections = List.unmodifiable(reflections),
        practices = List.unmodifiable(practices),
        meetings = List.unmodifiable(meetings),
        sponsorTopics = List.unmodifiable(sponsorTopics);
   final int id;
+  final String? name;
   final DateTime start;
   final DateTime createdAt;
   final DateTime? closedAt;
@@ -169,6 +173,10 @@ abstract interface class HistoryStore {
 
 abstract interface class HistoryRenaming {
   Future<void> renameEvent(HistoryEvent event, String title);
+}
+
+abstract interface class HistoryPeriodRenaming {
+  Future<void> renamePeriod(int id, String title);
 }
 
 String practiceAnswerLabelForHistory(String? answer) =>

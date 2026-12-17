@@ -12,6 +12,7 @@ import '../../../core/theme/reflection_visual.dart';
 import '../../../core/voice/presentation/voice_memos.dart';
 import '../../../core/voice/presentation/voice_recording_control.dart';
 import '../application/panic_controller.dart';
+import '../application/panic_store.dart';
 import '../application/survival_controller.dart';
 import 'panic_dialogs.dart';
 
@@ -101,14 +102,14 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
 
   Future<void> _save() async {
     _editor?.setReadOnly(true);
-    final saved = flow.editingPublished
+    final saved = flow.editingNote
         ? await flow.saveNote()
         : await flow.saveAndNext();
     if (!mounted) return;
     _editor?.setReadOnly(false);
     if (saved) {
       _unfocus();
-      if (flow.editingPublished) await _close();
+      if (flow.editingNote) await _close();
     }
   }
 
@@ -163,13 +164,13 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
           children: [
             BackButton(
               color: style.color('accent'),
-              onPressed: () => flow.session!.step > 0 && !flow.editingPublished
+              onPressed: () => flow.session!.step > 0 && !flow.editingNote
                   ? unawaited(_navigate(flow.session!.step - 1))
                   : unawaited(_close()),
             ),
             Expanded(
               flex: 3,
-              child: flow.editingPublished
+              child: flow.editingNote
                   ? Text(
                       'Pánikjegyzet',
                       maxLines: 1,
@@ -225,7 +226,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
                   value: 'help',
                   child: Text('Segítséget kérek'),
                 ),
-                if (!flow.editingPublished)
+                if (!flow.editingNote)
                   PopupMenuItem(
                     value: 'restart',
                     enabled: !flow.navigationBlocked,
@@ -240,7 +241,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
             WritingFocusModeButton(mode: _mode, onPressed: _cycle),
           ],
         ),
-        if (!flow.editingPublished)
+        if (!flow.editingNote)
           Row(
             children: List.generate(
               4,
@@ -422,12 +423,16 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
             )
           else if (step == 2) ...[
             WritingPrimaryAction(
-              label: flow.editingPublished ? 'Mentés' : 'Mentés és tovább',
+              label: flow.editingRecovery
+                  ? 'Piszkozat bezárása'
+                  : flow.editingNote
+                  ? 'Mentés'
+                  : 'Mentés és tovább',
               onPressed: blocked || !flow.hasNoteContent
                   ? null
                   : () => unawaited(_save()),
             ),
-            if (!flow.editingPublished)
+            if (!flow.editingNote)
               TextButton(
                 onPressed: blocked
                     ? null
@@ -469,7 +474,13 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
               onPressed: () => showPanicHelp(context, widget.panic),
               child: const Text('Segítséget kérek'),
             ),
-          if (flow.error != null)
+          if (flow.error case PanicDraftConflict conflict) ...[
+            Text(conflict.message, textAlign: TextAlign.center),
+            TextButton(
+              onPressed: () => unawaited(_close()),
+              child: const Text('Vissza a piszkozatokhoz'),
+            ),
+          ] else if (flow.error != null)
             TextButton(
               onPressed: step == 2 ? () => unawaited(_save()) : flow.retrySave,
               child: Text(
@@ -530,7 +541,7 @@ class _SurvivalV2PageState extends State<SurvivalV2Page>
           headerKey: _headerKey,
           header: _header(style),
           scrollController: _scroll,
-          error: flow.error,
+          error: flow.error is PanicDraftConflict ? null : flow.error,
           actions: _actions(),
           backdrop: writing ? null : SurvivalArtwork(stage: flow.session!.step),
           artwork: writing ? const SurvivalWritingArtwork() : null,

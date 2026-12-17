@@ -23,7 +23,6 @@ import '../features/meetings/application/meeting_store.dart';
 import '../features/meetings/application/meetings_controller.dart';
 import '../features/meetings/presentation/meetings_page.dart';
 import '../features/meetings/presentation/meeting_detail.dart';
-import '../features/meetings/presentation/meeting_form.dart';
 import '../features/history/application/history_deletion.dart';
 import '../core/voice/application/voice_coordinator.dart';
 import '../core/voice/application/voice_diagnostics.dart';
@@ -478,56 +477,28 @@ class _BootstrapState extends State<_Bootstrap> {
     ).push(MaterialPageRoute<void>(builder: (_) => StyleEditor(owner: owner)));
   }
 
-  void _openMeetingFromHistory(int id) {
-    final opening = _openMeetingFromHistoryRoute(id);
+  void _openMeetingFromHistory(int occurrenceId, int memoryId) {
+    final opening = _openMeetingFromHistoryRoute(occurrenceId, memoryId);
     widget.trackRoute?.call(opening);
   }
 
-  Future<void> _openMeetingFromHistoryRoute(int id) async {
+  Future<void> _openMeetingFromHistoryRoute(
+    int occurrenceId,
+    int memoryId,
+  ) async {
     final store = widget.meetings;
     if (store == null) return;
-    try {
-      final occurrence = await store.getOccurrence(id);
-      if (!mounted) return;
-      final route = Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => MeetingDetailPage(
-            store: store,
-            occurrenceId: id,
-            voice: widget.voice,
-            openExternal: widget.openExternal ?? (_) async {},
-            trackRoute: widget.trackRoute,
-            onEdit: () {
-              final editing = _editMeetingFromHistory(store, occurrence);
-              widget.trackRoute?.call(editing);
-              return editing;
-            },
-          ),
-        ),
-      );
-      await route;
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('A gyűlés nem nyitható meg.')),
-        );
-      }
-    }
-  }
-
-  Future<void> _editMeetingFromHistory(
-    MeetingStore store,
-    MeetingOccurrence occurrence,
-  ) async {
-    final draft = await Navigator.of(context).push<MeetingDraft>(
+    await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) =>
-            MeetingForm(day: occurrence.day, initial: occurrence.meeting),
+        builder: (_) => MeetingMemoryPage(
+          store: store,
+          occurrenceId: occurrenceId,
+          expectedMemoryId: memoryId,
+          voice: widget.voice,
+          trackRoute: widget.trackRoute,
+        ),
       ),
     );
-    if (draft != null && mounted) {
-      await store.saveMeeting(draft, id: occurrence.meetingId);
-    }
   }
 
   bool _sponsorOpen = false;
@@ -675,6 +646,9 @@ class _BootstrapState extends State<_Bootstrap> {
       DateTime.now,
       deletion: widget.historyDeletion,
       renaming: history is HistoryRenaming ? history as HistoryRenaming : null,
+      periodRenaming: history is HistoryPeriodRenaming
+          ? history as HistoryPeriodRenaming
+          : null,
     );
     Navigator.of(context)
         .push(

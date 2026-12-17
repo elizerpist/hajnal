@@ -101,6 +101,76 @@ void main() {
   }
 
   testWidgets(
+    'empty text previews have a meaningful display fallback without changing the reader data',
+    (tester) async {
+      final reflection = HistoryEvent(
+        HistoryEventType.reflection,
+        DateTime(2025),
+        '',
+        reflectionId: 8,
+      );
+      final practice = HistoryEvent(
+        HistoryEventType.practice,
+        DateTime(2025),
+        '',
+        practiceEntryId: 9,
+        practiceAnswer: 'not_applied',
+      );
+      await tester.pumpWidget(
+        historyVisualFrame(HistoryEventList(events: [reflection, practice])),
+      );
+      expect(find.text('Nincs szöveges jegyzet'), findsOneWidget);
+      expect(find.text('Ma nem alkalmaztam'), findsOneWidget);
+      expect(reflection.detail, isEmpty);
+      expect(practice.detail, isEmpty);
+    },
+  );
+
+  testWidgets('event cards have only one title and one compact preview row', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      historyVisualFrame(
+        HistoryEventList(
+          events: [
+            HistoryEvent(
+              HistoryEventType.start,
+              DateTime(2025),
+              'A tiszta időszak kezdete.',
+            ),
+            HistoryEvent(
+              HistoryEventType.reflection,
+              DateTime(2025),
+              ' Első sor.\n\nMásodik\t sor. ',
+              reflectionId: 2,
+              title:
+                  'Egy nagyon hosszú saját cím, amelynek egysorosnak kell maradnia',
+            ),
+          ],
+          onRename: (_, _) async {},
+          onDelete: (_) async {},
+        ),
+      ),
+    );
+    final preview = tester.widget<Text>(find.text('Első sor. Második sor.'));
+    expect(preview.maxLines, 1);
+    expect(preview.overflow, TextOverflow.ellipsis);
+    final title = find.text(
+      'Egy nagyon hosszú saját cím, amelynek egysorosnak kell maradnia',
+    );
+    expect(tester.widget<Text>(title).maxLines, 1);
+    expect(
+      tester.getRect(find.byTooltip('Bejegyzés menüje')).center.dy,
+      closeTo(tester.getRect(title).center.dy, 8),
+    );
+    await tester.tap(find.byTooltip('Bejegyzés menüje'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HistoryEventReader), findsNothing);
+    expect(find.text('Átnevezés'), findsOneWidget);
+    expect(find.text('Törlés'), findsOneWidget);
+  });
+
+  testWidgets(
     'rename uses a small input and whitespace restores the type title without editing',
     (tester) async {
       final renames = <String>[];
@@ -207,7 +277,7 @@ void main() {
             displayTitle: item.title,
           );
         }
-        final edited = <int>[];
+        final edited = <(int, int)>[];
         await tester.pumpWidget(
           MaterialApp(
             theme: hajnalTheme(),
@@ -224,7 +294,8 @@ void main() {
                   ),
                 ],
                 voice: voice,
-                onMeeting: edited.add,
+                onMeeting: (occurrence, memory) =>
+                    edited.add((occurrence, memory)),
               ),
             ),
           ),
@@ -250,9 +321,15 @@ void main() {
           await tester.pumpAndSettle();
           expect(platform.playedId, 'b' * 32);
         }
-        await tester.tap(find.text('Gyűlés megnyitása'));
-        await tester.pumpAndSettle();
-        expect(edited, [7]);
+        final edit = find.widgetWithText(FilledButton, 'Szerkesztés');
+        if (memoryId == null) {
+          expect(edit, findsNothing);
+          expect(edited, isEmpty);
+        } else {
+          await tester.tap(edit);
+          await tester.pumpAndSettle();
+          expect(edited, [(7, 2)]);
+        }
         await tester.pumpWidget(const SizedBox());
         await tester.runAsync(voice.close);
       },

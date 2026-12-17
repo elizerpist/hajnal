@@ -7,6 +7,7 @@ import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/panic_visual.dart';
 import '../application/panic_controller.dart';
+import '../application/panic_store.dart';
 import 'panic_dialogs.dart';
 import 'relapse_page.dart';
 import 'survival_page.dart';
@@ -21,10 +22,28 @@ class PanicPage extends StatefulWidget {
 
 class _PanicPageState extends State<PanicPage> {
   bool _survivalOpen = false;
+  List<PanicDraftRecovery> _recoveries = const [];
+  bool _recoveryFailed = false;
+
+  Future<void> _loadRecoveries() async {
+    try {
+      final value = await widget.controller.recoveryDrafts();
+      if (mounted) {
+        setState(() {
+          _recoveries = value;
+          _recoveryFailed = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _recoveryFailed = true);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     unawaited(widget.controller.load());
+    unawaited(_loadRecoveries());
   }
 
   Future<void> _openSurvival({
@@ -49,6 +68,46 @@ class _PanicPageState extends State<PanicPage> {
     } finally {
       await flow.close();
       _survivalOpen = false;
+      await _loadRecoveries();
+    }
+  }
+
+  Future<void> _openRecovery(PanicDraftRecovery recovery) async {
+    if (_survivalOpen) return;
+    _survivalOpen = true;
+    try {
+      final flow = await widget.controller.openRecoveryDraft(recovery.id);
+      if (flow == null) return;
+      if (!mounted) {
+        await flow.close();
+        flow.dispose();
+        return;
+      }
+      try {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => SurvivalV2Page(
+              controller: flow,
+              panic: widget.controller,
+              focusPreferences: widget.focusPreferences,
+            ),
+          ),
+        );
+      } finally {
+        await flow.close();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('A piszkozat nem nyitható meg. Próbáld újra.'),
+          ),
+        );
+      }
+    } finally {
+      _survivalOpen = false;
+      await _loadRecoveries();
     }
   }
 
@@ -134,6 +193,32 @@ class _PanicPageState extends State<PanicPage> {
                             ),
                           ],
                         ),
+                        if (_recoveryFailed)
+                          TextButton(
+                            onPressed: _loadRecoveries,
+                            child: const Text(
+                              'A piszkozatok nem tölthetők be. Újrapróbálás',
+                            ),
+                          ),
+                        if (_recoveries.isNotEmpty) ...[
+                          const SizedBox(height: 9),
+                          Text(
+                            'Korábbi pánikpiszkozatok',
+                            style: style
+                                .text(TextRole.helper)
+                                .copyWith(color: PanicVisual.white),
+                          ),
+                          for (final recovery in _recoveries)
+                            TextButton(
+                              onPressed: () => _openRecovery(recovery),
+                              child: Text(
+                                '${recovery.variant == SurvivalVariant.legacy ? 'Régi csomag' : 'Túlélőcsomag 2'} · ${recovery.session.localDate ?? ''}',
+                                style: style
+                                    .text(TextRole.helper)
+                                    .copyWith(color: PanicVisual.white),
+                              ),
+                            ),
+                        ],
                         const SizedBox(height: 9),
                         Row(
                           children: [

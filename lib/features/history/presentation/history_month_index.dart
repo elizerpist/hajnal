@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/history_visual.dart';
 
-/// The index emits month intents; the viewport owns all actual scrolling.
+/// The index emits only existing month targets; the viewport owns scrolling.
 class HistoryMonthIndex extends StatefulWidget {
   const HistoryMonthIndex({
     super.key,
@@ -21,40 +20,54 @@ class HistoryMonthIndex extends StatefulWidget {
 }
 
 class _HistoryMonthIndexState extends State<HistoryMonthIndex> {
+  static const _letters = [
+    'J',
+    'F',
+    'M',
+    'Á',
+    'M',
+    'J',
+    'J',
+    'A',
+    'S',
+    'O',
+    'N',
+    'D',
+  ];
   DateTime? _dragged;
-  void _drag(double y, double height, List<DateTime> months) {
-    final index = (y / height * months.length).floor().clamp(
-      0,
-      months.length - 1,
+  void _drag(double y, double height, Set<DateTime> targets) {
+    if (height <= 0) return;
+    final month = DateTime(
+      widget.selected.year,
+      (y / height * 12).floor().clamp(0, 11) + 1,
     );
-    final month = months[index];
     if (month == _dragged) return;
     _dragged = month;
-    widget.onSelect(month);
+    if (targets.contains(month)) widget.onSelect(month);
   }
 
   @override
   Widget build(BuildContext context) {
     final style = HajnalStyle.of(context);
-    final months = widget.monthsByYear[widget.selected.year]!;
-    final local = Localizations.localeOf(context).toLanguageTag();
+    final year = widget.selected.year;
+    final targets = (widget.monthsByYear[year] ?? const <DateTime>[]).toSet();
     return Column(
       children: [
         if (widget.years.length > 1)
           PopupMenuButton<int>(
             key: const ValueKey('history-index-year'),
-            tooltip: 'Hónapmutató éve: ${widget.selected.year}',
+            tooltip: 'Hónapmutató éve: $year',
             icon: const Icon(Icons.more_vert),
             constraints: const BoxConstraints(minWidth: 160),
-            initialValue: widget.selected.year,
+            initialValue: year,
             onSelected: (year) =>
                 widget.onSelect(widget.monthsByYear[year]!.first),
             itemBuilder: (_) => [
-              for (final year in widget.years)
+              for (final value in widget.years)
                 CheckedPopupMenuItem(
-                  value: year,
-                  checked: year == widget.selected.year,
-                  child: Text('$year'),
+                  value: value,
+                  checked: value == year,
+                  child: Text('$value'),
                 ),
             ],
           ),
@@ -62,71 +75,92 @@ class _HistoryMonthIndexState extends State<HistoryMonthIndex> {
           child: LayoutBuilder(
             builder: (context, constraints) => GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onVerticalDragStart: months.length > 1
-                  ? (event) => _drag(
-                      event.localPosition.dy,
-                      constraints.maxHeight,
-                      months,
-                    )
-                  : null,
-              onVerticalDragUpdate: months.length > 1
-                  ? (event) => _drag(
-                      event.localPosition.dy,
-                      constraints.maxHeight,
-                      months,
-                    )
-                  : null,
-              onVerticalDragEnd: months.length > 1
-                  ? (_) => _dragged = null
-                  : null,
-              onVerticalDragCancel: months.length > 1
-                  ? () => _dragged = null
-                  : null,
-              child: Column(
+              onVerticalDragStart: (event) =>
+                  _drag(event.localPosition.dy, constraints.maxHeight, targets),
+              onVerticalDragUpdate: (event) =>
+                  _drag(event.localPosition.dy, constraints.maxHeight, targets),
+              onVerticalDragEnd: (_) => _dragged = null,
+              onVerticalDragCancel: () => _dragged = null,
+              child: Stack(
                 children: [
-                  for (final month in months)
-                    Expanded(
-                      child: Semantics(
-                        key: ValueKey(
-                          'history-index-${month.year}-${month.month}',
-                        ),
-                        label:
-                            'Ugrás: ${MaterialLocalizations.of(context).formatMonthYear(month)}',
-                        button: true,
-                        selected: month == widget.selected,
-                        onTap: () => widget.onSelect(month),
-                        child: ExcludeSemantics(
-                          child: InkWell(
-                            onTap: () => widget.onSelect(month),
-                            child: Container(
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  left: BorderSide(
-                                    width: month == widget.selected ? 3 : 1,
-                                    color: style
-                                        .color('accent')
-                                        .withValues(
-                                          alpha: month == widget.selected
-                                              ? 1
-                                              : .3,
+                  Positioned(
+                    left: 8.5,
+                    top: constraints.maxHeight / 24,
+                    bottom: constraints.maxHeight / 24,
+                    width: 1,
+                    child: ColoredBox(
+                      color: style.color('accent').withValues(alpha: .25),
+                    ),
+                  ),
+                  Column(
+                    children: [
+                      for (var number = 1; number <= 12; number++)
+                        Expanded(
+                          child: Builder(
+                            builder: (context) {
+                              final month = DateTime(year, number);
+                              final enabled = targets.contains(month);
+                              final selected = month == widget.selected;
+                              return Semantics(
+                                key: ValueKey('history-index-$year-$number'),
+                                label:
+                                    'Ugrás: ${MaterialLocalizations.of(context).formatMonthYear(month)}',
+                                button: true,
+                                enabled: enabled,
+                                selected: selected,
+                                onTap: enabled
+                                    ? () => widget.onSelect(month)
+                                    : null,
+                                child: ExcludeSemantics(
+                                  child: InkWell(
+                                    onTap: enabled
+                                        ? () => widget.onSelect(month)
+                                        : null,
+                                    child: Row(
+                                      children: [
+                                        SizedBox(
+                                          width: 18,
+                                          child: Center(
+                                            child: Container(
+                                              key: ValueKey(
+                                                'history-index-dot-$year-$number',
+                                              ),
+                                              width: selected ? 8 : 4,
+                                              height: selected ? 8 : 4,
+                                              decoration:
+                                                  HistoryVisual.indexDot(
+                                                    style,
+                                                    selected: selected,
+                                                    enabled: enabled,
+                                                  ),
+                                            ),
+                                          ),
                                         ),
+                                        Expanded(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              _letters[number - 1],
+                                              textAlign: TextAlign.center,
+                                              maxLines: 1,
+                                              style: HistoryVisual.indexLabel(
+                                                style,
+                                                selected,
+                                                enabled: enabled,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: Text(
-                                DateFormat('MMM', local).format(month),
-                                maxLines: 1,
-                                style: HistoryVisual.indexLabel(
-                                  style,
-                                  month == widget.selected,
-                                ),
-                              ),
-                            ),
+                              );
+                            },
                           ),
                         ),
-                      ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
             ),

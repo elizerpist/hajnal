@@ -11,6 +11,7 @@ import 'package:hajnal/features/milestones/domain/path_rules.dart';
 import 'package:hajnal/features/milestones/domain/water_board.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 import '../helpers/migration_row_projection.dart';
+import '../helpers/daily_slots_fixture.dart';
 
 // Generated with the aa10bb3 app and its v18 schema, not a personal save.
 const _fixture = 'test/fixtures/alkony_v4/synthetic_v18.db';
@@ -37,7 +38,8 @@ Map<String, List<String>> _allRows(sqlite.Database db) {
         ))
           jsonEncode([
             for (final entry in row.entries)
-              if (!(table['name'] == 'daily_reflections' &&
+              if (!isV25DailySlotColumn(table['name'] as String, entry.key) &&
+                  !(table['name'] == 'daily_reflections' &&
                       [
                         'title',
                         'practice_selected_card_id',
@@ -107,7 +109,7 @@ void main() {
       expect(state.shownRewards, contains('fenyszovo_aurora'));
       await db.close();
       final upgraded = sqlite.sqlite3.open(fixture.path);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 24);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 25);
       expect(
         upgraded.select('PRAGMA integrity_check').single.values.single,
         'ok',

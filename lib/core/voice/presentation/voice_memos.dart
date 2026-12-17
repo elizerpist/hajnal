@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../artwork/reflection_dawn.dart';
 import '../../theme/domain/style_roles.dart';
 import '../../theme/hajnal_theme.dart';
+import '../../theme/presentation/hajnal_context_menu.dart';
 import '../application/voice_ports.dart';
 import '../application/voice_coordinator.dart';
 import 'voice_diagnostics.dart';
@@ -254,26 +255,9 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                   ),
                                 ),
                               if (widget.compact && !widget._readOnly)
-                                PopupMenuButton<_MemoAction>(
+                                HajnalContextMenu<_MemoAction>(
                                   tooltip: 'Hangmemó ${index + 1} menüje',
                                   enabled: !disabled,
-                                  color: style.color('surface'),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                    side: BorderSide(
-                                      color: style.color('border'),
-                                    ),
-                                  ),
-                                  constraints: BoxConstraints(
-                                    maxWidth:
-                                        (MediaQuery.sizeOf(context).width - 32)
-                                            .clamp(0, double.infinity),
-                                  ),
-                                  offset: const Offset(0, 8),
-                                  icon: Icon(
-                                    Icons.more_vert,
-                                    color: style.color('accent'),
-                                  ),
                                   onSelected: (action) {
                                     switch (action) {
                                       case _MemoAction.rename:
@@ -290,48 +274,20 @@ class _VoiceMemosPanelState extends State<VoiceMemosPanel> {
                                     }
                                   },
                                   itemBuilder: (context) => [
-                                    PopupMenuItem(
+                                    hajnalContextMenuItem(
+                                      context,
                                       value: _MemoAction.rename,
+                                      label: 'Átnevezés',
+                                      icon: Icons.edit_outlined,
                                       enabled: widget.rename != null,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.edit_outlined,
-                                            color: style.color('accent'),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          const Flexible(
-                                            child: Text('Átnevezés'),
-                                          ),
-                                        ],
-                                      ),
                                     ),
                                     const PopupMenuDivider(height: 1),
-                                    PopupMenuItem(
+                                    hajnalContextMenuItem(
+                                      context,
                                       value: _MemoAction.delete,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.delete_outline,
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.error,
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Flexible(
-                                            child: Text(
-                                              'Törlés',
-                                              style: TextStyle(
-                                                color: Theme.of(
-                                                  context,
-                                                ).colorScheme.error,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                      label: 'Törlés',
+                                      icon: Icons.delete_outline,
+                                      destructive: true,
                                     ),
                                   ],
                                 )

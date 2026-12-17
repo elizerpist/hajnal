@@ -33,7 +33,7 @@ class HistoryEventList extends StatelessWidget {
   final ValueChanged<HistoryEventType>? onTypeTap;
   final ValueChanged<int>? onReflection;
   final ValueChanged<int>? onPanicNote;
-  final ValueChanged<int>? onMeeting;
+  final void Function(int occurrenceId, int memoryId)? onMeeting;
   final Future<void> Function(HistoryEvent)? onDelete;
   final ValueChanged<int>? onPractice;
   final HistoryEventRename? onRename;

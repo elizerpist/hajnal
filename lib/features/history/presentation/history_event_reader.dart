@@ -19,7 +19,7 @@ Future<void> showHistoryEventReader(
   ValueChanged<int>? onReflection,
   ValueChanged<int>? onPanicNote,
   ValueChanged<int>? onPractice,
-  ValueChanged<int>? onMeeting,
+  void Function(int occurrenceId, int memoryId)? onMeeting,
   HistoryEventRename? onRename,
   Future<void> Function(HistoryEvent)? onDelete,
 }) => showModalBottomSheet<void>(
@@ -59,7 +59,8 @@ class HistoryEventReader extends StatelessWidget {
   final HistoryEvent event;
   final HistoryController? controller;
   final VoiceCoordinator? voice;
-  final ValueChanged<int>? onReflection, onPanicNote, onPractice, onMeeting;
+  final ValueChanged<int>? onReflection, onPanicNote, onPractice;
+  final void Function(int occurrenceId, int memoryId)? onMeeting;
   final HistoryEventRename? onRename;
   final Future<void> Function(HistoryEvent)? onDelete;
 
@@ -87,8 +88,8 @@ class HistoryEventReader extends StatelessWidget {
       } else if (current.practiceEntryId case final id?) {
         if (onPractice != null) edit = () => onPractice!(id);
       } else if (current.meetingOccurrenceId case final id?) {
-        if (onMeeting != null) edit = () => onMeeting!(id);
         if (current.meetingMemoryId case final memoryId?) {
+          if (onMeeting != null) edit = () => onMeeting!(id, memoryId);
           owner = VoiceOwner.meeting(memoryId);
         }
       }
@@ -230,11 +231,7 @@ class HistoryEventReader extends StatelessWidget {
                         Navigator.pop(context);
                         onEdit();
                       },
-                      child: Text(
-                        current?.meetingOccurrenceId != null
-                            ? 'Gyűlés megnyitása'
-                            : 'Szerkesztés',
-                      ),
+                      child: const Text('Szerkesztés'),
                     ),
                 ],
               ),

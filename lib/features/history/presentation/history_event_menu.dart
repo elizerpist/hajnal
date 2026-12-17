@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../core/theme/hajnal_theme.dart';
-import '../../../core/theme/domain/style_roles.dart';
+import '../../../core/theme/presentation/hajnal_context_menu.dart';
+import 'history_rename_dialog.dart';
 import '../application/history_store.dart';
 import 'history_deletion_dialog.dart';
 import 'history_event_appearance.dart';
@@ -24,34 +24,38 @@ class HistoryEventMenu extends StatelessWidget {
   final Future<void> Function(HistoryEvent)? onDelete;
   final VoidCallback? onDeleted;
 
+  bool get canRename =>
+      onRename != null &&
+      (event.noteId != null ||
+          event.reflectionId != null ||
+          event.practiceEntryId != null);
+  bool get canDelete =>
+      onDelete != null &&
+      (event.noteId != null ||
+          event.reflectionId != null ||
+          event.practiceEntryId != null ||
+          event.meetingOccurrenceId != null ||
+          event.sponsorTopicId != null);
+  bool get hasActions => canRename || canDelete;
+
   @override
   Widget build(BuildContext context) {
-    final canRename =
-        onRename != null &&
-        (event.noteId != null ||
-            event.reflectionId != null ||
-            event.practiceEntryId != null);
-    final canDelete =
-        onDelete != null &&
-        (canRename ||
-            event.noteId != null ||
-            event.reflectionId != null ||
-            event.practiceEntryId != null ||
-            event.meetingOccurrenceId != null ||
-            event.sponsorTopicId != null);
     if (!canRename && !canDelete) return const SizedBox.shrink();
     final style = HajnalStyle.of(context);
-    final destructiveInk = Theme.of(context).colorScheme.error;
     final appearance = HistoryEventAppearance.of(event.type, style);
-    return PopupMenuButton<_EventAction>(
+    return HajnalContextMenu<_EventAction>(
       tooltip: 'Bejegyzés menüje',
-      icon: const Icon(Icons.more_vert),
       onSelected: (action) async {
         switch (action) {
           case _EventAction.rename:
             await showDialog<void>(
               context: context,
-              builder: (_) => _RenameDialog(event: event, onRename: onRename!),
+              builder: (_) => HistoryRenameDialog(
+                title: 'Bejegyzés átnevezése',
+                initialTitle: event.title ?? '',
+                hint: appearance.label,
+                onRename: (title) => onRename!(event, title),
+              ),
             );
           case _EventAction.delete:
             final deleted = await confirmHistoryDeletion(
@@ -72,110 +76,24 @@ class HistoryEventMenu extends StatelessWidget {
             if (deleted) onDeleted?.call();
         }
       },
-      itemBuilder: (_) => [
+      itemBuilder: (context) => [
         if (canRename)
-          const PopupMenuItem(
+          hajnalContextMenuItem(
+            context,
             value: _EventAction.rename,
-            child: ListTile(
-              leading: Icon(Icons.edit_outlined),
-              title: Text('Átnevezés'),
-              contentPadding: EdgeInsets.zero,
-            ),
+            label: 'Átnevezés',
+            icon: Icons.edit_outlined,
           ),
-        if (canRename && canDelete) const PopupMenuDivider(),
+        if (canRename && canDelete) const PopupMenuDivider(height: 1),
         if (canDelete)
-          PopupMenuItem(
+          hajnalContextMenuItem(
+            context,
             value: _EventAction.delete,
-            child: ListTile(
-              leading: Icon(Icons.delete_outline, color: destructiveInk),
-              title: Text(
-                'Törlés',
-                style: style
-                    .text(TextRole.body)
-                    .copyWith(color: destructiveInk),
-              ),
-              contentPadding: EdgeInsets.zero,
-            ),
+            label: 'Törlés',
+            icon: Icons.delete_outline,
+            destructive: true,
           ),
       ],
     );
   }
-}
-
-class _RenameDialog extends StatefulWidget {
-  const _RenameDialog({required this.event, required this.onRename});
-  final HistoryEvent event;
-  final HistoryEventRename onRename;
-  @override
-  State<_RenameDialog> createState() => _RenameDialogState();
-}
-
-class _RenameDialogState extends State<_RenameDialog> {
-  late final _title = TextEditingController(text: widget.event.title ?? '');
-  bool _busy = false, _failed = false;
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _failed = false;
-    });
-    try {
-      await widget.onRename(widget.event, _title.text);
-      if (mounted) Navigator.pop(context);
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _failed = true;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_busy,
-    child: AlertDialog(
-      title: const Text('Bejegyzés átnevezése'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            key: const Key('history-rename-input'),
-            controller: _title,
-            autofocus: true,
-            readOnly: _busy,
-            decoration: InputDecoration(
-              labelText: 'Cím',
-              hintText: HistoryEventAppearance.of(
-                widget.event.type,
-                HajnalStyle.of(context),
-              ).label,
-            ),
-            onSubmitted: (_) => unawaited(_save()),
-          ),
-          if (_failed)
-            const Text(
-              'Az átnevezés nem sikerült. A cím megmaradt, próbáld újra.',
-            ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.pop(context),
-          child: const Text('Mégse'),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: Text(_busy ? 'Mentés…' : 'Mentés'),
-        ),
-      ],
-    ),
-  );
 }

@@ -1,12 +1,33 @@
 import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
+import '../../../core/database/daily_entry_slots.dart';
 import '../application/practice_entry_store.dart';
 import '../application/reflection_store.dart' show ReflectionPracticeAnswer;
 import '../../../core/editor/application/writing_title.dart';
+import '../../../core/editor/application/daily_entry_conflict.dart';
 
 class PracticeEntryRepository implements PracticeEntryStore {
   PracticeEntryRepository(this._db);
   final HajnalDatabase _db;
+  static const dailyCardConflict =
+      'Erre a napra már van mentett gyakorlat. A korábbi bejegyzést szerkesztheted; a másik kártya piszkozata megmarad.';
+
+  Future<PracticeEntryData?> publishedForDay(String localDate) async {
+    final id = await dailyEntryOwnerId(_db, DailyEntryKind.practice, localDate);
+    return id == null
+        ? null
+        : (_db.select(
+            _db.practiceEntries,
+          )..where((entry) => entry.id.equals(id))).getSingle();
+  }
+
+  Future<void> checkDailyCard(String localDate, int cardId) async {
+    final owner = await publishedForDay(localDate);
+    if (owner != null && owner.cardId != cardId) {
+      throw DailyEntryConflict(dailyCardConflict);
+    }
+  }
+
   static PracticeEntry entry(PracticeEntryData row) => PracticeEntry(
     id: row.id,
     periodId: row.periodId,
@@ -24,7 +45,7 @@ class PracticeEntryRepository implements PracticeEntryStore {
     int periodId,
     String localDate,
     ReflectionPracticeAnswer answer,
-  ) async {
+  ) => _db.transaction(() async {
     // The existing child table is the wizard's private draft cache only.
     // Published history is independently owned by practice_entries.
     await _db
@@ -41,7 +62,8 @@ class PracticeEntryRepository implements PracticeEntryStore {
           ),
         );
 
-    final old =
+    final published = await publishedForDay(localDate);
+    final local =
         await (_db.select(_db.practiceEntries)..where(
               (p) =>
                   p.periodId.equals(periodId) &
@@ -49,6 +71,12 @@ class PracticeEntryRepository implements PracticeEntryStore {
                   p.cardId.equals(answer.cardId),
             ))
             .getSingleOrNull();
+    if (published != null &&
+        published.cardId != answer.cardId &&
+        local?.completed == true) {
+      throw DailyEntryConflict(dailyCardConflict);
+    }
+    final old = published?.cardId == answer.cardId ? published : local;
     final values = PracticeEntriesCompanion(
       answer: Value(answer.observation),
       note: Value(answer.observation == 'not_applied' ? '' : answer.note),
@@ -78,23 +106,42 @@ class PracticeEntryRepository implements PracticeEntryStore {
         _db.practiceEntries,
       )..where((p) => p.id.equals(old.id))).write(values);
     }
-  }
+  });
 
-  Future<void> publishSelected(
-    int periodId,
-    String localDate,
-    int? cardId,
-  ) async {
-    if (cardId == null) {
-      return;
-    }
-    await _db.customUpdate(
-      "UPDATE practice_entries SET completed=1,note=CASE WHEN answer='not_applied' THEN '' ELSE note END,note_document=CASE WHEN answer='not_applied' THEN NULL ELSE note_document END WHERE period_id=? AND local_date=? AND card_id=? AND answer IS NOT NULL",
-      variables: [Variable(periodId), Variable(localDate), Variable(cardId)],
-      updates: {_db.practiceEntries},
-      updateKind: UpdateKind.update,
-    );
-  }
+  Future<void> publishSelected(int periodId, String localDate, int? cardId) =>
+      _db.transaction(() async {
+        if (cardId == null) {
+          return;
+        }
+        final published = await publishedForDay(localDate);
+        if (published != null) {
+          if (published.cardId != cardId) {
+            throw DailyEntryConflict(dailyCardConflict);
+          }
+          return;
+        }
+        final selected =
+            await (_db.select(_db.practiceEntries)..where(
+                  (entry) =>
+                      entry.periodId.equals(periodId) &
+                      entry.localDate.equals(localDate) &
+                      entry.cardId.equals(cardId) &
+                      entry.answer.isNotNull(),
+                ))
+                .getSingleOrNull();
+        if (selected == null) return;
+        await (_db.update(
+          _db.practiceEntries,
+        )..where((entry) => entry.id.equals(selected.id))).write(
+          PracticeEntriesCompanion(
+            completed: const Value(true),
+            note: Value(selected.answer == 'not_applied' ? '' : selected.note),
+            noteDocument: Value(
+              selected.answer == 'not_applied' ? null : selected.noteDocument,
+            ),
+          ),
+        );
+      });
 
   @override
   Future<PracticeEntry> openById(int id) async => entry(
@@ -102,11 +149,20 @@ class PracticeEntryRepository implements PracticeEntryStore {
       _db.practiceEntries,
     )..where((p) => p.id.equals(id))).getSingle(),
   );
-  Future<void> _write(PracticeEntry value, {required bool publish}) async {
+  Future<void> _write(
+    PracticeEntry value, {
+    required bool publish,
+  }) => _db.transaction(() async {
     final original = await (_db.select(
       _db.practiceEntries,
     )..where((p) => p.id.equals(value.id))).getSingle();
     final hasContent = original.answer != null || value.note.trim().isNotEmpty;
+    if (publish && !original.completed && hasContent) {
+      final owner = await publishedForDay(original.localDate);
+      if (owner != null && owner.id != original.id) {
+        throw DailyEntryConflict(dailyCardConflict);
+      }
+    }
     final count =
         await (_db.update(
           _db.practiceEntries,
@@ -124,7 +180,7 @@ class PracticeEntryRepository implements PracticeEntryStore {
     if (count != 1) {
       throw StateError('A gyakorlatbejegyzés már nem található.');
     }
-  }
+  });
 
   @override
   Future<void> saveDraft(PracticeEntry entry) => _write(entry, publish: false);
@@ -149,11 +205,15 @@ class PracticeEntryRepository implements PracticeEntryStore {
       return;
     }
     await _db.customUpdate(
-      'DELETE FROM reflection_practice_answers WHERE card_id=? AND reflection_id IN (SELECT id FROM daily_reflections WHERE period_id=? AND local_date=?)',
+      'DELETE FROM reflection_practice_answers WHERE card_id=? AND reflection_id IN '
+      '(SELECT r.id FROM daily_reflections r WHERE r.local_date=? AND NOT EXISTS '
+      '(SELECT 1 FROM practice_entries other WHERE other.local_date=r.local_date '
+      'AND other.period_id=r.period_id AND other.card_id=? AND other.id<>?))',
       variables: [
         Variable(entry.cardId!),
-        Variable(entry.periodId),
         Variable(entry.localDate),
+        Variable(entry.cardId!),
+        Variable(entry.id),
       ],
       updates: {_db.reflectionPracticeAnswers},
       updateKind: UpdateKind.delete,

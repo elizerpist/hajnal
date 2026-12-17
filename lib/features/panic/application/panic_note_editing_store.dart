@@ -13,8 +13,9 @@ class PanicNoteEditingStore implements PanicDraftStore {
   Future<SurvivalSession?> loadSession() async => _session;
   @override
   Future<void> saveSession(SurvivalSession session) async {
-    await _store.updatePublishedNote(session, session.startedAt);
-    _session = session;
+    final value = session.copyWith(noteRevision: _session.noteRevision);
+    await _store.updatePublishedNote(value, session.startedAt);
+    _session = value.copyWith(noteRevision: value.noteRevision + 1);
   }
 
   @override
@@ -32,12 +33,19 @@ class PanicNoteEditingStore implements PanicDraftStore {
     int? existingId,
     SurvivalSession? session,
   }) async {
-    final current = session ?? _session;
+    final current = (session ?? _session).copyWith(
+      noteRevision: _session.noteRevision,
+    );
     final id = await _store.updatePublishedNote(
       current.copyWith(note: body, noteDocument: document),
       now,
     );
-    _session = current.copyWith(savedNoteId: id);
+    _session = current.copyWith(
+      savedNoteId: id,
+      note: body,
+      noteDocument: document,
+      noteRevision: current.noteRevision + 1,
+    );
     return id;
   }
 

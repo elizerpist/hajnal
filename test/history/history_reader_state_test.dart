@@ -7,10 +7,15 @@ import 'package:hajnal/features/history/presentation/history_event_list.dart';
 import 'package:hajnal/features/history/presentation/history_event_reader.dart';
 import 'package:hajnal/features/history/presentation/history_page.dart';
 import 'history_visual_fixture.dart';
+import 'history_deletion_widget_test.dart' show DeletionFixture;
+import 'package:hajnal/core/editor/application/writing_title.dart';
 
-class _History implements HistoryStore, HistoryRenaming {
+class _History implements HistoryStore, HistoryRenaming, HistoryPeriodRenaming {
   final changes = StreamController<List<HistoryPeriod>>.broadcast(sync: true);
   String? title = 'Eredeti cím';
+  String? periodName;
+  bool active = true;
+  final periodRenames = <(int, String)>[];
   bool fail = false;
   int renames = 0;
   @override
@@ -20,7 +25,8 @@ class _History implements HistoryStore, HistoryRenaming {
       id: 1,
       start: DateTime(2025, 3, 1),
       createdAt: DateTime.utc(2025, 3, 1),
-      closedAt: null,
+      closedAt: active ? null : DateTime.utc(2025, 4),
+      name: periodName,
       notes: [
         HistoryNote(
           31,
@@ -46,6 +52,13 @@ class _History implements HistoryStore, HistoryRenaming {
     ),
   ]);
   @override
+  Future<void> renamePeriod(int id, String value) async {
+    periodRenames.add((id, value));
+    periodName = normalizedWritingTitle(value);
+    publish();
+  }
+
+  @override
   Future<void> renameEvent(HistoryEvent event, String value) async {
     renames++;
     if (fail) throw StateError('save');
@@ -55,6 +68,77 @@ class _History implements HistoryStore, HistoryRenaming {
 }
 
 void main() {
+  for (final active in [true, false]) {
+    testWidgets(
+      'period menu renames exact ${active ? 'active' : 'closed'} ID and clears to its original label',
+      (tester) async {
+        final history = _History()
+          ..active = active
+          ..periodName = 'Saját időszak';
+        final deletion = DeletionFixture();
+        final controller = HistoryController(
+          history,
+          () => DateTime(2025, 3, 5),
+          deletion: deletion,
+          periodRenaming: history,
+        );
+        await tester.pumpWidget(
+          historyVisualFrame(HistoryPage(controller: controller)),
+        );
+        history.publish();
+        await tester.pumpAndSettle();
+        expect(find.text('Saját időszak'), findsOneWidget);
+        await tester.tap(find.byTooltip('Időszak menüje'));
+        await tester.pumpAndSettle();
+        final deleteItem = find.ancestor(
+          of: find.text('Törlés'),
+          matching: find.byWidgetPredicate((w) => w is PopupMenuItem),
+        );
+        expect(
+          tester.widget<PopupMenuItem<dynamic>>(deleteItem).enabled,
+          !active,
+        );
+        await tester.tap(find.text('Átnevezés'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('history-rename-input')))
+              .controller!
+              .text,
+          'Saját időszak',
+        );
+        await tester.enterText(
+          find.byKey(const Key('history-rename-input')),
+          '  Új időszaknév  ',
+        );
+        await tester.tap(find.text('Mentés'));
+        await tester.pumpAndSettle();
+        expect(find.text('Új időszaknév'), findsOneWidget);
+        expect(controller.selectedId, 1);
+        await tester.tap(find.byTooltip('Időszak menüje'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Átnevezés'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('history-rename-input')),
+          '   ',
+        );
+        await tester.tap(find.text('Mentés'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(active ? 'Jelenlegi időszak' : 'Lezárt időszak'),
+          findsOneWidget,
+        );
+        expect(history.periodRenames.map((r) => r.$1), [1, 1]);
+        expect(controller.selected!.start, DateTime(2025, 3, 1));
+        expect(deletion.periods, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+        controller.dispose();
+        await history.changes.close();
+      },
+    );
+  }
+
   testWidgets(
     'rename retries in place then updates the open reader and underlying filtered list',
     (tester) async {

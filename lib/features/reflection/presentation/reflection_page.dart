@@ -1,3 +1,4 @@
+import '../../../core/editor/application/daily_entry_conflict.dart';
 import '../../practice/presentation/practice_snapshot_surface.dart';
 import '../../practice/application/practice_controller.dart';
 import '../../practice/application/practice_store.dart';
@@ -180,6 +181,11 @@ class _ReflectionPageState extends State<ReflectionPage>
     } else {
       text?.setReadOnly(false);
       note?.setReadOnly(false);
+      if (controller.error case DailyEntryConflict(:final message)) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
     }
   }
 
@@ -470,10 +476,10 @@ class _ReflectionPageState extends State<ReflectionPage>
         Text('Melyik gyakorlatról írsz ma?', style: style.text(TextRole.body)),
         const SizedBox(height: 12),
         if (c.practiceError != null) ...[
-          Text(
-            'A gyakorlat nem tölthető be. Próbáld újra.',
-            style: style.text(TextRole.body),
-          ),
+          Text(switch (c.practiceError) {
+            DailyEntryConflict(:final message) => message,
+            _ => 'A gyakorlat nem tölthető be. Próbáld újra.',
+          }, style: style.text(TextRole.body)),
           TextButton(
             onPressed: c.navigationBlocked ? null : c.reloadPractice,
             child: const Text('Újrapróbálás'),

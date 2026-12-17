@@ -638,6 +638,7 @@ void main() {
     };
     const panicImports = <String, Set<String>>{
       'lib/features/panic/presentation/panic_page.dart': {
+        '../application/panic_store.dart', // Immutable recovery view data only.
         '../../../core/editor/application/writing_focus_preferences.dart',
         'survival_v2_page.dart',
         'dart:async',
@@ -654,6 +655,8 @@ void main() {
         '../application/panic_controller.dart',
       },
       'lib/features/panic/presentation/survival_page.dart': {
+        '../application/panic_store.dart', // Typed conflict, no persistence.
+        '../../../core/voice/presentation/voice_memos.dart',
         '../../../core/theme/presentation/hajnal_system_surface.dart',
         '../../../core/editor/domain/editor_document.dart',
         '../../../core/editor/presentation/hajnal_editor.dart',
@@ -665,6 +668,7 @@ void main() {
       // V2 renders the existing controller and shared editor/voice contracts.
       // Remove this exact owner when the four-stage renderer is retired.
       'lib/features/panic/presentation/survival_v2_page.dart': {
+        '../application/panic_store.dart', // Typed conflict, no persistence.
         'dart:async',
         '../../../core/artwork/survival_artwork.dart',
         '../../../core/editor/application/writing_focus_preferences.dart',
@@ -686,6 +690,7 @@ void main() {
     // treatment is shared by the history hero and event-node renderers.
     const historyImports = <String, Set<String>>{
       'lib/features/history/presentation/history_page.dart': {
+        'history_period_menu.dart',
         '../../../core/voice/application/voice_coordinator.dart',
         '../application/history_timeline_rows.dart',
         'history_timeline.dart',
@@ -758,12 +763,28 @@ void main() {
       // List, calendar and reader delegate actions to this one intent menu.
       // Remove when the shared menu is removed; persistence stays in its port.
       'lib/features/history/presentation/history_event_menu.dart': {
+        '../../../core/theme/presentation/hajnal_context_menu.dart',
+        'history_rename_dialog.dart',
         'dart:async',
         '../../../core/theme/hajnal_theme.dart',
         '../../../core/theme/domain/style_roles.dart',
         '../application/history_store.dart',
         'history_deletion_dialog.dart',
         'history_event_appearance.dart',
+      },
+      // Period intents use controller contracts and the same neutral popup.
+      // Remove these exact registrations when this renderer is retired.
+      'lib/features/history/presentation/history_rename_dialog.dart': {
+        'dart:async', // Submit completion only; remove with the shared dialog.
+      },
+      'lib/features/history/presentation/history_period_menu.dart': {
+        '../../../core/editor/application/writing_title.dart',
+        '../../../core/theme/presentation/hajnal_context_menu.dart',
+        '../application/history_controller.dart',
+        '../application/history_store.dart',
+        'history_deletion_dialog.dart',
+        'history_event_tile.dart',
+        'history_rename_dialog.dart',
       },
       // Read-only immutable event data and the shared voice/editor renderers.
       // Remove with the reader; no feature repository or domain engine access.
@@ -784,6 +805,7 @@ void main() {
     // The reflection renderer consumes its controller; dashboard owns the module subscription.
     const reflectionImports = <String, Set<String>>{
       'lib/features/reflection/presentation/reflection_page.dart': {
+        '../../../core/editor/application/daily_entry_conflict.dart',
         '../application/practice_entry_store.dart',
         '../../practice/presentation/practice_snapshot_surface.dart',
         '../../practice/application/practice_controller.dart',
@@ -839,6 +861,10 @@ void main() {
     };
     // Each new presentation owner has only the dependencies it actually renders.
     const meetingAndSharedVoiceImports = <String, Set<String>>{
+      // Passive memo popup renderer only; no feature state or I/O.
+      'lib/core/theme/presentation/hajnal_context_menu.dart': {
+        '../hajnal_theme.dart',
+      },
       'lib/core/theme/presentation/hajnal_month_calendar.dart': {
         'package:flutter/material.dart',
         'package:intl/intl.dart',
@@ -924,6 +950,7 @@ void main() {
         'sponsor_shared.dart',
       },
       'lib/core/voice/presentation/voice_memos.dart': {
+        '../../theme/presentation/hajnal_context_menu.dart',
         'dart:async',
         'package:flutter/material.dart',
         // Shared voice presentation owns the decorative motif; no feature state.

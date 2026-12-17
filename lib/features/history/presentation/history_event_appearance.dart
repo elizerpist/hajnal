@@ -129,3 +129,15 @@ class HistoryEventIcon extends StatelessWidget {
     );
   }
 }
+
+/// Compact display only; the reader always receives the original stored text.
+String historyEventPreview(HistoryEvent event) {
+  for (final text in [event.detail, event.note]) {
+    final compact = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (compact.isNotEmpty) return compact;
+  }
+  if (event.type == HistoryEventType.practice && event.practiceAnswer != null) {
+    return event.practiceAnswerLabel;
+  }
+  return 'Nincs szöveges jegyzet';
+}

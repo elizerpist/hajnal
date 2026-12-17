@@ -58,7 +58,7 @@ void main() {
   );
 
   test(
-    'yesterday and closed period never query live cards; true empty and failure differ',
+    'yesterday is historical; the same daily owner stays live after period close',
     () async {
       final db = HajnalDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -85,8 +85,12 @@ void main() {
       await (db.update(db.recoveryPeriods)
             ..where((p) => p.id.equals(period.id)))
           .write(RecoveryPeriodsCompanion(closedAtUtc: Value(now.toUtc())));
-      expect((await store.loadPractice(today.id)).live, isFalse);
-      expect(failed.reads, 1);
+      await expectLater(
+        store.loadPractice(today.id),
+        throwsA(isA<StateError>()),
+      );
+      expect(failed.reads, 2);
+      expect((await store.openById(today.id)).periodId, period.id);
     },
   );
 }

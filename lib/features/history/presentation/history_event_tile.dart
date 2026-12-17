@@ -37,7 +37,8 @@ class HistoryEventTile extends StatelessWidget {
   final bool active, showDate, line, first, last;
   final HistoryEventType? filter;
   final ValueChanged<HistoryEventType>? onTypeTap;
-  final ValueChanged<int>? onReflection, onMeeting, onPanicNote;
+  final ValueChanged<int>? onReflection, onPanicNote;
+  final void Function(int occurrenceId, int memoryId)? onMeeting;
   final Future<void> Function(HistoryEvent)? onDelete;
   final ValueChanged<int>? onPractice;
   final HistoryEventRename? onRename;
@@ -54,6 +55,12 @@ class HistoryEventTile extends StatelessWidget {
     );
     final eventTitle = historyEventTitle(event, style);
     final toggle = onTypeTap;
+    final menu = HistoryEventMenu(
+      event: event,
+      onRename: onRename,
+      onDelete: onDelete,
+    );
+    final compact = historyEventPreview(event);
     final content = Stack(
       children: [
         if (line)
@@ -98,45 +105,65 @@ class HistoryEventTile extends StatelessWidget {
                   ),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 64),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
-                    ),
                     decoration: showDate
                         ? style
                               .card(CardRole.content)
                               .copyWith(borderRadius: HistoryVisual.eventCorner)
                         : null,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Stack(
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                eventTitle,
-                                style: HistoryVisual.eventTitle(style),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            12,
+                            14,
+                            menu.hasActions ? 48 : 12,
+                            14,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      eventTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: HistoryVisual.eventTitle(style),
+                                    ),
+                                  ),
+                                  if (showDate) ...[
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        historyDate(context, event.date),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                        style: HistoryVisual.caption(style),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                            ),
-                            if (showDate)
                               Text(
-                                historyDate(context, event.date),
-                                style: HistoryVisual.caption(style),
+                                compact,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: HistoryVisual.eventDetail(style),
                               ),
-                            HistoryEventMenu(
-                              event: event,
-                              onRename: onRename,
-                              onDelete: onDelete,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        Text(
-                          event.detail,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: HistoryVisual.eventDetail(style),
-                        ),
+                        if (menu.hasActions)
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            width: 48,
+                            height: 48,
+                            child: menu,
+                          ),
                       ],
                     ),
                   ),

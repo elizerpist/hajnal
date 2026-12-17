@@ -29,7 +29,7 @@ class HistoryCalendar extends StatefulWidget {
   final List<HistoryEvent> events;
   final ValueChanged<int>? onReflection;
   final ValueChanged<int>? onPanicNote;
-  final ValueChanged<int>? onMeeting;
+  final void Function(int occurrenceId, int memoryId)? onMeeting;
   final Future<void> Function(HistoryEvent)? onDelete;
   final ValueChanged<int>? onPractice;
   final HistoryEventRename? onRename;

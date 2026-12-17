@@ -11,6 +11,7 @@ import 'panic_store.dart';
 import 'survival_controller.dart' show SurvivalController;
 import 'survival_variant.dart';
 import 'panic_note_editing_store.dart';
+import 'panic_recovery_editing_store.dart';
 export 'survival_variant.dart';
 
 class PanicController extends ChangeNotifier {
@@ -101,7 +102,7 @@ class PanicController extends ChangeNotifier {
       selected,
       now,
       variant: variant,
-      voice: variant == SurvivalVariant.v2 ? voice : null,
+      voice: voice,
       onClosed: _survivals.remove,
     );
     _survivals.add(flow);
@@ -128,6 +129,40 @@ class PanicController extends ChangeNotifier {
         voice: voice,
         onClosed: _survivals.remove,
         editingPublished: true,
+      );
+      _survivals.add(flow);
+      await flow.open();
+      if (_operations.closed) {
+        await flow.close();
+        flow.dispose();
+        return null;
+      }
+      return flow;
+    });
+  }
+
+  Future<List<PanicDraftRecovery>> recoveryDrafts() {
+    if (_operations.closed) return Future.value(const []);
+    final selected = store;
+    return selected is PanicDailyStore
+        ? _operations.run(selected.recoveryDrafts)
+        : Future.value(const []);
+  }
+
+  Future<SurvivalController?> openRecoveryDraft(int key) async {
+    if (_operations.closed) return null;
+    final selected = store;
+    if (selected is! PanicDailyStore) return null;
+    return _operations.run(() async {
+      final session = await selected.openRecovery(key);
+      if (session == null || _operations.closed) return null;
+      final flow = SurvivalController(
+        PanicRecoveryEditingStore(selected, key, session),
+        now,
+        variant: SurvivalVariant.v2,
+        voice: voice,
+        editingRecovery: true,
+        onClosed: _survivals.remove,
       );
       _survivals.add(flow);
       await flow.open();

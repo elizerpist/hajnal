@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+import '../helpers/daily_slots_fixture.dart';
 
 // Frozen v21 schema and synthetic records in every table, never a personal save.
 File _v21(Directory directory) {
@@ -78,7 +79,7 @@ File _v21(Directory directory) {
 
 List<String> _schema(sqlite.Database db) => [
   for (final row in db.select(
-    "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE NOT(type='table' AND name IN ('survival_notes','voice_memos','daily_reflections','practice_entries')) AND name NOT IN ('voice_panic_order','voice_memo_cleanup','practice_entry_day_card') ORDER BY type,name",
+    "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE NOT(type='table' AND name IN ('survival_notes','voice_memos','daily_reflections','practice_entries','recovery_periods')) AND name NOT IN ('voice_panic_order','voice_memo_cleanup','practice_entry_day_card') ORDER BY type,name",
   ))
     jsonEncode(row.values.toList()),
 ];
@@ -93,7 +94,8 @@ Map<String, List<String>> _rows(sqlite.Database db) => {
             row['name'] == 'practice_entries'))
           jsonEncode([
             for (final entry in row.entries)
-              if (!(table['name'] == 'survival_notes' &&
+              if (!isV25DailySlotColumn(table['name'] as String, entry.key) &&
+                  !(table['name'] == 'survival_notes' &&
                       ['title', 'published'].contains(entry.key)) &&
                   !(table['name'] == 'voice_memos' &&
                       entry.key == 'survival_note_id') &&
@@ -156,7 +158,7 @@ void main() {
       await db.close();
       final upgraded = sqlite.sqlite3.open(file.path);
       addTearDown(upgraded.dispose);
-      expect(upgraded.select('PRAGMA user_version').single.values.single, 24);
+      expect(upgraded.select('PRAGMA user_version').single.values.single, 25);
       final after = _rows(upgraded);
       expect(after.remove('reflection_practice_answers'), isEmpty);
       expect(after, before);

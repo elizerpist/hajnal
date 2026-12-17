@@ -35,4 +35,20 @@ void main() {
       }
     }
   });
+  test('panic daily slot and private draft have one transactional owner', () {
+    final repository = File(
+      'lib/features/panic/data/panic_repository.dart',
+    ).readAsStringSync();
+    expect(repository, contains('dailyEntryOwnerId('));
+    expect(repository, contains('DailyEntryKind.panic'));
+    expect(repository, contains('openDailySession'));
+    expect(repository, contains('privateRevision'));
+    expect(repository, contains('expectedRevision'));
+    expect(repository, isNot(contains('CREATE UNIQUE')));
+    final controller = File(
+      'lib/features/panic/application/survival_controller.dart',
+    ).readAsStringSync();
+    expect(controller, contains('PanicDailyStore'));
+    expect(controller, isNot(contains('dailyEntryOwnerId')));
+  });
 }

@@ -99,7 +99,7 @@ void main() {
     },
   );
 
-  test('lezárt időszak mai piszkozata sem módosul utólag', () async {
+  test('új időszak mellett az eredeti napi piszkozat folytatódik', () async {
     final db = HajnalDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final now = DateTime.now();
@@ -110,13 +110,25 @@ void main() {
     final reflection = ReflectionRepository(db, practice);
     final draft = await reflection.open(period.id, today);
     await reflection.saveDraft(draft.copyWith(text: 'Korábbi időszak'));
-    await recovery.restart(period.id, now);
+    final active = await recovery.restart(period.id, now);
     await practice.add(const PracticeContent(text: 'Aktív'), activate: true);
-    final reopened = await reflection.open(period.id, today);
+    final reopened = await reflection.open(active.id, today);
+    expect(reopened.id, draft.id);
+    expect(reopened.periodId, period.id);
     expect(reopened.snapshot, isNull);
     expect(reopened.text, 'Korábbi időszak');
-    final historical = await reflection.loadPractice(draft.id);
-    expect(historical.live, isFalse);
-    expect(historical.activeCard, isNull);
+    final continued = await reflection.loadPractice(draft.id);
+    expect(continued.live, isTrue);
+    expect(continued.activeCard?.text, 'Aktív');
+    expect(await db.select(db.dailyReflections).get(), hasLength(1));
+    expect(
+      (await (db.select(
+        db.recoveryPeriods,
+      )..where((p) => p.id.equals(period.id))).getSingle()).closedAtUtc,
+      DateTime.fromMillisecondsSinceEpoch(
+        now.millisecondsSinceEpoch ~/ 1000 * 1000,
+        isUtc: true,
+      ),
+    );
   });
 }

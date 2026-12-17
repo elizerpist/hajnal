@@ -16,6 +16,9 @@ class SurvivalSession {
     this.draftNoteId,
     this.savedNoteId,
     this.breathingPaused = false,
+    this.localDate,
+    this.routeToken,
+    this.noteRevision = 0,
   }) : stepStartedAt = stepStartedAt ?? startedAt;
 
   final DateTime startedAt;
@@ -29,6 +32,8 @@ class SurvivalSession {
   final int? draftNoteId;
   final int? savedNoteId;
   final bool breathingPaused;
+  final String? localDate, routeToken;
+  final int noteRevision;
 
   Duration remaining(DateTime now) {
     final seconds = 900 - now.difference(startedAt).inSeconds;
@@ -47,8 +52,14 @@ class SurvivalSession {
     int? savedNoteId,
     bool? breathingPaused,
     DateTime? stepStartedAt,
+    String? localDate,
+    String? routeToken,
+    int? noteRevision,
   }) => SurvivalSession(
     startedAt: startedAt,
+    localDate: localDate ?? this.localDate,
+    routeToken: routeToken ?? this.routeToken,
+    noteRevision: noteRevision ?? this.noteRevision,
     stepStartedAt: stepStartedAt ?? this.stepStartedAt,
     step: step ?? this.step,
     reassessment: reassessment ?? this.reassessment,
@@ -64,6 +75,9 @@ class SurvivalSession {
 
   Map<String, Object?> toJson() => {
     'version': 1,
+    if (localDate != null) 'localDate': localDate,
+    if (routeToken != null) 'routeToken': routeToken,
+    'noteRevision': noteRevision,
     'startedAt': startedAt.toUtc().toIso8601String(),
     'stepStartedAt': stepStartedAt.toUtc().toIso8601String(),
     'step': step,
@@ -87,6 +101,9 @@ class SurvivalSession {
     }
     return SurvivalSession(
       startedAt: DateTime.parse(json['startedAt'] as String),
+      localDate: json['localDate'] as String?,
+      routeToken: json['routeToken'] as String?,
+      noteRevision: json['noteRevision'] as int? ?? 0,
       stepStartedAt: DateTime.parse(
         (json['stepStartedAt'] ?? json['startedAt']) as String,
       ),

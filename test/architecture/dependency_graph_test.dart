@@ -281,6 +281,9 @@ bool allowed(String source, String target) {
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
+      // Read-only daily-owner query shared by the three canonical writers.
+      // Remove with that resolver; its boundary test forbids every write API.
+      source != 'lib/core/database/daily_entry_slots.dart' &&
       source != 'lib/core/database/history_scroll_fixture.dart' &&
       source != 'lib/core/voice/data/voice_repository.dart') {
     return false;
@@ -371,6 +374,7 @@ bool allowed(String source, String target) {
       source != 'lib/features/app_lock/data/lock_repository.dart' &&
       source != 'lib/core/theme/data/style_repository.dart' &&
       source != 'lib/core/database/hajnal_database.dart' &&
+      source != 'lib/core/database/daily_entry_slots.dart' &&
       source != 'lib/core/database/history_scroll_fixture.dart' &&
       source != 'lib/core/voice/data/voice_repository.dart') {
     return false;

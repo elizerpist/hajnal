@@ -6,6 +6,7 @@ import 'package:hajnal/core/database/hajnal_database.dart';
 import 'package:hajnal/features/milestones/application/water_board_store.dart';
 import 'package:hajnal/features/milestones/data/water_board_repository.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+import '../helpers/daily_slots_fixture.dart';
 
 void main() {
   test(
@@ -55,6 +56,7 @@ void main() {
     );
     await db.close();
     final old = sqlite.sqlite3.open(file.path);
+    removeV25FieldsForLegacyFixture(old);
     old.execute('DROP TABLE water_tiles');
     old.execute('DROP TABLE water_inventory');
     old.execute('DROP TABLE water_game');
@@ -100,6 +102,7 @@ void main() {
       // Reopen the persisted historical save through the actual v16→17 migration.
       await db.close();
       final legacy = sqlite.sqlite3.open(file.path);
+      removeV25FieldsForLegacyFixture(legacy);
       legacy.execute('DROP TABLE practice_entries');
       legacy.execute(
         'ALTER TABLE daily_reflections DROP COLUMN practice_selected_card_id',

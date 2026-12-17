@@ -51,12 +51,22 @@ class $RecoveryPeriodsTable extends RecoveryPeriods
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       ).withConverter<DateTime?>($RecoveryPeriodsTable.$converterclosedAtUtcn);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     startLocalDate,
     createdAtUtc,
     closedAtUtc,
+    name,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -83,6 +93,12 @@ class $RecoveryPeriodsTable extends RecoveryPeriods
       );
     } else if (isInserting) {
       context.missing(_startLocalDateMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     }
     return context;
   }
@@ -113,6 +129,10 @@ class $RecoveryPeriodsTable extends RecoveryPeriods
           data['${effectivePrefix}closed_at_utc'],
         ),
       ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
     );
   }
 
@@ -134,11 +154,13 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
   final String startLocalDate;
   final DateTime createdAtUtc;
   final DateTime? closedAtUtc;
+  final String? name;
   const RecoveryPeriod({
     required this.id,
     required this.startLocalDate,
     required this.createdAtUtc,
     this.closedAtUtc,
+    this.name,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -155,6 +177,9 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
         $RecoveryPeriodsTable.$converterclosedAtUtcn.toSql(closedAtUtc),
       );
     }
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
     return map;
   }
 
@@ -166,6 +191,7 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
       closedAtUtc: closedAtUtc == null && nullToAbsent
           ? const Value.absent()
           : Value(closedAtUtc),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
     );
   }
 
@@ -179,6 +205,7 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
       startLocalDate: serializer.fromJson<String>(json['startLocalDate']),
       createdAtUtc: serializer.fromJson<DateTime>(json['createdAtUtc']),
       closedAtUtc: serializer.fromJson<DateTime?>(json['closedAtUtc']),
+      name: serializer.fromJson<String?>(json['name']),
     );
   }
   @override
@@ -189,6 +216,7 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
       'startLocalDate': serializer.toJson<String>(startLocalDate),
       'createdAtUtc': serializer.toJson<DateTime>(createdAtUtc),
       'closedAtUtc': serializer.toJson<DateTime?>(closedAtUtc),
+      'name': serializer.toJson<String?>(name),
     };
   }
 
@@ -197,11 +225,13 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
     String? startLocalDate,
     DateTime? createdAtUtc,
     Value<DateTime?> closedAtUtc = const Value.absent(),
+    Value<String?> name = const Value.absent(),
   }) => RecoveryPeriod(
     id: id ?? this.id,
     startLocalDate: startLocalDate ?? this.startLocalDate,
     createdAtUtc: createdAtUtc ?? this.createdAtUtc,
     closedAtUtc: closedAtUtc.present ? closedAtUtc.value : this.closedAtUtc,
+    name: name.present ? name.value : this.name,
   );
   RecoveryPeriod copyWithCompanion(RecoveryPeriodsCompanion data) {
     return RecoveryPeriod(
@@ -215,6 +245,7 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
       closedAtUtc: data.closedAtUtc.present
           ? data.closedAtUtc.value
           : this.closedAtUtc,
+      name: data.name.present ? data.name.value : this.name,
     );
   }
 
@@ -224,14 +255,15 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
           ..write('id: $id, ')
           ..write('startLocalDate: $startLocalDate, ')
           ..write('createdAtUtc: $createdAtUtc, ')
-          ..write('closedAtUtc: $closedAtUtc')
+          ..write('closedAtUtc: $closedAtUtc, ')
+          ..write('name: $name')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, startLocalDate, createdAtUtc, closedAtUtc);
+      Object.hash(id, startLocalDate, createdAtUtc, closedAtUtc, name);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -239,7 +271,8 @@ class RecoveryPeriod extends DataClass implements Insertable<RecoveryPeriod> {
           other.id == this.id &&
           other.startLocalDate == this.startLocalDate &&
           other.createdAtUtc == this.createdAtUtc &&
-          other.closedAtUtc == this.closedAtUtc);
+          other.closedAtUtc == this.closedAtUtc &&
+          other.name == this.name);
 }
 
 class RecoveryPeriodsCompanion extends UpdateCompanion<RecoveryPeriod> {
@@ -247,17 +280,20 @@ class RecoveryPeriodsCompanion extends UpdateCompanion<RecoveryPeriod> {
   final Value<String> startLocalDate;
   final Value<DateTime> createdAtUtc;
   final Value<DateTime?> closedAtUtc;
+  final Value<String?> name;
   const RecoveryPeriodsCompanion({
     this.id = const Value.absent(),
     this.startLocalDate = const Value.absent(),
     this.createdAtUtc = const Value.absent(),
     this.closedAtUtc = const Value.absent(),
+    this.name = const Value.absent(),
   });
   RecoveryPeriodsCompanion.insert({
     this.id = const Value.absent(),
     required String startLocalDate,
     required DateTime createdAtUtc,
     this.closedAtUtc = const Value.absent(),
+    this.name = const Value.absent(),
   }) : startLocalDate = Value(startLocalDate),
        createdAtUtc = Value(createdAtUtc);
   static Insertable<RecoveryPeriod> custom({
@@ -265,12 +301,14 @@ class RecoveryPeriodsCompanion extends UpdateCompanion<RecoveryPeriod> {
     Expression<String>? startLocalDate,
     Expression<DateTime>? createdAtUtc,
     Expression<DateTime>? closedAtUtc,
+    Expression<String>? name,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (startLocalDate != null) 'start_local_date': startLocalDate,
       if (createdAtUtc != null) 'created_at_utc': createdAtUtc,
       if (closedAtUtc != null) 'closed_at_utc': closedAtUtc,
+      if (name != null) 'name': name,
     });
   }
 
@@ -279,12 +317,14 @@ class RecoveryPeriodsCompanion extends UpdateCompanion<RecoveryPeriod> {
     Value<String>? startLocalDate,
     Value<DateTime>? createdAtUtc,
     Value<DateTime?>? closedAtUtc,
+    Value<String?>? name,
   }) {
     return RecoveryPeriodsCompanion(
       id: id ?? this.id,
       startLocalDate: startLocalDate ?? this.startLocalDate,
       createdAtUtc: createdAtUtc ?? this.createdAtUtc,
       closedAtUtc: closedAtUtc ?? this.closedAtUtc,
+      name: name ?? this.name,
     );
   }
 
@@ -307,6 +347,9 @@ class RecoveryPeriodsCompanion extends UpdateCompanion<RecoveryPeriod> {
         $RecoveryPeriodsTable.$converterclosedAtUtcn.toSql(closedAtUtc.value),
       );
     }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
     return map;
   }
 
@@ -316,7 +359,8 @@ class RecoveryPeriodsCompanion extends UpdateCompanion<RecoveryPeriod> {
           ..write('id: $id, ')
           ..write('startLocalDate: $startLocalDate, ')
           ..write('createdAtUtc: $createdAtUtc, ')
-          ..write('closedAtUtc: $closedAtUtc')
+          ..write('closedAtUtc: $closedAtUtc, ')
+          ..write('name: $name')
           ..write(')'))
         .toString();
   }
@@ -3707,6 +3751,29 @@ class $SurvivalNotesTable extends SurvivalNotes
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3716,6 +3783,8 @@ class $SurvivalNotesTable extends SurvivalNotes
     periodId,
     title,
     published,
+    localDate,
+    revision,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3767,6 +3836,18 @@ class $SurvivalNotesTable extends SurvivalNotes
         published.isAcceptableOrUnknown(data['published']!, _publishedMeta),
       );
     }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
     return context;
   }
 
@@ -3806,6 +3887,14 @@ class $SurvivalNotesTable extends SurvivalNotes
         DriftSqlType.bool,
         data['${effectivePrefix}published'],
       )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
     );
   }
 
@@ -3826,6 +3915,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
   final int? periodId;
   final String? title;
   final bool published;
+  final String? localDate;
+  final int revision;
   const SurvivalNote({
     required this.id,
     required this.body,
@@ -3834,6 +3925,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     this.periodId,
     this.title,
     required this.published,
+    this.localDate,
+    required this.revision,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3855,6 +3948,10 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       map['title'] = Variable<String>(title);
     }
     map['published'] = Variable<bool>(published);
+    if (!nullToAbsent || localDate != null) {
+      map['local_date'] = Variable<String>(localDate);
+    }
+    map['revision'] = Variable<int>(revision);
     return map;
   }
 
@@ -3873,6 +3970,10 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
           ? const Value.absent()
           : Value(title),
       published: Value(published),
+      localDate: localDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localDate),
+      revision: Value(revision),
     );
   }
 
@@ -3889,6 +3990,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       periodId: serializer.fromJson<int?>(json['periodId']),
       title: serializer.fromJson<String?>(json['title']),
       published: serializer.fromJson<bool>(json['published']),
+      localDate: serializer.fromJson<String?>(json['localDate']),
+      revision: serializer.fromJson<int>(json['revision']),
     );
   }
   @override
@@ -3902,6 +4005,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       'periodId': serializer.toJson<int?>(periodId),
       'title': serializer.toJson<String?>(title),
       'published': serializer.toJson<bool>(published),
+      'localDate': serializer.toJson<String?>(localDate),
+      'revision': serializer.toJson<int>(revision),
     };
   }
 
@@ -3913,6 +4018,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     Value<int?> periodId = const Value.absent(),
     Value<String?> title = const Value.absent(),
     bool? published,
+    Value<String?> localDate = const Value.absent(),
+    int? revision,
   }) => SurvivalNote(
     id: id ?? this.id,
     body: body ?? this.body,
@@ -3921,6 +4028,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     periodId: periodId.present ? periodId.value : this.periodId,
     title: title.present ? title.value : this.title,
     published: published ?? this.published,
+    localDate: localDate.present ? localDate.value : this.localDate,
+    revision: revision ?? this.revision,
   );
   SurvivalNote copyWithCompanion(SurvivalNotesCompanion data) {
     return SurvivalNote(
@@ -3935,6 +4044,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
       periodId: data.periodId.present ? data.periodId.value : this.periodId,
       title: data.title.present ? data.title.value : this.title,
       published: data.published.present ? data.published.value : this.published,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      revision: data.revision.present ? data.revision.value : this.revision,
     );
   }
 
@@ -3947,7 +4058,9 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('periodId: $periodId, ')
           ..write('title: $title, ')
-          ..write('published: $published')
+          ..write('published: $published, ')
+          ..write('localDate: $localDate, ')
+          ..write('revision: $revision')
           ..write(')'))
         .toString();
   }
@@ -3961,6 +4074,8 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
     periodId,
     title,
     published,
+    localDate,
+    revision,
   );
   @override
   bool operator ==(Object other) =>
@@ -3972,7 +4087,9 @@ class SurvivalNote extends DataClass implements Insertable<SurvivalNote> {
           other.createdAtUtc == this.createdAtUtc &&
           other.periodId == this.periodId &&
           other.title == this.title &&
-          other.published == this.published);
+          other.published == this.published &&
+          other.localDate == this.localDate &&
+          other.revision == this.revision);
 }
 
 class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
@@ -3983,6 +4100,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
   final Value<int?> periodId;
   final Value<String?> title;
   final Value<bool> published;
+  final Value<String?> localDate;
+  final Value<int> revision;
   const SurvivalNotesCompanion({
     this.id = const Value.absent(),
     this.body = const Value.absent(),
@@ -3991,6 +4110,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     this.periodId = const Value.absent(),
     this.title = const Value.absent(),
     this.published = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.revision = const Value.absent(),
   });
   SurvivalNotesCompanion.insert({
     this.id = const Value.absent(),
@@ -4000,6 +4121,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     this.periodId = const Value.absent(),
     this.title = const Value.absent(),
     this.published = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.revision = const Value.absent(),
   }) : body = Value(body),
        createdAtUtc = Value(createdAtUtc);
   static Insertable<SurvivalNote> custom({
@@ -4010,6 +4133,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     Expression<int>? periodId,
     Expression<String>? title,
     Expression<bool>? published,
+    Expression<String>? localDate,
+    Expression<int>? revision,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4019,6 +4144,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
       if (periodId != null) 'period_id': periodId,
       if (title != null) 'title': title,
       if (published != null) 'published': published,
+      if (localDate != null) 'local_date': localDate,
+      if (revision != null) 'revision': revision,
     });
   }
 
@@ -4030,6 +4157,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     Value<int?>? periodId,
     Value<String?>? title,
     Value<bool>? published,
+    Value<String?>? localDate,
+    Value<int>? revision,
   }) {
     return SurvivalNotesCompanion(
       id: id ?? this.id,
@@ -4039,6 +4168,8 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
       periodId: periodId ?? this.periodId,
       title: title ?? this.title,
       published: published ?? this.published,
+      localDate: localDate ?? this.localDate,
+      revision: revision ?? this.revision,
     );
   }
 
@@ -4068,6 +4199,12 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
     if (published.present) {
       map['published'] = Variable<bool>(published.value);
     }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
     return map;
   }
 
@@ -4080,7 +4217,9 @@ class SurvivalNotesCompanion extends UpdateCompanion<SurvivalNote> {
           ..write('createdAtUtc: $createdAtUtc, ')
           ..write('periodId: $periodId, ')
           ..write('title: $title, ')
-          ..write('published: $published')
+          ..write('published: $published, ')
+          ..write('localDate: $localDate, ')
+          ..write('revision: $revision')
           ..write(')'))
         .toString();
   }
@@ -11096,6 +11235,7 @@ typedef $$RecoveryPeriodsTableCreateCompanionBuilder =
       required String startLocalDate,
       required DateTime createdAtUtc,
       Value<DateTime?> closedAtUtc,
+      Value<String?> name,
     });
 typedef $$RecoveryPeriodsTableUpdateCompanionBuilder =
     RecoveryPeriodsCompanion Function({
@@ -11103,6 +11243,7 @@ typedef $$RecoveryPeriodsTableUpdateCompanionBuilder =
       Value<String> startLocalDate,
       Value<DateTime> createdAtUtc,
       Value<DateTime?> closedAtUtc,
+      Value<String?> name,
     });
 
 final class $$RecoveryPeriodsTableReferences
@@ -11288,6 +11429,11 @@ class $$RecoveryPeriodsTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> sponsorTopicsRefs(
     Expression<bool> Function($$SponsorTopicsTableFilterComposer f) f,
   ) {
@@ -11467,6 +11613,11 @@ class $$RecoveryPeriodsTableOrderingComposer
     column: $table.closedAtUtc,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RecoveryPeriodsTableAnnotationComposer
@@ -11497,6 +11648,9 @@ class $$RecoveryPeriodsTableAnnotationComposer
         column: $table.closedAtUtc,
         builder: (column) => column,
       );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
 
   Expression<T> sponsorTopicsRefs<T extends Object>(
     Expression<T> Function($$SponsorTopicsTableAnnotationComposer a) f,
@@ -11691,11 +11845,13 @@ class $$RecoveryPeriodsTableTableManager
                 Value<String> startLocalDate = const Value.absent(),
                 Value<DateTime> createdAtUtc = const Value.absent(),
                 Value<DateTime?> closedAtUtc = const Value.absent(),
+                Value<String?> name = const Value.absent(),
               }) => RecoveryPeriodsCompanion(
                 id: id,
                 startLocalDate: startLocalDate,
                 createdAtUtc: createdAtUtc,
                 closedAtUtc: closedAtUtc,
+                name: name,
               ),
           createCompanionCallback:
               ({
@@ -11703,11 +11859,13 @@ class $$RecoveryPeriodsTableTableManager
                 required String startLocalDate,
                 required DateTime createdAtUtc,
                 Value<DateTime?> closedAtUtc = const Value.absent(),
+                Value<String?> name = const Value.absent(),
               }) => RecoveryPeriodsCompanion.insert(
                 id: id,
                 startLocalDate: startLocalDate,
                 createdAtUtc: createdAtUtc,
                 closedAtUtc: closedAtUtc,
+                name: name,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -14054,6 +14212,8 @@ typedef $$SurvivalNotesTableCreateCompanionBuilder =
       Value<int?> periodId,
       Value<String?> title,
       Value<bool> published,
+      Value<String?> localDate,
+      Value<int> revision,
     });
 typedef $$SurvivalNotesTableUpdateCompanionBuilder =
     SurvivalNotesCompanion Function({
@@ -14064,6 +14224,8 @@ typedef $$SurvivalNotesTableUpdateCompanionBuilder =
       Value<int?> periodId,
       Value<String?> title,
       Value<bool> published,
+      Value<String?> localDate,
+      Value<int> revision,
     });
 
 final class $$SurvivalNotesTableReferences
@@ -14156,6 +14318,16 @@ class $$SurvivalNotesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$RecoveryPeriodsTableFilterComposer get periodId {
     final $$RecoveryPeriodsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -14244,6 +14416,16 @@ class $$SurvivalNotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RecoveryPeriodsTableOrderingComposer get periodId {
     final $$RecoveryPeriodsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14299,6 +14481,12 @@ class $$SurvivalNotesTableAnnotationComposer
 
   GeneratedColumn<bool> get published =>
       $composableBuilder(column: $table.published, builder: (column) => column);
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
 
   $$RecoveryPeriodsTableAnnotationComposer get periodId {
     final $$RecoveryPeriodsTableAnnotationComposer composer = $composerBuilder(
@@ -14386,6 +14574,8 @@ class $$SurvivalNotesTableTableManager
                 Value<int?> periodId = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<bool> published = const Value.absent(),
+                Value<String?> localDate = const Value.absent(),
+                Value<int> revision = const Value.absent(),
               }) => SurvivalNotesCompanion(
                 id: id,
                 body: body,
@@ -14394,6 +14584,8 @@ class $$SurvivalNotesTableTableManager
                 periodId: periodId,
                 title: title,
                 published: published,
+                localDate: localDate,
+                revision: revision,
               ),
           createCompanionCallback:
               ({
@@ -14404,6 +14596,8 @@ class $$SurvivalNotesTableTableManager
                 Value<int?> periodId = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<bool> published = const Value.absent(),
+                Value<String?> localDate = const Value.absent(),
+                Value<int> revision = const Value.absent(),
               }) => SurvivalNotesCompanion.insert(
                 id: id,
                 body: body,
@@ -14412,6 +14606,8 @@ class $$SurvivalNotesTableTableManager
                 periodId: periodId,
                 title: title,
                 published: published,
+                localDate: localDate,
+                revision: revision,
               ),
           withReferenceMapper: (p0) => p0
               .map(

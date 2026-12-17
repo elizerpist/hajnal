@@ -1,0 +1,12 @@
+  0s source_gen:combining_builder on 1 input; lib/core/database/hajnal_database.dart
+  0s drift_dev (lazy); lib/core/database/hajnal_database.dart
+  2s drift_dev (lazy): 1 skipped, 1 same; spent 1s analyzing; lib/features/milestones/domain/milestone_definition.dart
+W drift_dev (lazy) on lib/core/database/hajnal_database.dart:
+  line 398, column 17 of package:hajnal/core/database/hajnal_database.dart: This column definition is using both drift-defined constraints (like references, autoIncrement, ...) and a customConstraint(). Only the custom constraint will be added to the column in SQL!
+      ╷
+  398 │   IntColumn get size => integer()
+      │                 ^^^^
+      ╵
+  10s drift_dev (lazy): 5 skipped, 2 output, 1 same; spent 8s analyzing, 1s building; lib/core/database/hajnal_database.dart.types.temp.dart
+  0s source_gen:combining_builder on 1 input: 1 output
+  Built with build_runner/aot in 73s; wrote 5 outputs.

@@ -56,7 +56,15 @@ void main() {
     expect(reader, contains('HistoryEventMenu('));
     expect(tile, isNot(contains('confirmHistoryDeletion(')));
     expect(reader, isNot(contains('confirmHistoryDeletion(')));
-    expect(page, contains('deletePeriod(p.id)'));
+    expect(page, contains('HistoryPeriodMenu('));
+    final periodMenu = File(
+      'lib/features/history/presentation/history_period_menu.dart',
+    ).readAsStringSync();
+    expect(periodMenu, contains('controller.deletePeriod(period.id)'));
+    expect(
+      periodMenu,
+      contains('!period.active && controller.deletion != null'),
+    );
     expect(controller, contains('HistoryDeletion'));
     expect(adapter, contains('_db.transaction('));
   });
@@ -134,5 +142,31 @@ void main() {
     expect(page, contains('PageView.builder('));
     expect(page, contains('HistoryListLayout.original'));
     expect(page, isNot(contains('SharedPreferences')));
+  });
+  test('history and voice share only the neutral memo popup renderer', () {
+    final primitive = File(
+      'lib/core/theme/presentation/hajnal_context_menu.dart',
+    );
+    expect(primitive.existsSync(), isTrue);
+    final source = primitive.readAsStringSync();
+    expect(source, contains('class HajnalContextMenu'));
+    for (final forbidden in [
+      'voice/',
+      'features/',
+      'HistoryController',
+      'Repository',
+    ]) {
+      expect(source, isNot(contains(forbidden)));
+    }
+    for (final path in [
+      'lib/core/voice/presentation/voice_memos.dart',
+      'lib/features/history/presentation/history_event_menu.dart',
+      'lib/features/history/presentation/history_period_menu.dart',
+    ]) {
+      final consumer = File(path).readAsStringSync();
+      expect(consumer, contains('HajnalContextMenu<'), reason: path);
+      expect(consumer, contains('hajnalContextMenuItem('), reason: path);
+      expect(consumer, isNot(contains('PopupMenuButton<')), reason: path);
+    }
   });
 }

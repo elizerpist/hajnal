@@ -2,6 +2,23 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'history meeting edit targets the exact memory instead of a meeting definition',
+    () {
+      final app = File('lib/app/hajnal_app.dart').readAsStringSync();
+      final controller = File(
+        'lib/features/meetings/application/meeting_memory_controller.dart',
+      ).readAsStringSync();
+      final page = File(
+        'lib/features/meetings/presentation/meeting_detail.dart',
+      ).readAsStringSync();
+      expect(app, contains('expectedMemoryId: memoryId'));
+      expect(app, isNot(contains('_editMeetingFromHistory')));
+      expect(controller, contains('expectedMemoryId'));
+      expect(page, contains('expectedMemoryId: widget.expectedMemoryId'));
+    },
+  );
+
   test('meeting UI and application do not depend on storage adapters', () {
     final directory = Directory('lib/features/meetings');
     expect(directory.existsSync(), isTrue);

@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import '../../../core/database/hajnal_database.dart';
+import '../../../core/database/daily_entry_slots.dart';
 import '../../practice/application/practice_store.dart';
 import '../../recovery/domain/calendar.dart';
 import '../application/reflection_store.dart';
 import 'practice_entry_repository.dart';
 import '../../../core/editor/application/writing_title.dart';
+import '../../../core/editor/application/daily_entry_conflict.dart';
 
 class ReflectionRepository
     implements
@@ -50,9 +52,17 @@ class ReflectionRepository
       _db.transaction(() async {
         final now = DateTime.now();
         final day = validatedStartDate(date, now);
-        final query = _db.select(_db.dailyReflections)
-          ..where((r) => r.periodId.equals(periodId) & r.localDate.equals(day));
-        var row = await query.getSingleOrNull();
+        final ownerId = await dailyEntryOwnerId(
+          _db,
+          DailyEntryKind.reflection,
+          day,
+          includeDrafts: true,
+        );
+        var row = ownerId == null
+            ? null
+            : await (_db.select(
+                _db.dailyReflections,
+              )..where((r) => r.id.equals(ownerId))).getSingle();
         if (row == null) {
           final active =
               await (_db.select(_db.recoveryPeriods)..where(
@@ -89,11 +99,7 @@ class ReflectionRepository
     if (row.localDate != validatedStartDate(now, now)) {
       return false;
     }
-    return await (_db.select(
-              _db.recoveryPeriods,
-            )..where((p) => p.id.equals(row.periodId) & p.closedAtUtc.isNull()))
-            .getSingleOrNull() !=
-        null;
+    return true;
   }
 
   ReflectionPracticeAnswer _answer(int reflectionId, PracticeEntryData row) =>
@@ -120,14 +126,29 @@ class ReflectionRepository
           .get();
 
   Future<ReflectionPracticeView> _practiceView(DailyReflection row) async {
+    final live = await _isLive(row);
+    final published = live
+        ? await PracticeEntryRepository(_db).publishedForDay(row.localDate)
+        : null;
     final drafts = await (_db.select(
       _db.reflectionPracticeAnswers,
     )..where((a) => a.reflectionId.equals(row.id))).get();
-    final answers = (await _entries(row)).where((p) => p.cardId != null).map((
-      p,
-    ) {
+    final entries = await _entries(row);
+    final selectedByCard = <int, PracticeEntryData>{};
+    for (final entry in entries) {
+      if (entry.cardId != null) {
+        selectedByCard.putIfAbsent(entry.cardId!, () => entry);
+      }
+    }
+    if (published != null && published.cardId != null) {
+      selectedByCard[published.cardId!] = published;
+    }
+    final answers = selectedByCard.values.map((p) {
       var answer = _answer(row.id, p);
-      if (p.answer == 'not_applied') {
+      final hasOtherLocalOwner = entries.any(
+        (entry) => entry.cardId == p.cardId && entry.id != p.id,
+      );
+      if (p.answer == 'not_applied' && !hasOtherLocalOwner) {
         final positiveDraft = drafts.where((a) => a.cardId == p.cardId);
         if (positiveDraft.isNotEmpty) {
           answer = answer.copyWith(
@@ -138,10 +159,9 @@ class ReflectionRepository
       }
       return answer;
     }).toList();
-    final live = await _isLive(row);
     final cards = live ? await _practice.watch().first : <PracticeCard>[];
     final active = cards.where((c) => c.status == 'active');
-    final selected = row.practiceSelectedCardId;
+    final selected = published?.cardId ?? row.practiceSelectedCardId;
     return ReflectionPracticeView(
       live: live,
       answers: List.unmodifiable(answers),
@@ -172,6 +192,9 @@ class ReflectionRepository
         if (!available.any((c) => c.id == card.id)) {
           throw StateError('A gyakorlat már nem érhető el.');
         }
+        await PracticeEntryRepository(
+          _db,
+        ).checkDailyCard(row.localDate, card.id);
         await (_db.update(
           _db.dailyReflections,
         )..where((r) => r.id.equals(reflectionId))).write(
@@ -208,6 +231,18 @@ class ReflectionRepository
     final existing = await (_db.select(
       _db.dailyReflections,
     )..where((r) => r.id.equals(entry.id))).getSingle();
+    if (complete && !existing.completed && (entry.hasContent || hasVoice)) {
+      final ownerId = await dailyEntryOwnerId(
+        _db,
+        DailyEntryKind.reflection,
+        existing.localDate,
+      );
+      if (ownerId != null && ownerId != entry.id) {
+        throw DailyEntryConflict(
+          'Erre a napra már van napi reflexió. A meglévő bejegyzést nyisd meg a folytatáshoz.',
+        );
+      }
+    }
     final count =
         await (_db.update(_db.dailyReflections)..where(
               (r) =>
@@ -217,7 +252,7 @@ class ReflectionRepository
                     complete ? existing.completed : entry.completed,
                   ) &
                   r.localDate.equals(
-                    validatedStartDate(entry.date, DateTime.now()),
+                    validatedStartDate(entry.date, entry.date),
                   ),
             ))
             .write(

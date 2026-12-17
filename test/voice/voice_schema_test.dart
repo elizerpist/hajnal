@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hajnal/core/database/hajnal_database.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+import '../helpers/daily_slots_fixture.dart';
 
 void main() {
   test('v9 upgrades without changing existing reflection documents', () async {
@@ -17,6 +18,7 @@ void main() {
     );
     await db.close();
     final old = sqlite.sqlite3.open(file.path);
+    removeV25FieldsForLegacyFixture(old);
     old.execute('DROP TABLE practice_entries');
     old.execute(
       'ALTER TABLE daily_reflections DROP COLUMN practice_selected_card_id',
@@ -47,7 +49,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      24,
+      25,
     );
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type='table'")

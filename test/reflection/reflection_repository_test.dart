@@ -11,6 +11,7 @@ import 'package:hajnal/features/history/data/history_repository.dart';
 import 'package:hajnal/features/practice/application/practice_store.dart';
 import 'package:hajnal/features/practice/data/practice_repository.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+import '../helpers/daily_slots_fixture.dart';
 
 void main() {
   test(
@@ -155,6 +156,7 @@ void main() {
       final card = (await cards.watch().first).single;
       await db.close();
       final old = sqlite.sqlite3.open(file.path);
+      removeV25FieldsForLegacyFixture(old);
       old.execute('DROP TABLE practice_entries');
       old.execute(
         'ALTER TABLE daily_reflections DROP COLUMN practice_selected_card_id',

@@ -10,12 +10,22 @@ class HistoryController extends ChangeNotifier {
     this.now, {
     this.deletion,
     this.renaming,
+    this.periodRenaming,
   }) {
     _subscription = store.watch().listen(_receive, onError: _fail);
   }
   final DateTime Function() now;
   final HistoryDeletion? deletion;
   final HistoryRenaming? renaming;
+  final HistoryPeriodRenaming? periodRenaming;
+  Future<void> renamePeriod(int id, String title) async {
+    final owner = periodRenaming;
+    if (owner == null) {
+      throw StateError('Az időszak átnevezése nem érhető el.');
+    }
+    await owner.renamePeriod(id, title);
+  }
+
   Future<void> renameEvent(HistoryEvent event, String title) async {
     final owner = renaming;
     if (owner == null) {
@@ -160,7 +170,7 @@ class HistoryController extends ChangeNotifier {
       for (final note in period.notes)
         HistoryEvent(
           HistoryEventType.note,
-          note.createdAt.toLocal(),
+          note.localDate ?? note.createdAt.toLocal(),
           note.text,
           noteId: note.id,
           document: note.document,

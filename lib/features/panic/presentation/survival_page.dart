@@ -6,7 +6,9 @@ import '../../../core/editor/presentation/hajnal_editor.dart';
 import '../../../core/theme/domain/style_roles.dart';
 import '../../../core/theme/hajnal_theme.dart';
 import '../../../core/theme/presentation/hajnal_system_surface.dart';
+import '../../../core/voice/presentation/voice_memos.dart';
 import '../application/panic_controller.dart';
+import '../application/panic_store.dart';
 import '../application/survival_controller.dart';
 import 'panic_dialogs.dart';
 
@@ -48,6 +50,29 @@ class _SurvivalPageState extends State<SurvivalPage>
     duration: const Duration(seconds: 5),
   );
   SurvivalController get flow => widget.controller;
+  bool _allowPop = false, _closing = false;
+  Future<void> _close({bool home = false}) async {
+    if (_closing) return;
+    _closing = true;
+    final wasRecording =
+        flow.voice?.recording == true || flow.voice?.busy == true;
+    await flow.interruptVoice();
+    if ((wasRecording && flow.voice?.error != null) ||
+        !await flow.flush() ||
+        !mounted) {
+      _closing = false;
+      return;
+    }
+    setState(() => _allowPop = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    if (home) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +83,11 @@ class _SurvivalPageState extends State<SurvivalPage>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) unawaited(flow.flush());
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      unawaited(flow.interruptVoice());
+    }
   }
 
   @override
@@ -310,10 +340,7 @@ class _SurvivalPageState extends State<SurvivalPage>
     }
     if (flow.complete) {
       return [
-        _action(
-          'Vissza a Főmenübe',
-          () => Navigator.of(context).popUntil((route) => route.isFirst),
-        ),
+        _action('Vissza a Főmenübe', () => unawaited(_close(home: true))),
       ];
     }
     if (flow.stillHard) {
@@ -326,7 +353,7 @@ class _SurvivalPageState extends State<SurvivalPage>
         _action('Maradok még néhány percet.', flow.waitAgain, secondary: true),
         _action(
           'Visszalépek a Pánik módba.',
-          () => Navigator.pop(context),
+          () => unawaited(_close()),
           secondary: true,
         ),
       ];
@@ -336,7 +363,7 @@ class _SurvivalPageState extends State<SurvivalPage>
         _action('Segítséget kérek', () => showPanicHelp(context, widget.panic)),
         _action(
           'Vissza a Pánik módba',
-          () => Navigator.pop(context),
+          () => unawaited(_close()),
           secondary: true,
         ),
       ];
@@ -361,232 +388,247 @@ class _SurvivalPageState extends State<SurvivalPage>
   }
 
   @override
-  Widget build(BuildContext context) => HajnalSystemSurface(
-    child: Scaffold(
-      body: ListenableBuilder(
-        listenable: flow,
-        builder: (context, _) {
-          if (flow.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (flow.session == null) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('A munkamenet nem tölthető be.'),
-                  TextButton(
-                    onPressed: flow.open,
-                    child: const Text('Újrapróbálás'),
-                  ),
-                ],
-              ),
-            );
-          }
-          final session = flow.session!;
-          final step = session.step;
-          final title = flow.complete
-              ? 'Adtál magadnak egy kis időt.'
-              : flow.stillHard
-              ? 'Maradjunk a következő lépésnél.'
-              : flow.stronger
-              ? 'Nagyobb támogatásra van szükséged.'
-              : _titles[step];
-          final copy = flow.complete
-              ? 'Bármikor visszatérhetsz ide, ha újra szükséged van egy nyugodt következő lépésre.'
-              : flow.stillHard
-              ? 'Nem kell újra végigcsinálnod a korábbi állomásokat.'
-              : flow.stronger
-              ? 'Nem kell ezt egyedül megoldanod.'
-              : _copies[step];
-          final left = flow.remaining.inSeconds;
-          final background = HajnalStyle.of(context).color('background');
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              ExcludeSemantics(
-                child: IgnorePointer(
-                  child: Image.asset(
-                    key: const Key('survival-legacy-background'),
-                    survivalArtworks[step],
-                    fit: BoxFit.cover,
-                    alignment: Alignment.bottomCenter,
-                  ),
-                ),
-              ),
-              IgnorePointer(
-                child: DecoratedBox(
-                  key: const Key('survival-legacy-surface-fade'),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: const Alignment(0, .51),
-                      end: Alignment.bottomCenter,
-                      colors: [background.withValues(alpha: 0), background],
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
+  Widget build(BuildContext context) => PopScope(
+    canPop: _allowPop,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) unawaited(_close());
+    },
+    child: HajnalSystemSurface(
+      child: Scaffold(
+        body: ListenableBuilder(
+          listenable: flow,
+          builder: (context, _) {
+            if (flow.loading) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (flow.session == null) {
+              return Center(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            tooltip: 'Vissza a Pánik módba',
-                            icon: const Icon(Icons.arrow_back),
-                          ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                const Text('15 perces túlélőcsomag'),
-                                Text('${step + 1} / 7'),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}',
-                          ),
-                        ],
+                    const Text('A munkamenet nem tölthető be.'),
+                    TextButton(
+                      onPressed: flow.open,
+                      child: const Text('Újrapróbálás'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            final session = flow.session!;
+            final step = session.step;
+            final title = flow.complete
+                ? 'Adtál magadnak egy kis időt.'
+                : flow.stillHard
+                ? 'Maradjunk a következő lépésnél.'
+                : flow.stronger
+                ? 'Nagyobb támogatásra van szükséged.'
+                : _titles[step];
+            final copy = flow.complete
+                ? 'Bármikor visszatérhetsz ide, ha újra szükséged van egy nyugodt következő lépésre.'
+                : flow.stillHard
+                ? 'Nem kell újra végigcsinálnod a korábbi állomásokat.'
+                : flow.stronger
+                ? 'Nem kell ezt egyedül megoldanod.'
+                : _copies[step];
+            final left = flow.remaining.inSeconds;
+            final background = HajnalStyle.of(context).color('background');
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeSemantics(
+                  child: IgnorePointer(
+                    child: Image.asset(
+                      key: const Key('survival-legacy-background'),
+                      survivalArtworks[step],
+                      fit: BoxFit.cover,
+                      alignment: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+                IgnorePointer(
+                  child: DecoratedBox(
+                    key: const Key('survival-legacy-surface-fade'),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: const Alignment(0, .51),
+                        end: Alignment.bottomCenter,
+                        colors: [background.withValues(alpha: 0), background],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
-                      child: Semantics(
-                        label: '${step + 1}. állomás a 7-ből',
+                  ),
+                ),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
                         child: Row(
-                          children: List.generate(
-                            7,
-                            (index) => Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  right: index == 6 ? 0 : 4,
-                                ),
-                                child: LinearProgressIndicator(
-                                  value: index <= step ? 1 : 0,
-                                ),
+                          children: [
+                            IconButton(
+                              onPressed: () => unawaited(_close()),
+                              tooltip: 'Vissza a Pánik módba',
+                              icon: const Icon(Icons.arrow_back),
+                            ),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  const Text('15 perces túlélőcsomag'),
+                                  Text('${step + 1} / 7'),
+                                ],
                               ),
                             ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) => Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(
-                                22,
-                                18,
-                                22,
-                                22,
-                              ),
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: (constraints.maxHeight - 40).clamp(
-                                    0,
-                                    double.infinity,
-                                  ),
-                                ),
-                                child: IntrinsicHeight(
-                                  child: Column(
-                                    children: [
-                                      if (flow.resumed) ...[
-                                        const Text(
-                                          'A korábbi munkameneted itt van. A kezdési időpontja változatlan marad.',
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: _action(
-                                                'Folytatom',
-                                                flow.dismissResume,
-                                                secondary: true,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: _action(
-                                                'Újrakezdem',
-                                                flow.restart,
-                                                secondary: true,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                      Text(
-                                        title,
-                                        textAlign: TextAlign.center,
-                                        style: HajnalStyle.of(
-                                          context,
-                                        ).text(TextRole.title1),
-                                      ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        copy,
-                                        textAlign: TextAlign.center,
-                                        style: HajnalStyle.of(
-                                          context,
-                                        ).text(TextRole.body),
-                                      ),
-                                      const SizedBox(height: 30),
-                                      const Spacer(),
-                                      _stage(step),
-                                      const Spacer(),
-                                      const SizedBox(height: 24),
-                                      ...(step == 6 &&
-                                                  !flow.complete &&
-                                                  !flow.stronger
-                                              ? <Widget>[]
-                                              : _actions(step))
-                                          .map(
-                                            (action) => Padding(
-                                              padding: const EdgeInsets.only(
-                                                bottom: 8,
-                                              ),
-                                              child: action,
-                                            ),
-                                          ),
-                                      if (step > 0 && !flow.complete)
-                                        TextButton(
-                                          onPressed: flow.previous,
-                                          child: const Text('Előző állomás'),
-                                        ),
-                                      TextButton(
-                                        onPressed: () => showPanicHelp(
-                                          context,
-                                          widget.panic,
-                                        ),
-                                        child: const Text('Segítséget kérek'),
-                                      ),
-                                      if (flow.error != null)
-                                        TextButton(
-                                          onPressed: flow.retrySave,
-                                          child: const Text(
-                                            'A mentés nem sikerült. Újrapróbálás',
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                            Text(
+                              '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}',
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                        child: Semantics(
+                          label: '${step + 1}. állomás a 7-ből',
+                          child: Row(
+                            children: List.generate(
+                              7,
+                              (index) => Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    right: index == 6 ? 0 : 4,
+                                  ),
+                                  child: LinearProgressIndicator(
+                                    value: index <= step ? 1 : 0,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(
+                                  22,
+                                  18,
+                                  22,
+                                  22,
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: (constraints.maxHeight - 40)
+                                        .clamp(0, double.infinity),
+                                  ),
+                                  child: IntrinsicHeight(
+                                    child: Column(
+                                      children: [
+                                        if (flow.resumed) ...[
+                                          const Text(
+                                            'A korábbi munkameneted itt van. A kezdési időpontja változatlan marad.',
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: _action(
+                                                  'Folytatom',
+                                                  flow.dismissResume,
+                                                  secondary: true,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: _action(
+                                                  'Újrakezdem',
+                                                  flow.restart,
+                                                  secondary: true,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                        Text(
+                                          title,
+                                          textAlign: TextAlign.center,
+                                          style: HajnalStyle.of(
+                                            context,
+                                          ).text(TextRole.title1),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          copy,
+                                          textAlign: TextAlign.center,
+                                          style: HajnalStyle.of(
+                                            context,
+                                          ).text(TextRole.body),
+                                        ),
+                                        const SizedBox(height: 30),
+                                        const Spacer(),
+                                        _stage(step),
+                                        const Spacer(),
+                                        const SizedBox(height: 24),
+                                        ...(step == 6 &&
+                                                    !flow.complete &&
+                                                    !flow.stronger
+                                                ? <Widget>[]
+                                                : _actions(step))
+                                            .map(
+                                              (action) => Padding(
+                                                padding: const EdgeInsets.only(
+                                                  bottom: 8,
+                                                ),
+                                                child: action,
+                                              ),
+                                            ),
+                                        if (step > 0 && !flow.complete)
+                                          TextButton(
+                                            onPressed: flow.previous,
+                                            child: const Text('Előző állomás'),
+                                          ),
+                                        TextButton(
+                                          onPressed: () => showPanicHelp(
+                                            context,
+                                            widget.panic,
+                                          ),
+                                          child: const Text('Segítséget kérek'),
+                                        ),
+                                        if (flow.error
+                                            case PanicDraftConflict
+                                                conflict) ...[
+                                          Text(conflict.message),
+                                          TextButton(
+                                            onPressed: () =>
+                                                unawaited(_close()),
+                                            child: const Text(
+                                              'Vissza a piszkozatokhoz',
+                                            ),
+                                          ),
+                                        ] else if (flow.error != null)
+                                          TextButton(
+                                            onPressed: flow.retrySave,
+                                            child: const Text(
+                                              'A mentés nem sikerült. Újrapróbálás',
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     ),
   );
@@ -637,6 +679,11 @@ class _SurvivalNoteSheetState extends State<_SurvivalNoteSheet> {
                   style: HajnalStyle.of(context).text(TextRole.helper),
                 ),
                 const SizedBox(height: 12),
+                if (widget.flow.session!.title?.trim().isNotEmpty == true)
+                  Text(
+                    widget.flow.session!.title!,
+                    style: HajnalStyle.of(context).text(TextRole.cardTitle),
+                  ),
                 HajnalEditor(
                   key: const Key('survival-note-input'),
                   controller: input,
@@ -647,6 +694,12 @@ class _SurvivalNoteSheetState extends State<_SurvivalNoteSheet> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                if (widget.flow.voice != null && widget.flow.voiceOwner != null)
+                  VoiceMemosPanel.playback(
+                    voice: widget.flow.voice!,
+                    owner: widget.flow.voiceOwner!,
+                    play: widget.flow.playVoice,
+                  ),
                 ListenableBuilder(
                   listenable: widget.flow,
                   builder: (context, _) => FilledButton(
@@ -661,8 +714,14 @@ class _SurvivalNoteSheetState extends State<_SurvivalNoteSheet> {
                               Navigator.pop(context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('A jegyzet nem menthető.'),
+                                SnackBar(
+                                  content: Text(
+                                    widget.flow.error is PanicDraftConflict
+                                        ? (widget.flow.error!
+                                                  as PanicDraftConflict)
+                                              .message
+                                        : 'A jegyzet nem menthető.',
+                                  ),
                                 ),
                               );
                             }

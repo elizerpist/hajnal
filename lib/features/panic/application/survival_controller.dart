@@ -18,15 +18,25 @@ class SurvivalController extends ChangeNotifier {
     this.variant = SurvivalVariant.legacy,
     this.voice,
     this.editingPublished = false,
+    this.editingRecovery = false,
   }) {
     _saver = DraftSaver<SurvivalSession>(
-      _store.saveSession,
+      (session) async {
+        try {
+          await _store.saveSession(session);
+        } on PanicDraftConflict catch (error) {
+          // Recovery or explicit deletion is durable. Keep the warning while
+          // allowing the stale editor to close.
+          _draftConflict = error;
+          _error = error;
+        }
+      },
       onError: (error) {
         _error = error;
         _notify();
       },
       onSaved: () {
-        _error = null;
+        _error = _draftConflict;
         _notify();
       },
     );
@@ -35,6 +45,8 @@ class SurvivalController extends ChangeNotifier {
   final SurvivalVariant variant;
   final VoiceCoordinator? voice;
   final bool editingPublished;
+  final bool editingRecovery;
+  bool get editingNote => editingPublished || editingRecovery;
   final void Function(SurvivalController)? onClosed;
   final _operations = OperationTracker();
   Future<void>? _closing;
@@ -46,6 +58,7 @@ class SurvivalController extends ChangeNotifier {
   bool _changingStep = false;
   bool _preparingVoice = false;
   Object? _error;
+  PanicDraftConflict? _draftConflict;
   SurvivalSession? get session => _session;
   bool get loading => _loading;
   bool get resumed => _resumed;
@@ -106,16 +119,21 @@ class SurvivalController extends ChangeNotifier {
       _error = null;
       _notify();
       try {
-        _session = await _store.loadSession();
+        final store = _store;
+        final daily = store is PanicDailyStore && !editingNote;
+        _session = daily
+            ? await store.openDailySession(_now())
+            : await store.loadSession();
         if (_disposed || _operations.closed) {
           return;
         }
         _resumed =
+            !daily &&
             _session != null &&
             (variant == SurvivalVariant.v2 ||
                 _session!.reassessment != Reassessment.complete);
         _session ??= SurvivalSession(startedAt: _now());
-        if (!_resumed) {
+        if (!_resumed && !daily && !editingNote) {
           _session = SurvivalSession(startedAt: _now());
           _queue();
         }
@@ -176,7 +194,7 @@ class SurvivalController extends ChangeNotifier {
         _operations.closed ||
         step < 0 ||
         step >= stepCount ||
-        editingPublished ||
+        editingNote ||
         (variant == SurvivalVariant.v2 &&
             current.step == 2 &&
             step > 2 &&
@@ -247,7 +265,37 @@ class SurvivalController extends ChangeNotifier {
   }
 
   Future<void> restart() async {
-    if (navigationBlocked || _operations.closed || editingPublished) {
+    if (navigationBlocked || _operations.closed || editingNote) {
+      return;
+    }
+    if (_store is PanicDailyStore) {
+      _saving = true;
+      try {
+        await _operations.run(() async {
+          if (!await _saver.flush()) return;
+          final old = _session!;
+          final fresh = SurvivalSession(
+            startedAt: _now(),
+            localDate: old.localDate,
+            routeToken: old.routeToken,
+            note: old.note,
+            noteDocument: old.noteDocument,
+            title: old.title,
+            savedNoteId: old.savedNoteId,
+            draftNoteId: old.draftNoteId,
+            noteRevision: old.noteRevision,
+          );
+          await _store.saveSession(fresh);
+          _session = fresh;
+          _resumed = false;
+          if (!_disposed) _remaining.value = remaining;
+        });
+      } catch (e) {
+        _error = e;
+      } finally {
+        _saving = false;
+        _notify();
+      }
       return;
     }
     if (variant == SurvivalVariant.v2) {
@@ -294,12 +342,13 @@ class SurvivalController extends ChangeNotifier {
     if (_operations.closed) {
       return;
     }
-    _error = null;
+    _error = _draftConflict;
     unawaited(flush());
     _notify();
   }
 
   Future<bool> saveNote() async {
+    if (editingRecovery) return flush();
     if (_operations.closed || navigationBlocked || _session == null) {
       return false;
     }
@@ -353,7 +402,7 @@ class SurvivalController extends ChangeNotifier {
     if (navigationBlocked ||
         _operations.closed ||
         _session == null ||
-        editingPublished) {
+        editingNote) {
       return false;
     }
     return _navigateTo(

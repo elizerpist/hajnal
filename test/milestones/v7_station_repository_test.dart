@@ -91,7 +91,7 @@ void main() {
                 .data
                 .values
                 .single,
-            24,
+            25,
           );
           await db.close();
           final backup = await File(

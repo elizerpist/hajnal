@@ -7,7 +7,12 @@ import '../../../core/voice/application/voice_ports.dart';
 import 'meeting_store.dart';
 
 class MeetingMemoryController extends ChangeNotifier {
-  MeetingMemoryController(this.store, this.occurrenceId, this.voice) {
+  MeetingMemoryController(
+    this.store,
+    this.occurrenceId,
+    this.voice, {
+    this.expectedMemoryId,
+  }) {
     saver = DraftSaver<EditorDocument>(
       (value) async {
         await store.saveMemory(
@@ -29,6 +34,7 @@ class MeetingMemoryController extends ChangeNotifier {
   }
   final MeetingStore store;
   final int occurrenceId;
+  final int? expectedMemoryId;
   final VoiceCoordinator? voice;
   late final DraftSaver<EditorDocument> saver;
   MeetingOccurrence? occurrence;
@@ -39,8 +45,18 @@ class MeetingMemoryController extends ChangeNotifier {
   Future<void> open() => _opening ??= _open();
   Future<void> _open() async {
     try {
-      memoryId = await store.ensureMemory(occurrenceId);
-      occurrence = await store.getOccurrence(occurrenceId);
+      final expected = expectedMemoryId;
+      if (expected == null) {
+        memoryId = await store.ensureMemory(occurrenceId);
+        occurrence = await store.getOccurrence(occurrenceId);
+      } else {
+        final existing = await store.getOccurrence(occurrenceId);
+        if (existing.memoryId != expected) {
+          throw StateError('A gyűlésjegyzet már nem található.');
+        }
+        memoryId = expected;
+        occurrence = existing;
+      }
       await voice?.recover();
     } catch (e) {
       error = e;

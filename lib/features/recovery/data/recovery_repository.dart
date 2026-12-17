@@ -2,10 +2,25 @@ import '../../../core/database/hajnal_database.dart';
 import 'package:drift/drift.dart';
 import '../domain/calendar.dart';
 import '../application/recovery_store.dart';
+import '../../../core/editor/application/writing_title.dart';
 
 class RecoveryRepository {
   RecoveryRepository(this._db);
   final HajnalDatabase _db;
+
+  static Future<void> renamePeriod(
+    HajnalDatabase db,
+    int id,
+    String title,
+  ) async {
+    final count =
+        await (db.update(
+          db.recoveryPeriods,
+        )..where((period) => period.id.equals(id))).write(
+          RecoveryPeriodsCompanion(name: Value(normalizedWritingTitle(title))),
+        );
+    if (count != 1) throw StateError('Az időszak már nem található.');
+  }
 
   Stream<ActiveRecovery?> watchStart() =>
       (_db.select(

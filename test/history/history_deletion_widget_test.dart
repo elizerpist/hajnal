@@ -36,6 +36,13 @@ class DeletionFixture implements HistoryDeletion {
   }
 }
 
+Future<void> openPeriodDeletion(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Időszak menüje'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Törlés'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('capture sponsor history event and its detail when requested', (
     tester,
@@ -205,9 +212,9 @@ void main() {
       await tester.tap(find.text('Számokban'));
       await tester.pumpAndSettle();
       final card = tester.getRect(find.byKey(const Key('history-period-card')));
-      final trash = tester.getRect(find.byTooltip('Időszak törlése'));
+      final trash = tester.getRect(find.byTooltip('Időszak menüje'));
       expect(trash.right, greaterThan(card.right - 30));
-      expect(trash.bottom, greaterThan(card.bottom - 30));
+      expect(trash.top, lessThan(card.top + 24));
       expect(trash.width, greaterThanOrEqualTo(48));
       await shot('closed-chapter-expanded');
       await tester.tap(find.text('Egyedi pánikjegyzet'));
@@ -255,7 +262,7 @@ void main() {
         ),
       ]);
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Időszak törlése'), findsNothing);
+      expect(find.byTooltip('Időszak menüje'), findsOneWidget);
       await tester.tap(find.text('Egyedi jegyzet'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Bejegyzés menüje').last);
@@ -281,11 +288,10 @@ void main() {
       await tester.tap(find.text('Számokban'));
       await tester.pumpAndSettle();
       expect(
-        tester.getSize(find.byTooltip('Időszak törlése')).width,
+        tester.getSize(find.byTooltip('Időszak menüje')).width,
         greaterThanOrEqualTo(48),
       );
-      await tester.tap(find.byTooltip('Időszak törlése'));
-      await tester.pumpAndSettle();
+      await openPeriodDeletion(tester);
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
@@ -296,8 +302,7 @@ void main() {
       await tester.tap(find.text('Mégse'));
       await tester.pumpAndSettle();
       expect(deletion.periods, isEmpty);
-      await tester.tap(find.byTooltip('Időszak törlése'));
-      await tester.pumpAndSettle();
+      await openPeriodDeletion(tester);
       await tester.tap(find.widgetWithText(TextButton, 'Időszak törlése'));
       await tester.pumpAndSettle();
       expect(deletion.periods, [1]);
@@ -347,10 +352,10 @@ void main() {
     await tester.ensureVisible(find.text('Számokban'));
     await tester.tap(find.text('Számokban'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byTooltip('Időszak törlése'));
+    await tester.ensureVisible(find.byTooltip('Időszak menüje'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.byTooltip('Időszak törlése'), findsOneWidget);
+    expect(find.byTooltip('Időszak menüje'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     controller.dispose();
     await history.events.close();
@@ -358,7 +363,7 @@ void main() {
   testWidgets('meeting event opens the stable occurrence', (tester) async {
     final history = HistoryFixture();
     final controller = HistoryController(history, DateTime.now);
-    int? opened;
+    (int, int)? opened;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('hu'),
@@ -367,7 +372,7 @@ void main() {
         theme: hajnalTheme(),
         home: HistoryPage(
           controller: controller,
-          onMeeting: (id) => opened = id,
+          onMeeting: (occurrence, memory) => opened = (occurrence, memory),
         ),
       ),
     );
@@ -378,15 +383,17 @@ void main() {
         createdAt: DateTime.utc(2024),
         closedAt: DateTime.utc(2024, 2),
         notes: const [],
-        meetings: [HistoryMeeting(42, DateTime(2024, 1, 2), 'Esti alkalom')],
+        meetings: [
+          HistoryMeeting(42, DateTime(2024, 1, 2), 'Esti alkalom', memoryId: 7),
+        ],
       ),
     ]);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Esti alkalom'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Gyűlés megnyitása'));
+    await tester.tap(find.text('Szerkesztés'));
     await tester.pumpAndSettle();
-    expect(opened, 42);
+    expect(opened, (42, 7));
     await tester.pumpWidget(const SizedBox.shrink());
     controller.dispose();
     await history.events.close();

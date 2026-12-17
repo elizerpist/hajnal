@@ -41,11 +41,32 @@ abstract final class HistoryVisual {
       style.text(TextRole.cardTitle);
   static TextStyle dayTitle(HajnalStyle style) => eventTitle(style);
   static TextStyle dayNumber(HajnalStyle style) => periodDays(style);
-  static TextStyle indexLabel(HajnalStyle style, bool selected) =>
-      caption(style).copyWith(
-        color: style.color(selected ? 'accent' : 'secondary'),
-        fontWeight: selected ? FontWeight.w800 : FontWeight.normal,
-      );
+  static TextStyle indexLabel(
+    HajnalStyle style,
+    bool selected, {
+    bool enabled = true,
+  }) => caption(style).copyWith(
+    color: style
+        .color(selected ? 'accent' : 'secondary')
+        .withValues(alpha: enabled ? 1 : .35),
+    fontWeight: selected ? FontWeight.w800 : FontWeight.normal,
+  );
+  static BoxDecoration indexDot(
+    HajnalStyle style, {
+    required bool selected,
+    required bool enabled,
+  }) => BoxDecoration(
+    shape: BoxShape.circle,
+    color: style
+        .color('accent')
+        .withValues(
+          alpha: selected
+              ? 1
+              : enabled
+              ? .5
+              : .18,
+        ),
+  );
   static BoxDecoration monthBand(HajnalStyle style) => BoxDecoration(
     color: style.color('accent').withValues(alpha: .12),
     borderRadius: eventCorner,
@@ -53,8 +74,7 @@ abstract final class HistoryVisual {
   );
   static double spineWidth(BuildContext context) =>
       MediaQuery.sizeOf(context).width < 360 ? 42 : 54;
-  static double monthIndexWidth(BuildContext context) =>
-      MediaQuery.sizeOf(context).width < 360 ? 48 : 56;
+  static double monthIndexWidth(BuildContext context) => 36;
 
   static double _textHeight(
     BuildContext context,
@@ -96,23 +116,8 @@ abstract final class HistoryVisual {
     int eventCount,
   ) {
     final size = MediaQuery.sizeOf(context);
-    final style = HajnalStyle.of(context);
-    final width = size.width - 60;
-    final heading =
-        _textHeight(
-          context,
-          'Az utam pillanatai',
-          style.text(TextRole.cardTitle),
-          width,
-        ) +
-        _textHeight(
-          context,
-          '$eventCount esemény',
-          style.text(TextRole.helper),
-          width,
-        );
-    final available = size.height - top;
-    return math.max(0, math.min(available * .4, available - heading - 88));
+    final available = size.height - top - MediaQuery.paddingOf(context).bottom;
+    return math.max(0, math.min(available * .4, available - 88));
   }
 
   static const mutedNode = Color(0xffe6e6e6);

@@ -28,7 +28,7 @@ File _v22(Directory directory) {
     old.execute('''
       CREATE TRIGGER voice_memo_cleanup AFTER DELETE ON voice_memos
       BEGIN INSERT OR IGNORE INTO voice_cleanup(memo_id) VALUES (OLD.memo_id); END;
-      INSERT INTO recovery_periods VALUES (9,'2026-01-01',1,NULL);
+      INSERT INTO recovery_periods (id,start_local_date,created_at_utc,closed_at_utc) VALUES (9,'2026-01-01',1,NULL);
       INSERT INTO survival_sessions VALUES (1,'{"legacy":"untouched"}');
       INSERT INTO survival_notes(id,body,created_at_utc,period_id) VALUES (18,'Old panic',1,9);
       INSERT INTO daily_reflections(id,period_id,local_date,body,note,completed,title)
@@ -105,7 +105,7 @@ void main() {
       await db.close();
       final updated = sqlite.sqlite3.open(file.path);
       addTearDown(updated.dispose);
-      expect(updated.select('PRAGMA user_version').single.values.single, 24);
+      expect(updated.select('PRAGMA user_version').single.values.single, 25);
       expect(_rows(updated, columns), rows);
       expect(
         updated
@@ -192,7 +192,7 @@ void main() {
       final source = File('${dir.path}/source.db');
       final db = HajnalDatabase(NativeDatabase(source));
       await db.customStatement(
-        "INSERT INTO recovery_periods VALUES (9,'2026-01-01',1,NULL)",
+        "INSERT INTO recovery_periods (id,start_local_date,created_at_utc,closed_at_utc) VALUES (9,'2026-01-01',1,NULL)",
       );
       final legacy = PanicRepository(db),
           v2 = PanicRepository(db, variant: SurvivalVariant.v2);

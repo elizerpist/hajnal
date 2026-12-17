@@ -107,7 +107,8 @@ void main() {
         ),
       ]);
       await tester.pumpAndSettle();
-      expect(find.text('202 esemény'), findsOneWidget);
+      expect(find.text('202 esemény'), findsNothing);
+      expect(controller.events(controller.selected!).length, 202);
       final list = find.byType(HistoryEventList);
       final rows = find.descendant(
         of: list,
@@ -141,7 +142,8 @@ void main() {
             .isSelected,
         ui.Tristate.isTrue,
       );
-      expect(find.text('100 esemény · Pánikjegyzet'), findsOneWidget);
+      expect(find.text('100 esemény · Pánikjegyzet'), findsNothing);
+      expect(controller.visibleEvents(controller.selected!).length, 100);
       expect(find.text('Napi reflexió'), findsNothing);
       await tester.tap(find.byTooltip('Naptár'));
       await tester.pumpAndSettle();
@@ -340,7 +342,7 @@ void main() {
         const Offset(330, 0),
       );
       await tester.pumpAndSettle();
-      expect(find.text('LEZÁRT IDŐSZAK'), findsOneWidget);
+      expect(find.text('Lezárt időszak'), findsOneWidget);
       expect(find.text('Frissen mentett'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.runAsync(() async {
@@ -489,7 +491,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(controller.selectedId, 1);
-      expect(find.text('LEZÁRT IDŐSZAK'), findsOneWidget);
+      expect(find.text('Lezárt időszak'), findsOneWidget);
       await shot('history-closed');
       controller.dispose();
       await fixture.stream.close();

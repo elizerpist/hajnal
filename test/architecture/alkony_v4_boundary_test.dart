@@ -41,7 +41,7 @@ void main() {
   test('station schema upgrade remains owned by the core database', () {
     final database = File('lib/core/database/hajnal_database.dart');
     final source = database.readAsStringSync();
-    expect(source, contains('int get schemaVersion => 24;'));
+    expect(source, contains('int get schemaVersion => 25;'));
     final featureFiles = Directory(root)
         .listSync(recursive: true)
         .whereType<File>()

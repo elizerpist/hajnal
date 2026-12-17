@@ -25,6 +25,7 @@ class RecoveryPeriods extends Table {
   Column<DateTime> get createdAtUtc => dateTime().map(const UtcInstant())();
   Column<DateTime> get closedAtUtc =>
       dateTime().map(const UtcInstant()).nullable()();
+  TextColumn get name => text().nullable()();
 }
 
 class ArtworkOverrides extends Table {
@@ -149,6 +150,8 @@ class SurvivalNotes extends Table {
       integer().nullable().references(RecoveryPeriods, #id)();
   TextColumn get title => text().nullable()();
   BoolColumn get published => boolean().withDefault(const Constant(true))();
+  TextColumn get localDate => text().nullable()();
+  IntColumn get revision => integer().withDefault(const Constant(0))();
 }
 
 @TableIndex.sql(
@@ -448,7 +451,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -839,8 +842,20 @@ class HajnalDatabase extends _$HajnalDatabase {
             SELECT card_id FROM practice_entries p WHERE p.period_id=daily_reflections.period_id AND p.local_date=daily_reflections.local_date ORDER BY p.id DESC LIMIT 1)
         ''');
       }
+      if (from < 25) {
+        await m.addColumn(recoveryPeriods, recoveryPeriods.name);
+        if (from >= 5) {
+          await m.addColumn(survivalNotes, survivalNotes.localDate);
+          await m.addColumn(survivalNotes, survivalNotes.revision);
+        }
+        // Historical timezone is unknown. Freeze its UTC calendar date once;
+        // current writes supply their opening local day and never rederive it.
+        await customStatement(
+          "UPDATE survival_notes SET local_date=date(created_at_utc,'unixepoch') WHERE local_date IS NULL",
+        );
+      }
       // Version and transformed rows commit together, including old coordinate shifts.
-      await customStatement('PRAGMA user_version = 24');
+      await customStatement('PRAGMA user_version = 25');
     }),
     beforeOpen: (_) async => customStatement('PRAGMA foreign_keys = ON'),
   );
