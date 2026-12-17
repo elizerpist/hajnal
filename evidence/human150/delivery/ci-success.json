@@ -1,0 +1,147 @@
+{
+  "conclusion": "success",
+  "headSha": "a1aa445fe245a6d124eb2d6811ac434a7125b565",
+  "jobs": [
+    {
+      "completedAt": "2026-12-17T18:13:55Z",
+      "conclusion": "success",
+      "databaseId": 154536451775,
+      "name": "human-candidate",
+      "startedAt": "2026-12-17T17:53:16Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-17T17:53:19Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-17T17:53:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:53:51Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-17T17:53:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:53:51Z",
+          "conclusion": "success",
+          "name": "Require exact final SHA, authorized ref and installable version",
+          "number": 3,
+          "startedAt": "2026-12-17T17:53:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:53:55Z",
+          "conclusion": "success",
+          "name": "Reserve immutable candidate draft before verification",
+          "number": 4,
+          "startedAt": "2026-12-17T17:53:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:54:31Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-java@v4",
+          "number": 5,
+          "startedAt": "2026-12-17T17:53:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:54:53Z",
+          "conclusion": "success",
+          "name": "Run subosito/flutter-action@v2",
+          "number": 6,
+          "startedAt": "2026-12-17T17:54:31Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:55:01Z",
+          "conclusion": "success",
+          "name": "Run flutter pub get --enforce-lockfile",
+          "number": 7,
+          "startedAt": "2026-12-17T17:54:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T17:55:45Z",
+          "conclusion": "success",
+          "name": "Install offline export verification libraries",
+          "number": 8,
+          "startedAt": "2026-12-17T17:55:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:10:39Z",
+          "conclusion": "success",
+          "name": "Verify final source and schema once before the build",
+          "number": 9,
+          "startedAt": "2026-12-17T17:55:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:14Z",
+          "conclusion": "success",
+          "name": "Build signed HUMAN APK",
+          "number": 10,
+          "startedAt": "2026-12-17T18:10:39Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:14Z",
+          "conclusion": "success",
+          "name": "Check built artifact identity, version, signer and hash",
+          "number": 11,
+          "startedAt": "2026-12-17T18:13:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:48Z",
+          "conclusion": "success",
+          "name": "Stage signed HUMAN candidate",
+          "number": 12,
+          "startedAt": "2026-12-17T18:13:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:53Z",
+          "conclusion": "success",
+          "name": "Post Run subosito/flutter-action@v2",
+          "number": 22,
+          "startedAt": "2026-12-17T18:13:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:53Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-java@v4",
+          "number": 23,
+          "startedAt": "2026-12-17T18:13:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:53Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 24,
+          "startedAt": "2026-12-17T18:13:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-17T18:13:53Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 25,
+          "startedAt": "2026-12-17T18:13:53Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/elizerpist/hajnal/actions/runs/50119176074/job/154536451775"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/elizerpist/hajnal/actions/runs/50119176074"
+}

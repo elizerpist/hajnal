@@ -1,0 +1,23 @@
+{
+  "sourceSha": "a1aa445fe245a6d124eb2d6811ac434a7125b565",
+  "runId": 50119176074,
+  "versionCode": 150,
+  "package": "hu.elizerpist.hajnal",
+  "entrypoint": "lib/main.dart",
+  "phonePath": "/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_a1aa445fe245.apk",
+  "bytes": 433029473,
+  "sha256": "98b45ca673f3a8a6da268bb21352e1659fb3cfc18d85356801a0606b75cfa823",
+  "signingCertificateSha256": "1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383",
+  "apkSignatureV2": true,
+  "sameSignerAsHuman149": true,
+  "arm64": true,
+  "embeddedSourceSha": true,
+  "publicHeadHttp": 200,
+  "publicRangeHttp": [
+    206,
+    206
+  ],
+  "directUrl": "https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-a1aa445fe245/hajnal_S0_HUMAN_a1aa445fe245.apk",
+  "phoneVerifiedAtUtc": "2026-12-17T18:30:38.623323+00:00",
+  "physicalExportImportTested": false
+}

@@ -1,5 +1,8 @@
 # HUMAN149 utáni javítások és Mentés V1 – terv és elfogadás
 
+**Aktuális állapot: átadva, HUMAN150 a telefonon, hash/aláírás ellenőrizve.**
+A lentebbi bejegyzések időrendi előzmények; a végleges [átadás itt olvasható](HUMAN150_ATADAS.md).
+
 Kezdés: 2026-12-17 13:29 UTC. Aktív/megtartott ág:
 `feat/hajnal-tulelocsomag-v2`, helyi és távoli alap:
 `91b9c3f7c602b8cb98485e66abbfd5278e568614`.
@@ -49,7 +52,7 @@ adatfolyama összefüggő, rootnál marad; nem osztjuk szét ugyanazt a helyreá
 | B4 | prompt/spec13.2 / RestoreCoordinator + startup recovery | ellenőrzött staging, device-key encrypted rollback, tartós idempotens váltás, ép régi vagy új állapot | helyhiány/write/open/kill pontok és újraindítás szintetikus gyökéren | DONE |
 | B5 | prompt / backup native-independent fixture + platform adapter smoke | Android/iOS gyökerek, teljes csere kétszer, owner/byte/settings/lock invariánsok; hibasor | célzott unit/integration és rendelkezésre álló platform smoke | DONE |
 | ARC | AGENTS / meglévő + backup boundary suite | egy állapotgazda/írási út, nincs UI workflow vagy duplikált swipe engine | boundary tesztek implementáció előtt, teljes suite a közös kapuban | DONE |
-| R1 | user / jóváhagyott HUMAN workflow | végleges közös SHA, teljes CI, normál aláírt rátelepíthető egy APK, ellenőrzött letöltés | Actions, metadata, signer, teljes helyi hash/link/napló | NOT DONE |
+| R1 | user / jóváhagyott HUMAN workflow | végleges közös SHA, teljes CI, normál aláírt rátelepíthető egy APK, ellenőrzött letöltés | Actions, metadata, signer, teljes helyi hash/link/napló | DONE |
 
 ## Tulajdonosi és architektúrakártya – javítások
 
@@ -80,9 +83,9 @@ adatfolyama összefüggő, rootnál marad; nem osztjuk szét ugyanazt a helyreá
    összevont célzott ellenőrzés/vizuális kör, szükség esetén kötegelt korrekció.
 
 - [x] Javítások integrációja és külön fix commit; nincs köztes APK.
-- [x] Mentés adatcore/container/recovery külön reviewzható commitokban (a közös forrás commitolása folyamatban).
+- [x] Mentés adatcore/container/recovery külön reviewzható commitokban.
 - [x] Mentés UI/platform/boot integráció és célzott adatbiztonsági bizonyítás.
-- [ ] Elfogadás újraolvasás, egy végleges HUMAN kiadási futás és letöltés.
+- [x] Elfogadás újraolvasás, végleges HUMAN kiadási futás és ellenőrzött letöltés; a tényleges kapuhibák és javításaik lent szerepelnek.
 
 A mentés B1–B4 konkrét csomag-, crypto-, tárolási/rollback és recovery döntései
 az adatgazdák feltárása után, alkalmazáskód írása előtt kerülnek ide. A teljes
@@ -616,3 +619,25 @@ nem publikus konstans tiltott, a parent típusellenőrzés és symlinktiltás k�
 Bizonyítás: android-backupfiles-compile.json, android-directory-fix-test.log.
 Nincs új teljes helyi regresszió, natív/vizuális audit vagy mérőharness.
 A javított pontos SHA új attempt1 kiadási futást kap a teljes, változatlan kapukkal.
+
+## Lezárt HUMAN150 átadás
+
+Végleges forrás `a1aa445fe245a6d124eb2d6811ac434a7125b565`, verzió150,
+[Actions50119176074 SUCCESS](https://github.com/elizerpist/hajnal/actions/runs/50119176074).
+1887/1887 Flutter PASS10:30, statikus elemzés0/30.3s, generált DB-kód és v25
+dump eltérés nélkül, teljes Android/aláírás/identitás/feltöltés PASS.
+A teljes APK `/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_a1aa445fe245.apk` fájlban, 433029473 bájt;
+SHA-256 `98b45ca673f3a8a6da268bb21352e1659fb3cfc18d85356801a0606b75cfa823`.
+A helyi apksigner v2PASS, a korábbi HUMAN149 aláírója egyezik; aapt package150,
+ARM64 és beágyazott teljes build-SHA igazolt. Publikus link HEAD200 és a
+letöltött teljes fájlhash egyezik a CI-vel és a GitHub asset digestjével.
+Telefonos fájlellenőrzés18:30:38UTC. R1 DONE. Egyetlen kész HUMAN150 APK;
+a három korábbi piros futás nem adott át APK-t. A hálózati letöltés lassúsága
+miatt prefixmegőrzéssel és két publikus Range kapcsolattal folytattuk ugyanazt
+az artifactot; teljes hash/aláírás után kapta meg a végleges .apk nevet.
+
+Fizikai Android/iOS export/import és picker nem futott, tényleges telepítés
+sem állítható. Szintetikus platformközi és restart/rollback bizonyítás, teljes
+CI és aláírt Android-fordítás áll rendelkezésre. Részletek, direkt link és
+bizonyítások a HUMAN150_ATADAS.md-ben. Az alkalmazásforrás azóta változatlan;
+a végső napló/evidence dokumentációs push, új CI/APK nélkül.
