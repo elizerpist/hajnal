@@ -75,7 +75,10 @@ void main() {
       '$root/data/backup_snapshot_repository.dart',
     ).readAsStringSync();
     expect(snapshotOwner, contains('if (current) return validated;'));
-    expect(snapshotOwner, contains('await backupCopy(File(canonicalPath), database)'));
+    expect(
+      snapshotOwner,
+      contains('await backupCopy(File(canonicalPath), database)'),
+    );
     expect(
       snapshotOwner.indexOf('if (current) return validated;'),
       lessThan(

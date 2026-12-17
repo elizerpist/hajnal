@@ -548,3 +548,17 @@ Android natív fordítás, teljes CI, aláírás és letöltés R1-ben még NOT 
 Nincs jóváhagyási várakozás; a felhasználó kifejezetten kérte a közös HUMAN150
 kiadását. Következő: a két mentési commit együttes push, a pontos végső SHA
 engedélyezett manual HUMAN workflow-ja verzió150-nel, majd ellenőrzött letöltés.
+
+### Első kiadási futás: kizárólag formátumhiba
+
+[50108016978](https://github.com/elizerpist/hajnal/actions/runs/50108016978),
+forrás `d7add88d3d8ff043c81f0d501098e293fe230a93`, job154497213967.
+Az SDK/lockfile és a Python kiadási/export/natív szabálykontrollok zöldek.
+A kötelező formatter egy fájlt jelölt: `test/architecture/backup_boundary_test.dart`.
+A canonical-copy elvárás egyetlen sora nem kapta meg a Dart formatter sortörését;
+a kapu exit1, 2026-12-17 17:03:13 UTC. Flutter tesztek és APK-fordítás még nem
+indultak ebben a futásban. Helyi célzott javítás a rögzített SDK-val: egy fájl
+formázva, második format-check **0 changed, exit0**. A diff csak sortörés és
+ugyanazon expect hívás trailing commája; nincs tesztgyengítés vagy alkalmazás-,
+natív-, függőség- vagy sémaváltozás. A 84/84 bizonyítás nem lett újrafuttatva.
+A javított commit új exact-SHA futást kap, ugyanazzal a teljes kiadási kapuval.
