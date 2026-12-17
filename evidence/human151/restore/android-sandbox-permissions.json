@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-17T19:56:21.984185+00:00",
+  "process": "Termux, same Android device; not Hajnal app log",
+  "checks": [
+    {
+      "path": "/data/data/com.termux",
+      "openAndFsync": true
+    },
+    {
+      "path": "/data/data",
+      "openAndFsync": false,
+      "errno": 13,
+      "error": "[Errno 13] Permission denied: '/data/data'"
+    }
+  ]
+}

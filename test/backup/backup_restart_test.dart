@@ -7,6 +7,7 @@ import 'package:hajnal/features/app_lock/data/lock_repository.dart';
 import 'package:hajnal/features/app_lock/data/pin_hasher.dart';
 import 'package:hajnal/features/app_lock/domain/lock_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:hajnal/features/app_lock/application/lock_store.dart';
 import 'package:hajnal/features/backup/application/backup_ports.dart';
@@ -89,7 +90,19 @@ void main() {
     repo = SqliteBackupSnapshotRepository(
       target,
       workspace: workspace,
-      syncPath: (p, d) => files.syncPath(p, directory: d),
+      syncPath: (path, directory) async {
+        // Native sync also opens the parent; Android denies the sandbox's parent.
+        final parent = p.dirname(path);
+        final appSandbox = target.parent.path;
+        if (parent != appSandbox && !p.isWithin(appSandbox, parent)) {
+          throw FileSystemException(
+            'Permission denied outside app sandbox',
+            parent,
+            const OSError('Permission denied', 13),
+          );
+        }
+        await files.syncPath(path, directory: directory);
+      },
     );
     secrets = Secrets();
     keys = DeviceBackupKeyStore(secrets);
@@ -133,6 +146,58 @@ void main() {
       db.dispose();
     }
   }
+
+  test(
+    'export restores after reinstall with fresh DB and secrets inside Android sandbox',
+    () async {
+      for (final entity in await target.list().toList()) {
+        if (entity.path != files.root) {
+          await entity.delete(recursive: true);
+        }
+      }
+      final fresh = HajnalDatabase(
+        NativeDatabase(File('${target.path}/hajnal.sqlite')),
+      );
+      try {
+        await HistoryScrollFixture.install(fresh, target);
+      } finally {
+        await fresh.close();
+      }
+      expect(secrets.values, isEmpty);
+      expect(periods(), [HistoryScrollFixture.periodId]);
+      await service.pickImport();
+      expect((await service.inspect('00123456')).counts['recovery_periods'], 2);
+      expect(periods(), [HistoryScrollFixture.periodId]);
+      await service.restore();
+      expect(periods(), [1, 2]);
+      expect(await File('${target.path}/voice/${'a' * 32}.m4a').readAsBytes(), [
+        1,
+        2,
+        3,
+        4,
+      ]);
+      final reopened = HajnalDatabase(
+        NativeDatabase(File('${target.path}/hajnal.sqlite')),
+      );
+      try {
+        final lock = await LockRepository(
+          reopened,
+          secrets,
+          PinHasher(),
+        ).read();
+        expect(lock.mode, LockMode.off);
+        expect(lock.slot, isNull);
+        await HistoryScrollFixture.install(reopened, target);
+        expect(periods(), [1, 2]);
+      } finally {
+        await reopened.close();
+      }
+      expect(await workspace.readJournal(), isNull);
+      expect(await Directory(files.root).list().toList(), isEmpty);
+      expect(secrets.values.keys, [DeviceBackupKeyStore.keyName]);
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 
   test(
     'real encrypted Android to independent iOS root replaces twice and preserves target secrets',

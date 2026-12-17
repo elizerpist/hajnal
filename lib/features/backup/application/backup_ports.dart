@@ -85,6 +85,8 @@ abstract interface class BackupFiles {
   Future<int> availableBytes();
   Future<String?> pickBackup();
   Future<bool> saveBackup(String completeEncryptedPath);
+
+  /// Durably flushes the path and its immediate parent directory.
   Future<void> syncPath(String path, {bool directory = false});
 }
 

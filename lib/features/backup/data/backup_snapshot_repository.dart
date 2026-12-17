@@ -231,7 +231,6 @@ class SqliteBackupSnapshotRepository implements BackupSnapshots {
       if (await Directory(path).exists()) await syncPath(path, true);
     }
     await syncPath(directory.path, true);
-    await syncPath(directory.parent.path, true);
   }
 
   Future<Set<String>> _ownedInventory() => backupOwnedInventory(root);
