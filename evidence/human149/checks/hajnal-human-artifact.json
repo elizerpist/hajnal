@@ -1,0 +1,13 @@
+{
+  "commit": "ac4f3fa23b132a3e1f03e0bf089521799a7926be",
+  "package": "hu.elizerpist.hajnal",
+  "versionCode": 149,
+  "versionName": "1.0.0",
+  "sha256": "cfd0a865e4bb3d6376c3fa4527ca5b98d93eb88ea90f020680fdca8a4a6d13e8",
+  "signingCertificateSha256": "1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383",
+  "buildTime": "2026-12-17T12:01:15Z",
+  "run": "50045195824",
+  "attempt": "1",
+  "entrypoint": "lib/main.dart",
+  "candidateOnly": true
+}

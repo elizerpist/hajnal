@@ -1,0 +1,40 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=false)
+00:06 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=false)
+00:06 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=false)
+00:07 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: HistoryEventType.note width320.0 single tap reads without keyboard then edits exact saved ID
+00:07 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true)
+00:07 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true)
+00:08 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true)
+00:08 +7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true)
+00:09 +8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: stats animate both directions and move the list (reduced=true)
+00:09 +9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: event cards have only one title and one compact preview row
+00:09 +10: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: short start reader uses content height; long reader stops at the actual card anchor
+00:10 +11: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: short start reader uses content height; long reader stops at the actual card anchor
+00:11 +12: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: short start reader uses content height; long reader stops at the actual card anchor
+00:12 +13: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_reader_test.dart: meeting occurrence7 reads only memory2 voice ownership
+00:12 +14: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: small anchored reader reserves text and buttons before audio
+00:12 +15: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: small anchored reader reserves text and buttons before audio
+00:14 +16: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: reader 0 audio rows keep separate scrolling and accessible actions
+00:15 +17: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: reader 1 audio rows keep separate scrolling and accessible actions
+00:15 +18: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: reader 3 audio rows keep separate scrolling and accessible actions
+00:16 +19: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/post148_history_layout_test.dart: reader 4 audio rows keep separate scrolling and accessible actions
+00:18 +20: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=false scale=1.0
+00:19 +21: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=false scale=1.8
+00:19 +22: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=true scale=1.0
+00:20 +23: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: compact calendar date stays bottom right, editable=true scale=1.8
+00:20 +24: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/history/history_calendar_v2_test.dart: calendar removes only its inner rail and keeps round selected/today plus same-day events
+00:23 +25: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: one dominant axis resolves each direction and ignores short drags
+00:23 +26: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: month navigation clamps civil and onboarding bounds without day math
+00:23 +27: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding clamps both ends and does not select future days
+00:28 +28: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: large-text calendar keeps an explicit overflow scroll control
+00:29 +29: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding calendar owns all four drags and leaves selected day intact
+00:33 +30: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding reuses month/year picker and picker scrolling does not navigate
+00:37 +31: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history calendar owns all four drags and leaves selected day intact
+00:40 +32: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history reuses month/year picker and picker scrolling does not navigate
+00:42 +33: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+00:46 +34: All tests passed!
