@@ -1,0 +1,17 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Waiting for another flutter command to release the startup lock...
+  Building assets for package:sodium failed.
+  build.dart returned with exit code: -2.
+  To reproduce run:
+  (cd /root/.pub-cache/hosted/pub.dev/sodium-4.0.2+1/; /home/flutteruser/flutter/bin/cache/dart-sdk/bin/dart --packages=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/.dart_tool/package_config.json /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/.dart_tool/hooks_runner/sodium/a85bcac73b/hook.dill --config=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/.dart_tool/hooks_runner/sodium/a85bcac73b/input.json )
+  stderr:
+
+  stdout:
+  [sodium] INFO: Extracting source files to config-specific directory...
+[sodium] INFO: Starting build process...
+
+
+Building native assets failed. See the logs for more details.

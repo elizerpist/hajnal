@@ -65,6 +65,19 @@ class MutationCalls extends RecursiveAstVisitor<void> {
         !(source == 'lib/core/reset/application/reset_coordinator.dart' &&
             node.methodName.name == 'create' &&
             node.target?.toSource() == 'marker') &&
+        // Backup composition builds adapters; only its two composition roots
+        // may call this factory. Remove when that factory is retired.
+        !(const {
+              'lib/main.dart',
+              'lib/app/app_services.dart',
+            }.contains(source) &&
+            node.methodName.name == 'create' &&
+            node.target?.toSource() == 'BackupInstallation') &&
+        // The backup-key owner deletes one namespaced secret through its port,
+        // never a file. Remove when rollback-key ownership changes.
+        !(source == 'lib/features/backup/data/backup_key_store.dart' &&
+            node.methodName.name == 'delete' &&
+            node.target?.toSource() == 'store') &&
         // This typed factory creates an in-memory viewport listener, never a
         // file. Remove when the indexed-list package is no longer used.
         !(source == 'lib/features/history/presentation/history_timeline.dart' &&
@@ -113,6 +126,49 @@ List<Dependency> dependencies(String source, String from) {
 }
 
 bool allowed(String source, String target) {
+  // Backup V1's official adapters own bounded private staging and generation
+  // replacement; these exact imports grant no UI/application storage access.
+  // Remove/update with the named owner when backup storage/crypto is replaced.
+  const backupDependencies = <String, Set<String>>{
+    'lib/features/backup/application/backup_ports.dart': {'dart:typed_data'},
+    'lib/features/backup/application/backup_service.dart': {'dart:typed_data'},
+    'lib/features/backup/data/backup_archive.dart': {
+      'dart:io',
+      'package:cryptography/dart.dart',
+      'package:sodium/sodium_sumo.dart',
+    },
+    'lib/features/backup/data/backup_workspace.dart': {'dart:io'},
+    'lib/features/backup/data/backup_snapshot_repository.dart': {
+      'dart:io',
+      'package:sqlite3/sqlite3.dart',
+    },
+    'lib/features/backup/data/backup_snapshot_files.dart': {
+      'dart:io',
+      'lib/core/database/history_scroll_fixture.dart',
+    },
+    'lib/features/backup/data/backup_snapshot_worker.dart': {
+      'dart:io',
+      'package:drift/native.dart',
+      'package:sqlite3/sqlite3.dart',
+      'lib/core/database/hajnal_database.dart',
+      'lib/core/database/history_scroll_fixture.dart',
+    },
+    'lib/features/backup/data/backup_snapshot_validator.dart': {
+      'dart:io',
+      'package:drift/native.dart',
+      'package:sqlite3/sqlite3.dart',
+      'lib/core/database/hajnal_database.dart',
+      'lib/core/database/history_scroll_fixture.dart',
+    },
+    'lib/features/backup/data/backup_sqlite_rows.dart': {
+      'package:sqlite3/sqlite3.dart',
+    },
+    // Input formatters only; the symbol scope is checked in backup_boundary_test.
+    'lib/features/backup/presentation/backup_page.dart': {
+      'package:flutter/services.dart',
+    },
+  };
+  if (backupDependencies[source]?.contains(target) ?? false) return true;
   // These render-only owners prepare immutable Skia masks and shore data before
   // paint. The component adapter and sampler share the original normal policy.
   // Scope: Path/Rect/Offset only, never I/O, widgets or persistent state.
@@ -556,6 +612,33 @@ void main() {
     },
   );
 
+  test('backup factories and secret ports do not permit file mutations', () {
+    final factory = MutationCalls('lib/main.dart');
+    parseString(
+      content:
+          "void f() { BackupInstallation.create(); File('x').create(); other.create(); }",
+    ).unit.accept(factory);
+    expect(factory.calls.where((name) => name == 'create'), hasLength(2));
+    final secrets = MutationCalls(
+      'lib/features/backup/data/backup_key_store.dart',
+    );
+    parseString(
+      content: "void f() { store.delete('backup'); File('x').delete(); }",
+    ).unit.accept(secrets);
+    expect(secrets.calls.where((name) => name == 'delete'), hasLength(1));
+    expect(
+      allowed('lib/features/backup/application/backup_service.dart', 'dart:io'),
+      isFalse,
+    );
+    expect(
+      allowed(
+        'lib/features/backup/presentation/backup_page.dart',
+        'package:sodium/sodium_sumo.dart',
+      ),
+      isFalse,
+    );
+  });
+
   test('the viewport listener factory is distinct from file creation', () {
     final visitor = MutationCalls(
       'lib/features/history/presentation/history_timeline.dart',
@@ -720,6 +803,27 @@ void main() {
       'lib/core/theme/data/style_repository.dart',
     };
     const fileOwner = 'lib/core/artwork/artwork_service.dart';
+    // Private workspace/archive/generation adapters only, while Backup V1 uses
+    // files. No presentation/controller or row-level live writer is exempted.
+    const backupFileWrites = <String, Set<String>>{
+      'lib/features/backup/data/backup_archive.dart': {
+        'create',
+        'rename',
+        'delete',
+      },
+      'lib/features/backup/data/backup_workspace.dart': {
+        'create',
+        'writeAsString',
+        'rename',
+        'delete',
+      },
+      'lib/features/backup/data/backup_snapshot_repository.dart': {
+        'create',
+        'delete',
+      },
+      'lib/features/backup/data/backup_snapshot_files.dart': {'create'},
+    };
+
     // The flagged scroll fixture owns only its marker and three seeded tables;
     // remove this exception when the signed scroll-test build is retired.
     const testFixture = 'lib/core/database/history_scroll_fixture.dart';
@@ -837,7 +941,8 @@ void main() {
           file.path != 'lib/core/reset/data/reset_data.dart' &&
           file.path != 'lib/features/app_lock/data/secure_lock_store.dart' &&
           file.path != 'lib/core/voice/data/voice_platform.dart' &&
-          !dbWriters.contains(file.path)) {
+          !dbWriters.contains(file.path) &&
+          !(backupFileWrites[file.path]?.contains('delete') ?? false)) {
         expect(visitor.calls, isNot(contains('delete')), reason: file.path);
       }
       if (file.path != 'lib/core/database/hajnal_database.dart') {
@@ -852,7 +957,7 @@ void main() {
           file.path != 'lib/core/voice/data/voice_platform.dart') {
         final permitted = file.path == testFixture
             ? const {'writeAsString'}
-            : const <String>{};
+            : backupFileWrites[file.path] ?? const <String>{};
         expect(
           visitor.calls.where(
             (call) => fileMutations.contains(call) && !permitted.contains(call),

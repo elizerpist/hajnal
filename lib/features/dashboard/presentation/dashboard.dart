@@ -23,6 +23,7 @@ class Dashboard extends StatefulWidget {
     required this.controller,
     required this.onOnboarding,
     this.onLockSettings,
+    this.onBackup,
     this.onStyle,
     this.artwork,
     this.onPanic,
@@ -43,6 +44,7 @@ class Dashboard extends StatefulWidget {
   final BootstrapController controller;
   final VoidCallback onOnboarding;
   final VoidCallback? onLockSettings;
+  final VoidCallback? onBackup;
   final VoidCallback? onStyle;
   final ArtworkSource? artwork;
   final VoidCallback? onPanic;
@@ -196,6 +198,22 @@ class _DashboardState extends State<Dashboard> with TickerProviderStateMixin {
                           ],
                         ),
                 ),
+              if (widget.onBackup != null) ...[
+                Text(
+                  'Beállítások',
+                  style: HajnalStyle.of(context).text(TextRole.helper),
+                ),
+                SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+                HajnalNavigationRow(
+                  label: 'Biztonsági mentés',
+                  leading: const Icon(Icons.backup_outlined),
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onBackup!();
+                  },
+                ),
+                SizedBox(height: HajnalStyle.of(context).spacing('cardGap')),
+              ],
               if (widget.onLockSettings != null) ...[
                 HajnalNavigationRow(
                   label: 'Alkalmazászár',

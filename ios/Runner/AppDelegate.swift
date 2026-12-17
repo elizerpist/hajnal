@@ -8,6 +8,7 @@ import ContactsUI
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let imeCompletions = HajnalImeCompletionStream()
+  private let backupFiles = BackupFiles()
   private var pendingDate: FlutterResult?
   private weak var pickerAlert: UIAlertController?
   private var pendingTime: FlutterResult?
@@ -24,6 +25,7 @@ import ContactsUI
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    backupFiles.register(engineBridge.applicationRegistrar.messenger())
     let imeChannel = FlutterEventChannel(name: "hu.elizerpist.hajnal/ime_insets", binaryMessenger: engineBridge.applicationRegistrar.messenger())
     imeChannel.setStreamHandler(imeCompletions)
     let resetMarker = FlutterMethodChannel(name: "hu.elizerpist.hajnal/reset_marker", binaryMessenger: engineBridge.applicationRegistrar.messenger())

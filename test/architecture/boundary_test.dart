@@ -171,6 +171,8 @@ void main() {
         .toList();
     expect(channelOwners.toSet(), {
       'lib/core/reset/data/platform_reset_marker.dart',
+      // Sole Backup V1 document/capacity/fsync channel owner.
+      'lib/features/backup/data/native_backup_files.dart',
       'lib/core/platform/date_picker.dart',
       'lib/core/platform/time_picker.dart',
       'lib/core/platform/contact_picker.dart',
@@ -1166,6 +1168,16 @@ void main() {
                 (panicImports[file.path]?.contains(uri) ?? false) ||
                 (historyImports[file.path]?.contains(uri) ?? false) ||
                 (reflectionImports[file.path]?.contains(uri) ?? false) ||
+                // Backup UI renders controller view state only; remove with the feature page.
+                (file.path ==
+                        'lib/features/backup/presentation/backup_page.dart' &&
+                    const {
+                      'dart:async',
+                      'package:flutter/services.dart',
+                      '../../../core/theme/hajnal_theme.dart',
+                      '../../../core/theme/domain/style_roles.dart',
+                      '../application/backup_controller.dart',
+                    }.contains(uri)) ||
                 (uri == '../../../core/theme/panic_visual.dart' &&
                     (file.path ==
                             'lib/features/dashboard/presentation/dashboard.dart' ||

@@ -12,7 +12,8 @@ import '../application/onboarding_draft.dart';
 import 'onboarding_calendar.dart';
 
 class Onboarding extends StatefulWidget {
-  const Onboarding({super.key, required this.controller});
+  const Onboarding({super.key, required this.controller, this.onRestore});
+  final VoidCallback? onRestore;
   final OnboardingController controller;
   @override
   State<Onboarding> createState() => _OnboardingState();
@@ -224,6 +225,11 @@ class _OnboardingState extends State<Onboarding> {
                       role: ButtonRole.secondary,
                       onPressed: flow.next,
                     ),
+                    if (widget.onRestore != null)
+                      TextButton(
+                        onPressed: widget.onRestore,
+                        child: const Text('Visszaállítás mentésből'),
+                      ),
                     const SizedBox(height: 14),
                     Text(
                       'Fiók nélkül. Offline.',

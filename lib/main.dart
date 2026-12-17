@@ -1,3 +1,8 @@
+import 'app/backup_installation.dart';
+import 'features/backup/application/backup_controller.dart';
+import 'features/backup/presentation/backup_page.dart';
+import 'core/theme/hajnal_theme.dart';
+import 'core/platform/lock_guard.dart';
 import 'app/walkable_path_factory.dart';
 import 'features/milestones/application/water_board_store.dart';
 import 'features/sponsor/application/time_picker.dart';
@@ -90,7 +95,11 @@ class _AppScope extends ConsumerWidget {
     required this.onRetry,
     required this.onApplicationReset,
     required this.trackRoute,
+    required this.backup,
+    required this.navigatorKey,
   });
+  final BackupController backup;
+  final GlobalKey<NavigatorState> navigatorKey;
   final VoidCallback onRetry;
   final VoidCallback onApplicationReset;
   final void Function(Future<void>) trackRoute;
@@ -121,6 +130,8 @@ class _AppScope extends ConsumerWidget {
       onRetry: onRetry,
       onApplicationReset: onApplicationReset,
       trackRoute: trackRoute,
+      backup: backup,
+      navigatorKey: navigatorKey,
     ),
   );
 }
@@ -139,7 +150,11 @@ class _Root extends StatefulWidget {
   State<_Root> createState() => _RootState();
 }
 
-class _RootState extends State<_Root> {
+class _RootState extends State<_Root> with WidgetsBindingObserver {
+  final appNavigator = GlobalKey<NavigatorState>();
+  BackupController? backup;
+  AppServices? backupOpened;
+  bool backupDetached = false, backupObscured = false;
   AppServices? services;
   final lifecycle = ApplicationLifecycle();
   Object? error;
@@ -150,6 +165,7 @@ class _RootState extends State<_Root> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     open();
   }
 
@@ -164,6 +180,11 @@ class _RootState extends State<_Root> {
     opening = true;
     if (mounted) setState(() => error = null);
     try {
+      backup ??= BackupController(
+        await BackupInstallation.create(
+          CallbackBackupRuntime(close: _quiesceBackup, open: _reopenBackup),
+        ),
+      );
       final result = resetRequested
           ? await coordinator.start()
           : await coordinator.resumeOrOpen();
@@ -180,6 +201,69 @@ class _RootState extends State<_Root> {
       if (mounted) setState(() => error = e);
     } finally {
       opening = false;
+    }
+  }
+
+  Future<void> _quiesceBackup() async {
+    if (!backupDetached) {
+      appNavigator.currentState?.popUntil((route) => route.isFirst);
+      lifecycle.closeServices = services?.close;
+      if (mounted) {
+        setState(() {
+          services = null;
+          backupDetached = true;
+        });
+      }
+      if (mounted) await WidgetsBinding.instance.endOfFrame;
+    }
+    await lifecycle.close();
+    final opened = backupOpened;
+    if (opened != null) {
+      await opened.close();
+      backupOpened = null;
+    }
+  }
+
+  Future<void> _reopenBackup() async {
+    final opened = await AppServices.open(skipBackupRecovery: true);
+    try {
+      await opened.prepareBackupReopen();
+    } catch (_) {
+      await opened.close();
+      rethrow;
+    }
+    if (!mounted) {
+      await opened.close();
+      return;
+    }
+    backupOpened = opened;
+    setState(() {});
+  }
+
+  void _finishBackup() {
+    if (backup?.busy == true ||
+        backup?.step != BackupStep.success ||
+        backupOpened == null) {
+      return;
+    }
+    setState(() {
+      services = backupOpened;
+      backupOpened = null;
+      backupDetached = false;
+      error = null;
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!backupDetached || !mounted) return;
+    setState(() => backupObscured = state != AppLifecycleState.resumed);
+    if (state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(
+          DeviceGuardAdapter().revealAfterFrame().catchError((Object _) {}),
+        );
+      });
     }
   }
 
@@ -213,12 +297,27 @@ class _RootState extends State<_Root> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     unawaited(services?.close());
+    unawaited(backupOpened?.close());
+    backup?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (backupDetached && backup != null) {
+      return MaterialApp(
+        theme: hajnalTheme(),
+        home: backupObscured
+            ? const Scaffold(body: SizedBox.expand())
+            : BackupOperationPage(
+                controller: backup!,
+                onDone: backupOpened == null ? null : _finishBackup,
+                onRetry: () => unawaited(backup!.retryRecovery()),
+              ),
+      );
+    }
     final current = services;
     if (current != null) {
       return ProviderScope(
@@ -248,6 +347,8 @@ class _RootState extends State<_Root> {
           onRetry: retry,
           onApplicationReset: reset,
           trackRoute: lifecycle.trackRoute,
+          backup: backup!,
+          navigatorKey: appNavigator,
         ),
       );
     }

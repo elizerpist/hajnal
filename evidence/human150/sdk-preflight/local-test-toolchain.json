@@ -1,0 +1,28 @@
+{
+  "sdk": "Flutter 3.41.4 / Dart 3.11.1",
+  "failed_flutter_test_hook": {
+    "c_compiler": {
+      "ar": "/data/data/com.termux/files/usr/bin/llvm-ar",
+      "cc": "/data/data/com.termux/files/usr/bin/clang",
+      "ld": "/data/data/com.termux/files/usr/bin/ld.lld"
+    },
+    "link_mode_preference": "dynamic",
+    "target_architecture": "arm64",
+    "target_os": "linux"
+  },
+  "failed_cc1_triple": "aarch64-unknown-linux-android30",
+  "corrected_flutter_test_hook": {
+    "c_compiler": {
+      "ar": "/usr/lib/llvm-20/bin/llvm-ar",
+      "cc": "/usr/lib/llvm-20/bin/clang",
+      "ld": "/usr/lib/llvm-20/bin/ld.lld"
+    },
+    "link_mode_preference": "dynamic",
+    "target_architecture": "arm64",
+    "target_os": "linux"
+  },
+  "verified_compiler_default_triple": "aarch64-unknown-linux-gnu",
+  "correction": "Installed Ubuntu clang/llvm/lld; PATH limited to pinned Flutter and Ubuntu paths. No app/SDK/build workflow change.",
+  "android_adb_devices": [],
+  "ios_runner": "not available"
+}

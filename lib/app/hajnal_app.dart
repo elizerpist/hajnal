@@ -1,3 +1,5 @@
+import '../features/backup/application/backup_controller.dart';
+import '../features/backup/presentation/backup_page.dart';
 import '../features/reflection/application/practice_entry_controller.dart';
 import '../features/reflection/presentation/practice_entry_page.dart';
 import '../features/panic/presentation/survival_v2_page.dart';
@@ -82,6 +84,8 @@ class HajnalApp extends StatefulWidget {
     this.waterBoard,
     this.createWalk,
     this.waterEntryDiagnostics,
+    this.backup,
+    this.navigatorKey,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -107,6 +111,8 @@ class HajnalApp extends StatefulWidget {
   final WaterBoardStore? waterBoard;
   final WalkController Function()? createWalk;
   final WaterEntryDiagnostics? waterEntryDiagnostics;
+  final BackupController? backup;
+  final GlobalKey<NavigatorState>? navigatorKey;
   @override
   State<HajnalApp> createState() => _HajnalAppState();
 }
@@ -189,6 +195,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
 
   Widget _app(ThemeData theme) => MaterialApp(
     title: 'Hajnal',
+    navigatorKey: widget.navigatorKey,
     debugShowCheckedModeBanner: false,
     locale: const Locale('hu'),
     supportedLocales: const [Locale('hu')],
@@ -225,6 +232,7 @@ class _HajnalAppState extends State<HajnalApp> with WidgetsBindingObserver {
       waterBoard: widget.waterBoard,
       createWalk: widget.createWalk,
       waterEntryDiagnostics: widget.waterEntryDiagnostics,
+      backup: widget.backup,
     ),
   );
 }
@@ -255,6 +263,7 @@ class _Bootstrap extends StatefulWidget {
     this.waterBoard,
     this.createWalk,
     this.waterEntryDiagnostics,
+    this.backup,
   });
   final BootstrapController controller;
   final DatePicker picker;
@@ -280,6 +289,7 @@ class _Bootstrap extends StatefulWidget {
   final WaterBoardStore? waterBoard;
   final WalkController Function()? createWalk;
   final WaterEntryDiagnostics? waterEntryDiagnostics;
+  final BackupController? backup;
   @override
   State<_Bootstrap> createState() => _BootstrapState();
 }
@@ -450,7 +460,14 @@ class _BootstrapState extends State<_Bootstrap> {
     );
     final route = Navigator.of(context)
         .push(
-          MaterialPageRoute<void>(builder: (_) => Onboarding(controller: flow)),
+          MaterialPageRoute<void>(
+            builder: (_) => Onboarding(
+              controller: flow,
+              onRestore: widget.backup == null
+                  ? null
+                  : () => _openBackup(importOnly: true),
+            ),
+          ),
         )
         .whenComplete(() async {
           await flow.close();
@@ -458,6 +475,22 @@ class _BootstrapState extends State<_Bootstrap> {
           _onboardingOpen = false;
         });
     widget.trackRoute?.call(route);
+  }
+
+  Future<void> _openBackup({bool importOnly = false}) async {
+    final backup = widget.backup;
+    if (backup == null ||
+        backup.busy ||
+        widget.lock?.locked == true ||
+        widget.lock?.obscured == true) {
+      return;
+    }
+    await backup.cancel();
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => BackupPage(controller: backup)),
+    );
+    if (importOnly) unawaited(backup.pickImport());
   }
 
   void _openLockSettings() {
@@ -728,6 +761,7 @@ class _BootstrapState extends State<_Bootstrap> {
             ? null
             : _openSponsor,
         onLockSettings: widget.lock == null ? null : _openLockSettings,
+        onBackup: widget.backup == null ? null : () => _openBackup(),
         onStyle: widget.style == null ? null : _openStyle,
         onApplicationReset: widget.onApplicationReset,
         artwork: widget.artwork,

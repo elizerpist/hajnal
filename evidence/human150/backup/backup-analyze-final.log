@@ -1,0 +1,11 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing idovonal-nezetek...
+
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:46:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:171:7 • curly_braces_in_flow_control_structures
+  error • The await expression can only be used in an async function • test/backup/crypto_manifest_test.dart:197:20 • await_in_wrong_context
+
+3 issues found. (ran in 209.1s)

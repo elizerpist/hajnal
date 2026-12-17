@@ -33,6 +33,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingContact: MethodChannel.Result? = null
     private val contactRequestCode = 49278
     private var privacyResumed = false
+    private val backupFiles = BackupFiles(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +45,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        backupFiles.register(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hu.elizerpist.hajnal/reset_marker")
             .setMethodCallHandler { call, result ->
                 try {
@@ -198,6 +200,7 @@ class MainActivity : FlutterFragmentActivity() {
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (backupFiles.onActivityResult(requestCode, resultCode, data)) return
         if (requestCode != contactRequestCode) return
         val result = pendingContact ?: return
         pendingContact = null
@@ -248,6 +251,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        backupFiles.dispose()
         picker?.dismiss()
         finishPicker(null)
         timePicker?.dismiss()

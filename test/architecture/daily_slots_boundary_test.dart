@@ -8,7 +8,7 @@ void main() {
       final schema = File(
         'lib/core/database/hajnal_database.dart',
       ).readAsStringSync();
-      expect(schema, contains('schemaVersion => 25'));
+      expect(schema, contains('schemaVersion => hajnalDatabaseSchemaVersion'));
       expect(schema, contains('TextColumn get name => text().nullable()'));
       final notes = schema
           .split('class SurvivalNotes extends Table')

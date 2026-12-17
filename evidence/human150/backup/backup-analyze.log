@@ -1,0 +1,115 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing idovonal-nezetek...
+
+   info • Statements in an if should be enclosed in a block • lib/app/hajnal_app.dart:486:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:58:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:61:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:72:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:98:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:111:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:141:7 • curly_braces_in_flow_control_structures
+   info • Use 'rethrow' to rethrow a caught exception • lib/features/backup/application/backup_service.dart:191:35 • use_rethrow_when_possible
+   info • Statements in an if should be enclosed in a block • lib/features/backup/application/backup_service.dart:243:7 • curly_braces_in_flow_control_structures
+  error • The argument type 'FutureOr<SodiumSumo>' can't be assigned to the parameter type 'SodiumSumo'.  • lib/features/backup/data/backup_archive.dart:163:28 • argument_type_not_assignable
+  error • The argument type 'FutureOr<SodiumSumo>' can't be assigned to the parameter type 'SodiumSumo'.  • lib/features/backup/data/backup_archive.dart:164:22 • argument_type_not_assignable
+  error • The getter 'crypto' isn't defined for the type 'FutureOr<SodiumSumo>' • lib/features/backup/data/backup_archive.dart:170:40 • undefined_getter
+warning • This instance creation must be 'const', because the DartSha256 constructor is marked as '@literal' • lib/features/backup/data/backup_archive.dart:208:18 • non_const_call_to_literal_constructor
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:236:7 • curly_braces_in_flow_control_structures
+  error • The argument type 'FutureOr<SodiumSumo>' can't be assigned to the parameter type 'SodiumSumo'.  • lib/features/backup/data/backup_archive.dart:250:22 • argument_type_not_assignable
+  error • The getter 'crypto' isn't defined for the type 'FutureOr<SodiumSumo>' • lib/features/backup/data/backup_archive.dart:260:24 • undefined_getter
+  error • A value of type 'num' can't be assigned to a variable of type 'int' • lib/features/backup/data/backup_archive.dart:266:19 • invalid_assignment
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:327:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:345:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:354:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:360:9 • curly_braces_in_flow_control_structures
+warning • This instance creation must be 'const', because the DartSha256 constructor is marked as '@literal' • lib/features/backup/data/backup_archive.dart:367:20 • non_const_call_to_literal_constructor
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:408:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:417:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:424:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_archive.dart:432:5 • curly_braces_in_flow_control_structures
+warning • This instance creation must be 'const', because the DartSha256 constructor is marked as '@literal' • lib/features/backup/data/backup_archive.dart:448:16 • non_const_call_to_literal_constructor
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:24:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:30:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:45:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:57:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:60:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:64:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:72:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:79:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:85:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:121:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:126:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_files.dart:132:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:26:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:37:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:39:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:55:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:125:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:132:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:136:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:206:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_repository.dart:211:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:26:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:49:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:55:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:73:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:82:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:89:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:92:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:109:15 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:121:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:147:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:150:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:153:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:165:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:171:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:174:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:178:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:187:7 • curly_braces_in_flow_control_structures
+  error • The name 'SurvivalSession' is defined in the libraries 'package:hajnal/core/database/hajnal_database.dart' and 'package:hajnal/features/panic/domain/survival_session.dart' • lib/features/backup/data/backup_snapshot_validator.dart:192:21 • ambiguous_import
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:196:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:217:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:249:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:259:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:268:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:272:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:281:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:296:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:302:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:318:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_validator.dart:324:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:41:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:61:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:84:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:91:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:93:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:98:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:124:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:155:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:162:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:179:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_snapshot_worker.dart:183:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:44:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:46:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:91:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:133:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:167:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/features/backup/data/backup_workspace.dart:169:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • lib/main.dart:212:9 • curly_braces_in_flow_control_structures
+warning • The field doesn't override an inherited getter or setter • test/backup/backup_service_test.dart:10:7 • override_on_non_overriding_member
+   info • The member 'createJob' overrides an inherited member but isn't annotated with '@override' • test/backup/backup_service_test.dart:11:18 • annotate_overrides
+  error • The argument type 'FutureOr<SodiumSumo>' can't be assigned to the parameter type 'Sodium'.  • test/backup/crypto_manifest_test.dart:54:39 • argument_type_not_assignable
+  error • The getter 'crypto' isn't defined for the type 'FutureOr<SodiumSumo>' • test/backup/crypto_manifest_test.dart:59:40 • undefined_getter
+  error • The argument type 'FutureOr<SodiumSumo>' can't be assigned to the parameter type 'Sodium'.  • test/backup/crypto_manifest_test.dart:166:39 • argument_type_not_assignable
+  error • The getter 'crypto' isn't defined for the type 'FutureOr<SodiumSumo>' • test/backup/crypto_manifest_test.dart:180:16 • undefined_getter
+  error • The getter 'crypto' isn't defined for the type 'FutureOr<SodiumSumo>' • test/backup/crypto_manifest_test.dart:199:27 • undefined_getter
+   info • Statements in an if should be enclosed in a block • test/backup/snapshot_repository_test.dart:269:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/backup/snapshot_repository_test.dart:271:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/backup/snapshot_repository_test.dart:273:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/backup/snapshot_repository_test.dart:281:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block • test/backup/snapshot_repository_test.dart:284:11 • curly_braces_in_flow_control_structures
+
+107 issues found. (ran in 163.3s)

@@ -1,0 +1,662 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+[sodium] WARNING: configure: WARNING: On this platform, SIGABRT cannot be caught using signal handlers.
+
+00:00 +0: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart
+00:00 +0: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart: delegates file operations and preserves chooser cancellation
+00:00 +1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart: returns an imported private path and completed export result
+00:00 +2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart: maps space without leaking native paths or diagnostics
+00:00 +3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart: maps storage without leaking native paths or diagnostics
+00:00 +4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart: maps busy without leaking native paths or diagnostics
+00:00 +5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_files_test.dart: rejects malformed or unavailable native responses
+00:01 +6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/platform_backup_boundary_test.dart: platform file workflows have private bounded durable native owners
+test/backup/crypto_manifest_test.dart:197:20: Error: 'await' can only be used in 'async' or 'async*' methods.
+    final sodium = await SodiumSumoInit.init();
+                   ^^^^^
+00:06 +7 -1: loading /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_manifest_test.dart [E]
+  Failed to load "/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_manifest_test.dart":
+  Compilation failed for testPath=/data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_manifest_test.dart: test/backup/crypto_manifest_test.dart:197:20: Error: 'await' can only be used in 'async' or 'async*' methods.
+      final sodium = await SodiumSumoInit.init();
+                     ^^^^^
+  .
+00:07 +7 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: large multi-chunk roundtrip preserves encrypted names and metadata
+00:08 +8 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: PIN preserves leading zero and refuses wrong PIN or device mode
+00:10 +9 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: cipher tamper, truncation, missing final block, reordering and trailing bytes fail closed
+00:11 +10 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: version and expensive KDF profile rejected before processing
+00:12 +11 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: one valid credential required and PIN has at least six digits
+00:12 +12 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: traversal, duplicate, unknown, symlink and portable-only exclusions rejected
+00:12 +13 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: file/count/total limits reject before reading large content
+00:13 +14 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/crypto_archive_test.dart: never overwrites existing output or restore target
+00:22 +15 -1: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +15 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +15 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_service_test.dart: inspect is read-only, cancel does not replace, confirm preserves target lock [E]
+  Expected: ['lock', '00000000000000000000000000000000/staged']
+    Actual: ['lock', '00000000000000000000000000000001/staged']
+     Which: at location [1] is '00000000000000000000000000000001/staged' instead of '00000000000000000000000000000000/staged'
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/backup/backup_service_test.dart 189:7          main.<fn>
+
+00:27 +16 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +17 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +18 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +19 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +20 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +21 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +22 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +23 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +24 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +25 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:27 +26 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:34 +27 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:47 +28 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:50 +29 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:51 +30 -2: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files
+00:53 +30 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable snapshot replaces twice, preserves all target lock modes and unrelated files [E]
+  TimeoutException after 0:00:30.000000: Test timed out after 30 seconds. See https://pub.dev/packages/test#timeouts
+  dart:isolate  _RawReceivePort._handleMessage
+
+  A mentés nem nyitható meg. Ellenőrizd a PIN-t és a fájlt.
+  package:hajnal/features/backup/data/backup_snapshot_files.dart 64:7  backupInventory
+
+00:53 +30 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: portable removes fixture, all secrets, unfinished media and free-page secrets; rollback retains them
+01:08 +31 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: real encrypted Android to independent iOS root replaces twice and preserves target secrets
+01:21 +32 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: real encrypted Android to independent iOS root replaces twice and preserves target secrets
+01:27 +33 -3: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: real encrypted Android to independent iOS root replaces twice and preserves target secrets
+01:29 +33 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects missing ready before changing target
+01:30 +33 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: real encrypted Android to independent iOS root replaces twice and preserves target secrets [E]
+  TimeoutException after 0:00:30.000000: Test timed out after 30 seconds. See https://pub.dev/packages/test#timeouts
+  dart:isolate  _RawReceivePort._handleMessage
+
+  A mentés nem nyitható meg. Ellenőrizd a PIN-t és a fájlt.
+  package:hajnal/features/backup/data/backup_snapshot_validator.dart 328:9  validateBackupMedia.<fn>
+
+01:38 +34 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable staged journal and retains rollback until reopened
+01:43 +35 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects wrong length before changing target
+01:50 +36 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable rollback-verified journal and retains rollback until reopened
+01:58 +37 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable rollback-verified journal and retains rollback until reopened
+02:03 +38 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects settings before changing target
+02:10 +39 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable prepared journal and retains rollback until reopened
+02:22 +40 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable prepared journal and retains rollback until reopened
+02:27 +41 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects schema before changing target
+02:31 +42 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable files-replaced journal and retains rollback until reopened
+02:40 +43 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable files-replaced journal and retains rollback until reopened
+02:50 +44 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable files-replaced journal and retains rollback until reopened
+02:52 +45 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects symlink before changing target
+03:00 +46 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable recovered journal and retains rollback until reopened
+03:11 +47 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable recovered journal and retains rollback until reopened
+03:16 +48 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects column before changing target
+03:21 +49 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable reopened-valid journal and retains rollback until reopened
+03:30 +50 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: new process reads durable reopened-valid journal and retains rollback until reopened
+03:38 +51 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects trigger before changing target
+03:41 +52 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_restart_test.dart: wrong PIN keeps original DB; reset erases recovery, separate key and abandoned plaintext
+03:49 +53 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/snapshot_repository_test.dart: rejects boolean before changing target
+03:59 +54 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_workspace_test.dart: durable journal rejects malformed state and traversal without deleting evidence
+04:00 +55 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/backup/backup_workspace_test.dart: device rollback secret persists independently and clear never removes app lock
+04:03 +56 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: map artwork stays presentation-only with one theme owner
+04:03 +57 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_boundary_test.dart: both shore branches share one presentation-only dusk painter
+04:07 +58 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_iii_boundary_test.dart: Alkony materials and surface stay in the shared presentation resource path
+04:11 +59 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: one view contract extent feeds domain and every world boundary
+04:11 +60 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: station schema upgrade remains owned by the core database
+04:12 +61 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/alkony_v4_boundary_test.dart: board persistence and presentation artwork each have one owner
+04:15 +62 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection writes have one repository owner
+04:18 +63 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: reflection session state is exposed read only
+04:18 +64 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: practice persistence has one repository owner
+04:20 +65 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+04:22 +66 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+04:23 +67 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/card_layout_boundary_test.dart: card geometry and opt-in work metrics have one presentation owner
+04:24 +68 -4: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: platform channels and each vertical gesture have declared owners
+04:26 +68 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: platform channels and each vertical gesture have declared owners [E]
+  Expected: Set:[
+              'lib/core/reset/data/platform_reset_marker.dart',
+              'lib/core/platform/date_picker.dart',
+              'lib/core/platform/time_picker.dart',
+              'lib/core/platform/contact_picker.dart',
+              'lib/core/platform/lock_guard.dart',
+              'lib/core/voice/data/voice_platform.dart'
+            ]
+    Actual: Set:[
+              'lib/core/platform/contact_picker.dart',
+              'lib/core/platform/date_picker.dart',
+              'lib/core/platform/lock_guard.dart',
+              'lib/core/platform/time_picker.dart',
+              'lib/core/reset/data/platform_reset_marker.dart',
+              'lib/core/voice/data/voice_platform.dart',
+              'lib/features/backup/data/native_backup_files.dart'
+            ]
+     Which: larger than expected
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/boundary_test.dart 172:5          main.<fn>
+
+04:26 +68 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: app controller and rendering stay independent of concrete adapters
+04:26 +69 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: root widget does not coordinate storage or concrete repositories
+04:26 +70 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: day count is derived and has no public write path
+04:26 +71 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: bootstrap state is exposed read only
+04:26 +72 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/boundary_test.dart: feature imports and persistent write owners fail closed
+04:32 +73 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/csillag_stations_boundary_test.dart: station metadata has one domain owner and no runtime handoff index
+04:44 +74 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:46 +75 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:46 +76 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:46 +77 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:46 +78 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:46 +79 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:46 +80 -5: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries
+04:51 +80 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: imports, conditional imports, exports, and reexports obey boundaries [E]
+  Expected: empty
+    Actual: [
+              'lib/features/backup/application/backup_ports.dart -> dart:typed_data',
+              'lib/features/backup/application/backup_service.dart -> dart:typed_data',
+              'lib/features/backup/data/backup_archive.dart -> dart:io',
+              'lib/features/backup/data/backup_archive.dart -> package:cryptography/dart.dart',
+              'lib/features/backup/data/backup_archive.dart -> package:sodium/sodium_sumo.dart',
+              'lib/features/backup/data/backup_workspace.dart -> dart:io',
+              'lib/features/backup/data/backup_snapshot_repository.dart -> dart:io',
+              'lib/features/backup/data/backup_snapshot_repository.dart -> package:sqlite3/sqlite3.dart',
+              'lib/features/backup/data/backup_snapshot_validator.dart -> dart:io',
+              'lib/features/backup/data/backup_snapshot_validator.dart -> package:drift/native.dart',
+              'lib/features/backup/data/backup_snapshot_validator.dart -> package:sqlite3/sqlite3.dart',
+              'lib/features/backup/data/backup_snapshot_validator.dart -> lib/core/database/hajnal_database.dart',
+              'lib/features/backup/data/backup_snapshot_files.dart -> dart:io',
+              'lib/features/backup/data/backup_sqlite_rows.dart -> package:sqlite3/sqlite3.dart',
+              'lib/features/backup/data/backup_snapshot_worker.dart -> dart:io',
+              'lib/features/backup/data/backup_snapshot_worker.dart -> package:drift/native.dart',
+              'lib/features/backup/data/backup_snapshot_worker.dart -> package:sqlite3/sqlite3.dart',
+              'lib/features/backup/data/backup_snapshot_worker.dart -> lib/core/database/hajnal_database.dart',
+              'lib/features/backup/presentation/backup_page.dart -> package:flutter/services.dart'
+            ]
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/dependency_graph_test.dart 438:7  main.<fn>
+
+04:51 +80 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: boundary detects aliases, conditional imports and exported adapters
+04:51 +81 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: Quill belongs only to the shared editor presentation and localization root
+04:51 +82 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: the viewport listener factory is distinct from file creation
+04:51 +83 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: typed practice title delegation does not permit file renames
+04:51 +84 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: system surface services scope is passive and has one owner
+04:51 +85 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: only the history viewport imports the indexed presentation list
+04:51 +86 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: writing fields and history reuse one editor and one inset owner
+04:51 +87 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: lifecycle root imports only the predictive back event type
+04:51 +88 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+04:51 +89 -6: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters
+04:51 +89 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meeting UI and application do not depend on storage adapters
+04:51 +89 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/dependency_graph_test.dart: storage mutations are owned by the designated adapters [E]
+  Expected: empty
+    Actual: WhereIterable<String>:['create']
+  lib/app/app_services.dart
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/dependency_graph_test.dart 856:9  main.<fn>
+
+04:51 +90 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: voice has one shared panel, typed owners and platform adapter
+04:52 +91 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meeting route teardown drains operations before service closure
+04:52 +92 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/meetings_boundary_test.dart: meetings and sponsor planning use the same calendar and view switch owner
+05:01 +93 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema rules and persistence remain outside the screen
+05:02 +94 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water board has one repository and one shared tile renderer
+05:03 +95 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: water controller owns published state and does not expose a write path
+05:03 +96 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: one domain rule owns connectivity and placement is confirmed by controller
+05:03 +97 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: shared water view values contain no rules or dependencies
+05:03 +98 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: cinema projection and persistence have single owners
+05:03 +99 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: forest choice and persistent board writes have one owner
+05:04 +100 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V5 station definitions and shared camera each have one owner
+05:04 +101 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: V8 diagnostics has one session owner and no persistence imports
+05:04 +102 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R02 rendering and persistence keep distinct owners
+05:04 +103 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/milestones_boundary_test.dart: R03 reward persistence and diagnostic export stay outside widgets
+05:04 +104 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/onboarding_boundary_test.dart: module selection has one persistent owner and no UI storage access
+05:13 +105 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/osveny_lag_boundary_test.dart: bounded lag recording has one application owner and no persistence
+05:15 +106 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic state and persistence have one declared owner each
+05:15 +107 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/panic_boundary_test.dart: panic daily slot and private draft have one transactional owner
+05:20 +108 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/r04_boundary_test.dart: R04 keeps persistence and diagnostics out of domain and widgets
+05:24 +109 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset coordinator owns orchestration without platform or UI imports
+05:24 +110 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: reset UI forwards intent and never deletes data
+05:24 +111 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reset_boundary_test.dart: route teardown is owned outside widgets
+05:29 +112 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor presentation and application depend on ports, not storage
+05:30 +113 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/sponsor_boundary_test.dart: sponsor topics and contact have one injected repository owner
+05:34 +114 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/station_deployment_boundary_test.dart: station placement has one domain pass and typed store boundaries
+05:39 +115 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: global style has one persistent writer and a pure domain
+05:41 +116 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/surface_hotpath_boundary_test.dart: surface preparation stays derived and cache ownership stays local
+05:41 +117 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/surface_hotpath_boundary_test.dart: surface preparation stays derived and cache ownership stays local
+05:41 +118 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+05:46 +119 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/style_boundary_test.dart: feature renderers do not redeclare shared visual styles
+05:55 +120 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: ordered station media have one immutable view-contract owner
+05:55 +121 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station reward writes have one repository owner
+05:56 +122 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/v6_boundary_test.dart: station photos use the single-photo route and central access state
+05:59 +123 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo decoration is resolved by the shared theme
+05:59 +124 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: memo title writes follow the existing owner checked voice path
+05:59 +125 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: diagnostics is bounded, opt-in and does not own recording
+05:59 +126 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: audio plugins and private files have one adapter owner
+06:00 +127 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: voice persistence has designated writers
+06:02 +128 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_boundary_test.dart: iOS only reports record after AVAudioRecorder confirms startup
+06:02 +129 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: walk prototype has no persistence or old board dependencies
+06:02 +130 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: hybrid resources are prepared outside painters and share one cache
+06:02 +131 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: one state write path, framework camera and isolated actor repaint
+06:02 +132 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: quality observes rendered frames without creating an idle frame loop
+06:02 +133 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/walkable_path_boundary_test.dart: render preparation exposes only bounded UI geometry symbols
+06:12 +134 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V5 consumes one IME transition and clears every gesture lifecycle
+06:12 +135 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: V4 keeps one editor and a read-only live practice projection
+06:12 +136 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: practice answers have one bound-ID write path and no live snapshot mutation
+06:12 +137 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: v2 reflection opts into the shared keyboard rail and keeps storage out of UI
+06:12 +138 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/reflection_layout_boundary_test.dart: reflection keeps editor, inset, voice and storage at their existing boundaries
+06:15 +139 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_playback_boundary_test.dart: voice playback is session tagged and seek remains in the audio port
+06:21 +140 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v5_boundary_test.dart: V5 keeps one seek owner and the active recorder supplies amplitude
+06:24 +141 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: one sample-driven IME owner feeds a stable clipped editor host
+06:24 +142 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: V6 header opening consumes full shared progress without local timer
+06:24 +143 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/editor_ime_boundary_test.dart: iOS reports completion metadata through the existing IME channel
+06:29 +144 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/voice_v6_boundary_test.dart: V6 waveform expands supplied bounds and clips one shared painter
+06:33 +145 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: reflection and panic use one full page writing geometry and mode control
+06:33 +146 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 navigation has semantic stations and one live breathing owner
+06:33 +147 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_boundary_test.dart: V2 background paging preserves the shared editor gesture boundary
+06:37 +148 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_v2_storage_boundary_test.dart: one versioned survival owner uses ports and the shared voice engine
+06:41 +149 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: survival SVG roles use the shared loader and global visual policy
+06:42 +150 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/survival_artwork_boundary_test.dart: legacy artwork is outside the SafeArea and covers the page
+06:45 +151 -7: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice entry is independent and historical editing uses neutral store
+06:49 +151 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice entry is independent and historical editing uses neutral store [E]
+  Expected: true
+    Actual: <false>
+  Practice entry writes have one canonical owner: lib/features/backup/data/backup_snapshot_worker.dart
+
+  package:matcher                                           expect
+  package:flutter_test/src/widget_tester.dart 473:18        expect
+  test/architecture/practice_entry_boundary_test.dart 45:9  main.<fn>
+
+06:49 +151 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/practice_entry_boundary_test.dart: practice card intents keep one transactional writer and shared menu
+06:49 +152 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: one reader and event menu serve timeline and calendar without owning storage
+06:49 +153 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/history_reader_boundary_test.dart: history day markers reuse the onboarding visual token without the calendar rail
+06:59 +154 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/daily_slots_boundary_test.dart: daily slots share one read policy without merging historical owners
+07:03 +155 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: the shared event owner guard can only read an exact original pair
+07:03 +156 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_history_boundary_test.dart: history resolves the exact original event once for menu and reader
+07:08 +157 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/calendar_boundary_test.dart: both calendar adapters reuse one navigation and picker owner
+07:11 +158 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/post148_timeline_boundary_test.dart: month navigation keeps one lazy viewport and the shared menu surface
+07:16 +159 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/human150_history_boundary_test.dart: history reads module settings and summaries through application ports
+07:20 +160 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/human150_practice_boundary_test.dart: starter is neutral rendering; practice keeps the controller write path
+07:25 +161 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/human150_pager_boundary_test.dart: Reflection and Survival share one drag, settle and edge owner
+07:28 +162 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/human150_reflection_boundary_test.dart: reflection starter and practice completion use their shared owners
+07:33 +163 -8: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/backup_boundary_test.dart: backup has one archive, snapshot, replacement and UI intent owner
+07:34 +163 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/architecture/backup_boundary_test.dart: backup has one archive, snapshot, replacement and UI intent owner [E]
+  Expected: not match 'import .*[/](data|domain)[/]'
+    Actual: 'import \'dart:async\';\n'
+              'import \'package:flutter/material.dart\';\n'
+              'import \'package:flutter/services.dart\';\n'
+              'import \'../../../core/theme/hajnal_theme.dart\';\n'
+              'import \'../../../core/theme/domain/style_roles.dart\';\n'
+              'import \'../application/backup_controller.dart\';\n'
+              '\n'
+              'class BackupPage extends StatefulWidget {\n'
+              '  const BackupPage({super.key, required this.controller});\n'
+              '  final BackupController controller;\n'
+              '  @override\n'
+              '  State<BackupPage> createState() => _BackupPageState();\n'
+              '}\n'
+              '\n'
+              'class _BackupPageState extends State<BackupPage> {\n'
+              '  final pin = TextEditingController();\n'
+              '  final confirmation = TextEditingController();\n'
+              '  BackupController get flow => widget.controller;\n'
+              '  @override\n'
+              '  void dispose() {\n'
+              '    pin.clear();\n'
+              '    confirmation.clear();\n'
+              '    pin.dispose();\n'
+              '    confirmation.dispose();\n'
+              '    super.dispose();\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _back() async {\n'
+              '    await flow.cancel();\n'
+              '    if (mounted && flow.step == BackupStep.home) Navigator.of(context).pop();\n'
+              '  }\n'
+              '\n'
+              '  Widget _pin(String label, TextEditingController controller) => TextField(\n'
+              '    key: Key(label),\n'
+              '    controller: controller,\n'
+              '    decoration: InputDecoration(labelText: label),\n'
+              '    keyboardType: TextInputType.number,\n'
+              '    obscureText: true,\n'
+              '    enableSuggestions: false,\n'
+              '    autocorrect: false,\n'
+              '    autofillHints: const [],\n'
+              '    inputFormatters: [\n'
+              '      FilteringTextInputFormatter.digitsOnly,\n'
+              '      LengthLimitingTextInputFormatter(64),\n'
+              '    ],\n'
+              '  );\n'
+              '\n'
+              '  void _submitPin(bool exporting) {\n'
+              '    final value = pin.text;\n'
+              '    final repeated = confirmation.text;\n'
+              '    if (!BackupController.validPin(value) || exporting && value != repeated) {\n'
+              '      unawaited(exporting ? flow.export(value, repeated) : flow.inspect(value));\n'
+              '      return;\n'
+              '    }\n'
+              '    pin.clear();\n'
+              '    confirmation.clear();\n'
+              '    unawaited(exporting ? flow.export(value, repeated) : flow.inspect(value));\n'
+              '  }\n'
+              '\n'
+              '  Future<void> _confirmRestore() async {\n'
+              '    final accepted = await showDialog<bool>(\n'
+              '      context: context,\n'
+              '      builder: (context) => AlertDialog(\n'
+              '        scrollable: true,\n'
+              '        title: const Text(\'Visszaállítás?\'),\n'
+              '        content: const Text(\n'
+              '          \'A mentés lecseréli az ezen a készüléken lévő adatokat. Előtte helyi biztonsági másolat készül.\',\n'
+              '        ),\n'
+              '        actions: [\n'
+              '          TextButton(\n'
+              '            onPressed: () => Navigator.pop(context, false),\n'
+              '            child: const Text(\'Mégsem\'),\n'
+              '          ),\n'
+              '          FilledButton(\n'
+              '            onPressed: () => Navigator.pop(context, true),\n'
+              '            child: const Text(\'Visszaállítás\'),\n'
+              '          ),\n'
+              '        ],\n'
+              '      ),\n'
+              '    );\n'
+              '    if (accepted == true && mounted) await flow.restore();\n'
+              '  }\n'
+              '\n'
+              '  @override\n'
+              '  Widget build(BuildContext context) => ListenableBuilder(\n'
+              '    listenable: flow,\n'
+              '    builder: (context, _) {\n'
+              '      final style = HajnalStyle.of(context);\n'
+              '      return PopScope(\n'
+              '        canPop: !flow.busy,\n'
+              '        onPopInvokedWithResult: (didPop, _) {\n'
+              '          if (didPop && !flow.busy) unawaited(flow.cancel());\n'
+              '        },\n'
+              '        child: Scaffold(\n'
+              '          appBar: AppBar(\n'
+              '            title: const Text(\'Biztonsági mentés\'),\n'
+              '            leading: IconButton(\n'
+              '              tooltip: \'Bezárás\',\n'
+              '              onPressed: flow.busy ? null : _back,\n'
+              '              icon: const Icon(Icons.close),\n'
+              '            ),\n'
+              '          ),\n'
+              '          body: SafeArea(\n'
+              '            child: SingleChildScrollView(\n'
+              '              padding: EdgeInsets.all(style.spacing(\'margin\')),\n'
+              '              child: Column(\n'
+              '                crossAxisAlignment: CrossAxisAlignment.stretch,\n'
+              '                children: [\n'
+              '                  Text(\n'
+              '                    \'A mentés a bejegyzéseidet, hangmemóidat és hordozható beállításaidat tartalmazza.\',\n'
+              '                    style: style.text(TextRole.helper),\n'
+              '                  ),\n'
+              '                  SizedBox(height: style.spacing(\'sectionGap\')),\n'
+              '                  if (flow.message != null)\n'
+              '                    Padding(\n'
+              '                      padding: const EdgeInsets.only(bottom: 16),\n'
+              '                      child: Text(flow.message!, semanticsLabel: flow.message),\n'
+              '                    ),\n'
+              '                  if (flow.step == BackupStep.home) ...[\n'
+              '                    _card(\n'
+              '                      context,\n'
+              '                      \'Mentés készítése\',\n'
+              '                      Icons.save_outlined,\n'
+              '                      flow.beginExport,\n'
+              '                    ),\n'
+              '                    SizedBox(height: style.spacing(\'cardGap\')),\n'
+              '                    _card(\n'
+              '                      context,\n'
+              '                      \'Visszaállítás fájlból\',\n'
+              '                      Icons.restore,\n'
+              '                      () => unawaited(flow.pickImport()),\n'
+              '                    ),\n'
+              '                  ],\n'
+              '                  if (flow.step == BackupStep.exportPin ||\n'
+              '                      flow.step == BackupStep.importPin) ...[\n'
+              '                    _pin(\'Mentési PIN\', pin),\n'
+              '                    if (flow.step == BackupStep.exportPin) ...[\n'
+              '                      const SizedBox(height: 12),\n'
+              '                      _pin(\'PIN megerősítése\', confirmation),\n'
+              '                    ],\n'
+              '                    const SizedBox(height: 16),\n'
+              '                    const Text(\n'
+              '                      \'Ez nem az alkalmazás PIN-je. Elfelejtett PIN-t nem tudunk visszaállítani.\',\n'
+              '                    ),\n'
+              '                    const SizedBox(height: 8),\n'
+              '                    const Text(\n'
+              '                      \'Legalább 6 számjegy; a hosszabb PIN biztonságosabb. A vezető nullák is számítanak.\',\n'
+              '                    ),\n'
+              '                    const SizedBox(height: 20),\n'
+              '                    FilledButton(\n'
+              '                      onPressed: () =>\n'
+              '                          _submitPin(flow.step == BackupStep.exportPin),\n'
+              '                      child: Text(\n'
+              '                        flow.step == BackupStep.exportPin\n'
+              '                            ? \'Mentés készítése\'\n'
+              '                            : \'Ellenőrzés\',\n'
+              '                      ),\n'
+              '                    ),\n'
+              '                  ],\n'
+              '                  if (flow.step == BackupStep.preview &&\n'
+              '                      flow.summary != null) ...[\n'
+              '                    Text(\n'
+              '                      \'Mentés ideje: ${MaterialLocalizations.of(context).formatFullDate(flow.summary!.createdAt.toLocal())}\',\n'
+              '                    ),\n'
+              '                    const SizedBox(height: 12),\n'
+              '                    for (final count in _countLabels.entries)\n'
+              '                      Padding(\n'
+              '                        padding: const EdgeInsets.only(bottom: 6),\n'
+              '                        child: Text(\n'
+              '                          \'${count.value}: ${flow.summary!.counts[count.key] ?? 0}\',\n'
+              '                        ),\n'
+              '                      ),\n'
+              '                    const Text(\n'
+              '                      \'A kikapcsolt modulok adatai is szerepelnek. Jegyzettartalom itt nem jelenik meg.\',\n'
+              '                    ),\n'
+              '                    const SizedBox(height: 20),\n'
+              '                    FilledButton(\n'
+              '                      onPressed: _confirmRestore,\n'
+              '                      child: const Text(\'Visszaállítás\'),\n'
+              '                    ),\n'
+              '                  ],\n'
+              '                  if (flow.busy)\n'
+              '                    const Center(\n'
+              '                      child: Padding(\n'
+              '                        padding: EdgeInsets.all(24),\n'
+              '                        child: CircularProgressIndicator(),\n'
+              '                      ),\n'
+              '                    ),\n'
+              '                  if (!flow.busy && flow.step != BackupStep.home)\n'
+              '                    TextButton(\n'
+              '                      onPressed: flow.cancel,\n'
+              '                      child: Text(\n'
+              '                        flow.step == BackupStep.success ? \'Rendben\' : \'Mégsem\',\n'
+              '                      ),\n'
+              '                    ),\n'
+              '                ],\n'
+              '              ),\n'
+              '            ),\n'
+              '          ),\n'
+              '        ),\n'
+              '      );\n'
+              '    },\n'
+              '  );\n'
+              '\n'
+              '  Widget _card(\n'
+              '    BuildContext context,\n'
+              '    String title,\n'
+              '    IconData icon,\n'
+              '    VoidCallback onTap,\n'
+              '  ) => Container(\n'
+              '    decoration: HajnalStyle.of(context).card(CardRole.content),\n'
+              '    child: ListTile(\n'
+              '      leading: Icon(icon),\n'
+              '      title: Text(title),\n'
+              '      trailing: const Icon(Icons.chevron_right),\n'
+              '      onTap: onTap,\n'
+              '    ),\n'
+              '  );\n'
+              '\n'
+              '  static const _countLabels = {\n'
+              '    \'recovery_periods\': \'Időszakok\',\n'
+              '    \'daily_reflections\': \'Napi reflexiók\',\n'
+              '    \'survival_notes\': \'Pánikjegyzetek\',\n'
+              '    \'practice_cards\': \'Gyakorlatkártyák\',\n'
+              '    \'practice_entries\': \'Gyakorlat-bejegyzések\',\n'
+              '    \'meeting_memories\': \'Gyűlésjegyzetek\',\n'
+              '    \'sponsor_topics\': \'Szponzortémák\',\n'
+              '    \'voice_memos\': \'Hangmemók\',\n'
+              '  };\n'
+              '}\n'
+              '\n'
+              '/// Only neutral progress/results remain mounted while normal services are closed.\n'
+              'class BackupOperationPage extends StatelessWidget {\n'
+              '  const BackupOperationPage({\n'
+              '    super.key,\n'
+              '    required this.controller,\n'
+              '    required this.onDone,\n'
+              '    required this.onRetry,\n'
+              '  });\n'
+              '  final BackupController controller;\n'
+              '  final VoidCallback? onDone;\n'
+              '  final VoidCallback onRetry;\n'
+              '  @override\n'
+              '  Widget build(BuildContext context) => ListenableBuilder(\n'
+              '    listenable: controller,\n'
+              '    builder: (context, _) => PopScope(\n'
+              '      canPop: false,\n'
+              '      child: Scaffold(\n'
+              '        body: SafeArea(\n'
+              '          child: Center(\n'
+              '            child: Padding(\n'
+              '              padding: const EdgeInsets.all(24),\n'
+              '              child: Column(\n'
+              '                mainAxisSize: MainAxisSize.min,\n'
+              '                children: [\n'
+              '                  if (controller.busy) ...[\n'
+              '                    const CircularProgressIndicator(),\n'
+              '                    const SizedBox(height: 16),\n'
+              '                    const Text(\'Biztonsági mentés folyamatban…\'),\n'
+              '                  ] else ...[\n'
+              '                    Text(controller.message ?? \'A művelet befejeződött.\'),\n'
+              '                    const SizedBox(height: 16),\n'
+              '                    FilledButton(\n'
+              '                      onPressed:\n'
+              '                          controller.step == BackupStep.success &&\n'
+              '                              onDone != null\n'
+              '                          ? onDone\n'
+              '                          : onRetry,\n'
+              '                      child: Text(\n'
+              '                        controller.step == BackupStep.success && onDone != null\n'
+              '                            ? \'Vissza a Hajnalhoz\'\n'
+              '                            : \'Helyreállítás újrapróbálása\',\n'
+              '                      ),\n'
+              '                    ),\n'
+              '                  ],\n'
+              '                ],\n'
+              '              ),\n'
+              '            ),\n'
+              '          ),\n'
+              '        ),\n'
+              '      ),\n'
+              '    ),\n'
+              '  );\n'
+              '}\n'
+              ''
+
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/architecture/backup_boundary_test.dart 24:9    main.<fn>
+
+07:36 +163 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/bootstrap_test.dart: duplicate correction is refused while one save is pending
+07:36 +164 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/bootstrap_test.dart: bootstrap waits for storage and preserves errors instead of empty data
+07:37 +165 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/bootstrap_test.dart: an empty store and saved date are distinct
+07:37 +166 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/bootstrap_test.dart: save failure stays distinct from database loading error
+07:49 +167 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: closing an idle lock does not request biometric cancellation
+07:49 +168 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: closing the lock cancels active biometric authentication
+07:49 +169 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: close joins biometric cancellation already started on background
+07:49 +170 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: bootstrap waits for a started write and rejects new writes
+07:49 +171 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: practice waits for its write and refuses a late write
+07:49 +172 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: style waits for pending save and refuses later writes
+07:49 +173 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: lock waits for secure write and refuses later changes
+07:49 +174 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/app/controller_quiesce_test.dart: panic waits for restart and refuses another after close
+07:52 +175 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/application_lifecycle_test.dart: service close waits for route cleanup and retries after failure
+07:58 +176 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/bootstrap_ready_test.dart: fresh services cannot be declared ready before the first database state
+07:58 +177 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/bootstrap_ready_test.dart: initial recovery error prevents fresh-service validation
+08:03 +178 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/interrupted_reset_test.dart: interrupted partial erase resumes before opening the database
+08:06 +179 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/interrupted_reset_test.dart: interrupted partial erase resumes before opening the database
+08:17 +180 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: marker precedes close, deletion and fresh initialization
+08:17 +181 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: marker failure cannot delete anything
+08:17 +182 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: interrupted reset resumes before database opens
+08:17 +183 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: concurrent requests share one reset
+08:17 +184 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: failed fresh initialization retains marker and retries
+08:17 +185 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: marker-clear failure closes fresh services before retry
+08:17 +186 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: failed fresh validation preserves marker and closes new services
+08:17 +187 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_coordinator_test.dart: retry closes a fresh instance whose earlier close failed before deletion
+08:19 +188 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_data_test.dart: erases only app-owned private data and tolerates repeated reset
+08:23 +189 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_database_test.dart: populated installation resets, reopens empty and supports new reflections
+08:25 +190 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/reset_database_test.dart: populated installation resets, reopens empty and supports new reflections
+08:33 +191 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/reset/secure_reset_test.dart: reset removes current and orphaned Hajnal PINs only
+08:37 +192 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:40 +193 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:40 +194 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:40 +195 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:40 +196 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:40 +197 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:40 +198 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: month labels stay readable at the standard phone width
+08:42 +199 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: today returns from a browsed month even when already selected
+08:44 +200 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: year and month share one panel; navigation never selects a day
+08:48 +200 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: standard viewport shows the preview and keeps the note reachable
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+08:49 +201 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: standard viewport shows the preview and keeps the note reachable
+08:50 +202 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/calendar_navigation_test.dart: today circle is contained and is not duplicated on selection
+08:50 +203 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: clock moving backwards keeps the calendar usable
+08:51 +204 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: calendar uses Hungarian Monday-first locale, quick year and today
+08:55 +205 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:57 +206 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:57 +207 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:57 +208 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:58 +209 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:58 +210 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:58 +211 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:59 +212 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:59 +213 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: small viewport and large text retain reachable fields and actions
+08:59 +214 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/onboarding_flow_test.dart: full order, sponsor branch and durable completion
+09:06 +215 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/sponsor_choice_test.dart: legacy later and none choices become skip without losing draft fields
+09:10 +216 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/welcome_artwork_render_test.dart: welcome sky renders as a continuous gradient
+09:13 +217 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: one dominant axis resolves each direction and ignores short drags
+09:13 +218 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: month navigation clamps civil and onboarding bounds without day math
+09:13 +219 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding clamps both ends and does not select future days
+09:18 +220 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+09:19 +221 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/application_reset_widget_test.dart: meetings menu follows saved module and opens its route
+09:21 +222 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding calendar owns all four drags and leaves selected day intact
+09:22 +223 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding calendar owns all four drags and leaves selected day intact
+09:23 +224 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: onboarding reuses month/year picker and picker scrolling does not navigate
+09:26 +225 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history calendar owns all four drags and leaves selected day intact
+09:28 +226 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history calendar owns all four drags and leaves selected day intact
+09:28 +227 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history calendar owns all four drags and leaves selected day intact
+09:32 +228 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: history reuses month/year picker and picker scrolling does not navigate
+09:36 +229 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: dashboard keeps its own elliptical panel geometry
+09:38 +230 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:38 +231 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:39 +232 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:39 +233 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:39 +234 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:40 +235 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:40 +236 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/onboarding/post148_calendar_test.dart: shared picker changes size safely with reduced motion
+09:40 +237 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: onboarding starts without overflow on a small screen
+unhandled element <sodipodi:namedview/>; Picture key: Svg loader
+09:42 +238 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: panel fades in 180ms while card still moves for 300ms
+09:42 +239 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: card and panel share position progress during drag
+09:42 +240 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: sheet animation keeps the static dashboard and artwork intact
+09:43 +241 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: back interrupts opening animation and returns to closed state
+09:43 +242 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/dashboard_layout_test.dart: large text and bottom system inset keep the card visible
+09:46 +243 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/day_tracker_test.dart: publishes the local date at midnight even before a period exists
+09:47 +244 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/day_tracker_test.dart: updates at local midnight and stops while backgrounded
+09:47 +245 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/day_tracker_test.dart: notifies only when displayed value changes and handles clock rollback
+09:47 +246 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/day_tracker_test.dart: local date change after timezone change recalculates without altering start
+09:47 +247 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/day_tracker_test.dart: midnight is not missed if clock changes during rescheduling
+09:53 +248 -9: /data/data/com.termux/files/home/ubuntu/flutteruser/flutterapps/hajnal/.worktrees/idovonal-nezetek/test/dashboard/human150_practice_preview_test.dart: dashboard keeps full quoted text after the semantic title gap
+09:57 +249 -9: Some tests failed.

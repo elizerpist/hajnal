@@ -52,6 +52,7 @@ import '../features/app_lock/data/pin_hasher.dart';
 import '../features/app_lock/data/secure_lock_store.dart';
 import '../core/platform/lock_guard.dart';
 import 'bootstrap_controller.dart';
+import 'backup_installation.dart';
 
 class AppServices {
   AppServices._(
@@ -99,7 +100,10 @@ class AppServices {
     quiesce: quiesce,
     erase: () async => ResetData(
       await getApplicationSupportDirectory(),
-      clearPins: const SecureLockStore().clearHajnalPins,
+      clearPins: () async {
+        await BackupInstallation.eraseForReset();
+        await const SecureLockStore().clearHajnalPins();
+      },
     ).erase(),
     reopen: open,
     validateFresh: (services) async {
@@ -111,7 +115,18 @@ class AppServices {
     closeOpened: (services) => services.close(),
   );
 
-  static Future<AppServices> open() async {
+  static Future<AppServices> open({bool skipBackupRecovery = false}) async {
+    final backupRecovery = skipBackupRecovery
+        ? null
+        : await BackupInstallation.create(RecoveryOnlyRuntime());
+    if (backupRecovery != null) {
+      // The durable reset marker has precedence over restoring an old generation.
+      if (await PlatformResetMarker().exists()) {
+        await BackupInstallation.eraseForReset();
+      } else {
+        await backupRecovery.recover();
+      }
+    }
     final directory = await getApplicationSupportDirectory();
     final database = HajnalDatabase(
       NativeDatabase.createInBackground(
@@ -125,6 +140,7 @@ class AppServices {
     BootstrapController? bootstrap;
     LockController? appLock;
     StyleOwner? styleOwner;
+    AppServices? assembled;
     try {
       if (historyScrollFixtureEnabled) {
         await HistoryScrollFixture.install(database, directory);
@@ -176,7 +192,7 @@ class AppServices {
         revokeAttendance: (id) => meetings.setAttendance(id, false),
         deleteSponsorTopic: sponsors.deleteTopic,
       );
-      return AppServices._(
+      final services = AppServices._(
         database,
         controller,
         artwork,
@@ -208,18 +224,31 @@ class AppServices {
         contactActions,
         WaterBoardRepository(database),
       );
+      assembled = services;
+      await services.controller.waitUntilReady();
+      if (services.lock.error) throw StateError('Lock initialization failed');
+      if (backupRecovery != null && await backupRecovery.hasPendingRecovery()) {
+        await services.prepareBackupReopen();
+        await backupRecovery.completeRecovery();
+      }
+      return services;
     } catch (_) {
-      await Future.wait([
-        artwork.close(),
-        if (bootstrap != null) bootstrap.close(),
-        if (appLock != null) appLock.close(),
-        if (styleOwner != null) styleOwner.close(),
-      ]);
-      bootstrap?.dispose();
-      appLock?.dispose();
-      styleOwner?.dispose();
-      artwork.dispose();
-      await database.close();
+      if (assembled != null) {
+        await assembled.close();
+      } else {
+        await Future.wait([
+          artwork.close(),
+          if (bootstrap != null) bootstrap.close(),
+          if (appLock != null) appLock.close(),
+          if (styleOwner != null) styleOwner.close(),
+        ]);
+        bootstrap?.dispose();
+        appLock?.dispose();
+        styleOwner?.dispose();
+        artwork.dispose();
+        await database.close();
+      }
+      await backupRecovery?.recoverAfterOpenFailure();
       rethrow;
     }
   }
@@ -227,6 +256,13 @@ class AppServices {
   Future<void>? _closing;
   bool _disposed = false;
   bool _databaseClosed = false;
+
+  Future<void> prepareBackupReopen() async {
+    await controller.waitUntilReady();
+    if (lock.error) throw StateError('Lock initialization failed');
+    await voice.recover();
+    if (voice.error != null) throw StateError('Media recovery failed');
+  }
 
   Future<void> close() {
     final active = _closing;
