@@ -107,7 +107,7 @@ Bizonyítékok: [piros](../../evidence/human151/restore/reinstall-red.log),
   **success**, egyetlen futás, attempt1, minden lépés zöld.
 - Teljes CI: **1888/1888 PASS**, 13:28 tesztidő; analyze **No issues found (39.0s)**;
   generált DB és v25 schema-diff kapu zöld. Teljes forráskapu 19:30,
-  aláírt build 20:23:29–20:27:16 UTC. Nincs újrafuttatás vagy kapulazítás.
+  aláírt build 20:23:29–20:27:17 UTC. Nincs újrafuttatás vagy kapulazítás.
 
 [Telefonos ellenőrzés](../../evidence/human151/delivery/phone-verification.json),
 [CI-eredmény](../../evidence/human151/delivery/ci-success.json),
