@@ -14,6 +14,7 @@ const historyScrollFixtureEnabled = bool.fromEnvironment(
 /// survives an in-app reset, so that a reset cannot bring the sample back.
 class HistoryScrollFixture {
   static const periodId = -20250101;
+  static const markerName = '.history-scroll-fixture-v1';
   static const _entriesPerType = 100;
   static const _year = 2025;
   static const _panic = [
@@ -30,7 +31,7 @@ class HistoryScrollFixture {
   ];
 
   static Future<void> install(HajnalDatabase db, Directory directory) async {
-    final marker = File(p.join(directory.path, '.history-scroll-fixture-v1'));
+    final marker = File(p.join(directory.path, markerName));
     if (await marker.exists()) return;
     await db.transaction(() async {
       final existing = await (db.select(

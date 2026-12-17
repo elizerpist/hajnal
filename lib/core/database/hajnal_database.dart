@@ -8,6 +8,11 @@ import '../../features/milestones/domain/milestone_definition.dart';
 
 part 'hajnal_database.g.dart';
 
+const hajnalDatabaseSchemaVersion = 25;
+const voiceMemoCleanupTriggerSql =
+    'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
+    'BEGIN INSERT OR IGNORE INTO voice_cleanup(memo_id) VALUES (OLD.memo_id); END';
+
 class UtcInstant extends TypeConverter<DateTime, DateTime> {
   const UtcInstant();
   @override
@@ -451,7 +456,7 @@ class HajnalDatabase extends _$HajnalDatabase {
   HajnalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => hajnalDatabaseSchemaVersion;
 
   Future<void> _copyLegacyWaterTiles(String table, int offset) async {
     final tiles = await customSelect(
@@ -478,10 +483,7 @@ class HajnalDatabase extends _$HajnalDatabase {
     }
   }
 
-  Future<void> _voiceTrigger() => customStatement(
-    'CREATE TRIGGER IF NOT EXISTS voice_memo_cleanup AFTER DELETE ON voice_memos '
-    'BEGIN INSERT OR IGNORE INTO voice_cleanup(memo_id) VALUES (OLD.memo_id); END',
-  );
+  Future<void> _voiceTrigger() => customStatement(voiceMemoCleanupTriggerSql);
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
