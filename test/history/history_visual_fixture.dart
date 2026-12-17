@@ -27,8 +27,7 @@ Widget historyVisualFrame(Widget child, {double textScale = 1}) =>
     );
 
 Future<void> loadHistoryVisualFonts(WidgetTester tester) async {
-  final mode = Platform.environment['HAJNAL_HISTORY_READER_CAPTURE'];
-  if (mode != '1' && mode != 'post148') return;
+  // Geometry uses app fonts in CI too; only image writing is optional.
   await tester.runAsync(() async {
     await (FontLoader(
       'Roboto',

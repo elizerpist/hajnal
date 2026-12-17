@@ -181,6 +181,7 @@ void main() {
   testWidgets('small anchored reader reserves text and buttons before audio', (
     tester,
   ) async {
+    await loadHistoryVisualFonts(tester);
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
