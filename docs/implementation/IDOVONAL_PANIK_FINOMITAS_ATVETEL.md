@@ -208,3 +208,44 @@ V5/V6/Ösvény naplók/cache-ek változatlanul megmaradnak.
 
 A Gitbe tett szöveges logok sorvégi whitespace-e normalizált; az eredmények,
 hibák és kimeneti tartalom megmaradtak. A nyers helyi logok a task cache-ben maradnak.
+
+## HUMAN 147 – külön kért APK és telefonos letöltés
+
+2026-12-17. Az előző, build nélküli kódátadás után a felhasználó külön kérte
+az APK elkészítését és telefonra letöltését. A forrás és a munkaág megmaradt;
+az engedélyezett kiadási vezérlőág kizárólag fast-forwarddal lépett erre a SHA-ra.
+Egyetlen dispatch, attempt1, új natív/vizuális audit és CI-újrafuttatás nélkül.
+
+- [Közvetlen, nyilvános HUMAN 147 APK](https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-255e60b85d7f/hajnal_S0_HUMAN_255e60b85d7f.apk)
+- Teljes build commit: `255e60b85d7f0f426422af2e26e3db739afc5fea`
+- APK SHA-256: `c12faaa8a7d60f89a1063160af315ef5d9aa6e0c0c49195ca6e81ac8aed1eaa9`
+- Méret: 430518330 bájt.
+- [Sikeres Actions-futás](https://github.com/elizerpist/hajnal/actions/runs/49996482405), job154112291187, attempt1.
+- Normál `lib/main.dart` HUMAN APK; csomag `hu.elizerpist.hajnal`, verziókód147 > 146.
+- Signer SHA-256: `1296390e645bae7bbaa571db0c7484472c8545d472be999d5bc64784f01f9383`.
+- Teljes telefonos fájl: `/storage/emulated/0/Download/fluvi/hajnal_S0_HUMAN_255e60b85d7f.apk`.
+
+A teljes forráskapu 06:59:46–07:11:02 UTC között futott: **1721/1721 teszt PASS**,
+hibamentes statikus elemzés, formázás, DST, friss generált Drift-forrás és séma25.
+A build 07:11:02–07:13:00, az artifact-ellenőrzés 07:13:00–07:13:01,
+a feltöltés 07:13:01–07:13:20; a job 07:13:24-kor sikeresen lezárult.
+
+A telefonra letöltött teljes fájl hash-e és mérete egyezik a workflow
+artifact-metaadatával, a candidate.jsonnal és a GitHub asset digestjével.
+Helyi `apksigner verify` igazolta a v2-aláírást és a megbízható signert;
+az `aapt` a csomagot, verziókódot, ARM64-támogatást és a beágyazott teljes SHA-t.
+`allowBackup=false`; privacy probe nincs a HUMAN manifestben.
+A nyilvános link hitelesítés nélküli HTTP206 válasza, teljes mérete és első
+1024 bájtja a telefonos fájllal egyezik; a nyilvános SHA-256 sidecar is egyezik.
+[Letöltési ellenőrzés](https://github.com/elizerpist/hajnal/releases/download/hajnal-s0-255e60b85d7f/phone-artifact-verification.json).
+
+**A követelménymátrix T6 sora továbbra is PARTIAL:** a bázisból hiányzó kézi
+titkosított export/import folyamatot ez a build nem pótolja. A többi elfogadási
+státusz változatlan. Az Android/iOS és integration_test forrása a HUMAN146-hoz
+képest nem változott, de a Dart alkalmazáskód igen: a korábbi natív mérés nem
+új mérés ezen a build-SHA-n. Fizikai rátelepítést és új natív iOS-elfogadást
+nem végeztünk. A magasabb verziókód, azonos csomag és signer alapján a csomag
+rátelepíthető; alkalmazáseltávolítás vagy személyes adattörlés nem történt.
+
+A lezáró naplócommit kizárólag dokumentáció; a fenti build-SHA és APK marad,
+új CI/APK-build nem szükséges és nem indul az átadás részeként.
